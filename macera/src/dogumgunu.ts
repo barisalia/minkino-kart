@@ -1008,9 +1008,9 @@ export async function dogumGunu(kok: HTMLElement, ui: BolumArayuz, omur: AbortSi
     efektCal('yasasin', 2000);
     await soyle(D.kes_bitti);
     yakin.classList.remove('acik');
-    pasta.replaceChildren(dgResim('altlik', 'mc-altlik', 'Boş pasta tabağı'));
+    pasta.replaceChildren(); // boş pasta ayağı kalkar: Mila'nın yüzü dansta ve finalde açık kalır
     sahne.koy(h('div.mc-dilimler', {}, dgResim('dilim', '', 'Dilim'), dgResim('dilim', '', 'Dilim')), { x: 50, y: masaUstu, w: masaEn, z: 7 });
-    adaYer[1] = 28;
+    adaYer[1] = 24;
     oy.ada.koy(adaYer[0], adaYer[1]);
     await bekle(500);
     yakin.remove();
