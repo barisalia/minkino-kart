@@ -1,3 +1,4 @@
+import dersSozleri from './ders-toplama-sozler.json';
 // Matematik · Ceren Öğretmen dersi 6: Toplama ve çıkarma başlangıcı (5+ yaş; yol haritası adım 8). Ders iskeletinin üstünde.
 // Durağa otobüs gelir; beş penceresi beşlik çerçevedir. Çocuk yolcuyu bindirir ya da indirir, sonucu hemen görür (pencere dolar,
 // boşalır), sonra kaç olduğunu rakam bloğundan seçer. Dört iş, her biri bir kez: bir fazla (2 + 1), beşe tamamla (3 + 2),
@@ -44,7 +45,7 @@ function kaydiOku(): ToplamaKaydi {
 }
 export const toplamaDersiBitti = () => kaydiOku().bitti;
 
-const ses = new DersSesi(sesAdresi, { hizli: HIZLI, okundu: (id) => window.__toplamaSesleri?.push(id) });
+const ses = new DersSesi(sesAdresi, { metinler: dersSozleri, hizli: HIZLI, okundu: (id) => window.__toplamaSesleri?.push(id) });
 
 /** Test kipinde, çizimi gelmemiş yolcunun kutusunda okunan ad. */
 const ETIKET: Record<string, string> = { 'yolcu-ayicik': 'ayıcık', 'yolcu-kedi': 'kedi', 'yolcu-kopek': 'köpek', 'yolcu-penguen': 'penguen', 'yolcu-koala': 'koala' };
@@ -66,7 +67,7 @@ export function toplamaDersi(b: ToplamaDersiBaglami): () => void {
   dunya.innerHTML =
     resimHTML(cizim('durak'), 'cd-sinif', 'durak') +
     '<div class="dt-yol"></div><div class="dt-durak" role="group" aria-label="Durakta bekleyenler"></div>' +
-    cerenFiguru({ pozlar: POZLAR, pozResmi, agizKareleri, x: 0.005, ust: 0.4, h: 0.6 }) +
+    cerenFiguru({ pozlar: POZLAR, pozResmi, agizKareleri, x: 0.005, ust: 0.435, h: 0.6 }) +
     '<div class="dt-sayilar" role="group" aria-label="Sayılar"></div>';
   const ceren = dunya.querySelector<HTMLButtonElement>('.cd-ceren')!;
   const yolEl = dunya.querySelector<HTMLElement>('.dt-yol')!;
@@ -82,6 +83,7 @@ export function toplamaDersi(b: ToplamaDersiBaglami): () => void {
   b.kok.append(dunya, sira);
 
   const akis = new DersAkisi(ses, b.sesiAc, HIZLI);
+  akis.bosluk(b.kok, dunya);
   const { cerenPoz: poz, birak: cereniBirak } = cerenBagla(ceren, ses, { pozVar: (p) => !!pozResmi(p), sakin, hizli: HIZLI, kapandi: () => akis.kapandi });
   const cerenPoz = (p: Poz) => poz(p);
   // Test kipi: Ceren konuşurken sahnede işaret (ölçüm betikleri sözün bitişini bekler; poz çizimi gelmeden yüz hep konuşma karesindedir).
@@ -161,7 +163,7 @@ export function toplamaDersi(b: ToplamaDersiBaglami): () => void {
   async function otobusGelsin(a: number) {
     oyunSesi('korna');
     if (sakin || HIZLI) return akis.bekle(60, a);
-    const anim = yolEl.animate([{ transform: 'translateX(-115%)' }, { transform: 'none' }], { duration: 900, easing: 'cubic-bezier(.2,.8,.3,1)' });
+    const anim = yolEl.animate([{ transform: 'translateX(-115%)' }, { transform: 'none' }], { duration: 900, easing: 'cubic-bezier(.35,.2,.3,1)' });
     await Promise.race([anim.finished.catch(() => undefined), akis.bekle(1100, a)]);
     return akis.canli(a);
   }
@@ -221,7 +223,7 @@ export function toplamaDersi(b: ToplamaDersiBaglami): () => void {
       let yapilan = 0;
       const tamam = await akis.adim((bitir) => {
         const hedefler = () => (s.is === 'bin' ? bekleyenler.filter((d) => d.isConnected) : pencereler.flat().filter((p) => p.dataset.yolcu));
-        const bos = akis.bostaIzle(() => hedefler().forEach((h) => zipla(h.firstElementChild ?? h, 0.3)), () => s.tanit);
+        const bos = akis.bostaIzle(() => hedefler().forEach((h) => zipla(h.firstElementChild ?? h, 0.3)), () => s.tanit, () => ({ nereden: hedefler()[0], nereye: s.is === 'bin' ? pencereler.flat().find((p) => !p.dataset.yolcu) : null }));
         const bitti = () => {
           bos.dur();
           dunya.dataset.yolcu = String(doluSayisi(pencereler));
@@ -284,10 +286,10 @@ export function toplamaDersi(b: ToplamaDersiBaglami): () => void {
     let yanlis = 0;
     const dogru = await akis.adim((bitir) => {
       const dogruEl = () => sayilar.find((d) => Number(d.dataset.n) === s.cevap)!;
-      const bos = akis.bostaIzle(() => zipla(dogruEl(), 0.3), () => s.sor);
-      let bitti = false, mesgul = false;
+      const bos = akis.bostaIzle(() => zipla(dogruEl(), 0.3), () => s.sor, () => ({ nereden: dogruEl() }));
+      let bitti = false;
       sayilar.forEach((d) => akis.dokununca(d, () => {
-        if (bitti || mesgul) return;
+        if (bitti) return;
         bos.dokundu();
         if (Number(d.dataset.n) !== s.cevap) {
           yanlis++;
@@ -296,16 +298,15 @@ export function toplamaDersi(b: ToplamaDersiBaglami): () => void {
           ses.sus();
           cerenPoz('goster');
           simdikiSoz = s.ipucu;
-          mesgul = true;
+          bos.goster();
+          dogruEl().classList.add('ipucu');
           void akis.bekle(300, a)
             .then((dv) => (dv && !bitti ? ses.cal(s.ipucu) : false))
             .then((dv) => (dv && !bitti ? sayarakGoster(ipucuHedefleri(), a) : false))
             .then(() => {
-              mesgul = false;
               if (bitti || !akis.canli(a)) return;
               simdikiSoz = s.sor;
               cerenPoz('sen-dene');
-              if (yanlis >= 2) { sayilar.forEach((o) => o.classList.remove('ipucu')); dogruEl().classList.add('ipucu'); }
             });
           return;
         }

@@ -1,0 +1,27 @@
+body[data-ekran="su-bahcesi"] {background:#90dbf7;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.sb {position:fixed;inset:0;overflow:hidden;background:url('../../../assets/deney/su-bahcesi/bahce.webp') center/100% 100% no-repeat; -webkit-tap-highlight-color:transparent; touch-action:none}
+.sb button {position:absolute;padding:0;border:none;background:none;touch-action:none;cursor:pointer}
+.sb button:focus-visible {outline:4px solid #27305c;outline-offset:4px;border-radius:40px}
+.sb button img {width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}
+.sb [hidden] {display:none!important}
+.sb-alan {position:absolute;left:50%;top:50%;width:1100px;height:600px;transform-origin:0 0;transform:scale(var(--olcek,1)) translate(-50%,-50%)}
+.sb canvas {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.sb .sb-arac {width:clamp(64px,9.4vh,84px);aspect-ratio:1;z-index:4;transition:transform .16s}
+.sb-arac:active,.sb #mino:active {transform:scale(.92)}
+.sb-geri {left:max(12px,env(safe-area-inset-left));top:max(9px,env(safe-area-inset-top))}
+.sb-yine {right:max(12px,env(safe-area-inset-right));top:max(9px,env(safe-area-inset-top))}
+.sb-ozgur {right:max(12px,env(safe-area-inset-right));top:calc(max(9px,env(safe-area-inset-top)) + clamp(72px,10.8vh,96px))}
+.sb .sb-ileri {width:clamp(72px,14vh,110px);right:max(14px,env(safe-area-inset-right));bottom:41%}
+.sb .sb-ileri img {animation:sb-ileri 1.6s ease-in-out infinite}
+.sb .sb-bulut {height:110px;width:205px;top:2px;left:-102.5px;cursor:grab}
+.sb .sb-bulut:active,.sb .sb-oluk:active{cursor:grabbing}
+.sb-bulut img {animation:sb-sal 3.2s ease-in-out infinite}
+.sb .sb-oluk {height:105px;cursor:grab}
+.sb .sb-oluk img {position:absolute;top:50%;left:0;height:auto;transform:translateY(-57%)}
+.sb #mino img { transform:scaleX(-1) }
+.sb #mino {left:0;bottom:32px;width:183px;height:242px}
+.sb-pati {position:absolute;width:83px;pointer-events:none;z-index:3;left:0;top:0}
+@keyframes sb-ileri {50%{translate:7% 0}}
+@keyframes sb-sal {50%{translate:0 5px}}
+@media(prefers-reduced-motion:reduce){.sb *{animation:none!important;transition:none!important}}
+

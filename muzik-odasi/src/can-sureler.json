@@ -1,0 +1,79 @@
+{
+  "ana": {
+    "arsiv": "ekip/film/ortak-poz-arsivi/karakter-hareketleri/yil-sonu/bulut-can/",
+    "referans": "ekip/kalite/minkino-gorsel-rehberi/pozlar/bulut/on.png",
+    "kareler": [
+      "assets/hazirlik/kres/bulut-can-0.webp",
+      "assets/hazirlik/kres/bulut-can-1.webp",
+      "assets/hazirlik/kres/bulut-can-2.webp",
+      "assets/hazirlik/kres/bulut-can-3.webp",
+      "assets/hazirlik/kres/bulut-can-4.webp",
+      "assets/hazirlik/kres/bulut-can-5.webp"
+    ],
+    "temas": [
+      250,
+      495
+    ],
+    "yon": "Seyirciye dönük, önden",
+    "olcek": 1.02,
+    "konum": [
+      1018,
+      815
+    ],
+    "sira": [
+      [
+        1,
+        2,
+        1,
+        0
+      ],
+      [
+        3,
+        4,
+        3,
+        0
+      ],
+      [
+        1,
+        5,
+        5,
+        0
+      ]
+    ],
+    "ms": [
+      68,
+      88,
+      100,
+      115
+    ]
+  },
+  "sasir": {
+    "kaynak": "bulut-sasir.png",
+    "temas": [
+      256,
+      485
+    ],
+    "yon": "kırmızı çana",
+    "olcek": 1.02,
+    "konum": [
+      1018,
+      815
+    ],
+    "sira": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "ms": [
+      62,
+      144,
+      153,
+      324,
+      170,
+      113
+    ]
+  }
+}

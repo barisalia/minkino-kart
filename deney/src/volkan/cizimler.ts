@@ -11,18 +11,31 @@ export function dizi(ad: string, adet: number): string[] {
   return a.every(var_) ? a : [];
 }
 
+/** Açılışta görünen çizimler (deney/index.html → vk-ilk-kalip ile aynı). Öbürleri ilk sahne açılınca yüklenir: ilk ekran onları beklemez. */
+export const ILK_SAHNE = ['volkan-fon', 'kino-hazir-0', 'lokum-ilk-0', 'ortu-ac-0', 'onluk', 'gozluk', 'kasik'] as const;
+let bekleyen: (() => void)[] | null = [];
+const sirayaKoy = (ad: string, is: () => void) => { if (bekleyen && !(ILK_SAHNE as readonly string[]).includes(ad)) bekleyen.push(is); else is(); };
+/** Bekletilen çizimleri (oyunun sonraki kareleri) yüklemeye başlatır. */
+export function kalanlariYukle() { const l = bekleyen ?? []; bekleyen = null; for (const f of l) f(); }
+
 /** Tek kare: resim (boyalıysa üstünde aynı biçimde maske, renk çarpılır). Çizim yoksa adı yazılı yer tutucu. */
 function kareEl(ad: string, boyali: boolean) {
   const el = document.createElement('div');
   el.className = 'vk-kare';
   const url = cizim(ad);
   if (!url) { el.dataset.ad = ad; return el; }
-  el.innerHTML = '<img src="' + url + '" alt="" draggable="false">';
+  const img = document.createElement('img');
+  img.alt = '';
+  img.draggable = false;
+  sirayaKoy(ad, () => { img.src = url; });
+  el.append(img);
   if (boyali) {
     const b = document.createElement('i');
     b.className = 'vk-boya';
-    b.style.setProperty('mask-image', 'url("' + url + '")');
-    b.style.setProperty('-webkit-mask-image', 'url("' + url + '")');
+    sirayaKoy(ad, () => {
+      b.style.setProperty('mask-image', 'url("' + url + '")');
+      b.style.setProperty('-webkit-mask-image', 'url("' + url + '")');
+    });
     el.append(b);
   }
   return el;

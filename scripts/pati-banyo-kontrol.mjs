@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { chromium } from '@playwright/test';
 
-const browser = await chromium.launch({channel:'msedge'});
+const browser = await chromium.launch({channel:'msedge',args:['--mute-audio']});
 const page = await browser.newPage({viewport:{width:667,height:375},hasTouch:true,reducedMotion:'reduce'});
 const url = (process.env.PATI_TEST_URL || 'http://localhost:5173') + '/pati/';
 const key='pati-yeni-ilerleme-v1';
@@ -23,7 +23,8 @@ try {
       para:15,gun:2,hayvanlar:{[id]:{gun:2,kirGun:3}},canta:{}
     })),[key,id]);
     await page.reload({waitUntil:'domcontentloaded'});
-    if(id.startsWith('tavsan'))await act('oda','bahce').click();
+    // Evde hayvan yoksa oyun zaten dostun odasında açılır.
+    await act('pet',id).waitFor();
     await act('pet',id).click();
     await act('banyo').press('Enter');
     assert.equal(await page.locator(':focus').getAttribute('data-key'),'firca');

@@ -47,7 +47,7 @@ async function yasVe(page: Page, yas: number, kayit: Record<string, unknown>, tu
 test('2–3 yaş: ilk açılışta harf boyanır; harf bir kez boyandıktan sonra resim gelir, dokunulan bölge dolar ve resim biter', async ({ page }) => {
   await yasVe(page, 3, { biten: [], son: '01', adimlar: { '01': 6 } }, { boya: { '01': 1 }, bul: {} });
   await page.goto('./alfabe/?test=1');
-  await page.locator('.at-harf[data-id="01"]').click();
+  await page.locator(':is(.at-harf,.hr-tas)[data-id="01"]').click();
   const kok = page.locator('.br');
   await expect(kok).toHaveAttribute('data-resim', 'ari');
   await expect(kok).toHaveAttribute('data-hazir', '1', { timeout: 15_000 });
@@ -75,7 +75,7 @@ test('2–3 yaş: ilk açılışta harf boyanır; harf bir kez boyandıktan sonr
 test('2–3 yaş: hiç boyanmamış harfte harfin kendisi boyanır (ilk içerik)', async ({ page }) => {
   await yasVe(page, 3, { biten: [], son: '01', adimlar: { '01': 6 } });
   await page.goto('./alfabe/?test=1');
-  await page.locator('.at-harf[data-id="01"]').click();
+  await page.locator(':is(.at-harf,.hr-tas)[data-id="01"]').click();
   await expect(page.locator('.boy-harf')).toBeVisible();
   await expect(page.locator('.br')).toHaveCount(0);
 });
@@ -93,7 +93,7 @@ test('Resimde Bul: ikinci kez oynanan harfte ikinci sahne ve kendi kayıtları; 
   const istekler: string[] = [];
   page.on('request', r => { if (/\/ses\/bul/.test(r.url())) istekler.push(r.url().split('/').pop()!); });
   await page.goto('./alfabe/?test=1');
-  await page.locator('.at-harf[data-id="01"]').click();
+  await page.locator(':is(.at-harf,.hr-tas)[data-id="01"]').click();
   await expect(page.locator('.rb')).toHaveAttribute('data-set', '2', { timeout: 15_000 });
   await expect(page.locator('.rb-hit[aria-label="Araba"]')).toHaveCount(1);
   await page.locator('.rb-hit[data-item="2"]').click();

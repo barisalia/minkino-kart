@@ -306,7 +306,7 @@ export const kitapKur: AdimKurucu<'kitap'> = (b) => {
   }
 
   // ---- 5 · köşe kıvrılır; çekince katmanlar yatar, kapak kapanır
-  const kose = dugme('ing-kt-kose', 'Kitabı kapat', () => { if (!koseSurukledi) void kapat(); }, h('span', { 'aria-hidden': 'true' }));
+  const kose = dugme('ing-kt-kose', 'Kitabı kapat', () => { if (!koseSurukledi) void kapat(); }, parca(EFEKT_CIZIMLERI.tirnak));
   kose.hidden = true;
   s.kitap.append(kose);
   let koseSurukledi = false;

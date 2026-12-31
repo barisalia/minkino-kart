@@ -1,0 +1,53 @@
+#sahne[data-deney=buz] .cm-bz-gunes{position:absolute;z-index:4;pointer-events:none}
+#sahne[data-deney=buz] .cm-buz-yeri{z-index:5}
+#sahne[data-deney=buz] .cm-bz-tahmin img{filter:drop-shadow(0 .4cqw 0 #fca621) drop-shadow(0 -.3cqw 0 #ffcf36)}
+#sahne[data-deney=buz] .cm-bz-birikti img{translate:0 36%}
+#sahne[data-deney=buz] .cm-buz.cm-tuzlu::after{inset:18% 34% auto;height:13%;background-size:35% 55%;rotate:-9deg}
+#sahne[data-deney=buz] .cm-buz.cm-tuzlu:is([data-hal=az],[data-hal=yarim],[data-hal=su])::after{display:none}
+#sahne[data-deney=buz] .cm-bz-geri{position:absolute;width:63%;height:auto;top:-4%;right:3%}
+#sahne[data-deney=buz] .cm-buz:not(.cm-tutuluyor),#sahne[data-deney=buz] .cm-buz-yeri:not(.cm-secilir,.cm-isaret) {animation:none}
+#sahne[data-deney=buz] .cm-buz-yeri.cm-yerde::after {z-index:-1}
+#sahne[data-deney=buz] .cm-tuzlu{pointer-events:auto}
+#sahne[data-deney=buz] .cm-eridi{pointer-events:none}
+#sahne[data-deney=buz] .cm-kum{touch-action:none;transform-origin:50% 50%}
+#sahne[data-deney=buz] .cm-bz-geri[hidden]{display:none}
+#sahne[data-deney=buz][data-izlenen] .cm-eridi{transition:none}
+#sahne[data-deney=buz] .cm-bz-izlenen::after{
+  box-shadow:0 0 0 .31cqw #ffd13d,0 0 0 .45cqw #574328;
+  background:#ffdc75;
+}
+.cm-bz-anlar{
+  position:absolute;z-index:1;box-sizing:border-box;border:.32cqw solid #211921;
+  border-radius:2.3cqw;background:#ffe19f;box-shadow:0 .36cqw #b37338;
+  display:flex;flex-direction:column;justify-content:space-around;align-items:center;
+  padding:1.2% .85%;touch-action:none
+}
+.cm-bz-yerler{display:flex;width:95%;height:46%;justify-content:space-around;align-items:center}
+.cm-bz-yerler button{
+  background:#fff7dc;box-sizing:border-box;border:.24cqw solid #282431;border-radius:2cqw;
+  width:29%;height:100%;padding:.45cqw;box-shadow:0 .32cqw #c27533;
+  cursor:pointer;touch-action:manipulation
+}
+.cm-bz-yerler button[aria-pressed=true]{
+  background:#8ae2ce;box-shadow:inset 0 .48cqw #44b7a4;translate:0 .24cqw
+}
+.cm-bz-yerler img,.cm-bz-zaman img{width:100%;height:100%;object-fit:contain;pointer-events:none}
+.cm-bz-zaman{
+  width:100%;height:46%;border-radius:1.1cqw;display:flex;align-items:center;
+  background:#214857;cursor:ew-resize;position:relative;touch-action:none;
+}
+.cm-bz-zaman span{
+  background:#f2fdff;display:grid;place-items:center;height:70%;width:17.6%;margin:0 1.2%;
+  border-radius:.64cqw;box-sizing:border-box;position:relative
+}
+.cm-bz-zaman span.an-secili{background:#ffe780;box-shadow:0 0 0 .38cqw #ff9a2c}
+.cm-bz-zaman img{position:absolute;inset:0}
+.cm-bz-zaman::after{
+  content:"";width:7%;height:13%;position:absolute;bottom:-6%;
+  left:calc(6.5% + var(--an)*20%);border:.22cqw solid #17171c;border-radius:10cqw;
+  background:#ffad20;box-sizing:border-box;pointer-events:none
+}
+@media(prefers-reduced-motion:no-preference){.cm-bz-zaman::after{transition:left .1s ease-out}}
+
+/* Gözlem şeridi rafın önünde durur: rafta parlayan "buz" kutusu şeridin kartlarının üstüne biniyordu. */
+#sahne:has(.cm-bz-anlar) .cm-raf-kutu{visibility:hidden}

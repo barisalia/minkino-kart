@@ -1,0 +1,7 @@
+.kime-parlak{filter:drop-shadow(4px 0 0 #fff) drop-shadow(-4px 0 0 #fff) drop-shadow(0 4px 0 #fff) drop-shadow(0 -4px 0 #fff) drop-shadow(0 0 12px #ff3f8f)}
+/* Görünmeyen duruş silinmez, yoksa ilk göründüğünde kare takılır. */
+.sahne[data-verilen] .kisi>img[style*="opacity: 0;"]{opacity:.0015!important}
+.sahne[data-verilen] .esya>img{animation:none}
+.sahne[data-verilen] .esya>img.tutuldu{opacity:0!important}
+/* Şapka olan kurbağa Lokum'un içinde taşınır. */
+.sahne[data-verilen] .kisi>.kisi{position:absolute}

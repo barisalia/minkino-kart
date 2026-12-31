@@ -4,7 +4,9 @@
 // KENDİSİNİ (transform değil, gerçek ölçü: sürükleme ve dokunma 1:1 kalır, cqw yazıları birlikte büyür) bu kutu ekranı dolduracak
 // kadar büyütüp kaydırır. Kutu hiç kırpılmaz; yalnız fonun kenarları ekran dışında kalır. Üst düğmeler ekranın köşesinde durur
 // (üstte 64 px'lik şerit onlara ayrılır). iPad'de ve dikeyde hiçbir şey değişmez; Ceren'in derslerinin kendi dünyası var.
-const EKRANLAR = new Set(['oyun', 'kule', 'menu', 'tangram', 'son']);
+// Sayı Kulesi kendi masasını ekrana kendisi yayar (stil.css, data-ekran=kule): kamera onu ikinci kez büyütünce kutular
+// köşe düğmelerinin altına ve ekranın dışına düşüyordu.
+const EKRANLAR = new Set(['oyun', 'menu', 'tangram', 'son']);
 const telefon = () => matchMedia('(orientation: landscape) and (max-height: 500px)').matches;
 /** Ekranın üstünde üst düğmelere ayrılan şerit, yanlarda ve altta pay (px). */
 const UST = 60, YAN = 3, ALT = 3;
@@ -112,7 +114,8 @@ export function telefonKamerasiKur(kok: HTMLElement) {
   }
   function olc(zorla = false) {
     if (basili) { bekleyen = true; return; }
-    if (!telefon() || !EKRANLAR.has(kok.dataset.ekran ?? '')) { kapat(); return; }
+    // Sayı Treni ana ekranı kendi dünyasıyla ekranı doldurur (tren-ana.ts): kamera yok.
+    if (!telefon() || !EKRANLAR.has(kok.dataset.ekran ?? '') || kok.querySelector('.tr-dunya')) { kapat(); return; }
     const r = kok.getBoundingClientRect();
     if (!r.width || !r.height) return;
     const alan = r.width * r.height;
@@ -130,7 +133,7 @@ export function telefonKamerasiKur(kok: HTMLElement) {
     // Yazı da oyunun parçası: panodaki soru sayısı, levha yazısı (kendi metni olan öğe).
     const yazili = (e: Element) => [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent!.trim());
     const parcalar = [...kok.querySelectorAll('img, svg, canvas, button, [role="button"], .oyuncak-adi, .tk-alan'), ...[...kok.querySelectorAll(':scope > *, :scope > * > *, :scope > * > * > *')].filter(boyali), ...[...kok.querySelectorAll('*')].filter(yazili)]
-      .filter((e) => !e.closest('.nav, .buyukler, .ilerleme, .cila-efekt, .cila-parilti, .cila-isik, svg svg') && !(e.tagName === 'svg' && e.closest('button')))
+      .filter((e) => !e.closest('.nav, .buyukler, .ilerleme, .bekleyen-el, .cila-efekt, .cila-parilti, .cila-isik, svg svg') && !(e.tagName === 'svg' && e.closest('button')))
       .filter(gor)
       // Yarısından çoğu sahnenin dışında olan parça sahneden çıkıyor ya da giriyor (kaydıraktan kayıp giden arkadaş): kutuya girmez.
       .filter((e) => sahneyeKirp(e.getBoundingClientRect(), r).pay >= 0.5);
@@ -182,7 +185,8 @@ export function telefonKamerasiKur(kok: HTMLElement) {
     if (basili || document.hidden || !kok.classList.contains('tk-acik')) return;
     const W = innerWidth, H = innerHeight, s = kok.getBoundingClientRect();
     const tasan = [...kok.querySelectorAll('img, button, [role="button"], strong')].some((e) => {
-      if (e.closest('.nav, .buyukler, .ilerleme')) return false;
+      // Yol gösteren el oyunun parçası değil: alt kenara uzanınca kamera geri çekilmez.
+      if (e.closest('.nav, .buyukler, .ilerleme, .bekleyen-el')) return false;
       const ham = e.getBoundingClientRect();
       if (ham.width < 4 || ham.height < 4) return false;
       const c = getComputedStyle(e);

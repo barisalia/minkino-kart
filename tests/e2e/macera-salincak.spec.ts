@@ -91,9 +91,16 @@ async function oyna(page: Page, yas: number, ekran: (ad: string) => Promise<unkn
   await bekle(300);
   await ekran('3-bir-daha');
   {
-    const m = await merkez(el(page, 'salincak'), 0.5, 0.5);
-    await page.mouse.move(m.x, m.y);
-    await page.mouse.down();
+    // salıncak sallanıyor: basış ona değene kadar yeniden denenir (değince .tutuluyor)
+    for (let i = 0; i < 20; i++) {
+      const m = await merkez(el(page, 'salincak'), 0.5, 0.5);
+      await page.mouse.move(m.x, m.y);
+      await page.mouse.down();
+      if (await page.locator('.tutuluyor').count()) break;
+      await page.mouse.up();
+      await bekle(130);
+    }
+    await expect(page.locator('.tutuluyor')).toHaveCount(1);
     await expect.poll(() => gorev(page), { timeout: T }).not.toBe('sus');
     await page.mouse.up();
   }
@@ -254,15 +261,15 @@ test('Salıncak Kimin: köşe çalıları kendi oranında (ayrı çizim, esnemez
     const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 3, isMobile: true, hasTouch: true, locale: 'tr-TR', baseURL: info.project.use.baseURL });
     const page = await ctx.newPage();
     await page.goto('./macera/?test=1&ekran=bolum&yas=5&bolum=salincak');
-    await expect(page.locator('.sl-kume')).toHaveCount(6);
+    // 15 Aralık'tan beri yalnız iki dış alt köşede (salincak.ts: Mila ve banktan uzak)
+    await expect(page.locator('.sl-kume')).toHaveCount(2);
     const kumeler = await page.locator('.sl-kume').evaluateAll((l) =>
-      l.map((e) => ({ ayri: e.classList.contains('sl-kume-ayri'), oran: (e as HTMLElement).offsetWidth / (e as HTMLElement).offsetHeight, boyut: getComputedStyle(e).backgroundSize })),
+      l.map((e) => ({ oran: (e as HTMLElement).offsetWidth / (e as HTMLElement).offsetHeight, boyut: getComputedStyle(e).backgroundSize })),
     );
     for (const k of kumeler) {
-      // ayrı çizim (assets/film/park/kume-sol|sag.webp, 1600×1018): kutu resmin oranında, resim kutuya sığar (gerilmez)
-      expect(k.ayri).toBe(true);
+      // ayrı çizim (assets/macera/salincak/kume-sol|sag.webp, 330×286): kutu resmin oranında, resim kutuya sığar (gerilmez)
       expect(k.boyut).toBe('contain');
-      expect(Math.abs(k.oran - 1600 / 1018)).toBeLessThan(0.03);
+      expect(Math.abs(k.oran - 330 / 286)).toBeLessThan(0.03);
     }
     await ctx.close();
   }

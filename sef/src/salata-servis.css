@@ -23,4 +23,4 @@
 .dilim-boy-ornegi[data-boy="2"]>img{width:88%;height:78%}.dilim-boy-ornegi[data-boy="4"]>img{width:60%;height:45%}
 .sebze-tadim .dilim-boy-ornegi{width:clamp(28px,7cqh,44px);height:100%}
 
-.ust .istasyondan-tepsiye{position:absolute;left:calc(clamp(40px,8.9cqh,67px) + max(7px,1cqw));background:#cbeddf}
+.ust .istasyondan-tepsiye{position:absolute;left:calc(clamp(56px,8.9cqh,67px) + max(7px,1cqw));background:#cbeddf}

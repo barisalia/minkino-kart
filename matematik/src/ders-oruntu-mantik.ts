@@ -7,8 +7,8 @@ export const ETKINLIKLER = ['renk', 'sekil', 'ses', 'kendi'] as const;
 export type Etkinlik = (typeof ETKINLIKLER)[number];
 export const ETKINLIK_ADI: Record<Etkinlik, string> = { renk: 'renk örüntüsü', sekil: 'şekil örüntüsü', ses: 'ses örüntüsü', kendi: 'kendi örüntün' };
 export type OYol = 'minik' | 'dort' | 'bes';
-/** 2–3 yaş renk, şekil, ses (AB, tek boşluk); 4 yaştan sonra iki boşluk ve sonunda kendi örüntüsü. */
-export const dersEtkinlikleri = (yol: OYol): readonly Etkinlik[] => (yol === 'minik' ? ETKINLIKLER.slice(0, 3) : ETKINLIKLER);
+/** Renk, şekil, ses: 2–3 yaş AB ve tek boşluk, 4 yaştan sonra iki boşluk. Doğrusu olmayan "kendi örüntün" kalktı (14 Aralık). */
+export const dersEtkinlikleri = (_yol: OYol): readonly Etkinlik[] => ETKINLIKLER.slice(0, 3);
 
 export const BAYRAKLAR = ['bayrak-kirmizi', 'bayrak-mavi', 'bayrak-sari'] as const;
 export const TASLAR = ['tas-kirmizi-daire', 'tas-mavi-kare', 'tas-sari-ucgen', 'tas-yesil-yildiz'] as const;
@@ -42,7 +42,9 @@ export const POZLAR = ['sira-goster', 'davul'] as const;
 export const GEREKLI_CIZIMLER: readonly string[] = ['bayram-sinifi', ...BAYRAKLAR, ...TASLAR, ...CALGILAR, ...POZLAR.map((p) => 'ceren-' + p), 'hatira-bayrak-dizisi'];
 export const GEREKLI_SESLER: readonly string[] = Object.keys(sozler);
 
-export type OruntuKaydi = { biten: Etkinlik[]; simdi: Etkinlik; tanitildi: boolean; bitti: boolean };
+export type OruntuKaydi = { biten: Etkinlik[]; simdi: Etkinlik; tanitildi: boolean; bitti: boolean;
+  kendiBayraklari?:[string,string];
+  yarim?:{yol:OYol; etkinlik:Etkinlik; secimler:string[]} };
 export const ORUNTU_KAYIT_ANAHTARI = 'minkino-matematik-ceren-oruntu-v1';
 export function kaydiCoz(metin: string | null, etkinlikler: readonly Etkinlik[] = ETKINLIKLER): OruntuKaydi {
   const bos: OruntuKaydi = { biten: [], simdi: etkinlikler[0], tanitildi: false, bitti: false };
@@ -51,7 +53,14 @@ export function kaydiCoz(metin: string | null, etkinlikler: readonly Etkinlik[] 
     if (!v || typeof v !== 'object') return bos;
     const biten = Array.isArray(v.biten) ? [...new Set(v.biten.filter((k): k is Etkinlik => (ETKINLIKLER as readonly string[]).includes(k)))] : [];
     const simdi = etkinlikler.includes(v.simdi as Etkinlik) ? (v.simdi as Etkinlik) : etkinlikler.find((k) => !biten.includes(k)) ?? etkinlikler[0];
-    return { biten, simdi, tanitildi: !!v.tanitildi, bitti: !!v.bitti && etkinlikler.every((k) => biten.includes(k)) };
+    const kayit:OruntuKaydi={ biten, simdi, tanitildi: !!v.tanitildi, bitti: !!v.bitti && etkinlikler.every((k) => biten.includes(k)) };
+    if(Array.isArray(v.kendiBayraklari)&&v.kendiBayraklari.length===2&&v.kendiBayraklari.every(ad=>BAYRAKLAR.some(b=>b===ad)))kayit.kendiBayraklari=v.kendiBayraklari;
+    const y=v.yarim;
+    if(y && ['minik','dort','bes'].includes(y.yol) && y.etkinlik===simdi && Array.isArray(y.secimler)&&y.secimler.length<=2){
+      const d=y.etkinlik==='kendi'?undefined:desen(y.etkinlik,y.yol);
+      if(y.secimler.every((ad,i)=>d?i<d.bosluk&&beklenen(d,i)===ad:BAYRAKLAR.some(b=>b===ad)))kayit.yarim=y;
+    }
+    return kayit;
   } catch { return bos; }
 }
 export const siradaki = (k: OruntuKaydi, etkinlikler: readonly Etkinlik[]) => etkinlikler.find((x) => !k.biten.includes(x));

@@ -1,5 +1,5 @@
 import {h} from '../../src/ui/dom';
-import {dugme,ikon} from './gorsel';
+import {dugme} from './gorsel';
 import './pastane-krema.css';
 
 const dosyalar=import.meta.glob<string>('../../assets/sef/krema/*.webp',{eager:true,query:'?url',import:'default'});
@@ -17,7 +17,7 @@ export function kekHamurunuDok(ilk:number,kaydet:(oran:number)=>void,bitir:()=>v
   const svg=document.createElementNS(svgNs,'svg');svg.setAttribute('viewBox','0 0 100 100');svg.setAttribute('preserveAspectRatio','none');svg.setAttribute('aria-hidden','true');svg.classList.add('kek-akis');
   const yol=document.createElementNS(svgNs,'path');svg.append(yol);
   const kase=dugme('Hamuru kek kalıbına dök','kek-kase',cizim('kase','kek-kase-cizim'),h('i.kek-agiz'));
-  const el=h('span.kek-el',{'aria-hidden':true},ikon('el'));kase.append(el);
+  kase.dataset.el='';
   const kalip=kekKalibi(miktar);kap.append(kalip,svg,kase);
   let bas:{x:number;y:number;hareket:boolean}|undefined;
   function goster(){
@@ -44,7 +44,7 @@ export function kekHamurunuDok(ilk:number,kaydet:(oran:number)=>void,bitir:()=>v
   }
   function baslat(){cancelAnimationFrame(raf);son=0;raf=requestAnimationFrame(aralik);}
   function dur(){cancelAnimationFrame(raf);tap=false;aci=0;goster();kaydet(miktar);}
-  kase.onpointerdown=e=>{if(e.button!==0||!e.isPrimary||bitti)return;if(tap){dur();return;}bas={x:e.clientX,y:e.clientY,hareket:false};tap=false;aci=0;kase.setPointerCapture(e.pointerId);baslat();};
+  kase.onpointerdown=e=>{if(e.button!==0||!e.isPrimary||bitti)return;if(tap)return;bas={x:e.clientX,y:e.clientY,hareket:false};tap=false;aci=0;kase.setPointerCapture(e.pointerId);baslat();};
   kase.onpointermove=e=>{
     if(!bas)return;
     const dx=e.clientX-bas.x,dy=e.clientY-bas.y;
@@ -68,8 +68,8 @@ export function tartKremasiniYay(resim:(id:string,sinif?:string)=>HTMLImageEleme
   const c=h('canvas.tart-krem-izi',{width:360,height:226,'aria-hidden':true});
   const firca=c.getContext('2d')!;
   const kasik=cizim('tartkasik','tart-spatula');
-  const sonraki=h('i.tart-krem-hedef',{'aria-hidden':true});
-  tus.append(c,sonraki,kasik);
+  tus.append(c,kasik);
+  tus.dataset.el='25,35 75,35 70,55 30,55 50,66';
   const noktalar=kremaIziniOku(eski);
   const hedefler:KremaNoktasi[]=[];
   for(let j=0;j<8;j++)for(let i=0;i<12;i++){
@@ -89,10 +89,16 @@ export function tartKremasiniYay(resim:(id:string,sinif?:string)=>HTMLImageEleme
     if(tabaka.complete&&tabaka.naturalWidth){firca.globalCompositeOperation='source-in';firca.drawImage(tabaka,0,0,1,1);}
     firca.restore();
     const eksikler=hedefler.filter(p=>!kaplanan(p));tus.dataset.kaplama=String(Math.round((1-eksikler.length/hedefler.length)*100));
-    if(eksikler.length===0&&!tamam){
-      tamam=true;tus.dataset.tamam='true';kaydet(noktalar);sonKontrol(tus,bitir);return;
+    // Kenarda kalan ince boşluk aranmaz: tart büyük ölçüde örtülünce krema tamamdır.
+    if(eksikler.length&&eksikler.length<hedefler.length){
+      const yol=[eksikler[0],eksikler[eksikler.length>>1],eksikler.at(-1)!];
+      tus.dataset.el=yol.map(p=>Math.round(p.x*100)+','+Math.round(p.y*100)).join(' ');
     }
-    if(eksikler.length)kon(sonraki,eksikler[0]);
+    if(eksikler.length<=hedefler.length*.22&&!tamam){
+      tamam=true;delete tus.dataset.el;
+      if(eksikler.length){noktalar.push(...eksikler.slice(0,420-noktalar.length));boya();}
+      tus.dataset.tamam='true';kaydet(noktalar);sonKontrol(tus,bitir);return;
+    }
   }
   function sur(p:KremaNoktasi){
     if(tamam||!kremaliYol(p.x,p.y))return;
@@ -105,10 +111,16 @@ export function tartKremasiniYay(resim:(id:string,sinif?:string)=>HTMLImageEleme
     kon(kasik,p);son=p;boya();
     if(noktalar.length-sonKayit>=6){sonKayit=noktalar.length;kaydet(noktalar);}
   }
+  let basX=0,basY=0,surdu=false;
   const konum=(e:PointerEvent)=>{const r=tus.getBoundingClientRect();return {x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height};};
-  tus.onpointerdown=e=>{if(!e.isPrimary||e.button!==0||tamam)return;son=undefined;tus.setPointerCapture(e.pointerId);sur(konum(e));};
-  tus.onpointermove=e=>{if(tus.hasPointerCapture(e.pointerId))sur(konum(e));};
-  tus.onpointerup=tus.onpointercancel=tus.onlostpointercapture=()=>{son=undefined;kaydet(noktalar);};
+  tus.onpointerdown=e=>{if(!e.isPrimary||e.button!==0||tamam)return;son=undefined;surdu=false;basX=e.clientX;basY=e.clientY;tus.setPointerCapture(e.pointerId);sur(konum(e));};
+  tus.onpointermove=e=>{if(!tus.hasPointerCapture(e.pointerId))return;if(Math.hypot(e.clientX-basX,e.clientY-basY)>8)surdu=true;sur(konum(e));};
+  const dokun=(kez:number)=>{
+    // Dokunmak da iş görür: kaşık boş kalan yerlere sürülür.
+    for(let i=0;i<kez&&!tamam;i++){const p=hedefler.find(x=>!kaplanan(x));if(!p)break;son=undefined;sur({x:Math.min(.78,p.x+.06),y:Math.min(.62,p.y+.05)});son=undefined;sur(p);}
+  };
+  tus.onpointerup=()=>{if(!tamam)dokun(surdu?1:4);son=undefined;kaydet(noktalar);};
+  tus.onpointercancel=tus.onlostpointercapture=()=>{son=undefined;kaydet(noktalar);};
   tus.onclick=e=>{if(e.detail===0){son=undefined;const p=hedefler.find(x=>!kaplanan(x));if(p)sur(p);kaydet(noktalar);}};
   tabaka.onload=boya;kon(kasik,dag);boya();return tus;
 }

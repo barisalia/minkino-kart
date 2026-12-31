@@ -29,7 +29,8 @@ describe('Paket Doktor-Y7: çizim adları, ölçüler ve kare dizileri brief\'le
     for (const ad of KARIN_DOSYALAR) expect(brief, ad).toContain('`' + ad + '`');
     expect(Object.keys(TUVAL).sort()).toEqual([...KARIN_DOSYALAR].sort());
     expect(brief).toContain('80 çizim');
-    expect(OPAK).toEqual(['karin-fon']);
+    expect(brief).toContain('`karin-rontgen`** (opak)');
+    expect(OPAK).toEqual(['karin-fon', 'karin-rontgen']);
   });
   it('sayfa başına en çok 8; on iki sayfa; toplam 80; her sayfanın adları başlığında', () => {
     const sayfalar = [...brief.matchAll(/^### Sayfa \d+ · [^\n]*?\((\d+)[,)][^\n]*→ ([^\n]+)$/gm)];

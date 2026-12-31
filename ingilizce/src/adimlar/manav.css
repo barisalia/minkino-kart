@@ -1,0 +1,49 @@
+.ing-manav { position:absolute; inset:0; overflow:hidden; isolation:isolate; container-type:size; color:#272019 }
+.ing-manav>img { position:absolute; width:100%; height:100%; object-fit:fill; inset:0 }
+.ing-manav .ing-manav-polly { position:absolute; left:3%; top:23%; width:21%; height:45%; pointer-events:none }
+.ing-manav-balon { position:absolute; top:22%; left:25%; max-width:70%; display:flex; align-items:center; gap:1cqw; padding:1.4cqh 1.4cqw; border:2px solid #282019; border-radius:2.4cqw; background:#fff9e8 }
+.ing-manav-balon:before { content:''; position:absolute; left:-.9cqw; bottom:17%; width:1.5cqw; height:1.5cqw; background:inherit; border-left:2px solid; border-bottom:2px solid; transform:rotate(35deg) }
+.ing-manav-balon strong {font-size:clamp(16px,3cqw,36px); line-height:1.15}
+.ing-manav-ipucu:empty {display:none}
+.ing-manav-ipucu img {display:block; width:7cqw; height:10cqh; object-fit:contain}
+.ing-manav button {cursor:pointer; color:inherit; font:inherit; touch-action:manipulation}
+.ing-manav-raf {position:absolute; left:4%; width:65%; top:56%; height:26%; display:flex; justify-content:space-evenly; align-items:end}
+.ing-manav-urun {position:relative; width:28%; height:100%; background:transparent; border:0; padding:0; display:grid; grid-template:100%/100%; justify-items:center; align-items:start}
+.ing-manav-urun:before {content:'';position:absolute; left:10%; bottom:-10%; width:80%; aspect-ratio:480/169; background:url('../../../assets/ingilizce/oyun/manav/tabak.webp') 50% 50%/100% 100% no-repeat}
+.ing-manav-urun img {position:relative; top:16%; width:100%; height:91%; object-fit:contain; object-position:50% 100%; transition:translate .15s}
+.ing-manav-urun:active img {translate:0 -4px}
+.ing-manav-torba {position:absolute; right:6%; bottom:14%; height:36%; aspect-ratio:700/760; transition:transform .75s ease-in-out; pointer-events:none}
+.ing-manav-kat {position:absolute; inset:0; width:100%; height:100%}
+.ing-manav-urunler {position:absolute; inset:-4% 9% 38%; display:grid; grid-template-columns:repeat(4,1fr); align-items:end}
+.ing-manav-urunler img {width:165%;max-width:none;height:100%; object-fit:contain;position:relative; left:-25%}
+.ing-manav-teslim .ing-manav-torba {transform:translate(-245%,-5%)}
+.ing-manav button:focus-visible {outline:3px solid #185bc0; outline-offset:3px}
+.ing-manav button.ing-manav-urun {touch-action:none}
+.ing-manav-urun.elde img {opacity:.25}
+.ing-manav .ing-vapur-tasinan img {object-position:center;translate:none}
+.ing-manav-torba.hedef {filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 6px #ff5fa2)}
+@media(prefers-reduced-motion:reduce) {.ing-manav * {transition:none!important}}
+.ing-oyunduzeni.ing-manav-istek {background-size:100% 100%;background-position:center;container-type:size}
+.ing-kur.ing-manav-istek .ing-masa {position:absolute;inset:0;width:100%;height:100%;max-width:none;display:block;padding:0}
+.ing-manav-istek .ing-masa:before,.ing-manav-istek .ing-masa:after {display:none}
+.ing-kur.ing-manav-istek .ing-kur-resim {position:absolute;left:27%;top:22%;width:16%;height:30%;padding:0}
+.ing-manav-alisveris-listesi {width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1%;background:#fff8dd;border:2px solid #392b22;border-radius:14px}
+.ing-manav-alisveris-listesi img {height:71%;max-width:90%;object-fit:contain}
+.ing-manav-alisveris-listesi small {font-weight:800;font-size:clamp(10px,1.6cqw,20px)}
+.ing-kur.ing-manav-istek .ing-kur-serit {position:absolute;left:45%;top:25%;width:34%;height:24%;align-items:center;box-sizing:border-box}
+.ing-kur.ing-manav-istek .ing-kur-yuva {width:46%;height:90%}
+.ing-manav-istek .ing-kur-yuva .ing-tas {width:100%;height:100%;min-height:0;padding:1%;display:flex;align-items:center;justify-content:center;flex-direction:column}
+.ing-manav-istek .ing-kur-yuva .ing-tas strong {font-size:clamp(13px,1.7cqw,22px)}
+.ing-manav-istek .ing-kur-yuva .ing-tas-resim {max-width:100%;height:55%}
+.ing-kur.ing-manav-istek .ing-kur-taslar,.ing-kur.ing-manav-istek .ing-kur-alt {position:absolute;left:18%;width:57%;bottom:15%;height:24%;display:flex;align-items:center;justify-content:center;gap:2%}
+.ing-kur.ing-manav-istek .ing-kur-alt:empty,.ing-kur.ing-manav-istek .ing-kur-taslar[hidden]{display:none}
+.ing-kur.ing-manav-istek .ing-kur-taslar .ing-tas {width:30%;height:94%;min-height:44px}
+.ing-manav-istek .ing-yan {position:absolute;inset:auto auto 33% 3%;width:19%;height:40%;display:block}
+.ing-manav-istek .ing-yan>:not(.ing-polly-dugme) {display:none}
+.ing-manav-istek .ing-yan .ing-polly-dugme,.ing-manav-istek .ing-yan .ing-kisi {position:absolute;inset:0;width:100%;height:100%}
+.ing-manav-istek .ing-manav-torba {height:32%;right:4%}
+.ing-manav-digerleri {position:absolute;left:80%;right:2%;top:31%;display:flex;gap:4px;align-items:center;justify-content:center}
+.ing-manav-digerleri[hidden],.ing-manav-digerleri:empty {display:none}
+.ing-manav-liste-sec {display:grid;place-items:center;width:clamp(44px,5.4cqw,62px);height:clamp(44px,8cqh,62px);padding:3px;border:2px solid #392b22;border-radius:12px;background:#fff8dd}
+.ing-manav-liste-sec img {width:100%;height:100%;object-fit:contain}
+

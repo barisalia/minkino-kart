@@ -4,6 +4,8 @@
 import { kutuTurlari } from './harf-kutusu-kartlari';
 import { havuzDersKartlari } from './sozcuk-havuzu';
 import { yasGrubu } from './yas-grubu';
+import { yeniIcerikSirasi } from './ikinci-tur';
 
 type Ders = Parameters<typeof kutuTurlari>[0];
-export const dersKutuTurlari = (ders: Ders) => kutuTurlari(ders, 3, Math.random, havuzDersKartlari(ders.upper, yasGrubu));
+// Yeni tur (harf Keşfet'i bir kez bitirince, ikinci-tur.ts 'kesfet'): Keşfet, Ses Balonları ve "Harf canlanır" başka iki sözcükle.
+export const dersKutuTurlari = (ders: Ders) => kutuTurlari(ders, 3, Math.random, havuzDersKartlari(ders.upper, yasGrubu), undefined, yeniIcerikSirasi('kesfet', ders.id));

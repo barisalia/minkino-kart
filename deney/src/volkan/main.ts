@@ -10,24 +10,36 @@
 // 1 sn'den uzun boşluk yok, açılışta 1 sn içinde ne yapılacağı belli, bitiş sevinci en çok 2 sn, karakterler canlı, yanlış komik.
 // Çizimler (Astra, assets/deney/volkan/) temel takım tamam değilse sayfa açılmaz; kare dizileri geldikçe kendiliğinden bağlanır.
 // Test kipinde (?test=1) çizimsiz görünüm; ?atla=1 hazırlığı ve malzemeyi atlar.
+import { deneyEli } from '../el';
 import { sesiAc } from '../../../src/audio/ses';
+import { cevir } from '../../../src/dil/tercih';
 import { sesMotorunuAc } from '../../../src/audio/motor';
 import { menuYasiOku } from '../../../src/engine/menu-yas';
 import { geriDinle } from '../../../src/kabuk/yon';
 import { anaMenuyeDon } from '../../../src/uygulama';
-import { fonTasmasiKur } from '../../../matematik/src/fon-tasma';
-import { BOYA, KOLBA_EN_COK, RENKLER, Tezgah, bilesenleri, karisim, tuttu, type Hedef, type Karisim, type Patlama, type Renk, type Yas } from './karisim';
+import { labHazir } from '../lab/hazir';
+import { dugmeCizimi } from '../dugme';
+import { canliDugmeSus } from '../../../src/ui/canli-dugme';
+import { odaya, bitir } from '../lab/gecis';
+import { sec as deneySec, oku } from '../lab/akis';
+import { ingilizce } from '../../../src/dil';
+import { sesVar, soyle as yeniSoz } from '../ceren/ses';
+import kirmiziTop from '../../../assets/deney/parkur/top.webp?url';
+import { bantlariHazirla, fonTasmasiKur } from '../../../matematik/src/fon-tasma';
+import { BOYA, KOLBA_EN_COK, RENKLER, Tezgah, VOLKAN_RENK_ANAHTARI, bilesenleri, karisim, renkEkle, tahminSecenekleri, tuttu, volkanKaydiTemiz, type Hedef, type Karisim, type Patlama, type Renk, type VolkanKaydi, type Yas } from './karisim';
 import { CEKMECEDE, MALZEMELER, Senaryo, cikartmaRengi, type HazirlikAdimi, type Malzeme, type Secim } from './senaryo';
 import {
-  BIRIKINTILER, BIRIKINTI_BOYU, DEFTER, DEFTER_RAF, DEFTER_YENI, DEV_KRATER, DEV_OLCEK, DEV_VOLKAN, FON, GOZLUK, KARBONAT, KASIK,
+  BIRIKINTILER, BIRIKINTI_BOYU, DEFTER, DEFTER_YENI, DEV_KRATER, DEV_OLCEK, DEV_VOLKAN, FON, GOZLUK, KARBONAT, KASIK,
   KASIK_CANAK, KAVANOZ, KAVANOZ_AGZI, KINO, KINO_GOGUS, KOLBA, VOLKAN, KOLBA_AGZI, KOLBA_SIVI, KOPUK, KRATER, LOKUM, LOKUM_EL, MALZEME_YERI,
-  ONLUK, ORTU, RAF_BOYU, SECIM_DEV, SECIM_RENK, SEPET, SISELER, SISE_AGZI, SUNGER, TARIF, TARIF_DAMLALAR, TASIMA_OLCEGI, TEZGAH_Y,
+  ONLUK, ORTU, SECIM_DEV, SECIM_RENK, SEPET, SISELER, SISE_AGZI, SUNGER, TAHMIN_DAMLALAR, TAHMIN_RAF, TARIF, TARIF_DAMLALAR, TASIMA_OLCEGI, TEZGAH_Y,
   merkez, yuvaIsigi, type Kutu, type Nokta,
 } from './geometri';
 import {
-  GIYINME, KINO_POZLARI, KINO_YEDEK, Kareler, LOKUM_POZLARI, LOKUM_YEDEK, TEMEL, cizim, dizi, pozCiz, resimEl, var_,
+  GIYINME, ILK_SAHNE, KINO_POZLARI, KINO_YEDEK, Kareler, LOKUM_POZLARI, LOKUM_YEDEK, TEMEL, cizim, dizi, kalanlariYukle, pozCiz, resimEl, var_,
 } from './cizimler';
-import { dizi as sozDizisi, dongu, efekt, kuyruguBosalt, sesKaydi, sesleriYukle, sirayla, soyle, sozuUnut, type Soz } from './ses';
+import { ortakSoz, dizi as sozDizisi, dongu, efekt, konusuyor, kuyruguBosalt, sesKaydi, sesleriYukle, sirayla, soyle, sozuUnut, type Soz } from './ses';
+import { AkiciPozlar, KOPUK_KUTU, KopukAkisi, type Dolu } from './akici';
+import { coz } from '../coz';
 import './stil.css';
 
 const ARAMA = new URLSearchParams(location.search);
@@ -42,7 +54,8 @@ function yasi(): Yas {
   return y <= 3 ? 'minik' : y === 4 ? 'dort' : 'bes';
 }
 const YAS = yasi();
-const dugmeResimleri = import.meta.glob<string>('../../../assets/hazirlik/dugmeler/{ev,dinle,tekrar}.webp', { eager: true, query: '?url', import: 'default' });
+const gorev = deneySec('volkan',ARAMA.get('deney'));
+const buyuk = gorev === 'v2';
 
 // ----- Sahne (16:9; iPad ve telefonda kalan bantları fonun kendi kenarı doldurur) -----
 const kok = document.querySelector<HTMLElement>('#sahne')!;
@@ -50,7 +63,22 @@ kok.dataset.yas = YAS;
 if (TEST) kok.classList.add('vk-test');
 const fon = cizim('volkan-fon');
 kok.style.backgroundImage = fon ? 'url("' + fon + '")' : 'none';
-fonTasmasiKur(kok, { yanlar: 'uzat' });
+// iPad ve telefonda sahnenin dışı: Astra'nın dört yana uzayan duvarı ve zemini (volkan-fon-uzun, 2040 × 1254; volkan-fon
+// (184, 156)'da). Yoksa fonun kendi kenarı uzar (fon-tasma). Yönetici 26 Kasım: iPad'de üst yarı bomboş mor duvar kalmasın.
+const fonUzun = cizim('volkan-fon-uzun');
+if (fonUzun) {
+  const u = document.createElement('div');
+  u.className = 'vk-fon-uzun';
+  u.style.backgroundImage = 'url("' + fonUzun + '")';
+  document.body.prepend(u);
+  const olc = () => {
+    const r = kok.getBoundingClientRect(), s = r.width / FON.w;
+    Object.assign(u.style, { left: r.left - 184 * s + 'px', top: r.top - 156 * s + 'px', width: 2040 * s + 'px', height: 1254 * s + 'px' });
+  };
+  olc();
+  addEventListener('resize', olc);
+  requestAnimationFrame(olc);
+} else fonTasmasiKur(kok, { yanlar: 'ham' });
 
 function yer(k: Kutu, el: HTMLElement, ust: Kutu = { x: 0, y: 0, w: FON.w, h: FON.h }) {
   el.style.left = ((k.x - ust.x) / ust.w) * 100 + '%';
@@ -86,8 +114,23 @@ class Efekt {
     if (kutu) yer(kutu, this.k.el);
     if (renk) boya(this.k.el, renk);
     this.k.el.classList.add('acik');
-    if (this.k.bos) birKez(this.k.el, 'puf', ms * 3);
-    await this.k.oynat(ms, bekle);
+    if (this.k.bos || AZ_HAREKET) {
+      if (this.k.bos) birKez(this.k.el, 'puf', ms * 3);
+      await this.k.oynat(ms, bekle);
+    } else {
+      // Kareler birbirinin içinden büyüyerek geçer (sert kare değişimi yok); sonuncusu büyüyüp söner.
+      const n = this.k.kareler.length;
+      this.k.kareler.forEach((e, i) => {
+        e.getAnimations().forEach((a) => a.cancel());
+        // Yenisi eskisi dolu dururken gelir, eskisi sonra kısacık söner: soluk çift görüntü kalmaz.
+        const ilk = i === 0, son = i === n - 1;
+        e.animate([
+          { opacity: ilk ? 1 : 0, transform: ilk ? 'scale(.45)' : 'scale(.9)' }, { opacity: 1, transform: ilk ? 'scale(.78)' : 'scale(.93)', offset: 0.14 },
+          { opacity: 1, transform: 'scale(1.02)', offset: son ? 0.5 : 0.58 }, { opacity: 0, transform: son ? 'scale(1.14)' : 'scale(1.04)', offset: son ? 1 : 0.7 }, { opacity: 0, transform: 'scale(1.14)' },
+        ], { duration: ms * 2.6, delay: i * ms * 1.15, easing: 'linear' });
+      });
+      await bekle(ms * 2.6 + (n - 1) * ms * 1.15);
+    }
     this.k.el.classList.remove('acik');
   }
 }
@@ -100,17 +143,23 @@ class Karakter {
   temel: [string, string];
   simdi = '';
   private geri = 0;
+  private readonly akici: AkiciPozlar;
   constructor(sinif: string, kutu: Kutu, adlar: string[], private yedek: Record<string, string>, temel: [string, string]) {
     // Kap tezgâh çizgisinde kırpar: eğilen Lokum tezgâhın arkasına iner.
     this.kap = ekle(document.createElement('div'), { x: kutu.x, y: 0, w: kutu.w, h: TEZGAH_Y });
     this.kap.className = 'vk-oge vk-karakter-kap ' + sinif + '-kap';
     this.el = ekle(document.createElement('div'), kutu, this.kap, { x: kutu.x, y: 0, w: kutu.w, h: TEZGAH_Y });
     this.el.className = 'vk-oge vk-karakter ' + sinif;
+    this.akici = new AkiciPozlar(kutu.w, kutu.h, AZ_HAREKET);
+    // Nefes pozların ortak kabında: poz değişince baştan başlamaz.
+    const ic = tamBoy(document.createElement('div'));
+    ic.className = 'vk-oge vk-karakter-ic';
+    this.el.append(ic);
     for (const ad of adlar) {
       const c = pozCiz(ad, yedek);
       if (this.pozlar.has(c)) continue;
       const e = tamBoy(resimEl(c, 'vk-poz'));
-      this.el.append(e);
+      ic.append(e);
       this.pozlar.set(c, e);
     }
     this.temel = temel;
@@ -121,7 +170,7 @@ class Karakter {
     const c = pozCiz(ad, this.yedek);
     this.simdi = ad;
     this.el.dataset.poz = ad;
-    for (const [k, e] of this.pozlar) e.classList.toggle('acik', k === c);
+    this.akici.gec(c, this.pozlar.get(c)!);
     clearTimeout(this.geri);
     if (sure) this.geri = window.setTimeout(() => this.poz(this.temel[0]), sure);
   }
@@ -140,7 +189,11 @@ class Karakter {
     for (const k of kareler) { this.poz(k); await bekle(ms); }
   }
   tepki() { birKez(this.el, 'tepki', 300); }
+  /** Sevinçle zıplar: bel tezgâhın arkasında kalır, beden yay gibi uzayıp kısalır. */
+  hopla(kac = 1, guc = 1) { this.akici.hopla(kac, guc); }
 }
+/** Lokum'un sevinci: güler ve zıplar (eski "lokum-zipla" çizimi tezgâhın üstünde yarım beden havada duruyordu). */
+function lokumSevin(sure = 0, kac = 3) { lokum.poz('lokum-gul', sure); lokum.hopla(kac); }
 const kinoDiziler = Object.entries(GIYINME).filter(([a]) => a.startsWith('kino')).flatMap(([a, n]) => Array.from({ length: n }, (_, i) => a + '-' + i));
 const lokumDiziler = Object.entries(GIYINME).filter(([a]) => a.startsWith('lokum')).flatMap(([a, n]) => Array.from({ length: n }, (_, i) => a + '-' + i));
 const kino = new Karakter('vk-kino', KINO, [...KINO_POZLARI, ...kinoDiziler], KINO_YEDEK, ['kino-hazir-0', 'kino-hazir-1']);
@@ -156,7 +209,12 @@ function lokumEgil(egil: boolean) {
 const onlukEl = ekle(resimEl('onluk', 'vk-onluk vk-tasinir'), ONLUK);
 const gozlukEl = ekle(resimEl('gozluk', 'vk-gozluk vk-tasinir'), GOZLUK);
 const tarifEl = ekle(resimEl('tarif-kart', 'vk-tarif'), TARIF);
-const tarifDamla = TARIF_DAMLALAR.map((d) => ekle(resimEl('damla', 'vk-damla', true), { x: d.x - d.w / 2, y: d.y - d.h / 2, w: d.w, h: d.h }, tarifEl, { x: 0, y: 0, w: TARIF.w, h: TARIF.h }));
+// Kırmızı ve mavi damlanın kendi çizimi var; öbür renkler gri damlanın boyanmışı (stil.css → .vk-damla-hazir).
+const tarifDamla = TARIF_DAMLALAR.map((d) => {
+  const el = resimEl('damla', 'vk-damla', true);
+  for (const r of ['kirmizi', 'mavi'] as const) if (var_('damla-' + r)) { const h = resimEl('damla-' + r, 'vk-damla-hazir'); h.dataset.hazir = r; el.append(h); }
+  return ekle(el, { x: d.x - d.w / 2, y: d.y - d.h / 2, w: d.w, h: d.h }, tarifEl, { x: 0, y: 0, w: TARIF.w, h: TARIF.h });
+});
 
 // ----- Tezgâh: örtü (açılış kareleri; yoksa serili örtü soldan açılır) -----
 const ortuK = new Kareler(dizi('ortu-ac', 3), 'vk-ortu', { ad: 'ortu-ac-0…2' });
@@ -191,6 +249,20 @@ const siseEl = {} as Record<Renk, HTMLElement>;
 for (const r of RENKLER) siseEl[r] = ekle(resimEl('sise-' + r, 'vk-sise'), SISELER[r], sepetEl, SEPET);
 sepetEl.append(tamBoy(resimEl('sepet-on', 'vk-sepet-on')));
 const MALZEME_EL: Record<Malzeme, HTMLElement> = { volkan: volkanEl, kolba: kolbaEl, kavanoz: kavanozEl, sepet: sepetEl };
+// Oturtma (yönetici 26 Kasım): tepside duran her nesnenin altında tek, yumuşak, kenarı belirgin temas gölgesi (tabanının eninde).
+// Gölge nesnenin hemen önünde (DOM'da) durur; nesne saklıyken, kalkınca ya da Lokum taşırken görünmez (stil.css .vk-golge).
+function golgeKoy(el: HTMLElement, k: Kutu, sol: number, sag: number, ad: string) {
+  const g = document.createElement('div');
+  g.className = 'vk-oge vk-golge vk-golge-' + ad;
+  ekle(g, { x: k.x + k.w * sol, y: k.y + k.h - 16, w: k.w * (1 - sol - sag), h: 30 });
+  el.before(g);
+}
+golgeKoy(sepetEl, SEPET, 0.02, 0.02, 'sepet');
+golgeKoy(kolbaEl, KOLBA, 0.06, 0.06, 'kolba');
+golgeKoy(volkanEl, VOLKAN, 0.03, 0.03, 'volkan');
+golgeKoy(devVolkanEl, DEV_VOLKAN, 0.03, 0.03, 'dev');
+golgeKoy(kavanozEl, KAVANOZ, 0.04, 0.04, 'kavanoz');
+golgeKoy(kasikEl, { x: KASIK.x, y: KASIK.y - 4, w: KASIK.w, h: KASIK.h }, 0.06, 0.06, 'kasik');
 
 // ----- Köpük (tek tuvalde kare dizileri; boyanır) -----
 const KOPUK_DIZI = { dogus: 3, tas: 3, ak: 3, birik: 3, kabar: 2, sonum: 2, fiskir: 2 } as const;
@@ -205,6 +277,9 @@ for (const [ad, n] of Object.entries(KOPUK_DIZI) as [KopukDizi, number][]) {
 // Diziler gelmediyse tek köpük çizimi (kabar-0) CSS ile kabarır.
 const kopukYedek = tamBoy(resimEl('kopuk-kabar-0', 'vk-kopuk-yedek', true));
 kopukKap.append(kopukYedek);
+const kopukKareleri: Record<string, HTMLElement> = {};
+for (const [ad, k] of Object.entries(kopukK)) if (!k.bos) k.kareler.forEach((e, i) => { e.classList.remove('acik'); kopukKareleri[ad + '-' + i] = e; });
+const kopukAkisi = new KopukAkisi(kopukKareleri);
 const KOPUK_TAM = (['dogus', 'tas', 'ak', 'birik', 'kabar', 'sonum'] as const).every((d) => !kopukK[d].bos);
 // Krater üstünde serpinti (köpük patlarken ince damlacık sisi; buhar değil).
 const serpinti = new Kareler(dizi('serpinti', 2), 'vk-serpinti', { ad: 'serpinti-0…1' });
@@ -219,13 +294,17 @@ const birikintiEl = BIRIKINTILER.map((n, i) => {
 const tozEf = new Efekt('toz', 2, 'vk-toz', { x: 0, y: 0, w: 420, h: 150 });
 const pufEf = new Efekt('puf', 2, 'vk-puf', { x: 0, y: 0, w: 220, h: 200 });
 const cinEf = new Efekt('cin', 1, 'vk-cin', { x: KOLBA.x - 40, y: KOLBA.y - 30, w: 330, h: 380 });
-const tozDokEf = new Efekt('toz-dok', 2, 'vk-toz-dok', { x: KRATER.x - 60, y: KRATER.y - 140, w: 120, h: 140 });
 const sicramaEf = BIRIKINTILER.map(() => new Efekt('sicrama', 3, 'vk-sicrama', { x: 0, y: 0, w: 260, h: 200 }, true));
 const kraterSicrama = new Efekt('sicrama', 3, 'vk-sicrama', { x: KRATER.x - 260, y: KRATER.y - 380, w: 520, h: 400 }, true);
 const piriltiEf = BIRIKINTILER.map(() => new Efekt('pirilti', 2, 'vk-pirilti', { x: 0, y: 0, w: 220, h: 160 }));
 // Akış (renkli sıvı sütunu): başlar, akar, kopar.
-const akis = new Kareler(dizi('akis', 3), 'vk-akis', { boyali: true, yedek: 'akis-1', ad: 'akis-0…2' });
-ekle(akis.el, { x: 0, y: 0, w: 70, h: 260 });
+// Tek çizim yukarıdan aşağı açılır, kesilince kuyruğu aşağı akar (üç kare arası atlamıyor).
+const akis = resimEl('akis-1', 'vk-akis', true);
+ekle(akis, { x: 0, y: 0, w: 70, h: 260 });
+const tozAkis = resimEl('toz-dok-1', 'vk-akis vk-akis-toz');
+ekle(tozAkis, { x: 0, y: 0, w: 120, h: 140 });
+function ak(el: HTMLElement, k: Kutu) { yer(k, el); el.classList.remove('bitiyor'); el.classList.add('acik'); }
+function akBitir(el: HTMLElement) { el.classList.add('bitiyor'); setTimeout(() => { if (el.classList.contains('bitiyor')) el.classList.remove('acik', 'bitiyor'); }, 220); }
 // Kabarcıklar (boyalı; üç biçim, sonda pıt diye patlar).
 const kabarciklar = Array.from({ length: 12 }, (_, i) => {
   const e = ekle(resimEl('kabarcik-' + (i % 3), 'vk-kabarcik', true), { x: 0, y: 0, w: 60, h: 60 });
@@ -238,40 +317,53 @@ const kabarciklar = Array.from({ length: 12 }, (_, i) => {
 const secimRenk = ekle(resimEl('secim-renk', 'vk-secim'), SECIM_RENK);
 const secimDev = ekle(resimEl('secim-dev', 'vk-secim'), SECIM_DEV);
 const sunger = new Kareler(['sunger', 'sunger-ez'].every(var_) ? ['sunger', 'sunger-ez'] : [], 'vk-sunger vk-tasinir', { yedek: 'sunger', ad: 'sunger' });
-const SUNGER_KUTU: Kutu = { x: LOKUM_EL.x - SUNGER.w / 2, y: LOKUM_EL.y - SUNGER.h / 2, ...SUNGER };
+// Sünger Lokum'un patilerinde, tezgâhın kenarında durur (önceden elinin hizasında yüzünü örtüyordu; yönetici 26 Kasım).
+const SUNGER_KUTU: Kutu = { x: LOKUM_EL.x - SUNGER.w / 2, y: TEZGAH_Y - SUNGER.h - 25, ...SUNGER };
 ekle(sunger.el, SUNGER_KUTU);
-const DEFTER_KARE = ['defter-kapali', 'defter-ac', 'defter-acik'];
-const defter = new Kareler(DEFTER_KARE.every(var_) ? DEFTER_KARE : [], 'vk-defter', { yedek: 'defter-acik', ad: 'defter-acik' });
-ekle(defter.el, DEFTER);
-/** Çıktartma: volkan ve boyanan köpüğü (iki katman, aynı tuval). */
-function cikartmaEl(renk: Karisim, k: Kutu, ust: HTMLElement, ustKutu?: Kutu) {
-  const e = ekle(document.createElement('div'), k, ust, ustKutu);
-  e.className = 'vk-oge vk-cikartma';
-  e.append(tamBoy(resimEl('cikartma', 'vk-cikartma-alt')), tamBoy(resimEl('cikartma-kopuk', 'vk-cikartma-kopuk', true)));
-  boya(e, renk);
-  return e;
-}
 const yildizEf = new Efekt('yildiz-patla', 3, 'vk-yildiz', { x: DEFTER.x + DEFTER_YENI.x - 200, y: DEFTER.y + DEFTER_YENI.y - 200, w: 400, h: 400 });
 
 // ----- Üst düğmeler -----
-const dugme = (ad: 'ev' | 'dinle' | 'tekrar', etiket: string, sinif: string) => {
+const dugme = (ad: 'geri' | 'dinle' | 'tekrar', etiket: string, sinif: string) => {
   const b = document.createElement('button');
   b.className = 'vk-nav ' + sinif;
   b.setAttribute('aria-label', etiket);
-  b.innerHTML = '<img src="' + dugmeResimleri['../../../assets/hazirlik/dugmeler/' + ad + '.webp'] + '" alt="" draggable="false">';
+  b.innerHTML = dugmeCizimi(ad);
   document.body.append(b);
   return b;
 };
-const ev = dugme('ev', 'Ana menü', 'vk-ev');
+canliDugmeSus(konusuyor);
+const ev = dugme('geri', 'Geri', 'vk-ev');
 const dinle = dugme('dinle', 'Tekrar dinle', 'vk-dinle');
 const tekrar = dugme('tekrar', 'Bir daha oyna', 'vk-tekrar');
 tekrar.hidden = true;
 
+// ----- Renk kaydı (yönetici 26 Kasım: her oynayışta başka hedef renk; her yeni karışım defterde ayrı sayfa) -----
+let renkKaydi: VolkanKaydi = (() => { try { return volkanKaydiTemiz(JSON.parse(localStorage.getItem(VOLKAN_RENK_ANAHTARI) ?? 'null')); } catch { return volkanKaydiTemiz(null); } })();
+const renkKaydiYaz = (k: VolkanKaydi) => { renkKaydi = k; try { localStorage.setItem(VOLKAN_RENK_ANAHTARI, JSON.stringify(k)); } catch { /* özel pencere */ } };
+/** Çocuğun yaptığı renkler: bu kayıt ve eski çıkartma kaydı (minkino-volkan-v1). */
+const yapilanRenkler = (): string[] => { try { const v = JSON.parse(localStorage.getItem('minkino-volkan-v1') ?? '[]'); return [...renkKaydi.renkler, ...(Array.isArray(v) ? v : [])]; } catch { return [...renkKaydi.renkler]; } };
+/** Yeni oynayış: sayaç bir artar (bir sonraki girişte Ceren başka renkle başlar). */
+/** İki kapanış sözü sırayla söylenir. */
+const kapanisSozu = (): Soz => (renkKaydi.oyun % 2 ? 'c-final' : 'c-final-2') as Soz;
+function yeniOyun(): Senaryo {
+  const n = renkKaydi.oyun;
+  const s = new Senaryo(YAS, n, yapilanRenkler());
+  const renk = YAS==='bes'?s.hedefler[0]!.renk:RENKLER[(oku().v1??0)%3];
+  s.hedefler[0] = buyuk ? {renk,boy:3} : {renk};
+  renkKaydiYaz({ ...renkKaydi, oyun: n + 1 });
+  return s;
+}
+
 // ----- Durum -----
-let sen = new Senaryo(YAS);
+const top=new Image();
+if(buyuk) {
+  top.src=kirmiziTop; top.alt=''; top.style.cssText='position:absolute;pointer-events:none;z-index:18';
+  ekle(top,{x:KRATER.x-40,y:KRATER.y-67,w:80,h:80});
+}
+let sen = yeniOyun();
 const tezgah = new Tezgah();
 let mesgul = false;
-let tekrarSayisi = 0;
+// (tekrar sayacı renk kaydında: renkKaydi.oyun)
 let patlamaSayisi = 0;
 let iskaSayisi = 0;
 let devVolkan = false;
@@ -307,7 +399,10 @@ const genis = (k: Kutu, en = 170): Kutu => {
  * Sürükleme: görsel parmağı izler; hedef yaklaşınca mıknatıs gibi çeker; hedefe yakın bırakılınca oturur, uzakta bırakılınca
  * yerine seker. Dokunup bırakmak (sürüklemeden) de olur: parça kendi hedefine uçar (2–3 yaş için sürükleme şart değil).
  */
-type Tasima = { gorsel: () => HTMLElement; kutu: () => Kutu; hedef: () => Nokta | null; olcekBas?: () => number; izin: () => boolean; birak: (ok: boolean, p: Nokta) => void; tasirken?: (p: Nokta) => void };
+type Tasima = { gorsel: () => HTMLElement; kutu: () => Kutu; hedef: () => Nokta | null; olcekBas?: () => number; izin: () => boolean; birak: (ok: boolean, p: Nokta) => void; tasirken?: (p: Nokta) => void;
+  /** Hedefin kutusu: parmak bu kutunun üstünde (50 px payla) bırakılırsa da oturur (uzun nesnede ışık merkezden uzak). */
+  hedefKutu?: () => Kutu | null };
+const kutudaMi = (p: Nokta, k: Kutu | null | undefined, pay = 50) => !!k && p.x >= k.x - pay && p.x <= k.x + k.w + pay && p.y >= k.y - pay && p.y <= k.y + k.h + pay;
 function surukle(b: HTMLButtonElement, t: Tasima) {
   const MIKNATIS = 260, OTUR = 210;
   b.addEventListener('pointerdown', (e) => {
@@ -331,6 +426,8 @@ function surukle(b: HTMLButtonElement, t: Tasima) {
       const cek = u < MIKNATIS ? Math.pow(1 - u / MIKNATIS, 1.5) : 0;
       if (h) { x += (h.x - x) * cek; y += (h.y - y) * cek; }
       kaydir(g, k, x - c.x, y - c.y);
+      // Kasadaki şişe ön tahtanın arkasından çıkar: tahtayı aşınca ya da kasadan ayrılınca öne geçer.
+      if (g.classList.contains('vk-sise') && (y - c.y < -105 || x > SEPET.x + SEPET.w + 40)) g.classList.add('cikti');
       if (t.olcekBas) g.style.scale = String(t.olcekBas() + (1 - t.olcekBas()) * Math.max(cek, 0.35));
       g.classList.toggle('cekiliyor', cek > 0);
       if (cek > 0 && !g.dataset.cekim) { g.dataset.cekim = '1'; efekt('tak', 0.4); }
@@ -345,7 +442,7 @@ function surukle(b: HTMLButtonElement, t: Tasima) {
       delete g.dataset.cekim;
       const p = ekrandanDunyaya(ev.clientX, ev.clientY), h = t.hedef();
       g.classList.add('ucuyor');
-      t.birak(!surukluyor || (!!h && uzak(p, h) < OTUR), p);
+      t.birak(!surukluyor || (!!h && uzak(p, h) < OTUR) || kutudaMi(p, t.hedefKutu?.()), p);
     };
     b.addEventListener('pointermove', tasi);
     b.addEventListener('pointerup', birak);
@@ -361,7 +458,7 @@ function ucur(el: HTMLElement, k: Kutu, hedef: Nokta, sc?: number) {
 }
 
 // ===== 1 · Hazırlık =====
-const onlukAlan = alan('Önlük', genis(ONLUK), 'vk-alan-hazirlik');
+const onlukAlan = alan(cevir('Önlük', 'Apron'), genis(ONLUK), 'vk-alan-hazirlik');
 const gozlukAlan = alan('Gözlük', genis({ x: 615, y: 45, w: 200, h: 160 }), 'vk-alan-hazirlik');
 const ortuAlan = alan('Örtü', { x: 70, y: 720, w: 320, h: 200 }, 'vk-alan-hazirlik');
 const HAZIRLIK_EL: Record<HazirlikAdimi, HTMLElement> = { onluk: onlukEl, gozluk: gozlukEl, ortu: ortuSon };
@@ -372,9 +469,12 @@ function hazirlikDavet() {
   for (const [k, el] of Object.entries(HAZIRLIK_EL)) el.classList.toggle('davet', k === a);
   if (a === 'ortu' && !ortuK.bos) ortuK.el.classList.add('davet'); else ortuK.el.classList.remove('davet');
 }
-surukle(onlukAlan, { gorsel: () => onlukEl, kutu: () => ONLUK, hedef: () => KINO_GOGUS, izin: () => !mesgul && sen.asama === 'hazirlik', birak: (ok) => void hazirlikBirak('onluk', ok) });
-surukle(gozlukAlan, { gorsel: () => gozlukEl, kutu: () => GOZLUK, hedef: () => KINO_YUZ, izin: () => !mesgul && sen.asama === 'hazirlik', birak: (ok) => void hazirlikBirak('gozluk', ok) });
-ortuAlan.addEventListener('click', () => { if (!mesgul && sen.asama === 'hazirlik') void hazirlikBirak('ortu', true); });
+surukle(onlukAlan, { gorsel: () => onlukEl, kutu: () => ONLUK, hedef: () => KINO_GOGUS, hedefKutu: () => KINO, izin: () => !mesgul && sen.asama === 'hazirlik', birak: (ok) => void hazirlikBirak('onluk', ok) });
+surukle(gozlukAlan, { gorsel: () => gozlukEl, kutu: () => GOZLUK, hedef: () => KINO_YUZ, hedefKutu: () => KINO, izin: () => !mesgul && sen.asama === 'hazirlik', birak: (ok) => void hazirlikBirak('gozluk', ok) });
+// Örtü: dokunmak da, örtünün üstünden sürükleyip parmağı kaldırmak da serer (önceden sürükleme click üretmeyip boşa gidiyordu).
+ortuAlan.addEventListener('pointerdown', (e) => { ortuAlan.setPointerCapture(e.pointerId); });
+ortuAlan.addEventListener('pointerup', () => { if (!mesgul && sen.asama === 'hazirlik') void hazirlikBirak('ortu', true); });
+ortuAlan.addEventListener('click', (e) => { if (e.detail === 0 && !mesgul && sen.asama === 'hazirlik') void hazirlikBirak('ortu', true); });
 const tasiyan = (a: HazirlikAdimi) => (a === 'onluk' ? onlukEl : a === 'gozluk' ? gozlukEl : null);
 const geriSek = (el: HTMLElement | null) => { if (!el) return; el.classList.add('ucuyor'); el.style.translate = ''; el.style.scale = ''; birKez(el, 'sek', 500); };
 async function hazirlikBirak(a: HazirlikAdimi, ok: boolean) {
@@ -397,17 +497,18 @@ async function hazirlikBirak(a: HazirlikAdimi, ok: boolean) {
     for (const e of Object.values(HAZIRLIK_EL)) e.classList.remove('davet');
     ortuK.el.classList.remove('davet');
     if (a === 'onluk') {
-      ucur(onlukEl, ONLUK, KINO_GOGUS, 0.7);
+      // Askıdaki parçalar üst noktalarından küçülür: hedef, Kino'nun tuttuğu yere göre aşağı kayık (önceden yüzüne uçuyordu).
+      ucur(onlukEl, ONLUK, { x: 1470, y: 610 }, 0.47);
       efekt('kumas');
       await bekle(260);
       onlukEl.classList.add('giyildi');
-      birKez(lokum.el, 'zipla-css', 600);
+      lokum.hopla(2);
       await kino.oynat('kino-onluk', GIYINME['kino-onluk'], 170);
       kino.temelYap('kino-onluklu');
       kino.tepki();
       sozDizisi(['k-onluk', 'c-gozluk']);
     } else if (a === 'gozluk') {
-      ucur(gozlukEl, GOZLUK, KINO_YUZ, 0.8);
+      ucur(gozlukEl, GOZLUK, { x: 1485, y: 574 }, 0.62);
       await bekle(240);
       gozlukEl.classList.add('giyildi');
       efekt('cit');
@@ -437,7 +538,13 @@ async function hazirlikBirak(a: HazirlikAdimi, ok: boolean) {
   if (s.bitti) { await malzemeyeBasla(); return; }
   hazirlikDavet();
   hazirlikAlanlari();
+  const bekleyen = hazirlikSirada;
+  hazirlikSirada = null;
+  if (bekleyen && !sen.giyilen.has(bekleyen)) void hazirlikBirak(bekleyen, true);
 }
+/** Hareket sürerken dokunulan eşya kaybolmaz: hareket bitince sırası gelir. */
+let hazirlikSirada: HazirlikAdimi | null = null;
+for (const [a, b] of [['onluk', onlukAlan], ['gozluk', gozlukAlan], ['ortu', ortuAlan]] as const) b.addEventListener('pointerdown', () => { if (mesgul && sen.asama === 'hazirlik') { hazirlikSirada = a; efekt('tik', 0.7); } });
 function hazirlikAlanlari() {
   const h = sen.asama === 'hazirlik';
   onlukAlan.hidden = !h || sen.giyilen.has('onluk');
@@ -446,8 +553,8 @@ function hazirlikAlanlari() {
 }
 
 // ===== 2 · Malzemeler =====
-const MALZEME_ETIKET: Record<Malzeme, string> = { volkan: 'Volkanı yerine koy', kolba: 'Kolbayı yerine koy', kavanoz: 'Kavanozu yerine koy', sepet: 'Şişe kasasını yerine koy' };
-const tasimaAlani = alan('', { x: LOKUM_EL.x - 130, y: LOKUM_EL.y - 150, w: 260, h: 280 }, 'vk-alan-tasima');
+const MALZEME_ETIKET: Record<Malzeme, string> = { volkan: 'Volkanı yerine koy', kolba: 'Büyük şişeyi yerine koy', kavanoz: 'Kavanozu yerine koy', sepet: 'Şişe kasasını yerine koy' };
+const tasimaAlani = alan('', { x: LOKUM_EL.x - 140, y: LOKUM_EL.y - 60, w: 280, h: 340 }, 'vk-alan-tasima');
 let tasinan: Malzeme | null = null;
 const malzemeYeri = (m: Malzeme): Nokta => merkez(MALZEME_YERI[m]);
 /** Lokum'un patilerindeki malzeme (kendi yerinden patilere kaydırılmış ve küçültülmüş). */
@@ -466,19 +573,22 @@ for (const m of MALZEMELER) MALZEME_EL[m].classList.add('sakli');
 surukle(tasimaAlani, {
   gorsel: () => MALZEME_EL[tasinan ?? 'volkan'], kutu: () => MALZEME_YERI[tasinan ?? 'volkan'], hedef: () => (tasinan ? malzemeYeri(tasinan) : null),
   olcekBas: () => TASIMA_OLCEGI[tasinan ?? 'volkan'], izin: () => !mesgul && !!tasinan,
+  hedefKutu: () => (tasinan ? { ...MALZEME_YERI[tasinan], h: MALZEME_YERI[tasinan].h + 60 } : null),
   birak: (ok) => { if (tasinan) void malzemeBirak(tasinan, ok); },
 });
 async function malzemeyeBasla() {
   hazirlikAlanlari();
-  // 2–3 yaşta kolba ve kavanoz kendiliğinden yerine konur (kısa iniş sesleriyle).
-  for (const m of MALZEMELER) {
-    if (CEKMECEDE[YAS].includes(m)) continue;
-    const el = MALZEME_EL[m];
-    el.classList.remove('sakli');
-    birKez(el, 'inis', 420);
-    efekt(m === 'kolba' ? 'cin' : 'tak', 0.7);
-    await bekle(260);
-  }
+  // Çekmecede olmayanlar (kolba, kavanoz, kasa) kendiliğinden, sırayla ve kendi tepkisiyle iner (çocuk yalnız volkanı koyar).
+  await isle(async () => {
+    for (const m of (['kolba', 'kavanoz', 'sepet'] as const)) {
+      if (CEKMECEDE[YAS].includes(m)) continue;
+      const el = MALZEME_EL[m];
+      el.classList.remove('sakli');
+      birKez(el, 'inis', 420);
+      await malzemeTepkisi(m);
+      await bekle(120);
+    }
+  });
   sirayla('c-malzeme');
   await siradakiMalzeme();
 }
@@ -575,16 +685,34 @@ const RENK_ADI: Record<Renk, string> = { kirmizi: 'Kırmızı', sari: 'Sarı', m
 for (const r of RENKLER) {
   const k = SISELER[r];
   siseAlan[r] = alan(RENK_ADI[r] + ' şişe', { x: k.x - 5, y: k.y - 20, w: k.w + 10, h: 200 }, 'vk-alan-deney');
-  siseAlan[r].addEventListener('pointerdown', () => { if (!mesgul) { birKez(siseEl[r], 'bas', 220); efekt('tik'); } });
-  siseAlan[r].addEventListener('click', () => void sisedenDok(r));
 }
-const kolbaAlan = alan('Kolba', KOLBA, 'vk-alan-deney');
-kolbaAlan.addEventListener('pointerdown', () => { if (!mesgul) { birKez(kolbaEl, 'bas', 220); efekt('tik'); } });
-kolbaAlan.addEventListener('click', () => void kolbayiDok());
+const kolbaAlan = alan('Büyük şişe', KOLBA, 'vk-alan-deney');
 const kasikAlan = alan('Karbonat kaşığı', { x: KAVANOZ.x, y: KAVANOZ.y, w: KASIK.x + KASIK.w - KAVANOZ.x, h: KASIK.y + KASIK.h - KAVANOZ.y }, 'vk-alan-deney');
-kasikAlan.addEventListener('pointerdown', () => { if (!mesgul) { birKez(kasikEl, 'bas', 220); efekt('tik'); } });
-kasikAlan.addEventListener('click', () => void kasikla());
-const deneyAlanlari = () => { for (const b of [...Object.values(siseAlan), kolbaAlan, kasikAlan]) b.hidden = sen.asama !== 'deney'; };
+/**
+ * Dokun ya da sürükle (bağımsız denetim 3. tur: önlükte sürüklemeyi öğrenen çocuk şişeyi kolbaya sürüklüyordu, hiçbir şey
+ * olmuyordu). Dokunmak eskisi gibi işi yapar; hedefe sürükleyip bırakmak da aynı işi yapar (nesne bulunduğu yerden devam eder);
+ * uzağa bırakılan yerine seker, "bıdık". Klavyeyle (Enter) dokunuş da çalışır.
+ */
+function dokunVeyaSurukle(b: HTMLButtonElement, gorsel: () => HTMLElement, kutu: () => Kutu, hedef: () => Nokta, hedefKutu: () => Kutu, yap: () => void) {
+  surukle(b, {
+    gorsel, kutu, hedef, hedefKutu, izin: () => !mesgul && sen.asama === 'deney' && !tahmin.bekliyor,
+    birak: (ok) => {
+      const el = gorsel();
+      el.classList.remove('ucuyor');
+      if (!ok) { window.setTimeout(() => { if (!mesgul && !el.classList.contains('tutulan')) el.classList.remove('cikti'); }, 220); geriSek(el); efekt('bidik', 0.6); return; }
+      // Yerine dönüş ve işin kendi hareketi aynı karede: nesne bırakıldığı yerden işin hareketine geçer.
+      el.style.translate = '';
+      el.style.scale = '';
+      yap();
+    },
+  });
+  b.addEventListener('click', (e) => { if (e.detail === 0) yap(); });
+}
+const kraterKutu = (): Kutu => (devVolkan ? DEV_VOLKAN : VOLKAN);
+for (const r of RENKLER) dokunVeyaSurukle(siseAlan[r], () => siseEl[r], () => SISELER[r], () => ({ x: KOLBA.x + KOLBA_AGZI.x, y: KOLBA.y + KOLBA_AGZI.y + 60 }), () => KOLBA, () => void sisedenDok(r));
+dokunVeyaSurukle(kolbaAlan, () => kolbaEl, () => KOLBA, () => krater(), kraterKutu, () => void kolbayiDok());
+dokunVeyaSurukle(kasikAlan, () => kasikEl, () => KASIK, () => krater(), kraterKutu, () => void kasikla());
+const deneyAlanlari = () => { for (const b of [...Object.values(siseAlan), kolbaAlan, kasikAlan]) b.hidden = sen.asama !== 'deney' || tahmin.bekliyor; };
 
 /** Kolbadaki sıvının yüksekliği (0…3 ölçek) ve rengi. */
 function kolbayiCiz() {
@@ -593,7 +721,10 @@ function kolbayiCiz() {
   const kirp = 'inset(' + (n ? (tavan / KOLBA.h) * 100 : 100) + '% 0 0 0)';
   kolbaSivi.style.clipPath = kirp;
   girdap.el.style.clipPath = kirp;
-  if (renk) boya(kolbaEl, renk);
+  // Boş kolbaya giren renk olduğu gibi görünür (önceki oyunun renginden kaymaz); renk yalnız karışırken kayar.
+  if (renk && !kolbaEl.classList.contains('dolu')) { kolbaEl.classList.add('hemen'); boya(kolbaEl, renk); void kolbaEl.offsetWidth; kolbaEl.classList.remove('hemen'); }
+  else if (renk) boya(kolbaEl, renk);
+  kolbaEl.classList.toggle('dolu', n > 0);
   kok.dataset.kolba = tezgah.kolba.join(',');
 }
 function karbonatiCiz() {
@@ -603,12 +734,16 @@ function karbonatiCiz() {
 }
 /** Köpük tuvali kraterin çevresinde (kocaman volkanda 1,2 kat; üç ölçek köpük biraz daha büyük). */
 function kopukYerlestir(boy: number) {
-  const c = krater(), s = olcek() * (boy === 3 ? 1.12 : 1);
+  // Tepesi ekranın üstünden, ayakları altından taşmaz (önceden kocaman volkanın köpüğü iki kenarda kesiliyordu).
+  const c = krater(), s = Math.min(olcek() * (boy === 3 ? 1.12 : 1), (c.y - 12) / 270, (FON.h - 10 - c.y) / 525);
+  kopukKap.style.setProperty('--fiskiye', String(Math.min(1, (c.y - 6) / (350 * s))));
   yer({ x: c.x - 450 * s, y: c.y - 350 * s, w: KOPUK.w * s, h: KOPUK.h * s }, kopukKap);
   yer({ x: c.x - 160, y: c.y - 210, w: 320, h: 200 }, serpinti.el);
 }
 const hedefSozleri = (h: Hedef | null): Soz[] => {
-  if (!h) return ['c-giris-minik'];
+  if (!h || YAS!=='bes') return buyuk?['c-hedef-kocaman']:['c-giris-minik'];
+  // 5+: önce tahmin (renk söylenmez), tahminden sonra "deneyelim" (sonuç köpükte görülür).
+  if (tahminVar(h)) return tahmin.bekliyor ? [('c-tahmin-' + h.renk) as Soz] : [('c-dene-' + h.renk) as Soz, ...(h.boy === 3 ? ['c-hedef-kocaman' as Soz] : [])];
   const s: Soz[] = [('c-hedef-' + h.renk) as Soz];
   if (h.boy === 3) s.push('c-hedef-kocaman');
   return s;
@@ -630,11 +765,84 @@ async function turaBasla() {
   for (const r of RENKLER) siseEl[r].classList.remove('ipucu');
   const h = sen.hedef();
   kok.dataset.hedef = h ? h.renk + (h.boy ? '-' + h.boy : '') : '';
-  tarifGoster(h);
+  tahmin.secilen = null;
+  tahmin.bekliyor = tahminVar(h);
+  tarifGoster(buyuk && YAS!=='bes'?null:h);
+  if (tahmin.bekliyor) tahminGoster();
   deneyAlanlari();
   durumYaz();
   davet();
-  sozDizisi(hedefSozleri(h));
+  if(buyuk && !ingilizce() && sesVar('dn-v2')) {
+    ortakSoz(()=>yeniSoz('dn-v2'),()=>{if(tahmin.bekliyor) sozDizisi(hedefSozleri(h))});
+  } else sozDizisi(hedefSozleri(h));
+}
+// ===== 5+ yaş: önce tahmin, sonra deney (yönetici 26 Kasım) =====
+// Kartta iki renk damlası ve boş (beyaz) büyük damla; sağda üç iri damla (mor, yeşil, turuncu; karışık sırada). Çocuk birine
+// dokunur: damla kartın boş yerine uçar, Ceren "deneyelim" der. Köpük hedef rengi tutunca kartın damlası gerçek renge döner;
+// tahmin tuttuysa "Bildin!", tutmadıysa "Başka bir renk çıktı! Deneyerek öğrendik."
+const tahmin: { bekliyor: boolean; secilen: Karisim | null } = { bekliyor: false, secilen: null };
+function tahminVar(h: Hedef | null): boolean { return YAS === 'bes' && !!h && bilesenleri(h.renk).length === 2; }
+// Raf (çizimi gelince) ve damlaların temas gölgeleri; ikisi de damlalarla birlikte belirir ve söner.
+const tahminRaf = var_('tahmin-raf') ? ekle(resimEl('tahmin-raf', 'vk-tahmin-raf'), TAHMIN_RAF) : null;
+const tahminGolge = TAHMIN_DAMLALAR.map((k) => ekle(Object.assign(document.createElement('div'), { className: 'vk-oge vk-golge vk-tahmin-golge' }), { x: k.x + k.w * 0.14, y: k.y + k.h - 12, w: k.w * 0.72, h: 22 }));
+const tahminEl = TAHMIN_DAMLALAR.map((k) => ekle(resimEl('damla', 'vk-damla vk-tahmin', true), k));
+const tahminDuzeni = (acik: boolean) => { tahminRaf?.classList.toggle('acik', acik); for (const g of tahminGolge) g.classList.toggle('acik', acik); };
+const tahminAlan = TAHMIN_DAMLALAR.map((k, i) => {
+  const b = alan('Tahmin', genis(k, 150), 'vk-alan-tahmin');
+  // Dokun ya da kartın boş damlasına sürükle (uzağa bırakılan rafına seker).
+  surukle(b, {
+    gorsel: () => tahminEl[i], kutu: () => k, hedef: () => ({ x: TARIF.x + TARIF_DAMLALAR[2].x, y: TARIF.y + TARIF_DAMLALAR[2].y }), hedefKutu: () => TARIF,
+    izin: () => tahmin.bekliyor && !mesgul && sen.asama === 'deney',
+    birak: (ok) => { const el = tahminEl[i]; if (!ok) { geriSek(el); efekt('bidik', 0.6); return; } el.style.translate = ''; void tahminEt(i); },
+  });
+  b.addEventListener('click', (e) => { if (e.detail === 0) void tahminEt(i); });
+  return b;
+});
+function tahminGoster() {
+  const h = sen.hedef();
+  if (h) { const [a, b] = bilesenleri(h.renk); boya(tarifDamla[0], a); boya(tarifDamla[1], b ?? a); }
+  tarifDamla[2].style.removeProperty('--boya');
+  delete tarifDamla[2].dataset.renk;
+  tahminSecenekleri().forEach((r, i) => {
+    const el = tahminEl[i];
+    boya(el, r);
+    el.classList.remove('gitti', 'ucuyor', 'secildi', 'acik');
+    el.style.translate = el.style.scale = '';
+    setTimeout(() => el.classList.add('acik'), 120 + i * 140);
+    tahminAlan[i].hidden = false;
+    tahminAlan[i].setAttribute('aria-label', 'Tahmin: ' + ({ mor: 'mor', yesil: 'yeşil', turuncu: 'turuncu' } as Record<string, string>)[r]);
+  });
+  tahminDuzeni(true);
+  efekt('vuu', 0.5);
+  kino.poz('kino-dusun');
+}
+async function tahminEt(i: number) {
+  if (i < 0 || !tahmin.bekliyor || mesgul || sen.asama !== 'deney') return;
+  const secilen = tahminEl[i].dataset.renk as Karisim;
+  tahmin.bekliyor = false;
+  tahmin.secilen = secilen;
+  kok.dataset.tahmin = secilen;
+  for (const b of tahminAlan) b.hidden = true;
+  await isle(async () => {
+    tahminEl.forEach((el, j) => { if (j !== i) el.classList.add('gitti'); });
+    tahminGolge[i].classList.remove('acik');
+    const el = tahminEl[i], k = TAHMIN_DAMLALAR[i], d = TARIF_DAMLALAR[2];
+    el.classList.add('secildi');
+    ucur(el, k, { x: TARIF.x + d.x, y: TARIF.y + d.y }, d.w / k.w);
+    efekt('blup', 0.8);
+    await bekle(340);
+    boya(tarifDamla[2], secilen);
+    birKez(tarifDamla[2], 'bas', 260);
+    for (const e of tahminEl) e.classList.remove('acik');
+    tahminDuzeni(false);
+    await bekle(260);
+  });
+  deneyAlanlari();
+  durumYaz();
+  kino.poz(kino.temel[0]);
+  sozuUnut();
+  sozDizisi(hedefSozleri(sen.hedef()));
+  davet();
 }
 function tarifGoster(h: Hedef | null) {
   tarifEl.classList.toggle('acik', !!h);
@@ -646,6 +854,13 @@ function tarifGoster(h: Hedef | null) {
   tarifDamla[2].classList.toggle('kocaman', h.boy === 3);
   birKez(tarifEl, 'gel', 600);
 }
+// Tek renkli V1'de yanlış rengi de deneyip şişeyi boşaltabilsin.
+function dokmeSirasi(h: Hedef | null) {
+  const n = tezgah.kolba.length;
+  if (!n) return false;
+  if (n >= KOLBA_EN_COK || (YAS !== 'bes' && !buyuk)) return true;
+  return !h || (karisim(tezgah.kolba) === h.renk && (!h.boy || n >= h.boy));
+}
 /** Açılış işareti (1 sn içinde): ilk gerekli şişe zıplar, Kino işaret eder. */
 function davet() {
   if (sen.asama === 'hazirlik') {
@@ -656,8 +871,7 @@ function davet() {
   }
   if (sen.asama !== 'deney') return;
   const h = sen.hedef();
-  const n = tezgah.kolba.length;
-  if (n && (!h || karisim(tezgah.kolba) === h.renk) && (!h?.boy || n >= h.boy)) {
+  if (dokmeSirasi(h)) {
     birKez(tezgah.krater.karbonat ? kolbaEl : kasikEl, 'zipla', 1300);
   } else {
     const gerek: Renk = h ? bilesenleri(h.renk).find((r) => !tezgah.kolba.includes(r)) ?? bilesenleri(h.renk)[0] : RENKLER[Math.floor(Math.random() * 3)];
@@ -667,12 +881,14 @@ function davet() {
 }
 
 /** Şişeden kolbaya: şişe kasadan kalkar, kolbanın üstünde eğilir, renkli sirke akar, kolba dolar ve renk karışır. */
+/** Şişenin tabanı ön tahtanın üst kenarını bu kadar yükselince geçer. */
+const SISE_CIKIS = 122;
 async function sisedenDok(r: Renk) {
   if (mesgul || sen.asama !== 'deney') return;
   const once = karisim(tezgah.kolba);
-  const s = tezgah.dok(r, YAS === 'minik' ? 2 : 1);
+  const s = tezgah.dok(r, 1);
   if (s.tur === 'dolu') {
-    // Komik, cezasız: kolba sallanır, "bıdık"; Kino bir kez "Kolba doldu!" der.
+    // Komik, cezasız: kolba sallanır, "bıdık"; Kino bir kez "Şişe doldu!" der.
     birKez(kolbaEl, 'salla', 500);
     efekt('bidik');
     kino.poz('kino-saskin', 700);
@@ -684,19 +900,22 @@ async function sisedenDok(r: Renk) {
     // Şişenin ağzı kolbanın ağzının üstüne gelir; şişe yatar (dönme noktası ağzında).
     const hedef = { x: KOLBA.x + KOLBA_AGZI.x - 8, y: KOLBA.y + KOLBA_AGZI.y - 130 };
     sepetEl.classList.add('dokuyor');
+    // Şişe kasanın içinden düz yukarı çıkar (ön tahtanın arkasında), tahtayı geçince öne alınıp kolbaya uçar.
+    if (!el.classList.contains('cikti') && !AZ_HAREKET) { kaydir(el, k, 0, -SISE_CIKIS); await bekle(165); }
+    el.classList.add('cikti');
     kaydir(el, k, hedef.x - (k.x + SISE_AGZI.x), hedef.y - (k.y + SISE_AGZI.y));
     el.classList.add('kalkti');
     efekt('vuu', 0.4);
-    await bekle(320);
+    // Yolda yatar: kolbanın üstüne dik inip sonra dönmez.
+    await bekle(60);
     el.classList.add('dokuyor');
-    await bekle(200);
-    boya(akis.el, r);
-    yer({ x: hedef.x - 35, y: hedef.y + 10, w: 70, h: KOLBA_AGZI.y + KOLBA.y - hedef.y + 20 }, akis.el);
-    akis.el.classList.add('acik');
+    await bekle(300);
+    boya(akis, r);
+    // Akış ağızdan geçip sıvının yüzüne iner (önceden yayvan ucu kolbanın ağzında asılı kalıyordu).
+    const yuzey = KOLBA.y + KOLBA_SIVI.alt - ((KOLBA_SIVI.alt - KOLBA_SIVI.ust) * tezgah.kolba.length) / KOLBA_EN_COK;
+    ak(akis, { x: hedef.x - 27, y: hedef.y + 10, w: 70, h: yuzey - hedef.y });
     efekt('dok');
-    akis.goster(0);
-    await bekle(110);
-    akis.goster(1);
+    await bekle(130);
     kolbayiCiz();
     const sonra = karisim(tezgah.kolba)!;
     const degisti = !!once && sonra !== once;
@@ -714,15 +933,17 @@ async function sisedenDok(r: Renk) {
       kino.poz('kino-merak', 700);
     }
     for (let i = 0; i < 4; i++) { girdap.goster(i % Math.max(1, girdap.adet)); await bekle(degisti ? 140 : 90); }
-    akis.goster(2);
-    await bekle(120);
-    akis.el.classList.remove('acik');
+    akBitir(akis);
+    await bekle(150);
     girdap.el.classList.remove('acik');
     el.classList.remove('dokuyor');
-    await bekle(120);
-    el.classList.remove('kalkti');
+    await bekle(60);
+    // Dönüşte de önce gözünün üstüne gelir, sonra tahtanın arkasına iner.
+    kaydir(el, k, 0, -SISE_CIKIS);
+    await bekle(AZ_HAREKET ? 0 : 250);
+    el.classList.remove('kalkti', 'cikti');
     el.style.translate = '';
-    await bekle(300);
+    await bekle(230);
     sepetEl.classList.remove('dokuyor');
     if (degisti) birKez(kolbaEl, 'parla', 700);
   });
@@ -756,12 +977,14 @@ async function kasikla() {
     await bekle(400);
     kasikEl.classList.add('dokuyor');
     efekt('karbonat');
-    yer({ x: c.x - 60, y: c.y - 150, w: 120, h: 140 }, tozDokEf.k.el);
-    void tozDokEf.oyna(110);
-    await bekle(260);
+    ak(tozAkis, { x: c.x - 60, y: c.y - 120, w: 120, h: 140 });
+    await bekle(200);
     sonuc = tezgah.kasik();
     karbonatiCiz();
     birKez(karbonatEl, 'puf', 500);
+    await bekle(160);
+    akBitir(tozAkis);
+    await bekle(120);
     kasikEl.classList.remove('dokuyor', 'dolu');
     kasikEl.style.translate = '';
     await bekle(340);
@@ -784,31 +1007,32 @@ async function kolbayiDok() {
   let sonuc: ReturnType<Tezgah['kolbayiBosalt']> | null = null;
   await isle(async () => {
     const renk = karisim(tezgah.kolba)!, c = krater();
-    const hedef = { x: c.x - 20, y: c.y - 250 };
+    // Yatan kolbanın tamamı ekranda kalır (önceden kocaman volkanda yarısı üst kenardan taşıyordu).
+    const hedef = { x: c.x - 20, y: Math.max(c.y - 250, 212) };
     kaydir(kolbaEl, KOLBA, hedef.x - (KOLBA.x + KOLBA_AGZI.x), hedef.y - (KOLBA.y + KOLBA_AGZI.y));
     kolbaEl.classList.add('kalkti');
     efekt('vuu', 0.4);
-    await bekle(380);
+    await bekle(210);
     kolbaEl.classList.add('dokuyor');
-    await bekle(220);
-    boya(akis.el, renk);
-    yer({ x: hedef.x - 35, y: hedef.y + 20, w: 70, h: c.y - hedef.y - 10 }, akis.el);
-    akis.el.classList.add('acik');
-    akis.goster(0);
+    await bekle(320);
+    boya(akis, renk);
+    ak(akis, { x: hedef.x - 35, y: hedef.y + 20, w: 70, h: c.y - hedef.y - 10 });
     efekt('dok');
-    await bekle(120);
-    akis.goster(1);
+    await bekle(130);
     sonuc = tezgah.kolbayiBosalt();
     kolbayiCiz();
     await bekle(340);
-    akis.goster(2);
-    await bekle(120);
-    akis.el.classList.remove('acik');
-    kolbaEl.classList.remove('dokuyor');
-    await bekle(140);
-    kolbaEl.classList.remove('kalkti');
-    kolbaEl.style.translate = '';
-    await bekle(200);
+    akBitir(akis);
+    await bekle(150);
+    const don = async () => {
+      kolbaEl.classList.remove('dokuyor');
+      await bekle(140);
+      kolbaEl.classList.remove('kalkti');
+      kolbaEl.style.translate = '';
+      await bekle(200);
+    };
+    // Sirke karbonata değer değmez fısırdar: kolba yerine dönerken köpük başlar (önceden 0,5 sn boşluk vardı).
+    if ((sonuc as ReturnType<Tezgah['kolbayiBosalt']> | null)?.tur === 'patlama') void don(); else await don();
   });
   const s = sonuc as ReturnType<Tezgah['kolbayiBosalt']> | null;
   if (s?.tur === 'patlama') { await kopur(s.p); return; }
@@ -819,8 +1043,7 @@ function yonlendir() {
   if (YAS === 'minik') { if (tezgah.kolba.length) sirayla('c-dok'); return; }
   const h = sen.hedef(), renk = karisim(tezgah.kolba);
   if (tezgah.krater.sivi && !tezgah.krater.karbonat) { sirayla('c-karbonat'); return; }
-  if (!renk || (h && renk !== h.renk)) return;
-  if (h?.boy && tezgah.kolba.length < h.boy) return;
+  if (!renk || !dokmeSirasi(h)) return;
   sirayla(tezgah.krater.karbonat ? 'c-dok' : 'c-karbonat');
 }
 
@@ -828,10 +1051,21 @@ function yonlendir() {
 async function kopur(p: Patlama) {
   patlamaSayisi++;
   kok.dataset.patlama = p.renk + '-' + p.boy;
-  const tutti = tuttu(sen.hedef(), p);
+  const tutti = buyuk && YAS!=='bes' ? p.boy===3 : tuttu(sen.hedef(), p);
   if (tutti) turRenkleri.push(p.renk);
+  renkKaydiYaz(renkEkle(renkKaydi, p.renk));
+  // Tahmin sonucu yalnız hedef tutunca (yanlış karışımda tahmin açık kalır, çocuk yeniden dener).
+  const tahminSonucu = tutti && tahmin.secilen ? (tahmin.secilen === p.renk ? 'dogru' : 'yanlis') : null;
+  if (tahminSonucu) { kok.dataset.tahminSonucu = tahminSonucu; tahmin.secilen = null; }
   kuyruguBosalt();
   await isle(async () => {
+    if(buyuk) {
+      const yukari=tutti?-310:-65*p.boy;
+      const ofset=kok.clientWidth/FON.w;
+      top.animate([{translate:'0 0'},{translate:`${(tutti?-125:0)*ofset}px ${yukari*ofset}px`,offset:.45},
+        {translate:tutti?`${-280*ofset}px ${180*ofset}px`:'0 0'}],
+        {duration:tutti?1150:720,fill:'forwards',easing:'ease-in-out'});
+    }
     kopukYerlestir(p.boy);
     boya(kopukKap, p.renk);
     tezgah.temizle();
@@ -840,7 +1074,6 @@ async function kopur(p: Patlama) {
     // Fısss: serpinti ve kabarcıklar.
     efekt('fizz');
     serpinti.el.classList.add('acik');
-    const serpintiDon = setInterval(() => serpinti.ilerle(0.1, 8), 100);
     kino.poz('kino-merak');
     lokum.poz('lokum-saskin');
     kabarcikSal(p.renk, 5, 0);
@@ -849,34 +1082,45 @@ async function kopur(p: Patlama) {
     kopukKap.classList.add('acik');
     let blupDon = 0;
     if (KOPUK_TAM) {
-      await kopukOyna('dogus', 110);
-      efekt('blup');
+      // Bütün yol tek akış: köpük kesintisiz büyür (akici.ts), kareler yolda değişir.
+      kopukAkisi.basla();
+      const dogus = kopukAkisi.ekle([{ kare: 'dogus-0', ms: 90 }, { kare: 'dogus-1', ms: 120 }, { kare: 'dogus-2', ms: 190 }]);
       if (p.boy === 1) {
+        await bekle(dogus);
+        efekt('blup');
         await kopukKabar(900, p);
-        await kopukOyna('dogus', 110, true);
+        kopukAkisi.ekle([{ kare: 'dogus-1', ms: 180 }, { kare: 'dogus-0', ms: 180 }]);
+        await bekle(180);
       } else {
+        const tasma = kopukAkisi.ekle([
+          { kare: 'tas-0', ms: 130 }, { kare: 'tas-1', ms: 140 }, { kare: 'tas-2', ms: 190 }, { kare: 'ak-0', ms: 190 }, { kare: 'ak-1', ms: 180 },
+          { kare: 'ak-2', ms: 200 }, { kare: 'birik-1', ms: 220 }, { kare: 'birik-2', ms: 240 },
+        ]);
+        await bekle(170);
+        efekt('blup');
         efekt('patlama');
         birKez(volkan, 'titre', 500);
         kino.poz('kino-geri');
-        lokum.poz('lokum-saklan');
-        await kopukOyna('tas', 120);
-        if (p.boy === 3 && !kopukK.fiskir.bos) {
-          for (let i = 0; i < 2; i++) await kopukOyna('fiskir', 130);
-          void kraterSicrama.oyna(110, undefined, p.renk);
-        }
-        kabarcikSal(p.renk, 7, 0);
-        await kopukOyna('ak', 140);
-        await kopukOyna('birik', 140);
+        lokum.poz('lokum-saskin');
+        if (p.boy === 3 && !kopukK.fiskir.bos) { birKez(kopukK.fiskir.el, 'fiskiriyor', 1200); void kraterSicrama.oyna(130, { x: krater().x - 260, y: krater().y - 370, w: 520, h: 400 }, p.renk); }
+        kabarcikSal(p.renk, 7, 120);
+        await bekle(500);
+        serpinti.el.classList.remove('acik');
+        await bekle(dogus + tasma - 170 - 260 - 500);
         efekt('sap');
         birikintiDoldur(p, true);
-        await kopukKabar(1300, p);
-        await kopukOyna('sonum', 190);
+        await bekle(260);
+        await kopukKabar(p.boy === 3 ? 1800 : 1300, p);
+        kopukAkisi.ekle([{ kare: 'sonum-0', ms: 240 }, { kare: 'sonum-1', ms: 320 }]);
+        await bekle(500);
       }
+      kopukKap.classList.add('sonuyor');
+      await bekle(240);
     } else {
       // Kare dizileri gelmediyse: tek köpük çizimi kabarır, durur, iner (birikintiler yine oluşur).
       kopukYedek.classList.add('acik');
       kopukYedek.style.setProperty('--olcek', p.boy === 1 ? '0.7' : '1');
-      if (p.boy > 1) { efekt('patlama'); birKez(volkan, 'titre', 500); kino.poz('kino-geri'); lokum.poz('lokum-saklan'); }
+      if (p.boy > 1) { efekt('patlama'); birKez(volkan, 'titre', 500); kino.poz('kino-geri'); lokum.poz('lokum-saskin'); }
       blupDon = window.setInterval(() => efekt('blup', 0.5), 420);
       kabarcikSal(p.renk, 8, 120);
       await bekle(700);
@@ -887,25 +1131,29 @@ async function kopur(p: Patlama) {
       kopukYedek.classList.remove('acik', 'iniyor');
     }
     clearInterval(blupDon);
-    clearInterval(serpintiDon);
     serpinti.el.classList.remove('acik');
-    kopukGoster(null);
-    kopukKap.classList.remove('acik');
-    kino.poz(kino.temel[0]);
-    lokum.poz(lokum.temel[0]);
+    kopukAkisi.dur();
+    kopukKap.classList.remove('acik', 'sonuyor');
+    // Köpük sönünce sevinç sürer: ikisi alkışlar ve zıplar (önceden aynı karede boş bekleme pozuna düşüyorlardı).
+    if (tutti && p.renk !== 'kahve') { kino.poz('kino-alkis', 1300); kino.hopla(2, 0.7); lokum.poz('lokum-alkis', 1300); lokum.hopla(3, 0.9); }
+    else { kino.poz(kino.temel[0]); lokum.poz(lokum.temel[0]); }
   });
   // Sözler: Kino'nun tepkisi (ilk köpükte ya da çamurda), rengi; ilk köpükte nedeni; kocamanda "daha çok sirke"; ilk üç ölçekte gözlük.
   const sira: Soz[] = [];
   if (p.renk === 'kahve') sira.push('k-iyy');
   else if (patlamaSayisi === 1) sira.push('k-vay');
   sira.push(('r-' + p.renk) as Soz);
-  if (patlamaSayisi === 1) sira.push('c-neden');
+  if (tahminSonucu) { boya(tarifDamla[2], p.renk); birKez(tarifDamla[2], 'bas', 260); sira.push(tahminSonucu === 'dogru' ? 'c-tahmin-dogru' : 'c-tahmin-yanlis'); }
+  if (patlamaSayisi === 1 && renkKaydi.oyun <= 2) sira.push('c-neden');
   if (p.boy === 3 && !gozlukKopukSoylendi) { gozlukKopukSoylendi = true; sira.push('k-kopuk-gozluk', 'c-gozluk-ise'); }
   else if (p.boy === 3 && YAS === 'bes') sira.push('c-buyuk');
-  if (!tutti) sira.push('c-baska');
+  if(!tutti && buyuk && p.boy<3 && !ingilizce() && sesVar('dn-v2-az')) {
+    sira.length=0; ortakSoz(()=>yeniSoz('dn-v2-az'));
+  } else if (!tutti) sira.push('c-baska');
   const sozler = sozDizisi(sira);
   if (!sen.kopurdu(tutti)) {
     // Başka renk: aynı hedef yeniden; ikinci ıskada gerekli şişeler parlar.
+    if(YAS==='minik'){tezgah.krater.karbonat=true;karbonatiCiz();}
     iskaSayisi++;
     const h = sen.hedef();
     if (h && iskaSayisi >= 2) for (const r of bilesenleri(h.renk)) siseEl[r].classList.add('ipucu');
@@ -914,28 +1162,32 @@ async function kopur(p: Patlama) {
   }
   deneyAlanlari();
   tarifEl.classList.remove('acik');
+  if (gorev==='v1'||gorev==='v2') { bitir(gorev); return; }
   // Sözler bitince sıradaki aşama ("Tekrar dinle" sözü bölerse en çok 7 sn beklenir).
   await Promise.race([sozler, bekle(7000)]);
   if (sen.asama === 'secim') secimGoster();
-  else if (sen.asama === 'temizlik') await temizligeBasla();
+  else if (sen.asama === 'senlik') await senlik();
+  else if (sen.tur === 3) await ucuncuTur();
 }
-const kopukGoster = (ad: KopukDizi | null) => { for (const k of Object.keys(kopukK) as KopukDizi[]) kopukK[k].el.classList.toggle('acik', k === ad); };
-async function kopukOyna(ad: KopukDizi, ms: number, geri = false) {
-  const k = kopukK[ad];
-  kopukGoster(ad);
-  if (!geri) { await k.oynat(ms, bekle); return; }
-  for (let i = k.adet - 1; i >= 0; i--) { k.goster(i); await bekle(ms); }
+/** Kabarma: köpük soluk alır gibi büyüyüp iner (kutu biraz genişler, kareler yumuşak değişir). */
+function kopukNefes(ms: number, boy: number) {
+  const n = Math.max(2, Math.round(ms / 320)), adimlar = [];
+  for (let i = 0; i < n; i++) {
+    const kare = boy === 1 ? 'dogus-2' : 'kabar-0', [a, b, c, d] = KOPUK_KUTU[kare], g = i % 2 ? -1 : 1;
+    const pay = boy === 1 ? 10 : 16;
+    adimlar.push({ kare, ms: ms / n, kutu: [a - (pay * g) / 2, b - pay * g, c + (pay * g) / 2, d] as Dolu });
+  }
+  kopukAkisi.ekle(adimlar);
 }
-/** Sevinç anı: köpük kabarır (iki kare), Kino güler, Lokum zıplar; üç ölçekte Kino'nun gözlüğüne köpük sıçrar. */
+/** Sevinç anı: köpük kabarır, Kino güler, Lokum zıplar; üç ölçekte Kino'nun gözlüğüne köpük sıçrar. */
 async function kopukKabar(ms: number, p: Patlama) {
-  if (KOPUK_TAM) kopukGoster('kabar');
+  if (KOPUK_TAM) kopukNefes(ms, p.boy);
   const kahve = p.renk === 'kahve';
   kino.poz(kahve ? 'kino-iyy' : 'kino-kahkaha');
-  lokum.poz(kahve ? 'lokum-iyy' : 'lokum-zipla');
-  kino.tepki();
+  if (kahve) lokum.poz('lokum-iyy'); else { lokumSevin(0, 4); kino.hopla(2, 0.7); }
   if (tuttu(sen.hedef(), p) && sen.hedef()) efekt('pirilti');
   let i = 0;
-  const don = setInterval(() => { kopukK.kabar.goster(++i % 2); if (i % 3 === 0) efekt('blup', 0.4); }, 280);
+  const don = setInterval(() => { if (++i % 3 === 0) efekt('blup', 0.4); }, 280);
   if (p.boy === 3 && !gozlukKopukSoylendi) {
     await bekle(ms * 0.4);
     kino.poz('kino-gozluk-kopuk');
@@ -1012,29 +1264,101 @@ async function sec(s: Secim) {
     kino.poz('kino-alkis', 800);
     await bekle(520);
     for (const e of [secimRenk, secimDev]) e.classList.remove('acik', 'secildi', 'gitti');
+    // İkinci tur temiz tepside başlar (ilk köpüğün birikintileri kolbanın ve kavanozun altında kalıyordu).
+    for (const e of birikintiEl) e.classList.remove('acik');
     if (s === 'dev') await devVolkanGetir();
   });
   await turaBasla();
 }
-/** Kocaman volkan: küçüğü tezgâhın arkasına iner, kocamanı yukarıdan güm diye konar. */
+/** Kocaman volkan: küçüğü eğilip güç toplar, olduğu yerde yaylanarak büyür (aynı taban, aynı eksen; DEV_VOLKAN = 1,2 kat). */
 async function devVolkanGetir() {
   sirayla('k-dev');
-  volkanEl.classList.add('gidiyor');
+  volkanEl.classList.add('buyuyor');
   efekt('vuu', 0.6);
-  await bekle(380);
-  volkanEl.classList.add('sakli');
-  volkanEl.classList.remove('gidiyor');
+  await bekle(520);
   devVolkan = true;
-  devVolkanEl.classList.add('acik', 'dusuyor');
-  await bekle(420);
-  devVolkanEl.classList.remove('dusuyor');
+  devVolkanEl.classList.add('acik');
+  birKez(devVolkanEl, 'buyudu', 460);
+  setTimeout(() => { volkanEl.classList.add('sakli'); volkanEl.classList.remove('buyuyor'); }, 110);
   efekt('gum', 1.2);
-  sars();
+  for (const el of [kolbaEl, kavanozEl, sepetEl, kasikEl]) birKez(el, 'titre', 340);
   void tozEf.oyna(100, { x: DEV_VOLKAN.x + 90, y: DEV_VOLKAN.y + DEV_VOLKAN.h - 120, w: 420, h: 150 });
   kino.poz('kino-saskin', 900);
-  lokum.poz('lokum-zipla', 900);
+  lokumSevin(900, 2);
   karbonatiCiz();
   await bekle(400);
+}
+
+/** Üçüncü tur: çocuğun seçmediği öbür seçenek kendiliğinden gelir (başka renk ya da kocaman volkan). */
+async function ucuncuTur() {
+  await isle(async () => {
+    for (const e of birikintiEl) e.classList.remove('acik');
+    if (sen.secim === 'dev') await devVolkanGetir();
+    else { volkaniKucult(); karbonatiCiz(); await bekle(460); }
+  });
+  await turaBasla();
+}
+
+// ===== Baloncuk şenliği =====
+// Üçüncü köpükten sonra krater üç renk baloncuk salar; çocuk dokundukça patlar. Kaçan baloncuğun yerine yenisi gelir.
+const SENLIK_HEDEF = { minik: 8, dort: 12, bes: 15 } as const;
+function senlik(): Promise<void> {
+  tarifEl.classList.remove('acik');
+  durumYaz();
+  soyle('c-balon');
+  kino.poz('kino-isaret', 1200);
+  const hedef = SENLIK_HEDEF[YAS], renkler: Karisim[] = [...new Set<Karisim>([...turRenkleri, 'mor', 'yesil', 'turuncu'])].filter((r) => r !== 'kahve').slice(0, 3);
+  let patlayan = 0, sira = 0, bitti = false;
+  kok.dataset.baloncuk = '0';
+  return new Promise<void>((coz) => {
+    const bitir = () => {
+      if (bitti) return;
+      bitti = true;
+      clearInterval(sal); clearTimeout(sonSure);
+      for (const b of kok.querySelectorAll('.vk-balon')) b.remove();
+      sen.senlikBitti();
+      void temizligeBasla().then(coz);
+    };
+    const yap = () => {
+      if (bitti || kok.querySelectorAll('.vk-balon').length >= 6) return;
+      const c = krater(), no = sira++, boy = 120 + (no * 37) % 60;
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'vk-balon'; b.setAttribute('aria-label', 'Baloncuk');
+      ekle(b, { x: c.x - boy / 2, y: c.y - boy, w: boy, h: boy });
+      const ic = resimEl('kabarcik-' + (no % 3), 'vk-balon-ic', true);
+      boya(ic, renkler[no % renkler.length]);
+      b.append(ic);
+      const yon = no % 2 ? 1 : -1, uzak_ = 120 + (no * 173) % 520;
+      // Baloncuk sahnenin içinde kalır: tepeye varınca süzülür, dokunulmazsa kendi kendine patlar.
+      const cik = Math.min(700, c.y - boy - 24), konum_ = (x: number, y: number) => `${(yon * uzak_ * x * 100) / boy}% ${(-cik * y * 100) / boy}%`;
+      const ucus = b.animate([
+        { translate: '0 0', scale: '.3' },
+        { translate: konum_(0.4, 0.45), scale: '1', offset: 0.18 },
+        { translate: konum_(0.95, 0.85), scale: '1.05', offset: 0.5 },
+        { translate: konum_(0.8, 1), scale: '1', offset: 0.75 },
+        { translate: konum_(1, 0.92), scale: '1', offset: 0.97 },
+        { translate: konum_(1, 0.92), scale: '1.4', opacity: 0 },
+      ], { duration: AZ_HAREKET ? 9000 : 6200, easing: 'ease-out' });
+      ucus.finished.then(() => b.remove(), () => undefined);
+      b.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        if (b.classList.contains('pat') || bitti) return;
+        b.classList.add('pat');
+        ucus.pause();
+        efekt('pit');
+        patlayan++;
+        kok.dataset.baloncuk = String(patlayan);
+        if (patlayan % 4 === 0) { efekt('pirilti', 0.6); lokumSevin(700, 2); kino.poz('kino-kahkaha', 700); kino.hopla(1, 0.7); }
+        b.animate([{ opacity: 1, scale: '1' }, { opacity: 1, scale: '1.35', offset: 0.5 }, { opacity: 0, scale: '1.6' }], { duration: 170, fill: 'forwards' }).finished.then(() => b.remove(), () => b.remove());
+        if (patlayan >= hedef) setTimeout(bitir, 350);
+      });
+      efekt('blup', 0.35);
+    };
+    const sal = setInterval(yap, 620);
+    yap();
+    // Dokunmayan çocuk da beklemede kalmaz.
+    const sonSure = setTimeout(bitir, 28000);
+  });
 }
 
 // ===== 6 · Temizlik ve ödül =====
@@ -1051,7 +1375,12 @@ let sonSungerNokta: Nokta | null = null;
 surukle(sungerAlan, {
   gorsel: () => sunger.el, kutu: () => SUNGER_KUTU, hedef: () => null, izin: () => sen.asama === 'temizlik' && !sungerMesgul,
   tasirken: (p) => sungerSurt(p),
-  birak: () => { dongu('fis', 0); sonSungerNokta = null; sunger.goster(0); sungerGeriGel(); },
+  birak: (dokundu) => {
+    dongu('fis', 0); sonSungerNokta = null; sunger.goster(0);
+    // Süngere yalnız dokunan çocuk için sünger sıradaki birikintiye kendisi gider.
+    const i = sen.birikinti.findIndex((k) => k > 0);
+    if (dokundu && i >= 0) void birikintiyiSil(i); else sungerGeriGel();
+  },
 });
 /** Sünger birikintinin üstünde sürtünce birikinti azalır (her ~70 fon pikseli bir silme). */
 function sungerSurt(p: Nokta) {
@@ -1097,6 +1426,7 @@ async function birikintiyiSil(i: number) {
   efekt('vuu', 0.4);
   await bekle(280);
   sunger.el.classList.remove('ucuyor');
+  sunger.el.classList.add('siliyor');
   while (sen.asama === 'temizlik' && sen.birikinti[i] > 0) {
     for (const dx of [-60, 60]) {
       kaydir(sunger.el, SUNGER_KUTU, n.x + dx - merkez(SUNGER_KUTU).x, n.y - merkez(SUNGER_KUTU).y);
@@ -1105,6 +1435,7 @@ async function birikintiyiSil(i: number) {
     }
     silmeAdimi(i);
   }
+  sunger.el.classList.remove('siliyor');
   sunger.goster(0);
   sungerMesgul = false;
   if (sen.asama === 'temizlik') sungerGeriGel();
@@ -1137,8 +1468,6 @@ const DEFTER_ANAHTAR = 'minkino-volkan-v1';
 function koleksiyon(): Karisim[] {
   try { const v = JSON.parse(localStorage.getItem(DEFTER_ANAHTAR) ?? '[]'); return Array.isArray(v) ? v.filter((x) => typeof x === 'string' && x in BOYA) : []; } catch { return []; }
 }
-const rafEl: HTMLElement[] = [];
-let yeniCikartma: HTMLElement | null = null;
 async function odul() {
   sungerAlan.hidden = true;
   for (const b of birikintiAlan) b.hidden = true;
@@ -1151,62 +1480,40 @@ async function odul() {
     lokum.temelYap('lokum-bekle-0', 'lokum-bekle-1');
     kino.poz('kino-alkis', 800);
     sirayla('k-parlak');
-    // Deney defteri: ortada belirir, açılır; sağ sayfada önceki çıkartmalar.
-    defter.el.classList.add('acik');
-    efekt('vuu', 0.5);
-    await bekle(280);
-    efekt('sayfa');
-    await defter.oynat(150, bekle);
-    const eski = koleksiyon().slice(-DEFTER_RAF.length);
-    eski.forEach((r, i) => {
-      const n = DEFTER_RAF[i];
-      rafEl.push(cikartmaEl(r, { x: n.x - RAF_BOYU / 2, y: n.y - RAF_BOYU / 2, w: RAF_BOYU, h: RAF_BOYU }, defter.el, { x: 0, y: 0, w: DEFTER.w, h: DEFTER.h }));
-    });
-    // Yeni çıkartma kraterden uçar, sol sayfaya "şap" diye yapışır.
-    const c = krater(), w = DEFTER_YENI.w;
-    yeniCikartma = cikartmaEl(renk, { x: DEFTER.x + DEFTER_YENI.x - w / 2, y: DEFTER.y + DEFTER_YENI.y - w / 2, w, h: w }, kok);
-    yeniCikartma.classList.add('ucan');
-    kaydir(yeniCikartma, { x: 0, y: 0, w, h: w }, c.x - (DEFTER.x + DEFTER_YENI.x), c.y - (DEFTER.y + DEFTER_YENI.y));
-    yeniCikartma.style.scale = '0.3';
-    void yeniCikartma.offsetWidth;
-    yeniCikartma.classList.add('ucuyor');
-    yeniCikartma.style.translate = '';
-    yeniCikartma.style.scale = '';
-    efekt('vuu', 0.6);
-    await bekle(520);
-    efekt('sap');
-    efekt('pirilti');
-    birKez(yeniCikartma, 'yapis', 400);
+    // Köpük kutlaması (14 Aralık, Barış: "her şeyin sonuna defter koymayın"): volkan son kez üç renk köpürür, ikisi dans eder.
+    efekt('patlama', 0.7);
+    birKez(devVolkan ? devVolkanEl : volkanEl, 'titre', 500);
+    (['mor', 'yesil', 'turuncu'] as const).forEach((r, i) => kabarcikSal(turRenkleri[i] ?? r, 4, i * 420));
     void yildizEf.oyna(110);
-    kino.poz('kino-alkis', 1600);
-    lokum.poz('lokum-zipla', 1600);
-    kino.tepki();
+    efekt('pirilti');
+    kino.poz('kino-alkis', 2400);
+    lokumSevin(2400, 7);
+    kino.hopla(5, 0.8);
     try { localStorage.setItem(DEFTER_ANAHTAR, JSON.stringify([...koleksiyon(), renk].slice(-30))); } catch { /* özel pencere */ }
-    sirayla('c-final');
-    await bekle(1500);
+    sirayla(kapanisSozu());
+    await bekle(2300);
   });
   sen.odulAlindi();
   durumYaz();
   tekrar.hidden = false;
 }
-async function birDaha() {
-  tekrar.hidden = true;
-  tekrarSayisi++;
-  sen = new Senaryo(YAS, tekrarSayisi);
-  sen.hazirlikAtla();
-  turRenkleri.length = 0;
-  defter.el.classList.remove('acik');
-  defter.basaSar();
-  for (const e of rafEl.splice(0)) e.remove();
-  yeniCikartma?.remove();
-  yeniCikartma = null;
+/** Kocaman volkan gider, küçüğü geri gelir. */
+function volkaniKucult() {
   if (devVolkan) {
     devVolkan = false;
     devVolkanEl.classList.remove('acik');
     volkanEl.classList.remove('sakli');
-    birKez(volkanEl, 'inis', 420);
+    birKez(volkanEl, 'kuculuyor', 460);
     efekt('tak');
   }
+}
+async function birDaha() {
+  tekrar.hidden = true;
+
+  sen = yeniOyun();
+  sen.hazirlikAtla();
+  turRenkleri.length = 0;
+  volkaniKucult();
   sozuUnut();
   await turaBasla();
 }
@@ -1229,37 +1536,83 @@ setInterval(() => {
   if (sen.asama === 'malzeme' && tasinan) { birKez(MALZEME_EL[tasinan], 'zipla', 1300); yuvaIsik.classList.add('acik'); lokum.tepki(); }
   else if (sen.asama === 'temizlik') birKez(sunger.el, 'zipla', 1300);
   else if (sen.asama === 'secim') { birKez(secimRenk, 'zipla', 1300); setTimeout(() => birKez(secimDev, 'zipla', 1300), 300); }
+  else if (tahmin.bekliyor) tahminEl.forEach((e, i) => setTimeout(() => birKez(e, 'zipla', 1300), i * 220));
   else davet();
 }, 1000);
 
 // ----- Düğmeler, geri tuşu, başlangıç -----
-ev.onclick = () => { sesiAc(); anaMenuyeDon(); };
+// Ev ve geri: laboratuvardan gelindiyse (çizimleri tam) laboratuvara, yoksa ana menüye.
+const labaDon = odaya;
+ev.onclick = () => { sesiAc(); labaDon(); };
 dinle.onclick = () => {
   sesiAc();
   void sesleriYukle()?.then(() => {
+    if (document.body.dataset.son) return;
     sozuUnut();
     const a = sen.asama;
     if (a === 'hazirlik') soyle(HAZIRLIK_SOZ[siradakiHazirlik() ?? 'onluk']);
     else if (a === 'malzeme') soyle('c-malzeme');
+    else if (a === 'deney' && (dokmeSirasi(sen.hedef()) || tezgah.krater.sivi)) soyle(tezgah.krater.karbonat ? 'c-dok' : 'c-karbonat');
     else if (a === 'deney') sozDizisi(hedefSozleri(sen.hedef()));
     else if (a === 'secim') soyle('c-secim');
     else if (a === 'temizlik') soyle('c-temizlik');
-    else soyle('c-final');
+    else soyle(kapanisSozu());
   });
 };
 tekrar.onclick = () => { sesiAc(); efekt('tik'); void birDaha(); };
-geriDinle(() => false);
+geriDinle(() => { if (!labHazir()) return false; labaDon(); return true; });
+/** Elin gözlüğü bırakacağı yer: Kino'nun yüzü (görünmez). */
+const yuzYeri = ekle(document.createElement('div'), { x: KINO_YUZ.x - 60, y: KINO_YUZ.y - 86, w: 120, h: 120 });
+yuzYeri.style.cssText += ';position:absolute;pointer-events:none';
+// Bekleyen çocuğa el: adımın tek işini gösterir (giydir, yerine koy, dök, sil).
+deneyEli(() => {
+  if (mesgul) return null;
+  if (document.body.dataset.son) return { nereden: document.querySelector('.dn-ileri') };
+  if (sen.asama === 'hazirlik') {
+    const a = siradakiHazirlik();
+    return a === 'ortu' ? { nereden: ortuAlan } : a === 'onluk' ? { nereden: onlukEl, nereye: kino.el } : { nereden: gozlukEl, nereye: yuzYeri };
+  }
+  if (sen.asama === 'malzeme') return tasinan ? { nereden: MALZEME_EL[tasinan], nereye: yuvaIsik } : null;
+  if (sen.asama === 'deney') {
+    if (tahmin.bekliyor) return { nereden: tahminEl.find((e) => e.dataset.renk === sen.hedef()?.renk) ?? tahminEl[0] };
+    const h = sen.hedef();
+    if (dokmeSirasi(h))
+      return { nereden: tezgah.krater.karbonat ? kolbaAlan : kasikAlan, nereye: devVolkan ? devVolkanEl : volkanEl };
+    return { nereden: siseAlan[h ? bilesenleri(h.renk).find((r) => !tezgah.kolba.includes(r)) ?? bilesenleri(h.renk)[0] : RENKLER[0]], nereye: kolbaEl };
+  }
+  if (sen.asama === 'secim') return { nereden: secimRenkAlan };
+  if (sen.asama === 'temizlik') return { nereden: sungerAlan, nereye: birikintiEl[sen.birikinti.findIndex((k) => k > 0)] };
+  return tekrar.hidden ? null : { nereden: tekrar };
+});
 kolbayiCiz();
 karbonatiCiz();
 durumYaz();
 hazirlikAlanlari();
+// Açılış: sahne tek parça gelir. deney/index.html ilk sahneyi hemen gösterir; asıl sahnenin çizimleri ve kenar bantları hazır olunca
+// aynı yerde altından çıkar. Oyunun sonraki kareleri ancak bundan sonra yüklenir.
+const ILK_BEKLEME = 3000;
+// Odadan gelince (v1, v2) hazırlık atlanır: ilk görünen sahne deney tezgâhıdır, onun çizimleri beklenir.
+const dogrudanDeney = gorev === 'v1' || gorev === 'v2';
+const ILK_DENEY = ['volkan-fon', 'volkan', 'dev-volkan', 'karbonat', 'kolba', 'kavanoz', 'kasik', 'kasik-dolu', 'sepet', 'sepet-on', 'ortu', 'tarif-kart', 'damla',
+  ...RENKLER.map((r) => 'sise-' + r), 'kino-bekle-0', 'lokum-bekle-0'];
+if (dogrudanDeney) kalanlariYukle();
+const ilkSahne = Promise.race([
+  Promise.all([...(dogrudanDeney ? ILK_DENEY : ILK_SAHNE).map((ad) => coz(cizim(ad))), fon ? bantlariHazirla(fon) : null]),
+  new Promise((r) => setTimeout(r, ILK_BEKLEME)),
+]);
+void ilkSahne.then(() => {
+  delete document.documentElement.dataset.volkan;
+  kalanlariYukle();
+  requestAnimationFrame(() => requestAnimationFrame(() => document.getElementById('vk-ilk')?.remove()));
+});
 let basladi = false;
 async function basla() {
   if (basladi) return;
   basladi = true;
   sesiAc();
-  await sesleriYukle();
-  if (TEST && ARAMA.has('atla')) {
+  // İlk söz kayıtlar çözülmeden istenirse düşer: en çok 2,5 sn beklenir.
+  const sesler = Promise.race([sesleriYukle(), new Promise((r) => setTimeout(r, 2500))]);
+  if (dogrudanDeney) {
     sen.hazirlikAtla();
     onlukEl.classList.add('giyildi');
     gozlukEl.classList.add('giyildi');
@@ -1269,13 +1622,16 @@ async function basla() {
     kino.temelYap('kino-bekle-0', 'kino-bekle-1');
     lokum.temelYap('lokum-bekle-0', 'lokum-bekle-1');
     hazirlikAlanlari();
+    await Promise.all([sesler, ilkSahne]);
     await deneyeBasla();
     return;
   }
   durumYaz();
   davet();
+  await sesler;
   soyle('c-hos');
 }
+void basla();
 kok.addEventListener('pointerdown', () => { sonDokunus = performance.now(); void basla(); }, { once: true, capture: true });
 // Uygulamanın web görünümünde ses dokunuş beklemeden açılabilir: Ceren hemen tanıtır. Tarayıcıda ilk dokunuşu bekler.
 if (HAZIR) {
@@ -1288,6 +1644,6 @@ declare global { interface Window { __volkan?: unknown } }
 if (TEST) {
   window.__volkan = {
     durum: () => (mesgul ? 'mesgul' : 'hazir'), asama: () => sen.asama, sesKaydi, basla, tezgah, sen: () => sen,
-    hedef: () => sen.hedef(), kino: () => kino.simdi, lokum: () => lokum.simdi, cizimHazir: HAZIR, kopukTam: KOPUK_TAM,
+    hedef: () => sen.hedef(), tahmin: () => ({ ...tahmin }), tahminEt: (r: Karisim) => tahminEt(tahminEl.findIndex((e) => e.dataset.renk === r)), renkKaydi: () => renkKaydi, kino: () => kino.simdi, lokum: () => lokum.simdi, cizimHazir: HAZIR, kopukTam: KOPUK_TAM,
   };
 }

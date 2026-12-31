@@ -2,12 +2,40 @@
 <html lang="tr">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover, user-scalable=no" />
     <meta name="theme-color" content="#fff2cb" />
     <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
     <title>Minik Şef</title>
+    <!-- Kart yazıları da rafla birlikte bekleniyor. Türkçe harfleri modül ağacından önce iste. -->
+    <link rel="preload" href="../assets/alfabe/yazi/Nunito.ttf" as="font" type="font/ttf" crossorigin />
+    <style>
+      html { background: #fff4dd; }
+      #gecis-perde { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; background: #fff4dd; pointer-events: none; }
+      #gecis-perde img { width: min(46vw, 420px); height: auto; }
+      /* Normal akışta sayfaAcildi animasyonu iptal eder. Yalnız hata halinde perdenin takılmasını önle. */
+      #gecis-perde { animation: gecis-emniyet .3s 12s forwards; }
+      @keyframes gecis-emniyet { to { opacity: 0; visibility: hidden; } }
+    </style>
+    <!-- Rafın resimleri oyun kodu inerken gelir: raf boş kartla değil bütün hâlde açılır -->
+    <link rel="preload" as="image" href="../assets/sef/ikon-atolyesi/tarif/corba.webp" />
+    <link rel="preload" as="image" href="../assets/sef/ikon-atolyesi/tarif/salata.webp" />
+    <link rel="preload" as="image" href="../assets/sef/ikon-atolyesi/tarif/pizza.webp" />
+    <link rel="preload" as="image" href="../assets/sef/ikon-atolyesi/tarif/makarna.webp" />
+    <link rel="preload" as="image" href="../assets/sef/ikon-atolyesi/tarif/krep.webp" />
+    <link rel="preload" as="image" href="../assets/sef/ikon-atolyesi/tarif/mucver.webp" />
+    <link rel="preload" as="image" href="../assets/sef/ikon-atolyesi/tarif/sis.webp" />
+    <link rel="preload" as="image" href="../assets/sef/bahce-ekmegi/raf.webp" />
+    <link rel="preload" as="image" href="../assets/sef/salon/salon.webp" />
+    <link rel="preload" as="image" href="../assets/sef/salon/masa.webp" />
+    <link rel="preload" as="image" href="../assets/sef/salon/giris-kapisi.webp" />
+    <link rel="preload" as="image" href="../assets/sef/misafir/lokum-istek.webp" />
+    <link rel="preload" as="image" href="../assets/sef/misafir/mino-istek.webp" />
+    <link rel="preload" as="image" href="../assets/sef/misafir/dede-istek.webp" />
   </head>
   <body>
+    <div id="gecis-perde" aria-hidden="true">
+      <img src="../assets/uygulama/logo-minkino-asil.webp" fetchpriority="high" width="1400" height="276" alt="" />
+    </div>
     <main id="sef" aria-label="Minik Şef mutfağı"></main>
     <div id="sef-duyuru" class="yalniz-okuyucu" aria-live="polite" aria-atomic="true"></div>
     <script type="module" src="./src/main.ts"></script>

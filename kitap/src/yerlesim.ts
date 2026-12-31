@@ -6,10 +6,8 @@
  * yazı resmin altından başlar ve sağ sayfada sürer. Dikeyde (390×844) tek sayfa: üstte resim kenardan kenara, altta
  * yazı. Sayfalar gerçek kitap oranında (yatayda ~1.3, dikeyde ~0.6), kitap masanın ortasında durur.
  *
- * Netlik kuralı (src/ui/netlik.ts): resim kaynak pikselinin üstüne büyütülmez: ekrandaki en × 3 (DPR) ≤ kaynak eni.
- * Resim kırpılmaz, oranıyla durur. 1376×768 çizim en çok 458×256 CSS px: telefonların hepsinde sayfa eni bunun
- * altında. Tablette sayfa daha geniş: resim sınırda durur, sayfanın üstünde eşit payla ortalanır. 1. kitabın çizimleri
- * 2752×1536 (Recraft netleştirme, kitap-isle.cjs; yerlesim.json → boy): tablette de kenardan kenara.
+ * Resim kırpılmaz, oranıyla durur ve her ekranda sayfa enini kenardan kenara doldurur (Barış, 30 Aralık 2026). Eskiden
+ * kaynak eni / 3 sınırı büyük ekranda resmi küçültüp ortalıyordu; 1672 px çizim tablette (DPR 2) yine kaynağın altında.
  */
 import { NETLIK_DPR } from '../../src/ui/netlik';
 
@@ -22,7 +20,7 @@ export interface KitapOlcu {
   /** Bir sayfanın eni / boyu (CSS px) */
   pw: number;
   ph: number;
-  /** Resim alanı (CSS px): kaynağın oranında, kaynak eni / 3'ü aşmaz, sayfa enini aşmaz */
+  /** Resim alanı (CSS px): sayfa eninde, kaynağın oranında */
   resimW: number;
   resimH: number;
   /** Resmin sayfanın üst ve yan kenarına payı (resim sayfadan darsa; telefonda 0 = kenardan kenara) */
@@ -45,7 +43,6 @@ export const resimEnCok = (kaynak: [number, number] = VARSAYILAN_KAYNAK) => Math
 export function kitapOlcusu(w: number, h: number, kaynak: [number, number] = VARSAYILAN_KAYNAK): KitapOlcu {
   const yatay = w > h * 1.08;
   const oran = kaynak[0] / kaynak[1];
-  const enCok = resimEnCok(kaynak);
   const bosH = h - UST - ALT - CILT;
   let pw: number;
   let ph: number;
@@ -56,8 +53,9 @@ export function kitapOlcusu(w: number, h: number, kaynak: [number, number] = VAR
     pw = Math.floor(Math.min(w - 2 * 14, bosH * 0.75));
     ph = Math.floor(Math.min(bosH, pw / 0.6));
   }
-  const resimW = Math.floor(Math.min(pw, enCok));
-  const resimPay = Math.floor((pw - resimW) / 2);
+  // Barış, 30 Aralık 2026: "soldaki görsel niye tam ekran değil?" Resim her ekranda sayfa enini doldurur.
+  const resimW = pw;
+  const resimPay = 0;
   const x = Math.round((w - (yatay ? 2 * pw : pw)) / 2);
   const y = Math.round(UST + (bosH - ph) / 2);
   return { yatay, pw, ph, resimW, resimH: Math.floor(resimW / oran), resimPay, x, y };

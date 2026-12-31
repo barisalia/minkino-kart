@@ -1,0 +1,18 @@
+.uzun-fon{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:#499aab}
+.uzun-fon.uf-on{z-index:1;background:none}
+.uzun-fon[hidden],.uzun-fon [hidden]{display:none}
+.uf-serit,.uf-uzun{position:absolute}
+.uf-serit canvas,.uf-serit img{display:block;width:100%;height:100%}
+.uf-serit img{object-fit:cover}.uf-ust img{object-position:50% 100%}.uf-alt img{object-position:50% 0}
+.uf-uzun{object-fit:fill}
+/* Katman sahnenin arkasında görünsün; resim gelene kadar eski düz renk kalır. */
+html{background:#499aab}
+body:has(>.uzun-fon:not([hidden])),body:has(>.uzun-fon:not([hidden]))>#sef{background:none}
+/* Tek parça 4:3 uzun fonlar (mantı, tencere): iPad'de kutu, kısa fonun yerine uzun fonun orta kesitini gösterir;
+ * kutunun dışını arkadaki uzun fon sürdürür, ikisi aynı ölçekte olduğu için ek yeri görünmez. */
+img.uf-yerine{content:var(--uf-uzun);object-fit:cover!important;object-position:center!important}
+.uf-yerine:not(img){background-image:var(--uf-uzun)!important;background-size:cover!important;background-position:center!important}
+.uf-yayik{transform:scaleX(var(--uf-en));transform-origin:var(--uf-orta) 50%}
+/* Yarım piksellik kıyıda sahnenin düz rengi çizgi gibi görünmesin. */
+#sef :is(.mutfak-sahnesi,.tepsi-sahnesi):has(.uf-yayik:not(img)){background:none}
+.uf-yayik:not(img){transform:none;background-color:transparent!important;background-size:calc(var(--uf-en)*100%) auto!important;background-position:center!important}

@@ -1,12 +1,15 @@
 /**
- * Banyo efektleri (hepsi kodla, yalnız transform / opacity animasyonu):
+ * Banyo efektleri (çizilmiş damla, köpük, parıltı; kod yalnız hareket ettirir):
  * parçacıklar (su damlası, köpük, çamur, baloncuk, buhar, yıldız), çizgi roman yazısı ("ŞLAP!"),
  * ekrana sıçrayan damlalar (parmakla silinir), buğulu ayna (parmakla silinir), parmak ipucu, sürükleme ve ovalama.
  */
 import { h, sure, TEST_MODU } from '../../src/ui/dom';
-import { EL_SVG } from './banyo-gorsel';
-import { AZ_HAREKET } from './banyo-karakter';
+import EL_RESMI from '../../assets/ortak/dugme/el.webp?url';
+import { AZ_HAREKET, kare } from './banyo-karakter';
 import { adimGecen, EL_MS, HALE_MS, hale } from './ipucu-sira';
+
+const vaka = import.meta.glob<string>('../../assets/doktor/vaka/{su-damla-0,kopurme-3,kopurme-4,kabarcik-3,pof-0,parilti-1,kalp-0,kase-dalga-1,su-sicrama-?}.webp', { eager: true, query: '?url', import: 'default' });
+const cizim = (ad: string) => vaka[`../../assets/doktor/vaka/${ad}.webp`] ?? '';
 
 const r = (a: number, b: number) => a + Math.random() * (b - a);
 
@@ -18,6 +21,17 @@ function yerel(kap: HTMLElement, cx: number, cy: number): [number, number] {
 
 export type ParcaTuru = 'su' | 'kopuk' | 'camur' | 'baloncuk' | 'buhar' | 'yildiz' | 'kalp';
 
+/** Parçacığın çizimi ve boyunun katsayısı (çizimlerin tuvalinde boş kenar var) */
+const PARCA: Record<ParcaTuru, { src: () => string; k: number }> = {
+  su: { src: () => cizim('su-damla-0'), k: 1.9 },
+  kopuk: { src: () => cizim(Math.random() < 0.5 ? 'kopurme-3' : 'kopurme-4'), k: 2 },
+  camur: { src: () => kare('camur-damla'), k: 1.6 },
+  baloncuk: { src: () => cizim('kabarcik-3'), k: 1.1 },
+  buhar: { src: () => cizim('pof-0'), k: 1.3 },
+  yildiz: { src: () => cizim('parilti-1'), k: 1.1 },
+  kalp: { src: () => cizim('kalp-0'), k: 2 },
+};
+
 /** Parçacık katmanı: dünyanın içinde (kamerayla birlikte), dokunmaya kapalı */
 export class Parcaciklar {
   readonly el: HTMLElement;
@@ -25,7 +39,8 @@ export class Parcaciklar {
     this.el = h('div.bn-parca-katman');
   }
   private yap(tur: ParcaTuru, x: number, y: number, boy: number) {
-    const e = h(`i.bn-p.bn-p-${tur}`, { style: `left:${x.toFixed(2)}%;top:${y.toFixed(2)}%;--b:${boy.toFixed(1)}px` });
+    const p = PARCA[tur];
+    const e = h(`img.bn-p.bn-p-${tur}` as 'img', { src: p.src(), alt: '', style: `left:${x.toFixed(2)}%;top:${y.toFixed(2)}%;--b:${(boy * p.k).toFixed(1)}px` });
     this.el.append(e);
     return e;
   }
@@ -92,7 +107,7 @@ export class Parcaciklar {
   halka(cx: number, cy: number, en = 120) {
     const [x, y] = yerel(this.el, cx, cy);
     for (let i = 0; i < 2; i++) {
-      const e = h('i.bn-p.bn-p-halka', { style: `left:${x}%;top:${y}%;--b:${en}px` });
+      const e = h('img.bn-p.bn-p-halka', { src: cizim('kase-dalga-1'), alt: '', style: `left:${x}%;top:${y}%;--b:${en}px` });
       this.el.append(e);
       e.animate(
         [
@@ -195,7 +210,7 @@ export class EkranDamlalari {
       const rr = r(3.5, 8.5);
       const x = r(6, 94);
       const y = r(18, 86);
-      const el = h('i.bn-ed', { style: `left:${x}%;top:${y}%;--r:${rr}` });
+      const el = h('img.bn-ed', { src: cizim('su-damla-0'), alt: '', style: `left:${x}%;top:${y}%;--r:${rr}` });
       this.el.append(el);
       const d = { el, x, y, r: rr, silindi: false };
       this.damlalar.push(d);
@@ -238,24 +253,34 @@ export class Bugu {
   private son: [number, number] | null = null;
   private olcZaman = 0;
   private acik = 0;
-  onDegis: (acikOran: number) => void = () => undefined;
+  onDegis: (acikOran: number, sol: number, sag: number) => void = () => undefined;
   constructor() {
     this.el = h('canvas.bn-bugu') as HTMLCanvasElement;
     this.c = this.el.getContext('2d', { willReadFrequently: true });
+    let parmak: number | null = null;
     this.el.addEventListener('pointerdown', (e) => {
+      if (parmak !== null || !e.isPrimary || e.button !== 0) return;
+      parmak = e.pointerId;
       this.el.setPointerCapture?.(e.pointerId);
       this.son = this.nokta(e);
       this.sil(this.son, this.son);
     });
     this.el.addEventListener('pointermove', (e) => {
-      if (!this.son) return;
+      if (parmak !== e.pointerId || !this.son) return;
       const n = this.nokta(e);
       this.sil(this.son, n);
       this.son = n;
     });
-    const bit = () => (this.son = null);
+    const bit = (e: PointerEvent) => {
+      if (e.pointerId !== parmak) return;
+      parmak = null;
+      this.son = null;
+      // Kısa bir son silme 120 ms ölçüm aralığına denk gelse de sayılır.
+      this.olc();
+    };
     this.el.addEventListener('pointerup', bit);
     this.el.addEventListener('pointercancel', bit);
+    this.el.addEventListener('lostpointercapture', bit);
   }
   /** Boyutla ve buğula */
   kur() {
@@ -303,6 +328,8 @@ export class Bugu {
     if (!c) return;
     const { width: g, height: y } = this.el;
     const v = c.getImageData(0, 0, g, y).data;
+    const yuz = [0,0];
+    const gorunen = [0,0];
     let bos = 0;
     let n = 0;
     for (let j = 2; j < y; j += 6)
@@ -312,10 +339,17 @@ export class Bugu {
         const ey = (j / y - 0.5) * 2;
         if (ex * ex + ey * ey > 0.85) continue;
         n++;
-        if (v[(j * g + i) * 4 + 3] < 80) bos++;
+        const silindi = v[(j * g + i) * 4 + 3] < 80;
+        if (silindi) bos++;
+        // İki yüz camın orta kuşağında. Genel başarı eşiği değişmiyor.
+        if (Math.abs(ey) < .42) {
+          const taraf = ex < 0 ? 0 : 1;
+          yuz[taraf]++;
+          if (silindi) gorunen[taraf]++;
+        }
       }
     this.acik = n ? bos / n : 0;
-    this.onDegis(this.acik);
+    this.onDegis(this.acik, gorunen[0]/Math.max(1,yuz[0]), gorunen[1]/Math.max(1,yuz[1]));
   }
   get acikOran() {
     return this.acik;
@@ -335,7 +369,7 @@ export class ParmakIpucu {
   private zaman = 0;
   private haleKaldir: (() => void) | null = null;
   constructor() {
-    this.el = h('div.bn-ipucu-el', { html: EL_SVG, 'aria-hidden': 'true' });
+    this.el = h('div.bn-ipucu-el', { 'aria-hidden': 'true' }, h('img', { src: EL_RESMI, alt: '' }));
   }
   /**
    * a, b: ekran koordinatı (b: sürüklemenin bitişi).

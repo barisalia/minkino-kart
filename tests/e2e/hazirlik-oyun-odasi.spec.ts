@@ -16,7 +16,10 @@ test('Eski tren kaydı oyun odasında diğer çalışmaları korur',async({page}
 test('Kayıtlı plağın çalgıları ve vuruş aralığı yeniden dinlenebilir',async({page})=>{
   await page.goto('/hazirlik/?ders=oyun-odasi');
   const b=(name:string)=>page.getByRole('button',{name,exact:true});
-  await page.locator('[data-kres=muzik]').tap();
+  // Beste defteri ritim oyunu bitince açılır.
+  await page.locator('[data-kres=muzik]').waitFor();
+  await page.evaluate(()=>{const key='minkino-hazirlik-oyun-odasi-v1',s=JSON.parse(localStorage[key]);s.calinan=3;localStorage[key]=JSON.stringify(s)});
+  await page.reload();await page.locator('[data-kres=muzik]').tap();
   await expect(page.locator('.beste-masa')).toHaveCount(0);
   await b('Kendi bandonu kur').tap();
   const kayit=b('Çaldığın sesleri plağa kaydet');await kayit.tap();
@@ -34,11 +37,11 @@ test('Şamandıra rotası yanlış işareti atlar ve yeni turda sırayı değiş
   for(let i=0;i<3;i++)await page.locator('[data-kres=katla]').tap();
   await page.locator('[data-kres=damga-2]').tap();await page.locator('[data-kres=yelken-parkuru]').tap();
   const r=(id:string)=>page.locator('[data-parkur="'+id+'"]');
-  await r('duba-2').tap();await expect(r('sira')).toHaveAttribute('aria-label','Sıradaki şamandıra, Güneş');
-  await r('duba-0').tap();await expect(r('sira')).toHaveAttribute('aria-label','Sıradaki şamandıra, Balık');
-  await page.reload();await r('duba-1').tap();await expect(r('sira')).toHaveAttribute('aria-label','Sıradaki şamandıra, Yıldız');
+  await r('duba-2').tap();await expect(r('sira')).toHaveAttribute('aria-label','Sıradaki duba, Güneş');
+  await r('duba-0').tap();await expect(r('sira')).toHaveAttribute('aria-label','Sıradaki duba, Balık');
+  await page.reload();await r('duba-1').tap();await expect(r('sira')).toHaveAttribute('aria-label','Sıradaki duba, Yıldız');
   await r('duba-2').tap();await expect(r('sira')).toHaveAttribute('aria-label','Damalı bayrağa git');
-  await r('liman').tap();await r('yeniden').tap();await expect(r('sira')).toHaveAttribute('aria-label','Sıradaki şamandıra, Balık');
+  await r('liman').tap();await r('yeniden').tap();await expect(r('sira')).toHaveAttribute('aria-label','Sıradaki duba, Balık');
 });
 
 

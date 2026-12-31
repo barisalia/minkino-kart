@@ -1,31 +1,31 @@
 import { expect, test } from '@playwright/test';
 import { menuOyunlari, yasaGore } from '../../uygulama/src/oyunlar';
+import { bolumKartlari, deneyliKartlar, doktorluKartlar } from '../../uygulama/src/menu-bolumleri';
 import { hataTopla } from './yardimci';
 
-const KATEGORILER = ['Etkinlikler', 'Kitaplar', 'Oyunlar', 'Çizgi Filmler'];
-// yatay-menu.ts → etkinlikler: bu kartlar Etkinlikler panelinde, geri kalan oyunlar Oyunlar panelinde
-const ETKINLIKLER = ['matematik', 'alfabe', 'ingilizce', 'hazirlik', 'canlan', 'kartlar', 'macera'];
-const oyunlar = menuOyunlari(false).filter(k => ![...ETKINLIKLER, 'film', 'kitap'].includes(k.id));
-const etkinlikler = menuOyunlari(false).filter(k => ETKINLIKLER.includes(k.id));
+const KATEGORILER = ['Dersler', 'Etkinlikler', 'Etkinlik Kitapları', 'Oyunlar', 'Kitaplar', 'Çizgi Filmler'];
+const tumKartlar = doktorluKartlar(deneyliKartlar(menuOyunlari(false)));
+const kimlikler = (bolum: 'ders' | 'etkinlik' | 'oyun') => bolumKartlari(bolum, tumKartlar, true, false).map((k) => k.id);
 
-test('Ana menü: dört kategori ve gerçek içerik kartları', async ({ page }) => {
+test('Ana menü: altı kategori ve gerçek içerik kartları', async ({ page }) => {
   const hatalar = hataTopla(page);
   await page.goto('./?test=1');
-  await expect(page.locator('.ym-ana .ym-kategori')).toHaveCount(4);
+  await expect(page.locator('.ym-yan .ym-kategori')).toHaveCount(KATEGORILER.length);
+  await expect(page.locator('.ym-yan .ym-etiket')).toHaveText(KATEGORILER);
   for (const ad of KATEGORILER) await expect(page.getByRole('button', { name: ad, exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Oyunlar', exact: true }).click();
-  await expect(page.locator('.ym-icerik')).toHaveCount(oyunlar.length);
-  expect(await page.locator('.ym-icerik').evaluateAll(l => l.map(k => k.getAttribute('data-oyun')))).toEqual(oyunlar.map(k => k.id));
-  await expect(page.locator('.ym-icerik[data-oyun="otobus"]')).toHaveCount(0);
-  await expect(page.locator('.ym-icerik[data-oyun="pasta"], .ym-icerik[data-oyun="mino-giysin"]')).toHaveCount(0);
-  await page.getByRole('button', { name: 'Etkinlikler', exact: true }).click();
-  await expect(page.locator('.ym-icerik')).toHaveCount(etkinlikler.length);
-  await expect(page.locator('.ym-icerik[data-oyun="matematik"]')).toBeVisible();
-  await expect(page.locator('.ym-icerik[data-oyun="alfabe"]')).toBeVisible();
-  await expect(page.locator('.ym-icerik[data-oyun="hazirlik"]')).toBeVisible();
-  await expect(page.locator('.ym-icerik[data-oyun="kartlar"]')).toBeVisible();
-  await expect(page.locator('.ym-icerik[data-oyun="canlan"]')).toBeVisible();
-  await expect.poll(() => page.locator('.ym-ekran img').evaluateAll(imgs => imgs.filter(i => !(i as HTMLImageElement).complete || !(i as HTMLImageElement).naturalWidth).map(i => (i as HTMLImageElement).src))).toEqual([]);
+  const kartlar = () => page.locator('.ym-icerik').evaluateAll(l => l.map(k => k.getAttribute('data-oyun')));
+  for (const [ad, bolum] of [['Dersler', 'ders'], ['Etkinlikler', 'etkinlik'], ['Oyunlar', 'oyun']] as const) {
+    await page.getByRole('button', { name: ad, exact: true }).click();
+    await expect.poll(kartlar).toEqual(kimlikler(bolum));
+    await expect(page.locator('.ym-panel [data-oyun="alfabe"]')).toHaveCount(bolum === 'ders' ? 1 : 0);
+    await expect.poll(() => page.locator('.ym-ekran img').evaluateAll(imgs => imgs.filter(i => !(i as HTMLImageElement).complete || !(i as HTMLImageElement).naturalWidth).map(i => (i as HTMLImageElement).src)), { timeout: 20000 }).toEqual([]);
+  }
+  await page.getByRole('button', { name: 'Etkinlik Kitapları', exact: true }).click();
+  await expect(page.locator('.ym-panel[data-bolum="etkitap"] .ym-icerik[data-oyun^="etkinlik/"]').first()).toBeVisible();
+  await page.getByRole('button', { name: 'Kitaplar', exact: true }).click();
+  await expect(page.locator('.ym-panel[data-bolum="kitap"] .ym-icerik[data-oyun^="kitap/"]').first()).toBeVisible();
+  // Barış 21 Aralık 2026'da menüden kaldırttı; Otobüs daha önce arşive girdi
+  for (const id of ['pazar', 'kino-ile-sen-sec', 'otobus']) expect(tumKartlar.map((k) => k.id)).not.toContain(id);
   expect(hatalar).toEqual([]);
 });
 
@@ -36,11 +36,13 @@ test('Minik Şef: oyun kapağından siparişlere girilir ve aynı kategoriye dö
   const kart = page.getByRole('button', { name: 'Minik Şef', exact: true });
   await expect.poll(() => kart.locator('img').evaluate(img => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
   await kart.click();
-  await expect(page).toHaveTitle('Minik Şef');
-  await expect(page.getByRole('button', { name: 'Sebze çorbası siparişi', exact: true })).toBeVisible();
+  await expect(page).toHaveTitle('Minik Şef', { timeout: 30_000 });
+  await expect(page.getByRole('button', { name: 'Sebze çorbası siparişi', exact: true })).toBeVisible({ timeout: 30_000 });
   await expect(page.getByRole('button', { name: 'Bahçe salatası siparişi', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Oyun menüsüne dön', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Oyunlar', exact: true })).toBeVisible();
+  await expect(page.locator('.ym-panel[data-bolum="oyun"]')).toBeVisible();
+  await expect(page.locator('.ym-yan .ym-kategori[aria-label="Oyunlar"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.ym-ust h1')).toHaveText('Oyunlar');
   await expect(kart).toBeVisible();
 });
 
@@ -63,32 +65,20 @@ test('Kartlar: menü yaşıyla açılır; oyunda yaş değiştirilince menü de 
   await page.locator('.yas-kart[data-yas="3"]').click();
   await expect(page.locator('.temalar')).toBeVisible();
   await page.goto('./?test=1');
-  await expect(page.getByRole('button', { name: 'Yaş aralığını seç' })).toHaveText('3');
+  await expect(page.getByRole('button', { name: 'Yaş aralığını seç' })).toHaveText(/3$/);
   await expect(page.getByRole('button', { name: 'Etkinlikler', exact: true })).toHaveAttribute('aria-pressed', 'true');
   expect(hatalar).toEqual([]);
 });
 
-// Mino'nun Pazarı menüde yalnız küçük yaşlarda görünür (15 Kasım 2026: kart enCokYas 3); büyük yaşlarda kart yok
-const PAZAR = menuOyunlari(false).find(k => k.id === 'pazar')!;
+// Giydirme kartı 4 yaşa kadar görünür (enCokYas: 4); 5 ve 6 yaşta menüde yok
 for (const yas of [3, 4, 5, 6]) {
-  const gorunur = yasaGore([PAZAR], yas).length > 0;
-  test(`Yaş ${yas}: ${gorunur ? "menü seçimi Pazar'da gerçek oyun ayarıdır" : 'Pazar kartı menüde yok'}`, async ({ page }) => {
+  test(`Yaş ${yas}: Oyunlar yalnız o yaşa uygun kartları gösterir`, async ({ page }) => {
     await page.goto('./?test=1');
     await page.getByRole('button', { name: 'Yaş aralığını seç' }).click();
     await page.getByRole('button', { name: yas === 6 ? '6 yaş ve üzeri' : `${yas} yaş`, exact: true }).click();
-    if (!gorunur) {
-      await page.getByRole('button', { name: 'Oyunlar', exact: true }).click();
-      await expect(page.locator('.ym-icerik').first()).toBeVisible();
-      await expect(page.locator('.ym-icerik[data-oyun="pazar"]')).toHaveCount(0);
-      return;
-    }
     await page.getByRole('button', { name: 'Oyunlar', exact: true }).click();
-    await page.locator('.ym-icerik[data-oyun="pazar"]').click();
-    await page.waitForURL(/\/pazar\/$/);
-    await expect(page.getByRole('button', { name: 'Yaşı değiştir' })).toContainText(String(yas));
-    // Test yalnız ekranı kısaltır, URL'de yaş verilmez: oynanan sahne menüden gelen yaşı kullanır.
-    await page.goto('./pazar/?test=1&ekran=pazar');
-    await expect(page.locator('.pz-pazar')).toHaveAttribute('data-yas', String(yas));
+    await expect.poll(() => page.locator('.ym-icerik').evaluateAll(l => l.map(k => k.getAttribute('data-oyun'))))
+      .toEqual(bolumKartlari('oyun', yasaGore(tumKartlar, yas), true, false).map((k) => k.id));
   });
 }
 
@@ -123,28 +113,21 @@ test('Eski yaş etiketinden geçiş albümü ve yıldızları korur', async ({ p
   });
   await page.reload();
   // 6 yaş düğmede "6+" yazılır (6 yaş ve üzeri)
-  await expect(page.getByRole('button', { name: 'Yaş aralığını seç' })).toHaveText('6+');
+  await expect(page.getByRole('button', { name: 'Yaş aralığını seç' })).toHaveText(/6\+$/);
   const kayit = await page.evaluate(() => JSON.parse(localStorage.getItem('minkino-kartlar-v1')!));
   expect(kayit).toMatchObject({ yas: 6, album: ['elma'], toplamYildiz: 7 });
   await page.reload();
-  await expect(page.getByRole('button', { name: 'Yaş aralığını seç' })).toHaveText('6+');
+  await expect(page.getByRole('button', { name: 'Yaş aralığını seç' })).toHaveText(/6\+$/);
 });
 
-test('Ebeveyn kapısı: iptal ayarları açmaz, doğru cevap açar', async ({ page }) => {
+test('Anne Baba: web sitesinde tek dokunuşla ayarlar', async ({ page }) => {
   const hatalar = hataTopla(page);
   await page.goto('./?test=1');
-  const kapi = page.getByRole('button', { name: 'Ebeveyn ayarları' });
-  await kapi.click();
-  await expect(page.locator('.kapi-soru')).toHaveText(/ artı .* kaç eder\?$/);
-  await page.locator('.ebeveyn-kapisi').getByRole('button', { name: 'Kapat' }).click();
-  await expect(page.locator('.ug-ayarlar')).toHaveCount(0);
-  await kapi.click();
-  const toplam = (await page.locator('.kapi-soru').getAttribute('data-toplam'))!;
-  for (const r of toplam) await page.locator('.ebeveyn-kapisi .tus', { hasText: new RegExp(`^${r}$`) }).click();
-  await page.getByRole('button', { name: 'tamam', exact: true }).click();
+  await page.getByRole('button', { name: 'Anne Baba', exact: true }).click();
   await expect(page.locator('.ug-ayarlar')).toBeVisible();
   await page.getByRole('button', { name: 'Ana menü', exact: true }).click();
-  await expect(page.locator('.ym-ana')).toBeVisible();
+  await expect(page.locator('.ym-yan')).toBeVisible();
+  await expect(page.locator('.ym-panel')).toBeVisible();
   expect(hatalar).toEqual([]);
 });
 

@@ -9,6 +9,7 @@
 import { efektCikisi, sesMotorunuAc } from '../../src/audio/motor';
 import { arayuzuKur } from './a2-kareler';
 import { cerenTepkisi } from './ceren-tepki';
+import yildizResmi from '../../assets/ingilizce/ui/yildiz.webp';
 import './kalite.css';
 
 const azHareket = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -84,7 +85,8 @@ function stilKoy() {
   const s = document.createElement('style');
   s.textContent =
     '.alf-cila-parilti{position:fixed;z-index:2147483000;pointer-events:none;font-style:normal;line-height:1;' +
-    'font-size:clamp(16px,2.4vmin,30px);color:#ffd24a;text-shadow:0 0 .35em #fff3a0,0 .06em 0 #c4861a;will-change:transform,opacity}' +
+    'font-size:clamp(16px,2.4vmin,30px);will-change:transform,opacity}' +
+    '.alf-cila-parilti img{display:block;width:1.15em;height:1.15em}' +
     '.alf-cila-parilti.nokta{width:.55em;height:.55em;border-radius:50%;background:#fffbe0;box-shadow:0 0 .5em .12em #ffe27a}' +
     '.alf-cila-toz{position:fixed;z-index:2147483000;pointer-events:none;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff 0,#f4f1ea 55%,#d9d3c6 100%);box-shadow:0 1px 0 rgba(90,80,60,.25);will-change:transform,opacity}';
   document.head.append(s);
@@ -107,7 +109,7 @@ export function pariltiNokta(x: number, y: number, adet: number, yaricap: number
     const p = document.createElement('i');
     p.className = 'alf-cila-parilti' + (i % 3 === 2 ? ' nokta' : '');
     p.setAttribute('aria-hidden', 'true');
-    p.textContent = i % 3 === 2 ? '' : '★';
+    if (i % 3 !== 2) p.innerHTML = '<img src="' + yildizResmi + '" alt="" draggable="false">';
     p.style.left = x + 'px';
     p.style.top = y + 'px';
     document.body.append(p);

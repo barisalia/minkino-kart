@@ -1,5 +1,7 @@
 /* Minik Doktor · vaka iskeleti (vaka-kit). Ortak sahne kuralları vaka.css içinde; buradakiler iskeletin eklediği katmanlar. */
 .vk-etki-kati { inset: 0; pointer-events: none; will-change: transform; z-index: 2; }
+/* 5+ sayma halkalarının katmanı (sayma.ts): hastanın üstünde, Kino ve şeridin altında; dokunuşu yakalamaz (sayım yakın planın yakalama dinleyicisinde) */
+.vk-say-kati { inset: 0; pointer-events: none; z-index: 3; }
 .vk-dizi { pointer-events: none; will-change: transform, opacity; }
 /* eldeki aletin içindeki poz yığını kutuyu doldurur; küçük iç katmanlar (ışıltı, uçtaki iz) kendi yerinde */
 .vk-tutulan > .vk-alet-yigin { position: absolute; inset: 0; }
@@ -10,3 +12,29 @@
 .vk-soluk { animation: vk-tam-soluk 3.2s ease-in-out infinite; }
 @keyframes vk-tam-soluk { 0%, 100% { translate: 0 0; } 50% { translate: 0 -5px; } }
 @media (prefers-reduced-motion: reduce) { .vk-soluk { animation: none; } }
+
+/* iskeletli vakaların kökü (Y1 ve Y3'ün kök kuralıyla aynı). Bu kural yokken kök kaydırılabiliyordu: geniş telefonda sağda 16 px
+   kaydırma çubuğu payı açık şerit olarak görünüyordu (Y2, 25 Kasım). */
+#doktor:is([data-oyun="disler"], [data-oyun="hapsu"], [data-oyun="kanat"], [data-oyun="karin"], [data-oyun="kuzu"], [data-oyun="bocek"], [data-oyun="cingirak"], [data-oyun="hickirik"], [data-oyun="usume"], [data-oyun="sakiz"], [data-oyun="kontrol"], [data-oyun="bal"], [data-oyun="polen"]) {
+  position: fixed; inset: 0; overflow: hidden; overflow: clip; background: #dccbfb; touch-action: none; user-select: none; -webkit-user-select: none;
+}
+@media (orientation: portrait) and (max-width: 600px) {
+  #doktor:is([data-oyun="disler"], [data-oyun="hapsu"], [data-oyun="kanat"], [data-oyun="karin"], [data-oyun="kuzu"], [data-oyun="bocek"], [data-oyun="cingirak"], [data-oyun="hickirik"], [data-oyun="usume"], [data-oyun="sakiz"], [data-oyun="kontrol"], [data-oyun="bal"], [data-oyun="polen"]) { visibility: hidden; }
+}
+
+/* Oyun molasında oyuncaklar sepetten çıkar, muayene masası kullanılmaz. */
+#doktor:is([data-oyun="cingirak"], [data-oyun="kuzu"]) .vk-canta > .vk-canta-resmi {
+  inset: 500px 20px auto; height: 272px; filter: drop-shadow(0 12px 0 #a4694c47);
+}
+.vk-oyun-halisi {
+  position:absolute; left:628px; top:682px; width:890px; height:260px;
+  filter:drop-shadow(0 11px #90552e29); pointer-events:none;
+}
+.vk-yakin .vk-oyun-halisi { left:160px; top:600px; width:1600px; height:440px; }
+#doktor[data-oyun="kuzu"] .vk-yakin .vk-oyun-halisi { left:80px; top:505px; width:1750px; height:505px; }
+
+/* Onarım yakınında raflar sepetin ve üç kumaş parçasının tam altında. */
+.vk-tamir-duvari { position:absolute; top:-500px; left:-1280px; width:4608px; height:1080px; background:#54c7bf; border-bottom:5px solid #302532; pointer-events:none; }
+.vk-raf { position:absolute; height:auto; filter:drop-shadow(0 12px #1d77694d); }
+.vk-raf-sag { left:2700px; top:780px; width:562px; }
+.vk-raf-sol { left:1316px; top:838px; width:290px; }

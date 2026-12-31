@@ -21,7 +21,7 @@ async function ac(page: Page, ek = '') {
     }
   });
   await page.goto('matematik/?test=1&ceren=1' + ek);
-  await page.locator('.tezgah-oyuncak.k0').click({ force: true }); // oyuncak sürekli "nefes alır"
+  await page.locator(':is(.tezgah-oyuncak.k0, .tr-istasyon[data-kose="sayi"])').click({ force: true }); // oyuncak sürekli "nefes alır"
   await expect(page.locator('#sahne')).toHaveAttribute('data-ekran', 'ceren');
 }
 const dunya = (page: Page) => page.locator('.cd-dunya');
@@ -142,12 +142,12 @@ for (const e of EKRANLAR) {
       }
       // Hatıra (hızlı modda an kısa sürer) tezgâha gider: Sayı masası yıldızını alır.
       await expect(page.locator('#sahne')).toHaveAttribute('data-ekran', 'menu', { timeout: 15_000 });
-      await expect(page.locator('.tezgah-oyuncak.k0 .kart-yildiz')).toBeVisible();
+      await expect(page.locator(':is(.tezgah-oyuncak.k0 .kart-yildiz, .tr-istasyon[data-kose="sayi"].tamam)')).toBeVisible();
       const kayit = await page.evaluate((a) => JSON.parse(localStorage.getItem(a) || 'null'), KAYIT);
       expect(kayit.bitti).toBe(true);
       expect(kayit.biten).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
       // Ders bitince Sayı masası eski sayı oyunlarıyla sürer.
-      await page.locator('.tezgah-oyuncak.k0').click({ force: true }); // oyuncak sürekli "nefes alır"
+      await page.locator(':is(.tezgah-oyuncak.k0, .tr-istasyon[data-kose="sayi"])').click({ force: true }); // oyuncak sürekli "nefes alır"
       await expect(page.locator('#sahne')).not.toHaveAttribute('data-ekran', 'ceren');
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
       expect(hatalar).toEqual([]);
@@ -189,10 +189,12 @@ for (const e of EKRANLAR) {
       await ekran(page, e.ad + '-06-sen-koy');
       for (let i = 0; i < 3; i++) await page.locator('.cd-kaynak').click();
       await soyledi(page, 'hepsi_3', 'aferin_3');
+      // Ders sıradaki sayıya geçip kaydını yazsın; yoksa test kaydını sonradan ezer (yarış).
+      await expect(dunya(page)).toHaveAttribute('data-sayi', '4', { timeout: 30_000 });
       // 8'e atla (önceki sayılar bitmiş say): onluk çerçevede iki sıra; dönen çocuğu Ceren karşılar.
       await page.evaluate((a) => localStorage.setItem(a, JSON.stringify({ biten: [1, 2, 3, 4, 5, 6, 7], simdi: 8, tanitildi: true, bitti: false })), KAYIT);
       await page.reload();
-      await page.locator('.tezgah-oyuncak.k0').click({ force: true }); // oyuncak sürekli "nefes alır"
+      await page.locator(':is(.tezgah-oyuncak.k0, .tr-istasyon[data-kose="sayi"])').click({ force: true }); // oyuncak sürekli "nefes alır"
       await adim(page, 'birlikte', 8);
       await soyledi(page, 'devam', 'tanit_8', 'birlikte');
       for (let i = 0; i < 5; i++) await page.locator('.cd-nesne').nth(i).click();
@@ -200,10 +202,11 @@ for (const e of EKRANLAR) {
       await ekran(page, e.ad + '-07-birlikte-8');
       for (let i = 5; i < 8; i++) await page.locator('.cd-nesne').nth(i).click();
       await soyledi(page, 'hepsi_8');
+      await expect(dunya(page)).toHaveAttribute('data-sayi', '9', { timeout: 30_000 });
       // Son sayı 10 ve hatıra (gerçek hızda).
       await page.evaluate((a) => localStorage.setItem(a, JSON.stringify({ biten: [1, 2, 3, 4, 5, 6, 7, 8, 9], simdi: 10, tanitildi: true, bitti: false })), KAYIT);
       await page.reload();
-      await page.locator('.tezgah-oyuncak.k0').click({ force: true });
+      await page.locator(':is(.tezgah-oyuncak.k0, .tr-istasyon[data-kose="sayi"])').click({ force: true });
       await adim(page, 'yaz', 10);
       await yaz(page);
       // 10 rakam değil sayıdır: düzeltilmiş tanıtım kaydı çalar, eskisi hiç çalmaz.
@@ -232,13 +235,13 @@ test('Uygulamada (test modu yok) çizimler tamam: Sayı masası önce Ceren’in
     }
   });
   await page.goto('matematik/');
-  await page.locator('.tezgah-oyuncak.k0').click({ force: true }); // oyuncak sürekli "nefes alır"
+  await page.locator(':is(.tezgah-oyuncak.k0, .tr-istasyon[data-kose="sayi"])').click({ force: true }); // oyuncak sürekli "nefes alır"
   await expect(page.locator('#sahne')).toHaveAttribute('data-ekran', 'ceren');
   await expect(page.locator('.cd-ceren')).toBeVisible();
   // Eve dön, dersi bitmiş say: Sayı masası eski oyunlarıyla açılır.
   await page.evaluate(() => localStorage.setItem('minkino-matematik-ceren-sayilar-v1', JSON.stringify({ biten: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], simdi: 10, tanitildi: true, bitti: true })));
   await page.reload();
-  await page.locator('.tezgah-oyuncak.k0').click({ force: true });
+  await page.locator(':is(.tezgah-oyuncak.k0, .tr-istasyon[data-kose="sayi"])').click({ force: true });
   await expect(page.locator('#sahne')).not.toHaveAttribute('data-ekran', 'ceren');
   await expect(page.locator('.cd-dunya')).toHaveCount(0);
 });
@@ -252,7 +255,7 @@ for (const [w, h] of [[834, 1194], [1024, 1366]] as const) {
       localStorage.setItem('minkino-matematik-ceren-sayilar-v1', JSON.stringify({ biten: [1, 2, 3, 4, 5, 6], simdi: 7, tanitildi: true, bitti: false }));
     });
     await page.goto('matematik/?test=1&ceren=1&hizli=1');
-    await page.locator('.tezgah-oyuncak.k0').click({ force: true }); // oyuncak sürekli "nefes alır"
+    await page.locator(':is(.tezgah-oyuncak.k0, .tr-istasyon[data-kose="sayi"])').click({ force: true }); // oyuncak sürekli "nefes alır"
     await adim(page, 'yaz', 7);
     await ekranda(page, '.cd-yazi, .cd-ceren, .cd-sira-rakam, .nav, .cd-tahta-rakam');
     await yaz(page);
@@ -280,7 +283,7 @@ async function yasla(page: Page, yas: number, kayit?: object, ek = '&hizli=1') {
     }
   }, [yas, kayit ?? null] as const);
   await page.goto('matematik/?test=1&ceren=1' + ek);
-  await page.locator('.tezgah-oyuncak.k0').click({ force: true }); // oyuncak sürekli "nefes alır"
+  await page.locator(':is(.tezgah-oyuncak.k0, .tr-istasyon[data-kose="sayi"])').click({ force: true }); // oyuncak sürekli "nefes alır"
   await expect(page.locator('#sahne')).toHaveAttribute('data-ekran', 'ceren');
 }
 
@@ -310,11 +313,11 @@ test('2–3 yaşta Ceren dersi 1–5: beş rakam, "beşe kadar" kapanışı ve h
   expect(hepsi).not.toContain('bitis');
   expect(hepsi.filter((id) => /^tanit_([6-9]|10)/.test(id))).toEqual([]);
   await expect(page.locator('#sahne')).toHaveAttribute('data-ekran', 'menu', { timeout: 15_000 });
-  await expect(page.locator('.tezgah-oyuncak.k0 .kart-yildiz')).toBeVisible();
+  await expect(page.locator(':is(.tezgah-oyuncak.k0 .kart-yildiz, .tr-istasyon[data-kose="sayi"].tamam)')).toBeVisible();
   const kayit = await page.evaluate((a) => JSON.parse(localStorage.getItem(a) || 'null'), KAYIT);
   expect(kayit).toMatchObject({ biten: [1, 2, 3, 4, 5], bitti: true });
   // Ders bitti: Sayı masası 2–3 yaşın kendi oyunlarıyla (önce kule) açılır.
-  await page.locator('.tezgah-oyuncak.k0').click({ force: true });
+  await page.locator(':is(.tezgah-oyuncak.k0, .tr-istasyon[data-kose="sayi"])').click({ force: true });
   await expect(page.locator('#sahne')).toHaveAttribute('data-ekran', 'kule');
   expect(hatalar).toEqual([]);
 });

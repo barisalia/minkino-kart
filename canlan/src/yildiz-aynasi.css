@@ -1,0 +1,46 @@
+/* Yıldız Aynası. Sol tarafta örnek, sağda aynı ölçekte çalışma alanı. */
+.ya-ekran .gy-tahta { cursor: auto; }
+.ya-ekran .gy-nokta:disabled { opacity: 1; cursor: default; }
+.ya-ekran .gy-nokta.gy-secildi { color: #ffcd42; }
+.ya-ekran .gy-nokta.ya-sag.gy-secildi { color: #7de8ff; }
+.ya-ekran .gy-nokta.yr-nota { color: #fff; }
+.ya-ekran .gy-nokta.gy-secildi .ikon { scale: 1.36; }
+.ya-ekran .gy-nokta.yr-nota .ikon { scale: 1.66; }
+.ya-ekran .gy-nokta:not(.gy-secildi) .ikon { display: none; }
+.ya-ekran .gy-nokta:not(.gy-secildi)::before {
+  content: '';
+  width: 32%; aspect-ratio: 1;
+  border-radius: 50%; border: clamp(2px,.4dvh,4px) solid #a4b7ff;
+  background-color: #3e3696;
+}
+.ya-ekran .gy-nokta.ya-parla { z-index: 2; }
+.ya-ekran .gy-nokta.ya-parla:not(.gy-secildi)::before {
+  width: 47%; border-color: #fff; background-color: #0a7fb7;
+}
+.ya-ekran .ya-bakilan::after {
+  position: absolute; content: ''; inset: 8%; border: 2px solid #fff; border-radius: 50%;
+}
+.ya-ekran .ya-es { stroke: #80e7ff; }
+.ya-ekran .ya-dolgu { fill: #6344b5; stroke: none; }
+.ya-eksen, .ya-kilavuz { position: absolute; pointer-events: none; }
+.ya-eksen {
+  top: -9%; height: 118%; left: 50%; translate: -50% 0;
+  border-left: clamp(2px,.5dvh,4px) dashed #f6aee4;
+}
+.ya-kilavuz {
+  z-index: 1; translate: 0 -50%;
+  border-top: clamp(2px,.5dvh,4px) dashed #fff;
+  transform-origin: left center;
+}
+.ya-ekran[data-durum=bitti] .ya-eksen { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .ya-kilavuz { animation: ya-goster .53s ease-out both; }
+  .ya-ekran .gy-nokta.ya-parla::before { animation: ya-isaret .72s .48s ease-in-out infinite alternate; }
+}
+@keyframes ya-goster { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes ya-isaret { to { transform: scale(1.28); } }
+@media (orientation: portrait) and (max-width: 440px) {
+  /* Beş düğme bir sırada, adı altında: hiçbiri küçülmez, ekrandan taşmaz */
+  .yr-ekran .yr-ust:not(.gy-ust) { flex-wrap: wrap; justify-content: space-between; gap: 6px; }
+  .yr-ekran .yr-ust:not(.gy-ust) .yr-baslik { order: 9; font-size: clamp(14px,4vw,18px); }
+}

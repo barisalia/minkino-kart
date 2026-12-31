@@ -4,7 +4,7 @@ import { seviyeleriUygula, sesMotorunuAc } from './motor';
 import { muzikAyarUygula, muzikBaslat } from './muzik';
 
 export { efekt } from './efekt';
-export { KINO_SESI, konus, konusuyorMu, sus, tekrarSoyle } from './konusma';
+export { KINO_SESI, konus, MACERA_SESI, konusuyorMu, sus, tekrarSoyle } from './konusma';
 
 let acildi = false;
 
@@ -19,7 +19,7 @@ export function sesiAc() {
 }
 
 export function ayarDegistir(degisim: Partial<typeof durum.i.ayarlar>) {
-  // Ebeveyn Köşesi'nden bir kanal değişti: hoparlör düğmesinin sakladığı eski seçim artık geçersiz
+  // Anne Baba sayfasından bir kanal değişti: hoparlör düğmesinin sakladığı eski seçim artık geçersiz
   if (!('sesOnce' in degisim) && ('muzik' in degisim || 'efekt' in degisim || 'konusma' in degisim)) delete durum.i.ayarlar.sesOnce;
   Object.assign(durum.i.ayarlar, degisim);
   kaydetDurum();

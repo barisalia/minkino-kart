@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="tr"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>Gizli Kulüp</title>
+<link rel="stylesheet" href="./kulup.css">
+</head><body>
+<main id="sahne" aria-label="Gizli Kulüp">
+  <img id="fon" alt="">
+  <div id="pencere" aria-label="Kulüpteki oyuncaklar"></div>
+  <div id="esik">
+    <div id="kanat">
+      <img id="kapi" src="/assets/matematik/kulup/mint.webp" alt="">
+      <img id="tokmak" src="/assets/matematik/kulup/kol.webp" alt="">
+      <div id="delik" hidden></div>
+    </div>
+    <div id="lambalar" hidden></div>
+  </div>
+  <img id="zip" alt="Zıpzıp">
+  <div id="cim" aria-label="Çimde bekleyenler"></div>
+  <div id="sira" aria-label="Sıradaki oyuncaklar"></div>
+  <div id="saka"></div>
+  <div id="panel"></div>
+  <img id="el" src="/assets/ortak/dugme/el.webp" hidden alt="">
+</main>
+<button id="oynat" aria-label="Oyunu başlat"><img src="/assets/ortak/dugme/oynat.webp" alt=""></button>
+<nav id="son" hidden><button id="ileri" aria-label="Sıradaki bölüm"><img src="/assets/ortak/dugme/ileri.webp" alt=""></button></nav>
+<a id="geri" aria-label="Matematiğe dön" href="../../giris/"><img src="/assets/ortak/dugme/geri.webp" alt=""></a>
+<button id="dinle" aria-label="Tekrar dinle" hidden><img src="/assets/ortak/dugme/yeniden-dinle.webp" alt=""></button>
+<div id="anlat" role="status"></div>
+<script type="module" src="./oyun.js"></script></body></html>

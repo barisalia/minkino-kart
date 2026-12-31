@@ -1,11 +1,12 @@
-import {kavurmaRengi,servisYuzu} from './sis-pisme';
+import {servisLokmasi} from './sis-pisme';
 import {h} from '../../src/ui/dom';
 import {servisKompozisyonu,type KrepPorsiyonu} from './krep-fisi';
 import type {DefterFotografi} from './yemekler';
+import {anaFiyonklar,esFiyonklar,esSoslu,FIYONK_ENI,type FiyonkYeri} from './makarna-porsiyonu';
 
 const adresler=import.meta.glob<string>([
-  '../../assets/sef/makarna/*-{sert,yumusan,lokma}.webp','../../assets/sef/makarna/{tabak,feslegen,peynir,domates-garnitur}.webp',
-  '../../assets/sef/sis/*-pismis-*.webp','../../assets/sef/sis/{tabak,tabak-sari,tabak-nane,cubuk}.webp',
+  '../../assets/sef/makarna/*-{sert,yumusan,lokma,pismis}.webp','../../assets/sef/makarna/{tabak,feslegen,peynir,domates-garnitur}.webp',
+  '../../assets/sef/sis/*-{pismis,taze}-*.webp','../../assets/sef/sis/{tabak,tabak-sari,tabak-nane,cubuk}.webp',
   '../../assets/sef/krep/*.webp',
   '../../assets/sef/mucver/{tabak,mucver-pismis,mucver-citir,mucver-fazla,*-sus}.webp',
 ],{eager:true,query:'?url',import:'default'});
@@ -58,28 +59,37 @@ export function krepLokmasi(tabak:HTMLElement){
 // Retain the same placement and plate as the station's keepsake photo.
 // Individual ingredients can leave this version of the plate during tasting.
 export function lokmaliPorsiyon(foto:DefterFotografi){
-  if(foto.tarifId==='makarna'&&foto.makarna?.porsiyon){
-    const {porsiyon,sos,pestoMaskesi,soslanan=7}=foto.makarna;
+  if(foto.tarifId==='makarna'){
+    // Eski kayıtta tek tabak resmi var. Aynı hamur ve sosu çıkarılabilen fiyonklarla sun.
+    const eski=/^makarna\/(altin|ispanak|pancar)-(kirmizi|yesil|sari)-tabak$/.exec(foto.resim);
+    const {pestoMaskesi,soslanan=7}=foto.makarna??{};
+    const sos=foto.makarna?.sos??eski?.[2]??'kirmizi';
+    const porsiyon=foto.makarna?.porsiyon??{
+      renk:eski?.[1]??'altin',kivamlar:['tam','tam','tam'],
+      sus:{id:'feslegen' as const,x:.5,y:.75}
+    };
     const tuval=yuzey(440,275);
     koy(tuval,'makarna/tabak',0,0,440,275,true);
-    const yerler=[[.34,.39,-12],[.66,.38,13],[.50,.64,-4]];
-    for(const [i,[x,y,aci]] of yerler.entries()){
-      const grup=document.createElementNS(ns,'g');
-      grup.setAttribute('transform','translate('+x*440+' '+y*275+')');
-      tuval.append(grup);
-      const kivam=porsiyon.kivamlar[i];
-      const soslu=!!(soslanan&(1<<i));
+    const en=440*FIYONK_ENI;
+    const diz=(hedef:SVGElement,{x,y,aci}:FiyonkYeri,i:number,soslu:boolean)=>{
+      const grup=document.createElementNS(ns,'g'),kivam=porsiyon.kivamlar[i];
+      grup.setAttribute('transform','translate('+x*440+' '+y*275+')');hedef.append(grup);
       const resim=soslu?sos+'-'+(kivam==='tam'?'lokma':kivam):kivam==='tam'?'pismis':'sade-'+kivam;
-      const yemek=koy(grup,'makarna/'+porsiyon.renk+'-'+resim,-61.6,-75,123.2,150);
-      yemek.setAttribute('transform','rotate('+aci+')');yemek.dataset.lokma='fiyonk';
+      const yemek=koy(grup,'makarna/'+porsiyon.renk+'-'+resim,-en/2,-en*.61,en,en*1.22);
+      yemek.setAttribute('transform','rotate('+aci+')');return {grup,yemek};
+    };
+    for(const f of esFiyonklar)diz(tuval,f,f.es,esSoslu(soslanan)).yemek.dataset.es=String(f.es);
+    for(const [i,yer] of anaFiyonklar.entries()){
+      const soslu=!!(soslanan&(1<<i)),{grup,yemek}=diz(tuval,yer,i,soslu);
+      yemek.dataset.lokma='fiyonk';yemek.dataset.sira=String(i);
       if(soslu&&sos==='yesil'&&pestoMaskesi!==undefined&&!(pestoMaskesi&(1<<i))){
         const yaprak=koy(grup,'makarna/feslegen',-26.4,-28,52.8,56);
         yaprak.dataset.ust=String(i);
       }
     }
     const {id,x,y}=porsiyon.sus;
-    const en=440*({domates:.16,peynir:.13,feslegen:.14}[id]);
-    const sus=koy(tuval,'makarna/'+(id==='domates'?'domates-garnitur':id),x*440-en/2,y*275-en/2,en,en);
+    const susEni=440*({domates:.16,peynir:.13,feslegen:.14}[id]);
+    const sus=koy(tuval,'makarna/'+(id==='domates'?'domates-garnitur':id),x*440-susEni/2,y*275-susEni/2,susEni,susEni);
     sus.dataset.garnitur='true';
     return h('span.lokmali-porsiyon',{'aria-label':'Hazırladığın fiyonk makarna'},tuval);
   }
@@ -92,8 +102,9 @@ export function lokmaliPorsiyon(foto:DefterFotografi){
     cubuk.setAttribute('transform','translate(210 127) rotate(-4.58366)');
     tuval.append(cubuk);koy(cubuk,'sis/cubuk',-183,-3,366,6,true);
     tercih.lokmalar.forEach((malzeme,i)=>{
-      const el=koy(cubuk,'sis/'+malzeme+'-pismis-'+tercih.sos,-183+(23+16*i)*3.66-35,-41,70,82);
-      el.dataset.lokma=malzeme;if(tercih.yuzler)el.style.filter=kavurmaRengi(servisYuzu(tercih.yuzler));
+      const lokma=servisLokmasi(malzeme,tercih.sos,tercih.yuzler);
+      const el=koy(cubuk,'sis/'+lokma.ad,-183+(23+16*i)*3.66-35,-41,70,82);
+      el.dataset.lokma=malzeme;el.style.filter=lokma.renk;
     });
     return h('span.lokmali-porsiyon',{'aria-label':'Hazırladığın sebze şişi'},tuval);
   }

@@ -158,11 +158,13 @@
     --pz-urun: calc(var(--bo) * 0.21);
     gap: 4px 6px;
     margin-top: 4px;
+    margin-inline: -70px -12px;   /* tek sıraya sığsın: yandaki boş tahtaya taşar (sağda "Ver" durur) */
     max-width: none;
   }
   /* kalabalık tezgâh (7 ve üstü): beş yan yana, iki sıra (üç sıra sahneyi eziyordu) */
   .pz-kok .pz-pazar .pz-urunler:is([data-adet='7'], [data-adet='8'], [data-adet='9'], [data-adet='10']) {
-    --pz-urun: calc(var(--bo) * 0.172);
+    /* parmak için en az 64 px: kalabalık tezgâh bandın dışına, iki yandaki boş tahtaya taşar (14 Aralık) */
+    --pz-urun: max(64px, calc(var(--bo) * 0.172));
     gap: 4px 5px;
   }
   .pz-kok .pz-pazar .pz-urunler[data-adet='3'] {
@@ -239,19 +241,20 @@
   }
   .pz-kok .pz-acilis-ic {
     display: grid;
-    grid-template-columns: 1.15fr 1fr;
-    grid-template-rows: auto 1fr auto;
+    grid-template-columns: 1.25fr 1fr;
+    grid-template-rows: auto 1fr;
     grid-template-areas:
       'logo dugme'
-      'sahne dugme'
-      'sahne alt';
+      'sahne dugme';
     align-items: center;
     justify-items: center;
     gap: 0 12px;
-    padding: 0 0 4px;
+    padding: 4px 0 6px;
   }
   .pz-kok .pz-acilis-ic > .pz-logo {
     grid-area: logo;
+    align-self: start;
+    margin-top: 2px;
   }
   .pz-kok .pz-acilis-ic > .pz-acilis-sahne {
     grid-area: sahne;
@@ -261,20 +264,38 @@
   .pz-kok .pz-acilis-ic > .pz-acilis-dugmeler {
     grid-area: dugme;
     align-self: end;
+    margin-bottom: 10px;
+    gap: 12px;
+  }
+  .pz-kok .pz-acilis button.pz-oyna {
+    width: clamp(128px, 17vw, 156px);
+    height: clamp(128px, 17vw, 156px);
+  }
+  .pz-kok .pz-acilis button.pz-yan-ikon {
+    width: 72px;
+    height: 72px;
+    padding: 8px;
+  }
+  .pz-kok .pz-acilis button.pz-genis {
+    width: clamp(190px, 23vw, 224px);
+    min-height: 58px !important;
   }
   .pz-kok .pz-acilis-ic > .pz-acilis-alt {
-    grid-area: alt;
-    align-self: start;
-    margin-top: 12px;
+    position: absolute;
+    top: max(6px, var(--ust) - 4px);
+    right: calc(var(--yan) + 86px);
+    margin: 0;
+    min-height: 0;
+    z-index: 6;
   }
   .pz-kok .pz-acilis .pz-logo-ust {
-    font-size: clamp(1.5rem, 9vh, 2.4rem);
+    font-size: clamp(1.4rem, 8.2vh, 2.2rem);
   }
   .pz-kok .pz-acilis .pz-logo-alt {
-    font-size: clamp(2.8rem, 19vh, 4.6rem);
+    font-size: clamp(2.6rem, 17.5vh, 4.3rem);
   }
   .pz-kok .pz-acilis-sahne .pz-stand {
-    --sw: min(46vw, 70vh, 380px);
+    --sw: min(49vw, 84vh, 380px);
   }
 
   /* ---------- şenlik: Mino ve hayvanlar tek sırada, düğmeler altta ---------- */
@@ -327,8 +348,8 @@
   }
   .pz-kok .pz-pazar.pz-terazili .pz-urunler,
   .pz-kok .pz-pazar.pz-terazili .pz-urunler[data-adet] {
-    /* dokunma hedefi en az 44 px (667×375'te 42 px kalıyordu) */
-    --pz-urun: max(44px, calc(var(--bo) * 0.15));
+    /* dokunma hedefi en az 56 px (780 px'ten dar telefonlarda 54 px kalıyordu) */
+    --pz-urun: max(58px, calc(var(--bo) * 0.165));
     display: grid;
     grid-template-columns: repeat(3, var(--pz-urun));
     gap: 2px 4px;
@@ -339,6 +360,23 @@
   }
   .pz-kok .pz-pazar .pz-baslik {
     font-size: clamp(0.95rem, 4.5vh, 1.3rem);
+  }
+}
+/* genişçe telefonda terazinin meyveleri tek sırada ve parmak boyunda (64 px): iki küçük sıra 48 px kalıyordu (14 Aralık) */
+@media (min-aspect-ratio: 13/10) and (max-height: 540px) and (min-width: 780px) {
+  .pz-kok .pz-pazar.pz-terazili .pz-tezgah {
+    margin-left: calc(50px - var(--yan-en));
+  }
+  .pz-kok .pz-pazar.pz-terazili .pz-terazi {
+    width: min(180px, 46vh);
+    translate: 10px -22px;
+  }
+  .pz-kok .pz-pazar.pz-terazili .pz-urunler,
+  .pz-kok .pz-pazar.pz-terazili .pz-urunler[data-adet] {
+    --pz-urun: 64px;
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 4px;
   }
 }
 

@@ -1,0 +1,88 @@
+/* Günün sözcüğü (gunun-sozcugu-oyun.ts), tam ekran. surpriz/sozcuk-sinif.webp 1672 × 941: tahtanın içi x 246–1425, y 158–571;
+   masanın üstü x 180–1491, y 684–807. --s: çizimin bir pikselinin ekrandaki boyu. Çizimin eni ekrana oturur; iPad'de bütün görünür,
+   üstünde ve altında duvarla zemin sürer. Telefonda yalnız boş duvarın üstü ve masa ayaklarının ucu dışarıda kalır (y 82–854 hep görünür). */
+#atolye[data-ekran=surpriz] .at-ust { position: fixed; z-index: 3; inset: 0 auto auto 0; width: auto; min-height: 0; display: block; background: none; padding: max(8px, env(safe-area-inset-top)) 0 0 clamp(12px, env(safe-area-inset-left), 34px); }
+#atolye[data-ekran=surpriz] .at-ust-baslik { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+#atolye[data-ekran=surpriz] .at-ilerleme { display: none; }
+.gs { position: fixed; inset: 0; z-index: 2; overflow: hidden; container-type: size; background: linear-gradient(#a6e6cb 50%, #ffbf79 50%); }
+.gs[data-evre=hediye], .gs[data-evre=bitti] { z-index: 4; }
+.gs > :is(.gs-sinif, .gs-yan) {
+  --s: min(100cqw / 1672, 100cqh / 760);
+  --bos: calc(100cqh - var(--s) * 941);
+  position: absolute; height: calc(var(--s) * 941); top: max(var(--bos) * .48, min(0px, var(--bos) * .6));
+}
+.gs-sinif { width: calc(var(--s) * 1672); left: 50%; translate: -50% 0; }
+/* Ekran çizimden genişse yanlarda duvar, süpürgelik ve zemin sürer (çizimin ilk 20 pikseli). */
+.gs-yan { left: 0; right: 0; background: no-repeat 0 0 / 9000% 100%; }
+.gs-zemin { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.gs-tahta { position: absolute; left: calc(var(--s) * 207); top: calc(var(--s) * 118); width: calc(var(--s) * 1258); height: calc(var(--s) * 510); pointer-events: none; }
+/* Resim: tahtanın solunda, sözcüğün harf sayısı kadar dilim. Dilim beklerken resmin kendi tebeşir beyazı gölgesidir; her doğru
+   harfte biri renklenir. */
+.gs-resim { position: absolute; left: calc(var(--s) * 258); top: calc(var(--s) * 165); width: calc(var(--s) * 400); height: calc(var(--s) * 400); }
+.gs-dilim { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; filter: brightness(0) invert(.93) sepia(.12);
+  clip-path: inset(0 calc(100% - (var(--i) + 1) * 100% / var(--n) - 1px) 0 calc(var(--i) * 100% / var(--n))); }
+.gs-dilim.gs-kalk { filter: none; animation: gs-kalk .45s ease-out; }
+@keyframes gs-kalk { from { filter: brightness(0) invert(1); } 40% { filter: brightness(1.5); } to { filter: none; } }
+.gs-resim.gs-acildi { animation: gs-acildi .6s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes gs-acildi { 40% { scale: 1.07; } }
+/* Yuvalar: masadaki harf taşının soluk hâli; harf gelince taş yerine oturur. 2–3 ve 4 yaşta harfin silik izi. Dört harfe kadar tek
+   sıra, uzun sözcük hece yerinden iki sıra (yuvaSiralari): taşlar iri kalır, tahtanın sağı dolar. --m: en uzun sıra, --r: sıra sayısı,
+   --yb: taşın eni. Sıralar tahtanın içinde (y 158–571) dikeyde ortalı. */
+.gs-yuvalar { --ara: calc(var(--s) * 10); --yb: calc((var(--s) * 744 - (var(--m) - 1) * var(--ara)) / max(var(--m), 3)); --adim: calc(var(--yb) / 1.5 + var(--s) * 26);
+  position: absolute; left: calc(var(--s) * 670); width: calc(var(--s) * 744); top: calc(var(--s) * 365); margin: 0; padding: 0; list-style: none; }
+.gs-yuvalar li { position: absolute; left: calc(50% + (var(--k) - var(--u) / 2) * (var(--yb) + var(--ara)) + var(--ara) / 2); top: calc((var(--sr) - (var(--r) - 1) / 2) * var(--adim) - var(--yb) / 3); width: var(--yb); aspect-ratio: 1.5; display: grid; place-items: center; transform-origin: 50% 90%; transition: translate .18s ease-out; }
+.gs-yuvalar img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .26; }
+.gs-yuvalar b { position: relative; font: 800 calc(var(--yb) * var(--hb, .46))/1 "Atolye Nunito", "Trebuchet MS", system-ui, sans-serif; color: #2b2620; translate: 0 var(--hy, -9%); }
+.gs-yuvalar b:empty::before { content: attr(data-iz); color: rgba(245, 241, 230, .62); }
+.gs-yuvalar li[data-dolu] img { opacity: 1; }
+.gs-yuvalar li[data-dolu] { animation: gs-ezil .38s ease-out; }
+@keyframes gs-ezil { 0% { scale: 1.04; } 30% { scale: 1.14 .8; } 65% { scale: .96 1.06; } 100% { scale: 1; } }
+.gs-yuvalar li.gs-hece { translate: 0 -12%; }
+/* Noktalı ve şapkalı harf taşın yüzünden taşmasın. */
+.gs b[data-isaret=ust] { --hb: .43; --hy: -1%; }
+.gs b[data-isaret=alt] { --hb: .4; --hy: -16%; }
+/* Harf taşları masanın üstünde yan yana (en çok 8). --tb: taşın eni; dokunma alanı en az 64 px. */
+.gs-taslar { --adim: calc(var(--s) * min(205, 1311 / var(--t))); --tb: calc(var(--adim) - var(--s) * 10); position: absolute; left: 50%; top: calc(var(--s) * 746); }
+.gs-tas { position: absolute; left: calc((var(--i) - (var(--t) - 1) / 2) * var(--adim) - var(--adim) / 2); top: calc(max(64px, var(--tb) / 1.5) / -2); width: var(--adim); height: max(64px, var(--tb) / 1.5); padding: 0; border: 0; background: none; display: grid; place-items: center; cursor: pointer; touch-action: none; -webkit-tap-highlight-color: transparent; animation: gs-gel .42s calc(var(--i) * 60ms + .1s) backwards; }
+@keyframes gs-gel { 0% { translate: 0 -60%; opacity: 0; animation-timing-function: ease-in; } 55% { translate: 0 0; scale: 1.1 .82; opacity: 1; } 80% { scale: .97 1.05; } }
+.gs-tas > img { position: absolute; left: calc((100% - var(--tb)) / 2); top: calc((100% - var(--tb) / 1.5) / 2); width: var(--tb); height: calc(var(--tb) / 1.5); pointer-events: none; }
+.gs-tas > b { position: relative; font: 800 calc(var(--tb) * var(--hb, .46))/1 "Atolye Nunito", "Trebuchet MS", system-ui, sans-serif; color: #2b2620; translate: 0 var(--hy, -9%); pointer-events: none; }
+.gs-tas:focus { outline: none; }
+.gs-tas:focus-visible > img { filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 4px #ff5fa2); }
+.gs-tas:active { scale: 1.06 .94; }
+.gs-tas.gs-ucan { z-index: 5; }
+.gs-tas.gs-tutuldu { scale: 1.08; cursor: grabbing; }
+.gs-tas.gs-gitti { visibility: hidden; }
+.gs-tas.gs-ipucu { animation: gs-ipucu 1.1s ease-in-out infinite; }
+@keyframes gs-ipucu { 0%, 100% { translate: 0 0; } 30% { translate: 0 -22%; } 55% { translate: 0 0; } }
+/* Hediye: tam ekran kıyı sahnesi (hayvan-cagirma/kiyi.webp, kumu y 650–941). Yeşil yıldızlı kutudan (oda/kutu.webp) eşya çıkar,
+   kumun üstünde büyük durur; altında yalnız iki canlı düğme. --e: eşyanın karesi, --dg: düğme payı. */
+.gs-hediye { position: absolute; inset: 0; z-index: 20; overflow: hidden; container-type: size; background: #ffd35c; animation: gs-belir .6s ease-in-out; }
+.gs-hediye[hidden] { display: none; }
+@keyframes gs-belir { from { opacity: 0; } }
+.gs-fon { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; pointer-events: none; }
+.gs-sahne { --e: min(46cqw, 52cqh); position: absolute; left: 50%; translate: -50% 0; width: var(--e); height: var(--e); bottom: calc(clamp(76px, 15cqh, 124px) + 7.5cqh); }
+/* Kutu iki kattır: arkası eşyanın arkasında, ön yüzü (ağzın altı, çizimin %36'sından aşağısı) eşyanın önünde. */
+.gs-kutu { position: absolute; left: 4%; bottom: -5.5%; width: 92%; height: 46%; object-fit: contain; transform-origin: 50% 88%; animation: gs-salla .45s .45s ease-in-out 2; }
+.gs-kutu-on { clip-path: inset(36% 0 0 0); }
+@keyframes gs-salla { 0%, 100% { transform: none; } 20% { transform: rotate(-5deg) scale(1.04, .95); } 55% { transform: rotate(5deg) translateY(-4%); } 80% { transform: rotate(-2deg); } }
+.gs-cikti .gs-kutu { animation: gs-kutu-git .75s .3s cubic-bezier(.6, 0, .9, .5) both; }
+@keyframes gs-kutu-git { 0% { transform: scale(1.06, .9); } 25% { transform: none; } 100% { transform: translateY(75cqh); } }
+/* Eşyanın tabanı çizimde 472/480: kare o kadar aşağı iner, taban sahnenin alt çizgisine değer. */
+.gs-esya { position: absolute; inset: 0; width: 100%; height: 100%; translate: 0 1.67%; object-fit: contain; transform-origin: 50% 98.3%; transform: translateY(-7%) scale(.26); filter: drop-shadow(0 .7cqh 0 rgba(94, 58, 10, .3)); }
+.gs-cikti .gs-esya { transform: none; animation: gs-cik 1.15s both; }
+@keyframes gs-cik {
+  0% { transform: translateY(-7%) scale(.26); z-index: 0; animation-timing-function: cubic-bezier(.2, .7, .4, 1); }
+  40% { transform: translateY(-46%) scale(.72); z-index: 0; animation-timing-function: ease-in-out; }
+  41% { z-index: 2; }
+  52% { transform: translateY(-44%) scale(.84); z-index: 2; animation-timing-function: cubic-bezier(.6, 0, .85, .5); }
+  76% { transform: scale(1.06, .92); z-index: 2; }
+  88% { transform: translateY(-2.5%) scale(.98, 1.03); }
+  100% { transform: none; z-index: 2; }
+}
+.gs-dugmeler { position: absolute; left: 0; right: 0; bottom: max(3cqh, env(safe-area-inset-bottom)); display: flex; justify-content: center; gap: clamp(36px, 7cqw, 90px); }
+.gs-hediye:not(.gs-acik) .gs-dugmeler { visibility: hidden; }
+.gs-acik .gs-dugmeler > button { animation: gs-dugme .45s cubic-bezier(.3, 1.6, .5, 1) both; }
+.gs-acik .gs-dugmeler > .gs-raf { animation-delay: .1s; }
+@keyframes gs-dugme { from { scale: .3; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .gs-dilim.gs-kalk, .gs-resim.gs-acildi, .gs-yuvalar li[data-dolu], .gs-tas, .gs-hediye, .gs-kutu, .gs-esya, .gs-cikti .gs-esya, .gs-tas.gs-ipucu, .gs-acik .gs-dugmeler > button { animation: none; } .gs-cikti .gs-kutu { display: none; } }

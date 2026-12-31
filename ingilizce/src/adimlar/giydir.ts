@@ -85,7 +85,7 @@ export const giydirKur: AdimKurucu<'giydir'> = (b, a) => {
     if (TEST_MODU) aski.dataset.hedef = hedef().id;
     if (!(await y.dur(300)) || !(await y.soyle(komut()))) return;
     kilit = false;
-    ipucuKur(() => (yanlis >= 2 ? kartlar.find((d) => d.dataset.kelime === hedef().id) : null), 5000);
+    ipucuKur(() => kartlar.find((d) => d.dataset.kelime === hedef().id), 5000, () => { yanlis ||= 1; });
   }
 
   async function sec(w: Kelime, d: HTMLButtonElement) {

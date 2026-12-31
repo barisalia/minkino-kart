@@ -1,3 +1,12 @@
+/* Spesiyalin fotoğrafı: eski kayıtta seçili spesiyali olan çocukta pano salonda durur. */
+.ani-fotografi{position:relative;display:block;aspect-ratio:1.58;width:100%;isolation:isolate;background:#ffd9b5 url('../../assets/sef/tepsi/bistro.webp') center/100% 100% no-repeat;overflow:hidden;border-radius:2%}
+.ani-fotografi>.misafir{position:absolute;object-fit:contain;object-position:center bottom;left:15%;bottom:42%;height:50%;width:34%}
+.ani-fotografi>.ani-cerceve{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.ani-tepsisi{position:absolute;inset:54% 6% 6%;display:flex;align-items:center;justify-content:space-evenly;background:url('../../assets/sef/tepsi/tepsi.webp') center/100% 100% no-repeat;padding:3% 5%}
+.ani-porsiyon{height:100%;width:30%;display:grid;place-items:center;position:relative}
+.ani-porsiyon>img,.ani-porsiyon>.yemek-cizimi,.ani-porsiyon>.tost-yigin,.ani-porsiyon>.sm-bardak,.ani-porsiyon>.pastane-porsiyonu{width:100%;height:100%;object-fit:contain}
+.ani-porsiyon>.pz-pizza{position:relative;inset:auto;width:auto;height:100%;aspect-ratio:1}
+.ani-tepsisi.ani-piknik{background-image:url('../../assets/sef/piknik/ortu.webp')}
 .salon-panosu {position:absolute;z-index:3;left:23.3%;top:34%;width:12.8%;height:16.2%;min-width:44px;min-height:40px;border:0;padding:0;background:none;display:grid;place-items:center;cursor:pointer}
 .salon-panosu::before {content:'';position:absolute;z-index:-1;width:28%;height:27%;border-left:1.6px solid #34312b;border-top:1.6px solid #34312b;transform:rotate(45deg);top:0}
 .salon-panosu>.ani-fotografi {width:100%;height:83%;box-shadow:0 2px #794c3965}

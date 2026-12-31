@@ -1,18 +1,20 @@
+import './altyazi.css';
+import { cevir, ingilizce, metinCevir } from '../dil';
 import { durum } from '../engine/ilerleme';
 import { TEST_MODU } from '../ui/dom';
 import { normal } from './cumleler';
 import { kaydiElemanlaCal, kayitCal, kayitDurdur, kayitlariBekle, kayitVar, onYukle } from './kayit';
 import type { KayitSecenegi } from './karakter-ses';
-import { baglam, muzikKis, sesMotorunuAc } from './motor';
+import { baglam, IOS, muzikKis, sesMotorunuAc } from './motor';
 
 /**
- * Konuşma: şimdilik cihazın Türkçe sesi (Web Speech API, tr-TR).
+ * Konuşma: seçilen dile ait kayıt, yoksa o dilde cihaz sesi.
  * Metin bir ses dosyası yoluysa (.mp3/.m4a/.ogg/.wav) o dosya çalınır — gerçek kayıtlara geçişte kod değişmez.
  */
 const HIZ = 0.92;
 const TON = 1.1;
 
-let turkceSes: SpeechSynthesisVoice | null = null;
+let cihazSesi: SpeechSynthesisVoice | null = null;
 let sayac = 0;
 let aktifDosya: HTMLAudioElement | null = null;
 let bitir: (() => void) | null = null;
@@ -21,14 +23,19 @@ const destek = () => typeof window !== 'undefined' && 'speechSynthesis' in windo
 
 function sesSec() {
   if (!destek()) return;
-  const sesler = speechSynthesis.getVoices().filter((v) => v.lang?.toLowerCase().replace('_', '-').startsWith('tr'));
-  const tercih = ['yelda', 'google', 'emel', 'filiz', 'seda', 'natural', 'premium', 'enhanced'];
+  // İngilizce kaydı olmayan bir cümlede de Amerikan telaffuzunu koru.
+  // Cihazda bu dil yoksa tekParca İngilizce altyazıyı gösterir.
+  const sesler = speechSynthesis.getVoices().filter((v) => {
+    const dil = v.lang?.toLowerCase().replaceAll('_', '-');
+    return ingilizce() ? /^en-us(?:-|$)/.test(dil) : /^tr(?:-|$)/.test(dil);
+  });
+  const tercih = ingilizce() ? ['premium', 'enhanced', 'natural', 'samantha', 'zira'] : ['yelda', 'google', 'emel', 'filiz', 'seda', 'natural', 'premium', 'enhanced'];
   sesler.sort((a, b) => puan(b) - puan(a));
   function puan(v: SpeechSynthesisVoice) {
     const ad = v.name.toLowerCase();
-    return tercih.reduce((p, t, i) => (ad.includes(t) ? p + (tercih.length - i) : p), 0) + (v.localService ? 1 : 0);
+    return tercih.reduce((p, t, i) => (ad.includes(t) ? p + (tercih.length - i) : p), 0) + (v.localService ? (ingilizce() ? 20 : 1) : 0);
   }
-  turkceSes = sesler[0] ?? null;
+  cihazSesi = sesler[0] ?? null;
 }
 if (destek()) {
   sesSec();
@@ -37,11 +44,11 @@ if (destek()) {
 
 /** iOS: ilk dokunuşta boş bir konuşma ile motoru uyandır. */
 export function konusmaMotorunuAc() {
-  if (!destek()) return;
+  if (!destek() || !IOS || !durum.i.ayarlar.konusma || durum.i.ayarlar.seviye <= 0) return;
   try {
     const u = new SpeechSynthesisUtterance(' ');
     u.volume = 0;
-    u.lang = 'tr-TR';
+    u.lang = cevir('tr-TR', 'en-US');
     speechSynthesis.speak(u);
   } catch {
     /* yok say */
@@ -50,6 +57,8 @@ export function konusmaMotorunuAc() {
 
 export function sus() {
   sayac++;
+  kacan = null;
+  bekleyenDokunus?.abort();
   // yarıda kesilen cümle müziği/efektleri kısık bırakmasın (yeni cümle hemen yine kısar)
   if (konusuyor) muzikKis(false);
   konusuyor = false;
@@ -108,10 +117,23 @@ export interface KonusmaSecenegi {
    * (Kitaplar: okunan kelime vurgusu, kitap/src/okuyucu.ts; olay yoksa süreyle tahmin edilir).
    */
   kelime?: (karakterSirasi: number) => void;
+  /** true: verilen ses dosyası zaten seçili dilin kaydı (ör. Şef'in sofra tepkileri); İngilizcede de çalınır. */
+  dildeKayit?: boolean;
 }
 
 /** Kino'nun konuşması: kendi sesi yoksa anlatıcı sesinin kalın tonu. */
 export const KINO_SESI: KonusmaSecenegi = { karakter: 'kino', ton: 0.92 };
+
+/**
+ * Sesli Maceralar'da konuşanlar (15 Aralık 2026): inceltilmiş eski anlatıcı yerine herkes kendi sesiyle. Ceren
+ * kayıtlarda 'nehir', Mila 'lokumun-arkadasi' adıyla durur; İngilizcede de aynı adlarla (public/ses/en, macera/<ad>).
+ */
+export const MACERA_SESI = {
+  mino: { karakter: 'mino', ton: 1.12 },
+  ceren: { karakter: 'nehir', ton: 1 },
+  anne: { karakter: 'anne', ton: 0.95 },
+  mila: { karakter: 'lokumun-arkadasi', ton: 1.28 },
+} satisfies Record<string, KonusmaSecenegi>;
 
 /** Söylenmekte olan cümlenin, çağıranın beklediği sözü (tekrarSoyle bunu devralır). */
 interface Bekleyen {
@@ -205,14 +227,34 @@ async function kayitIcinHazirlan(parcalar: string[], secenek: { karakter?: strin
 const KACAN_MS = 6000;
 let kacan: { parcalar: string[]; secenek: KonusmaSecenegi; t: number } | null = null;
 let izlenenBaglam: AudioContext | null = null;
+let bekleyenDokunus: AbortController | undefined;
+// Capacitor'da <audio> reddedilebilir ve henüz statechange verecek bir bağlam olmayabilir.
+function ilkDokunusta(dene: () => void) {
+  const denetim = new AbortController();
+  const yap = () => { denetim.abort(); dene(); };
+  window.addEventListener('pointerup', yap, { signal: denetim.signal });
+  window.addEventListener('keydown', yap, { signal: denetim.signal });
+  return denetim;
+}
 function kacaniIzle() {
+  if (kaydiElemanlaCal()) {
+    const bekleyen = kacan;
+    bekleyenDokunus = ilkDokunusta(() => {
+      if (bekleyen && kacan === bekleyen && !konusuyor && performance.now() - bekleyen.t <= KACAN_MS)
+        void konus(bekleyen.parcalar, bekleyen.secenek);
+    });
+    const dinleyici = bekleyenDokunus;
+    setTimeout(() => dinleyici.abort(), KACAN_MS);
+  }
   const c = baglam();
   if (!c || c === izlenenBaglam) return;
   izlenenBaglam = c;
   c.addEventListener?.('statechange', () => {
     if (c.state !== 'running' || !kacan) return;
     // dokunuş bir düğmeye geldiyse oyunun kendi cümlesi önce başlasın (click pointerdown'dan sonra gelir)
+    const bekleyen = kacan;
     setTimeout(() => {
+      if (kacan !== bekleyen) return;
       const k = kacan;
       kacan = null;
       if (!k || konusuyor || performance.now() - k.t > KACAN_MS || !motorCalisiyor()) return;
@@ -227,18 +269,24 @@ function sessizKayitli(metin: string, benim: number, secenek: KayitSecenegi, bas
     if (benim !== sayac) return coz(false);
     const c = baglam();
     let bitti = false;
+    const dokunus = kaydiElemanlaCal() ? ilkDokunusta(dene) : undefined;
     const t = setTimeout(() => son(false), 500 + metin.length * 55);
     function son(calindi: boolean) {
       if (bitti) return;
       bitti = true;
+      dokunus?.abort();
       clearTimeout(t);
       c?.removeEventListener?.('statechange', bak);
       coz(calindi);
     }
     function bak() {
-      if (bitti || benim !== sayac || c?.state !== 'running') return;
+      if (c?.state === 'running') dene();
+    }
+    function dene() {
+      if (bitti || benim !== sayac) return;
+      dokunus?.abort();
       clearTimeout(t);
-      c.removeEventListener?.('statechange', bak);
+      c?.removeEventListener?.('statechange', bak);
       void kayitCal(metin, () => benim !== sayac, secenek, basladi).then((ok) => son(ok));
     }
     c?.addEventListener?.('statechange', bak);
@@ -248,9 +296,12 @@ function sessizKayitli(metin: string, benim: number, secenek: KayitSecenegi, bas
 
 function konusIc(girdi: Soylenecek, secenek: KonusmaSecenegi): Promise<void> {
   sus();
-  kacan = null;
   const benim = sayac;
   let parcalar = (Array.isArray(girdi) ? girdi : [girdi]).map((p) => normal(p ?? '')).filter(Boolean);
+  if (ingilizce() && !secenek.dildeKayit) {
+    // Özel kayıt kullanan oyunlar bu noktaya İngilizce yönergeyi gönderir.
+    parcalar = parcalar.map(metinCevir).filter(s => !DOSYA.test(s) && !s.startsWith('data:audio/'));
+  }
   const kayitSecenegi = { karakter: secenek.karakter, ton: secenek.ton };
   if (!parcalar.length) return Promise.resolve();
   if (TEST_MODU) return new Promise((r) => setTimeout(r, 5));
@@ -280,9 +331,11 @@ function konusIc(girdi: Soylenecek, secenek: KonusmaSecenegi): Promise<void> {
         const calindi = kayitli && motorAcik && (await kayitCal(p, () => benim !== sayac, kayitSecenegi, basladi));
         if (benim !== sayac) return;
         // kaydı olan cümle hiçbir zaman robot sese düşmez: motor açılmadıysa (ilk dokunuştan önce) sessiz geçer
-        if (!calindi && kayitli && !motorAcik) {
-          if (!(await sessizKayitli(p, benim, kayitSecenegi, basladi)) && benim === sayac) kacanlar.push(p);
-        } else if (!calindi) await (secenek.cihazSesi === false && !DOSYA.test(p) ? sessizParca(p, benim) : tekParca(p, benim, secenek.ton ?? 1, secenek.kelime));
+        if (!calindi && kayitli) {
+          if (baglam()?.state !== 'running') {
+            if (!(await sessizKayitli(p, benim, kayitSecenegi, basladi)) && benim === sayac) kacanlar.push(p);
+          } else await sessizParca(p, benim);
+        } else if (!calindi) await (secenek.cihazSesi === false && !DOSYA.test(p) ? (ingilizce() ? altyazi(p, benim) : sessizParca(p, benim)) : tekParca(p, benim, secenek.ton ?? 1, secenek.kelime));
         if (benim === sayac) ani = null;
       }
       if (benim === sayac && kacanlar.length) {
@@ -312,7 +365,22 @@ function sessizParca(metin: string, benim: number): Promise<void> {
   });
 }
 
+/** İngilizce ses bulunmayan cihazda da çocuk yönergeyi ve ipucunu görebilir. */
+async function altyazi(metin: string, benim: number) {
+  if (benim !== sayac) return;
+  const yazi = document.createElement('div');
+  yazi.className = 'mk-ses-yazisi';
+  yazi.setAttribute('role', 'status');
+  yazi.textContent = metin.replace(/\[[^\]]*\]\s*/g, '').trim();
+  document.body.append(yazi);
+  try { await sessizParca(metin, benim); } finally { yazi.remove(); }
+}
+
 function tekParca(metin: string, benim: number, ton = 1, kelime?: (i: number) => void): Promise<void> {
+  if (ingilizce() && !cihazSesi && !DOSYA.test(metin)) {
+    if (destek()) sesSec();
+    if (!cihazSesi) return altyazi(metin, benim);
+  }
   const ayar = durum.i.ayarlar;
   return new Promise<void>((coz) => {
     let bitti = false;
@@ -344,12 +412,18 @@ function tekParca(metin: string, benim: number, ton = 1, kelime?: (i: number) =>
     }
     // ses etiketleri ([yawns], [whispers] …) yalnız ElevenLabs içindir; cihaz sesi bunları okumasın
     const u = new SpeechSynthesisUtterance(metin.replace(/\[[^\]]*\]\s*/g, '').trim());
-    u.lang = 'tr-TR';
-    if (turkceSes) u.voice = turkceSes;
+    u.lang = cevir('tr-TR', 'en-US');
+    if (cihazSesi) u.voice = cihazSesi;
     u.rate = HIZ;
     u.pitch = Math.min(2, TON * ton);
     u.volume = ayar.seviye;
-    u.onend = u.onerror = () => {
+    const sesHatasi = () => {
+      clearTimeout(emniyet);
+      if (ingilizce() && benim === sayac && !bitti) void altyazi(metin, benim).then(son);
+      else son();
+    };
+    u.onerror = sesHatasi;
+    u.onend = () => {
       clearTimeout(emniyet);
       son();
     };
@@ -364,7 +438,8 @@ function tekParca(metin: string, benim: number, ton = 1, kelime?: (i: number) =>
     // Chrome bazen cancel()'dan hemen sonra gelen konuşmayı yutar; kısa gecikme.
     setTimeout(() => {
       if (benim !== sayac) return;
-      speechSynthesis.speak(u);
+      try { speechSynthesis.speak(u); } catch { sesHatasi(); return; }
+      if (bitti) return;
       ani ??= { kaynak: 'cihaz', metin, bas: performance.now() };
     }, 60);
   });

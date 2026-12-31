@@ -9,7 +9,7 @@ import { ANAHTAR, kayitCoz } from '../../kitap/src/kayit';
 import { KARAKTERLER, etiketsiz, kelimeAgirliklari, kelimeler } from '../../kitap/src/metin';
 import { OKUL_CANLI } from '../../kitap/src/okul-canli';
 import type { KitapIcerik, Kim } from '../../kitap/src/tipler';
-import { kitapOlcusu, NETLIK_DPR, UST, VARSAYILAN_KAYNAK } from '../../kitap/src/yerlesim';
+import { kitapOlcusu, UST, VARSAYILAN_KAYNAK } from '../../kitap/src/yerlesim';
 
 const icerik = okul as KitapIcerik;
 const KOK = resolve(__dirname, '../..');
@@ -173,28 +173,15 @@ describe('Kitap: ekran ölçüleri (telefon önce)', () => {
       expect(o.ph - o.resimH, `${w}x${h} yazı alanı`).toBeGreaterThanOrEqual(280);
     }
   });
-  it('netlik: sayfa resmi (1376×768 tam sayfa) hiçbir ekranda büyütülmez, kırpılmaz; resim alanı sayfaya sığar', () => {
+  it('sayfa resmi her ekranda sayfa enini doldurur, kırpılmaz, altında yazıya yer kalır (Barış, 30 Aralık)', () => {
     const [kw, kh] = VARSAYILAN_KAYNAK;
-    for (const [w, h] of [[844, 390], [667, 375], [390, 844], [360, 780], [768, 1024], [1024, 768], [1366, 1024]]) {
-      const o = kitapOlcusu(w, h);
-      expect(o.resimW * NETLIK_DPR, `${w}x${h}`).toBeLessThanOrEqual(kw);
-      expect(o.resimH * NETLIK_DPR, `${w}x${h}`).toBeLessThanOrEqual(kh);
-      expect(Math.abs(o.resimW / o.resimH - kw / kh)).toBeLessThan(0.02);
-      expect(o.resimW).toBeLessThanOrEqual(o.pw);
-      expect(o.resimH).toBeLessThanOrEqual(o.ph);
-    }
-    // telefonda resim sayfayı kenardan kenara doldurur (pay 0), 1376 çizimle de
-    for (const [w, h] of [[844, 390], [667, 375], [932, 430], [800, 360], [390, 844], [360, 780]]) {
+    for (const [w, h] of [[844, 390], [667, 375], [932, 430], [800, 360], [390, 844], [360, 780], [768, 1024], [1024, 768], [1366, 1024], [2000, 936], [1920, 1080]]) {
       const o = kitapOlcusu(w, h);
       expect(o.resimW, `${w}x${h}`).toBe(o.pw);
       expect(o.resimPay).toBe(0);
+      expect(Math.abs(o.resimW / o.resimH - kw / kh)).toBeLessThan(0.02);
+      expect(o.ph - o.resimH, `${w}x${h} yazı yeri`).toBeGreaterThanOrEqual(64);
     }
-    expect(kitapOlcusu(844, 390).resimW).toBeGreaterThanOrEqual(390);
-    // tablette 1376 çizim 458'de durur (eşit payla ortada); 2752 gelince kenardan kenara
-    expect(kitapOlcusu(1024, 768).resimPay).toBeGreaterThan(0);
-    expect(kitapOlcusu(1024, 768, [2752, 1536]).resimPay).toBe(0);
-    // daha büyük çizim gelince alan büyür (yine sınırda)
-    expect(kitapOlcusu(768, 1024, [2752, 1536]).resimW).toBeGreaterThan(kitapOlcusu(768, 1024).resimW);
   });
   it('tam sayfa çizimlerinde dokunma bölgeleri bir ana bağlı, uğur böceği resmin içinde', () => {
     for (let no = 0; no <= 14; no++) {

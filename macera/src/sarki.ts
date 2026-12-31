@@ -6,6 +6,7 @@
  * kaç yarım ton yukarı/aşağı olmalı diye bakılır (çocuk her tonda söyleyebilir).
  */
 import KAYIT from '../../assets/muzik/dogumgunu.json';
+import { cevir } from '../../src/dil/tercih';
 
 export interface Nota {
   /** MIDI (60 = do) */
@@ -32,6 +33,13 @@ interface KayitHece {
   vurus: number;
 }
 const HECELER = (KAYIT as { heceler: KayitHece[] }).heceler;
+// Aynı ezgi ve zamanlama, her notaya bir İngilizce hece.
+const INGILIZCE_HECELER = [
+  'Sing', 'a', 'hap', 'py', 'song', 'to', 'day',
+  'Blow', 'the', 'can', 'dles', 'out', 'hoo', 'ray',
+  'Hap', 'py', 'birth', 'day', 'dear', 'A', 'da',
+  'We', 'all', 'love', 'you', 'A', 'da',
+];
 const BPM = (KAYIT as { bpm: number }).bpm;
 
 /** Referans nota: şarkının ilk notası (ilk iki hece aynı notada; çocuğun tonu buradan ölçülür) */
@@ -44,7 +52,7 @@ export function melodi(satirSayisi = 4): Nota[] {
   return HECELER.filter((x) => x.satir < satirSayisi).map((x, i) => {
     const sonraki = HECELER[i + 1];
     const son = sonraki && sonraki.satir === x.satir ? sonraki.basla_ms : x.bitir_ms;
-    return { midi: x.midi, vurus: x.vurus, hece: x.hece, satir: x.satir, bas: (x.basla_ms - ilk) / vurusMs, basMs: x.basla_ms, sureMs: Math.max(120, son - x.basla_ms) };
+    return { midi: x.midi, vurus: x.vurus, hece: cevir(x.hece, INGILIZCE_HECELER[i]), satir: x.satir, bas: (x.basla_ms - ilk) / vurusMs, basMs: x.basla_ms, sureMs: Math.max(120, son - x.basla_ms) };
   });
 }
 

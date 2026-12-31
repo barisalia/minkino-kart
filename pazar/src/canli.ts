@@ -28,9 +28,9 @@ const KUS = '<svg viewBox="0 0 40 16" aria-hidden="true"><path d="M2 12Q10 2 20 
  */
 const YOLCULAR: { ad: string; bakar: 1 | -1; yuruyus: 'hop' | 'paytak' | 'sek' | 'emekle'; sure: [number, number] }[] = [
   { ad: 'civciv', bakar: -1, yuruyus: 'hop', sure: [24, 32] },
-  { ad: 'tavuk', bakar: 1, yuruyus: 'paytak', sure: [24, 32] },
+  { ad: 'tavuk', bakar: -1, yuruyus: 'paytak', sure: [24, 32] },
   { ad: 'koyun', bakar: -1, yuruyus: 'sek', sure: [22, 30] },
-  { ad: 'kaplumbaga', bakar: 1, yuruyus: 'emekle', sure: [40, 50] },
+  { ad: 'kaplumbaga', bakar: -1, yuruyus: 'emekle', sure: [40, 50] },
 ];
 const BALON = (renk: string) =>
   `<svg viewBox="0 0 60 110" aria-hidden="true"><path d="M30 76q-4 14 2 22t-2 12" fill="none" stroke="${KONTUR}" stroke-width="2"/><path d="M30 4C14 4 4 18 4 34c0 20 16 36 26 42 10-6 26-22 26-42C56 18 46 4 30 4z" fill="${renk}" stroke="${KONTUR}" stroke-width="3.5"/><path d="M26 76h8l-4 6z" fill="${renk}" stroke="${KONTUR}" stroke-width="2.5" stroke-linejoin="round"/><ellipse cx="19" cy="22" rx="6" ry="9" fill="#fff" opacity=".55" transform="rotate(-20 19 22)"/></svg>`;

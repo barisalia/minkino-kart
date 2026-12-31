@@ -20,7 +20,7 @@ async function ac(p: Page, yas: Record<string, unknown>, kayit?: object, adres =
     if (k) localStorage.setItem(a, JSON.stringify(k));
   }, [yas, kayit ?? null, KAYIT] as const);
   await p.goto(adres);
-  await p.locator('.tezgah-oyuncak.k2').click({ force: true });
+  await p.locator(':is(.tezgah-oyuncak.k2, .tr-istasyon[data-kose="olcu"])').click({ force: true });
 }
 const kayit = (p: Page) => p.evaluate((a) => JSON.parse(localStorage.getItem(a) || 'null'), KAYIT);
 const okunan = (p: Page) => p.evaluate(() => window.__olcuDersSesleri ?? []);
@@ -59,7 +59,7 @@ for (const [ad, yas, n] of [['4 yaş', { yas: 4 }, 4], ['2–3 yaş', { yas: 3, 
     expect(o).toEqual(expect.arrayContaining(['tanit_buyuk', 'tanit_kucuk', 'tanit_uzunkisa', 'tanit_cokaz', 'bitis_' + n, 'hatira']));
     expect(o.includes('tanit_agirhafif')).toBe(n === 4);
     // Ders bitti: Ölçü tezgâhı kendi oyununu açar.
-    await p.locator('.tezgah-oyuncak.k2').click({ force: true });
+    await p.locator(':is(.tezgah-oyuncak.k2, .tr-istasyon[data-kose="olcu"])').click({ force: true });
     await expect(p.locator('.do-dunya')).toHaveCount(0);
     await expect(p.locator('#sahne')).not.toHaveAttribute('data-ekran', 'menu');
   });

@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="tr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>Kino’nun Asansörü</title><link rel="stylesheet" href="./tum.css">
+</head><body>
+<svg width="0" height="0" aria-hidden="true"><defs>
+<filter id="hat" x="-35%" y="-45%" width="170%" height="190%" color-interpolation-filters="sRGB">
+<feMorphology in="SourceAlpha" operator="dilate" radius="10" result="a"/><feFlood flood-color="#ff4892"/><feComposite in2="a" operator="in" result="p"/>
+<feMorphology in="SourceAlpha" operator="dilate" radius="6" result="b"/><feFlood flood-color="white"/><feComposite in2="b" operator="in" result="w"/>
+<feMerge><feMergeNode in="p"/><feMergeNode in="w"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter></defs></svg>
+<main id="sahne">
+<img id="ray" class="fon" src="/assets/matematik/genis/asansor2.webp" alt="">
+<img id="fon" class="fon" src="/assets/matematik/genis/asansor2.webp" alt="">
+<img id="yan" class="fon" src="/assets/matematik/genis/asansor2.webp" alt="">
+<div id="kemer"><img id="ic" src="/assets/matematik/asansor2/ic.webp" alt=""><img id="dost" alt=""><div id="kanatlar"><img id="kapi-sol" class="kapi" src="/assets/matematik/asansor2/kapi-sag.webp" alt=""><img id="kapi-sag" class="kapi" src="/assets/matematik/asansor2/kapi-sag.webp" alt=""><img id="isaret" alt=""></div><img id="cerceve" src="/assets/matematik/asansor2/kemer.webp" alt=""></div>
+<div id="kabin"><img class="tam" src="/assets/matematik/asansor2/kabin-arka.webp" alt=""><div id="kinolu"><img id="kino" alt="Kino"><div id="etiket"></div></div><img class="tam" src="/assets/matematik/asansor2/kabin-on.webp" alt=""><div id="kat"></div></div>
+<div id="bina"><img id="katlar" alt=""><img id="mini" src="/assets/matematik/asansor2/mini-kabin.webp" alt=""></div>
+<div id="panel"><img id="levha" src="/assets/matematik/asansor2/panel.webp" alt=""><div id="dugmeler"></div></div>
+<img id="el" hidden src="/assets/ortak/dugme/el.webp" alt="">
+</main>
+<nav id="son" hidden><button id="tekrar"><img src="/assets/ortak/dugme/yeniden-dene.webp" alt=""></button></nav>
+<a id="geri" href="../../giris/"><img src="/assets/ortak/dugme/geri.webp" alt=""></a>
+<button id="dinle" hidden><img src="/assets/ortak/dugme/yeniden-dinle.webp" alt=""></button>
+<div id="anlat" role="status"></div>
+<script type="module" src="./oyun.js"></script></body></html>

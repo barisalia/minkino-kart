@@ -65,7 +65,7 @@ test('Dedektif Mino: Vaka 1 baştan sona, çizgi roman ve Vaka Dosyam', async ({
   const ad = info.project.name;
   await page.goto('./dedektif/?test=1&sifirla=1');
   // açılış: dedektif Mino, vaka dosyası
-  await expect(page.locator('.dd-acilis .mino svg')).toBeVisible();
+  await expect(page.locator('.dd-acilis .mino')).toBeVisible();
   await expect(page.locator('.dd-klasor[data-vaka="vaka1"]')).toBeVisible();
   await page.waitForTimeout(400);
   await page.screenshot({ path: `tests/screens/dedektif-giris${ad === 'iphone' ? '' : '-' + ad}.png` });

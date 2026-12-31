@@ -43,14 +43,13 @@ body{background:#f3e8d5;color:#312830;font-family:Fredoka,'Trebuchet MS',sans-se
 .hareket-sevin .kukla-ic{animation:sevin .8s ease infinite}.hareket-yemek .kukla:not(.tur-balik) .yuz{animation:yemek 1.4s ease infinite}.hareket-uyu .kukla-ic{animation:nefes 3s ease infinite}
 .secim{padding:14px 24px 22px;overflow:auto}.secim h2{margin:6px 0;font-size:18px}.raf{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:14px}
 .raf button{display:flex;align-items:center;flex-direction:column;padding:5px 4px;min-width:0}.raf .kopek,.raf .kukla{height:95px;width:100%}
-.dukkan,.duzen{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:5%;padding:14px;overflow:auto}
-.minder-numune,.duzen>div{width:42%;height:80%;position:relative;display:grid;place-items:center}.minder-numune{background:transparent;isolation:isolate}
+.dukkan{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:5%;padding:14px;overflow:auto}
+.minder-numune{width:42%;height:80%;position:relative;display:grid;place-items:center}.minder-numune{background:transparent;isolation:isolate}
 .minder-numune:before{content:'';position:absolute;bottom:5%;width:90%;height:21%;border:3px solid #382e31;border-radius:50%;z-index:-1;background:var(--mat)}
 .minder-numune.mercan{--mat:#ffb59e}.minder-numune.nane{--mat:#a9dfc3}.minder-numune.leylak{--mat:#ccb7e3}
-.minder-numune>.kopek,.duzen .kopek{height:100%;max-height:none}
+.minder-numune>.kopek{height:100%;max-height:none}
 .tezgah{display:grid;gap:9px}.tezgah h2{margin:0}.kumastan{display:inline-block;border:1px solid;width:21px;height:16px;border-radius:50%;margin-right:8px}
-.duzen fieldset{border:0;display:grid;gap:8px}.duzen label{display:flex;align-items:center;justify-content:space-between;gap:12px}.duzen legend{font-weight:bold}
-@media(max-height:480px){#pati{padding:4px}.cerceve{height:calc(100svh - 10px);border-radius:18px;min-height:250px}.cerceve header,.cerceve footer{min-height:42px;padding:4px 14px}.cerceve .geri,.cerceve .ok{height:36px;width:36px;min-height:36px}.kapilar-yeni{padding:10px 7%;gap:5%}.cerceve button{min-height:36px;padding:4px 15px}.arac{height:29px;width:32px}.dukkan,.duzen{padding:6px}.duzen fieldset{gap:2px}}
+@media(max-height:480px){#pati{padding:4px}.cerceve{height:calc(100svh - 10px);border-radius:18px;min-height:250px}.cerceve header,.cerceve footer{min-height:42px;padding:4px 14px}.cerceve .geri,.cerceve .ok{height:36px;width:36px;min-height:36px}.kapilar-yeni{padding:10px 7%;gap:5%}.cerceve button{min-height:36px;padding:4px 15px}.arac{height:29px;width:32px}.dukkan{padding:6px}}
 @media(max-width:600px){.cerceve{max-height:590px}.kapilar-yeni{padding:10px;gap:6px}.dunya{max-height:220px}.raf{grid-template-columns:repeat(3,1fr)}.secim{padding:10px}}
 @media(prefers-reduced-motion:reduce){.cerceve *{animation:none!important}}
 .bakim-sahne{display:block;overflow:hidden}.buyuk{position:absolute;bottom:0;left:50%;translate:-50% 0;pointer-events:none}.kukla,.kopek{pointer-events:none}.buyuk .kukla-ic{max-height:100%;min-height:0}.buyuk>.kopek{position:absolute;inset:0;aspect-ratio:auto}
@@ -105,11 +104,10 @@ body{background:#f3e8d5;color:#312830;font-family:Fredoka,'Trebuchet MS',sans-se
  .buyuk{height:82%}.istek{top:23%}
  .bakim-sahne .onceki{left:max(10px,env(safe-area-inset-left))}.bakim-sahne .sonraki{right:max(10px,env(safe-area-inset-right))}
  .platform{width:min(32%,380px);height:10%}
- .duzen{align-items:safe center}
 }
 @media(prefers-reduced-motion:reduce){.cerceve *{animation:none!important}}
 /* The archway and room share the proportions of the approved landscape concepts. */
-.sayfa-menu{background:#fff0cf url('../assets/pati-yeni/arayuz/giris.svg') center/100% 100% no-repeat}
+.sayfa-menu{background:#fff0cf}
 .cerceve.sayfa-menu header,.cerceve.sayfa-bakim header{position:absolute;inset:0 0 auto;z-index:5;background:transparent;border:0;pointer-events:none;min-height:0;padding:clamp(8px,2.6vh,20px) max(2.2vw,env(safe-area-inset-right)) 0 max(2.2vw,env(safe-area-inset-left))}
 .cerceve header button{pointer-events:auto}
 .cerceve .geri,.cerceve .tam-ekran,.cerceve .ok{display:grid;place-items:center;width:clamp(38px,7.8vh,55px);height:clamp(38px,7.8vh,55px);padding:0;border:2px solid #6b5947;color:#5d4a3c;background:#fff4d9;box-shadow:0 3px #c19470}
@@ -160,7 +158,7 @@ body{background:#f3e8d5;color:#312830;font-family:Fredoka,'Trebuchet MS',sans-se
 @media(prefers-reduced-motion:reduce){.yakala .simge{animation:none}}
 .gecitler{width:min(94%,169vh);gap:1.3%;height:76%;padding-top:clamp(52px,13vh,116px)}
 .kemer,.manzara{border-radius:50% 50% 5% 5% / 43% 43% 4% 4%}
-.gecit-golet .manzara{background:#94d4e5}.gecit-golet .vitrin{inset:24% 5% 8%;background:url('../assets/pati-yeni/arayuz/akvaryum.svg') center/100% 100% no-repeat;align-items:center;justify-content:center}
+.gecit-golet .manzara{background:#94d4e5}.gecit-golet .vitrin{inset:24% 5% 8%;align-items:center;justify-content:center}
 .gecit-golet .vitrin-hayvan{width:64%;height:78%}
 .gecit-ev .manzara{background-position:15% center}.gecit-bahce .manzara{background-position:12% center}
 .gecit-ev .vitrin,.gecit-bahce .vitrin{inset:35% 2% 5%}
@@ -210,7 +208,6 @@ body{background:#f3e8d5;color:#312830;font-family:Fredoka,'Trebuchet MS',sans-se
 .sahiplen-karti h2,.sahiplen-karti p{margin:0;color:#503c30}.sahiplen-karti h2{font-size:clamp(19px,4.4vh,32px)}.sahiplen-karti p{font-size:clamp(13px,2.7vh,19px)}
 .maliyet{font-size:clamp(16px,3.8vh,25px)}
 .cerceve .vazgec{position:absolute;right:10px;top:10px;min-height:34px;width:34px;height:34px;padding:0;border-color:#a78a6c;border-radius:50%;box-shadow:none;z-index:1;font-size:21px}
-.cerceve .sahiplen-dugme{border:2px solid #587c63;background:#acdcb9;color:#344b39;border-radius:15px;font-size:clamp(16px,3.6vh,25px);min-height:36px;padding:.28em 1.3em;box-shadow:0 3px #759476}
 .oyun-yonu{position:absolute;z-index:2;left:50%;translate:-50% 0;top:clamp(49px,13vh,84px);color:#513e30;border:2px solid #a08c63;padding:.27em .95em;border-radius:30px;background:#fff4d6;font-size:clamp(13px,2.8vh,22px);font-weight:600;pointer-events:none;white-space:nowrap}
 .keyifsiz .buyuk{transform:rotate(-3deg);transform-origin:50% 94%}.keyifsiz .kopek .kafa.normal{visibility:hidden}.keyifsiz .kopek .kafa.uykulu{visibility:visible}
 .cerceve .ort-dugme{position:absolute;right:22%;bottom:20%;z-index:3;background:#fff6df;border:2px solid #8c7759;box-shadow:0 3px #aa967c;border-radius:22px;padding:5px;animation:esya-sek 1.6s ease-in-out infinite}
@@ -241,9 +238,24 @@ body{background:#f3e8d5;color:#312830;font-family:Fredoka,'Trebuchet MS',sans-se
 .cerceve:has(.dost-vitrini),.cerceve.sayfa-magaza:has(.pati-market){background-size:cover;background-position:center 70%}
 .buyuk.oksanabilir{pointer-events:auto;touch-action:none;user-select:none;cursor:grab}
 .buyuk.oksanabilir:active{cursor:grabbing}
-.oksaniyor .kopek .kafa.normal{visibility:hidden}.oksaniyor .kopek .kafa.uykulu{visibility:visible}
+
 /* In the room the bowl rests on the floor. The garden's clear grass is left of the bush. */
 .cerceve .bakim-sahne .sahne-kase{bottom:17%}
 .bakim-sahne.ortam-bahce .sahne-kase{left:19%;bottom:16%}
 .bakim-sahne.ortam-bahce .sahne-top{left:12%;bottom:17%}
 .bakim-sahne.ortam-bahce .platform{width:min(31%,55vh)}
+/* İki parmak değince ekran yakınlaşıp öyle kalmasın */
+html{touch-action:pan-x pan-y;overscroll-behavior:none}
+/* Görünüm: solda dost, sağda onun başka hâlleri. Her seçenek köpeğin kendi çizimidir. */
+.duzen{flex:1;min-height:0;display:grid;grid-template-columns:38% 1fr;gap:3%;padding:2% 3%}
+.duzen-dost{position:relative;display:grid;place-items:end center;min-height:0;transform-origin:50% 100%}
+.duzen-dost,.cerceve .duzen-secenek button{container-type:size}
+.duzen .kopek{position:absolute;left:50%;top:50%;translate:-54% -50%;margin:0;max-width:none;max-height:none;height:auto;aspect-ratio:1;width:min(118cqw,130cqh)}
+.duzen .duzen-dost .kopek{width:min(112cqw,112cqh)}
+.duzen-dost.sevindi{animation:gorunum-sevinc .5s ease-out}
+@keyframes gorunum-sevinc{35%{transform:translateY(-6%) scale(.98,1.03)}70%{transform:scale(1.03,.97)}}
+.duzen-secenek{display:grid;grid-template:repeat(2,minmax(0,1fr))/repeat(4,minmax(0,1fr));gap:12px;min-height:0;align-self:center;height:min(100%,38vw)}
+.cerceve .duzen-secenek button{position:relative;min-width:0;min-height:0;padding:6px;border:4px solid #fff;border-radius:22px;background:#f1e3f7;box-shadow:0 0 0 2px #382e31;display:grid;place-items:center;overflow:hidden;transition:transform .12s}
+.cerceve .duzen-secenek button[aria-pressed=true]{box-shadow:0 0 0 5px #ff5fa2}
+.cerceve .duzen-secenek button:active{transform:scale(1.06)}
+@media(max-aspect-ratio:1/1){.duzen{grid-template:38% 1fr/1fr}}

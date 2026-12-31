@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { HARF_SIRASI, SES_GRUPLARI } from '../../alfabe/src/harf-sirasi';
-// Harf Atölyesi "Büyükler için" veli sayfası (alfabe/src/veli.ts): ebeveyn kapısı → çocuğun ilerlemesi.
+// Harf Atölyesi "Anne Baba" veli sayfası (alfabe/src/veli.ts): tek dokunuşla çocuğun ilerlemesi.
 // Raftaki satır gelene dek sayfa ?test=1&veli=1 ile açılır; modül sayfaya testten yüklenir.
 test.use({ reducedMotion: 'reduce' });
 test.beforeEach(async ({ page }) => {
@@ -16,7 +16,7 @@ const heceVerisi: { unsuzler: string[] } = JSON.parse(readFileSync('alfabe/src/h
 const harf = (id: string) => dersler.find((d) => d.id === id)!.upper;
 const unsuz = (u: string) => u.toLocaleUpperCase('tr');
 
-async function ac(page: Page, yas: Record<string, unknown>, kayit: Record<string, unknown> = {}, kapiyiGec = true) {
+async function ac(page: Page, yas: Record<string, unknown>, kayit: Record<string, unknown> = {}) {
   await page.addInitScript(([y, k]) => {
     if (sessionStorage.getItem('kuruldu')) return;
     sessionStorage.setItem('kuruldu', '1');
@@ -26,21 +26,8 @@ async function ac(page: Page, yas: Record<string, unknown>, kayit: Record<string
   await page.goto('/alfabe/?test=1&veli=1');
   await page.waitForLoadState('load');
   await page.addScriptTag({ type: 'module', content: "import '/alfabe/src/veli.ts';" });
-  const soru = page.locator('.kapi-soru[data-toplam]');
-  await expect(soru).toBeVisible();
-  if (!kapiyiGec) return;
-  for (const r of (await soru.getAttribute('data-toplam'))!) await page.locator(`.kapi-perde .tus[aria-label="${r}"]`).click();
-  await page.locator('.kapi-perde .tus.tamam').click();
-  await expect(page.locator('.hv-veli')).toBeVisible();
+  await expect(page.locator('.hv-veli')).toBeVisible({ timeout: 20000 });
 }
-
-test('kapı kapatılınca sayfa açılmaz, raf tıklanabilir kalır', async ({ page }) => {
-  await ac(page, { yas: 5 }, {}, false);
-  await page.locator('.kapi-perde .kapat-dugme').click();
-  await expect(page.locator('.kapi-perde')).toHaveCount(0);
-  await expect(page.locator('.hv-veli')).toHaveCount(0);
-  expect(await page.locator('#atolye').evaluate((e) => (e as HTMLElement).inert)).toBe(false);
-});
 
 test('boş kayıt: 29 harf, A sırada, günlük yokken son 7 gün bölümü yok', async ({ page }) => {
   await ac(page, { yas: 5 });
@@ -118,4 +105,22 @@ test('2–3 yaş: cümle okuma yok, Esc kapatır', async ({ page }) => {
   await expect(v.locator('.hv-oneriler li').first()).toContainText(`“${harf(HARF_SIRASI[0])}” harfini boyadı`);
   await page.keyboard.press('Escape');
   await expect(page.locator('.hv-veli')).toHaveCount(0);
+});
+
+test('harf harf ilerleme: 29 harf, zorlandığı harf işaretli, son tekrar ve bugünkü tekrar yazılı', async ({ page }) => {
+  const gun = (n: number) => { const t = new Date(Date.now() - n * 864e5); return t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0'); };
+  await ac(page, { yas: 6 }, {
+    'minkino-alfabe-v1': { biten: ['01', '17', '06', '24'], son: '24', bekleyen: [], adimlar: {} },
+    'minkino-alfabe-gunluk-v1': { gunler: {}, yanlis: { '06': 5, '24': 6 } },
+    'minkino-alfabe-tekrar-v1': { harfler: { '24': { bitis: gun(9), son: gun(1), taban: 6 }, '06': { bitis: gun(3) } } },
+  });
+  const kart = page.locator('.hv-ilerleme');
+  await expect(kart.locator('h2')).toHaveText('Harf harf ilerleme');
+  await expect(kart.locator('.hv-il-liste li')).toHaveCount(29);
+  await expect(kart.locator('.hv-il-liste li').first()).toHaveAttribute('aria-label', 'A: öğrendi');
+  await expect(kart.locator('li[data-zor="true"]')).toHaveCount(2);
+  await expect(kart.locator('.hv-il-liste li').nth(2)).toHaveAttribute('aria-label', 'E: öğrendi, zorlandı (5 yanlış dokunuş)');
+  await expect(kart.locator('.hv-il-liste li').nth(3)).toHaveAttribute('aria-label', 'T: öğrendi, zorlandı (6 yanlış dokunuş), son tekrar dün');
+  await expect(kart.locator('.hv-il-liste li').nth(3).locator('.hv-il-tekrar')).toHaveText('Tekrar: dün');
+  await expect(kart.locator('p.hv-alt')).toContainText('Bugün Ceren’in tekrarında: E.');
 });

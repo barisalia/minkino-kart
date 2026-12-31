@@ -10,6 +10,7 @@ export function sayaciBekletme(alan: HTMLElement, tamamlanan: number) {
   const sayac = alan.querySelector<HTMLElement>('.at-ilerleme span');
   if (!sayac || azHareket() || tamamlanan < 1) return;
   sayac.textContent = (tamamlanan - 1) + ' / 29';
+  sayac.setAttribute('aria-label', (tamamlanan - 1) + ' harf tamamlandı');
 }
 
 /** Kart albüme yapışınca. Durdurucuyu döndürür (ekran kapanınca hareketler ve eklenen ışıklar kalkar). */
@@ -20,6 +21,7 @@ export function albumeYapistirAni(alan: HTMLElement, kart: HTMLElement, tamamlan
   const sayaciArtir = () => {
     if (!sayac) return;
     sayac.textContent = tamamlanan + ' / 29';
+    sayac.setAttribute('aria-label', tamamlanan + ' harf tamamlandı');
     sayac.classList.add('ka-sayac-artti');
   };
   if (azHareket() || !kitap) { sayaciArtir(); return () => an.durdur(); }
@@ -38,13 +40,36 @@ export function albumeYapistirAni(alan: HTMLElement, kart: HTMLElement, tamamlan
     an.hareket(serit, [{ transform: 'translateX(0) skewX(-18deg)' }, { transform: 'translateX(' + r.w * 1.9 + 'px) skewX(-18deg)' }],
       { duration: 620, delay: 120, easing: 'cubic-bezier(.4,0,.3,1)', fill: 'forwards' }).finished.then(() => an.kaldir(parlama), () => {});
     an.sonra(140, () => {
-      isikSac(an, kitap, r.cx, r.cy, { adet: 10, uzaklik: Math.max(64, Math.min(r.w, r.h) * .72), boy: Math.max(20, r.w * .12), sure: 900 });
+      isikSac(an, kitap, r.cx, r.cy, { uzaklik: Math.max(64, Math.min(r.w, r.h) * .72), boy: Math.max(20, r.w * .12), sure: 900 });
       oyunSesi('parilti');
     });
   });
   // Sayaç bir artar ve sevinçle büyüyüp küçülür.
   an.sonra(820, () => {
     sayaciArtir();
+    if (sayac) an.hareket(sayac, [{ transform: 'scale(1)' }, { transform: 'scale(1.4)', offset: .35 }, { transform: 'scale(1)' }], { duration: 520, easing: 'ease-out' });
+  });
+  return () => an.durdur();
+}
+
+/** Harfin sonu (30 Aralık 2026, albümsüz): kart panoya oturunca ışıklar saçılır, sayaç bir artar. Durdurucuyu döndürür. */
+export function dersSonuAni(alan: HTMLElement, pano: HTMLElement, tamamlanan: number): () => void {
+  const an = new An(), sayac = alan.querySelector<HTMLElement>('.at-ilerleme span'), sahne = pano.parentElement!;
+  const artir = () => {
+    if (!sayac) return;
+    sayac.textContent = tamamlanan + ' / 29';
+    sayac.setAttribute('aria-label', tamamlanan + ' harf tamamlandı');
+    sayac.classList.add('ka-sayac-artti');
+  };
+  if (azHareket()) { artir(); return () => an.durdur(); }
+  an.sonra(520, () => {
+    // Yıldızlar kartın arkasından taşar: harf ve resim hiç örtülmez.
+    const r = kabaGore(sahne, pano);
+    isikSac(an, sahne, r.cx, r.cy, { uzaklik: Math.max(80, r.w * .56), sure: 1000 });
+    oyunSesi('parilti');
+  });
+  an.sonra(820, () => {
+    artir();
     if (sayac) an.hareket(sayac, [{ transform: 'scale(1)' }, { transform: 'scale(1.4)', offset: .35 }, { transform: 'scale(1)' }], { duration: 520, easing: 'ease-out' });
   });
   return () => an.durdur();

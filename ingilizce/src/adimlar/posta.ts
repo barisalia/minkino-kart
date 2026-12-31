@@ -39,7 +39,7 @@ export const postaKur: AdimKurucu<'posta'> = (b, a) => {
     const evCizimi = resim(`oyun/posta-ev-${i % 4}`);
     const pencere = h('span.ing-posta-pencere', {}, gorselCiz(f.g));
     // ev çizimi, pencere ve onay işareti aynı 4:5 iç kutuda durur (düğme dar ya da basık kalsa da pencere evin dışına taşmaz)
-    const ic = h('span.ing-posta-ic', {}, pencere, ...(evCizimi ? [cizim(`oyun/posta-ev-${i % 4}`, 'ing-posta-ev-cizim')!] : []), h('span.ing-posta-onay', { 'aria-hidden': 'true' }, '✓'));
+    const ic = h('span.ing-posta-ic', {}, pencere, ...(evCizimi ? [cizim(`oyun/posta-ev-${i % 4}`, 'ing-posta-ev-cizim')!] : []), h('span.ing-posta-onay', { 'aria-hidden': 'true' }));
     const d = dugme('ing-posta-ev', f.tr, () => void teslim(f, d), ic);
     if (evCizimi) d.classList.add('ing-posta-cizimli');
     d.dataset.ifade = f.id;
@@ -110,7 +110,7 @@ export const postaKur: AdimKurucu<'posta'> = (b, a) => {
     kilit = false;
     // ilk mektupta çocuk ne yapacağını görsün: mektup evlere doğru kısa bir dürtü yapar
     if (no === 0) window.setTimeout(() => { if (!kilit && !surukle) zarf.classList.add('ing-durt'); }, 3500);
-    ipucuKur(() => (yanlis >= 2 ? dogruEv() : null), 5000);
+    ipucuKur(() => dogruEv(), 5000, () => { yanlis ||= 1; });
   }
 
   async function teslim(f: Ifade, ev: HTMLButtonElement, suruklendi = false) {

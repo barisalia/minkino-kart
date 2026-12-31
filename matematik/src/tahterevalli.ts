@@ -1,3 +1,4 @@
+import dersSozleri from './tahterevalli-sozler.json';
 // Matematik · Ölçü tezgâhı turu "Bulut'un Tahterevalli Dengesi" (danışman CEVAP-06 C2-2). Ders iskeletinin üstünde.
 // Bahçede tahterevalli: sol uçta balkabağı ve üstünde Bulut, tahta sola yatık. Çocuk yığından küpe dokunur, küp tahtanın sağ
 // ucuna uçar; tahta her küpte biraz düzelir (yaylanarak, park fiziği gibi). Fazla koyarsa sol uç havalanır, Bulut kıkırdar;
@@ -27,9 +28,9 @@ export const tahterevalliHazir = GEREKLI_CIZIMLER.every((ad) => !!cizim(ad)) && 
 /** Uygulamada çizimler ve sesler tamamsa kendiliğinden açılır; test kipinde yalnız ?test=1&tahterevalli=1 ile. */
 export const tahterevalliGorunur = TEST ? adres.has('tahterevalli') : tahterevalliHazir;
 
-const ses = new DersSesi(sesAdresi, { hizli: HIZLI, okundu: (id) => window.__tahterevalliSesleri?.push(id) });
+const ses = new DersSesi(sesAdresi, { metinler: dersSozleri, hizli: HIZLI, okundu: (id) => window.__tahterevalliSesleri?.push(id) });
 const ETIKET: Record<string, string> = {
-  bahce: 'bahçe', mesnet: 'ayak', kol: 'tahta', balkabagi: 'balkabağı', 'sulama-kabi': 'sulama kabı', kup: 'küp',
+  bahce: 'bahçe', mesnet: 'ayak', kol: 'tahta', balkabagi: 'bal kabağı', 'sulama-kabi': 'sulama kabı', kup: 'küp',
   'bulut-otur': 'Bulut', 'bulut-kikirda': 'Bulut kıkırdıyor', 'lokum-izle': 'Lokum', 'lokum-alkis': 'Lokum alkışlıyor',
 };
 const resim = (ad: string, sinif: string) => resimHTML(cizim(ad), sinif, ad, '', ETIKET[ad] ?? ad);
@@ -152,7 +153,7 @@ export function tahterevalliTuru(b: TahterevalliBaglami): () => void {
     let fazlaDendi = false;
     const tamam = await akis.adim((bitir) => {
       let bitti = false, onay = 0;
-      const bos = akis.bostaIzle(() => zipla((dunya.dataset.durum === 'fazla' ? yuvalar.lastElementChild : yigin.firstElementChild) as HTMLElement | null, 0.4), () => 'ipucu');
+      const bos = akis.bostaIzle(() => zipla((dunya.dataset.durum === 'fazla' ? yuvalar.lastElementChild : yigin.firstElementChild) as HTMLElement | null, 0.4), () => 'ipucu', () => (bitti || dunya.dataset.durum === 'denge' ? null : dunya.dataset.durum === 'fazla' ? { nereden: yuvalar.lastElementChild } : { nereden: yigin.firstElementChild, nereye: yuvalar }));
       const sonuc = () => {
         const d = guncelle();
         if (d === 'fazla') {
@@ -211,9 +212,6 @@ export function tahterevalliTuru(b: TahterevalliBaglami): () => void {
     akis.iptal();
     const a = akis.no;
     for (const t of sirali) if (!(await oyna(t, a))) return;
-    simdikiSoz = 'bitis';
-    if (!(await akis.konus('bitis', a))) return;
-    if (!(await akis.bekle(500, a))) return;
     dunya.dataset.bitti = '1';
     b.bitir();
   }

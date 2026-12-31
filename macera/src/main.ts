@@ -8,7 +8,10 @@ import { sesKokuAyarla } from '../../src/audio/kayit';
 import { durum, kaydetDurum } from '../../src/engine/ilerleme';
 import type { Yas } from '../../src/engine/types';
 import { yasEkrani } from '../../src/screens/yas';
+import { konusuyorMu } from '../../src/audio/ses';
+import { canliDugmeleriBagla, canliDugmeSus } from '../../src/ui/canli-dugme';
 import { anaMenuyeDon, ekranKaydet, Uygulama } from '../../src/uygulama';
+import { geriDinle } from '../../src/kabuk/yon';
 import { acilisEkrani, bolumEkrani, izinEkrani } from './ekranlar';
 
 // Seslendirme kayıtları diğer uygulamalarla ortak (site kökündeki ses/ klasörü)
@@ -23,7 +26,14 @@ const kok = document.getElementById('sesli-maceralar');
 if (kok) {
   // açılıştaki geri düğmesi ana menüye (site kökü) döner
   const app = new Uygulama(kok, { cikis: anaMenuyeDon });
+  geriDinle(() => {
+    if (!app.aktifAd || app.aktifAd === 'acilis') return false;
+    app.git('acilis');
+    return true;
+  });
   kok.classList.add('mc-kok');
+  canliDugmeSus(konusuyorMu);
+  canliDugmeleriBagla();
   const q = new URLSearchParams(location.search);
   // ?onizleme=1: test gibi doğrudan ekrana gider ama gerçek hızda (animasyon kaydı / gösterim için)
   const kisayol = q.has('test') || q.has('onizleme');

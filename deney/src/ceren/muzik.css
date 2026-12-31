@@ -1,0 +1,43 @@
+#sahne[data-deney= muzik] .cm-mz-bardak:not(.cm-calar):not(.cm-isaret),
+#sahne[data-deney= muzik] .cm-mz-surahi:not(.cm-isaret),
+#sahne[data-deney= muzik] .cm-mz-kus {animation:none}
+.cm-mz-bardak > img{position:relative;z-index:2}
+.cm-sahne .cm-mz-bardak .cm-mz-su{left:12%;right:12%;bottom:4%;background:var(--ton);border-radius:0 0 44% 44% / 0 0 6% 6%;transition:none}
+.cm-mz-su::before{content:'';position:absolute;inset:-.38cqw 0 auto;height:.76cqw;background:#96edff;border:.1cqw solid #126ba2;border-radius:50%}
+/* Çizilmiş kesik hat (kat-cizgisi): resmin üç tam çizgisi bardağın genişliğine oturur. */
+.cm-mz-cizgi{position:absolute;left:9%;right:9%;aspect-ratio:290/40;translate:0 50%;background:url('../../../assets/sef/isaret/kat-cizgisi.webp') 5.17% 50%/413.8% auto no-repeat;pointer-events:none;z-index:3}
+.cm-mz-bardak[data-dolu] .cm-mz-cizgi{display:none}
+/* Sıradaki bardak kendi siluetinden parlar, çalınan bardakta yıldız durur. */
+.cm-mz-bardak[data-sirada] > img{filter:drop-shadow(0 0 .16cqw #fff) drop-shadow(0 0 .12cqw #fff) drop-shadow(0 0 .3cqw #ff5fa2)}
+.cm-mz-bardak[data-sirada] .cm-mz-cizgi{filter:drop-shadow(0 0 .1cqw #ff5fa2) drop-shadow(0 0 .1cqw #ff5fa2)}
+.cm-mz-bardak[data-vuruldu] .cm-mz-su::after{content:'';position:absolute;left:20%;width:60%;bottom:9%;aspect-ratio:1;background:url('../../../assets/ortak/dugme/ilerleme-dolu.webp') center/contain no-repeat;pointer-events:none}
+.cm-mz-nota,.cm-mz-damla,.cm-mz-akis,.cm-mz-yuva{position:absolute;z-index:11;pointer-events:none}
+.cm-mz-akis{background:#3ec5f2;border-radius:1cqw;z-index:8;border-inline:.11cqw solid #088bca}
+.cm-mz-akis::after{content:'';display:block;width:26%;height:30%;background:#dcfcff;border-radius:1cqw;margin-left:18%;animation:cm-akis .48s linear infinite}
+@keyframes cm-akis{100%{translate:0 220%}}
+/* Nota yeri: çizilmiş daire, çalınınca bardağın rengini alır. */
+.cm-mz-yuva::before{content:'';position:absolute;inset:0;background:url('../../../assets/ortak/dugme/ilerleme-bos.webp') center/contain no-repeat;-webkit-mask:url('../../../assets/ortak/dugme/ilerleme-bos.webp') center/contain no-repeat;mask:url('../../../assets/ortak/dugme/ilerleme-bos.webp') center/contain no-repeat;background-blend-mode:multiply}
+.cm-mz-yuva[data-dolu]::before{background-color:var(--ton)}
+.cm-mz-yuva.cm-mz-secili{filter:drop-shadow(0 0 .14cqw #fff) drop-shadow(0 0 .14cqw #fff) drop-shadow(0 0 .24cqw #ff5fa2)}
+.cm-mz-surahi.cm-mz-tut::after{display:none}
+.cm-mz-surahi.cm-mz-tut img{scale:1!important}
+.cm-sahne .cm-mz-cubuk{rotate:0deg;transform-origin:9% 50%;animation:none}
+.cm-mz-cubuk.cm-mz-yerde::after{content:"";position:absolute;z-index:-1;left:1%;right:1%;bottom:0;height:16%;background:#8a400531;border-radius:50%}
+.cm-mz-kus img{transform:scaleX(-1)}
+#sahne[data-deney=muzik] .cm-neden-kart .cm-mz-su{left:32%;right:32%;bottom:12%;max-height:73%;border-radius:0 0 8% 8%}
+#sahne[data-deney=muzik] .cm-neden-kart img{z-index:1}
+@media(prefers-reduced-motion:reduce){.cm-mz-akis::after{animation:none}}
+.cm-sahne[data-deney=muzik] button,.cm-sahne[data-deney=golge] button{-webkit-tap-highlight-color:transparent}
+.cm-sahne[data-deney=muzik] .cm-mz-bardak:active > img{scale:1}
+.cm-sahne[data-adim=doldur] .cm-mz-cubuk{rotate:0deg}
+.cm-sahne[data-deney=muzik] .cm-mz-kus{transform-origin:50% 94%}
+.cm-sahne[data-deney=muzik] .cm-mz-surahi.cm-tutuluyor{scale:1;filter:none}
+.cm-sahne[data-deney=muzik] .cm-mz-surahi.cm-tutuluyor::after{display:none}
+.cm-sahne[data-deney=muzik] .cm-mz-bardak{transform-origin:50% 100%}
+.cm-sahne[data-deney=muzik] .cm-mz-cubuk{transform-origin:9% 50%}
+
+.cm-mz-perde{position:absolute;pointer-events:none;z-index:10;background:#fffcf0;border:.2cqw solid #241c25;border-radius:1.6cqw;box-shadow:0 .26cqw #a56c42}
+.cm-mz-perde i{position:absolute;left:12%;width:76%;height:.13cqw;min-height:1px;background:#a2968c}
+.cm-mz-perde img{position:absolute;object-fit:contain;left:20%;width:60%;height:40%;translate:0 -58%}
+.cm-mz-perde.cm-mz-hedef{background:#fff4b9;outline:.4cqw solid #ffba24}
+#sahne[data-adim=bitti] .cm-mz-perde{display:none}

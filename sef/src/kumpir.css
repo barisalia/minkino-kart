@@ -10,19 +10,22 @@
 .kp-patates-ac>img,.kp-ezme>img.kp-ez-taban,.kp-ezme>img.kp-yumusayan{position:absolute;inset:0;width:100%;height:100%}
 .kp-ac-el{position:absolute;transform:translate(-50%,-50%);top:32%;width:max(32px,8cqh);height:max(32px,8cqh);padding:1.3cqh;background:var(--sef-kumanda-fonu, #fff6ca)}
 .kp-yarik{position:absolute;left:24%;top:31.5%;height:3%;background:#65412a;border-radius:60%}
-.kp-ez-yer{position:absolute;transform:translate(-50%,-50%);width:21%;height:27%;border-radius:50%;border:2px dashed #97702f;background:transparent}
+.kp-ez-yer{position:absolute;transform:translate(-50%,-50%);width:21%;height:27%}
 .kp-ez-izler{position:absolute;inset:0;pointer-events:none}.kp-ez-izler i{position:absolute;width:10%;height:7%;transform:translate(-50%,-50%) rotate(-12deg);border-top:2px solid #ba8f3d;border-bottom:2px solid #ba8f3d;border-radius:40%}
-.kp-catal{position:absolute;width:36%;transform:translate(-11%,-12%) rotate(-109deg);transform-origin:11% 12%;pointer-events:none}.kp-yumusayan{opacity:0;transition:opacity .24s}
+.kp-catal{position:absolute;width:30%;transform:translate(-11%,-12%) rotate(-88deg);transform-origin:11% 12%;pointer-events:none}.kp-yumusayan{opacity:0;transition:opacity .24s}
+.kumpir-tezgahi:is([data-evre=ac], [data-evre=ez]) .kp-tahta{bottom:9%}
 .kumpir-sunumu{display:block;position:relative;width:100%;aspect-ratio:1.74;pointer-events:none;isolation:isolate}
 .kumpir-sunumu img.kumpir-taban{display:block;width:100%;height:100%;object-fit:contain}
 .kumpir-sunumu img.kumpir-ic{position:absolute;width:25%;height:31%;object-fit:contain;transform:translate(-50%,-50%)}
 .kp-raf{position:absolute;left:50%;transform:translateX(-50%);bottom:4%;width:min(94%,140cqh);height:max(44px,15%);display:grid;grid-template-columns:repeat(6,minmax(0,1fr)) repeat(2,max(44px,10cqh));align-items:center;gap:1cqw}.kp-raf .kp-tus{width:100%;height:100%;padding:2.7cqh;border-radius:2.4cqh}
 .kp-malzeme{padding:1cqh .6cqw;height:100%;width:100%;border-radius:2cqh}.kp-malzeme img{width:100%;height:100%}.kp-malzeme[aria-pressed=true],.kp-hazir{background:#a9e3af}
 .kp-tus:disabled,.kp-malzeme:disabled{opacity:.45}.kp-elde{position:absolute;width:13cqw;height:14cqh;transform:translate(-50%,-50%);z-index:5}
-.tepsi-yuva>.kumpir-sunumu,.tepsi-tadim-tabak>.kumpir-sunumu{width:90%;height:auto}.tepsi-fis-porsiyon>.kumpir-sunumu,.tepsi-istek .kumpir-sunumu{width:100%;height:auto}.restoran-siparis .kumpir-sunumu{width:48%;height:auto}
+.tepsi-yuva>.kumpir-sunumu{width:90%;height:auto}.tepsi-fis-porsiyon>.kumpir-sunumu,.tepsi-istek .kumpir-sunumu{width:100%;height:auto}.restoran-siparis .kumpir-sunumu{width:48%;height:auto}
 .restoran-lokma .kp-kasik-pure{position:absolute;left:-13%;top:-9%;width:41%;height:29%;object-fit:contain;rotate:20deg}
 .restoran-lokma .kp-kasik-dolgu{position:absolute;left:-8%;top:-13%;width:32%;height:26%;object-fit:contain}
-.kp-isirildi{mask-image:radial-gradient(ellipse 12% 14% at var(--kp-x1,-30%) var(--kp-y1,-30%),transparent 96%,black 100%),radial-gradient(ellipse 12% 14% at var(--kp-x2,-30%) var(--kp-y2,-30%),transparent 96%,black 100%);mask-composite:intersect}
+/* Isırılan yerden masa değil, patatesin içi görünür. */
+.kp-isirildi{background:url('../../assets/sef/kumpir/acik.webp') center/contain no-repeat}
+.kp-isirildi>.kumpir-taban{mask-image:radial-gradient(ellipse 12% 14% at var(--kp-x1,-30%) var(--kp-y1,-30%),transparent 96%,black 100%),radial-gradient(ellipse 12% 14% at var(--kp-x2,-30%) var(--kp-y2,-30%),transparent 96%,black 100%);mask-composite:intersect}
 @media(prefers-reduced-motion:no-preference){.kp-kondu{animation:kp-kon .24s ease-out}@keyframes kp-kon{from{translate:0 -20%;opacity:.3}to{translate:0 0;opacity:1}}}
 
 .kitap-yemekler[data-sayfa=mutfak]{grid-template-columns:repeat(5,minmax(0,1fr))}
@@ -44,3 +47,19 @@
 .kp-kitap-fisleri{display:flex;align-items:center;justify-content:center;gap:clamp(4px,1vw,12px);height:100%}.kp-kitap-fisi{min-height:38px;height:100%;display:flex;align-items:center;justify-content:center;padding:3px 7px;gap:2px;background:var(--sef-kumanda-fonu, #fff4de);border:2px solid #503531;border-radius:12px}.kp-kitap-fisi img{width:clamp(17px,3vw,36px);height:clamp(21px,6vh,38px);object-fit:contain}.kp-kitap-fisi[aria-pressed=true]{background:#bfe6bd;border-color:#31664d}
 
 .kitap-resim:has(.kp-kitap-sunum){background:#f3dbbf url('../../assets/sef/sahneler/tahta.webp') center/cover}.kitap-resim>.kp-kitap-sunum{width:84%;max-height:none}.kitap-resim>.kp-kitap-sunum~img[hidden]{display:none}
+.kp-bul{height:100%;min-width:42px;position:relative;border:0;padding:0;background:transparent}
+.kp-bul img{width:100%;object-fit:contain;display:block}
+.kp-bul:disabled{opacity:1;cursor:default}
+.kp-bul:has([data-secilmis=true])::after{content:"";position:absolute;bottom:1%;right:-3%;height:29%;width:13%;border:solid #165333;border-width:0 3px 3px 0;rotate:40deg}
+.kp-bak{outline:3px solid #1b7042;outline-offset:1px;background:#fff6bb}
+.kp-kilavuz{left:24%;width:52%;top:33%;--u:808;--bas:43}
+@media(prefers-reduced-motion:no-preference){.kp-ac-el>.ikon{animation:kp-yon 2.7s ease-in-out 2}@keyframes kp-yon{0%,30%,92%,100%{translate:0}56%{translate:25%}}}
+
+/* 14 Aralık: kutu ve gölge yok, malzemeler iri; fişte müşterinin yüzü. */
+.kp-geri,.kp-fis,.kp-malzeme{border:0;background:none;box-shadow:none}
+.kp-geri{width:max(64px,11cqh);height:max(64px,11cqh);padding:0}
+.kp-fis img[data-secilmis=true]{background:none;box-shadow:none;opacity:.45}
+/* Malzemeler tahtanın üstünde durur; kenarına ve önüne binmez. */
+.kp-raf{grid-template-columns:repeat(6,minmax(64px,1fr));left:9%;right:14.5%;width:auto;transform:none;height:max(64px,17.5%);bottom:13.2%;gap:1.6cqw}
+.kumpir-tezgahi[data-evre=koy] .kp-tahta{top:19.5%;bottom:32%}
+.kp-malzeme[data-kondu]{opacity:.4}

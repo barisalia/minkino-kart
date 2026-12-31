@@ -44,13 +44,23 @@ export const bugunNo = (t = new Date()) => Math.floor(Date.UTC(t.getFullYear(), 
 
 /** havuz: sözcük havuzunun bu harfe ait, resmi gelmiş ders sözcükleri (sozcuk-havuzu.ts → havuzDersKartlari).
  *  Varsa ikinci sözcük, eski ikinci sözcük ile havuz sözcükleri arasında her gün sırayla değişir; yoksa hep eskisi. */
-export function kutuTurlari(ders: Ders, secenekSayisi=3, rastgele=Math.random, havuz: KutuKarti[]=[], gun=bugunNo()) {
+/**
+ * yeniTur (harf ikinci kez oynanınca, ikinci-tur.ts): iki sözcüğün ikisi de örnek kartın dışından; ilk turun gün içindeki
+ * ikinci sözcüğü de değil (aday yeterse). Aday ikiden azsa ilk turla aynı.
+ */
+export function kutuTurlari(ders: Ders, secenekSayisi=3, rastgele=Math.random, havuz: KutuKarti[]=[], gun=bugunNo(), yeniTur=false) {
   const ilk = dersKarti(ders);
   const eski = [...baskaOrnekler, ...ekKutuKartlari, ...kartlar].find(k =>
     k.id !== ilk.id && (k.id !== 'yogurt' || ders.lower === 'ğ') && eslesir(k.ad, ders));
   const adaylar = [...(eski ? [eski] : []), ...havuz.filter(k => k.ad !== ilk.ad && k.ad !== eski?.ad)];
-  const ikinci = adaylar.length ? adaylar[((gun % adaylar.length) + adaylar.length) % adaylar.length] : undefined;
-  const hedefler = ikinci ? [ilk, ikinci] : [ilk];
+  const n = adaylar.length, gunden = (l: KutuKarti[], k: number) => l[(((gun + k) % l.length) + l.length) % l.length];
+  // İkinci sözcüğün harfleri tuştur; yedi harften uzunu (salyangoz, oyuncak ayı) telefonda tek sıraya sığmaz. Kısası varsa o seçilir;
+  // uzun sözcük yeni turda örnek sözcük (birinci kart) olarak yine görünür.
+  const uzun = (k: KutuKarti) => k.ad.length > 7, kisalar = adaylar.filter(k => !uzun(k));
+  const ikinci = n ? gunden(kisalar.length ? kisalar : adaylar, 0) : undefined;
+  const kalan = adaylar.map((_, k) => gunden(adaylar, k + 1)).filter(k => k !== ikinci);
+  const yeniler = n >= 3 ? kalan.slice(0, 2) : [kalan[0], ikinci!];
+  const hedefler = yeniTur && n >= 2 ? (uzun(yeniler[1]) ? yeniler.reverse() : yeniler) : ikinci ? [ilk, ikinci] : [ilk];
   const uygun = kartlar.filter(k => !eslesir(k.ad, ders));
   const ortam = karistir(ortamlar.filter(grup => grup.includes(ders.id)), rastgele)[0] ?? [];
   const yakindakiler = karistir(uygun.filter(k => ortam.includes(k.id)), rastgele);

@@ -5,7 +5,7 @@ import '../stil.css';
 import './once-kuzu.css';
 import { menuYasiOku } from '../../../src/engine/menu-yas';
 import { TEST_MODU } from '../../../src/ui/dom';
-import { IKON } from '../../../src/ui/ikonlar';
+import { GERI_DUGMESI, YENIDEN_DUGMESI } from '../vaka-kit/dugme';
 import { anaMenuyeDon } from '../../../src/uygulama';
 import type { HazirDizi } from '../../../src/audio/dudak-mantik';
 import { efekt, konus, sesYukle } from '../ses';
@@ -33,7 +33,7 @@ function kutuyaKoy(el: HTMLElement, k: Kutu) { Object.assign(el.style, { left: k
 
 export function baslat(kok: HTMLElement, secenek: { bitince?: () => void; hazir?: () => void } = {}) {
   const geri = dugme('dk-geri', 'Geri');
-  geri.innerHTML = IKON.geri;
+  geri.innerHTML = GERI_DUGMESI;
   geri.addEventListener('click', () => anaMenuyeDon());
   kok.dataset.sahne = 'once-kuzu';
   const eksik = eksikCizimler();
@@ -101,7 +101,7 @@ function calistir(kok: HTMLElement, geri: HTMLElement, v: Yuklenen, secenek: { b
   const dinlenmeResim = resimEl('dk-ters'); dinlenmeResim.src = adres(K1.stetoskop)!;
   const nabizEl = div('dk-nabiz');
   const tekrar = dugme('dk-tekrar', 'Yeniden oyna');
-  tekrar.innerHTML = IKON.tekrar; tekrar.hidden = true;
+  tekrar.innerHTML = YENIDEN_DUGMESI; tekrar.hidden = true;
   tekrar.addEventListener('click', () => location.reload());
 
   const noktaKoy = (el: HTMLElement, tuval: TuvalAdi, x: number, y2: number, yaricapPx = 0) => {

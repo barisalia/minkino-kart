@@ -71,9 +71,28 @@ describe('ikinci içerik', () => {
     for (const id of ['01', '17', '06', '24', '12', '15']) for (const i of [0, 1, 2, 3]) expect(kayit('bul2-' + id + '-' + i), id + '-' + i).toBe(true);
     const veri = JSON.parse(readFileSync('alfabe/src/resimde-bul-2.json', 'utf8')) as Record<string, { items: { name: string; points: string }[] }>;
     for (const [id, s] of Object.entries(veri)) {
-      expect(s.items, id).toHaveLength(4);
+      expect(s.items.length, id).toBeGreaterThanOrEqual(4);
+      // İlk nesne her zaman aranır; ikincisi `aranan: false` ise sahnede tek şey aranır ve sorusunun kaydı vardır.
+      if ((s.items[1] as { aranan?: boolean }).aranan === false) expect(kayit('bul-tek-' + id), id).toBe(true);
+      // Hazır bir kart çiziminden eklenen nesne kendi kaydıyla okunur (`ses`).
+      for (let i = 0; i < s.items.length; i++) expect(kayit((s.items[i] as { ses?: string }).ses ?? 'bul2-' + id + '-' + i), id + '-' + i).toBe(true);
       for (const n of s.items) expect(n.points.trim().split(/\s+/).length, id + ' ' + n.name).toBeGreaterThanOrEqual(3);
       expect(existsSync('assets/alfabe/resimde-bul-2/' + id + '.webp'), id).toBe(true);
+    }
+  });
+  it('Resimde Bul: aynı harfle de adlandırılan yan nesne doğru sayılır, kaydı vardır ve asıl iki hedefin yerini almaz', () => {
+    type N = { name: string; aranan?: boolean; yan?: boolean; ses?: string };
+    const harfler = JSON.parse(readFileSync('alfabe/src/harfler.json', 'utf8')) as { id: string; upper: string }[];
+    const ilk = JSON.parse(readFileSync('alfabe/src/resimde-bul-sahneleri.json', 'utf8')) as N[][];
+    const iki = JSON.parse(readFileSync('alfabe/src/resimde-bul-2.json', 'utf8')) as Record<string, { items: N[] }>;
+    for (const h of harfler) for (const items of [ilk[Number(h.id) - 1], iki[h.id].items]) {
+      const dogru = items.filter((n, i) => n.aranan ?? i < 2), yer = h.id + ' ' + items.map(n => n.name);
+      expect(dogru.filter(n => !n.yan).length, yer).toBeGreaterThanOrEqual(2);
+      for (const n of items) {
+        const harfli = h.upper === 'Ğ' ? n.name.includes('ğ') : n.name[0] === h.upper;
+        expect(dogru.includes(n), yer + ' · ' + n.name).toBe(harfli);
+        if (n.yan) expect(dogru.includes(n) && !!n.ses && kayit(n.ses), n.name).toBe(true);
+      }
     }
   });
 });

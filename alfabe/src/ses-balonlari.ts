@@ -9,8 +9,8 @@ import { dersKutuTurlari } from './ders-sozcukleri';
 import { cerenSustur, cerenYuzu } from './konusma-dersi';
 import { harfiKesfetKur } from './harfi-kesfet';
 import { oyunSesi } from './oyun-sesi';
-import { bosBekleyici } from './bos-bekle';
-import { IKON } from '../../src/ui/ikonlar';
+import { bosBekleyici, hopla } from './bos-bekle';
+import { IKON } from './ikon';
 import { gunlukYanlis } from './gunluk';
 import { An, azHareket, isikSac, kabaGore } from './canlanma';
 import { sesBalonuCizimi } from './h14-cizimler';
@@ -38,7 +38,7 @@ export function sesBalonlariKur(alan: HTMLElement, ders: Ders, oku: Oku, sonraki
   ekran.innerHTML = '<div class="sb-hoca">' + cerenYuzu() + '</div>' +
     '<div class="sb-gok"><img class="sb-gok-resmi" src="' + sesBalonuCizimi('gokyuzu') + '" alt="" draggable="false">' +
     '<div class="sb-ust"><div class="sb-harf" aria-label="Büyük ve küçük harf">' + ders.upper + '<span>' + ders.lower + '</span></div>' +
-    '<button type="button" class="sb-ses" aria-label="Ceren’i yeniden dinle">' + IKON.hoparlor + '</button></div>' +
+    '<button type="button" class="sb-ses" aria-label="Ceren Öğretmen’i yeniden dinle">' + IKON.hoparlor + '</button></div>' +
     '<p class="sb-yon" role="status"></p><div class="sb-balonlar"></div></div>';
   const yon = ekran.querySelector<HTMLElement>('.sb-yon')!;
   const alanBalon = ekran.querySelector<HTMLElement>('.sb-balonlar')!;
@@ -80,13 +80,15 @@ export function sesBalonlariKur(alan: HTMLElement, ders: Ders, oku: Oku, sonraki
     if (tamam || kapali) return;
     if (kacinci === 2) ekran.classList.add('sb-yardim');
     zincir(tanit(), bosBekle);
-  });
+  }, undefined, () => hopla(dugmeler.find((d) => d.dataset.farkli)!));
   const bosBekle = () => { if (hazir && !tamam && !kapali) bos.kur(); };
   function baslat() {
     if (tamam || kapali) return;
     bos.dur();
     yon.textContent = 'Farklı başlayan balonu patlat.';
-    zincir(tanit(), () => { hazir = true; ekran.dataset.adim = 'sec'; bosBekle(); });
+    // Çocuk Ceren'in sözünü bitirmesini beklemeden de patlatabilir.
+    hazir = true;
+    zincir(tanit(), () => { ekran.dataset.adim = 'sec'; bosBekle(); });
   }
 
   function sec(i: number) {
@@ -129,7 +131,7 @@ export function sesBalonlariKur(alan: HTMLElement, ders: Ders, oku: Oku, sonraki
     Object.assign(p.style, { left: r.cx + 'px', top: (r.y + r.h * .3) + 'px', width: r.w * 1.2 + 'px' });
     an.sonra(110, () => { p.src = sesBalonuCizimi('patlama-1'); });
     an.sonra(420, () => an.kaldir(p));
-    isikSac(an, alanBalon, r.cx, r.y + r.h * .3, { adet: 7, uzaklik: r.w * .7, boy: Math.max(18, r.w * .16) });
+    isikSac(an, alanBalon, r.cx, r.y + r.h * .3, { uzaklik: r.w * .7, boy: Math.max(18, r.w * .16) });
   }
   function harfiUcur(h: HTMLElement) {
     const hedef = kabaGore(ekran, rozet), b = kabaGore(ekran, h);
@@ -147,7 +149,7 @@ export function sesBalonlariKur(alan: HTMLElement, ders: Ders, oku: Oku, sonraki
       oyunSesi('parilti');
       rozet.classList.add('sb-rozet-parla');
       an.hareket(rozet, [{ transform: 'scale(1)' }, { transform: 'scale(1.16) rotate(-3deg)', offset: .4 }, { transform: 'scale(1)' }], { duration: 440, easing: 'ease-out' });
-      isikSac(an, ekran, hedef.cx, hedef.cy, { adet: 6, uzaklik: hedef.h * 1.2, boy: Math.max(18, hedef.h * .5) });
+      isikSac(an, ekran, hedef.cx, hedef.cy, { uzaklik: hedef.h * 1.2, boy: Math.max(18, hedef.h * .5) });
     }, () => {});
   }
 

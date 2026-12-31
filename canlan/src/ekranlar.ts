@@ -1,30 +1,45 @@
+import { resimleriBekle } from '../../src/ui/gecis';
+import { cevir } from '../../src/dil';
 import canlan from '../../content/canlan.json';
+import kalemResmi from '../../assets/alfabe/kelime/kalem.webp';
+import fircaResmi from '../../assets/alfabe/kelime/firca.webp';
+import kalemKutusu from '../../assets/alfabe/oda/kalem-kutusu.webp';
+import yildizKapak from '../../assets/canlan/yildiz-rotasi/kapak.webp';
 import { efekt, konus } from '../../src/audio/ses';
 import { durum } from '../../src/engine/ilerleme';
+import { menuYasiOku } from '../../src/engine/menu-yas';
 import { bekle, h, sure, svg, TEST_MODU } from '../../src/ui/dom';
-import { IKON } from '../../src/ui/ikonlar';
+import { CIZIM, ISARET } from '../../src/ui/ortak-dugme';
 import { konfetiPatlat } from '../../src/ui/konfeti';
 import { baslikBalon, sesDugmesi, yuvarlakDugme } from '../../src/ui/ortak';
 import type { Ekran, Uygulama } from '../../src/uygulama';
 import { Tuval, type Cizgi } from '../../src/ui/tuval';
-import { boyaBolgesi, boyaResmi, BOYUT, sihirliBoya, type Boya } from './boya';
-import { canliCizim, sablonSvg, yolD } from './canlandir';
-import { noktaOyunu, parmakIpucu, type NoktaOyunu } from './nokta';
+import { altinaUzat, boyaBolgesi, boyaKenari, boyaResmi, BOYUT, GOZ_PARCASI, gozAltiniDoldur, sihirliBoya, type Boya } from './boya';
+import { canliCizim, sablonD, sablonSvg, yolD } from './canlandir';
+import { daireResmi, noktaOyunu, parmakIpucu, type NoktaOyunu } from './nokta';
+import { kesikYol } from './kesik-yol';
+import bosResim from '../../assets/ortak/dugme/ilerleme-bos.webp';
+import halkaResim from '../../assets/sef/isaret/bas.webp';
 import { enIyi, kaydet, kayit, yildizKaydet } from './ilerleme';
 import { AYAR, canlanirMi, ornekle, parcalaraBol, puanla, toparla } from './puan';
 import { MODLAR, RESIMLER, resim, yasModu, type Mod, type Nokta, type Resim } from './resimler';
-import { kartKayitIpucu, kartPaylas, kartYap, tekrarOynat } from './kart';
-import { ebeveynKapisiAc } from '../../src/ui/ebeveyn-kapisi';
+import { kartKayitIpucu, kartPaylas, kartYap, tekrarOynat, veriAdresi } from './kart';
+import { basiliTutDugmesi } from '../../src/ui/basili-tut';
 import { uygulamaPlatformu } from '../../src/kabuk/ortam';
 import { katmanAc } from '../../src/kabuk/yon';
+import { elCizimi } from './yol-eli';
 import { YolIzi } from './yol-izi';
+import { oykuler } from './oyku';
+import { oykuEkrani } from './oyku-ekrani';
 import { resimSesi, resimSesiHazirla } from './ses';
 import { SUS } from './susler';
 import { SAHNE_RESIM, sahne } from './sahne';
 import { muzeSayisi, muzeyeAs } from './muze';
+import { YILDIZ } from './yildiz';
 import { yoldasYuvasi } from '../../src/mino/cizim-yoldas-yuva';
 import { azHareket } from '../../src/ui/hareket';
 import { fircaParilti } from '../../src/ui/parilti';
+import { dokunDaveti } from '../../hazirlik/src/parlat';
 
 const S = canlan as unknown as {
   hosgeldin: string; sec: string; mod: Record<Mod, string>; mod_ad: Record<Mod, string>; simdi: string; sayac: string[];
@@ -39,37 +54,17 @@ const sv = <K extends keyof SVGElementTagNameMap>(ad: K, a: Record<string, strin
   return e;
 };
 const SIRALI = [...RESIMLER].sort((a, b) => a.zorluk - b.zorluk);
-const yas = () => durum.i.yas ?? 4;
-const aktifMod = (): Mod => kayit.mod[String(yas())] ?? yasModu(yas());
-/**
- * Mod düğmelerinin resimli ikonları (renkli, kahve konturlu; seçili düğmede de beyaz madalyon içinde okunur):
- * yol: kalem kesikli yolu izler, nokta: numaralı noktalar birleşir, kopya: kocaman göz, hafıza: parlak beyin.
- */
-const MK = '#5a3617';
-const MOD_IKON: Record<Mod, string> = {
-  iz:
-    `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 50C16 30 26 54 36 36S50 18 54 16" fill="none" stroke="#F7B9B4" stroke-width="9" stroke-linecap="round"/>` +
-    `<path d="M8 50C16 30 26 54 36 36" fill="none" stroke="#F0413F" stroke-width="5" stroke-linecap="round" stroke-dasharray="0.1 8"/>` +
-    `<circle cx="8" cy="50" r="5.5" fill="#5DBE3F" stroke="${MK}" stroke-width="2.5"/>` +
-    `<g transform="rotate(42 44 26)"><rect x="39" y="6" width="10" height="28" rx="2.5" fill="#FFC72C" stroke="${MK}" stroke-width="2.5"/><rect x="39" y="6" width="10" height="7" rx="2.5" fill="#FF8CB4" stroke="${MK}" stroke-width="2.5"/><path d="M39 34h10l-5 9z" fill="#FFE2B8" stroke="${MK}" stroke-width="2.5" stroke-linejoin="round"/><path d="M42.6 40.5h2.8L44 43z" fill="${MK}"/><path d="M42 15v16" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".7"/></g></svg>`,
-  nokta:
-    `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M12 48L24 18L40 42" fill="none" stroke="#3E9DF2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M40 42L52 14" fill="none" stroke="#9FCBF5" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="1 6"/>` +
-    [[12, 48, '1'], [24, 18, '2'], [40, 42, '3'], [52, 14, '4']]
-      .map(([x, y, n]) => `<circle cx="${x}" cy="${y}" r="8.5" fill="${n === '4' ? '#fff' : '#3E9DF2'}" stroke="${MK}" stroke-width="2.5"/><text x="${x}" y="${Number(y) + 4.2}" text-anchor="middle" font-size="12" font-weight="700" font-family="Fredoka, sans-serif" fill="${n === '4' ? '#3E9DF2' : '#fff'}">${n}</text>`)
-      .join('') +
-    `</svg>`,
-  kopya:
-    `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M4 32C12 18 22 12 32 12S52 18 60 32C52 46 42 52 32 52S12 46 4 32Z" fill="#fff" stroke="${MK}" stroke-width="3" stroke-linejoin="round"/>` +
-    `<circle cx="32" cy="32" r="14" fill="#5DBE3F" stroke="${MK}" stroke-width="2.5"/><circle cx="32" cy="32" r="7" fill="${MK}"/><circle cx="27" cy="26.5" r="4" fill="#fff"/><circle cx="37" cy="37" r="1.8" fill="#fff" opacity=".8"/>` +
-    `<path d="M14 16L10 10M32 8V3M50 16L54 10" stroke="${MK}" stroke-width="3" stroke-linecap="round"/></svg>`,
-  hafiza:
-    `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M31 12C26 7 16 8 14 16C7 17 4 25 8 31C4 37 8 46 15 46C17 53 26 56 31 51Z" fill="#B784F0" stroke="${MK}" stroke-width="3" stroke-linejoin="round"/>` +
-    `<path d="M33 12C38 7 48 8 50 16C57 17 60 25 56 31C60 37 56 46 49 46C47 53 38 56 33 51Z" fill="#9B5CE0" stroke="${MK}" stroke-width="3" stroke-linejoin="round"/>` +
-    `<path d="M14 24C18 24 21 27 21 31M22 40C25 38 28 39 29 42M42 20C40 24 42 28 46 28M50 37C46 37 43 40 44 44M24 15C23 18 24 21 27 22" fill="none" stroke="${MK}" stroke-width="2.5" stroke-linecap="round" opacity=".55"/>` +
-    `<ellipse cx="19" cy="18" rx="4" ry="2.5" fill="#fff" opacity=".7" transform="rotate(-30 19 18)"/><path d="M54 6l1.6 3.4 3.4 1.6-3.4 1.6L54 16l-1.6-3.4L49 11l3.4-1.6z" fill="#FFC72C" stroke="${MK}" stroke-width="1.5" stroke-linejoin="round"/></svg>`,
+const yas = () => {
+  const m = menuYasiOku();
+  return (m === 2 ? 3 : m) ?? durum.i.yas ?? 4;
 };
-const MOD_RENK: Record<Mod, string> = { iz: '#F0413F', nokta: '#3E9DF2', kopya: '#5DBE3F', hafiza: '#9B5CE0' };
+const aktifMod = (): Mod => (TEST_MODU ? kayit.mod[String(yas())] : undefined) ?? yasModu(yas());
+/** Mod düğmelerinin işaretleri */
+const MOD_RESIM = import.meta.glob<string>('../../assets/canlan/mod/*.webp', { eager: true, query: '?url', import: 'default' });
+const modIkon = (m: Mod) => `<img class="od-isaret" src="${MOD_RESIM[`../../assets/canlan/mod/${m}.webp`]}" alt="" draggable="false" />`;
 const KALINLIK: Record<number, number> = { 3: 0.03, 4: 0.026, 5: 0.022, 6: 0.022 };
+const aracResmi = (src: string) => h('img.cc-alet', { src, alt: '', draggable: false });
+
 const RENKLER = ['#F0413F', '#FF8A2B', '#FFB000', '#3FA535', '#3E9DF2', '#9B5CE0'];
 let secilenRenk: string | null = null;
 
@@ -80,25 +75,18 @@ function logo(): HTMLElement {
     [...k].forEach((c, i) => s.append(h('span', { style: `color:${renk[(i + bas) % renk.length]};--i:${i + bas}` }, c)));
     return s;
   };
-  return h('div.cc-logo', { role: 'img', 'aria-label': 'Çiz Canlansın' }, kelime('Çiz', 0), kelime('Canlansın', 3));
+  const ilk = cevir('Çiz', 'Draw It');
+  return h('div.cc-logo', { role: 'img', 'aria-label': 'Çiz Canlansın' }, kelime(ilk, 0), kelime(cevir('Canlansın', 'to Life'), ilk.length));
 }
 
 /** Sihirli hâl: her resmin kitap illüstrasyonu (Recraft) */
 const GERCEK_RESIM = import.meta.glob<string>('../../assets/canlan/*.webp', { eager: true, query: '?url', import: 'default' });
-/** Müzem kartının resmi (Mino altın çerçeveli tabloya bakar); dosya yoksa kodla minik tablo */
-const MUZE_RESMI: string | undefined = GERCEK_RESIM['../../assets/canlan/muze-karti.webp'];
+/** Müzem kartının resmi: Mino altın çerçeveli tabloya bakar */
+const MUZE_RESMI = GERCEK_RESIM['../../assets/canlan/muze-karti.webp'];
+/** Düğmelerde resmin kitap çizimi */
+const resimCizimi = (r: Resim) => aracResmi(GERCEK_RESIM[`../../assets/canlan/${r.id}.webp`]);
 /** İllüstrasyonu sola bakan resimler (sahnede aynalanır) */
 const AYNALI = new Set(['ucak']);
-
-/** Adresi veri adresine çevirir (kart için SVG'nin içine gömülebilsin). */
-async function veriAdresi(url: string): Promise<string> {
-  const b = await (await fetch(url)).blob();
-  return new Promise((coz) => {
-    const o = new FileReader();
-    o.onload = () => coz(String(o.result));
-    o.readAsDataURL(b);
-  });
-}
 
 /** Renklerin ton farkı (derece). Gri/beyaz renklerde 0. */
 function tonFarki(hedef: string, kaynak: string): number {
@@ -125,7 +113,7 @@ function tonFarki(hedef: string, kaynak: string): number {
 function titrekKopya(r: Resim): Nokta[][] {
   let t = 0;
   return r.cizgiler.map((c) => ornekle(c.n, 0.01).map(([x, y]): Nokta => {
-    t += 0.37;
+    t += 0.13;
     return [x + Math.sin(t) * 0.006, y + Math.cos(t * 1.3) * 0.006];
   }));
 }
@@ -162,7 +150,7 @@ function eksikYolu(kok: Element): { yollar: EkranNoktasi[][]; orta: EkranNoktasi
  */
 function eksikGoster(sh: HTMLElement, yollar: EkranNoktasi[][]): { kapat(): void } {
   // sahnenin dışına (oyun kökünde, sabit konumda): el simgesi kâğıdın alt kenarındaki çizgide de kesilmez
-  const el = h('div.cc-el.cc-eksik-el', {}, svg(IKON.el));
+  const el = h('div.cc-el.cc-eksik-el', {}, elCizimi());
   el.style.opacity = '0';
   (sh.closest<HTMLElement>('.cc-kok') ?? document.body).append(el);
   const r = sh.getBoundingClientRect();
@@ -215,7 +203,9 @@ export function acilisEkrani(app: Uygulama): Ekran {
   vitrin.classList.add('cc-vitrin', 'canli');
   const c = canliCizim(r, p.parcalar, p.donusum, { kalinlik: 0.03, renk: r.renk });
   vitrin.append(c.el);
-  const boyalar = sihirliBoya(r, titrekKopya(r).map((n) => ({ n, kalinlik: 0.03 })), p.donusum);
+  const vitrinGozu = p.parcalar.filter((x) => GOZ_PARCASI.test(x.parca)).map((x) => ({ n: x.n, kalinlik: 0.03 }));
+  const boyalar = sihirliBoya(r, titrekKopya(r).map((n) => ({ n, kalinlik: 0.03 })), p.donusum)
+    .map((b) => (GOZ_PARCASI.test(b.parca) ? b : { ...b, maske: gozAltiniDoldur(b.maske, vitrinGozu) }));
   // boya, vitrin ekrana yerleşince ekrandaki gerçek boyuyla (× DPR) çizilir: önceden ölçülürse sahne henüz DOM'da
   // değildi, tahmini boy küçük kalıp boya telefonda büyütülüp bulanıklaşıyordu
   let boyaKare = 0;
@@ -246,24 +236,49 @@ export function acilisEkrani(app: Uygulama): Ekran {
     yuva.yap((y) => y.sevin());
   });
 
-  const oyna = h('button.dugme.cc-oyna', { type: 'button', 'aria-label': 'Oyna' }, svg(IKON.oyna), h('span', {}, 'Oyna'));
+  let karsilamaBitti = false;
+  const oyna = h('button.dugme.cc-oyna.od-rozet', { type: 'button', 'aria-label': 'Oyna' }, aracResmi(kalemKutusu), aracResmi(kalemResmi), svg(CIZIM.oynat));
   oyna.addEventListener('click', () => {
     efekt.secim();
-    app.git(durum.i.yas ? 'liste' : 'yas', { sonra: 'liste' });
+    app.git((menuYasiOku() ?? durum.i.yas) ? 'liste' : 'yas', { sonra: 'liste' });
   });
   const el = h(
     'div.cc-acilis',
     {},
     // tek başına açıldığında (ör. ana menüden) sol üstte ana menüye dönüş
-    h('div.ust-cubuk', {}, app.secenekler.cikis ? yuvarlakDugme(IKON.geri, 'Minkino’ya dön', () => app.secenekler.cikis?.(), 'kucuk') : h('div'), sesDugmesi()),
+    h('div.ust-cubuk', {}, app.secenekler.cikis ? yuvarlakDugme(CIZIM.ev, 'Minkino’ya dön', () => { karsilamaBitti = true; app.secenekler.cikis?.(); }) : h('div'), sesDugmesi()),
     logo(),
     h('div.cc-acilis-sahne', {}, vitrin, yuva.el),
     h('div.cc-acilis-alt', {}, oyna),
   );
-  el.addEventListener('pointerdown', () => void konus(S.hosgeldin), { once: true });
+  // Mino ayrı yüklenir. Geç kalan bir görsel ya da ses çıkışı bekletmesin.
+  const perde = document.getElementById('cc-acilis');
+  const ac = () => {
+    if (karsilamaBitti) return;
+    karsilamaBitti = true;
+    if (perde) {
+      perde.style.opacity = '0';
+      setTimeout(() => perde.remove(), 320);
+    }
+    // Ses motorunun kendi ilk dokunuş telafisi var.
+    void konus(S.hosgeldin);
+  };
+  const sinir = window.setTimeout(ac, 1600);
+  if (perde && !TEST_MODU) {
+    void yuva.hazir.then(() => resimleriBekle(el, true)).then(() => {
+      clearTimeout(sinir);
+      ac();
+    });
+  } else {
+    clearTimeout(sinir);
+    queueMicrotask(ac);
+  }
   return {
     el,
     kapat: () => {
+      karsilamaBitti = true;
+      clearTimeout(sinir);
+      perde?.remove();
       cancelAnimationFrame(boyaKare);
       c.durdur();
       yuva.kapat();
@@ -300,28 +315,43 @@ export function listeEkrani(app: Uygulama): Ekran {
     const muze = h(
       'button.cc-muze-karti',
       { type: 'button', 'aria-label': 'Müzem', style: '--i:0' },
-      // resim: Mino altın çerçeveli tabloya hayranlıkla bakar (assets/canlan/muze-karti.webp); yoksa kodla minik tablo
-      MUZE_RESMI ? h('img.cc-muze-gorsel', { src: MUZE_RESMI, alt: '', decoding: 'async' }) : h('span.cc-muze-karti-cerceve', {}, h('span.cc-mini-tablo', {}, h('i'))),
+      h('img.cc-muze-gorsel', { src: MUZE_RESMI, alt: '', decoding: 'async' }),
       h('span.cc-resim-ad', {}, 'Müzem'),
       sayi ? h('span.cc-muze-sayi', {}, String(sayi)) : null,
     );
     dokunmaHissi(muze);
     muze.addEventListener('click', () => sec(muze, () => app.git('muze')));
-    izgara.append(muze);
+    const ad = cevir('Yıldız Rotası', 'Star Trail');
+    const rota = h('button.yr-kart', { type: 'button', 'aria-label': ad },
+      h('img', { src: yildizKapak, alt: '', decoding: 'async' }), h('span.cc-resim-ad', {}, ad));
+    dokunmaHissi(rota);
+    rota.addEventListener('click', () => sec(rota, () => app.git('yildiz-rotasi')));
+    // boş müze çocuğu boş duvara götürüyordu: ilk resim canlanınca çıkar
+    if (sayi || TEST_MODU) izgara.append(muze);
+    if (TEST_MODU) izgara.append(rota);
+    for (const o of oykuler) {
+      const kart = h('button.yr-kart.oy-kart', { type: 'button', 'aria-label': o.ad, 'data-oyku': o.id },
+        h('img', { src: o.kareler[0], alt: '', decoding: 'async' }), h('span.cc-resim-ad', {}, o.ad));
+      dokunmaHissi(kart);
+      kart.addEventListener('click', () => sec(kart, () => app.git('ciz', { id: o.id, mod })));
+      izgara.append(kart);
+    }
     SIRALI.forEach((r, i) => {
       const y = enIyi(mod, r.id);
       const yildizlar = h('div.cc-kart-yildiz', { 'aria-label': `${y} yıldız` });
-      for (let k = 0; k < 3; k++) yildizlar.append(h(`i${k < y ? '.dolu' : ''}`, { html: IKON.yildiz }));
-      const b = h('button.cc-resim', { type: 'button', 'aria-label': r.ad, 'data-resim': r.id, style: `--i:${i + 1};--r:${r.renk};--egim:${((i * 5) % 7) - 3}deg` }, GERCEK_RESIM[`../../assets/canlan/${r.id}.webp`] ? h('img.cc-resim-gorsel', { src: GERCEK_RESIM[`../../assets/canlan/${r.id}.webp`], alt: '', loading: 'lazy' }) : sablonSvg(r, { kalinlik: 0.03, tur: 'sus' }), h('span.cc-resim-ad', {}, r.ad), yildizlar);
+      for (let k = 0; k < 3; k++) yildizlar.append(h(`i.cift-yildiz${k < y ? '.dolu' : ''}`, { html: YILDIZ }));
+      const b = h('button.cc-resim', { type: 'button', 'aria-label': r.ad, 'data-resim': r.id, style: `--i:${i + 1};--r:${r.renk};--egim:${((i * 5) % 7) - 3}deg` }, h('img.cc-resim-gorsel', { src: GERCEK_RESIM[`../../assets/canlan/${r.id}.webp`], alt: '', decoding: 'async' }), h('span.cc-resim-ad', {}, r.ad), yildizlar);
       dokunmaHissi(b);
       b.addEventListener('click', () => sec(b, () => app.git('ciz', { id: r.id, mod })));
       izgara.append(b);
     });
+    // "Ne çizelim?" sorusunda önce çizilecek resimler gelir
+    if (!TEST_MODU) izgara.append(rota);
   }
   function modlariCiz() {
     modlar.replaceChildren();
     for (const m of MODLAR) {
-      const b = h(`button.cc-mod${m === mod ? '.secili' : ''}`, { type: 'button', role: 'radio', 'aria-checked': String(m === mod), 'aria-label': S.mod_ad[m], 'data-mod': m, style: `--r:${MOD_RENK[m]}` }, svg(MOD_IKON[m]), h('span', {}, S.mod_ad[m]));
+      const b = h(`button.od-genis.cc-mod${m === mod ? '.secili' : '.od-pembe'}`, { type: 'button', role: 'radio', 'aria-checked': String(m === mod), 'aria-label': S.mod_ad[m], 'data-mod': m }, svg(modIkon(m)), h('span', {}, S.mod_ad[m]));
       b.addEventListener('click', () => {
         if (m === mod) return;
         efekt.dokunma();
@@ -337,7 +367,7 @@ export function listeEkrani(app: Uygulama): Ekran {
   }
   modlariCiz();
   kartlar();
-  const yasDugme = h('button.cc-yas', { type: 'button', 'aria-label': 'Yaşı değiştir' }, `${yas()} yaş`);
+  const yasDugme = h('button.od-genis.cc-yas', { type: 'button', 'aria-label': cevir('Yaşı değiştir', 'Change age') }, cevir(`${yas()} yaş`, `Age ${yas()}`));
   yasDugme.addEventListener('click', () => {
     efekt.dokunma();
     app.git('yas', { sonra: 'liste' });
@@ -345,8 +375,9 @@ export function listeEkrani(app: Uygulama): Ekran {
   const el = h(
     'div.cc-liste',
     {},
-    h('div.ust-cubuk', {}, yuvarlakDugme(IKON.ev, 'Ana ekran', () => app.git('acilis')), baslikBalon('Ne çizelim?', S.sec), yasDugme),
-    modlar,
+    h('div.ust-cubuk', {}, yuvarlakDugme(CIZIM.geri, 'Ana ekran', () => app.git('acilis')), baslikBalon('Ne çizelim?', S.sec), yasDugme),
+    // çizme biçimini yaş belirler (3 yol, 4 nokta, 5 bakarak, 6 hafızadan); sekmeler "Ne çizelim?" sorusunu bölüyordu
+    ...(TEST_MODU ? [modlar] : []),
     h('div.kaydir', {}, izgara),
   );
   void konus(S.sec);
@@ -359,6 +390,8 @@ export function listeEkrani(app: Uygulama): Ekran {
 
 // ---------------------------------------------------------------- Çizim
 export function cizEkrani(app: Uygulama, p: { id: string; mod: Mod; devam?: Cizgi[]; hata?: number }): Ekran {
+  const oyku = oykuler.find(o => o.id === p.id);
+  if (oyku) return oykuEkrani(app, oyku, yas());
   const r = resim(p.id) ?? RESIMLER[0];
   const mod = p.mod;
   const tuval = new Tuval();
@@ -367,8 +400,19 @@ export function cizEkrani(app: Uygulama, p: { id: string; mod: Mod; devam?: Cizg
   const alt = sv('svg', { viewBox: '0 0 1 1', class: 'cc-alt-katman', 'aria-hidden': 'true' });
   const ust = sv('svg', { viewBox: '0 0 1 1', class: 'cc-ust-katman', 'aria-hidden': 'true' });
   const kagit = h('div.cc-kagit', { 'data-mod': mod }, alt, tuval.el, ust);
-  // Mino kâğıdın yanında durur, fırçayı gözüyle izler
+  // Mino kâğıdın yanında durur, fırçayı gözüyle izler (açılışta da kâğıda bakar)
   const yuva = yoldasYuvasi('cc-ciz-mino');
+  void yuva.hazir.then((y) => {
+    if (!y || kapandi) return;
+    requestAnimationFrame(() => {
+      if (kapandi) return;
+      const kr = kagit.getBoundingClientRect();
+      const mr = yuva.el.getBoundingClientRect();
+      if (!kr.width || !mr.width) return;
+      const yon = kr.left + kr.width / 2 >= mr.left + mr.width / 2 ? 0.72 : -0.72;
+      y.mino.bak(yon);
+    });
+  });
   const alan = h('div.cc-alan.mino-var', {}, kagit, yuva.el);
   let kapandi = false;
   let bitiyor = false;
@@ -395,23 +439,26 @@ export function cizEkrani(app: Uygulama, p: { id: string; mod: Mod; devam?: Cizg
     palet.append(b);
   }
 
-  const bitti = h('button.dugme.cc-bitti', { type: 'button', 'aria-label': 'Bitti', disabled: true }, svg(IKON.onay), h('span', {}, 'Bitti'));
+  const bitti = h('button.dugme.cc-bitti.od-rozet', { type: 'button', 'aria-label': 'Bitti', disabled: true }, aracResmi(fircaResmi), svg(CIZIM.onay));
   bitti.addEventListener('click', () => bitir(nokta?.hata));
 
   // --- Canlı geri bildirim (yol boyanır / noktalar yanar)
   let geriBildirim: (p: Nokta) => void = () => undefined;
+  /** Yol modunda: yol bittiyse yalnız yolun üstündeki çizgiler sayılır (karalama cezası çocuğu durdurmasın) */
+  let yoldakiler: ((c: Cizgi[]) => Cizgi[]) | null = null;
   let tamamMi = () => false;
   let yolYenile: () => void = () => undefined;
 
   if (mod === 'iz') {
     const yollar = sv('g', { class: 'cc-yol' });
-    for (const c of r.cizgiler) {
-      const d = yolD(c.n);
-      yollar.append(sv('path', { d, class: 'cc-yol-zemin' }), sv('path', { d, class: 'cc-yol-orta', stroke: r.renk }));
-    }
+    for (const c of r.cizgiler) yollar.append(sv('path', { d: sablonD(c.n), class: 'cc-yol-zemin' }));
     for (const c of r.cizgiler) {
       const [x, y] = c.n[0];
-      yollar.append(sv('circle', { cx: x, cy: y, r: 0.028, class: 'cc-basla' }));
+      // ufak yuvarlakta (göz) başlangıç noktası yolu örtmesin
+      const en = Math.max(...c.n.map(([a, b]) => Math.max(Math.abs(a - x), Math.abs(b - y))));
+      const cap = Math.min(0.046, Math.max(0.022, en * 0.46));
+      yollar.append(...kesikYol(c.n, undefined, undefined, cap + 0.02));
+      yollar.append(daireResmi(bosResim, cap * 0.76, 'cc-basla-ic', x, y), daireResmi(halkaResim, cap, 'cc-basla', x, y));
     }
     alt.append(yollar);
     const boyali = sv('g', { class: 'cc-boya-izi', fill: r.renk });
@@ -433,6 +480,11 @@ export function cizEkrani(app: Uygulama, p: { id: string; mod: Mod; devam?: Cizg
       daireler.forEach((d, i) => d.classList.toggle('dolu', !!dolu[i]));
     };
     tamamMi = () => iz.oran() >= 0.93;
+    yoldakiler = (c) => {
+      if (iz.oran() < 0.8) return c;
+      const ustte = c.filter((x) => x.noktalar.filter(([a, b]) => noktalar.some(([u, v]) => Math.hypot(u - a, v - b) < tol)).length >= x.noktalar.length * 0.6);
+      return ustte.length ? ustte : c;
+    };
     // Bir süre çizilmezse parmak, boyanmamış ilk yolu gösterir
     const sinirlar: [number, number][] = [];
     let k = 0;
@@ -449,15 +501,27 @@ export function cizEkrani(app: Uygulama, p: { id: string; mod: Mod; devam?: Cizg
       bosta = window.setTimeout(() => {
         if (kapandi) return;
         const i = sinirlar.findIndex(([a, b]) => dolu.slice(a, b).reduce((t, v) => t + v, 0) / (b - a) < 0.8);
-        if (i < 0) return;
+        // her yol boyandı ama ufak aralar kaldı: bekleyen çocuğu tutma, resim biter
+        if (i < 0) {
+          if (!TEST_MODU && !bitiyor && !tuval.bosMu()) {
+            bitiyor = true;
+            bitir();
+          }
+          return;
+        }
         const [a, b] = sinirlar[i];
         let bas = a;
         while (bas < b && dolu[bas]) bas++;
         ipucu.goster(noktalar.slice(Math.max(a, bas - 1), Math.min(b, bas + 18)));
       }, 3000);
     };
-    kagit.addEventListener('pointerdown', bostaKur);
+    // parmak kâğıttayken ipucu çıkmaz, resim bitmez
+    kagit.addEventListener('pointerdown', () => {
+      clearTimeout(bosta);
+      ipucu.gizle();
+    });
     kagit.addEventListener('pointerup', bostaKur);
+    kagit.addEventListener('pointercancel', bostaKur);
     bostaKur();
     kapanis.push(() => {
       clearTimeout(bosta);
@@ -471,6 +535,33 @@ export function cizEkrani(app: Uygulama, p: { id: string; mod: Mod; devam?: Cizg
   let model: HTMLElement | null = null;
   if (mod === 'kopya') {
     model = h('div.cc-model', {}, sablonSvg(r, { kalinlik: 0.04, tur: 'acik' }));
+  }
+
+  // Bakarak ve hafızadan çizerken bekleyen çocuğa parmak, sıradaki çizgiyi boş kâğıdın üstünde gösterir
+  let serbestKur: (ms?: number) => void = () => undefined;
+  if (mod === 'kopya' || mod === 'hafiza') {
+    const ipucu = parmakIpucu(kagit);
+    let bosta: number | undefined;
+    serbestKur = (ms = 3400) => {
+      clearTimeout(bosta);
+      ipucu.gizle();
+      bosta = window.setTimeout(() => {
+        if (kapandi) return;
+        if (kagit.classList.contains('bakiyor')) return serbestKur(ms);
+        const c = r.cizgiler[tuval.cizgiler.filter((x) => !x.silgi).length];
+        if (c) ipucu.goster(ornekle(c.n, 0.02));
+      }, ms);
+    };
+    const tut = () => {
+      clearTimeout(bosta);
+      ipucu.gizle();
+    };
+    const birak = () => serbestKur();
+    kagit.addEventListener('pointerdown', tut);
+    kagit.addEventListener('pointerup', birak);
+    kagit.addEventListener('pointercancel', birak);
+    serbestKur();
+    kapanis.push(tut);
   }
 
   // canlı izleme: çizim sırasında son noktalar
@@ -491,6 +582,8 @@ export function cizEkrani(app: Uygulama, p: { id: string; mod: Mod; devam?: Cizg
     const bos = tuval.bosMu();
     bitti.disabled = bos;
     bitti.classList.toggle('hazir', !bos);
+    // her parçası çizilince sıradaki iş "Bitti": el onu gösterir
+    el.toggleAttribute('data-yeter', (mod === 'kopya' || mod === 'hafiza') && tuval.cizgiler.filter((x) => !x.silgi).length >= r.cizgiler.length);
     // her üç çizgide bir Mino başını sallar ("güzel gidiyor")
     if (!bos && ++cizgiSayisi % 3 === 0) yuva.yap((y) => y.onayla());
     // kendiliğinden bitiş yalnız yeni bir çizgiyle (Tamamla'da yüklenen çizgiler hemen sonuca atmasın)
@@ -515,7 +608,9 @@ export function cizEkrani(app: Uygulama, p: { id: string; mod: Mod; devam?: Cizg
     }
     efekt.secim();
     yuva.yap((y) => y.sevin());
-    app.git('sonuc', { id: r.id, mod, cizgiler: tuval.cizgiler.filter((c) => !c.silgi), hata: hata ?? nokta?.hata });
+    const hepsi = tuval.cizgiler.filter((c) => !c.silgi);
+    const temiz = !TEST_MODU && yoldakiler ? yoldakiler(hepsi) : hepsi;
+    app.git('sonuc', { id: r.id, mod, cizgiler: temiz, hata: hata ?? nokta?.hata, tam: !TEST_MODU && mod === 'iz' && tamamMi() });
   }
 
   // --- Hafızadan: 3 saniye göster, sonra sakla
@@ -526,7 +621,7 @@ export function cizEkrani(app: Uygulama, p: { id: string; mod: Mod; devam?: Cizg
     kagit.append(goster, sayac);
     kagit.classList.add('bakiyor');
     let bakti = false;
-    gozDugme = yuvarlakDugme(IKON.goz, 'Bir daha bak', async () => {
+    gozDugme = yuvarlakDugme(CIZIM.goz, 'Bir daha bak', async () => {
       if (bakti) return;
       bakti = true;
       gozDugme!.disabled = true;
@@ -556,7 +651,6 @@ export function cizEkrani(app: Uygulama, p: { id: string; mod: Mod; devam?: Cizg
     void konus([`${r.ad}!`, S.mod[mod]]);
   }
 
-  if (p.devam?.length) tuval.yukle(p.devam);
   const balonSesi = mod === 'hafiza' ? S.mod.hafiza : [`${r.ad}!`, S.mod[mod]];
   const balon = baslikBalon(r.ad, balonSesi);
   balon.addEventListener('click', (e) => {
@@ -570,13 +664,15 @@ export function cizEkrani(app: Uygulama, p: { id: string; mod: Mod; devam?: Cizg
     h(
       'div.ust-cubuk',
       {},
-      h('div.ust-grup', {}, yuvarlakDugme(IKON.geri, 'Resimler', () => app.git('liste')), yuvarlakDugme(IKON.geriAl, 'Geri al', () => (nokta ? nokta.geriAl() : tuval.geriAl()), 'kucuk')),
+      h('div.ust-grup', {}, yuvarlakDugme(CIZIM.geri, 'Resimler', () => app.git('liste')), yuvarlakDugme(CIZIM.geriAl, 'Geri al', () => (nokta ? nokta.geriAl() : tuval.geriAl()), 'kucuk')),
       balon,
-      h('div.ust-grup', {}, ...(gozDugme ? [gozDugme] : []), yuvarlakDugme(IKON.sil, 'Temizle', () => (nokta ? nokta.temizle() : tuval.temizle()), 'kucuk')),
+      h('div.ust-grup', {}, ...(gozDugme ? [gozDugme] : []), yuvarlakDugme(CIZIM.silgi, 'Temizle', () => (nokta ? nokta.temizle() : tuval.temizle()), 'kucuk')),
     ),
     h('div.cc-calisma', {}, ...(model ? [model] : []), alan),
     h('div.cc-alt', {}, palet, bitti),
   );
+  // ekran kurulduktan sonra: yükleme onDegisim'i çağırır, o da `el`i kullanır
+  if (p.devam?.length) tuval.yukle(p.devam);
   if (TEST_MODU) (window as unknown as { __tuval: Tuval }).__tuval = tuval;
   return {
     el,
@@ -592,7 +688,7 @@ export function cizEkrani(app: Uygulama, p: { id: string; mod: Mod; devam?: Cizg
 /** Paylaşım yoksa kartı gösterir (basılı tutup kaydetmek için; Android uygulamasında ekran görüntüsüyle). */
 function kartPenceresi(b: Blob): HTMLElement {
   const url = URL.createObjectURL(b);
-  const kapat = h('button.dugme', { type: 'button', style: '--r:#5DBE3F' }, 'Tamam');
+  const kapat = h('button.od-genis', { type: 'button' }, cevir('Tamam', 'OK'));
   const resim = h('img', { src: url, alt: 'Resim kartım' });
   // kökteki sağ tık / basılı tutma engeli bu resme uygulanmaz: tarayıcının "Resmi kaydet" menüsü açılabilsin
   resim.addEventListener('contextmenu', (e) => e.stopPropagation());
@@ -615,11 +711,13 @@ function kartPenceresi(b: Blob): HTMLElement {
 // ---------------------------------------------------------------- Sonuç: yıldız → boya → canlan
 const BOYALAR = ['#F0413F', '#FF8A2B', '#FFC72C', '#5DBE3F', '#2FB5A5', '#6CC8FF', '#3E9DF2', '#9B5CE0', '#FF7EB6', '#A0522D', '#FFFFFF', '#3b3b3b'];
 
-export function sonucEkrani(app: Uygulama, p: { id: string; mod: Mod; cizgiler: Cizgi[]; hata?: number }): Ekran {
+export function sonucEkrani(app: Uygulama, p: { id: string; mod: Mod; cizgiler: Cizgi[]; hata?: number; tam?: boolean }): Ekran {
   const r = resim(p.id) ?? RESIMLER[0];
   const sonuc = puanla(r, p.cizgiler.map((c) => c.noktalar), p.mod, yas());
   // Nokta birleştirmede çizgi zaten düzgün çıkar; yıldızı yanlış başlangıç sayısı belirler
   if (p.mod === 'nokta' && p.hata !== undefined) sonuc.yildiz = Math.min(sonuc.yildiz, p.hata <= 2 ? 3 : p.hata <= 6 ? 2 : 1) as typeof sonuc.yildiz;
+  // 3 yaş: yolun tamamını boyadıysa resim her durumda canlanır
+  if (p.tam && !canlanirMi(sonuc.yildiz)) sonuc.yildiz = 2;
   yildizKaydet(p.mod, r.id, sonuc.yildiz);
   // en uzun çizginin rengi
   const ana = [...p.cizgiler].sort((a, b) => b.noktalar.length - a.noktalar.length)[0];
@@ -634,60 +732,68 @@ export function sonucEkrani(app: Uygulama, p: { id: string; mod: Mod; cizgiler: 
   const yuva = yoldasYuvasi('cc-sonuc-mino');
   const kutu = h('div.cc-sonuc-kutu', {}, sh, yuva.el);
   const cizgiler = guzel.map((n, i) => ({ n, kalinlik: p.cizgiler[i].kalinlik }));
+  const konturlar = guzel.map((n) => ({ n, kalinlik: canli.kontur }));
 
   const yildizlar = h('div.cc-yildizlar', { 'aria-label': `${sonuc.yildiz} yıldız`, 'data-yildiz': sonuc.yildiz });
-  for (let i = 0; i < 3; i++) yildizlar.append(h('i', { html: IKON.yildiz }));
+  for (let i = 0; i < 3; i++) yildizlar.append(h('i.cift-yildiz', { html: YILDIZ }));
 
   const sonraki = SIRALI[(SIRALI.findIndex((x) => x.id === r.id) + 1) % SIRALI.length];
-  const tekrar = h('button.dugme.cc-tekrar', { type: 'button', 'aria-label': 'Tekrar çiz', style: '--r:#FF8A2B' }, svg(IKON.tekrar), h('span', {}, 'Tekrar'));
+  const tekrar = h('button.dugme.cc-tekrar.od-rozet', { type: 'button', 'aria-label': 'Tekrar çiz', style: '--r:#FF8A2B' }, sablonSvg(r, { tur: 'acik' }), aracResmi(kalemResmi), svg(CIZIM.yeniden));
   tekrar.addEventListener('click', () => {
     efekt.secim();
     app.git('ciz', { id: r.id, mod: p.mod });
   });
-  const ileri = h('button.dugme.cc-sonraki', { type: 'button', 'aria-label': 'Sonraki resim' }, h('span', {}, 'Sonraki'), svg(IKON.oyna));
+  const ileri = h('button.dugme.cc-sonraki.od-rozet', { type: 'button', 'aria-label': 'Sonraki resim' }, resimCizimi(sonraki), svg(CIZIM.ileri));
   ileri.addEventListener('click', () => {
     efekt.secim();
     app.git('ciz', { id: sonraki.id, mod: p.mod });
   });
-  const tamamla = h('button.dugme.cc-tamamla', { type: 'button', 'aria-label': 'Tamamla', style: '--r:#3E9DF2', hidden: true }, svg(IKON.kalem), h('span', {}, 'Tamamla'));
+  const tamamla = h('button.od-genis.cc-tamamla', { type: 'button', 'aria-label': 'Tamamla', hidden: true }, h('span', {}, cevir('Tamamla', 'Finish')));
   tamamla.addEventListener('click', () => {
     efekt.secim();
     app.git('ciz', { id: r.id, mod: p.mod, devam: p.cizgiler, hata: p.hata });
   });
   // Nasıl çizdim? (çizimi sırayla yeniden çizer) ve paylaşılabilir kart
-  let tekrarOynuyor = false;
-  const nasil = yuvarlakDugme(IKON.oyna, 'Nasıl çizdim?', async () => {
-    if (tekrarOynuyor) return;
-    tekrarOynuyor = true;
-    await tekrarOynat(sh, p.cizgiler);
-    tekrarOynuyor = false;
-  }, 'kucuk cc-nasil');
-  const kart = yuvarlakDugme(IKON.paylas, 'Kartım', async () => {
+  let oynatim: AbortController | null = null;
+  const nasil = yuvarlakDugme(CIZIM.oynat, 'Nasıl çizdim?', async () => {
+    if (oynatim) { oynatim.abort(); return; }
+    oynatim = new AbortController();
+    nasil.setAttribute('aria-pressed', 'true');
+    nasil.querySelector('.ikon')!.innerHTML = CIZIM.duraklat;
+    await tekrarOynat(sh, p.cizgiler, oynatim.signal);
+    nasil.setAttribute('aria-pressed', 'false');
+    nasil.querySelector('.ikon')!.innerHTML = CIZIM.oynat;
+    oynatim = null;
+  }, 'kucuk cc-nasil od-rozet');
+  const defter = sv('svg', { viewBox: '0 0 1 1', class: 'cc-defter', 'aria-hidden': 'true' });
+  for (const c of p.cizgiler) {
+    defter.append(sv('path', { d: yolD(c.noktalar), stroke: c.renk, 'stroke-width': Math.max(.032, c.kalinlik), fill: 'none', 'stroke-linecap': 'round' }));
+  }
+  nasil.prepend(defter, aracResmi(kalemResmi));
+  // Paylaşım (Mesajlar, e-posta…) uygulamadan dışarı çıkar: iki saniye basılı tutulur, parmak kalkınca açılır
+  const kart = basiliTutDugmesi({ etiket: 'Kartımı paylaş, basılı tut', simge: ISARET.paylas, sinif: 'cc-kart', birakinca: true }, async () => {
     kart.disabled = true;
     try {
-      // Kart o anki kareyle hemen hazırlanır; paylaşım (Mesajlar, e-posta…) uygulamadan dışarı çıktığı için önce
-      // ebeveyn kapısı (mağaza aile kuralı). Kapı geçilince paylaşım hemen açılır (dokunuşun izni sürerken).
-      const hazir = kartYap({ svg: canli.el, sahneUrl: SAHNE_RESIM[`../../assets/sahne/${r.sahne}.webp`], baslik: S.benim[r.id] ?? r.ad, yildiz: sonuc.yildiz });
-      hazir.catch(() => undefined);
-      if (!(await ebeveynKapisiAc(app.kok))) return;
-      const b = await hazir;
+      const b = await kartYap({ svg: canli.el, sahneUrl: SAHNE_RESIM[`../../assets/sahne/${r.sahne}.webp`], baslik: S.benim[r.id] ?? r.ad, yildiz: sonuc.yildiz });
       const d = await kartPaylas(b, `${r.id}-kartim.png`);
       if (d === 'goster') app.kok.append(kartPenceresi(b));
     } finally {
       kart.disabled = false;
     }
-  }, 'kucuk cc-kart');
+  });
   kart.hidden = true;
   // Canlanan resim müzeye asılır; düğme o an belirir
-  const muzeD = yuvarlakDugme(IKON.resim, 'Müzem', () => app.git('muze'), 'kucuk cc-muze-dugme');
+  const muzeD = yuvarlakDugme(CIZIM.album, 'Müzem', () => app.git('muze'), 'kucuk cc-muze-dugme od-rozet');
+  muzeD.prepend(aracResmi(MUZE_RESMI));
   muzeD.hidden = true;
   // Sihirli hâl: çizim, çocuğun boyasıyla renklenen kitap illüstrasyonuna dönüşür (tekrar dokununca geri döner)
   const gercekUrl = GERCEK_RESIM[`../../assets/canlan/${r.id}.webp`];
   let gercekte = false;
   let gercekVeri: string | null = null;
   let sihirNo = 0;
-  const sihirDugme = yuvarlakDugme(IKON.sihir, 'Sihirli hâli', async () => {
+  const sihirDugme = yuvarlakDugme(CIZIM.yildiz, 'Sihirli hâli', async () => {
     if (!gercekUrl) return;
+    oynatim?.abort();
     gercekte = !gercekte;
     const no = ++sihirNo;
     sihirDugme.classList.toggle('acik', gercekte);
@@ -708,45 +814,130 @@ export function sonucEkrani(app: Uygulama, p: { id: string; mod: Mod; cizgiler: 
     efekt.kilitAcildi();
     const k = kutu.getBoundingClientRect();
     konfetiPatlat(app.kok, k.left + k.width / 2, k.top + k.height / 2, 40, 0.5);
-  }, 'kucuk cc-sihir-dugme');
+  }, 'kucuk cc-sihir-dugme od-rozet');
+  if (gercekUrl) sihirDugme.prepend(aracResmi(gercekUrl));
   sihirDugme.hidden = true;
-  const dugmeler = h('div.cc-sonuc-dugmeler', {}, h('div.ust-grup', {}, nasil, sihirDugme, kart, muzeD), tamamla, tekrar, ileri);
+  // Altı düğme yan yana ne yapacağını gizliyordu (14 Aralık): oyunda müze, tekrar ve sıradaki resim kalır
+  const dugmeler = h('div.cc-sonuc-dugmeler', {}, h('div.ust-grup', {}, ...(TEST_MODU ? [nasil, sihirDugme, kart, muzeD] : [muzeD])), tamamla, tekrar, ileri);
 
   // --- Boyama
   const boyalar: Boya[] = [];
+  const parcaSirasi = [...new Set(r.cizgiler.map((c) => c.parca))];
+  // parçanın kendi çizgileri ve öndekilerle birlikte hâli (aynı dizi: maskesi bir kez hesaplanır)
+  const kendiCizgi = parcaSirasi.map((p) => parcalar.filter((c) => c.parca === p).map((c) => ({ n: c.n, kalinlik: canli.kontur })));
+  const onCizgi = parcaSirasi.map((_, no) => kendiCizgi.slice(no).flat());
+  const gozCizgisi = parcaSirasi.flatMap((p, i) => (GOZ_PARCASI.test(p) ? kendiCizgi[i] : []));
+  const parcaNo = (b: Boya) => parcaSirasi.indexOf(b.parca);
+  /** Gösterilen boya konturu örtmez, köşede boşluk bırakmaz. Boyama bitince sonuç saklanır: canlanma ve müze aynısını kullanır */
+  const sonHal = new WeakMap<Boya, Boya>();
+  const kenarli = (b: Boya): Boya => {
+    const hazir = boyuyor ? undefined : sonHal.get(b);
+    if (hazir) return hazir;
+    let maske = boyaKenari(b.maske, konturlar, BOYUT, onCizgi[parcaNo(b)]);
+    // boyama bitince: aynı parçanın en alttaki boyası öndeki parçaların altına uzanır
+    if (boyuyor) return { ...b, maske };
+    if (!GOZ_PARCASI.test(b.parca)) maske = gozAltiniDoldur(maske, gozCizgisi);
+    const enAlt = boyalar.find((x) => x.parca === b.parca) === b;
+    const son = { ...b, maske: enAlt ? altinaUzat(maske, kendiCizgi[parcaNo(b)], boyalar.filter((x) => parcaNo(x) > parcaNo(b)).map((x) => x.maske)) : maske };
+    sonHal.set(b, son);
+    return son;
+  };
   let boyaRengi = SUS[r.id]?.boya[Object.keys(SUS[r.id]?.boya ?? {})[0]] ?? '#FFC72C';
   let boyuyor = false;
   const parcaCiz = (parca: string) => {
     const liste = boyalar.filter((b) => b.parca === parca);
-    canli.boyaKoy(parca, liste.length ? boyaResmi(liste, BOYUT, canli.boyaPikseli()).toDataURL() : null);
+    geriAl.classList.toggle('bos', !TEST_MODU && !boyalar.length);
+    canli.boyaKoy(parca, liste.length ? boyaResmi(liste.map(kenarli), BOYUT, canli.boyaPikseli()).toDataURL() : null);
+    // Önizlemede hazır elmanın rengi yerine çocuğun kendi kâğıdı görünür.
+    if (boyuyor) {
+      const kucuk = defter.cloneNode(true) as SVGSVGElement;
+      kucuk.setAttribute('class', 'cc-sablon');
+      for (const resim of Array.from(canli.el.querySelectorAll('.cc-boya-resim')).reverse()) {
+        const kat = resim.cloneNode(true) as SVGImageElement;
+        kat.removeAttribute('class');
+        kucuk.prepend(kat);
+      }
+      canlandir.replaceChildren(kucuk, svg(CIZIM.yildiz));
+    }
   };
+  function boyaBirak(x: number, y: number, renk: string) {
+    if (!boyuyor) return;
+    const rect = sh.getBoundingClientRect();
+    if (x < rect.left || x > rect.right || y < rect.top || y > rect.bottom) return;
+    const b = boyaBolgesi(r, cizgiler, sonuc.donusum, canli.noktaAl(x, y), BOYUT, parcalar);
+    if (!b) { efekt.dokunma(); return; }
+    boyalar.push({ ...b, renk });
+    parcaCiz(b.parca);
+    if (hedef !== canlandir) {
+      el.classList.add('boya-suruldu');
+      parlat(canlandir);
+    }
+    efekt.yapis();
+  }
+  const firca = h('div.cc-tasinan-boya', { hidden: true, 'aria-hidden': 'true' }, aracResmi(fircaResmi));
+  let tasima: { id: number; x: number; y: number } | null = null;
   const palet = h('div.cc-palet.cc-boya-palet', { role: 'radiogroup', 'aria-label': 'Boyalar' });
   for (const renk of BOYALAR) {
     const b = h(`button.cc-boya${renk === boyaRengi ? '.secili' : ''}`, { type: 'button', style: `--r:${renk}`, 'aria-label': 'Boya rengi', 'data-renk': renk });
-    b.addEventListener('click', () => {
+    b.addEventListener('pointerdown', (e) => {
+      if (!e.isPrimary || !boyuyor || e.button !== 0) return;
+      b.setPointerCapture(e.pointerId);
+      tasima = { id: e.pointerId, x: e.clientX, y: e.clientY };
+    });
+    b.addEventListener('pointermove', (e) => {
+      if (tasima?.id !== e.pointerId) return;
+      if (firca.hidden && Math.hypot(e.clientX - tasima.x, e.clientY - tasima.y) < 7) return;
+      firca.hidden = false;
+      firca.style.setProperty('--r', renk);
+      const alan = el.getBoundingClientRect();
+      firca.style.transform = `translate(${e.clientX - alan.left}px,${e.clientY - alan.top}px)`;
+    });
+    const renkSec = () => {
       boyaRengi = renk;
       palet.querySelectorAll('.secili').forEach((x) => x.classList.remove('secili'));
       b.classList.add('secili');
+    };
+    const birak = (e: PointerEvent) => {
+      if (tasima?.id !== e.pointerId) return;
+      tasima = null;
+      const suruklendi = !firca.hidden;
+      firca.hidden = true;
+      if (suruklendi && e.type === 'pointerup') {
+        renkSec();
+        boyaBirak(e.clientX, e.clientY, renk);
+      }
+    };
+    b.addEventListener('pointerup', birak);
+    b.addEventListener('pointercancel', birak);
+    b.addEventListener('lostpointercapture', birak);
+    b.addEventListener('click', () => {
+      renkSec();
       efekt.dokunma();
     });
     palet.append(b);
   }
-  const geriAl = yuvarlakDugme(IKON.geriAl, 'Boyayı geri al', () => {
-    const b = boyalar.pop();
-    if (b) parcaCiz(b.parca);
+  const geriAl = yuvarlakDugme(CIZIM.geriAl, 'Boyayı geri al', () => {
+    if (!boyalar.length) return;
+    new Set(boyalar.splice(-1).map((b) => b.parca)).forEach(parcaCiz);
   }, 'kucuk');
-  const sihirli = yuvarlakDugme(IKON.sihir, 'Sihirli boya', () => {
-    const yeni = sihirliBoya(r, cizgiler, sonuc.donusum);
-    if (!yeni.length) return;
-    boyalar.push(...yeni);
-    new Set(yeni.map((b) => b.parca)).forEach(parcaCiz);
-    efekt.kilitAcildi();
-    sh.classList.remove('boyandi');
-    void sh.offsetWidth;
-    sh.classList.add('boyandi');
-  }, 'kucuk cc-sihirli');
-  const canlandir = h('button.dugme.cc-canlandir', { type: 'button', 'aria-label': 'Canlandır' }, svg(IKON.sihir), h('span', {}, 'Canlandır'));
-  const boyaCubugu = h('div.cc-boya-cubugu', { hidden: true }, palet, h('div.cc-boya-arac', {}, geriAl, sihirli, canlandir));
+  function eksikBoyalariBul() {
+    const yeni = sihirliBoya(r, cizgiler, sonuc.donusum, BOYUT, parcalar);
+    for (const boya of yeni) {
+      const tam = boya.maske.reduce((a, v) => a + v, 0);
+      for (const eski of boyalar) {
+        // çocuğun boyadığı yer hangi parçadan sayılırsa sayılsın onun renginde kalır
+        for (let i = 0; i < boya.maske.length; i++) if (eski.maske[i]) boya.maske[i] = 0;
+      }
+      // çocuk parçanın çoğunu boyadıysa kalan kırıntı da onun rengi olur
+      const onun = boyalar.filter((b) => b.parca === boya.parca).pop();
+      if (onun && boya.maske.reduce((a, v) => a + v, 0) < tam * 0.25) boya.renk = onun.renk;
+    }
+    return yeni.filter((b) => b.maske.includes(1));
+  }
+  // silinecek boya yokken düğme görünmez
+  geriAl.classList.toggle('bos', !TEST_MODU);
+  const canlandir = h('button.dugme.cc-canlandir.od-rozet', { type: 'button', 'aria-label': 'Canlandır' }, resimCizimi(r), svg(CIZIM.yildiz));
+  const boyaCubugu = h('div.cc-boya-cubugu', { hidden: true }, palet, h('div.cc-boya-arac', {}, geriAl, canlandir));
   dugmeler.hidden = true;
 
   let canlandi = false;
@@ -762,21 +953,20 @@ export function sonucEkrani(app: Uygulama, p: { id: string; mod: Mod; cizgiler: 
       if (Math.random() < 0.5) yuva.yap((y) => y.sevin());
       return;
     }
-    if (!boyuyor) return;
-    const q = canli.noktaAl(e.clientX, e.clientY);
-    const b = boyaBolgesi(r, cizgiler, sonuc.donusum, q);
-    if (!b) {
-      efekt.dokunma();
-      return;
-    }
-    boyalar.push({ ...b, renk: boyaRengi });
-    parcaCiz(b.parca);
-    efekt.yapis();
+    boyaBirak(e.clientX, e.clientY, boyaRengi);
   });
 
   let kapandi = false;
   let bitirBoya: () => void = () => undefined;
   let eksikParmak: { kapat(): void } | null = null;
+  // Tek hedef: ilk boyadan sonra "Canlandır", canlanınca sıradaki resim; kendi kenarından parlar, boş yere dokununca yeniden (parlat.ts)
+  let hedef: HTMLElement | null = null;
+  let davetiKapat: () => void = () => undefined;
+  const parlat = (e: HTMLElement | null, ilk = 600) => {
+    davetiKapat();
+    hedef = e;
+    if (e) davetiKapat = dokunDaveti(el, () => (hedef ? [hedef] : []), { ilk, ara: 1900 });
+  };
   void (async () => {
     await bekle(sure(350));
     // Yıldız ödülü: her yıldız resmin ortasından tek tek uçup yerine konar, Mino sevinir
@@ -806,6 +996,11 @@ export function sonucEkrani(app: Uygulama, p: { id: string; mod: Mod; cizgiler: 
     // Boyama: çocuk resmin içini boyar, sonra "Canlandır"
     boyuyor = true;
     boyaCubugu.hidden = false;
+    // el, ilk boya sürülene kadar resmin ortasını, sonra "Canlandır"ı gösterir
+    const boyaYeri = h('i.cc-boya-yeri', { 'data-el-noktasi': '' });
+    sh.append(boyaYeri);
+    sh.addEventListener('pointerup', () => boyalar.length && boyaYeri.remove());
+    palet.addEventListener('pointerup', () => boyalar.length && boyaYeri.remove());
     sh.classList.add('boyaniyor');
     void konus([S.yildiz[String(sonuc.yildiz)], S.boya]);
     await new Promise<void>((coz) => {
@@ -813,22 +1008,24 @@ export function sonucEkrani(app: Uygulama, p: { id: string; mod: Mod; cizgiler: 
       canlandir.addEventListener('click', () => coz(), { once: true });
     });
     if (kapandi) return;
+    parlat(null);
+    boyaYeri.remove();
     boyuyor = false;
+    tasima = null;
+    firca.hidden = true;
     boyaCubugu.hidden = true;
     dugmeler.hidden = false;
     sh.classList.remove('boyaniyor');
     // boyanmamış yerler sihirle renklenir (çocuk bir renk seçtiyse ana parça o renk olur)
-    const boyanan = new Set(boyalar.map((b) => b.parca));
     const oneri = SUS[r.id]?.boya ?? {};
     const anaParca = Object.keys(oneri)[0];
     const kendiRengi = !boyalar.length && ana?.renk && ana.renk !== r.renk ? ana.renk : null;
-    const oto = sihirliBoya(r, cizgiler, sonuc.donusum)
-      .filter((b) => !boyanan.has(b.parca))
+    const oto = eksikBoyalariBul()
       .map((b) => (kendiRengi && b.parca === anaParca ? { ...b, renk: kendiRengi } : b));
     if (oto.length) {
       boyalar.push(...oto);
-      new Set(oto.map((b) => b.parca)).forEach(parcaCiz);
     }
+    new Set(boyalar.map((b) => b.parca)).forEach(parcaCiz);
     // Sinematik canlanma: Mino şaşırır, kâğıt iki yana açılır, ortadan ışık hüzmesi, kamera sahneye yaklaşır
     yuva.yap((y) => y.sasir());
     sinematikAcilis(sh, canli.el);
@@ -844,9 +1041,13 @@ export function sonucEkrani(app: Uygulama, p: { id: string; mod: Mod; cizgiler: 
     konfetiPatlat(app.kok, k.left + k.width / 2, k.top + k.height / 2, sonuc.yildiz === 3 ? 110 : 45, sonuc.yildiz === 3 ? 1 : 0.6);
     window.setTimeout(() => !kapandi && yuva.yap((y) => y.dans()), sure(1200));
     // müzeye as (yalnız bu cihazda)
-    muzeyeAs({ resim: r.id, mod: p.mod, yildiz: sonuc.yildiz, donusum: sonuc.donusum, kalinlik: cizimAyar.kalinlik, renk: cizimAyar.renk, parcalar, boyalar });
+    muzeyeAs({ resim: r.id, mod: p.mod, yildiz: sonuc.yildiz, donusum: sonuc.donusum, kalinlik: cizimAyar.kalinlik, renk: cizimAyar.renk, parcalar, boyalar: boyalar.map(kenarli) });
     muzeD.hidden = false;
     muzeD.classList.add('yeni');
+    if (r.id === 'roket') {
+      kutu.append(h('button.yr-git.od-rozet', { type: 'button', 'aria-label': cevir('Roketimle Yıldız Rotası’na git', 'Fly my rocket on the Star Trail'),
+        onclick: () => app.git('yildiz-rotasi') }, h('img', { src: yildizKapak, alt: '' }), svg(CIZIM.oynat)));
+    }
     await konus(S.canlaniyor);
     if (kapandi) return;
     if (sonuc.eksik.length) {
@@ -855,20 +1056,24 @@ export function sonucEkrani(app: Uygulama, p: { id: string; mod: Mod; cizgiler: 
       tamamla.classList.add('vurgu');
       await konus(S.eksik);
     } else ileri.classList.add('vurgu');
+    parlat(sonuc.eksik.length ? tamamla : ileri, 300);
   })();
 
   const el = h(
     'div.cc-sonuc',
     { 'data-yildiz': sonuc.yildiz, 'data-puan': sonuc.puan.toFixed(2), 'data-eksik': sonuc.eksik.join(',') },
-    h('div.ust-cubuk', {}, yuvarlakDugme(IKON.ev, 'Ana ekran', () => app.git('acilis')), yildizlar, yuvarlakDugme(IKON.izgara, 'Resimler', () => app.git('liste'))),
+    h('div.ust-cubuk', {}, yuvarlakDugme(CIZIM.geri, 'Ana ekran', () => app.git('acilis')), yildizlar, yuvarlakDugme(CIZIM.album, 'Resimler', () => app.git('liste'))),
     kutu,
     boyaCubugu,
+    firca,
     dugmeler,
   );
   return {
     el,
     kapat() {
       kapandi = true;
+      parlat(null);
+      oynatim?.abort();
       bitirBoya();
       eksikParmak?.kapat();
       canli.durdur();
@@ -887,7 +1092,7 @@ async function yildizUcur(kok: HTMLElement, kaynak: HTMLElement, hedef: HTMLElem
   const a = kaynak.getBoundingClientRect();
   const b = hedef.getBoundingClientRect();
   const boy = b.width;
-  const ucan = h('div.cc-ucan-yildiz', { html: IKON.yildiz, 'aria-hidden': 'true', style: `width:${boy}px;height:${boy}px` });
+  const ucan = h('div.cc-ucan-yildiz', { html: ISARET.yildizDolu, 'aria-hidden': 'true', style: `width:${boy}px;height:${boy}px` });
   kok.append(ucan);
   const x0 = a.left + a.width / 2 - boy / 2;
   const y0 = a.top + a.height * 0.45 - boy / 2;

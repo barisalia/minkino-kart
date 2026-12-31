@@ -15,8 +15,10 @@ export interface KaliciDepo {
   keys(): Promise<string[]>;
 }
 
-/** Aynalanan anahtarlar: bütün Minkino kayıtları */
-export const kaliciMi = (k: string) => k.startsWith('minkino');
+// Eski sürümler ve açık sekmeler aynı anahtarları okumaya devam eder.
+// İlk aynala() mevcut kayıtları da Preferences'a kopyalar.
+const patiKayitlari = new Set(['pati-yeni-ilerleme-v1', 'pati-yeni-kopek-v1', 'pati-yeni-ikili-oynandi']);
+export const kaliciMi = (k: string) => k.startsWith('minkino') || patiKayitlari.has(k);
 
 /**
  * İlerleme Depo arayüzü (src/engine/ilerleme.ts): okuma yerelden (anlık), yazma ve silme ikisine birden.
@@ -56,8 +58,10 @@ export async function geriYukle(yerel: Depo, kalici: KaliciDepo, vardi: (k: stri
 export async function aynala(anahtarlar: string[], yerel: Depo, kalici: KaliciDepo): Promise<number> {
   let n = 0;
   for (const k of anahtarlar.filter(kaliciMi)) {
+    // Preferences beklenirken oyun yeni bir kayıt yazmış olabilir.
+    const yedek = await kalici.get(k);
     const v = yerel.getItem(k);
-    if (v === null || (await kalici.get(k)) === v) continue;
+    if (v === null || yedek === v) continue;
     await kalici.set(k, v);
     n++;
   }

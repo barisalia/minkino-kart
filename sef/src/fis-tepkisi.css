@@ -1,0 +1,7 @@
+/* Fişteki müşteri: beklerken hafifçe sağa sola bakar, doğru adımda öne eğilip sevinir. */
+:is(.kr-fis,.mv-fis,.sk-fis,.dr-fis,.om-fis,.mn-fis,.kp-fis,.tost-fis,.simit-fis,.manti-fis,.mp-fis,.pz-fis,.sm-fis,.sl-fis,.ta-fis)>img.misafir{transform-origin:50% 8%;pointer-events:none}
+img.misafir.fis-sevinen{position:relative;z-index:5}
+@media(prefers-reduced-motion:no-preference){
+  :is(.kr-fis,.mv-fis,.sk-fis,.dr-fis,.om-fis,.mn-fis,.kp-fis,.tost-fis,.simit-fis,.manti-fis,.mp-fis,.pz-fis,.sm-fis,.sl-fis,.ta-fis)>img.misafir:not(.fis-sevinen){animation:fis-bekle 5.2s ease-in-out infinite}
+  @keyframes fis-bekle{0%,58%,100%{transform:none}66%,76%{transform:rotate(5deg) translateY(2%)}86%,92%{transform:rotate(-4deg)}}
+}

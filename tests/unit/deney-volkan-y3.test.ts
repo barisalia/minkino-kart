@@ -8,7 +8,10 @@ const KOD = ['main.ts', 'cizimler.ts'].map((f) => readFileSync('deney/src/volkan
 const mesajlar = readFileSync('CLAUDE-ASTRA-MESAJLAR.md', 'utf8');
 const bas = mesajlar.indexOf('Paket Deney-Y3 "Köpüren Renk Volkanı" ikinci yazım');
 const son = mesajlar.indexOf('\n## ', bas + 10);
-const BRIEF = bas < 0 ? '' : mesajlar.slice(bas, son < 0 ? undefined : son);
+// Sonradan eklenen Y3 düzeltme ve uzun fon paketleri de sayılır (26 Kasım: volkan-fon-uzun).
+// 26 Kasım öğleden önce: 5+ tahmin rafı (tahmin-raf, 1 çizim; sayfasız tek çizim).
+const ek = mesajlar.split('\n## ').filter((k) => k.includes('Deney-Y3 sade çizgi düzeltmesi') || k.includes('Köpüren Volkan: tahmin rafı'));
+const BRIEF = (bas < 0 ? '' : mesajlar.slice(bas, son < 0 ? undefined : son)) + '\n' + ek.join('\n');
 
 const aralik = (ad: string, n: number) => Array.from({ length: n }, (_, i) => ad + '-' + i);
 /** Brief'teki çizim adları (`ad`, `ad-0…2` dizileri açılır; dosya yolları hariç). */
@@ -55,7 +58,11 @@ describe('Köpüren Renk Volkanı · Deney-Y3 ikinci yazım çizimleri', () => {
     expect(BRIEF.length).toBeGreaterThan(5000);
     expect(BRIEF).toContain("00:24 kaydının yerine geçer");
     expect(BRIEF).toContain("Deney-A1'den sonra");
-    expect(brief.size).toBe(119);
+    // 119 parça + 26 Kasım ekindeki uzun fon (volkan-fon-uzun); ekteki öbür adlar (volkan-fon, volkan, dev-volkan) zaten sayılı.
+    // Sayfalı brief 120 çizim; tahmin rafı sayfasız tek çizim: toplam 121 ad.
+    expect(brief.size).toBe(121);
+    expect(brief.has('volkan-fon-uzun')).toBe(true);
+    expect(brief.has('tahmin-raf')).toBe(true);
     const sayfalar = [...BRIEF.matchAll(/^### Sayfa (\d+) · [^\n]*?\((\d+)(?:,[^)]*)?\)/gm)].map((m) => Number(m[2]));
     expect(sayfalar).toHaveLength(19);
     for (const n of sayfalar) expect(n).toBeLessThanOrEqual(8);
@@ -65,6 +72,9 @@ describe('Köpüren Renk Volkanı · Deney-Y3 ikinci yazım çizimleri', () => {
     expect([...kod].filter((ad) => !brief.has(ad))).toEqual([]);
   });
   it('brief\'teki her çizimi kod kullanır', () => {
-    expect([...brief].filter((ad) => !kod.has(ad))).toEqual([]);
+    // 14 Aralık: sıvı ve toz akışı tek çizimle yukarıdan aşağı açılıp kapanıyor; baş ve son kareleri sert geçiş yaptığı için gösterilmiyor.
+    // Defter açılışı da yok (Barış, 14 Aralık: "her şeyin sonuna defter koymayın").
+    const birakilan = ['akis-0', 'akis-2', 'toz-dok-0', 'defter-kapali', 'defter-ac'];
+    expect([...brief].filter((ad) => !kod.has(ad) && !birakilan.includes(ad))).toEqual([]);
   });
 });

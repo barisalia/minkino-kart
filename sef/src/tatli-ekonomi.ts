@@ -1,5 +1,5 @@
 export const tatliKademeler = [
-  {ad:'Tatlı Atölyesi', fiyat:6, simge:'atolye'},
+  {ad:'Tatlı Dükkânı', fiyat:6, simge:'atolye'},
   {ad:'Kalıplı Kurabiye', fiyat:3, simge:'kurabiye'},
   {ad:'Çilekli Dondurma', fiyat:24, simge:'dondurma'},
   {ad:'Minik Kek', fiyat:72, simge:'minik-kek'},

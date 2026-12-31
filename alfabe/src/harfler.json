@@ -38,11 +38,8 @@
     "name": "ce",
     "example": "Ceviz",
     "second": "ceylan",
-    "word": "cam",
-    "units": [
-      "c",
-      "am"
-    ],
+    "word": "ceviz",
+    "units": ["ce", "viz"],
     "target": "ceviz",
     "big": "Sağı açık bir yay çiz.",
     "small": "Aynı yayı daha küçük çiz."
@@ -166,11 +163,8 @@
     "name": "ı",
     "example": "Ispanak",
     "second": "ışık",
-    "word": "ılık",
-    "units": [
-      "ı",
-      "lık"
-    ],
+    "word": "ırmak",
+    "units": ["ır", "mak"],
     "target": "ı",
     "big": "Yukarıdan aşağı düz bir çizgi çek.",
     "small": "Aşağı kısa bir çizgi çek. Üstü boş kalsın."
@@ -198,11 +192,8 @@
     "name": "je",
     "example": "Jeton",
     "second": "jöle",
-    "word": "jet",
-    "units": [
-      "j",
-      "et"
-    ],
+    "word": "jeton",
+    "units": ["je", "ton"],
     "target": "jeton",
     "big": "Dik çizgiyi aşağı indir, ucunu sola kıvır.",
     "small": "Satırın altına inip sola kıvrıl, üste nokta koy."
@@ -214,11 +205,8 @@
     "name": "ke",
     "example": "Kedi",
     "second": "kapı",
-    "word": "kış",
-    "units": [
-      "k",
-      "ış"
-    ],
+    "word": "kuş",
+    "units": ["k", "uş"],
     "target": "kedi",
     "big": "Dik çizgiye ortada buluşan iki eğik kol ekle.",
     "small": "Uzun çizginin yanına küçük eğik kollar çiz."
@@ -326,11 +314,8 @@
     "name": "re",
     "example": "Raket",
     "second": "radyo",
-    "word": "renk",
-    "units": [
-      "r",
-      "enk"
-    ],
+    "word": "robot",
+    "units": ["ro", "bot"],
     "target": "raket",
     "big": "Sol alttan yukarı çık. Sağa doğru yuvarlak bir karın çiz. Karnın altından sağ alta eğik bir çizgi çek.",
     "small": "Kısa bir dik çizgi indir. Çizginin ortasına dön. Sağ üste doğru küçük bir yay çiz."
@@ -358,11 +343,8 @@
     "name": "şe",
     "example": "Şemsiye",
     "second": "şapka",
-    "word": "şal",
-    "units": [
-      "ş",
-      "al"
-    ],
+    "word": "şeker",
+    "units": ["şe", "ker"],
     "target": "şemsiye",
     "big": "İki kıvrım çiz. Alta küçük bir çengel ekle.",
     "small": "İki küçük kıvrım çiz, altına çengel koy."
@@ -374,11 +356,8 @@
     "name": "te",
     "example": "Tren",
     "second": "tavşan",
-    "word": "at",
-    "units": [
-      "a",
-      "t"
-    ],
+    "word": "top",
+    "units": ["t", "op"],
     "target": "tren",
     "big": "Üstte yatay çizgi çiz, ortasından aşağı in.",
     "small": "Aşağı inip ucunu kıvır, kısa yatay çizgiyi ekle."
@@ -438,11 +417,8 @@
     "name": "ye",
     "example": "Yelkenli",
     "second": "yaprak",
-    "word": "yaz",
-    "units": [
-      "y",
-      "az"
-    ],
+    "word": "yıldız",
+    "units": ["yıl", "dız"],
     "target": "yelkenli",
     "big": "Sol üstten ortaya in, sağ üste çık. Kalemini ortaya getir, aşağıya düz bir çizgi çek.",
     "small": "İki eğik çizgi çiz, sağdakini satırın altına uzat."

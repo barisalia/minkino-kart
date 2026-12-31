@@ -1,0 +1,21 @@
+.cm-soru-gorseli{position:absolute;z-index:13;display:flex;align-items:center;justify-content:space-around;gap:4%;padding:.5cqw .8cqw;touch-action:none;cursor:pointer;background:#fff9e5;border:.19cqw solid #272327;box-shadow:0 .34cqw #b77848;border-radius:3.3cqw}
+.cm-soru-gorseli img{height:92%;width:100%;min-width:0;object-fit:contain;user-select:none;pointer-events:none}
+.cm-soru-gorseli:active{translate:0 .2cqw;box-shadow:none}
+.cm-soru-gorseli .cm-sag{width:75%}
+.cm-soru-gorseli .cm-tohumcuk{width:67%}
+.cm-soru-gorseli .cm-yaklasan{margin-right:5%}
+.cm-soru-gorseli .cm-kayak{position:absolute;width:79%;height:auto;rotate:17deg;translate:0 216%}
+.cm-soru-gorseli .cm-egim{position:absolute;width:29%;height:auto;rotate:17deg;translate:0 -49%}
+@media(prefers-reduced-motion:no-preference){
+ .cm-soru-gorseli .cm-yaklasan{animation:cm-isik-yaklas 2.6s ease-in-out infinite}
+ .cm-soru-gorseli .cm-egim{animation:cm-ok-iner 2.4s ease-in-out infinite}
+ .cm-soru-gorseli .cm-eriyen{transform-origin:50% 85%;animation:cm-erir 2.85s ease-in-out infinite}
+ .cm-soru-gorseli .cm-cicek{transform-origin:50% 91%;animation:cm-cim 2.55s ease-in-out infinite}
+ .cm-soru-gorseli .cm-yuzme,.cm-soru-gorseli .cm-ceken{animation:cm-suzulur 2.9s ease-in-out infinite}
+}
+@keyframes cm-isik-yaklas{0%,15%,98%,100%{translate:12% 0}55%,74%{translate:-18% 0}}
+@keyframes cm-ok-iner{0%,100%{translate:-67% -77%}52%,77%{translate:64% -21%}}
+@keyframes cm-erir{0%,10%{scale:1;opacity:1}73%,86%{scale:.32;opacity:.65}89%{opacity:0}99%{scale:1;opacity:1}}
+@keyframes cm-cim{0%,100%{scale:.78}50%,76%{scale:1}}
+@keyframes cm-suzulur{50%{translate:0 6%;rotate:4deg}}
+.cm-neden-kart.cm-dinlenen{border-color:#71cde9;scale:1.03}

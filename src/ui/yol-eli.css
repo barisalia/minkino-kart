@@ -1,0 +1,6 @@
+/* Duran çocuğa yolu gösteren ortak el. Parmak ucu çizimin %44, %3 noktasında. */
+.ortak-el { position: fixed; left: 0; top: 0; z-index: 60; width: 0; height: 0; pointer-events: none; }
+.ortak-el[hidden] { display: none; }
+.ortak-el img { display: block; width: clamp(64px, 15vmin, 112px); aspect-ratio: 1; max-width: none; translate: -44% -3%; transform-origin: 44% 3%; animation: ortak-el-bas 0.95s ease-in-out infinite; }
+@keyframes ortak-el-bas { 0%, 100% { scale: 1; } 45% { scale: 0.84; } }
+@media (prefers-reduced-motion: reduce) { .ortak-el img { animation: none; } }

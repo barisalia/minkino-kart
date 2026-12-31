@@ -35,3 +35,6 @@
 }
 @keyframes tg-aranan { 0%, 100% { scale: 1; rotate: -3deg; } 50% { scale: 1.08; rotate: 3deg; } }
 @keyframes tg-dolu { from { scale: 0; } to { scale: 1; } }
+/* Görünmez dokunma kutusu her cihazda en az 64 px (bağımsız denetim 26 Kasım: iPad'de anten direği 21 px'ti; önceden yalnız
+   telefon ölçüsünde vardı). Görünüm değişmez. */
+.tg-parca::before { content: ''; position: absolute; left: 50%; top: 50%; width: max(100%, 64px); height: max(100%, 64px); translate: -50% -50%; }

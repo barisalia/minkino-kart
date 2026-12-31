@@ -1,5 +1,5 @@
 /**
- * Büyükler için · "Evde 3 İngilizce Cümle" (20 Kasım 2026). Danışmanın paketi (ekip/antigravity/ONERI-08, bölüm 1) üstünden
+ * Anne Baba · "Evde 3 İngilizce Cümle" (20 Kasım 2026). Danışmanın paketi (ekip/antigravity/ONERI-08, bölüm 1) üstünden
  * elden geçirildi: her ada için ebeveynin gün içinde çocuğuna söyleyeceği üç kısa, doğal cümle; her biri o adanın
  * kelimelerinden en az birini taşır. Polly'nin sesiyle dinlenir: en/evde-<ada>-<1..3>.mp3, her cümle ayrı kayıt.
  * DOM'suz (ses betiği ve birim testi de okur).
@@ -13,7 +13,7 @@ export const EVDE_CUMLELER: Record<string, readonly [EvdeCumle, EvdeCumle, EvdeC
   renkler: [{ en: 'Show me something red!', tr: 'Bana kırmızı bir şey göster!' }, { en: 'I see something blue.', tr: 'Mavi bir şey görüyorum.' }, { en: 'Is it yellow or green?', tr: 'Sarı mı, yeşil mi?' }],
   sayilar: [{ en: 'Count with me: one, two, three!', tr: 'Benimle say: bir, iki, üç!' }, { en: 'Give me two, please.', tr: 'Bana iki tane ver, lütfen.' }, { en: 'How many? Five!', tr: 'Kaç tane? Beş!' }],
   yiyecekler: [{ en: 'Do you like apples?', tr: 'Elma sever misin?' }, { en: 'Drink your milk, please.', tr: 'Sütünü iç, lütfen.' }, { en: 'Water, please!', tr: 'Su, lütfen!' }],
-  oyuncaklar: [{ en: 'Where is your ball?', tr: 'Topun nerede?' }, { en: 'Hug your teddy bear!', tr: 'Oyuncak ayına sarıl!' }, { en: "Let's play with the puzzle.", tr: 'Yapbozla oynayalım.' }],
+  oyuncaklar: [{ en: 'Where is your ball?', tr: 'Topun nerede?' }, { en: 'Hug your teddy bear!', tr: 'Oyuncak ayına sarıl!' }, { en: "Let's do a puzzle!", tr: 'Hadi yapboz yapalım!' }],
   ailem: [{ en: 'Here is Mom!', tr: 'İşte annen!' }, { en: 'Say hello to Dad!', tr: 'Babana merhaba de!' }, { en: 'I love my family.', tr: 'Ailemi seviyorum.' }],
   yuzum: [{ en: 'Touch your nose!', tr: 'Burnuna dokun!' }, { en: 'Clap your hands!', tr: 'Ellerini çırp!' }, { en: 'Where are your ears?', tr: 'Kulakların nerede?' }],
   kiyafetler: [{ en: 'Put on your shoes!', tr: 'Ayakkabılarını giy!' }, { en: 'Where is your hat?', tr: 'Şapkan nerede?' }, { en: 'Take off your socks.', tr: 'Çoraplarını çıkar.' }],

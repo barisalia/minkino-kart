@@ -2,9 +2,9 @@
  * Eşleştir: kapalı kartlar; çevrilen her kart adını söyler. Aynı iki resmi bulan çocuk kelimeyi her çevirişte
  * yeniden duyar. Dört yaş ve üstü içindir (küçük grupta oynatılmaz).
  */
-import { h } from '../../../src/ui/dom';
+import { h, TEST_MODU } from '../../../src/ui/dom';
 import type { Kelime } from '../icerik';
-import { cizim, dugme, kelimeResmi, kutla } from '../kit';
+import { cizim, dugme, ipucuKur, kelimeResmi, kutla } from '../kit';
 import { karistir } from '../plan';
 import { tik } from '../ses';
 import { oyunDuzeni, yasam, type AdimKurucu } from './ortak';
@@ -23,8 +23,18 @@ export const eslestirKur: AdimKurucu<'eslestir'> = (b, a) => {
     const on = h('span.ing-kart-on', {}, kelimeResmi(w));
     const d = dugme('ing-hafiza-karti', 'Kapalı kart', () => void cevir(w, d), arka, on);
     d.style.setProperty('--n', String(i));
+    // yalnız test kipinde: kartın kelimesi (uçtan uca testler eşi bulup çevirir)
+    if (TEST_MODU) d.dataset.kelime = w.id;
     return d;
   }));
+
+  /** Bekleyen çocuğa: açık kart yoksa kapalı bir kart, varsa onun eşi */
+  const kart = () => {
+    const kapali = [...izgara.querySelectorAll<HTMLElement>('.ing-hafiza-karti:not(.ing-acik)')];
+    const acikNo = acik ? [...izgara.children].indexOf(acik.el) : -1;
+    return acik ? kapali.find((k) => deste[[...izgara.children].indexOf(k)].id === deste[acikNo].id) : kapali[0];
+  };
+  const goster = () => ipucuKur(() => (kilit ? null : kart()), 5000);
 
   async function cevir(w: Kelime, d: HTMLButtonElement) {
     if (kilit || d.classList.contains('ing-acik')) return;
@@ -32,7 +42,7 @@ export const eslestirKur: AdimKurucu<'eslestir'> = (b, a) => {
     d.classList.add('ing-acik');
     d.setAttribute('aria-label', w.tr);
     void y.soyle(`en/w-${w.id}`);
-    if (!acik) { acik = { w, el: d }; return; }
+    if (!acik) { acik = { w, el: d }; goster(); return; }
     const ilk = acik;
     acik = undefined;
     kilit = true;
@@ -52,12 +62,14 @@ export const eslestirKur: AdimKurucu<'eslestir'> = (b, a) => {
       ilk.el.setAttribute('aria-label', 'Kapalı kart'); d.setAttribute('aria-label', 'Kapalı kart');
     }
     kilit = false;
+    goster();
   }
 
   b.tekrarla(() => { if (!kilit) void y.soyle('tr/c-eslestir-giris'); });
   void (async () => {
     if (b.ilkKez('eslestir') && !(await y.soyle('tr/c-eslestir-giris'))) return;
     kilit = false;
+    goster();
   })();
   return () => y.kapat();
 };

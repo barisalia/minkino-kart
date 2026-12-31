@@ -1,0 +1,64 @@
+/* Minik Doktor · Anne Baba. Temel görünüş Türkçe'nin veli sayfasından (alfabe/src/veli.css, hv-*); burada yalnız Doktor'a
+   özgü parçalar (dv-*): vaka satırları, rozet ızgarası, karne satırları ve 64 pt'lik dönüş düğmesi. */
+@font-face { font-family: 'Atolye Nunito'; src: url('../../../assets/alfabe/yazi/Nunito.ttf') format('truetype'); font-weight: 200 1000; font-style: normal; font-display: swap; }
+
+/* Dokunma hedefi 64 pt (çocuk uygulamasında ebeveyn de rahat bassın; Türkçe'de 44 px). */
+.dv-veli .hv-geri { width: 64px; height: 64px; }
+@media (max-height: 520px) { .dv-veli .hv-ust { padding-top: max(6px, env(safe-area-inset-top)); padding-bottom: 6px; } }
+
+/* ---------- vaka satırları ---------- */
+.dv-liste { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.dv-vaka { display: grid; grid-template-columns: 56px minmax(0, 1fr); align-items: center; gap: 12px; padding: 8px 10px; border: 2px solid #e2d8c0; border-radius: 16px; background: #fffdf7; }
+.dv-vaka:not(:has(.dv-resim)) { grid-template-columns: minmax(0, 1fr); }
+.dv-resim { width: 56px; height: 56px; object-fit: contain; }
+.dv-metin { display: grid; gap: 2px; min-width: 0; }
+.dv-metin > b { font: 900 16px/1.2 var(--hv-yazi); }
+.dv-ogrendi { font-size: 14.5px; font-weight: 600; line-height: 1.35; color: var(--hv-murekkep); }
+.dv-meta { display: flex; flex-wrap: wrap; gap: 4px 10px; color: var(--hv-soluk); font: 700 13px/1.3 var(--hv-yazi); }
+.dv-sayi { color: var(--hv-yesil-koyu); font-weight: 800; }
+/* sırada bekleyenler: soluk, aynı kalıp */
+.dv-sade .dv-vaka { background: transparent; border-style: dashed; }
+.dv-sade .dv-resim { opacity: 0.75; filter: saturate(0.7); }
+.dv-siradaki .dv-liste { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+.dv-sade .dv-ogrendi { color: var(--hv-soluk); }
+
+/* ---------- rozetler: 4 × 2 ---------- */
+.dv-rozet-liste { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.dv-rozet-liste li { display: grid; justify-items: center; align-content: start; gap: 3px; padding: 8px 4px 10px; border: 2px solid #e2d8c0; border-radius: 16px; background: #fffdf7; text-align: center; }
+.dv-rozet-liste li[data-kazanildi='true'] { background: #fff1c2; border-color: var(--hv-murekkep); }
+.dv-rozet-liste li[data-kazanildi='false'] { border-style: dashed; }
+.dv-rozet-liste li[data-kazanildi='false'] .dv-rozet-resim { opacity: 0.28; filter: grayscale(1); }
+.dv-rozet-resim { width: 64px; height: 64px; object-fit: contain; }
+.dv-rozet-liste b { font: 900 13.5px/1.15 var(--hv-yazi); }
+.dv-rozet-liste small { font-size: 12px; font-weight: 600; line-height: 1.25; color: var(--hv-soluk); }
+
+/* ---------- karne ---------- */
+.dv-karne-liste { list-style: none; padding: 0; margin: 0 0 8px; display: grid; }
+.dv-karne-liste li { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--hv-ayrac); }
+.dv-karne-liste li:last-child { border-bottom: 0; }
+.dv-karne-liste span { font-size: 14.5px; }
+.dv-karne-liste b { flex: none; font: 900 17px/1 var(--hv-yazi); color: var(--hv-yesil-koyu); font-variant-numeric: tabular-nums; }
+.dv-kontrol-baslik { margin: 4px 0 8px; }
+.dv-kontroller { margin-bottom: 8px; }
+.dv-kontroller .dv-resim { width: 44px; height: 44px; }
+.dv-kontroller .dv-vaka { grid-template-columns: 44px minmax(0, 1fr); padding: 6px 10px; }
+
+.dv-veli .hv-not { font-size: 13.5px; color: var(--hv-soluk); line-height: 1.45; }
+
+/* Telefon yatay (yükseklik ≤ 520): daha sıkı satırlar, rozetler küçük. */
+@media (max-height: 520px) {
+  .dv-vaka { grid-template-columns: 44px minmax(0, 1fr); gap: 10px; padding: 6px 8px; }
+  .dv-resim { width: 44px; height: 44px; }
+  .dv-metin > b { font-size: 15px; }
+  .dv-ogrendi { font-size: 13.5px; }
+  .dv-rozet-resim { width: 48px; height: 48px; }
+  .dv-rozet-liste small { font-size: 11.5px; }
+}
+/* Dar dikey ekran: rozetler 2 × 4 */
+@media (max-width: 520px) { .dv-rozet-liste { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* devamı var işareti (src/ui/kaydirma-ipucu.ts): sağdaki payda durur, kartların üstüne binmez */
+.dv-veli > .kaydirma-ipucu { position: fixed; z-index: 3; right: calc(env(safe-area-inset-right, 0px) + 8px); bottom: calc(env(safe-area-inset-bottom, 0px) + 12px); width: 56px; height: 56px; padding: 0; border: 0; background: none; cursor: pointer; }
+.dv-veli > .kaydirma-ipucu[hidden] { display: none; }
+.dv-veli > .kaydirma-ipucu img.ki-zemin { display: block; width: 100%; height: 100%; }
+@media (max-width: 1220px) { .dv-veli.kayar .hv-icerik { padding-right: calc(env(safe-area-inset-right, 0px) + 72px); } }
+.dv-veli :is(.hv-bugun p, .hv-alt) { text-wrap: balance; }

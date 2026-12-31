@@ -1,0 +1,70 @@
+#sahne .rs-kat {width:1920px;height:1080px;z-index:6;pointer-events:none}
+#sahne .rs-kat * {position:absolute;touch-action:none}
+#sahne .rs-kat img,#sahne .rs-kat canvas{pointer-events:none}
+#sahne .rs-kat [hidden] {display:none}
+#sahne .rs-kat button:not(:disabled),#sahne .rs-kat .rs-boyama {pointer-events:auto}
+#oda:is(.rs-duvar,.rs-oyun) #masa {display:none}
+#oda:is(.rs-duvar,.rs-oyun) #duvar {border:none!important;border-image:none!important}
+#oda.rs-duvar #duvar {height:100%!important;background:url('../../assets/resim/boya-karistir/bahce/sinif.webp') center/100% 100% no-repeat!important}
+#oda.rs-oyun #duvar {top:var(--fon-ust);height:var(--fon-boy)!important;background:url('../../assets/resim/boya-karistir/bahce/atolye.webp') center/100% 100% no-repeat!important}
+.rs-duvar #sahne .rs-kino {visibility:hidden}
+/* Burun damlası Kino'nun hemen yanındaki ayrı oyun katmanıdır. */
+.rs-oyun #sahne .rs-kino,.rs-oyun #sahne .rs-kino + canvas {transform-origin:0 0;translate:var(--kino-x) var(--kino-y);scale:var(--kino-olcek)}
+.rs-ip {height:46px}
+.rs-askida {width:760px;height:870px;transform-origin:0 0}
+.rs-beyaz {width:100%;height:100%;top:0;left:0}
+.rs-sayfa {position:absolute;inset:0;overflow:hidden}
+.rs-hat,.rs-isik {left:0;top:0;width:100%;height:100%}
+.rs-sayfa > :is(.rs-hat,.rs-isik,.rs-iz,.rs-serbest,.rs-zemin) {left:.65%;top:.55%;width:98.7%;height:98.9%}
+.rs-mandal {width:92px;top:-74px;height:187px;z-index:4}
+.rs-mandal.sol {left:86px}
+.rs-mandal.sag {right:86px}
+.rs-askida.sirada {z-index:2}
+.rs-askida.sirada .rs-mandal {animation:rs-davet 2.8s ease-in-out infinite}
+@keyframes rs-davet {
+  0%,70%,100% {filter:none}
+  24%,51% {filter:drop-shadow(0 0 5px #fff) drop-shadow(0 0 6px #fff) drop-shadow(0 0 12px #ff3184) drop-shadow(0 0 11px #ff3184)}
+}
+.rs-askida:enabled:hover,.rs-askida:focus-visible {filter:drop-shadow(0 0 7px #ff3184)}
+.rs-kahraman {object-fit:contain;object-position:bottom;z-index:3}
+.rs-boyama {cursor:pointer}
+.rs-govde {inset:0}
+.rs-boyama .rs-mandal {top:-40px;width:71px;height:146px}
+.rs-isik {opacity:0;animation:rs-isik 1.65s infinite;filter:drop-shadow(0 0 8px white) drop-shadow(0 0 8px #ff2684)}
+#sahne .rs-hale {filter:none;animation-name:rs-hale}
+@keyframes rs-hale {30%,70%{opacity:1}}
+@keyframes rs-isik {35%,57%{opacity:.44}}
+.rs-askida.rs-tekrar .rs-mandal {animation:rs-sira 6.4s infinite;animation-delay:inherit}
+@keyframes rs-sira {8%,17% {filter:drop-shadow(0 0 7px white) drop-shadow(0 0 9px #ff2285)}}
+#sahne .rs-arka-ip {left:-480px;width:2880px;height:55px;top:calc(34px - var(--ust-pay) * .62);pointer-events:none}
+.rs-duvar .rs-arka-ip {display:none!important}
+.rs-iz {object-fit:fill}
+.rs-kat .rs-serbest {pointer-events:auto;overflow:hidden}
+#sahne .rs-kat .rs-serbest canvas {pointer-events:auto}
+.rs-ucus {transition:transform .48s cubic-bezier(.23,.76,.25,1)}
+@media(prefers-reduced-motion:reduce){.rs-askida .rs-mandal,.rs-isik,.rs-bak{animation:none!important}}
+
+/* Yatay kâğıt: yaprağın köşeleri ve ince çizgisi bozulmaz, yalnız düz kenarları uzar. Yeri ve ölçüsü bahce.ts'te (yerlesim). */
+.rs-yaprak {inset:0;border:11px solid transparent;box-sizing:border-box}
+#sahne .rs-boyut > :is(.rs-hat,.rs-isik,.rs-serbest,.rs-zemin) {left:5px;top:5px;width:calc(100% - 10px);height:calc(100% - 10px)}
+.rs-zemin {pointer-events:none}
+#sahne .rs-kat .rs-ornek {z-index:8;transform-origin:50% 50%;cursor:pointer}
+.rs-cerceve {inset:0;box-sizing:border-box;border-style:solid;border-color:transparent}
+#sahne .rs-ornek-ic {transform-origin:0 0;pointer-events:none}
+.rs-ornek.rs-bak {animation:rs-bak 1.3s ease-in-out 3}
+@keyframes rs-bak {0%,100% {scale:1;filter:none} 45% {scale:1.06;filter:drop-shadow(0 0 5px #fff) drop-shadow(0 0 10px #ff2684)}}
+/* Üst sıra: ev, iki oyun. Sağ sıra: ses, başka kâğıt, bitti, temizle. */
+#oda.rs-oyun #dinle {--cd:var(--dugme)}
+#oda > .rs-dugme {--cd:var(--dugme,clamp(54px,13.2vmin,118px));--ara:calc(var(--dugme) * 1.08);position:absolute;z-index:40;top:max(1.6vmin,env(safe-area-inset-top))}
+#oda > .rs-dugme[hidden] {display:none}
+#oda > .rs-ozgur {left:calc(max(1.6vmin,env(safe-area-inset-left)) + var(--ara))}
+#oda > .rs-ayni {left:calc(max(1.6vmin,env(safe-area-inset-left)) + 2 * var(--ara))}
+#oda > .rs-etkin {filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 3px #fff) drop-shadow(0 0 5px #ff2684) drop-shadow(0 0 5px #ff2684)}
+#oda > :is(.rs-sonraki,.rs-bitti,.rs-temiz) {right:max(1.6vmin,env(safe-area-inset-right))}
+#oda > .rs-sonraki {margin-top:calc(1.05 * var(--ara))}
+#oda > .rs-bitti {margin-top:calc(2.1 * var(--ara))}
+#oda > .rs-temiz {margin-top:calc(3.15 * var(--ara))}
+/* Bitti'den sonra çocuk seçer: göz çağırır, kâğıt yerinde durur. */
+#oda > .rs-cagir {animation:rs-cagir 1.5s ease-in-out infinite}
+@keyframes rs-cagir {0%,100% {scale:1;filter:none} 45%,60% {scale:1.13;filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 3px #fff) drop-shadow(0 0 6px #ff2684) drop-shadow(0 0 6px #ff2684)}}
+@media(prefers-reduced-motion:reduce){#oda > .rs-cagir {animation:none;filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 6px #ff2684)}}

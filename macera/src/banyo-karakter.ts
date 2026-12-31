@@ -1,119 +1,212 @@
 /**
- * Banyo bölümünün iki kahramanı: Mino (src/mino) ve Kino (src/karakter iskeleti).
+ * Bölümlerin iki kahramanı: Mino ve Kino. Görünen her şey çizilmiş karedir (assets/macera14, assets/macera/salincak);
+ * kod yalnız doğru kareyi doğru anda gösterir ve bütün gövdeyi esnetip taşır.
  *
- * Kino: assets/karakter-iskelet/kino.* (ekip/kino/kino-final → scripts/karakter/iskelet-al.mjs). Başka bir Kino
- * seçeneği gelirse katman adları aynı kaldıkça kod değişmez; gerekirse yalnız KINO_ISKELET, KINO_KIRPIM ve
- * KINO_BOLGE güncellenir. İskelette fular / açık ağız / dışarıda dil katmanı yoksa (ör. geçici pazar köpeği:
- * KINO_ISKELET = 'kopek') bunlar kodla çizilir.
+ * Yüzler: dur, kirp (göz kırpma), konus, uzgun, sasir, sevinc, sik (gözler sımsıkı) ve bazı özel kareler. Aynı yüz dört
+ * ayrı görünümde var: giyimli, fularsız kuru, ıslak, pofuduk. Kareler ilk kurulumda çözülür: değişimde boş ya da yarım
+ * kare görünmez.
  *
- * Çamur, köpük, ıslaklık parıltısı ve Kino'nun ağzı çizimin kendi koordinatlarında, ilgili parçanın (kafa, gövde,
- * kuyruk, kulak, kol) katmanına eklenen SVG gruplarıdır: parça dönünce onlar da döner.
+ * Çamur, köpük, buz, köpük sakal gibi ekler çizimin kendi koordinatlarında, üstteki SVG katmanına konan resimlerdir
+ * (SVG yalnız yerleştirme için; içinde çizilmiş şekil yok, dokunma çemberleri görünmez).
  */
-import { Karakter, type Poz } from '../../src/karakter/karakter';
-import { Mino, type Tepki } from '../../src/mino/mino';
-import { MINO_DONGU_YOLU, MINO_KUTU_GENISLIK, YuruyenMino } from '../../src/mino/mino-profil';
+import type { Tepki } from '../../src/mino/mino';
+import { diziKes, diziOynat } from './poz-dizisi';
 import { h, sure, TEST_MODU } from '../../src/ui/dom';
-import { fularSvg } from './banyo-gorsel';
 import type { Bolum, BolgeId, KisiAdi } from './banyo-mantik';
-
-/** Kino'nun iskeleti (assets/karakter-iskelet/<ad>): Kino gelince 'kino' */
-export const KINO_ISKELET = 'kino';
-/** Kino çiziminin kırpımı (x, y, en, boy): Mino'yla aynı kutu oranı */
-const KINO_KIRPIM: [number, number, number, number] = [370, 110, 1410, 1856];
-/** Mino çiziminin viewBox'ı (src/mino/mino-svg.ts) */
-const MINO_KUTU: [number, number, number, number] = [344, 140, 1360, 1790];
 
 export const AZ_HAREKET = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const bekle = (ms: number) => new Promise<void>((r) => setTimeout(r, sure(ms)));
-const K = '#3a1210';
+
+/** Çizim kutuları (x, y, en, boy): bölge ve ek koordinatları buna göre; ikisinin oranı aynı */
+const MINO_KUTU: [number, number, number, number] = [344, 140, 1360, 1790];
+const KINO_KUTU: [number, number, number, number] = [370, 110, 1410, 1856];
 
 interface BolgeTanim {
   x: number;
   y: number;
   r: number;
-  /** Mino: sınıf (k kafa, g gövde, q kuyruk, kl sol kol); Kino: iskelet parçası */
-  parca: string;
 }
-/** Vücut bölümleri (çizimin koordinatları) */
+/** Vücut bölümleri (çizim koordinatı): dokunma, çamur ve köpük aynı noktaya bağlı */
 const MINO_BOLGE: Partial<Record<Bolum, BolgeTanim>> = {
-  kulak: { x: 650, y: 390, r: 110, parca: 'k' },
-  kafa: { x: 1030, y: 430, r: 150, parca: 'k' },
-  gobek: { x: 1030, y: 1590, r: 115, parca: 'g' },
-  pati: { x: 725, y: 1525, r: 88, parca: 'kl' },
-  kuyruk: { x: 1565, y: 1265, r: 110, parca: 'q' },
+  kulak: { x: 680, y: 315, r: 110 },
+  kafa: { x: 1030, y: 430, r: 150 },
+  gobek: { x: 985, y: 1340, r: 115 },
+  pati: { x: 690, y: 1440, r: 88 },
+  kuyruk: { x: 1440, y: 1150, r: 110 },
 };
 const KINO_BOLGE: Partial<Record<Bolum, BolgeTanim>> = {
-  kulak: { x: 470, y: 820, r: 120, parca: 'kulak-sol' },
-  kafa: { x: 1030, y: 390, r: 150, parca: 'kafa' },
-  burun: { x: 925, y: 860, r: 82, parca: 'kafa' },
-  gobek: { x: 1030, y: 1610, r: 105, parca: 'govde' },
-  sirt: { x: 1160, y: 1410, r: 80, parca: 'govde' },
-  kuyruk: { x: 1420, y: 1440, r: 90, parca: 'kuyruk' },
+  kulak: { x: 630, y: 655, r: 120 },
+  kafa: { x: 1030, y: 390, r: 150 },
+  burun: { x: 1075, y: 672, r: 82 },
+  gobek: { x: 1075, y: 1270, r: 105 },
+  sirt: { x: 1160, y: 1410, r: 80 },
+  kuyruk: { x: 1460, y: 1510, r: 90 },
 };
-/** Kino'nun fuları ve ağzı (çizim koordinatı) */
-const KINO_FULAR: [number, number] = [975, 1300];
-const KINO_AGIZ: [number, number] = [930, 1000];
-/**
- * Kulağın "kalkar / açılır" yönü. Kino'nun kulakları sarkık; çevirmeyi artık Karakter yapıyor (kisilik.ts →
- * kulakTers), burada Poz'un kendi anlamı: + = dışa açılır.
- */
-const KULAK_DIS = 1;
+/** Boyun (fular buraya takılır), çizim koordinatı */
+const BOYUN: Record<KisiAdi, [number, number]> = { mino: [1010, 1075], kino: [1075, 985] };
 
 const NS = 'http://www.w3.org/2000/svg';
-function svgEl<K extends keyof SVGElementTagNameMap>(ad: K, attrs: Record<string, string | number> = {}, html = ''): SVGElementTagNameMap[K] {
+function svgEl<K extends keyof SVGElementTagNameMap>(ad: K, attrs: Record<string, string | number> = {}): SVGElementTagNameMap[K] {
   const e = document.createElementNS(NS, ad);
   for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v));
-  if (html) e.innerHTML = html;
   return e;
 }
 
-/** Yumuşak, düzensiz leke yolu (çamur); tohumla sabit */
-function lekeYolu(x: number, y: number, r: number, tohum: number) {
-  const n = 12;
-  const nokta: [number, number][] = [];
-  for (let i = 0; i < n; i++) {
-    const a = (i / n) * Math.PI * 2;
-    const rr = r * (0.78 + 0.22 * Math.sin(tohum * 7.1 + i * 2.3) + 0.08 * Math.cos(tohum * 3 + i * 5));
-    nokta.push([x + Math.cos(a) * rr, y + Math.sin(a) * rr * 0.86]);
+// ---------------------------------------------------------------- kareler
+const macera14 = import.meta.glob<string>('../../assets/macera14/*.webp', { eager: true, query: '?url', import: 'default' });
+const salincak = import.meta.glob<string>('../../assets/macera/salincak/{mino,kino}-{sallan,kaydirak}*.webp', { eager: true, query: '?url', import: 'default' });
+const kinoAdim = import.meta.glob<string>('../../assets/hazirlik/kres/kino-sola-yuru-yesil-*.webp', { eager: true, query: '?url', import: 'default' });
+const doktor = import.meta.glob<string>('../../assets/doktor/vaka/{kopurme-?,su-damla-?,parilti-?}.webp', { eager: true, query: '?url', import: 'default' });
+/** assets/macera14 içindeki bir çizimin adresi */
+export const kare = (ad: string): string => macera14[`../../assets/macera14/${ad}.webp`] ?? '';
+const doktorCizim = (ad: string): string => doktor[`../../assets/doktor/vaka/${ad}.webp`] ?? '';
+const sallanan = (ad: string): string => salincak[`../../assets/macera/salincak/${ad}.webp`] ?? '';
+
+/** Çözülmüş kareler bellekte tutulur: ilk yürüyüşte, ilk şaşkınlıkta kare geç gelip karakter kaybolmaz */
+const cozulen = new Map<string, { im: HTMLImageElement; hazir: Promise<void> }>();
+function coz(u: string): Promise<void> {
+  if (!u) return Promise.resolve();
+  let k = cozulen.get(u);
+  if (!k) {
+    const im = new Image();
+    im.src = u;
+    k = { im, hazir: im.decode().catch(() => undefined) };
+    cozulen.set(u, k);
   }
-  let d = `M${((nokta[0][0] + nokta[n - 1][0]) / 2).toFixed(0)} ${((nokta[0][1] + nokta[n - 1][1]) / 2).toFixed(0)}`;
-  for (let i = 0; i < n; i++) {
-    const p = nokta[i];
-    const q = nokta[(i + 1) % n];
-    d += ` Q${p[0].toFixed(0)} ${p[1].toFixed(0)} ${((p[0] + q[0]) / 2).toFixed(0)} ${((p[1] + q[1]) / 2).toFixed(0)}`;
-  }
-  return d + 'Z';
+  return k.hazir;
 }
 
-/** Köpük kümesi: beyaz baloncuklar (parlak vurgulu, açık gri-mavi kontur) */
-export function kopukHtml(x: number, y: number, r: number, tohum: number) {
-  let s = '';
-  const n = 12;
-  for (let i = 0; i < n; i++) {
-    const a = tohum + i * 2.39;
-    const d = r * 0.62 * Math.sqrt((i + 0.5) / n);
-    const cx = x + Math.cos(a) * d;
-    const cy = y + Math.sin(a) * d * 0.85;
-    const rr = r * (0.28 + 0.14 * Math.sin(tohum + i * 1.7));
-    s += `<circle cx="${cx.toFixed(0)}" cy="${cy.toFixed(0)}" r="${rr.toFixed(0)}" fill="#fff" stroke="#b9c9d8" stroke-width="${(r * 0.05).toFixed(1)}"/>`;
-    s += `<circle cx="${(cx - rr * 0.35).toFixed(0)}" cy="${(cy - rr * 0.38).toFixed(0)}" r="${(rr * 0.22).toFixed(0)}" fill="#dff3ff"/>`;
+export type Yuz = 'dur' | 'kirp' | 'konus' | 'uzgun' | 'sasir' | 'sevinc' | 'sik' | 'kararsiz' | 'zorlanma' | 'ozel';
+/** Kararın görünümü: üstünde fular (giyimli), fularsız kuru, ıslak, pofuduk; salıncakta oturan ayrı takım */
+type Hal = 'giyimli' | 'kuru' | 'islak' | 'pofuduk' | Takim;
+/** Ayakta olmayan görünüşler: salıncakta, kaydırakta, yerde bağdaş kurmuş */
+type Takim = 'sallan' | 'kaydirak' | 'otur';
+type KareTablosu = Partial<Record<Yuz, string>> & { dur: string };
+
+const KARELER: Record<KisiAdi, Record<Hal, KareTablosu>> = {
+  mino: {
+    giyimli: { dur: 'mino0', kirp: 'mino1', konus: 'mino2', uzgun: 'mino3', sasir: 'mino4', sevinc: 'mino5', sik: 'mino1', kararsiz: 'kararsiz', zorlanma: 'zorlanma' },
+    kuru: { dur: 'minobath0', kirp: 'minobath1', konus: 'minobath-konus', uzgun: 'minobath-uzgun', sasir: 'minobath-sasir', sevinc: 'minobath-sevinc', sik: 'minobath1', kararsiz: 'minobath-uzgun', zorlanma: 'minobath-uzgun' },
+    islak: { dur: 'minobath-islak', kirp: 'minobath-islak-kirp', konus: 'minobath2', uzgun: 'minobath3', sasir: 'minobath3', sevinc: 'minobath-gul', sik: 'minobath4' },
+    pofuduk: { dur: 'minobath5' },
+    sallan: { dur: 'mino-sallan', kirp: 'mino-sallan-kirp', konus: 'mino-sallan-konus', sasir: 'mino-sallan-sasir', uzgun: 'mino-sallan-sasir', sevinc: 'mino-sallan-sevinc', sik: 'mino-sallan-kirp', kararsiz: 'mino-sallan-sasir', ozel: 'mino-sallan-pofuduk' },
+    kaydirak: { dur: 'mino-sallan' },
+    otur: { dur: 'mino-otur', kirp: 'mino-otur-kirp', konus: 'mino-otur-konus', sevinc: 'mino-otur-konus', sik: 'mino-otur-kirp' },
+  },
+  kino: {
+    giyimli: { dur: 'kino0', kirp: 'kino1', konus: 'kino2', uzgun: 'kino3', sasir: 'kino4', sevinc: 'kino5', sik: 'kino1' },
+    kuru: { dur: 'kinobath0', kirp: 'kinobath1', konus: 'kinobath-konus', sasir: 'kinobath-sasir', sevinc: 'kinobath-sevinc', sik: 'kinobath1' },
+    islak: { dur: 'kinobath-islak', kirp: 'kinobath-islak-kirp', konus: 'kinobath2', uzgun: 'kinobath3', sasir: 'kinobath3', sevinc: 'kinobath2', sik: 'kinobath4' },
+    pofuduk: { dur: 'kinobath5' },
+    sallan: { dur: 'kino-sallan', kirp: 'kino-sallan-kirp', konus: 'kino-sallan-konus', sasir: 'kino-sallan-sasir', uzgun: 'kino-sallan-sasir', sevinc: 'kino-sallan-sevinc', sik: 'kino-sallan-kirp', ozel: 'kino-sallan-fular' },
+    kaydirak: { dur: 'kino-kaydirak' },
+    otur: { dur: 'kino-otur', konus: 'kino-otur-konus', sevinc: 'kino-otur-sevinc' },
+  },
+};
+/** Yürüyüş kareleri: her karenin bitişi (ms) → bir adım döngüsündeki payı */
+const MINO_ADIM = [115, 205, 320, 400, 510, 600];
+const KINO_ADIM = [95, 165, 230, 325, 420, 490, 555, 650];
+/** Bir yürüyüş döngüsünde alınan yol (karakter eni cinsinden): patiler yerde kaymaz */
+const DONGU_YOLU: Record<KisiAdi, number> = { mino: 0.95, kino: 1.05 };
+/** Konuşurken ağız: açık / kapalı süreleri (ms); düzenli tekrar etmesin diye eşit değil */
+const AGIZ_RITMI = [140, 90, 180, 110, 120, 160, 90, 130, 210, 100, 130, 120];
+const AGIZ_TOPLAM = AGIZ_RITMI.reduce((a, b) => a + b, 0);
+function agizAcik(gecen: number) {
+  let t = gecen % AGIZ_TOPLAM;
+  for (let i = 0; i < AGIZ_RITMI.length; i++) {
+    t -= AGIZ_RITMI[i];
+    if (t < 0) return i % 2 === 0;
   }
-  return s;
+  return true;
 }
 
+// ---------------------------------------------------------------- hareketler
 export type KinoHareket = 'silkelen' | 'ulu' | 'titre' | 'tekme' | 'coskulu' | 'yuz' | 'kulakDik' | 'ic' | 'dinle' | 'bak' | 'dans' | 'sevin';
-/** Kino'nun çizilmiş yüz ifadeleri (ekip/kino/IFADELER.md) */
 export type KinoIfade = 'heyecan' | 'sicak' | 'titreme' | 'keyif' | 'uluma' | 'uzgun' | 'saskin';
-/** Kendi yüzü olan hareketler */
-const KINO_OTO_IFADE: Partial<Record<KinoHareket, KinoIfade>> = { coskulu: 'heyecan', yuz: 'heyecan', ulu: 'uluma', titre: 'titreme', dans: 'heyecan', sevin: 'heyecan' };
-/** Mino'nun hâl çizimleri (sırılsıklam / pofuduk) varken ifade eki bindirilen tepkiler: hâl yüzüyle uyuşmuyor */
-const HAL_IFADESIZ = new Set<Tepki>(['zorlan', 'sersem', 'kararsiz']);
-/** Köpük saçın şekilleri (aynı çizim: yatay, dikey esneme) */
-const SAC_SEKIL: [number, number][] = [
-  [1, 1],
-  [1.28, 0.82],
-  [0.84, 1.34],
-];
+
+/** Kino'nun hareketinin yüzü */
+const HAREKET_YUZU: Record<KinoHareket, Yuz> = {
+  silkelen: 'sik',
+  ulu: 'konus',
+  titre: 'uzgun',
+  tekme: 'sevinc',
+  coskulu: 'sevinc',
+  yuz: 'sevinc',
+  kulakDik: 'sasir',
+  ic: 'konus',
+  dinle: 'dur',
+  bak: 'sasir',
+  dans: 'sevinc',
+  sevin: 'sevinc',
+};
+const IFADE_YUZU: Record<KinoIfade, Yuz> = { heyecan: 'sevinc', sicak: 'sevinc', titreme: 'uzgun', keyif: 'sevinc', uluma: 'konus', uzgun: 'uzgun', saskin: 'sasir' };
+const TEPKI_YUZU: Partial<Record<Tepki, Yuz>> = { sasir: 'sasir', hayir: 'uzgun', zorlan: 'zorlanma', sersem: 'kararsiz', kararsiz: 'kararsiz', mir: 'kirp', hapsu: 'sik', esne: 'kirp', uzat: 'kirp' };
+
+const kf = (transform: string, offset?: number): Keyframe => (offset === undefined ? { transform } : { transform, offset });
+/** Bütün gövdenin hareketi (kök: ayakların altı). Döner: tek döngünün kareleri ve süresi */
+function govdeHareketi(ad: string, yon = 1): { k: Keyframe[]; ms: number; egri?: string } | null {
+  switch (ad) {
+    case 'silkelen':
+      return { k: [kf('rotate(0deg)'), kf('translateX(3%) rotate(7deg)', 0.25), kf('translateX(-3%) rotate(-7deg)', 0.75), kf('rotate(0deg)')], ms: 170, egri: 'linear' };
+    case 'titre':
+      return { k: [kf('translateX(0)'), kf('translateX(1.1%) rotate(0.5deg)', 0.25), kf('translateX(-1.1%) rotate(-0.5deg)', 0.75), kf('translateX(0)')], ms: 110, egri: 'linear' };
+    case 'tekme':
+    case 'gidik':
+      return { k: [kf('none'), kf('translateY(-3%) rotate(-3deg)', 0.25), kf('scale(1.04, 0.96)', 0.5), kf('translateY(-3%) rotate(3deg)', 0.75), kf('none')], ms: 400 };
+    case 'coskulu':
+      return { k: [kf('scale(1.05, 0.95)'), kf('translateY(-5%) scale(0.98, 1.03) rotate(-3deg)', 0.25), kf('scale(1.05, 0.95)', 0.5), kf('translateY(-5%) scale(0.98, 1.03) rotate(3deg)', 0.75), kf('scale(1.05, 0.95)')], ms: 700 };
+    case 'dans':
+      return { k: [kf('rotate(0deg)'), kf('translate(-3%, -5%) rotate(-5deg)', 0.25), kf('scale(1.05, 0.95)', 0.5), kf('translate(3%, -5%) rotate(5deg)', 0.75), kf('rotate(0deg)')], ms: 800 };
+    case 'yuz':
+      return { k: [kf('rotate(-4deg)'), kf('translateY(-1.5%) rotate(4deg)', 0.5), kf('rotate(-4deg)')], ms: 900, egri: 'ease-in-out' };
+    case 'sevin':
+    case 'zipla':
+    case 'sevinc':
+      return { k: [kf('scale(1.08, 0.9)', 0), kf('translateY(-12%) scale(0.95, 1.07)', 0.42), kf('translateY(0) scale(1.1, 0.88)', 0.8), kf('none', 1)], ms: 450 };
+    case 'ulu':
+      return { k: [kf('none'), kf('rotate(-6deg) scale(0.98, 1.04)', 0.15), kf('rotate(-7deg) scale(0.97, 1.05)', 0.85), kf('none')], ms: 0 };
+    case 'kulakDik':
+    case 'sasir':
+      return { k: [kf('none'), kf('translateY(-3%) scale(0.95, 1.07)', 0.25), kf('scale(1.03, 0.98)', 0.6), kf('none')], ms: 420 };
+    case 'ic':
+      return { k: [kf('none'), kf('rotate(5deg) scale(1.02, 0.97)', 0.3), kf('rotate(5deg) scale(1.02, 0.97)', 0.7), kf('none')], ms: 0 };
+    case 'bak':
+      return { k: [kf('none'), kf(`rotate(${5 * yon}deg)`, 0.2), kf(`rotate(${5 * yon}deg)`, 0.8), kf('none')], ms: 0 };
+    case 'evet':
+    case 'ham':
+    case 'selam':
+    case 'sun':
+      return { k: [kf('none'), kf('scale(1.04, 0.95)', 0.25), kf('scale(0.99, 1.02)', 0.5), kf('scale(1.03, 0.96)', 0.75), kf('none')], ms: 700, egri: 'ease-in-out' };
+    case 'hayir':
+    case 'kararsiz':
+      return { k: [kf('none'), kf('rotate(-3.5deg)', 0.25), kf('rotate(3.5deg)', 0.6), kf('none')], ms: 520, egri: 'ease-in-out' };
+    case 'sersem':
+      return { k: [kf('none'), kf('translateX(-2%) rotate(-5deg)', 0.25), kf('translateX(2%) rotate(5deg)', 0.75), kf('none')], ms: 1100, egri: 'ease-in-out' };
+    case 'zorlan':
+      return { k: [kf('none'), kf('scale(1.05, 0.93)', 0.3), kf('translateX(0.8%) scale(1.05, 0.93)', 0.45), kf('translateX(-0.8%) scale(1.05, 0.93)', 0.6), kf('none')], ms: 620 };
+    case 'saril':
+    case 'kolac':
+      return { k: [kf('none'), kf('rotate(4deg) scale(1.03, 0.98)', 0.35), kf('rotate(4deg) scale(1.03, 0.98)', 0.75), kf('none')], ms: 0 };
+    case 'mir':
+      return { k: [kf('none'), kf('rotate(-2.5deg)', 0.3), kf('rotate(2.5deg)', 0.7), kf('none')], ms: 900, egri: 'ease-in-out' };
+    case 'hapsu':
+      return { k: [kf('none'), kf('rotate(-6deg) scale(0.97, 1.04)', 0.5), kf('rotate(7deg) scale(1.06, 0.92)', 0.68), kf('none')], ms: 0 };
+    case 'esne':
+    case 'uzat':
+      return { k: [kf('none'), kf('scale(0.96, 1.05)', 0.4), kf('scale(0.96, 1.05)', 0.7), kf('none')], ms: 0 };
+    default:
+      return null;
+  }
+}
+
+export interface EkKutu {
+  /** merkez (çizim koordinatı), en ve boy (çizim birimi), dönüş (derece) */
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  aci?: number;
+}
 
 export class Kisi {
   readonly ad: KisiAdi;
@@ -125,97 +218,166 @@ export class Kisi {
   readonly gov: HTMLElement;
   /** çizim kutusu (dokunma burada) */
   readonly kap: HTMLElement;
-  readonly mino: Mino | null = null;
-  /** Mino: önden ↔ yandan yürüyen sarmal (koşarken yana döner, adımları yola göre) */
-  readonly yuruyen: YuruyenMino | null = null;
-  readonly kar: Karakter | null = null;
-  private balonEl: HTMLElement;
-  private pofEl: HTMLElement | null = null;
-  private damlaEl: HTMLElement;
-  private hazirP: Promise<void>;
-  private ekler = new Map<string, SVGGElement>();
-  private bolgeler: Partial<Record<Bolum, BolgeTanim>>;
-  private kutu: [number, number, number, number];
-  /** Kino: özel hareket (ekHareket) */
-  private ozel: { ad: KinoHareket; bas: number; sure: number; yon: number } | null = null;
-  private kinoKonus = false;
-  private kinoAgiz = 0;
-  kinoIslak = false;
+  /** kare ve ekler: nefes ve kendi hareketleri (dokunma kutusu kaymaz) */
+  private readonly ic: HTMLElement;
+  private readonly img: HTMLImageElement;
+  private readonly ustSvg: SVGSVGElement;
+  private readonly balonEl: HTMLElement;
+  private readonly damlaEl: HTMLElement;
+  private readonly bolgeler: Partial<Record<Bolum, BolgeTanim>>;
+  private readonly kutu: [number, number, number, number];
+  private readonly saat: number;
+  private readonly hazirP: Promise<void>;
+
+  // görünüm
+  private fularsiz = false;
+  private su = false;
+  private pof = false;
+  private sikili = false;
+  private takimAd: Takim | null = null;
+  private yuz: Yuz | null = null;
+  private yuzBitis = 0;
+  private konusBas = 0;
+  private konusuyor = false;
+  private kirpZaman = performance.now() + 1500 + Math.random() * 2000;
+  // yürüyüş
+  private yuruAnim: Animation | null = null;
+  private yuruYol = 0;
+  private saga = false;
+  // Kino'nun hareketi
+  private ozel: { ad: KinoHareket; bitis: number } | null = null;
+  private hareketAnim: Animation | null = null;
+  /** 'dinle': sesin inceliğine göre başını eğer (-1 .. 1) */
   kinoKulakYon = 0;
 
   constructor(ad: KisiAdi) {
     this.ad = ad;
     this.bolgeler = ad === 'mino' ? MINO_BOLGE : KINO_BOLGE;
-    this.kutu = ad === 'mino' ? MINO_KUTU : KINO_KIRPIM;
-    this.kap = h('div.bn-cizim');
-    if (ad === 'mino') {
-      this.mino = new Mino();
-      this.yuruyen = new YuruyenMino(this.mino);
-      this.kap.append(this.yuruyen.el);
-      this.hazirP = Promise.resolve();
-    } else {
-      this.kar = new Karakter(KINO_ISKELET, h('div'));
-      this.kap.append(this.kar.el);
-      this.hazirP = this.kinoKur();
-    }
+    this.kutu = ad === 'mino' ? MINO_KUTU : KINO_KUTU;
+    this.img = h('img.mc-poz', { alt: '', draggable: 'false' }) as HTMLImageElement;
+    this.ustSvg = svgEl('svg', { viewBox: this.kutu.join(' '), class: 'bn-ust', 'aria-hidden': 'true' });
+    this.ic = h('div.bn-poz-ic', {}, this.img);
+    this.ic.append(this.ustSvg);
+    this.kap = h('div.bn-cizim', {}, this.ic);
     this.balonEl = h('div.mc-oy-balon.bn-balon');
-    this.damlaEl = h('div.bn-damlalar', {}, ...Array.from({ length: 5 }, (_, i) => h('i', { style: `--i:${i}` })));
+    this.damlaEl = h('div.bn-damlalar', {}, ...Array.from({ length: 5 }, (_, i) => h('img', { src: doktorCizim(`su-damla-${i % 2}`), alt: '', style: `--i:${i}` })));
     this.gov = h('div.bn-kisi-gov', {}, this.kap, this.damlaEl);
     this.yol = h('div.bn-kisi-yol', {}, h('i.bn-kisi-golge'), this.gov);
     this.el = h('div.bn-kisi', { 'data-kisi': ad }, this.yol, this.balonEl);
+    this.hazirP = this.kareleriHazirla();
+    this.kareCiz();
+    this.saat = window.setInterval(() => this.kareCiz(), 40);
   }
 
-  /** Çizim hazır (Kino'nun iskeleti yüklendi) */
+  /** Bütün kareler çözüldü */
   hazir() {
     return this.hazirP;
   }
-
-  private async kinoKur() {
-    const kar = this.kar!;
-    // iskeletin gelmesini bekle (yavaş cihazda 5 sn'yi geçebiliyor: eskiden beklemeyi bırakınca Kino'nun çamur /
-    // dokunma bölgeleri hiç kurulmuyor, ilk görev takılıyordu)
-    await kar.hazir;
-    const s = this.svg();
-    if (!s) return;
-    s.setAttribute('viewBox', KINO_KIRPIM.join(' '));
-    // iskelette fular yoksa (geçici çizim) mavi fular kodla takılır; boynun altında, kafanın arkasında
-    const govde = this.parcaG('govde');
-    if (govde && !this.parcaG('fular')) {
-      const f = svgEl('g', { class: 'bn-kino-fular' });
-      f.innerHTML = fularSvg('mavi').replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '');
-      f.setAttribute('transform', `translate(${KINO_FULAR[0] - 178} ${KINO_FULAR[1] - 130}) scale(1.78)`);
-      govde.append(f);
-    }
-    // açık ağız ve dışarıda dil: iskelette yoksa kodla
-    const kafa = this.parcaG('kafa');
-    const [ax, ay] = KINO_AGIZ;
-    if (kafa && !this.parcaG('agiz-acik'))
-      kafa.append(svgEl('g', { class: 'bn-kino-agiz' }, `<ellipse cx="${ax}" cy="${ay + 40}" rx="66" ry="52" fill="#6b1a1a" stroke="${K}" stroke-width="12"/><ellipse cx="${ax}" cy="${ay + 66}" rx="40" ry="22" fill="#ec7683"/>`));
-    if (kafa && !this.parcaG('dil-disarida'))
-      kafa.append(svgEl('g', { class: 'bn-kino-dil' }, `<path d="M${ax - 32} ${ay + 30} Q${ax - 34} ${ay + 110} ${ax} ${ay + 116} Q${ax + 36} ${ay + 110} ${ax + 32} ${ay + 30} Z" fill="#ec7683" stroke="${K}" stroke-width="11" stroke-linejoin="round"/>`));
-    kar.ekHareket = (p, t) => this.kinoPoz(p, t);
+  private async kareleriHazirla() {
+    const t = KARELER[this.ad];
+    const adlar = new Set([...Object.values(t.giyimli), ...Object.values(t.kuru), ...Object.values(t.islak), ...Object.values(t.pofuduk)]);
+    const url = [...adlar].map(kare);
+    if (this.ad === 'mino') url.push(kare('av'), kare('pofuduk'), ...MINO_ADIM.flatMap((_, i) => [kare(`walk${i}`), kare(`bathwalk${i}`)]));
+    else url.push(kare('saklan'), ...Object.values(kinoAdim));
+    await Promise.all(url.map(coz));
   }
 
-  svg(): SVGSVGElement | null {
-    return this.kap.querySelector('svg');
+  // ---------------------------------------------------------------- hangi kare
+  private get hal(): Hal {
+    if (this.takimAd) return this.takimAd;
+    if (this.pof) return 'pofuduk';
+    if (this.fularsiz) return this.su ? 'islak' : 'kuru';
+    return 'giyimli';
   }
+  /** Yürüyüş karesi olan görünüm mü (öbürlerinde küçük küçük hoplar) */
+  private get yuruyebilir() {
+    return !this.takimAd && !this.pof && !this.su && (this.ad === 'mino' || !this.fularsiz) && !AZ_HAREKET;
+  }
+  private kareCiz() {
+    const t = performance.now();
+    if (t < this.vedaSonu) return;
+    if (this.yuz && t >= this.yuzBitis) this.yuz = null;
+    if (this.ozel && t >= this.ozel.bitis) this.ozel = null;
+    if (this.ozel?.ad === 'dinle') this.ic.style.rotate = `${(this.kinoKulakYon * 5).toFixed(1)}deg`;
+    else if (this.ic.style.rotate) this.ic.style.rotate = '';
 
-  private parcaG(parca: string): SVGGElement | null {
-    const s = this.svg();
-    if (!s) return null;
-    if (this.ad === 'mino') {
-      // Mino: aynı sınıfla yeni grup (mino.css o sınıfın dönüşümünü uygular)
-      let g = this.ekler.get(parca);
-      if (!g) {
-        g = svgEl('g', { class: `${parca} bn-ek` });
-        s.append(g);
-        this.ekler.set(parca, g);
+    let ad = '';
+    let url = '';
+    let boy = '100%';
+    let ayna = 1;
+    if (this.el.classList.contains('el-buzuk')) {
+      ad = 'saklan';
+      boy = '79%';
+    } else if (this.el.classList.contains('el-pusu')) {
+      ad = 'av';
+      boy = '71%';
+    } else if (this.yuruAnim && this.yuruyebilir) {
+      const ilerle = this.yuruAnim.effect?.getComputedTiming().progress ?? 1;
+      const adim = this.ad === 'kino' ? KINO_ADIM : MINO_ADIM;
+      const son = adim[adim.length - 1];
+      const an = ((this.yuruYol * ilerle) / DONGU_YOLU[this.ad]) * son;
+      const i = Math.max(0, adim.findIndex((ms) => an % son < ms));
+      ad = `${this.fularsiz ? 'bathwalk' : 'walk'}${i}`;
+      if (this.ad === 'kino') url = kinoAdim[`../../assets/hazirlik/kres/kino-sola-yuru-yesil-${i}.webp`] ?? '';
+      ayna = this.saga ? -1 : 1;
+    } else {
+      const tablo = KARELER[this.ad][this.hal];
+      let yuz: Yuz = this.yuz ?? (this.ozel ? HAREKET_YUZU[this.ozel.ad] : this.el.classList.contains('el-korkak') ? 'uzgun' : 'dur');
+      if (this.sikili) yuz = 'sik';
+      else if (this.konusuyor && yuz !== 'sasir') {
+        if (agizAcik(t - this.konusBas)) yuz = 'konus';
+      } else if (yuz === 'dur') {
+        if (t > this.kirpZaman) {
+          yuz = 'kirp';
+          // bazen arka arkaya iki kez kırpar
+          if (t > this.kirpZaman + 130) this.kirpZaman = t + (Math.random() < 0.2 ? 160 : 2400 + Math.random() * 2600);
+        }
       }
-      return g;
+      ad = tablo[yuz] ?? tablo.dur;
+      if (this.hal === 'pofuduk' && !this.fularsiz) ad = 'pofuduk';
+      if (this.takimAd) {
+        // sert itişte tüyleri kabarmış oturan Mino
+        if (this.takimAd === 'sallan' && this.pof && this.ad === 'mino') ad = yuz === 'konus' ? 'mino-sallan-pofuduk-konus' : 'mino-sallan-pofuduk';
+        url = sallanan(ad);
+        boy = this.takimAd === 'kaydirak' ? '90%' : this.takimAd === 'otur' ? (this.ad === 'kino' ? '86%' : '90%') : '102%';
+      }
     }
-    return s.querySelector<SVGGElement>(`g[data-parca="${parca}"]`);
+    if (this.img.dataset.poz === ad) {
+      // yalnız yön değişmiş olabilir
+      const d = `translateX(-50%) scaleX(${ayna})`;
+      if (this.img.style.transform !== d) this.img.style.transform = d;
+      return;
+    }
+    this.img.dataset.poz = ad;
+    this.img.style.height = boy;
+    this.img.src = url || kare(ad);
+    this.img.style.transform = `translateX(-50%) scaleX(${ayna})`;
   }
 
+  /** Salıncakta, kaydırakta ya da yerde oturan kareler (null: ayakta) */
+  takim(ad: Takim | null) {
+    if (ad) void this.takimCoz(ad);
+    this.takimAd = ad;
+    this.kareCiz();
+  }
+  /** Oturan karelerin tümünü önceden çözer (binmeden önce çağrılır) */
+  takimCoz(ad: Takim) {
+    return Promise.all([...new Set([...Object.values(KARELER[this.ad][ad]), ...(this.ad === 'mino' && ad === 'sallan' ? ['mino-sallan-pofuduk-konus'] : [])])].map((a) => coz(sallanan(a) || kare(a)))).then(() => undefined);
+  }
+  /** Yüz: ms 0 ise kaldırılana kadar sürer; null normale döner */
+  ifade(ad: Yuz | null, ms = 0) {
+    this.yuz = ad;
+    this.yuzBitis = ms ? performance.now() + sure(ms) : Infinity;
+    this.kareCiz();
+  }
+  /** Şu an elle verilmiş yüz (yoksa null) */
+  get ifadeSu(): Yuz | null {
+    return this.yuz;
+  }
+
+  svg(): SVGSVGElement {
+    return this.ustSvg;
+  }
   bolge(b: Bolum): BolgeTanim | undefined {
     return this.bolgeler[b];
   }
@@ -223,22 +385,19 @@ export class Kisi {
   // ---------------------------------------------------------------- koordinat
   /** Çizim koordinatı → ekran (client) koordinatı */
   ekranda(x: number, y: number): [number, number] {
-    const s = this.svg();
-    const r = (s ?? this.kap).getBoundingClientRect();
+    const r = this.kap.getBoundingClientRect();
     const [vx, vy, vw, vh] = this.kutu;
     return [r.left + ((x - vx) / vw) * r.width, r.top + ((y - vy) / vh) * r.height];
   }
   /** Ekran → çizim koordinatı */
   cizimde(cx: number, cy: number): [number, number] {
-    const s = this.svg();
-    const r = (s ?? this.kap).getBoundingClientRect();
+    const r = this.kap.getBoundingClientRect();
     const [vx, vy, vw, vh] = this.kutu;
     return [vx + ((cx - r.left) / r.width) * vw, vy + ((cy - r.top) / r.height) * vh];
   }
   /** Çizim biriminin ekrandaki piksel karşılığı */
   birim(): number {
-    const r = (this.svg() ?? this.kap).getBoundingClientRect();
-    return r.width / this.kutu[2];
+    return this.kap.getBoundingClientRect().width / this.kutu[2];
   }
   /** Dokunulan bölüm (yakınlık: bölge yarıçapı × pay) */
   bolgeBul(cx: number, cy: number, pay = 1.25, sadece?: Bolum[]): Bolum | null {
@@ -258,55 +417,50 @@ export class Kisi {
   /** Bölümün ekrandaki merkezi */
   bolgeEkran(b: Bolum): [number, number] {
     const t = this.bolgeler[b];
-    if (!t) {
-      const r = this.kap.getBoundingClientRect();
-      return [r.left + r.width / 2, r.top + r.height / 2];
-    }
-    return this.ekranda(t.x, t.y);
+    if (t) return this.ekranda(t.x, t.y);
+    const r = this.kap.getBoundingClientRect();
+    return [r.left + r.width / 2, r.top + r.height / 2];
   }
 
   // ---------------------------------------------------------------- çamur, köpük, parıltı
   private sprite(b: Bolum, tur: string): SVGGElement | null {
-    return this.kap.querySelector<SVGGElement>(`g.bn-${tur}[data-bolum="${b}"]`);
+    return this.ustSvg.querySelector<SVGGElement>(`g.bn-${tur}[data-bolum="${b}"]`);
   }
 
   camurEkle(b: Bolum, tohum = 1) {
     const t = this.bolgeler[b];
-    const g = t && this.parcaG(t.parca);
-    if (!t || !g) return null;
-    const r = t.r * 1.05;
+    if (!t) return null;
+    const w = t.r * 2.5;
+    const yukseklik = w * (300 / 360);
     const e = svgEl('g', { class: 'bn-camur', 'data-bolum': b, 'data-bolge': `${this.ad}-${b}`, style: `transform-origin:${t.x}px ${t.y}px` });
-    e.innerHTML =
-      `<path d="${lekeYolu(t.x, t.y, r, tohum)}" fill="#8a5a33" stroke="#5a3620" stroke-width="${(r * 0.07).toFixed(0)}"/>` +
-      `<path d="${lekeYolu(t.x - r * 0.12, t.y - r * 0.1, r * 0.55, tohum + 3)}" fill="#a06c40"/>` +
-      `<circle cx="${t.x - r * 0.3}" cy="${t.y - r * 0.32}" r="${r * 0.12}" fill="#c89468"/>` +
-      `<circle cx="${t.x + r * 0.95}" cy="${t.y + r * 0.55}" r="${r * 0.16}" fill="#8a5a33" stroke="#5a3620" stroke-width="${(r * 0.05).toFixed(0)}"/>` +
-      `<circle cx="${t.x - r * 0.9}" cy="${t.y + r * 0.7}" r="${r * 0.1}" fill="#8a5a33"/>` +
-      `<circle class="bn-isabet" cx="${t.x}" cy="${t.y}" r="${t.r * 1.15}" fill="transparent"/>`;
-    g.append(e);
+    // üç ayrı leke; tek numaralı tohumda aynalanır: iki leke yan yana aynı görünmez
+    const resim = svgEl('image', { href: kare(`camur-${1 + (Math.abs(tohum) % 3)}`), x: t.x - w / 2, y: t.y - yukseklik / 2, width: w, height: yukseklik });
+    if (tohum % 2) resim.setAttribute('transform', `translate(${2 * t.x} 0) scale(-1 1)`);
+    e.append(resim, svgEl('circle', { class: 'bn-isabet', cx: t.x, cy: t.y, r: t.r * 1.15, fill: 'transparent' }));
+    this.ustSvg.append(e);
     return e;
   }
-
   camur(b: Bolum) {
     return this.sprite(b, 'camur');
   }
-
   /** Bu kişinin bütün çamur lekeleri */
   camurlar(): SVGGElement[] {
-    return [...this.kap.querySelectorAll<SVGGElement>('g.bn-camur')];
+    return [...this.ustSvg.querySelectorAll<SVGGElement>('g.bn-camur')];
   }
 
   /** Köpük: oran 0 (yok) … 1 (kabarık küme); ilk çağrıda oluşur */
   kopuk(b: Bolum, oran: number) {
+    const t = this.bolgeler[b];
+    if (!t) return;
     let e = this.sprite(b, 'kopuk');
     if (!e) {
-      const t = this.bolgeler[b];
-      const g = t && this.parcaG(t.parca);
-      if (!t || !g) return;
       e = svgEl('g', { class: 'bn-kopuk', 'data-bolum': b, style: `transform-origin:${t.x}px ${t.y}px` });
-      e.innerHTML = kopukHtml(t.x, t.y, t.r * 1.35, t.x % 7);
-      g.append(e);
+      e.append(svgEl('image', { x: t.x - 1.65 * t.r, y: t.y - 1.25 * t.r, width: t.r * 3.3, height: t.r * 2.5 }));
+      this.ustSvg.append(e);
     }
+    const img = e.querySelector('image')!;
+    const url = doktorCizim(`kopurme-${Math.min(5, Math.max(0, Math.floor(oran * 6)))}`);
+    if (img.getAttribute('href') !== url) img.setAttribute('href', url);
     e.style.setProperty('--k', oran.toFixed(3));
     // köpük büyüdükçe altındaki çamur kaybolur
     const c = this.camur(b);
@@ -318,215 +472,81 @@ export class Kisi {
   }
   /** Bütün köpük bölümleri */
   kopukluBolumler(): Bolum[] {
-    return [...this.kap.querySelectorAll<SVGGElement>('g.bn-kopuk')].filter((e) => Number(e.style.getPropertyValue('--k') || 0) > 0.02).map((e) => e.dataset.bolum as Bolum);
+    return [...this.ustSvg.querySelectorAll<SVGGElement>('g.bn-kopuk')].filter((e) => Number(e.style.getPropertyValue('--k') || 0) > 0.02).map((e) => e.dataset.bolum as Bolum);
   }
 
-  /** Bölge parlaması (3-4 yaş: nereyi ovalayacağı) */
+  /**
+   * Ovalanacak yer: oradaki çamurun (yoksa köpüğün) çevresinde beyaz ve pembe hat yanıp söner. Hat, aynı çizimin
+   * altına konan bir kopyanın gölgesidir (resim katmanında: SVG içine süzgeç iPad'de işlemiyor).
+   */
   parla(b: Bolum | null) {
-    this.kap.querySelectorAll('g.bn-parla').forEach((e) => e.remove());
-    if (!b) return;
+    const eski = this.ic.querySelector<HTMLImageElement>('img.bn-parla');
+    if (!b) return void eski?.remove();
     const t = this.bolgeler[b];
-    const g = t && this.parcaG(t.parca);
-    if (!t || !g) return;
-    const e = svgEl('g', { class: 'bn-parla', style: `transform-origin:${t.x}px ${t.y}px` });
-    e.innerHTML = `<circle cx="${t.x}" cy="${t.y}" r="${t.r * 1.05}" fill="rgba(255,236,120,.28)" stroke="#ffd84a" stroke-width="${t.r * 0.1}" stroke-dasharray="${t.r * 0.3} ${t.r * 0.18}"/>`;
-    g.append(e);
+    if (!t || eski?.dataset.bolum === b) return;
+    eski?.remove();
+    const c = this.camur(b);
+    const camurlu = !!c && Number(c.style.opacity || 1) > 0.3;
+    const kaynak = camurlu ? c.querySelector('image')?.getAttribute('href') : doktorCizim('kopurme-2');
+    const w = t.r * (camurlu ? 2.5 : 2.4);
+    const [vx, vy, vw, vh] = this.kutu;
+    const e = h('img.bn-parla', {
+      src: kaynak ?? '',
+      alt: '',
+      draggable: 'false',
+      'data-bolum': b,
+      style: `left:${(((t.x - vx) / vw) * 100).toFixed(2)}%;top:${(((t.y - vy) / vh) * 100).toFixed(2)}%;width:${((w / vw) * 100).toFixed(2)}%`,
+    });
+    this.ustSvg.before(e);
   }
 
-  /**
-   * Ovalamanın ilerleme halkası: bölgenin çevresinde dolan yeşil çember (0..1). b null: kaldırır.
-   * Çocuk ne kadar kaldığını görür; dolunca bölge biter.
-   */
-  ilerlemeCiz(b: Bolum | null, oran = 0) {
-    let e = this.kap.querySelector<SVGGElement>('g.bn-ilerleme');
-    if (!b) {
-      e?.remove();
-      return;
-    }
-    const t = this.bolgeler[b];
-    const g = t && this.parcaG(t.parca);
-    if (!t || !g) return;
-    const r = t.r * 1.3;
-    const cevre = 2 * Math.PI * r;
-    if (!e || e.dataset.bolum !== b) {
-      e?.remove();
-      e = svgEl('g', { class: 'bn-ilerleme', 'data-bolum': b });
-      e.innerHTML =
-        `<circle cx="${t.x}" cy="${t.y}" r="${r}" fill="none" stroke="rgba(255,255,255,.8)" stroke-width="${(t.r * 0.2).toFixed(0)}"/>` +
-        `<circle class="bn-ilerleme-dolu" cx="${t.x}" cy="${t.y}" r="${r}" fill="none" stroke="#4fc94a" stroke-width="${(t.r * 0.2).toFixed(0)}" stroke-linecap="round" stroke-dasharray="0 ${cevre.toFixed(0)}" transform="rotate(-90 ${t.x} ${t.y})"/>`;
-      g.append(e);
-    }
-    e.querySelector('.bn-ilerleme-dolu')?.setAttribute('stroke-dasharray', `${(cevre * Math.max(0, Math.min(1, oran))).toFixed(1)} ${cevre.toFixed(0)}`);
-  }
-
-  /**
-   * Mino'nun tek bir parçasının donuk kopyası (saklambaç: arkadan görünen kuyruk ucu 'q', dikizleyen kafa 'k').
-   * Asıl çizimle aynı kutu ve ölçek; yalnız o parça görünür (banyo.css → bn-klon-q / bn-klon-k).
-   */
-  minoKlon(parca: 'q' | 'k'): HTMLElement | null {
-    if (!this.mino) return null;
-    const k = this.mino.el.cloneNode(true) as HTMLElement;
-    for (const c of [...k.classList]) if (c.startsWith('ifade-') || c === 'gozkapali' || c === 'mutlu' || c === 'uyuyor') k.classList.remove(c);
-    for (const v of ['--govde', '--kafa', '--kuyruk', '--kol-sol', '--kol-sag']) k.style.setProperty(v, 'translate(0px, 0px)');
-    k.classList.add(`bn-klon-${parca}`);
-    // dokunma / test çemberleri ve parlamalar kopyada olmaz (asıl çizimde kalır)
-    k.querySelectorAll('.bn-bolge, .bn-isabet, .bn-ilerleme, .bn-parla, .mino-zzz').forEach((e) => e.remove());
-    return k;
+  /** Saklambaç: arkadan görünen kuyruk ('q') ya da dikizleyen kafa ('k'), aynı kutuda */
+  minoKlon(parca: 'q' | 'k'): HTMLElement {
+    return h(`img.bn-klon-${parca}`, { src: kare(parca === 'q' ? 'mino-kuyruk' : 'minobath0'), alt: '', draggable: 'false' });
   }
 
   /** Dokunma/test için görünmez bölge çemberleri (data-bolge) */
   isabetleriKur() {
     for (const [b, t] of Object.entries(this.bolgeler) as [Bolum, BolgeTanim][]) {
-      if (this.kap.querySelector(`circle.bn-bolge[data-bolge="${this.ad}-${b}"]`)) continue;
-      const g = this.parcaG(t.parca);
-      g?.append(svgEl('circle', { class: 'bn-bolge', 'data-bolge': `${this.ad}-${b}`, cx: t.x, cy: t.y, r: t.r * 0.7, fill: 'transparent' }));
+      if (this.ustSvg.querySelector(`circle.bn-bolge[data-bolge="${this.ad}-${b}"]`)) continue;
+      this.ustSvg.append(svgEl('circle', { class: 'bn-bolge', 'data-bolge': `${this.ad}-${b}`, cx: t.x, cy: t.y, r: t.r * 0.7, fill: 'transparent' }));
     }
   }
 
-  // ---------------------------------------------------------------- ıslaklık
-  /** Islak parlaklık (0 kuru … 1 sırılsıklam) ve damlayan su */
+  // ---------------------------------------------------------------- görünüm: ıslak, fular, pofuduk
+  /** Görünüm değişince kısa bir silkinme: kare birden değişmez */
+  private silkin() {
+    this.kareCiz();
+    this.ic.animate([{ scale: '1 1' }, { scale: '1.08 0.92' }, { scale: '0.96 1.04' }, { scale: '1 1' }], { duration: sure(380), easing: 'cubic-bezier(0.3, 1.4, 0.5, 1)' });
+  }
+  /** Islaklık: 0 kuru … 1 sırılsıklam (ıslak kareler) ve damlayan su */
   islak(oran: number) {
-    if (this.ad === 'mino') {
-      // Mino: gerçek sırılsıklam çizimi (hâl eki; damlalar ve ıslak parlamalar çizimin içinde)
-      this.islakOran = oran;
-      this.minoHalGuncelle();
-      this.gov.classList.toggle('damliyor', oran > 0.35);
-      this.gov.classList.toggle('bn-sirilsiklam', oran > 0.6);
-      return;
+    const su = oran > 0.2;
+    if (su !== this.su) {
+      this.su = su;
+      if (this.fularsiz) this.silkin();
     }
-    // Kino: ıslak parlamalar kodla (hâl çizimi yok)
-    let e = this.kap.querySelector<SVGGElement>('g.bn-islak-k');
-    if (!e && oran > 0) {
-      const kafa = this.parcaG('kafa');
-      const govde = this.parcaG('govde');
-      const parilti = (d: string, w: number) => `<path d="${d}" fill="none" stroke="#fff" stroke-width="${w}" stroke-linecap="round" opacity=".8"/>`;
-      e = svgEl('g', { class: 'bn-islak-k' });
-      e.innerHTML = parilti('M820 520 Q880 470 960 460', 24) + parilti('M1150 480 Q1210 500 1240 550', 16) + parilti('M760 860 Q770 950 820 990', 16);
-      const e2 = svgEl('g', { class: 'bn-islak-g' });
-      e2.innerHTML = parilti('M930 1330 Q920 1430 950 1520', 18) + parilti('M1110 1350 Q1120 1400 1110 1450', 12);
-      kafa?.append(e);
-      govde?.append(e2);
-    }
-    this.kap.querySelectorAll<SVGGElement>('g.bn-islak-k, g.bn-islak-g').forEach((g) => (g.style.opacity = String(oran)));
     this.gov.classList.toggle('damliyor', oran > 0.35);
-    this.kinoIslak = oran > 0.6;
+    this.gov.classList.toggle('bn-sirilsiklam', oran > 0.6);
   }
-
-  private islakOran = 0;
-  private pofOran = 0;
-  /**
-   * Mino'nun hâli (mino.ts → hal): kurulanırken ıslaklık azalıp kabarıklık arttıkça sırılsıklam → normal → pofuduk.
-   * Hâl değişince kısa bir "silkinme" (basılıp toparlanma) ile geçer.
-   */
-  private minoHalGuncelle() {
-    const m = this.mino;
-    if (!m) return;
-    const hal = this.pofOran > 0.3 ? 'pofuduk' : this.islakOran > 0.35 ? 'islak' : null;
-    if (hal === m.halAd) return;
-    void m.hal(hal).then(() => {
-      if (m.halAd !== hal) return;
-      this.kap.animate([{ scale: '1 1' }, { scale: '1.08 0.92' }, { scale: '0.96 1.04' }, { scale: '1 1' }], { duration: sure(380), easing: 'cubic-bezier(0.3, 1.4, 0.5, 1)' });
-    });
-  }
-
-  // ---------------------------------------------------------------- Mino'nun fuları
-  private fularYollari(): SVGElement[] {
-    const s = this.svg();
-    if (!s) return [];
-    // hâl eklerindeki (m-hal) aynı renkli burun yolları fular sayılmaz
-    return [...s.querySelectorAll<SVGElement>('path')].filter((e) => /^#(f03137|cd5b6b)$/i.test(e.getAttribute('fill') ?? '') && !e.closest('.m-hal'));
-  }
-  /** Fular takılı mı (Mino: çizimdeki fular; Kino: kodla takılan) */
+  /** Fular takılı mı */
   fular(takili: boolean) {
-    if (this.ad === 'kino') {
-      // Kino'nun çiziminde fuların altı (göğüs, yuvarlak boyun dolgusu) temiz: fular yalnız gizlenir.
-      // (Eskiden kodla konan köşeli göğüs yaması baş kalkınca — uluma — boyunda düz çizgili bir kutu gibi görünüyordu.)
-      const f = this.parcaG('fular') ?? this.kap.querySelector<SVGGElement>('g.bn-kino-fular');
-      if (f) f.style.visibility = takili ? '' : 'hidden';
-      return;
-    }
-    // yandan (profil) çizimdeki fular da (banyo.css → bn-fularsiz)
-    this.el.classList.toggle('bn-fularsiz', !takili);
-    const yollar = this.fularYollari();
-    yollar.forEach((e) => (e.style.display = takili ? '' : 'none'));
-    const s = this.svg();
-    let gogus = s?.querySelector('path.bn-gogus');
-    if (!takili && !gogus && yollar.length) {
-      // fular çıkınca: boynun altındaki koyu fular zemini krem göğüs tüyüyle örtülür
-      yollar[yollar.length - 1].insertAdjacentHTML(
-        'afterend',
-        `<path class="bn-gogus" d="M792 1206 Q1030 1262 1268 1206 Q1282 1250 1262 1296 Q1232 1318 1196 1316 Q1206 1356 1170 1376 Q1178 1420 1136 1438 Q1128 1486 1086 1494 Q1060 1536 1030 1520 Q1000 1536 974 1494 Q932 1486 924 1438 Q882 1420 890 1376 Q854 1356 864 1316 Q828 1318 798 1296 Q778 1250 792 1206 Z" fill="#e8dfd0" stroke="${K}" stroke-width="12" stroke-linejoin="round"/>`,
-      );
-      gogus = s?.querySelector('path.bn-gogus');
-    }
-    if (gogus) (gogus as SVGElement).style.display = takili ? 'none' : '';
-    // Hâl çizimlerinde (sırılsıklam, pofuduk) asıl kafa grubu — ve onunla göğüs yaması — gizlenir; fuların koyu
-    // zemini açıkta kalıyordu. Aynı yama hâl kafasının hemen altına da konur (yalnız hâl açıkken görünür; banyo.css).
-    let halGogus = s?.querySelector<SVGElement>('path.bn-gogus-hal');
-    if (!takili && !halGogus && gogus) {
-      const kafaHal = s?.querySelector<SVGGElement>(':scope > .k > .m-hal');
-      if (kafaHal) {
-        halGogus = gogus.cloneNode() as SVGElement;
-        halGogus.setAttribute('class', 'bn-gogus-hal');
-        halGogus.style.display = '';
-        kafaHal.before(halGogus);
-      }
-    }
-    if (halGogus) halGogus.style.display = takili ? 'none' : '';
+    if (this.fularsiz === !takili) return;
+    this.fularsiz = !takili;
+    this.silkin();
   }
   /** Fuların ekrandaki yeri */
   fularEkran(): [number, number] {
-    return this.ad === 'mino' ? this.ekranda(1030, 1330) : this.ekranda(...KINO_FULAR);
+    return this.ekranda(...BOYUN[this.ad]);
   }
-
-  // ---------------------------------------------------------------- pofuduk (Mino)
-  /** Kurulandıkça kabaran tüy topu: 0 yok … 1 kocaman pofuduk top */
+  /** Kurulandıkça kabaran tüy topu: 0 yok … 1 kocaman; taradıkça düşer */
   pofuduk(oran: number) {
-    if (this.mino) {
-      // Mino: gerçek pofuduk çizimi (hâl eki); taradıkça oran düşer, düzelince normal çizime döner
-      this.pofOran = oran;
-      this.minoHalGuncelle();
-      this.gov.classList.toggle('bn-kabarik', oran > 0.3);
-      return;
-    }
-    if (!this.pofEl) {
-      const tuy = Array.from({ length: 22 }, (_, i) => {
-        const a = (i / 22) * Math.PI * 2;
-        return `${(200 + Math.cos(a) * 176).toFixed(0)},${(200 + Math.sin(a) * 176).toFixed(0)}`;
-      });
-      let d = '';
-      tuy.forEach((p, i) => {
-        const [x, y] = p.split(',').map(Number);
-        const a = ((i + 0.5) / 22) * Math.PI * 2;
-        const ux = 200 + Math.cos(a) * 196;
-        const uy = 200 + Math.sin(a) * 196;
-        d += i === 0 ? `M${x} ${y}` : '';
-        const [nx, ny] = tuy[(i + 1) % 22].split(',').map(Number);
-        d += ` Q${ux.toFixed(0)} ${uy.toFixed(0)} ${nx} ${ny}`;
-      });
-      this.pofEl = h('div.bn-pofuduk', {
-        html: `<svg viewBox="0 0 400 400" aria-hidden="true">
-          <defs><radialGradient id="bnPof" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#ffc27a"/><stop offset=".7" stop-color="#fa9e3c"/><stop offset="1" stop-color="#e07a2e"/></radialGradient></defs>
-          <path d="${d}Z" fill="url(#bnPof)" stroke="${K}" stroke-width="7" stroke-linejoin="round"/>
-          <g fill="none" stroke="#e25b1c" stroke-width="7" stroke-linecap="round"><path d="M150 70 Q160 100 150 120"/><path d="M200 60 Q205 95 200 118"/><path d="M250 70 Q240 100 250 120"/></g>
-          <path d="M112 118 Q100 60 130 40 Q150 80 160 104 Z M288 118 Q300 60 270 40 Q250 80 240 104 Z" fill="#fa9e3c" stroke="${K}" stroke-width="7" stroke-linejoin="round"/>
-          <path d="M122 104 Q118 70 132 56 Q142 80 148 100 Z M278 104 Q282 70 268 56 Q258 80 252 100 Z" fill="#ee7683"/>
-          <ellipse cx="200" cy="232" rx="92" ry="62" fill="#fff1dc" opacity=".9"/>
-          <g><ellipse cx="160" cy="180" rx="30" ry="34" fill="#fff" stroke="${K}" stroke-width="6"/><circle cx="164" cy="184" r="21" fill="#3a1210"/><circle cx="156" cy="175" r="8" fill="#fff"/>
-          <ellipse cx="240" cy="180" rx="30" ry="34" fill="#fff" stroke="${K}" stroke-width="6"/><circle cx="236" cy="184" r="21" fill="#3a1210"/><circle cx="228" cy="175" r="8" fill="#fff"/></g>
-          <path d="M190 218 Q200 212 210 218 Q206 228 200 230 Q194 228 190 218 Z" fill="#ec7683" stroke="${K}" stroke-width="4"/>
-          <path d="M184 240 Q200 252 216 240" fill="none" stroke="${K}" stroke-width="6" stroke-linecap="round"/>
-          <path d="M70 150 Q90 130 110 140 M300 140 Q320 128 334 150" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity=".7"/>
-        </svg>`,
-      });
-      this.gov.append(this.pofEl);
-    }
-    this.pofEl.style.setProperty('--p', oran.toFixed(3));
-    this.pofEl.classList.toggle('gorunur', oran > 0.02);
-    this.gov.classList.toggle('bn-kabarik', oran > 0.02);
+    const pof = oran > 0.3;
+    if (pof === this.pof) return;
+    this.pof = pof;
+    this.gov.classList.toggle('bn-kabarik', pof);
+    this.silkin();
   }
-
-  // ---------------------------------------------------------------- saklanma
   /** Saklandı: tamamen görünmez (görünen kuyruk ucu / dikiz ayrı parçalardır; banyo.ts → sakliGoster) */
   sakla(acik: boolean) {
     this.el.classList.toggle('bn-sakli', acik);
@@ -557,9 +577,10 @@ export class Kisi {
 
   /**
    * (x, y) noktasına git (sahnenin %'si, y alttan). yay: zıplama yüksekliği (sahne yüksekliğinin %'si).
-   * Yalnız transform: yol katmanı kayar, sonra konum işlenir.
+   * Yürüyüş karesi alınan yola göre seçilir: patiler yerde kaymaz. Yürüyüş karesi olmayan görünümde (ıslak, pofuduk,
+   * fularsız Kino) küçük hoplamalarla gider. duz: sabit hızla (koşu).
    */
-  async git(x: number, y: number, ms = 800, yay = 0, egri = 'cubic-bezier(0.45, 0, 0.3, 1)', yandan = false) {
+  async git(x: number, y: number, ms = 800, yay = 0, egri = 'cubic-bezier(0.45, 0, 0.3, 1)', duz = false) {
     const kok = this.el.parentElement;
     if (!kok) return this.koy(x, y);
     this.hedef = x;
@@ -568,48 +589,45 @@ export class Kisi {
     const H = kok.clientHeight;
     const dx = ((x - this.x) / 100) * W;
     const dy = (-(y - this.y) / 100) * H;
-    // Mino yandan yürür / koşar: profil iskeleti, adım hızı yola göre (pati yerde kaymaz)
-    if (yandan && !yay && this.yuruyen && Math.abs(dx) > this.el.offsetWidth * 0.15) {
-      const dongu = (Math.abs(dx) / Math.max(1, this.el.offsetWidth)) * (MINO_KUTU_GENISLIK / MINO_DONGU_YOLU);
-      this.yuruyen.el.classList.toggle('sola', dx < 0);
-      if (this.yuruyen.yuru(Math.min(4.5, Math.max(1.2, dongu / Math.max(0.1, sure(ms) / 1000))))) {
-        const a = this.yol.animate([{ transform: 'translate(0, 0)' }, { transform: `translate(${dx}px, ${dy}px)` }], { duration: sure(ms), easing: 'linear', fill: 'forwards' });
-        await a.finished.catch(() => undefined);
-        this.yuruyen.dur();
-        this.koy(x, y);
-        a.cancel();
-        return;
+    const en = Math.max(1, this.el.offsetWidth);
+    const yatay = Math.abs(dx) / en;
+    const adimla = !yay && yatay > 0.3 && this.yuruyebilir;
+    const hopla = !yay && !adimla && yatay > 0.08 && !AZ_HAREKET && !this.takimAd;
+    const p = (u: number, yukari = 0) => `translate(${(dx * u).toFixed(1)}px, ${(dy * u - yukari).toFixed(1)}px)`;
+    let yol: Keyframe[];
+    if (yay) yol = [kf(p(0)), kf(p(0.5, (yay / 100) * H), 0.5), kf(p(1))];
+    else if (hopla) {
+      const n = Math.max(1, Math.min(Math.round(yatay / 0.4), Math.max(1, Math.round(ms / 260))));
+      const boy = Math.min(en * 0.09, 14);
+      yol = [];
+      for (let i = 0; i < n; i++) {
+        yol.push({ transform: p(i / n), offset: i / n, easing: 'ease-out' }, { transform: p((i + 0.5) / n, boy), offset: (i + 0.5) / n, easing: 'ease-in' });
       }
-    }
-    const yh = (yay / 100) * H;
-    const kf: Keyframe[] = yay
-      ? [
-          { transform: 'translate(0, 0)' },
-          { transform: `translate(${dx * 0.5}px, ${dy * 0.5 - yh}px)`, offset: 0.5 },
-          { transform: `translate(${dx}px, ${dy}px)` },
-        ]
-      : [{ transform: 'translate(0, 0)' }, { transform: `translate(${dx}px, ${dy}px)` }];
+      yol.push(kf(p(1), 1));
+      void this.gov
+        .animate([kf('scale(1.05, 0.94)'), kf('scale(0.97, 1.05)', 0.5), kf('scale(1.05, 0.94)')], { duration: sure(ms / n), iterations: n })
+        .finished.catch(() => undefined);
+    } else yol = [kf(p(0)), kf(p(1))];
     if (yay) {
       // havada uzar, inişte basılır
       void this.gov
-        .animate(
-          [
-            { transform: 'scale(1.12, 0.86)', offset: 0 },
-            { transform: 'scale(0.9, 1.12)', offset: 0.25 },
-            { transform: 'scale(1, 1)', offset: 0.55 },
-            { transform: 'scale(0.94, 1.08)', offset: 0.85 },
-            { transform: 'scale(1.16, 0.84)', offset: 0.95 },
-            { transform: 'scale(1, 1)' },
-          ],
-          { duration: sure(ms * 1.1), easing: 'linear' },
-        )
+        .animate([kf('scale(1.12, 0.86)', 0), kf('scale(0.9, 1.12)', 0.25), kf('scale(1, 1)', 0.55), kf('scale(0.94, 1.08)', 0.85), kf('scale(1.16, 0.84)', 0.95), kf('scale(1, 1)')], {
+          duration: sure(ms * 1.1),
+          easing: 'linear',
+        })
         .finished.catch(() => undefined);
     }
-    const a = this.yol.animate(kf, { duration: sure(ms), easing: yay ? 'linear' : egri, fill: 'forwards' });
-    if (this.kar && !yay) void this.kar.oynat('yuru', ms);
+    const a = this.yol.animate(yol, { duration: sure(ms), easing: yay || hopla || (adimla && duz) ? 'linear' : egri, fill: 'forwards' });
+    if (adimla) {
+      this.saga = dx > 0;
+      this.yuruYol = yatay;
+      this.yuruAnim = a;
+    }
     await a.finished.catch(() => undefined);
+    if (this.yuruAnim === a) this.yuruAnim = null;
     this.koy(x, y);
     a.cancel();
+    this.kareCiz();
   }
 
   /** Esneyip basılan zıplama (yerinde) */
@@ -618,14 +636,14 @@ export class Kisi {
     return this.gov
       .animate(
         [
-          { transform: 'translateY(0) scale(1, 1)' },
-          { transform: 'translateY(0) scale(1.14, 0.84)', offset: 0.18 },
-          { transform: `translateY(-${y * 0.85}%) scale(0.9, 1.12)`, offset: 0.38 },
-          { transform: `translateY(-${y}%) scale(1, 1)`, offset: 0.5 },
-          { transform: `translateY(-${y * 0.3}%) scale(0.94, 1.08)`, offset: 0.66 },
-          { transform: 'translateY(0) scale(1.18, 0.82)', offset: 0.76 },
-          { transform: 'translateY(0) scale(0.97, 1.04)', offset: 0.9 },
-          { transform: 'translateY(0) scale(1, 1)' },
+          kf('translateY(0) scale(1, 1)'),
+          kf('translateY(0) scale(1.14, 0.84)', 0.18),
+          kf(`translateY(-${y * 0.85}%) scale(0.9, 1.12)`, 0.38),
+          kf(`translateY(-${y}%) scale(1, 1)`, 0.5),
+          kf(`translateY(-${y * 0.3}%) scale(0.94, 1.08)`, 0.66),
+          kf('translateY(0) scale(1.18, 0.82)', 0.76),
+          kf('translateY(0) scale(0.97, 1.04)', 0.9),
+          kf('translateY(0) scale(1, 1)'),
         ],
         { duration: sure(ms), easing: 'cubic-bezier(0.45, 0, 0.3, 1)' },
       )
@@ -635,15 +653,15 @@ export class Kisi {
   /** Titreme (soğuk, ıslak "Brrr") */
   titre(ms = 700) {
     if (AZ_HAREKET) return Promise.resolve();
-    const kf: Keyframe[] = Array.from({ length: 11 }, (_, i) => ({ transform: `translateX(${i % 2 ? 2.2 : -2.2}%) rotate(${i % 2 ? 1 : -1}deg)` }));
-    kf.push({ transform: 'none' });
-    return this.gov.animate(kf, { duration: sure(ms), easing: 'linear' }).finished.catch(() => undefined);
+    const k: Keyframe[] = Array.from({ length: 11 }, (_, i) => kf(`translateX(${i % 2 ? 2.2 : -2.2}%) rotate(${i % 2 ? 1 : -1}deg)`));
+    k.push(kf('none'));
+    return this.gov.animate(k, { duration: sure(ms), easing: 'linear' }).finished.catch(() => undefined);
   }
 
   /** Kısa esneyip toparlanma (dokunuş tepkisi) */
   kipir() {
     return this.gov
-      .animate([{ transform: 'scale(1)' }, { transform: 'scale(1.06, 0.93)' }, { transform: 'scale(0.97, 1.04)' }, { transform: 'scale(1)' }], { duration: sure(380), easing: 'ease-out' })
+      .animate([kf('scale(1)'), kf('scale(1.06, 0.93)'), kf('scale(0.97, 1.04)'), kf('scale(1)')], { duration: sure(380), easing: 'ease-out' })
       .finished.catch(() => undefined);
   }
 
@@ -657,249 +675,105 @@ export class Kisi {
     this.balonEl.classList.remove('acik');
   }
 
-  /** Mino tepkisi (Kino'da karşılığı) */
+  /** Gövde hareketini oynatır (ms 0: durdurulana kadar) */
+  private oynat(ad: string, ms: number, yon = 1) {
+    this.hareketAnim?.cancel();
+    this.hareketAnim = null;
+    const g = AZ_HAREKET ? null : govdeHareketi(ad, yon);
+    if (!g) return;
+    const tek = g.ms || ms || 1000;
+    this.hareketAnim = this.ic.animate(g.k, {
+      duration: sure(tek),
+      iterations: ms ? Math.max(1, Math.round(ms / tek)) : Infinity,
+      easing: g.egri ?? 'ease-in-out',
+    });
+  }
+
+  /** Kısa tepki: yüzü ve gövde hareketi */
   tepki(t: Tepki, sn?: number) {
-    if (this.mino) {
-      this.mino.tepki(t, sn);
-      // hâl çizimi açıkken ifade eki (normal kafaya göre kesilmiş) hâl kafasının üstünde yamalı duruyor: gösterme
-      if (this.mino.halAd && HAL_IFADESIZ.has(t)) void this.mino.ifade(null);
-    } else if (this.kar) {
-      const es: Partial<Record<Tepki, () => void>> = {
-        // Kino'nun kendi sevinci ve dansı (karakterin "kovala" dansında kuyruk tam tur dönüyor, kopuk görünüyordu)
-        zipla: () => this.kinoOynat('sevin', 900),
-        dans: () => this.kinoOynat('dans', 1600),
-        sasir: () => this.kinoOynat('kulakDik', 900),
-        hayir: () => void this.kar!.oynat('hayir', 700),
-        evet: () => void this.kar!.oynat('huy', 900),
-        gidik: () => this.kinoOynat('tekme', 1200),
-      };
-      (es[t] ?? (() => void this.kar!.oynat('huy', 900)))();
-    }
+    const ms = (sn ?? (t === 'dans' ? 1.6 : t === 'gidik' ? 1.2 : 0.9)) * 1000;
+    this.ifade(TEPKI_YUZU[t] ?? 'sevinc', ms);
+    this.oynat(t, ms);
+  }
+
+  /** Konuşuyor: ağız düzensiz aralıklarla açılıp kapanır */
+  konus(acik: boolean) {
+    if (acik && !this.konusuyor) this.konusBas = performance.now();
+    this.konusuyor = acik;
+    this.kareCiz();
+  }
+  /** Gözler sımsıkı kapalı (köpük kaçmasın, kulak tıkama) */
+  gozSik(acik: boolean) {
+    this.sikili = acik;
+    this.kareCiz();
   }
 
   // ---------------------------------------------------------------- Kino'ya özel
-  /** Kino konuşuyor: ağız açılıp kapanır (iskeletin agiz-acik katmanı), kafa hafif sallanır */
-  konus(acik: boolean) {
-    this.kinoKonus = acik;
-    this.kar?.konus(acik);
+  /** Hareket ve yüzü (ms 0: kinoDur'a kadar) */
+  private vedaSonu = 0;
+  kopugeVeda() {
+    if (!diziOynat(this.img, 'kino-veda', [120, 100, 100, 100, 100, 130, 100, 160, 100, 100, 100, 190])) {
+      this.kinoOynat('coskulu', 1400);
+      return;
+    }
+    this.hareketAnim?.cancel();
+    this.img.dataset.poz = 'kino-veda';
+    this.vedaSonu = performance.now() + 1400;
   }
-  /** Ağız açık (uluma, su içme): 0..1 */
-  agiz(acik: number) {
-    this.kinoAgiz = acik;
-  }
-  /** Gözler sıkıca kapalı (köpük kaçmasın) */
-  gozKapali = false;
-  /** İkisi için de "gözler sıkıca kapalı" (Mino: ifade eki olmadan, ıslak / pofuduk hâlde de temiz) */
-  gozSik(acik: boolean) {
-    if (this.mino) this.mino.gozZorla = acik;
-    else this.gozKapali = acik;
-  }
-  /** Kino'ya özel hareket (ms; 0 = durdurana kadar) */
+
   kinoOynat(ad: KinoHareket, ms = 1000, yon = 1) {
-    if (!this.kar) return;
-    this.ozel = { ad, bas: performance.now() / 1000, sure: ms ? (TEST_MODU ? 0.03 : ms / 1000) : Infinity, yon };
-    // hareketin yüzü (çizilmiş ifade): coşku → heyecan, uluma → uluma, titreme → titreme
-    const oto = KINO_OTO_IFADE[ad];
-    if (oto) {
-      this.kar.ifade(oto, ms);
-      this.otoIfade = oto;
-    } else this.otoIfadeBitir();
+    this.yuz = null;
+    this.ozel = { ad, bitis: ms ? performance.now() + (TEST_MODU ? 30 : ms) : Infinity };
+    this.oynat(ad, ms, yon);
+    this.kareCiz();
   }
   kinoDur() {
     this.ozel = null;
-    this.otoIfadeBitir();
+    this.yuz = null;
+    this.hareketAnim?.cancel();
+    this.hareketAnim = null;
+    this.kareCiz();
   }
-  /** Hareketin kendiliğinden açtığı ifade hâlâ duruyorsa kapatır (elle verilen ifadeye dokunmaz) */
-  private otoIfadeBitir() {
-    if (this.otoIfade && this.kar?.ifadeSu === this.otoIfade) this.kar.ifade(null);
-    this.otoIfade = null;
-  }
-  private otoIfade: KinoIfade | null = null;
-
-  /**
-   * Kino'nun yüz ifadesi (iskeletin çizilmiş ekleri; ekip/kino/IFADELER.md): gözler, ağız ve dil yerine ifade
-   * çizimi. ms: süre (0: kaldırılana kadar); null normale döner.
-   */
-  kinoIfade(ad: KinoIfade | null, ms = 0) {
-    this.kar?.ifade(ad, ms);
-    this.otoIfade = null;
-  }
-
-  /**
-   * Kino'nun köpük saçı (çizilmiş kopuk-sac eki; hiçbir şeyi gizlemez). sekil: 0 kabarık, 1 geniş taç, 2 uzun tepe
-   * (aynı çizim farklı esnetilir); null kaldırır.
-   */
-  kopukSac(sekil: number | null) {
-    const kar = this.kar;
-    if (!kar) return;
-    kar.ek('kopuk-sac', sekil !== null);
-    this.sacSekil = sekil;
-    const g = this.parcaG('kopuk-sac');
-    if (!g || sekil === null) return;
-    let ic = g.querySelector<SVGGElement>(':scope > g.bn-sac-ic');
-    if (!ic) {
-      ic = svgEl('g', { class: 'bn-sac-ic' });
-      ic.append(...[...g.childNodes]);
-      g.append(ic);
-    }
-    const [sx, sy] = SAC_SEKIL[sekil % SAC_SEKIL.length];
-    ic.style.transform = `scale(${sx}, ${sy})`;
-    ic.animate([{ scale: '0.6' }, { scale: '1.12' }, { scale: '1' }], { duration: sure(380), easing: 'cubic-bezier(0.3, 1.6, 0.5, 1)' });
-  }
-  /** Köpük saç takılı mı (null: yok) */
-  sacSekil: number | null = null;
   get kinoHareket() {
     return this.ozel?.ad ?? null;
   }
+  kinoIfade(ad: KinoIfade | null, ms = 0) {
+    this.ifade(ad && IFADE_YUZU[ad], ms);
+  }
 
-  /** Parçanın üstüne SVG ekle (ör. buz sarkıtı, köpük sakal, köpük saç). Döner: grup */
-  ekle(parca: string, sinif: string, html: string): SVGGElement | null {
-    const g = this.parcaG(parca);
-    if (!g) return null;
-    const e = svgEl('g', { class: sinif }, html);
-    g.append(e);
+  /** Köpük taç takılı mı ve şekli (null: yok) */
+  sacSekil: number | null = null;
+  /** Kino'nun köpük tacı: 0 kabarık, 1 geniş taç, 2 uzun tepe (aynı çizimin üç esnemesi); null kaldırır */
+  kopukSac(sekil: number | null) {
+    this.sacSekil = sekil;
+    const eski = this.ustSvg.querySelector<SVGGElement>('g.bn-sac');
+    if (sekil === null) return void eski?.remove();
+    const SEKIL: [number, number][] = [
+      [1, 1.25],
+      [1.25, 1],
+      [0.8, 1.75],
+    ];
+    const g = eski ?? this.ekle('bn-sac', kare('kopuk-tac'), { x: 1068, y: 175, w: 660, h: 231 });
+    const [sx, sy] = SEKIL[sekil % SEKIL.length];
+    g.style.transformOrigin = '1068px 285px';
+    g.style.transform = `scale(${sx}, ${sy})`;
+    g.animate([{ scale: '0.6' }, { scale: '1.12' }, { scale: '1' }], { duration: sure(380), easing: 'cubic-bezier(0.3, 1.6, 0.5, 1)' });
+  }
+
+  /** Üstüne bir çizim takar (buz, köpük sakal, eldiven şapka …): merkez, en ve boy çizim koordinatında */
+  ekle(sinif: string, url: string, k: EkKutu): SVGGElement {
+    const e = svgEl('g', { class: sinif });
+    const im = svgEl('image', { href: url, x: k.x - k.w / 2, y: k.y - k.h / 2, width: k.w, height: k.h });
+    if (k.aci) im.setAttribute('transform', `rotate(${k.aci} ${k.x} ${k.y})`);
+    e.append(im);
+    this.ustSvg.append(e);
     return e;
   }
 
-  private dilSon: boolean | null = null;
-  private kinoPoz(p: Poz, _t: number) {
-    const simdi = performance.now() / 1000;
-    const S = Math.sin;
-    /** kulak ekle: + = dışa açılır / kalkar, − = sarkar */
-    const kulak = (sol: number, sag = sol) => {
-      p.kulakSol += KULAK_DIS * sol;
-      p.kulakSag += KULAK_DIS * sag;
-    };
-    // ıslakken kulaklar sarkık
-    if (this.kinoIslak) kulak(-12);
-    if (this.gozKapali) p.gozKapali = true;
-    let agiz = this.kinoAgiz;
-    let dil = false;
-    if (this.kinoKonus) p.kafaY -= 0.6 * Math.abs(S(simdi * 9));
-    const o = this.ozel;
-    if (o) {
-      const u = (simdi - o.bas) / o.sure;
-      if (u >= 1) this.ozel = null;
-      else {
-        const z = o.sure === Infinity ? Math.min(1, (simdi - o.bas) / 0.2) : Math.min(1, u / 0.12, (1 - u) / 0.12);
-        const t = simdi - o.bas;
-        const az = AZ_HAREKET ? 0.3 : 1;
-        switch (o.ad) {
-          case 'silkelen':
-            // kulaklar pervane gibi, gövde iki yana
-            p.don += 12 * S(t * 38) * z * az;
-            p.x += 2.5 * S(t * 38) * z * az;
-            kulak(18 * S(t * 44) * z * az, 18 * S(t * 44 + 1.2) * z * az);
-            p.kuyruk += 40 * S(t * 36) * z;
-            p.gozKapali = z > 0.4;
-            p.sx *= 1 + 0.04 * S(t * 76) * z;
-            break;
-          case 'ulu':
-            // baş yukarı (≈ −15°; uluma ifadesiyle)
-            p.kafaY -= 3 * z;
-            p.kafa -= 8 * z;
-            p.sy *= 1 + 0.05 * z;
-            kulak((this.kinoKulakYon * 20 + 4 * S(t * 11)) * z, (this.kinoKulakYon * 20 + 4 * S(t * 11 + 1)) * z);
-            p.gozKapali = z > 0.5;
-            agiz = Math.max(agiz, z);
-            break;
-          case 'dinle':
-            // çocuğun sesini dinlerken sessizce "şarkıya hazırlanır"
-            p.kafaY -= 1.5 * z;
-            kulak(this.kinoKulakYon * 18 * z);
-            agiz = Math.max(agiz, 0.6 * z);
-            break;
-          case 'titre':
-            p.x += 1.3 * S(t * 70) * z * az;
-            kulak(-14 * z);
-            p.kolSol -= 4 * z;
-            p.kolSag -= 4 * z;
-            break;
-          case 'tekme':
-            // gıdık: refleksle pat pat (gövde sekerek, pati vurur)
-            p.y -= 3 * Math.abs(S(t * 22)) * z;
-            p.kolSag += 40 * Math.abs(S(t * 22)) * z;
-            p.kuyruk += 30 * S(t * 30) * z;
-            p.don -= 4 * z;
-            p.gozKapali = true;
-            dil = true;
-            break;
-          case 'coskulu':
-            p.kuyruk += 45 * S(t * 32) * z;
-            kulak(12 * Math.abs(S(t * 9)) * z, 12 * Math.abs(S(t * 9 + 0.5)) * z);
-            p.y -= 4 * Math.abs(S(t * 9)) * z * az;
-            dil = true;
-            break;
-          case 'yuz':
-            p.kolSol += (30 + 30 * S(t * 9)) * z;
-            p.kolSag += (30 - 30 * S(t * 9)) * z;
-            p.don += 5 * S(t * 4.5) * z;
-            p.kuyruk += 25 * S(t * 14) * z;
-            dil = true;
-            break;
-          case 'kulakDik':
-            kulak(24 * z);
-            p.y -= 3 * z;
-            break;
-          case 'ic':
-            p.kafaY -= 2 * z;
-            agiz = Math.max(agiz, 0.8 * z);
-            p.gozKapali = true;
-            break;
-          case 'bak':
-            p.kafa += 9 * z * o.yon;
-            kulak(6 * z);
-            break;
-          case 'dans': {
-            // sevinç dansı: iki yana sallanarak hoplar, kollar sırayla kalkar, kuyruk pervane gibi sallanır (dönmez)
-            const hop = Math.abs(S(t * 9));
-            p.y -= 9 * hop * z * az;
-            p.don += 6 * S(t * 4.5) * z * az;
-            p.kafa -= 4 * S(t * 4.5 + 0.6) * z;
-            p.kolSol += (14 + 22 * Math.max(0, S(t * 9))) * z;
-            p.kolSag += (14 + 22 * Math.max(0, -S(t * 9))) * z;
-            p.kuyruk += 40 * S(t * 30) * z;
-            kulak(14 * S(t * 18) * z, 14 * S(t * 18 + 1) * z);
-            dil = true;
-            break;
-          }
-          case 'sevin': {
-            // kısa sevinç: iki hop, kollar havada, kuyruk sallanır
-            const hop = Math.abs(S(u * Math.PI * 2));
-            p.y -= 12 * hop * z * az;
-            p.sy *= 1 + 0.04 * hop * z;
-            p.kolSol += 34 * z;
-            p.kolSag += 34 * z;
-            p.kuyruk += 35 * S(t * 30) * z;
-            kulak(16 * hop * z);
-            dil = true;
-            break;
-          }
-        }
-      }
-    }
-    // kol, kulak, kuyruk sınırları kişilikte (src/karakter/kisilik.ts → kino): çizimin kesik yerleri açılmasın
-    p.agizAcik = Math.max(p.agizAcik, agiz > 0.5 ? 1 : 0);
-    // kodla çizilen ağız / dil (iskelette yoksa); iskeletin "dil-disarida" katmanı
-    const ag = this.kap.querySelector<SVGGElement>('g.bn-kino-agiz');
-    if (ag) ag.style.opacity = agiz > 0.5 || (this.kinoKonus && S(simdi * 18) > 0) ? '1' : '0';
-    // çizilmiş ifade açıkken (kendi ağzı ve dili var) dışarıdaki dil gösterilmez
-    const dilGoster = dil && agiz <= 0.5 && !this.kinoKonus && !this.kar?.ifadeSu;
-    if (dilGoster !== this.dilSon) {
-      this.dilSon = dilGoster;
-      // iskeletin eki Karakter'den açılır (ağzın kendi dili o sırada gizlenir); kodla çizilen yedek elle
-      if (this.parcaG('dil-disarida')) this.kar?.ek('dil-disarida', dilGoster);
-      else {
-        const dl = this.kap.querySelector<SVGGElement>('g.bn-kino-dil');
-        if (dl) dl.style.opacity = dilGoster ? '1' : '0';
-      }
-    }
-  }
-
   kapat() {
-    if (this.yuruyen) this.yuruyen.kapat();
-    else this.mino?.kapat();
-    this.kar?.kapat();
+    diziKes(this.img);
+    window.clearInterval(this.saat);
+    this.hareketAnim?.cancel();
   }
 }
 

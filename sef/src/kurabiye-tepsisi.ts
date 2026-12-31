@@ -1,14 +1,15 @@
 import {h} from '../../src/ui/dom';
-import {dugme,ikon} from './gorsel';
+import {dugme} from './gorsel';
+import {izIsle} from './tatli-hareket';
 import {kalipAdi,type KurabiyeSekli} from './tatli-ekonomi';
-import {jest,merkez,icinde,hareket,type Nokta} from './hareket';
+import {jest,merkez,icinde,hareket,zaman,type Nokta} from './hareket';
 import './kurabiye-tepsisi.css';
 
 export const kremalar={cilek:{ad:'Çilek',renk:'#f47896'},kakao:{ad:'Kakao',renk:'#77442e'},vanilya:{ad:'Vanilya',renk:'#fff4ca'}} as const;
 export type Krema=keyof typeof kremalar;
 interface Cizgi {tat:Krema;noktalar:Nokta[]}
 const eskiKesimYerleri=[{x:.25,y:.47},{x:.51,y:.62},{x:.76,y:.40}];
-export interface KurabiyeTepsisi {kesimler?:Nokta[];adet:number;aktarilan:number;secili:number;krema:Krema;izler:Cizgi[][]}
+export interface KurabiyeTepsisi {cig?:boolean;kesimler?:Nokta[];hamurBaslangici?:number;adet:number;aktarilan:number;secili:number;krema:Krema;izler:Cizgi[][]}
 export const istenenKrema=(sekil:KurabiyeSekli):Krema=>({yildiz:'cilek',kalp:'kakao',yuvarlak:'vanilya'})[sekil] as Krema;
 export function kurabiyeTepsisiniOku(v:Partial<KurabiyeTepsisi>|undefined,adet=0):KurabiyeTepsisi{
   const say=(n:unknown,tavan:number)=>typeof n==='number'&&Number.isFinite(n)?Math.min(tavan,Math.max(0,Math.round(n))):0;
@@ -18,7 +19,11 @@ export function kurabiyeTepsisiniOku(v:Partial<KurabiyeTepsisi>|undefined,adet=0
     const p=v?.kesimler?.[i];
     return p&&Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.x>=0&&p.x<=1&&p.y>=0&&p.y<=1?{x:p.x,y:p.y}:{...eskiKesimYerleri[i]};
   });
-  return {kesimler,adet:adetSayisi,aktarilan:v?say(v.aktarilan,7):0,secili:say(v?.secili,2),krema:gecerli(v?.krema)?v.krema:'cilek',
+  const aktarilan=say(v?.aktarilan,(1<<adetSayisi)-1);
+  const ilk=say(v?.hamurBaslangici,Math.min(2,adetSayisi));
+  const onceki=(1<<ilk)-1;
+  return {...(v?.cig===true?{cig:true}:{}),kesimler,adet:adetSayisi,aktarilan,
+    ...(ilk&&(aktarilan&onceki)===onceki?{hamurBaslangici:ilk}:{}),secili:say(v?.secili,2),krema:gecerli(v?.krema)?v.krema:'cilek',
     izler:Array.from({length:3},(_,i)=>Array.isArray(v?.izler?.[i])?v.izler[i].slice(0,12).flatMap(c=>{
       if(!c||!gecerli(c.tat)||!Array.isArray(c.noktalar))return [];
       const noktalar=c.noktalar.slice(0,72).filter(n=>n&&Number.isFinite(n.x)&&Number.isFinite(n.y)).map(n=>({x:say(n.x,100),y:say(n.y,100)}));
@@ -44,7 +49,7 @@ export function kremaFisi(sekil:KurabiyeSekli){
   const k=istenenKrema(sekil);
   return h('span.kb-fis',{role:'img','aria-label':kremalar[k].ad+' kreması'},kremaTorbasi(k));
 }
-const dosyalar=import.meta.glob<string>(['../../assets/sef/kurabiye/*.webp','../../assets/sef/tatli/{krema-torbasi,kurabiye-*-cig,kurabiye-*-altin}.webp','../../assets/pasta/kalip-*-1.webp'],{eager:true,query:'?url',import:'default'});
+const dosyalar=import.meta.glob<string>(['../../assets/sef/kurabiye/*.webp','../../assets/sef/firin/{hamur,merdane}.webp','../../assets/sef/tatli/{krema-torbasi,kurabiye-*-cig,kurabiye-*-altin}.webp','../../assets/pasta/kalip-*-1.webp'],{eager:true,query:'?url',import:'default'});
 const adres=(yol:string)=>dosyalar['../../assets/'+yol+'.webp'];
 const img=(yol:string,sinif='')=>h('img',{src:adres(yol),class:sinif,alt:'',draggable:'false'});
 const zemini=(sekil:KurabiyeSekli,cig:boolean)=>(sekil==='yildiz'?'sef/kurabiye/yildiz-':'sef/tatli/kurabiye-'+sekil+'-')+(cig?'cig':'altin');
@@ -68,7 +73,7 @@ export function tekKurabiye(sekil:KurabiyeSekli,cig=false,izler:Cizgi[]=[]){
   const desen=h('span.kb-desen',{},izKatmani(izler));desen.style.maskImage='url("'+adres(yol)+'")';kap.append(desen);
   return kap;
 }
-export function kurabiyeDizisi(sekil:KurabiyeSekli,tepsi:KurabiyeTepsisi,cig=false){
+export function kurabiyeDizisi(sekil:KurabiyeSekli,tepsi:KurabiyeTepsisi,cig=!!tepsi.cig){
   return h('span.kb-dizi',{'aria-label':'Üç '+kalipAdi[sekil].toLocaleLowerCase('tr')+' kurabiye'},...Array.from({length:3},(_,i)=>tekKurabiye(sekil,cig,tepsi.izler[i])));
 }
 export function kalipBas(sekil:KurabiyeSekli,t:KurabiyeTepsisi,kaydet:()=>void,ileri:()=>void){
@@ -100,7 +105,8 @@ export function kalipBas(sekil:KurabiyeSekli,t:KurabiyeTepsisi,kaydet:()=>void,i
         const w=hamurAlfasi.width,h=hamurAlfasi.height;
         if(hamurAlfasi.data[(Math.floor(y*h)*w+Math.floor(x*w))*4+3]<185)return 'kenar';
       }
-      for(const eski of yerler){
+      for(let i=t.hamurBaslangici??0;i<yerler.length;i++){
+        const eski=yerler[i];
         const sx=(x-eski.x)/en+.5,sy=(y-eski.y)/boy+.5;
         if(sx>=0&&sx<1&&sy>=0&&sy<1&&kalipAlfasi&&kalipAlfasi.data[(Math.floor(sy*48)*48+Math.floor(sx*48))*4+3]>120)return 'kesik';
       }
@@ -112,7 +118,7 @@ export function kalipBas(sekil:KurabiyeSekli,t:KurabiyeTepsisi,kaydet:()=>void,i
     const onerilen=eskiKesimYerleri[t.adet];
     if(!kullanilabilir(onerilen))return onerilen;
     for(let y=.25;y<.8;y+=.05)for(let x=.16;x<.87;x+=.04)if(!kullanilabilir({x,y}))return {x,y};
-    return onerilen;
+    return undefined;
   }
   function hamuruGoster(){
     const kenarResmi=kesimKenari;
@@ -123,6 +129,7 @@ export function kalipBas(sekil:KurabiyeSekli,t:KurabiyeTepsisi,kaydet:()=>void,i
     const en=w*parcaEni;
     const kenar=en*.013;
     yerler.forEach(({x,y},i)=>{
+      if(i<(t.hamurBaslangici??0))return;
       if(i!==elde&&!(t.aktarilan&(1<<i)))return;
       const sol=x*w-en/2,ust=y*h-en/2;
       ciz.drawImage(kenarResmi,sol-kenar,ust-kenar*.5,en+kenar*2,en+kenar*2);
@@ -150,8 +157,13 @@ export function kalipBas(sekil:KurabiyeSekli,t:KurabiyeTepsisi,kaydet:()=>void,i
     kenar.fillStyle='#3b3029';kenar.fillRect(0,0,maske.width,maske.height);
     kesimKenari=maske;hamuruGoster();hamur.hidden=true;
     const kalip=zemin.querySelector<HTMLButtonElement>('.kb-bas');
-    if(kalip){konumla(kalip,t.adet,sonrakiBosYer());kalip.disabled=false;}
-  }).catch(()=>{});
+    // Kalıp yeniden kurulur: yalnız yerini değiştirmek hedefini eskide bırakıyor, yeniden açılışta ilk dokunuş boşa gidiyordu.
+    if(kalip)goster();
+  }).catch(()=>{
+    // Hamurun kenarı çıkarılamazsa kalıplar yine basılır; yalnız kesik çizgisi eksik kalır.
+    const bos=document.createElement('canvas');bos.width=bos.height=1;kesimKenari=bos;
+    if(zemin.querySelector('.kb-bas'))goster();
+  });
   function konumla(el:HTMLElement,i:number,p=yerler[i]){
     el.dataset.yer=String(i);
     el.style.left=p.x*100+'%';
@@ -198,7 +210,10 @@ export function kalipBas(sekil:KurabiyeSekli,t:KurabiyeTepsisi,kaydet:()=>void,i
     zemin.querySelectorAll('button,.kb-kesik').forEach(el=>el.remove());
     tepsi.querySelectorAll('.kb-yuva').forEach(el=>el.remove());
     hamuruGoster();
-    const aktar=t.adet===3;
+    zemin.onpointerup=null;
+    // Yer yoksa önce hazır parçaları taşı. Son parça taşınınca aynı
+    // tepsinin yanında merdane açılır. Yenilemede de sıra kayıttan çıkar.
+    const baslangic=t.adet<3?sonrakiBosYer():undefined;
     for(let i=0;i<3;i++){
       const tasindi=!!(t.aktarilan&(1<<i));
       const yuva=h('span.kb-yuva',{'data-yer':i});
@@ -206,18 +221,28 @@ export function kalipBas(sekil:KurabiyeSekli,t:KurabiyeTepsisi,kaydet:()=>void,i
       tepsi.append(yuva);
       if(i<t.adet){
         if(tasindi)continue;
-        if(aktar){
+        if(!baslangic){
           const al=dugme((i+1)+'. kurabiyeyi tepsiye taşı','kb-kesik kb-aktar',tekKurabiye(sekil,true));
-          konumla(al,i);zemin.append(al);aktarimiBagla(al,yuva,i);
+          al.dataset.el='';al.dataset.elHedef='.kb-yuva[data-yer="'+i+'"]';konumla(al,i);zemin.append(al);aktarimiBagla(al,yuva,i);
         }else{
           const kesik=tekKurabiye(sekil,true);kesik.classList.add('kb-kesik');konumla(kesik,i);zemin.append(kesik);
         }
         continue;
       }
       if(i!==t.adet)continue;
-      const b=dugme(kalipAdi[sekil]+' kalıbı hamura bastır','kb-bas',img('pasta/kalip-'+sekil+'-1'));
-      const baslangic=sonrakiBosYer();
-      konumla(b,i,baslangic);b.dataset.is='kalip';b.disabled=!kesimKenari;
+      if(!baslangic){
+        if(t.aktarilan===(1<<t.adet)-1){
+          const merdane=izIsle('merdane',img('sef/firin/hamur'),img('sef/kurabiye/hamur'),img,()=>{
+            t.hamurBaslangici=t.adet;
+            kaydet();merdane.replaceWith(zemin);goster();
+          });
+          merdane.style.justifySelf='center';
+          zemin.replaceWith(merdane);
+        }
+        continue;
+      }
+      const b=dugme(sekil==='yuvarlak'?'Yuvarlak kalıbı hamura bastır':kalipAdi[sekil]+' kalıbını hamura bastır','kb-bas',img('pasta/kalip-'+sekil+'-1'));
+      konumla(b,i,baslangic);b.dataset.is='kalip';b.dataset.el='';b.disabled=!kesimKenari;
       let hedef={...baslangic},ilkMerkez:Nokta;
       function yerSec(p:Nokta){
         hedef=p;konumla(b,i,p);
@@ -234,13 +259,12 @@ export function kalipBas(sekil:KurabiyeSekli,t:KurabiyeTepsisi,kaydet:()=>void,i
           if(neden==='kesik'){
             for(const once of zemin.querySelectorAll<HTMLElement>('.kb-kesik')){
               const e=yerler[Number(once.dataset.yer)];
-              if(Math.abs(e.x-hedef.x)<parcaEni&&Math.abs(e.y-hedef.y)<parcaEni*1.85)once.classList.add('kb-cakisti');
+              if(Math.abs(e.x-hedef.x)<parcaEni&&Math.abs(e.y-hedef.y)<parcaEni*1.85)void hareket(once,[{translate:'0 0'},{translate:'-6% 0'},{translate:'6% 0'},{translate:'0 0'}],320);
             }
           }
           await hareket(b,[{transform:'translateX(0)'},{transform:'translateX(-5%)'},{transform:'translateX(5%)'},{transform:'translateX(0)'}],320);
           if(!b.isConnected)return;
-          zemin.querySelectorAll('.kb-cakisti').forEach(el=>el.classList.remove('kb-cakisti'));
-          yerSec(sonrakiBosYer());b.disabled=false;basiliyor=false;return;
+          yerSec(baslangic);b.disabled=false;basiliyor=false;return;
         }
         await hareket(b,[{transform:'translateY(-4%) scale(1.04)'},{transform:'translateY(3%) scale(.94)'},{transform:'translateY(-6%) scale(1.02)'}],280);
         if(!b.isConnected)return;
@@ -254,8 +278,8 @@ export function kalipBas(sekil:KurabiyeSekli,t:KurabiyeTepsisi,kaydet:()=>void,i
       const surukle=(p:Nokta,ilk:Nokta)=>{
         yerSec(noktaya({x:ilkMerkez.x+p.x-ilk.x,y:ilkMerkez.y+p.y-ilk.y}));
       };
-      jest(b,{basla:()=>{ilkMerkez=merkez(b);},tasi:surukle,birak:(p,ilk,tik)=>{if(tik)yerSec(noktaya(p));else surukle(p,ilk);void bas();},
-        iptal:()=>yerSec(sonrakiBosYer()),klavye:()=>void bas()});
+      jest(b,{basla:()=>{ilkMerkez=merkez(b);},tasi:surukle,birak:(p,ilk,tik)=>{if(!tik)surukle(p,ilk);void bas();},
+        iptal:()=>yerSec(baslangic),klavye:()=>void bas()});
       b.onkeydown=e=>{
         const yonler:Record<string,Nokta>={ArrowLeft:{x:-.035,y:0},ArrowRight:{x:.035,y:0},ArrowUp:{x:0,y:-.06},ArrowDown:{x:0,y:.06}};
         const yon=yonler[e.key];if(!yon)return;
@@ -269,36 +293,56 @@ export function kalipBas(sekil:KurabiyeSekli,t:KurabiyeTepsisi,kaydet:()=>void,i
   }
   goster();return istasyon;
 }
-export function kurabiyeSusle(alan:HTMLElement,raf:HTMLElement,sekil:KurabiyeSekli,t:KurabiyeTepsisi,kaydet:()=>void,ileri:()=>void){
-  const secimler=h('div.kb-secimler',{role:'group','aria-label':'Süsleyeceğin kurabiye'});
-  const tuslar:Array<HTMLButtonElement>=[];
+/** Üç kurabiye sırayla ortaya gelir: torbaya dokun ya da üstüne çiz, biten kendi yerine geçer. */
+export function kurabiyeSusle(alan:HTMLElement,raf:HTMLElement,sekil:KurabiyeSekli,t:KurabiyeTepsisi,kaydet:()=>void,ileri:()=>void,istek?:Krema){
+  const secimler=h('div.kb-secimler',{role:'img','aria-label':'Süslenen kurabiyeler'});
   const editor=dugme('Kurabiyeye krema çiz','kb-editor');
   const uc=h('span.kb-elde-torba',{'aria-hidden':'true'});uc.hidden=true;
-  const geri=dugme('Son krema çizgisini geri al','kb-geri',ikon('tekrar'));
-  const bitir=dugme('Kurabiyeleri tabağa diz','ta-sun',ikon('onay'));
-  const depo=h('div.kb-torbalar',{role:'group','aria-label':'Krema seçimi'});
+  const depo=h('div.kb-torbalar',{role:'group','aria-label':'Krema torbaları'});
+  if(istek)t.krema=istek;
+  t.secili=Math.max(0,t.izler.findIndex(iz=>!iz.length));
+  let gecis=0,mesgul=false;
   function guncelle(){
-    editor.replaceChildren(tekKurabiye(sekil,false,t.izler[t.secili]),uc);
+    editor.replaceChildren(tekKurabiye(sekil,!!t.cig,t.izler[t.secili]),uc);
     uc.replaceChildren(kremaTorbasi(t.krema));
     editor.setAttribute('aria-label',kremalar[t.krema].ad+' kremasını kurabiyeye çiz');
-    editor.style.setProperty('--krema',kremalar[t.krema].renk);
-    geri.disabled=!t.izler[t.secili].length;
-    for(let i=0;i<tuslar.length;i++){
-      tuslar[i].replaceChildren(tekKurabiye(sekil,false,t.izler[i]));
-      tuslar[i].setAttribute('aria-pressed',String(i===t.secili));
-    }
-    for(const b of depo.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.krema===t.krema));
+    secimler.replaceChildren(...t.izler.map((iz,i)=>{
+      const k=h('span.kb-sec',{},tekKurabiye(sekil,!!t.cig,iz));k.dataset.simdi=String(i===t.secili);k.dataset.bitti=String(iz.length>0);return k;
+    }));
   }
-  for(let i=0;i<3;i++){
-    const sec=dugme((i+1)+'. kurabiyeyi süsle','kb-sec');
-    sec.onclick=()=>{t.secili=i;kaydet();guncelle();};tuslar.push(sec);secimler.append(sec);
+  /** Son çizgiden kısa süre sonra sıradaki kurabiye gelir; çocuk çizmeye devam ederse bekler. */
+  function bitince(ms:number){
+    clearTimeout(gecis);
+    gecis=window.setTimeout(()=>{
+      if(!editor.isConnected||!t.izler[t.secili].length)return;
+      const sonra=t.izler.findIndex(iz=>!iz.length);
+      if(sonra<0){mesgul=true;kaydet();ileri();return;}
+      t.secili=sonra;kaydet();guncelle();
+      void hareket(editor,[{translate:'-30% 0',opacity:.2},{translate:'0 0',opacity:1}],240);
+    },zaman(ms));
   }
   for(const k of Object.keys(kremalar) as Krema[]){
-    const b=dugme(kremalar[k].ad+' kreması','kb-torba',kremaTorbasi(k));b.dataset.krema=k;
-    b.onclick=()=>{t.krema=k;kaydet();guncelle();};depo.append(b);
+    const b=dugme(kremalar[k].ad+' kremasını sık','kb-torba',kremaTorbasi(k));b.dataset.krema=k;
+    if(k===(istek??'cilek'))b.dataset.el='';
+    const sik=()=>{
+      if(mesgul)return;
+      // Süslenmiş kurabiyede yeniden dokunmak bekletmez, sıradakini getirir.
+      if(t.izler[t.secili].length){bitince(0);return;}
+      clearTimeout(gecis);mesgul=true;t.krema=k;guncelle();uc.hidden=false;
+      const yol=[[29,54],[35,47],[42,54],[50,46],[58,54],[65,47],[71,54]],iz:Cizgi={tat:k,noktalar:[]};
+      t.izler[t.secili].push(iz);
+      let i=0;
+      const adim=()=>{
+        if(!editor.isConnected)return;
+        if(i>=yol.length){uc.hidden=true;mesgul=false;kaydet();guncelle();bitince(500);return;}
+        const [x,y]=yol[i++];iz.noktalar.push({x,y});uc.style.left=x+'%';uc.style.top=y+'%';
+        editor.querySelector('.kb-desen')?.replaceChildren(izKatmani(t.izler[t.secili]));
+        window.setTimeout(adim,zaman(75));
+      };
+      adim();
+    };
+    jest(b,{birak:()=>sik(),klavye:sik});depo.append(b);
   }
-  geri.onclick=()=>{t.izler[t.secili].pop();kaydet();guncelle();};
-  bitir.onclick=ileri;
   let cizgi:Cizgi|undefined;
   const nokta=(yer:Nokta)=>{
     const r=editor.getBoundingClientRect();return {x:Math.max(0,Math.min(100,Math.round((yer.x-r.left)*100/r.width))),y:Math.max(0,Math.min(100,Math.round((yer.y-r.top)*100/r.height)))};
@@ -314,8 +358,7 @@ export function kurabiyeSusle(alan:HTMLElement,raf:HTMLElement,sekil:KurabiyeSek
     if(cizgi.noktalar.length>=72)return;
     const son=cizgi.noktalar.at(-1);if(son&&Math.hypot(n.x-son.x,n.y-son.y)<2.5)return;
     cizgi.noktalar.push(n);
-    const kap=editor.querySelector('.kb-desen');
-    if(kap)kap.replaceChildren(izKatmani(t.izler[t.secili]));
+    editor.querySelector('.kb-desen')?.replaceChildren(izKatmani(t.izler[t.secili]));
   };
   const kontrol=document.createElement('canvas');kontrol.width=kontrol.height=101;
   const maske=kontrol.getContext('2d',{willReadFrequently:true});
@@ -327,8 +370,9 @@ export function kurabiyeSusle(alan:HTMLElement,raf:HTMLElement,sekil:KurabiyeSek
     }
     return alfa?alfa[(n.y*101+n.x)*4+3]>110:Math.hypot(n.x-50,n.y-50)<25;
   }
-  function bas(yer:Nokta){cizgi=undefined;ekle(yer);}
-  function son(){cizgi=undefined;uc.hidden=true;kaydet();guncelle();}
-  jest(editor,{basla:bas,tasi:ekle,birak:(yer)=>{ekle(yer);son();},iptal:son,klavye:()=>{bas(merkez(editor));son();}});
-  alan.append(secimler,editor,geri);raf.append(depo,bitir);guncelle();
+  const bas=(yer:Nokta)=>{if(mesgul)return;clearTimeout(gecis);cizgi=undefined;ekle(yer);};
+  const son=()=>{if(mesgul)return;cizgi=undefined;uc.hidden=true;kaydet();guncelle();bitince(1300);};
+  jest(editor,{basla:bas,tasi:yer=>{if(!mesgul)ekle(yer);},birak:yer=>{if(!mesgul)ekle(yer);son();},iptal:son,klavye:()=>{bas(merkez(editor));son();}});
+  alan.append(secimler,editor);raf.append(depo);guncelle();
+  if(t.izler.every(iz=>iz.length))bitince(300);
 }

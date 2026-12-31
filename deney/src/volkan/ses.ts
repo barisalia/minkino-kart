@@ -1,3 +1,6 @@
+import { ingilizce } from '../../../src/dil';
+import { durum as uygulama } from '../../../src/engine/ilerleme';
+import { konus } from '../../../src/audio/konusma';
 // Deneyler · Köpüren Renk Volkanı: ses (efektler kodla üretilir: scripts/deney-volkan-efekt.mjs; sözler Ceren ve Kino, ElevenLabs).
 // Efektler WebAudio tamponları; sözler sırayla (biri konuşurken yenisi kuyruğa), aynı söz art arda iki kez yok.
 import { efektCikisi, konusmaCikisi, sesMotorunuAc } from '../../../src/audio/motor';
@@ -45,14 +48,28 @@ export function efekt(ad: string, kazanc = 1) {
 }
 
 let konusan: AudioBufferSourceNode | null = null;
+let okuma: Promise<void> | undefined;
 let sonSoz = '';
 let sozBitti: (() => void) | null = null;
 const kuyruk: (() => void)[] = [];
-export const konusuyor = () => !!konusan;
+export const konusuyor = () => !!konusan || !!okuma;
 export function sozuUnut() { sonSoz = ''; }
 export function kuyruguBosalt() { kuyruk.length = 0; }
+/** V2'nin ortak Deneyler kayıtları da yerel seslerle aynı sırayı paylaşır. */
+export function ortakSoz(oku:()=>Promise<boolean>,sonra?:()=>void) {
+  if(konusuyor()){kuyruk.push(()=>ortakSoz(oku,sonra));return}
+  const bu=okuma=oku().then(()=>{},()=>{});
+  void bu.then(()=>{
+    if(bu!==okuma)return;
+    okuma=undefined;
+    sonra?.();
+    if(!konusuyor())kuyruk.shift()?.();
+  });
+}
 /** Ceren ya da Kino konuşur; aynı söz art arda iki kez söylenmez. Bitince `sonra` çağrılır. */
 export function soyle(ad: Soz, sonra?: () => void) {
+  if (okuma && !ingilizce()){kuyruk.push(()=>soyle(ad,sonra));return}
+  if (!uygulama.i.ayarlar.konusma) { if (sonra) queueMicrotask(sonra); return; }
   if (ad === sonSoz) { sonra?.(); return; }
   sonSoz = ad;
   const ctx = sesMotorunuAc(), cikis = konusmaCikisi(), b = tamponlar.get(ad);
@@ -60,6 +77,16 @@ export function soyle(ad: Soz, sonra?: () => void) {
   try { konusan?.stop(); } catch { /* bitmiş */ }
   sozBitti = null;
   document.querySelector<HTMLElement>('#sahne')!.dataset.soz = ad;
+  if (ingilizce()) {
+    const bu = okuma = konus(sozler[ad]);
+    void bu.then(() => {
+      if (bu !== okuma) return;
+      okuma = undefined;
+      sonra?.();
+      if (!okuma) kuyruk.shift()?.();
+    });
+    return;
+  }
   if (!ctx || !cikis || !b) { if (sonra) setTimeout(sonra, TEST ? 300 : 1200); return; }
   const k = ctx.createBufferSource();
   k.buffer = b;
@@ -72,13 +99,13 @@ export function soyle(ad: Soz, sonra?: () => void) {
     const f = sozBitti;
     sozBitti = null;
     f?.();
-    if (!konusan && kuyruk.length) kuyruk.shift()!();
+    if (!konusuyor() && kuyruk.length) kuyruk.shift()!();
   };
   k.start();
 }
 /** Biri konuşuyorsa sözü sıraya koyar (bölmez), yoksa hemen söyler. */
 export function sirayla(ad: Soz, sonra?: () => void) {
-  if (konusan) kuyruk.push(() => soyle(ad, sonra)); else soyle(ad, sonra);
+  if (konusan || okuma) kuyruk.push(() => soyle(ad, sonra)); else soyle(ad, sonra);
 }
 /** Sözleri sırayla söyler; sonuncusu bitince çözülür. */
 export function dizi(adlar: Soz[]) {

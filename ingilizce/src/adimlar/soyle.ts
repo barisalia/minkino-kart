@@ -5,8 +5,7 @@
  * 3. ıskada yıldız kalır. Söyleyince çıkartma renklenir, Polly "Yes! Cow." der, çıkartma albüme uçar.
  */
 import { h } from '../../../src/ui/dom';
-import { IKON } from '../../../src/ui/ikonlar';
-import { cikartmaResmi, harfleriYak, hareket, kelimeBandi, kisi, kutla, ucur } from '../kit';
+import { SUS, cikartmaResmi, hareket, harfleriYak, kareleriHazirla, kareZipla, kelimeBandi, kutla, pollyKutukte, ucur } from '../kit';
 import { tik } from '../ses';
 import type { Kelime } from '../icerik';
 import { ovgu, soylet, yasam, yuzYuze, type AdimKurucu } from './ortak';
@@ -23,17 +22,19 @@ export const soyleKur: AdimKurucu<'soyle'> = (b, a) => {
   const y = yasam();
   let no = 0, bekliyor = false;
   const { tahta } = yuzYuze(b.alan, 'ing-soyle');
-  const album = h('div.ing-album-hedef', { 'aria-hidden': 'true', html: IKON.album });
+  const album = h('div.ing-album-hedef', { 'aria-hidden': 'true', html: SUS.album });
   const cerceve = h('div.ing-cikartma-cerceve');
   const bantYeri = h('div.ing-bant-yeri');
   const altlik = h('div.ing-tanis-alt');
   const sira = h('div.ing-cikartma-sira', { 'aria-hidden': 'true' });
-  tahta.append(album, h('div.ing-kart-yuva', {}, cerceve, kisi('polly', 'ing-polly-tunek')), bantYeri, altlik, sira);
+  tahta.append(album, h('div.ing-kart-yuva', {}, cerceve, pollyKutukte('ing-polly-tunek')), bantYeri, altlik, sira);
 
   function siraCiz() {
     sira.replaceChildren(...a.kelimeler.map((w, i) => {
       const el = cikartmaResmi(w, 'ing-mini-cikartma');
       if (i >= no) el.classList.add('ing-gri');
+      if (i === no) el.classList.add('ing-simdi-sira');
+      if (i === no - 1) el.classList.add('ing-yeni-geldi');
       return el;
     }));
   }
@@ -62,6 +63,7 @@ export const soyleKur: AdimKurucu<'soyle'> = (b, a) => {
     cikartma.classList.remove('ing-soluk');
     cikartma.classList.add('ing-kazanildi');
     kutla(cikartma);
+    void kareZipla(cikartma, w);
     tik.yapis();
     void hareket('polly', 'sevin');
     bantAc();
@@ -84,6 +86,9 @@ export const soyleKur: AdimKurucu<'soyle'> = (b, a) => {
   b.tekrarla(() => { if (bekliyor) void y.soyle(soruSesi(a.kelimeler[no])); });
   void (async () => {
     siraCiz();
+    kareleriHazirla(a.kelimeler);
+    // ilk resim giriş sözüyle birlikte gelir: tahta boş beklemez
+    cerceve.replaceChildren(cikartmaResmi(a.kelimeler[0], 'ing-cikartma ing-soluk'));
     if (b.ilkKez('soyle') && !(await y.soyle('tr/c-soyle-giris'))) return;
     void kelime();
   })();

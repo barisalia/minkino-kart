@@ -15,7 +15,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     /// Ses oturumu: oyun sesi calarken mikrofon da dinleyebilsin (playAndRecord). defaultToSpeaker olmadan mikrofon
     /// acilinca ses ahizeye (kulaga) duser; Bluetooth kulaklik/hoparlor (A2DP) cikisi serbest.
     /// Not: gercek iPhone'da ufleme/alkis ile denenmeli (algilama esikleri degismedi).
-    private func sesOturumunuKur() {
+    func sesOturumunuKur() {
         let oturum = AVAudioSession.sharedInstance()
         do {
             try oturum.setCategory(.playAndRecord, mode: .default, options: [.defaultToSpeaker, .allowBluetoothA2DP])
@@ -36,8 +36,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     }
 
     func applicationDidBecomeActive(_ application: UIApplication) {
-        // Telefon gorusmesi vb. kesintiden sonra kategori degismis olabilir: yeniden kur
-        sesOturumunuKur()
+        // UIScene ile cagrilmaz; ses oturumu SceneDelegate.sceneDidBecomeActive icinde yeniden kurulur
     }
 
     func applicationWillTerminate(_ application: UIApplication) {

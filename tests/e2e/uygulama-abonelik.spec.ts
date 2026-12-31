@@ -1,254 +1,205 @@
 /**
- * Mağaza uygulaması modu (web derlemesinde taklit: ?test=1&uygulama=ios|android): kilit rozetleri, ebeveyn kapısı,
- * abonelik ekranı. Satın alma sahte sağlayıcıyla (src/abonelik/sahte.ts); RevenueCat'e hiç gidilmez.
+ * Mağaza uygulaması modu (web derlemesinde taklit: ?test=1&uygulama=ios|android): kilit rozetleri, "Anne Baba" düğmesi,
+ * Premium sayfası, "Artık Premium'sun!" kutlaması. Satın alma sahte sağlayıcıyla (src/abonelik/sahte.ts).
  */
 import { expect, test, type Page } from '@playwright/test';
-import { menuOyunlari } from '../../uygulama/src/oyunlar';
-import { hataTopla } from './yardimci';
+import { hataTopla, premiumSayfasi, yenilemesiz } from './yardimci';
 
-/** menüdeki kart sayısı (8; Kino'nun Otobüsü bayrağı açılınca 9) */
-const MENU_ADET = menuOyunlari(true).length;
+test.beforeEach(yenilemesiz);
 
-const ekran = (ad: string, proje: string) => `tests/screens/${ad}-${proje}.png`;
+const anneBaba = (page: Page) => page.getByRole('button', { name: 'Anne Baba', exact: true });
+const kayit = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('minkino-abonelik-v1') ?? '{}').premium);
 
-/** Kilitli içerik: önce çocuğa kilit anı (abonelik ekranı değil); büyük "Büyükler için"e basar, kapı açılır */
-async function buyuklerIcin(page: Page) {
-  await expect(page.locator('.kl-perde .kl-baslik')).toHaveText('Bunu anne-babanla açabilirsin');
-  await expect(page.locator('.ab-perde')).toHaveCount(0);
-  await expect(page.locator('.ebeveyn-kapisi')).toHaveCount(0);
-  await page.locator('.kl-perde').getByRole('button', { name: 'Büyükler için' }).click();
-}
-
-/** Ebeveyn kapısını doğru cevapla geçer (test modunda doğru toplam data-toplam'da) */
-async function kapiyiGec(page: Page) {
-  const soru = page.locator('.ebeveyn-kapisi .kapi-soru');
-  await expect(soru).toBeVisible();
-  const toplam = (await soru.getAttribute('data-toplam'))!;
-  for (const r of toplam) await page.locator('.ebeveyn-kapisi .tus', { hasText: new RegExp(`^${r}$`) }).click();
-  await page.getByRole('button', { name: 'tamam' }).click();
-  await expect(page.locator('.ebeveyn-kapisi')).toHaveCount(0);
-}
-
-test('Uygulama: kilitli oyun → ebeveyn kapısı → abonelik ekranı → (sahte) satın alma → kilit kalkar', async ({ page }, info) => {
+test('Premium: Anne Baba → tek dokunuşta sayfa → (sahte) satın alma → kutlama bir kez → kilitler kalkar', async ({ page }) => {
   const hatalar = hataTopla(page);
-  const p = info.project.name;
-  await page.goto('./?test=1&uygulama=android');
-  await expect(page.locator('.ug-menu .mino svg')).toBeVisible();
-
-  // menü kartları; abonelikli oyunlarda kilit, ücretsizlerde (Kartlar) ve bölümlü oyunlarda (macera, film) yok
-  await expect(page.locator('.ug-kart')).toHaveCount(MENU_ADET);
-  for (const id of ['pazar', 'canlan', 'pasta', 'dedektif']) await expect(page.locator(`.ug-kart[data-oyun="${id}"] .mk-kilit`), id).toBeVisible();
-  for (const id of ['kartlar', 'macera', 'film', 'giysin']) await expect(page.locator(`.ug-kart[data-oyun="${id}"] .mk-kilit`), id).toHaveCount(0);
-  // ızgara boşluksuz, kartlar ekranda
-  const boyut = page.viewportSize()!;
-  for (const k of await page.locator('.ug-kart').all()) {
-    const b = (await k.boundingBox())!;
-    expect(b.x + b.width).toBeLessThanOrEqual(boyut.width + 1);
-    expect(b.y + b.height).toBeLessThanOrEqual(boyut.height + 1);
-  }
-  await page.waitForTimeout(300);
-  await page.screenshot({ path: ekran('uygulama-abonelik-menu', p) });
-
-  // kilitli karta dokununca oyuna gitmez; çocuğa kilit anı, "Büyükler için" → ebeveyn kapısı (soru yazıyla, rakam yok)
-  await page.locator('.ug-kart[data-oyun="pazar"]').click();
-  await buyuklerIcin(page);
-  const soru = page.locator('.ebeveyn-kapisi .kapi-soru');
-  await expect(soru).toBeVisible();
-  await expect(soru).toHaveText(/^[A-ZÇĞİÖŞÜ][a-zçğıöşü ]+ artı [a-zçğıöşü ]+ kaç eder\?$/);
-  await expect(page.locator('.ebeveyn-kapisi h2')).toHaveText('Büyüğünü çağır!');
-  expect(page.url()).not.toContain('/pazar/');
-  await page.screenshot({ path: ekran('uygulama-kapi', p) });
-
-  // yanlış cevap: kapı açılmaz, yeni soru gelir
-  const ilkSoru = await soru.textContent();
-  const toplam = Number(await soru.getAttribute('data-toplam'));
-  for (const r of String(toplam + 1)) await page.locator('.ebeveyn-kapisi .tus', { hasText: new RegExp(`^${r}$`) }).click();
-  await page.getByRole('button', { name: 'tamam' }).click();
-  await expect(page.locator('.ebeveyn-kapisi')).toBeVisible();
-  await expect(page.locator('.ab-perde')).toHaveCount(0);
-  await expect.poll(async () => (await soru.getAttribute('data-toplam')) !== String(toplam) || (await soru.textContent()) !== ilkSoru).toBe(true);
-
-  // doğru cevap: abonelik ekranı (Mino ve Kino üstte), fiyatlar mağazadan (sahte), deneme paketten
-  await kapiyiGec(page);
-  const ab = page.locator('.ab-perde');
-  await expect(ab).toBeVisible();
+  await page.goto('./?test=1&uygulama=android', { waitUntil: 'domcontentloaded' });
+  await anneBaba(page).click();
+  const ab = await premiumSayfasi(page);
   await expect(ab).toHaveAttribute('data-durum', 'hazir');
-  // Mino ve Kino: Gemini kahraman görseli varsa o, yoksa canlı karakterler
-  await expect(ab.locator('.ab-kahraman img, .ab-mino .mino svg').first()).toBeVisible();
-  // başlık: asıl MINKINO logosu (resim) + Premium
+  // ne açılıyor (gerçek kapaklar), kaç lira, hangi düğme
   await expect(ab.getByRole('heading', { name: 'Minkino Premium' })).toBeVisible();
-  await expect(ab.locator('.ab-baslik img.mk-logo')).toBeVisible();
-  await expect(ab.locator('.ab-not')).toHaveText('Bu ekran büyükler içindir.');
-  await expect(ab.locator('.ab-plan-aylik .ab-fiyat')).toContainText('₺199,00');
-  await expect(ab.locator('.ab-plan-yillik .ab-fiyat')).toContainText('₺899,00');
-  await expect(ab.locator('.ab-plan-yillik .ab-avantaj')).toHaveText('En avantajlı');
+  await expect(ab.locator('.ab-kapaklar img:visible').first()).toBeVisible();
+  await expect(ab.locator('.ab-plan-aylik .ab-fiyat')).toContainText('₺239,99');
+  await expect(ab.locator('.ab-plan-yillik .ab-fiyat')).toContainText('₺1.799,99');
+  for (const id of ['aylik', 'yillik']) await expect(ab.locator('.ab-plan-' + id + ' .ab-avantaj')).toHaveText('%70 indirim');
   await expect(ab.locator('.ab-plan-yillik')).toHaveAttribute('aria-checked', 'true');
-  await expect(ab.locator('.ab-deneme')).toHaveText('14 gün ücretsiz dene');
-  await expect(ab.locator('.ab-basla')).toHaveText('Ücretsiz denemeyi başlat');
-  await expect(ab.locator('.ab-sonra')).toContainText('Deneme bitince ₺899,00 / yıl');
-  await expect(ab.getByRole('button', { name: 'Satın alımları geri yükle' })).toBeEnabled();
-  // Android: Google Play'in otomatik yenileme metni; gizlilik ve koşullar web sitesinde
+  await expect(ab.locator('.ab-basla')).toHaveText('14 gün ücretsiz dene');
+  await expect(ab.locator('.ab-sonra')).toContainText('Deneme bitince ₺1.799,99 / yıl');
   await expect(ab.locator('.ab-yasal').first()).toContainText('Google Play');
-  await expect(ab.getByRole('link', { name: 'Gizlilik politikası' })).toHaveAttribute('href', /\/gizlilik\/$/);
-  await expect(ab.getByRole('link', { name: 'Kullanım koşulları' })).toHaveAttribute('href', /\/sartlar\/$/);
-  await page.waitForTimeout(400);
-  await page.screenshot({ path: ekran('uygulama-abonelik-ekran', p) });
-  await page.locator('.ab-kart').screenshot({ path: ekran('uygulama-abonelik-kart', p) });
 
-  // aylık plan seçilir, (sahte) satın alma
   await ab.locator('.ab-plan-aylik').click();
-  await expect(ab.locator('.ab-sonra')).toContainText('₺199,00 / ay');
+  await expect(ab.locator('.ab-sonra')).toContainText('₺239,99 / ay');
   await ab.locator('.ab-basla').click();
-  await expect(ab.locator('.ab-basari')).toBeVisible();
-  await expect(ab.locator('.ab-basari h2')).toHaveText('Teşekkürler!');
+  const kt = page.locator('.kt-perde');
+  await expect(kt.getByRole('heading', { name: 'Artık Premium’sun!' })).toBeVisible();
   expect(await page.evaluate(() => (window as unknown as { __sahteSatin: { cagrilar: string[] } }).__sahteSatin.cagrilar)).toContain('satinAl:aylik');
-  await page.screenshot({ path: ekran('uygulama-abonelik-basari', p) });
-  await ab.getByRole('button', { name: 'Oynamaya başla' }).click();
+  await kt.getByRole('button', { name: 'Haydi oynayalım' }).click();
+  await expect(kt).toHaveCount(0);
   await expect(ab).toHaveCount(0);
-
-  // kilitler kalktı, oyun açılır; son bilinen abonelik durumu kayıtlı (çevrimdışı için)
+  expect(await kayit(page)).toBe(true);
+  await page.getByRole('button', { name: 'Oyunlar', exact: true }).click();
   await expect(page.locator('.mk-kilit')).toHaveCount(0);
-  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('minkino-abonelik-v1') ?? '{}').premium)).toBe(true);
-  await page.locator('.ug-kart[data-oyun="pazar"]').click();
-  await page.waitForURL(/\/pazar\//);
+  // yeniden açılışta kutlama yok; Anne Baba artık ayarları açar
+  await page.goto('./?test=1&uygulama=android&premium=1', { waitUntil: 'domcontentloaded' });
+  await anneBaba(page).click();
+  await expect(page.locator('.ug-ayarlar')).toBeVisible();
+  await expect(kt).toHaveCount(0);
   expect(hatalar).toEqual([]);
 });
 
-test('Uygulama: macera ve çizgi filmlerde ücretsiz bölüm açık, diğerleri kilitli', async ({ page }, info) => {
+test('Kutlama: hediye koduyla gelen açılışta bir kez görür; eski abone hiç görmez', async ({ page }) => {
   const hatalar = hataTopla(page);
-  const p = info.project.name;
-  await page.goto('./macera/?test=1&uygulama=ios');
-  await expect(page.locator('.el-bolum-kart')).toBeVisible();
-  await expect(page.locator('.el-bolum-kart .mk-kilit')).toHaveCount(0);
-  for (const s of ['.sl-bolum-kart', '.mc-bolum-kart', '.eg-bolum-kart', '.bn-bolum-kart']) await expect(page.locator(`${s} .mk-kilit`), s).toBeVisible();
-  await page.screenshot({ path: ekran('uygulama-abonelik-macera', p), fullPage: true });
-  // kilitli bölüm → kapı; kapatınca hiçbir şey açılmaz
-  await page.locator('.sl-bolum-kart').click();
-  await buyuklerIcin(page);
-  await expect(page.locator('.ebeveyn-kapisi')).toBeVisible();
-  await page.locator('.ebeveyn-kapisi').getByRole('button', { name: 'Kapat' }).click();
-  await expect(page.locator('.ebeveyn-kapisi')).toHaveCount(0);
-  await expect(page.locator('.ab-perde')).toHaveCount(0);
-  await expect(page.locator('.mc-acilis')).toBeVisible();
-  // ücretsiz bölüm açılır
-  await page.locator('.el-bolum-kart').click();
-  await expect(page.locator('.ebeveyn-kapisi')).toHaveCount(0);
-  await expect(page.locator('.mc-acilis')).toHaveCount(0, { timeout: 10000 });
-
-  await page.goto('./film/?test=1&uygulama=ios');
-  await expect(page.locator('.fl-film-kart[data-film="mino-karpuz"]')).toBeVisible();
-  await expect(page.locator('.fl-film-kart[data-film="mino-karpuz"] .mk-kilit')).toHaveCount(0);
-  await expect(page.locator('.fl-film-kart[data-film="kino-oyuncak"] .mk-kilit')).toBeVisible();
-  await page.screenshot({ path: ekran('uygulama-abonelik-film', p) });
-  await page.locator('.fl-film-kart[data-film="kino-oyuncak"]').click();
-  await buyuklerIcin(page);
-  await expect(page.locator('.ebeveyn-kapisi')).toBeVisible();
-  await kapiyiGec(page);
-  // iOS: Apple'ın zorunlu yenileme metni
-  await expect(page.locator('.ab-yasal').first()).toContainText('Apple Kimliği');
-  await page.locator('.ab-perde').getByRole('button', { name: 'Kapat', exact: true }).click();
-  await expect(page.locator('.ab-perde')).toHaveCount(0);
-  await page.locator('.fl-film-kart[data-film="mino-karpuz"]').click();
-  await expect(page.locator('.fl-ekran')).toBeVisible();
+  const kt = page.locator('.kt-perde');
+  // Premium'suz kullanmış, kodu mağazada girip uygulamayı açmış
+  await page.goto('./?test=1&uygulama=android', { waitUntil: 'domcontentloaded' });
+  await expect(anneBaba(page)).toBeVisible();
+  await expect.poll(() => kayit(page)).toBe(false);
+  await page.goto('./?test=1&uygulama=android&premium=1&yeni=1', { waitUntil: 'domcontentloaded' });
+  await expect(kt).toBeVisible();
+  await kt.getByRole('button', { name: 'Haydi oynayalım' }).click();
+  await expect(kt).toHaveCount(0);
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await expect(anneBaba(page)).toBeVisible();
+  await page.waitForTimeout(600);
+  await expect(kt).toHaveCount(0);
+  // eski abone: kayıtta Premium zaten açık
+  await page.evaluate(() => localStorage.setItem('minkino-abonelik-v1', JSON.stringify({ premium: true, zaman: 1 })));
+  await page.goto('./?test=1&uygulama=android&premium=1', { waitUntil: 'domcontentloaded' });
+  await expect(anneBaba(page)).toBeVisible();
+  await page.waitForTimeout(600);
+  await expect(kt).toHaveCount(0);
+  // eski abone yeni telefonda: kayıt yok, abonelik eski
+  await page.evaluate(() => { localStorage.clear(); sessionStorage.clear(); });
+  await page.goto('./?test=1&uygulama=android&premium=1', { waitUntil: 'domcontentloaded' });
+  await expect(anneBaba(page)).toBeVisible();
+  await page.waitForTimeout(600);
+  await expect(kt).toHaveCount(0);
   expect(hatalar).toEqual([]);
 });
 
-test('Uygulama: vazgeçilen satın alma, geri yükleme, mağazaya ulaşılamıyor', async ({ page }) => {
+test('Premium: vazgeçme, geri yükleme, mağazaya ulaşılamıyor, deneme hakkı yok', async ({ page }) => {
   const hatalar = hataTopla(page);
-  await page.goto('./?test=1&uygulama=ios&satin=iptal');
-  await page.locator('.ug-kart[data-oyun="canlan"]').click();
-  await buyuklerIcin(page);
-  await kapiyiGec(page);
-  const ab = page.locator('.ab-perde');
+  const ac = async (ek: string) => {
+    await page.goto('./?test=1&uygulama=ios' + ek);
+    await anneBaba(page).click();
+    return premiumSayfasi(page);
+  };
+  let ab = await ac('&satin=iptal');
   await expect(ab).toHaveAttribute('data-durum', 'hazir');
   await ab.locator('.ab-basla').click();
-  await expect(ab.locator('.ab-basari')).toHaveCount(0);
+  await expect(page.locator('.kt-perde')).toHaveCount(0);
   await expect(ab.locator('.ab-basla')).toBeVisible();
   await ab.getByRole('button', { name: 'Satın alımları geri yükle' }).click();
   await expect(ab.locator('.ab-durum')).toHaveText('Bu hesapta etkin bir abonelik bulunamadı.');
-  await page.keyboard.press('Escape');
-  await expect(ab).toHaveCount(0);
-  await expect(page.locator('.ug-kart[data-oyun="canlan"] .mk-kilit')).toBeVisible();
 
-  // mağaza yanıt vermiyor: ekran çökmez, tekrar dene görünür
-  await page.goto('./?test=1&uygulama=ios&magaza=yok');
-  await page.locator('.ug-kart[data-oyun="canlan"]').click();
-  await buyuklerIcin(page);
-  await kapiyiGec(page);
-  await expect(page.locator('.ab-perde')).toHaveAttribute('data-durum', 'hata');
-  await expect(page.getByRole('button', { name: 'Tekrar dene' })).toBeVisible();
+  ab = await ac('&magaza=yok');
+  await expect(ab).toHaveAttribute('data-durum', 'hata');
+  await expect(ab.getByRole('button', { name: 'Tekrar dene' })).toBeVisible();
   // deneme hakkı bilinmiyor: deneme vaat edilmez
-  await expect(page.locator('.ab-deneme')).toBeHidden();
-  await expect(page.locator('.ab-basla')).toHaveText('Abone ol');
+  await expect(ab.locator('.ab-basla')).toHaveText('Premium’u aç');
 
-  // satın alma sağlayıcısı kurulamadı (anahtar var): kilitler duruyor, "bütün oyunlar açık" denmez, tekrar dene görünür
-  await page.goto('./?test=1&uygulama=ios&kurulum=hata');
-  await expect(page.locator('.ug-kart[data-oyun="canlan"] .mk-kilit')).toBeVisible();
-  await page.locator('.ug-kart[data-oyun="canlan"]').click();
-  await buyuklerIcin(page);
-  await kapiyiGec(page);
-  await expect(page.locator('.ab-perde')).toHaveAttribute('data-durum', 'hata');
-  await expect(page.locator('.ab-durum')).not.toContainText('bütün oyunlar açık');
-  await expect(page.getByRole('button', { name: 'Tekrar dene' })).toBeVisible();
-  // açılanlar listesi kilitli içeriğin hepsini anar
-  await expect(page.locator('.ab-liste')).toContainText('Dedektif Mino');
-  await expect(page.locator('.ab-liste')).toContainText('Kino Ne Giysin?');
+  // satın alma sağlayıcısı kurulamadı (anahtar var): "bütün oyunlar açık" denmez
+  ab = await ac('&kurulum=hata');
+  await expect(ab).toHaveAttribute('data-durum', 'hata');
+  await expect(ab.locator('.ab-durum')).not.toContainText('bütün oyunlar açık');
 
-  // deneme hakkı yok (iOS: denemeyi daha önce kullanan Apple Kimliği): "Abone ol", deneme yazısı yok
-  await page.goto('./?test=1&uygulama=ios&deneme=yok');
-  await page.locator('.ug-kart[data-oyun="canlan"]').click();
-  await buyuklerIcin(page);
-  await kapiyiGec(page);
-  await expect(page.locator('.ab-perde')).toHaveAttribute('data-durum', 'hazir');
-  await expect(page.locator('.ab-deneme')).toBeHidden();
-  await expect(page.locator('.ab-basla')).toHaveText('Abone ol');
-  await expect(page.locator('.ab-sonra')).toHaveText('₺899,00 / yıl. İstediğin zaman iptal edebilirsin.');
-
-  // önceden abone (mağaza "premium" diyor): hiç kilit yok
-  await page.goto('./?test=1&uygulama=ios&premium=1');
-  await expect(page.locator('.ug-kart')).toHaveCount(MENU_ADET);
-  await expect(page.locator('.mk-kilit')).toHaveCount(0);
+  ab = await ac('&deneme=yok');
+  await expect(ab).toHaveAttribute('data-durum', 'hazir');
+  await expect(ab.locator('.ab-basla')).toHaveText('Premium’u aç');
+  await expect(ab.locator('.ab-sonra')).toHaveText('₺1.799,99 / yıl. İstediğiniz zaman iptal edebilirsiniz.');
   expect(hatalar).toEqual([]);
 });
 
-test('Uygulama, anahtar yok: kilit yok, abonelik ekranı "yakında" (çökmez)', async ({ page }, info) => {
+test('Aboneliği olan ama bu cihazda kaydı olmayan: satış sayfası yerine "Premium açık"', async ({ page }) => {
   const hatalar = hataTopla(page);
-  await page.goto('./?test=1&uygulama=ios&anahtar=yok');
-  await expect(page.locator('.ug-kart')).toHaveCount(MENU_ADET);
+  await page.goto('./doktor/?test=1&uygulama=ios&premium=1', { waitUntil: 'domcontentloaded' });
+  const ab = await premiumSayfasi(page);
+  await expect(ab.getByRole('heading', { name: 'Premium açık' })).toBeVisible();
+  await expect(ab.locator('.ab-basla')).toHaveCount(0);
+  expect(hatalar).toEqual([]);
+});
+
+test('Premium sayfasından Ayarlar: menüde ve oyun sayfasında Anne Baba sayfasına gider', async ({ page }) => {
+  const hatalar = hataTopla(page);
+  await page.goto('./?test=1&uygulama=ios', { waitUntil: 'domcontentloaded' });
+  await anneBaba(page).click();
+  await (await premiumSayfasi(page)).getByRole('button', { name: 'Ayarlar', exact: true }).click();
+  await expect(page.locator('.ug-ayarlar')).toBeVisible();
+  await expect(page.locator('.ab-perde')).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Anne Baba', exact: true })).toBeVisible();
+
+  await page.goto('./macera/?test=1&uygulama=ios', { waitUntil: 'domcontentloaded' });
+  await page.locator('.sl-bolum-kart').click();
+  await (await premiumSayfasi(page)).getByRole('button', { name: 'Ayarlar', exact: true }).click();
+  await expect(page.locator('.ug-ayarlar')).toBeVisible({ timeout: 20000 });
+  expect(page.url()).not.toContain('#ayarlar');
+  expect(hatalar).toEqual([]);
+});
+
+test('Anahtar yok: kilit yok, sayfa "Yakında" der, çökmez', async ({ page }) => {
+  const hatalar = hataTopla(page);
+  await page.goto('./?test=1&uygulama=ios&anahtar=yok', { waitUntil: 'domcontentloaded' });
   await expect(page.locator('.mk-kilit')).toHaveCount(0);
-  // ebeveyn köşesi → abonelik
-  await page.locator('.ug-kapi').click();
-  await kapiyiGec(page);
+  await anneBaba(page).click();
   await expect(page.locator('.ug-ayarlar')).toBeVisible();
   await page.getByRole('button', { name: 'Minkino Premium' }).click();
-  const ab = page.locator('.ab-perde');
+  const ab = await premiumSayfasi(page);
   await expect(ab).toHaveAttribute('data-durum', 'yakinda');
   await expect(ab.locator('.ab-basla')).toHaveText('Yakında');
   await expect(ab.locator('.ab-basla')).toBeDisabled();
-  // mağaza yokken yedek fiyat (bilgi), deneme yazısı
-  await expect(ab.locator('.ab-fiyat b').first()).toHaveText('199 TL');
-  await page.waitForTimeout(300);
-  await page.screenshot({ path: ekran('uygulama-abonelik-yakinda', info.project.name) });
+  await expect(ab.locator('.ab-plan-aylik .ab-fiyat')).toContainText('239,99 TL');
+  await expect(ab.locator('.ab-kod')).toBeHidden();
   expect(hatalar).toEqual([]);
 });
 
-test('Web sitesi: kilit yok, abonelik yok, 8 kart', async ({ page }) => {
+test('Web sitesi: abonelik ve kilit yok, Anne Baba ayarları açar', async ({ page }) => {
   const hatalar = hataTopla(page);
-  await page.goto('./?test=1');
-  await expect(page.locator('.ug-kart')).toHaveCount(MENU_ADET);
+  await page.goto('./?test=1', { waitUntil: 'domcontentloaded' });
   await expect(page.locator('.mk-kilit')).toHaveCount(0);
-  await page.locator('.ug-kapi').click();
-  await kapiyiGec(page);
+  await anneBaba(page).click();
   await expect(page.locator('.ug-ayarlar')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Minkino Premium' })).toHaveCount(0);
   await expect(page.getByRole('link', { name: 'Gizlilik politikası' })).toBeVisible();
-  await page.goto('./macera/?test=1');
-  await expect(page.locator('.sl-bolum-kart')).toBeVisible();
-  await expect(page.locator('.mk-kilit')).toHaveCount(0);
-  await page.goto('./gizlilik/');
-  await expect(page.locator('#tr h1')).toHaveText('Gizlilik Politikası');
-  await expect(page.locator('#en h1')).toHaveText('Privacy Policy');
-  await page.goto('./sartlar/');
-  await expect(page.locator('#tr h1')).toHaveText('Kullanım Koşulları');
+  expect(hatalar).toEqual([]);
+});
+
+test('Düğme ve sayfa her ekranda sığar; büyük düğme kaydırmadan görünür (TR ve EN)', async ({ page }, info) => {
+  test.setTimeout(300_000);
+  test.skip(info.project.name !== 'iphone', 'boyları kendisi kurar');
+  const hatalar = hataTopla(page);
+  for (const dil of ['', 'en']) {
+    await page.addInitScript((d) => localStorage.setItem('minkino-dil', d || 'tr'), dil);
+    for (const [en, boy] of [[844, 390], [667, 375], [390, 844], [375, 667], [360, 640], [1024, 768], [834, 1194]]) {
+      await page.setViewportSize({ width: en, height: boy });
+      await page.goto('./?test=1&uygulama=ios', { waitUntil: 'domcontentloaded' });
+      const ad = `${en}x${boy} ${dil}`;
+      const d = page.locator('.ym-ust .anne-baba');
+      await expect(d).toHaveText(dil ? 'Parents' : 'Anne Baba');
+      const k = (await d.boundingBox())!;
+      expect(k.x, ad).toBeGreaterThanOrEqual(0);
+      expect(k.x + k.width, ad).toBeLessThanOrEqual(en);
+      expect(k.height, ad).toBeGreaterThanOrEqual(50);
+      expect(await d.evaluate((e) => e.scrollWidth > e.clientWidth + 1), ad).toBe(false);
+      // üst satırdaki düğmeler birbirine binmez
+      const kutular = await page.locator('.ym-ust').first().locator('> *').evaluateAll((l) => l.map((e) => e.getBoundingClientRect().toJSON()).filter((r) => r.width));
+      for (let i = 0; i < kutular.length; i++) for (let j = i + 1; j < kutular.length; j++) {
+        const [a, b] = [kutular[i], kutular[j]];
+        expect(Math.min(a.right, b.right) - Math.max(a.left, b.left) > 2 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 2, ad).toBe(false);
+      }
+      await d.click();
+      const ab = await premiumSayfasi(page);
+      await expect(ab).toHaveAttribute('data-durum', 'hazir');
+      const b = (await ab.locator('.ab-basla').boundingBox())!;
+      expect(b.y + b.height, ad + ' büyük düğme').toBeLessThanOrEqual(boy);
+      const kp = (await ab.locator('.ab-kapat').boundingBox())!;
+      expect(Math.min(kp.width, kp.height), ad).toBeGreaterThanOrEqual(56);
+      expect(await ab.evaluate((e) => e.scrollWidth - e.clientWidth), ad).toBeLessThanOrEqual(1);
+      // hiçbir şey panonun kenarına taşmaz, fiyat kutusuna sığar
+      expect(await ab.evaluate((e) => {
+        const ic = e.querySelector('.ab-ic')!.getBoundingClientRect();
+        return [...e.querySelectorAll('.ab-ic *')].filter((x) => x.getBoundingClientRect().right > ic.right - 3).map((x) => x.className).concat([...e.querySelectorAll('.ab-plan')].filter((x) => x.scrollWidth > x.clientWidth + 1).map((x) => x.className));
+      }), ad + ' taşan').toEqual([]);
+    }
+  }
   expect(hatalar).toEqual([]);
 });

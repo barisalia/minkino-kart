@@ -10,32 +10,34 @@
 .tahta-noktalar svg,.tahta-dizi{width:100%;height:100%}
 .tahta-dizi{display:flex;align-items:center;justify-content:center;gap:4%}.tahta-dizi img{width:28%;height:65%}
 .et-ornek,.et-sayilanlar,.et-sekil,.et-serit,.et-cevaplar,.et-say-izleri,.et-onay,.et-son,.et-album-arkadas{display:flex;align-items:center;justify-content:center}
-.et-ornek{height:100%;gap:5%}.et-ornek img{width:19%;height:63%;transform:rotate(-5deg)}.et-ornek img:nth-child(2){height:75%;transform:rotate(5deg)}
+.et-ornek{height:100%;gap:5%}.et-ornek>img{width:19%;height:63%;transform:rotate(-5deg)}.et-ornek>img:nth-child(2){height:75%;transform:rotate(5deg)}
 .et-palet{width:100%;height:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));padding:2% 4%;gap:2% 4%}
 .et-nesne,.et-sayilan{position:relative;display:grid;min-height:0;min-width:0;place-items:center;padding:5%;cursor:pointer;border-radius:12px}
-.et-nesne>img{max-height:100%;max-width:90%}.et-nesne:hover:not(:disabled),.et-sayilan:hover:not(:disabled){background:#fff3ce}
-.et-nesne.alindi img{opacity:.27}.et-nesne>svg{position:absolute;right:5%;bottom:2%;height:35%;width:26%}
+.et-nesne>img{max-height:100%;max-width:90%}
+.et-nesne.alindi img{opacity:.27}.et-nesne>.et-tik{position:absolute;right:5%;bottom:2%;height:38%;width:28%}.et-tik{display:grid;place-items:center}
 .et-sayilanlar{height:100%;padding:3%;gap:3%}.et-sayilan{height:94%;flex:1;padding:0 1% 8%;max-width:36%}
-.et-sayilan i,.et-say-izleri i{width:clamp(10px,2vmin,20px);aspect-ratio:1;border-radius:50%;border:1.5px solid #927c56;background:#fff8db}
-.et-sayilan i{position:absolute;bottom:5%}.et-sayilan.sayildi i,.et-say-izleri i.dolu{background:#427f6a;border-color:#294c40}
-.et-sayilan.sayildi i{width:clamp(22px,4vmin,37px);display:grid;place-items:center;color:#fff9ec;font:700 clamp(13px,2.4vmin,22px)/1 system-ui}
-.et-sayilan.sayildi i.et-eksik{color:#724830}
-.et-masa .et-sayi-karti{grid-template-rows:52% 48%;padding:2px 0 4px}
-.et-sayi-karti b{font:700 clamp(16px,4vmin,38px)/1 system-ui}
-.et-masa .et-sayi-karti svg{width:58%;height:96%}
-.et-say-izleri{gap:5%;width:100%}.et-say-izleri i{width:clamp(22px,5vmin,44px)}
-.et-cevaplar{width:100%;height:100%;gap:5%}.et-zar,.et-ileri{background:#fff5d4;border:2px solid #292624;border-radius:22%;box-shadow:0 3px #ac7954;display:grid;place-items:center}
-.et-zar{width:23%;max-width:24cqh;aspect-ratio:1;color:#305f62}.et-zar svg{width:80%;height:80%}
-.et-sekil{height:100%;gap:3%}.et-sekil>span{width:25%;height:73%;color:#548c81;display:grid;place-items:center;border-right:2px solid #d8bc82;padding-right:3%}
-.et-sekil>span svg{width:100%;height:100%}.et-sekil i{width:18%;height:64%;border-bottom:2px dashed #c8a96e;padding-bottom:4px}
+.et-sayilan i{position:absolute;bottom:1%;color:#24201f;font:700 clamp(20px,5vmin,40px)/1 'Fredoka Tam',system-ui}
+/* Az sayılınca atlanan rakam sallanır, çok sayılınca boş bir yıldız belirir. */
+.et-sayilan.sayildi i.et-eksik{color:#d23f7c;animation:et-atlandi .5s ease-in-out 2}@keyframes et-atlandi{25%{rotate:-14deg;scale:1.25}75%{rotate:14deg;scale:1.25}}
+/* Sayı kartı: rakam ve o kadar eşya */
+.et-masa .et-sayi-karti{position:relative;border:0;background:none;box-shadow:none;width:27%;max-width:none;height:min(96%,28cqh);aspect-ratio:auto;color:#24201f}
+.et-sayi-karti b{position:absolute;left:0;right:0;top:9%;height:42%;display:grid;place-items:center;font:700 clamp(24px,7.4cqh,58px)/1 'Fredoka Tam',system-ui}
+.et-sayi-karti>span{position:absolute;left:9%;right:11%;top:52%;height:34%;display:flex;justify-content:center;gap:2%}
+.et-masa .et-sayi-karti>span img{flex:0 1 26%;min-width:0;height:100%}
+.et-say-izleri{gap:5%;width:100%}.et-say-izleri i{width:clamp(26px,7vmin,56px);aspect-ratio:1}.et-say-izleri i img{width:100%;height:100%;object-fit:contain}
+.et-cevaplar{width:100%;height:100%;gap:5%}.et-zar,.et-ileri{display:grid;place-items:center}
+.et-sekil{height:100%;gap:3%}.et-sekil>span{width:25%;height:73%;color:#548c81;display:grid;place-items:center}
+.et-sekil>span svg{width:100%;height:100%}/* Boş yerler kart çizimidir */
+.et-sekil i,.et-boncuk i .siradaki,.et-boncuk i span,.at-yuva>i{background:url("../../assets/hazirlik/okul/kart.webp") center/100% 100% no-repeat}
+.et-sekil i{width:20%;height:auto;aspect-ratio:1.27;padding:2.4%}
 .et-serit{height:100%;padding:2%}.et-boncuk{width:100%;height:78%;display:flex;align-items:center;gap:1%}
 .et-boncuk i{min-width:0;flex:1;aspect-ratio:.84;max-height:100%;display:grid;place-items:center;position:relative}
-.et-boncuk i span{width:100%;height:100%;border:2px dashed #bcab87;border-radius:22%}.et-boncuk i .siradaki{background:#ffeaac;border-color:#896132}
-.et-onay,.et-son{gap:8%;height:20%}.et-onay>svg{height:59%;width:17%}.et-ileri{height:85%;aspect-ratio:1.2;max-height:68px;background:#71b69c}.et-ileri svg{width:66%;height:66%}
+.et-boncuk i span{width:100%;height:auto;aspect-ratio:1.1;opacity:.6}.et-boncuk i .siradaki{opacity:1;filter:var(--hat)}
+.et-onay,.et-son{gap:8%;height:20%}.et-onay>.et-tik{height:78%;width:20%}.et-ileri{height:85%;aspect-ratio:1.2;max-height:84px}
 .et-cizim{height:92%;background:#fff8e5;box-shadow:3px 4px #659b8b;display:flex;flex-direction:column;align-items:center}
 .et-kagit,.ev-kagidi{min-height:0;width:100%;height:100%}.et-kagit{flex:1;touch-action:none}
 .et-boyalar{height:17%;width:100%;display:flex;align-items:center;justify-content:center;gap:4%;background:#f3ddb4}
-.et-kalem{height:90%;min-width:44px;aspect-ratio:1}.et-kalem svg{height:100%;width:100%}.et-kalem[aria-pressed=true]{border-bottom:3px solid #448976}
+.et-kalem{height:90%;min-width:56px;min-height:56px;aspect-ratio:1}.et-kalem{transition:translate .2s,scale .2s}.et-kalem[aria-pressed=true]{translate:0 -8%;scale:1.16}
 .et-album{height:66%;background:#fff8df;box-shadow:3px 4px #699c88}.et-album-ic{height:80%;display:flex;align-items:center;justify-content:center}.et-album-ic>svg{min-width:0;width:50%;height:95%}.et-album-arkadas{height:16%;gap:5%}.et-album-arkadas img{width:10%}
 .et-zil .masa-kitabi .et-tahta{position:static;width:55%;height:65%}.et-zil .masa-kitabi{border-radius:1rem}
 @media(max-aspect-ratio:1/1){.sinif-etkinligi{grid-template-columns:minmax(0,1fr);grid-template-rows:37% 63%}.et-masa{border-left:0;border-top:2px solid #342d2a}.et-masa .et-tabla{height:40%}.et-alt{height:47%}}
@@ -52,11 +54,13 @@
 .bando-calgi[data-et="cal-1"]{touch-action:none}
 .ders-sahnesi.sinif-etkinligi{grid-template-columns:minmax(0,43fr) minmax(0,57fr)}
 @media(max-aspect-ratio:1/1){.ders-sahnesi.sinif-etkinligi{grid-template-columns:minmax(0,1fr);grid-template-rows:37% 63%}}
-.ders-sahnesi.sinif-etkinligi .ders-oda{height:100%;aspect-ratio:auto;background-size:cover}
+.ders-sahnesi.sinif-etkinligi .ders-dekor{justify-content:stretch;align-items:stretch}
+.ders-sahnesi.sinif-etkinligi .ders-oda{width:100%;height:100%;aspect-ratio:auto;justify-self:stretch;background-size:cover}
 .et-ornek .et-sepet{position:absolute;width:83%;max-width:58cqh;left:50%;height:82%;bottom:3%;transform:translateX(-50%);pointer-events:none}
-.et-sepet svg{width:100%;height:100%}
-.et-masa[data-tur=meyve] .secim-ornek{gap:0;isolation:isolate}
-.et-masa[data-tur=meyve] .secim-ornek img{width:14%;height:42%;position:relative;bottom:4%}
+.et-sepet{aspect-ratio:385/193;height:auto!important;max-height:86%}
+.et-masa .et-sepet img{transform:none}
+.et-masa .et-sepet>img:not(.okul-kat){position:absolute;width:26%;height:72%;bottom:34%;left:37%}
+.et-masa .et-sepet>img:nth-child(2){left:14%;transform:rotate(-8deg)}.et-masa .et-sepet>img:nth-child(4){left:60%;transform:rotate(9deg)}
 .et-soz-pozu{display:none;position:absolute;inset:0}.et-soz-pozu img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom}
 .et-soz-pozu img:last-child{visibility:hidden}
 [data-konusan=mino] .sira-mino .et-soz-pozu,[data-konusan=zipzip] .sira-zipzip .et-soz-pozu,[data-soz-isteyen=mino] .sira-mino .et-soz-pozu,[data-soz-isteyen=zipzip] .sira-zipzip .et-soz-pozu{display:block}
@@ -64,11 +68,11 @@
 #sahne[data-ses-oynuyor=evet] [data-sesli=evet][data-konusan=mino] .sira-mino .et-soz-pozu img:first-child,#sahne[data-ses-oynuyor=evet] [data-sesli=evet][data-konusan=zipzip] .sira-zipzip .et-soz-pozu img:first-child{visibility:hidden}
 #sahne[data-ses-oynuyor=evet] [data-sesli=evet][data-konusan=mino] .sira-mino .et-soz-pozu img:last-child,#sahne[data-ses-oynuyor=evet] [data-sesli=evet][data-konusan=zipzip] .sira-zipzip .et-soz-pozu img:last-child{visibility:visible}
 @media(max-aspect-ratio:1/1){.ders-sahnesi.sinif-etkinligi .ders-oda{background-size:100% 100%}}
-.et-sayilan.sayildi i.et-eksik,.et-artan{background:#fff7db;border:2px dashed #ae6946}
-.et-artan{display:block;align-self:end;border-radius:50%;width:clamp(12px,2.3vmin,24px);aspect-ratio:1;margin:0 0 3%}
+.et-artan{display:block;align-self:end;width:clamp(26px,7vmin,56px);aspect-ratio:1;margin:0 0 1%}
+/* Dokunulacak her şey hatlı */
+.et-nesne:not(:disabled),.et-sayilan:not(:disabled),.et-zar,.at-nesne:not(:disabled),.at-dinle,.et-kalem:not(:disabled),.bando-calgi{filter:var(--hat)}
 .et-zil .masa-kitabi{position:relative}
-.et-zil .masa-kitabi .zil-ileri{position:absolute;right:10%;bottom:10%;border:2px solid #292623;background:#6eb59c;border-radius:50%;width:18%;aspect-ratio:1;display:grid;place-items:center}
-.et-zil .masa-kitabi .zil-ileri svg{width:63%;height:63%}
+.et-zil .masa-kitabi .zil-ileri{position:absolute;right:10%;bottom:10%;width:24%;aspect-ratio:1;display:grid;place-items:center}
 /* Her çalışma masasının bağımsız dekorunda iki boş çalışma alanı bulunur. */
 .et-masa[data-yuzey]{background-size:100% 100%;background-repeat:no-repeat}
 .et-masa[data-yuzey=masa]>.et-tabla,.et-masa[data-yuzey=masa]>.et-alt,.et-masa[data-yuzey=masa]>.et-onay{position:absolute;left:6%;right:6%;width:auto;border:0;box-shadow:none;background:transparent}
@@ -84,14 +88,14 @@
 .at-serit,.at-secenekler,.at-album-ritim{display:flex;align-items:center;justify-content:center;gap:3%;height:100%;width:100%}
 .at-nesne,.at-yuva{min-width:0;position:relative;height:90%;width:28%;display:grid;place-items:center}
 .at-nesne>img,.at-yuva>img{position:absolute;inset:3%;width:94%;height:94%;object-fit:contain}
-.at-yuva{border-bottom:2px solid #b7a27c}.at-yuva>i{width:62%;height:52%;border:2px dashed #cbb990;border-radius:18%}
-.at-yuva.bekliyor>i{background:#ffedb1;border-color:#967648}
-.at-nesne.yerlesti{opacity:.4}.at-nesne>svg{position:absolute;bottom:0;right:0;width:26%;height:28%}
-.at-nesne.vurdu{background:#ffe39c;border-radius:32%;outline:3px solid #c48e42}
-.at-dinle{width:21%;height:75%;min-width:44px;padding:3px;flex-shrink:0}
+.at-yuva>i{width:78%;height:auto;aspect-ratio:1.27;opacity:.6}
+.at-yuva.bekliyor>i{opacity:1;filter:var(--hat)}
+.at-nesne.yerlesti{opacity:.4}.at-nesne>.et-tik{position:absolute;bottom:0;right:0;width:26%;height:28%}
+.at-nesne.vurdu{scale:1.14}
+.at-dinle{width:21%;height:75%;min-width:56px;min-height:56px;padding:3px;flex-shrink:0}
 .et-masa[data-tur=ritim] .at-yuva{width:20%}.at-album-ritim{width:45%;gap:2%}.at-album-ritim img{width:30%;height:55%}
 .kart-ileri:disabled{opacity:.33}
 .et-boyalar .kart-ileri{margin-left:3%}
-.et-album .kart-yaprak{position:absolute;bottom:0;left:0;width:46px;height:44px}
+.et-album .kart-yaprak{position:absolute;bottom:0;left:0;width:56px;height:56px}
 .et-album .kart-yaprak.geri img{transform:scaleX(-1)}
 @media(prefers-reduced-motion:no-preference){.harf-ornek{stroke-dasharray:1;animation:harfi-yaz 4.5s ease-in-out infinite}@keyframes harfi-yaz{0%,12%{stroke-dashoffset:1}75%,100%{stroke-dashoffset:0}}}

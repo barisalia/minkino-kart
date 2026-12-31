@@ -1,34 +1,51 @@
-.cicekci-masa{position:absolute;inset:16% 10% 9% 15%;display:grid;grid-template: minmax(0,1fr) 26% / 34% 1fr;gap:2%;isolation:isolate}
-.cicekci-masa button{display:grid;place-items:center;touch-action:none;min-width:0;min-height:0}
+.cicekci-masa{position:absolute;inset:3% 2% 4% 3%;isolation:isolate}
+.cicekci-masa button{position:absolute;display:grid;place-items:center;touch-action:none;min-width:0;min-height:0}
 .cicekci-masa [hidden]{display:none!important}
-.cicekci-masa svg,.cicekci-masa img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}
-.buket-arkadas{position:relative;width:86%;height:76%;align-self:end;justify-self:center;grid-area:1/1}
-.buket-siparis{position:absolute;left:22%;top:1%;width:12%;height:23%;border-radius:15px;background:#fff8de}
-.buket-tepsi{position:relative;display:grid;place-items:center;grid-area:1/2;background:#fff3ce;border:2px solid #3b342e;border-radius:8% 7% 10% 9%;box-shadow:0 5px #d99c66;min-height:0}
-.buket-demet{position:relative;width:90%;height:95%;display:block;isolation:isolate}
-.buket-demet>.buket-saplar{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.buket-demet>i{position:absolute;top:var(--y);left:var(--x);width:var(--en);height:var(--boy);transform:translate(-50%,-50%);pointer-events:none}
+.cicekci-masa img{display:block;pointer-events:none}
+.buket-arkadas{left:7%;bottom:calc(-5% - var(--altpay,0px));width:29%;height:76%}
+.buket-arkadas>img{width:100%;height:100%;object-fit:contain;object-position:center bottom}
+.cicekci-masa .buket-siparis{left:33%;top:3%;width:17%;height:32%;container-type:size}
+.buket-tepsi{position:absolute;left:51%;top:0;width:28%;height:60%;container-type:size;display:grid;place-items:center}
+/* Demet kutusu: kâğıt 700×800, üstünde çiçeklere 160 birim pay */
+.buket-demet{position:relative;display:block;width:min(100cqw,72.9cqh);aspect-ratio:700/960;isolation:isolate}
+.buket-demet>.buket-kagit{position:absolute;left:0;bottom:0;width:100%;height:83.3%;pointer-events:none}
+.buket-demet>i{position:absolute;top:var(--y);left:var(--x);width:var(--en);height:var(--boy);transform:translate(-50%,-50%) rotate(var(--yat));pointer-events:none}
 .buket-demet>i img{width:100%;height:100%;object-fit:contain}
-.buket-demet .buket-kagit{position:absolute;left:22%;top:51%;width:56%;height:48%;pointer-events:none}
-.buket-bag{position:absolute;left:36%;top:66%;width:30%;height:24%;pointer-events:none}
-.buket-demet button.buket-geri{position:absolute;top:0;left:0;width:100%;height:87%;pointer-events:auto;border-radius:45%}
-.buket-raf{grid-area:2/1/3/3;justify-self:center;display:flex;justify-content:center;align-items:stretch;gap:6%;width:78%;min-height:0}
-.buket-vazo,.buket-etiket,.buket-son{position:relative;width:24%;height:100%}
-.buket-vazo img{position:absolute;left:20%;width:60%;top:0;height:75%}.buket-vazo svg{position:absolute;bottom:0;height:81%}
-.buket-islem{position:absolute;right:-8%;top:51%;width:13%;height:18%;background:#fff1d0;border:1.7px solid #382d29;border-radius:35%}
-.buket-arkadas>.buket-demet{position:absolute;right:-30%;bottom:2%;width:87%;height:62%}
-.buket-son-etiket{position:absolute;right:14%;bottom:13%;width:22%;height:26%;transform:rotate(-9deg)}
-.cicekci-masa[data-asama=hediye] .buket-tepsi{display:none}
-.cicekci-masa[data-asama=hediye] .buket-arkadas{grid-column:1/3;width:38%;height:95%}
-.buket-tasinan{position:fixed;width:68px;height:74px;transform:translate(-50%,-65%);pointer-events:none;z-index:8}
-.buket-sayilan::after{content:"";position:absolute;top:-6%;left:43%;width:15%;aspect-ratio:1;background:#ffd260;border:2px solid #29232c;border-radius:50%}
-.buket-giris .buket-demet{height:100%}
-.buket-demet .buket-kagit svg,.buket-demet .buket-bag svg{display:block;width:100%;height:100%}
+.buket-bag{position:absolute;left:23%;top:66%;width:54%;pointer-events:none}.buket-bag img{width:100%}
+.buket-demet button.buket-geri{position:absolute;top:0;left:0;width:100%;height:72%;pointer-events:auto;border-radius:45%}
+.buket-raf{position:absolute;left:37%;right:15%;bottom:7%;height:43%;display:flex;justify-content:space-between;align-items:stretch;pointer-events:none}
+.buket-raf>button{position:relative;pointer-events:auto;flex:0 0 30%;height:100%;container-type:size}
+.cicek-vazosu{position:relative;display:block;width:min(100cqw,58.8cqh);aspect-ratio:400/680}
+.cicek-vazosu>.vazo-kat{position:absolute;left:0;bottom:0;width:100%;height:68.7%}
+.kres-parca:has(>.cicek-vazosu){container-type:size}
+.cicek-vazosu>i{position:absolute;width:76%;height:55%;transform-origin:50% 100%}.cicek-vazosu>i img{width:100%;height:100%;object-fit:contain;object-position:center bottom}
+.cicek-vazosu>img:not(.vazo-kat){position:absolute;left:12%;width:76%;top:0;height:55%;object-fit:contain;object-position:center bottom}
+.cicekci-masa .buket-islem{right:2%;top:27%;width:14%;height:26%;min-width:64px;min-height:56px}.buket-islem img{width:100%}
+.buket-vazo,.buket-etiket,.buket-islem,.buket-siparis{filter:var(--hat)}
+.buket-sayi{position:absolute;inset:-4% 0 48%;display:grid;place-items:center;font:700 34cqh/1 'Fredoka Tam',system-ui;color:#24201f}
+.buket-siparis .buket-sayi,.buket-etiket .buket-sayi{font-size:min(38cqh,30cqw)}
+.okul-kart>.buket-sayi-kap,.buket-sayi-cicek{position:absolute;left:0;right:0;bottom:2%;height:36%!important;display:flex;flex-wrap:wrap;gap:2%;align-items:center;justify-content:center}
+.buket-sayi-cicek img{width:19%;height:auto}
+/* Hazır demet: rakam kartı yanında, düğmeler sağda */
+.cicekci-masa:not([data-asama=topla]) .buket-tepsi{left:40%;width:42%;height:88%}
+.cicekci-masa[data-asama=say] .buket-tepsi{height:58%;top:0}
+.cicekci-masa[data-asama=say] .buket-raf{height:35%;left:38%;right:8%}
+.buket-son-etiket{position:absolute;right:-8%;bottom:4%;width:40%;height:36%;transform:rotate(7deg);container-type:size}
+.cicekci-masa:is([data-asama=ver],[data-asama=hediye]) .buket-raf{left:auto;right:2%;width:14%;height:74%;top:22%;flex-direction:column;justify-content:flex-start;gap:8%}
+.cicekci-masa .buket-son{flex:0 0 auto;width:100%;height:auto;aspect-ratio:1;max-height:42%;container-type:normal}.buket-son img{width:100%;height:100%;object-fit:contain}
+.cicekci-masa:is([data-asama=ver],[data-asama=hediye]) .buket-tepsi{height:92%;top:4%}
+.buket-tasinan{position:fixed;width:88px;height:112px;transform:translate(-50%,-65%);pointer-events:none;z-index:8}.buket-tasinan img{width:100%;height:100%;object-fit:contain}
+.buket-sayilan{scale:1.18;z-index:2}.buket-demet>i{transition:scale .2s}
+.kres-parca:has(>.buket-demet){container-type:size}
 @media(max-aspect-ratio:1/1){
- .cicekci-masa{inset:19% 5% 16%;grid-template:25% minmax(0,1fr) 20% / 1fr;gap:3%}
- .buket-arkadas{grid-area:1/1;width:41%;height:100%;justify-self:start}
- .buket-siparis{left:35%;top:2%;width:22%;height:19%}
- .buket-tepsi{grid-area:2/1;width:96%}.buket-raf{grid-area:3/1;width:99%;gap:7%}
- .buket-islem{top:56%;right:0;width:18%;height:13%}
- .cicekci-masa[data-asama=hediye] .buket-arkadas{grid-area:1/1/3/2;width:64%;justify-self:center;height:70%}
+ .cicekci-masa{inset:11% 3% 13%}
+ .buket-arkadas{left:3%;top:0;bottom:auto;width:44%;height:32%}
+ .cicekci-masa .buket-siparis{left:50%;top:6%;width:34%;height:18%}
+ .buket-tepsi,.cicekci-masa:not([data-asama=topla]) .buket-tepsi{left:8%;width:84%;top:30%;height:44%}
+ .buket-raf{left:2%;right:2%;height:24%}
+ .cicekci-masa .buket-islem{right:0;top:50%;width:24%;height:14%}
+ .cicekci-masa:is([data-asama=ver],[data-asama=hediye]) .buket-raf{left:20%;right:20%;width:auto;top:auto;height:15%;flex-direction:row;justify-content:center}
+ .cicekci-masa .buket-son{width:auto;height:100%;max-height:none}
+ .cicekci-masa[data-asama=hediye] .buket-arkadas{width:56%;height:36%;left:22%;top:-4%}
+ .cicekci-masa:is([data-asama=ver],[data-asama=hediye]) .buket-tepsi{height:50%;top:32%}
 }

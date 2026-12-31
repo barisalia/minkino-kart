@@ -14,12 +14,13 @@ describe('Paket Harf-H15', () => {
       expect(d.filter((b) => !b.farkli).map((b) => b.kart)).toEqual(['armut', 'arı']);
     }
   });
-  it('çizim listeleri brief’le aynı: Ses Balonları 6, Harf yüzü 4', () => {
+  it('çizim listeleri brief’le aynı: Ses Balonları 6, Harf yüzü 3', () => {
     expect(SES_BALONU_CIZIMLERI).toHaveLength(6);
-    expect(HARF_YUZU_CIZIMLERI).toHaveLength(4);
+    expect(HARF_YUZU_CIZIMLERI).toHaveLength(3);
     const brief = readFileSync('CLAUDE-ASTRA-MESAJLAR.md', 'utf8');
     const bolum = brief.slice(brief.indexOf('Paket Harf-H15'));
-    for (const ad of [...SES_BALONU_CIZIMLERI, ...HARF_YUZU_CIZIMLERI]) expect(bolum, ad).toContain(ad + '.webp');
+    for (const ad of SES_BALONU_CIZIMLERI) expect(bolum, ad).toContain(ad + '.webp');
+    for (const ad of HARF_YUZU_CIZIMLERI) expect(existsSync('assets/alfabe/harf-yuzu/' + ad + '.webp'), ad).toBe(true);
   });
   it('yeni Ceren kayıtları var ve metinleri yazılı', () => {
     const metinler = JSON.parse(readFileSync('alfabe/ses-metinleri.json', 'utf8'));

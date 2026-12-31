@@ -1,0 +1,60 @@
+/* Piknikte kurulan rota. Teker ve biyel katmanları lokomotifle aynı tuvaldedir. */
+.mc-bolum[data-bolum=posta]:has(.pt-aktif) .mc-dugme-yeri {display:none;}
+.ps-alan .pt-lok {position:absolute;width:32%;aspect-ratio:315/250;bottom:0;right:0;}
+.ps-alan .pt-lok img {position:absolute;inset:0;width:100%;height:100%;}
+.ps-alan .pt-lok .pt-buhar {inset:auto auto 77% 42%;width:62%;height:auto;opacity:0;}
+.ps-alan .pt-baslat {width:min(17cqw,23cqh);bottom:9%;right:4%;animation:pt-chuf 2.5s ease-in-out infinite;}
+.ps-alan .pt-baslat[hidden] {display:none;}
+.pt-baslat .pt-buhar,.pt-hazir .pt-buhar {animation:pt-puf 1.85s ease-in-out infinite;}
+.pt-yol {position:absolute;inset:0;pointer-events:none;}
+.pt-yol button {pointer-events:auto;}
+.pt-tren {position:absolute;bottom:5%;width:min(84cqw,106cqh);left:50%;translate:-50% 0;aspect-ratio:987/250;transition:width .5s,bottom .5s;}
+.pt-ray {position:absolute;bottom:5%;translate:0 68%;width:200%;display:flex;}
+.pt-ray img {width:50%;height:min(7.5cqw,11cqh);object-fit:fill;}
+.pt-kasa {position:absolute;bottom:0;left:0;width:68%;aspect-ratio:672/165;}
+.pt-vagon {position:absolute;inset:0;overflow:hidden;}
+.pt-vagon img {position:absolute;inset:0 auto auto 0;width:166.6667%;height:100%;max-width:none;}
+[data-adet="2"] .pt-vagon img {width:250%;}
+[data-adet="2"] .pt-tren {width:min(79cqw,83cqh);aspect-ratio:765/250;}
+[data-adet="2"] .pt-kasa {width:58.6%;left:0;aspect-ratio:448/165;}
+.ps-alan [data-adet="2"] .pt-tren .pt-lok {width:41.2%;}
+.ps-alan.pt-aktif:not(.pt-sefer) .ps-sofra {bottom:41%;height:33%;}
+.pt-aktif:not(.pt-sefer) .ps-yer:disabled {opacity:.53;}
+.pt-aktif:not(.pt-sefer) .ps-yer:enabled .ps-pay {animation:pt-chuf 1.3s ease-in-out infinite;}
+.pt-sefer .ps-sofra,.pt-sefer .ps-kino {visibility:hidden;}
+.pt-sefer .pt-tren {width:min(96cqw,127cqh);}
+.pt-sefer [data-adet="2"] .pt-tren {width:min(92cqw,99cqh);}
+.ps-alan .pt-durak {position:absolute;bottom:43%;width:min(50cqw,36cqh);aspect-ratio:1.277;height:auto;left:50%;margin-left:max(-25cqw,-18cqh);}
+.pt-durak .pt-golge {position:absolute;bottom:0;width:41%;left:29%;height:49%;object-position:center bottom;}
+.pt-durak .pt-animsat {position:absolute;width:32%;height:44%;bottom:0;left:-31%;visibility:hidden;}
+.pt-durak.pt-ipucu .pt-animsat {visibility:visible;}
+.pt-agac {position:absolute;bottom:41%;height:37%;width:30%;}
+.ps-alan .pt-kart {position:absolute;bottom:48%;width:30%;height:95%;margin-left:-15%;}
+.ps-alan [data-adet="2"] .pt-kart {width:45%;margin-left:-22.5%;}
+.pt-zarf {position:absolute;inset:0;height:100%;width:100%;}
+.pt-pul {position:absolute;left:25%;width:50%;height:61%;top:20%;}
+.pt-kart .ps-kalpler {position:absolute;top:92%;height:39%;left:14%;width:72%;}
+.pt-kart .ps-kalpler img {max-height:100%;}
+.pt-alindi {position:absolute;width:57%;height:58%;bottom:0;left:21.5%;}
+.pt-alindi .ps-kalpler {display:none;}
+.pt-hazir {animation:pt-chuf 1.24s ease-in-out infinite;transform-origin:bottom;}
+@keyframes pt-chuf {0%,60%,100%{scale:1;}30%{scale:1.08;}}
+@keyframes pt-puf {0%,60%,100%{opacity:0;translate:0 0;}20%{opacity:1;}59%{translate:-55% -53%;opacity:0;}}
+@media (orientation:landscape) and (max-height:420px) {
+  .ps-alan .pt-durak {bottom:39%;width:33cqh;margin-left:-16.5cqh;}
+}
+@media (orientation:portrait) {
+  .ps-alan .pt-baslat {width:20%;bottom:48%;right:10%;}
+  .ps-alan.pt-aktif:not(.pt-sefer) .ps-sofra {bottom:28%;height:25%;width:80%;left:18%;}
+  .ps-alan.pt-aktif:not(.pt-sefer) .ps-kino {bottom:48%;height:21%;width:18%;left:1%;}
+  .pt-tren,.pt-ray {bottom:9%;}
+  .pt-tren,.pt-sefer .pt-tren {width:97%;}
+  .ps-alan .pt-durak {bottom:46%;width:min(61cqw,38cqh);margin-left:max(-30.5cqw,-19cqh);}
+  .pt-agac {bottom:43%;}
+  .pt-durak .pt-animsat {left:-27%;width:27%;}
+  .ps-alan .pt-kart {min-height:46px;}
+}
+@media (prefers-reduced-motion:reduce) {
+  .ps-alan.pt-aktif .pt-lok,.ps-alan .pt-baslat {animation:none;}
+  .pt-hazir {outline:3px solid #fffcaa;border-radius:25%;}
+}

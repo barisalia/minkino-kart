@@ -12,7 +12,7 @@
 import { h, TEST_MODU } from '../../../src/ui/dom';
 import { cizim, dugme, hareket, ipucuKur, kelimeResmi, kutla, noktalar, salla, ucur } from '../kit';
 import { kelimeBul } from '../icerik';
-import { tik } from '../ses';
+import { sus, tik } from '../ses';
 import { resim, sesAdresi, TASLAK } from '../varlik';
 import { oyunDuzeni, soylet, yasam, type AdimKurucu } from './ortak';
 import './saklambac.css';
@@ -94,7 +94,7 @@ export const saklambacKur: AdimKurucu<'saklambac'> = (b, a) => {
     else tepsi.append(h('span.ing-sk-oyuncak', { 'data-nesne': t.nesne }, oyuncak(t.nesne!, 'ing-sk-oyuncak-resim')));
     if (!(await y.dur(400)) || !(await y.soyle(komut()))) return;
     kilit.v = false;
-    ipucuKur(() => (yanlis >= 2 ? bolgeler.get(tur().yer) : null), 6000);
+    ipucuKur(() => bolgeler.get(tur().yer), 5000, () => { yanlis ||= 1; });
   }
 
   async function dokun(id: YerId, d: HTMLButtonElement) {
@@ -112,6 +112,8 @@ export const saklambacKur: AdimKurucu<'saklambac'> = (b, a) => {
     }
     kilit.v = true;
     iz('dogru ' + id);
+    // doğru dokunuş süren komutu ("Where is Mino?") keser; cevap sözü onun ardına kalmasın (26 Kasım, dokunuş-ses denetimi)
+    sus();
     ipucuKur(undefined);
     tik.yapis();
     const yer = YERLER[t.yer];

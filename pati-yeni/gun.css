@@ -2,25 +2,30 @@
 .cerceve.sayfa-magaza:has(.pati-market) header h1{clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 .pati-market .market-ust{inset:2% 22% auto;z-index:5}
 .pati-market .cesit-vitrini{inset:14% 3% 1%;gap:1dvh}
-.cerceve .pati-market .cesit-sirasi.iki-raf{grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));width:min(97%,160dvh);height:100%;gap:clamp(3px,.8dvh,10px);align-self:stretch}
-.cerceve .pati-market .cesit-sirasi.son-uclu{grid-template-columns:repeat(3,minmax(0,1fr));width:min(94%,110dvh);height:85%;align-self:center}
-.cerceve .pati-market .iki-raf .cesit-sec{padding:.5dvh 3px;gap:1px;border-radius:clamp(10px,2.5dvh,22px);font-size:clamp(11px,2.3dvh,23px);line-height:1;grid-template-rows:minmax(0,1fr) auto auto}
+.cerceve .pati-market .cesit-sirasi.iki-raf{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));width:min(96%,148dvh);height:100%;gap:clamp(8px,1.5dvh,16px);align-self:stretch}
+.cerceve .pati-market .cesit-sirasi.son-uclu{grid-template-columns:repeat(3,minmax(0,1fr));width:min(92%,116dvh);height:86%;align-self:center;gap:clamp(10px,2dvh,22px)}
+.cerceve .pati-market .iki-raf .cesit-sec{padding:1.2dvh 8px 1dvh;gap:4px;border-radius:clamp(14px,2.8dvh,24px);font-size:clamp(15px,2.8dvh,22px);line-height:1.1;grid-template-rows:minmax(0,1fr) auto auto}
 .iki-raf .cesit-sec>b{width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.iki-raf .sergi-fiyat{font-size:.94em;padding:1px 4px;line-height:1}
+.iki-raf .sergi-fiyat{font-size:.92em;padding:2px 10px;line-height:1.15;min-width:3.4em}
 .pati-market .iki-raf .sergi-hayvan .kukla-ic{align-self:center}
 .pati-market .iki-raf .sergi-hayvan .rig{inset:0;margin:auto}
-@media(max-width:900px),(max-height:520px){.cerceve .pati-market .cesit-sirasi.iki-raf{grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));width:min(98%,175dvh)}}
+@media(max-width:900px),(max-height:520px){
+  .cerceve .pati-market .cesit-sirasi.iki-raf{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:minmax(0,1fr);width:min(98%,190dvh);height:92%;align-self:center;gap:clamp(6px,1.2vw,12px)}
+  .cerceve .pati-market .iki-raf .cesit-sec{padding:6px 6px 8px;font-size:clamp(14px,3.8dvh,19px);gap:4px}
+}
 .alan-yatagi{position:absolute;transform:translate(-50%,-62%);width:var(--iz-genislik);height:22%;pointer-events:none}
 .alan-yatagi img{width:100%;height:100%;object-fit:contain}
+/* Yatak ve yuvaların yerdeki gölgesi; çizimin kutudaki gerçek enine ve tabanına göre durur. */
+.alan-yatagi:not(.dipte){container-type:size}.alan-yatagi:not(.dipte) img{position:relative}
+.alan-yatagi:not(.dipte):before{content:'';position:absolute;--e:min(100cqw,100cqh*var(--oran,1.4));left:50%;translate:-50% 0;width:calc(var(--e)*.86);height:calc(var(--e)*.11);bottom:calc((100cqh - var(--e)/var(--oran,1.4))/2 - var(--e)*.03);border-radius:50%;background:#51463639}
+.alan-yatagi.dipte{transform:translate(-50%,0)}.alan-yatagi.dipte.onde{z-index:4;pointer-events:none}.alan-yatagi.dipte img{display:block;object-position:50% 100%}
 .alan .sergi-yeri:has(.hareket-uyu) .sergi-hayvan{transform:translateY(5%) scale(.78);transform-origin:50% 100%}
 #pati[data-vakit=aksam]{--golge:rgba(112,55,33,.20)}
 #pati[data-vakit=gece]{--golge:rgba(25,31,80,.53)}
 #pati .alan:before,#pati .bakim-sahne:before{content:'';position:absolute;inset:0;width:auto;height:auto;border:0;border-radius:0;box-shadow:none;background:var(--golge,transparent);transition:background 1.5s;pointer-events:none;animation:none;z-index:0}
-#pati[data-vakit=gece] .sayfa-bakim:has(.ortam-ev){background-image:url('../assets/pati-yeni/ortam/ev-gece.webp')}
+#pati[data-vakit=gece] .sayfa-bakim:has(.ortam-ev){--taban:url('../assets/pati-yeni/ortam/ev-gece.webp');--pencere:url('../assets/pati-yeni/ortam/ev-gece-pencere.webp');--dolap:url('../assets/pati-yeni/ortam/ev-gece-dolap.webp')}
 #pati[data-vakit=gece] .ortam-ev:before{background:transparent}
 #pati .gece-isigi{display:none}
-.cerceve header .vakit{position:absolute;left:clamp(59px,9vw,120px);top:50%;transform:translateY(-50%);width:clamp(34px,8dvh,50px);height:clamp(34px,8dvh,50px);min-height:0;padding:0;border-radius:50%;background:#fff2bb;color:#8a5224;font:700 clamp(20px,5dvh,32px)/1 sans-serif;pointer-events:auto}
-#pati[data-vakit=gece] .vakit{background:#44436d;color:#fff2b0;border-color:#373457}
 .cerceve .yatak:disabled{cursor:default}
 .oyun-tahtasi{position:absolute;inset:17% 4% 5%;z-index:3;pointer-events:none;container-type:size}
 .cerceve .oyun-parcasi,.oyun-hedefi,.fare-izi{position:absolute;translate:-50% -50%;display:grid;place-items:center;aspect-ratio:1}
@@ -32,15 +37,320 @@
 [data-oyun=kabarcik] .oyun-hedefi{width:clamp(46px,14cqh,94px);scale:var(--halka);border:3px dashed #fff6b0;background:transparent;box-shadow:0 0 0 2px #427c88}
 .fare-izi{width:clamp(23px,6cqh,40px);border:2px dashed #755942;border-radius:50%;background:#fff1c8;color:#91703b;line-height:1}
 .tur-puani{position:absolute;top:0;right:0;padding:2px 12px;border:2px solid #91734a;border-radius:20px;background:#fff2c0;color:#714920;font-weight:700;font-size:clamp(16px,4dvh,28px)}
+.puan-yildizi{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.22em}
 .tur-puani.isabet{background:#dbf0bb;color:#315337}
 .cerceve.sayfa-magaza>header{pointer-events:none}
 .cerceve.sayfa-magaza>header button{pointer-events:auto}
 [data-oyun=top]:has(.tutuldu):after{content:'';position:absolute;left:var(--inis-x);top:var(--inis-y);width:18px;height:9px;border:2px dashed #795737;border-radius:50%;translate:-50% -50%;pointer-events:none}
 [data-oyun=kelebek] .oyun-hedefi.yakin{animation:cicege-kon .45s linear both}
 @keyframes cicege-kon{from{box-shadow:0 0 0 0 #99c97d}to{box-shadow:0 0 0 5px #99c97d}}
-.alan .hareket-uyu:has(.cizili-uyku)>:is(.kopek,.kukla){visibility:hidden}
+.alan .hareket-uyu:has(.cizili-uyku)>:is(.kopek,.kukla){display:none}
 .alan .hareket-uyu>.cizili-uyku{position:absolute;bottom:0;left:50%;translate:-50% 0;height:min(100cqw,100cqh);width:min(100cqw,100cqh)}
 .tur-izleri{position:absolute;right:0;top:clamp(28px,6.5dvh,47px);display:flex;gap:4px}
 .tur-izleri i{width:clamp(9px,2dvh,15px);aspect-ratio:1;border:1.5px solid #795e4c;background:#fff4d5;border-radius:50%}
 .tur-izleri .basarili{background:#79c998}.tur-izleri .bitti{background:#d7b28c}
 .cerceve .alan-alt [data-act=gece][hidden]{display:none}.cerceve header .vakit:disabled{cursor:default;opacity:1}
+
+/* 14 Aralık · ISTEK-16: Ortak çizilmiş Minkino düğme takımı ve en az 56×56 dokunma alanı */
+.cerceve header .geri{order:0;flex:none;width:56px;height:56px}
+.cerceve header .vakit{order:2;margin-left:auto;flex:none;width:56px;height:56px;min-width:56px;min-height:56px;padding:0;border:0;background:none;box-shadow:none;pointer-events:auto}
+.cerceve header .vakit ~ :is(.gorunum-dugme,.cuzdan-alani,.cuzdan){order:3;margin-left:0}
+.cerceve header .gorunum-dugme{flex:none;width:56px;height:56px;min-width:56px;min-height:56px}
+.cerceve .alan-surusu .sergi-yeri .sergi-isim{width:58px;height:58px;min-width:58px;min-height:58px;right:4%;bottom:0}
+.cerceve .alan-alt .sergi-araclar .sergi-dugme,.cerceve .sergi-dugme{--d:clamp(62px,14.5dvh,96px);width:var(--d);height:var(--d)}
+.cerceve .sergi-dugme{position:relative}.cerceve .sergi-dugme:disabled>.ikon{filter:grayscale(.9) contrast(.62) brightness(1.22)}
+.cerceve .pati-market .mekan-sec button{min-width:60px;min-height:56px;width:clamp(60px,14dvh,86px);height:clamp(56px,12dvh,64px)}
+.pati-market .cesit-vitrini{inset:max(74px,13.5%) 3% 1%;gap:1dvh}
+.pati-market .tur-seridi{flex-wrap:nowrap;gap:clamp(2px,.5vw,8px);overflow-x:auto}
+.cerceve .pati-market .tur-sec{flex:0 0 clamp(56px,6.4vw,76px);min-width:56px;min-height:56px;height:clamp(56px,10dvh,70px)}
+.cerceve.sayfa-banyo{--raf-yukseklik:clamp(76px,19.5dvh,140px)}
+.cerceve .sergi-sayfa{padding:2px 6px;gap:6px}
+.cerceve .sergi-sayfa button{width:56px;height:56px}
+.cerceve .nadir-gecit{width:56px;height:56px}
+.cerceve .harita-ok,.cerceve .ok{width:56px;height:56px}
+.cerceve .vazgec{width:56px;height:56px}
+.cerceve .bakim-rafi .raf-yon:active{transform:scale(.93);translate:none}
+.cerceve .bakim-rafi .raf-kulp,.cerceve .raf-kapali .raf-kulp{min-height:56px;height:max(56px,5.5dvh)}
+.cerceve .su-gecidi,.cerceve .balik-magazasi{min-height:56px}
+
+/* 14 Aralık · ISTEK-18 #1: Pati ilk odada sıcak halı + oyuncak + mama kabı, büyük ve önde köpek */
+.ev-esyalari{position:absolute;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+.ev-esyalari .ev-hali{position:absolute;display:block;object-fit:contain;pointer-events:none;-webkit-user-drag:none}
+.ev-hali{left:50%;bottom:8%;width:clamp(420px,68%,780px);height:clamp(120px,36dvh,270px);translate:-50% 0}
+.cerceve .ev-esyalari .ev-etkilesim{
+  position:absolute;display:grid;place-items:end center;padding:0;min-width:56px;min-height:56px;
+  border:0;border-radius:0;background:none;box-shadow:none;pointer-events:auto;cursor:pointer;
+  transition:transform .16s cubic-bezier(.3,1.5,.5,1);
+}
+/* Hat yalnız resmin çevresinde yanar, yerdeki gölgeyi sarmaz. */
+.cerceve .ev-esyalari .ev-etkilesim img{
+  position:relative;display:block;width:100%;height:auto;object-fit:contain;pointer-events:none;-webkit-user-drag:none;
+  transition:filter .16s ease-out;animation:pati-sira-siluet 6s ease-in-out infinite;animation-delay:calc(var(--sira,0) * 1.5s);
+}
+.ev-etkilesim:before{content:'';position:absolute;left:50%;bottom:-3%;width:88%;aspect-ratio:9;translate:-50% 0;border-radius:50%;background:#51463639}
+.ev-top:before{width:70%;aspect-ratio:5;bottom:-5%}
+.ev-battaniye:before{left:53%;width:80%;aspect-ratio:8;bottom:-2%}
+.cerceve .ev-esyalari .ev-etkilesim:is(:hover,:focus-visible){
+  transform:scale(1.08);
+}
+.cerceve .ev-esyalari .ev-etkilesim:active{
+  translate:none;transform:scale(.94);
+}
+.cerceve .ev-esyalari .ev-etkilesim:is(:hover,:focus-visible,:active) img{
+  animation:none;filter:drop-shadow(4px 0 0 #fff) drop-shadow(-4px 0 0 #fff) drop-shadow(0 4px 0 #fff) drop-shadow(0 -4px 0 #fff) drop-shadow(0 0 4px #ff5fa2) drop-shadow(0 0 10px #ff5fa2);
+}
+.ev-battaniye{left:12%;bottom:43%;width:clamp(68px,15dvh,138px);height:auto}
+.ev-mama{left:18%;bottom:21%;width:clamp(64px,13.5dvh,126px);height:auto}
+.ev-top{right:14%;bottom:20%;width:clamp(58px,13dvh,118px);height:auto}
+.alan-surusu{z-index:2}
+/* Mağaza düğmesi de odadaki 4. tıklanabilir hedef olarak aynı beyaz+pembe sıraya girer */
+.cerceve.sayfa-menu .sergi-dugme.dukkan{
+  --sira:3;
+  animation:pati-sira-siluet 6s ease-in-out infinite;
+  animation-delay:calc(var(--sira) * 1.5s);
+}
+.cerceve.sayfa-menu .sergi-dugme.dukkan:is(:hover,:focus-visible){
+  animation:none;
+  filter:drop-shadow(4px 0 0 #fff) drop-shadow(-4px 0 0 #fff) drop-shadow(0 4px 0 #fff) drop-shadow(0 -4px 0 #fff) drop-shadow(0 0 4px #ff5fa2) drop-shadow(0 0 10px #ff5fa2);
+}
+@keyframes pati-sira-siluet{
+  0%,28%,100%{filter:none}
+  6%,20%{filter:drop-shadow(4px 0 0 #fff) drop-shadow(-4px 0 0 #fff) drop-shadow(0 4px 0 #fff) drop-shadow(0 -4px 0 #fff) drop-shadow(0 0 4px #ff5fa2) drop-shadow(0 0 10px #ff5fa2)}
+}
+@media(prefers-reduced-motion:reduce){
+  .cerceve .ev-esyalari .ev-etkilesim img,.cerceve.sayfa-menu .sergi-dugme.dukkan{animation:none}
+  .cerceve .ev-esyalari .ev-etkilesim img{filter:drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff) drop-shadow(0 0 3px #ff5fa2)}
+  .cerceve.sayfa-menu .sergi-dugme.dukkan{filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 4px #ff5fa2) drop-shadow(0 0 4px #ff5fa2)}
+}
+.alan-surusu.tek-dost{inset:13% 4% 7%}
+.alan-surusu.tek-dost .sergi-yeri{height:82%}
+.alan-surusu.tek-dost .alan-yatagi{height:35%;transform:translate(-50%,-62%)}
+.alan-surusu.tek-dost .sergi-yeri .ihtiyac{right:2%;top:4%;width:clamp(62px,14dvh,104px)}
+.alan-surusu.az-dost .sergi-yeri{height:64%}
+.alan-surusu.az-dost .alan-yatagi{height:27%}
+
+/* ISTEK-18 Bonus B8: Bakım odasında vakit simgesi (düz SVG güneş/ay) ortalı, isim bandı sıcak krem, dost daha iri */
+.cerceve header .vakit{display:grid;place-items:center}
+/* Gece aynı ay düğmesi aşağıda dururken üstteki eşi çıkmaz */
+.cerceve:has(.uyku-alt [data-act=gece],.alan-alt [data-act=gece]:not([hidden])) header .vakit{visibility:hidden}
+.sayfa-bakim header h1{background:#fff7e2;border:2.5px solid #3a2315;box-shadow:0 3px 0 rgba(58,35,21,.16);color:#2d160b;font-weight:900;padding:4px 20px}
+.sayfa-bakim .evcil{transform:scale(1.14);transform-origin:50% 92%}
+
+/* 23 Aralık · görüntü denetimi */
+/* Hayvansız evde eşyalar yerleşim almıyor, üst üste pencereye yığılıyordu. */
+.ev-esyalari>:is(.ev-battaniye,.ev-mama,.ev-top){position:absolute}
+/* Akşam ve gece gölgesi sahnede kesiliyor, rafın arkası gündüz kalıyordu: gölge bütün sayfaya iner. */
+#pati .bakim-sahne:before{display:none}
+#pati .cerceve.sayfa-bakim:before{content:'';position:absolute;inset:0;background:var(--golge,transparent);transition:background 1.5s;pointer-events:none;z-index:0}
+#pati[data-vakit=gece] .cerceve.sayfa-bakim:has(.ortam-ev):before{background:transparent}
+.cerceve header .vakit>img{width:62%;height:62%;object-fit:contain;display:block;pointer-events:none}
+.cerceve .bakim-sahne .platform[hidden]{display:none}
+.cerceve .bakim-sahne .platform img{display:block;width:100%;height:100%;object-fit:fill}
+.cerceve .bakim-sahne .platform{height:15%}
+.buyuk>:is(.kukla,.kopek){transform-origin:50% 96%}
+/* Uyku harfleri uyuyanın başının yanında ve okunur boyda. */
+.cerceve .uyku-izi{top:auto;bottom:53%;left:58%;font-size:clamp(26px,6.5dvh,54px);line-height:1;letter-spacing:2px;-webkit-text-stroke:7px #3a3a6b;paint-order:stroke fill}
+/* Şapka başın üstüne konmuş gibi değil, başa geçmiş durur. */
+.sapka-yeri .bas-sapkasi{translate:0 20%}
+
+/* 23 Aralık · dokunulacak her şey beyaz + pembe hatla sırayla parlar, basınca büyür; sıradaki iş durmadan parlar. */
+.atis-kalbi{position:absolute;z-index:5;translate:-50% -50%;pointer-events:none;object-fit:contain;filter:drop-shadow(0 2px 0 #5e311733)}
+@keyframes pati-parla-kutu{6%,20%{box-shadow:0 0 0 4px #fff,0 0 0 8px #ff5fa2,0 0 16px 6px #ff5fa28c}}
+@keyframes pati-parla-surekli{0%,100%{box-shadow:0 0 0 3px #fff,0 0 0 6px #ff5fa2}50%{box-shadow:0 0 0 5px #fff,0 0 0 10px #ff5fa2,0 0 20px 8px #ff5fa28c}}
+.cerceve .bakim-rafi .goz{transition:transform .14s cubic-bezier(.3,1.5,.5,1)}
+.cerceve .bakim-rafi .goz:active:not(:disabled){transform:scale(1.07);z-index:2}
+.cerceve .bakim-rafi .goz:disabled{--yuva:#ece7dc;--kenar:#bdb3a4}.cerceve .bakim-rafi .goz:disabled>*{opacity:.45}
+.cerceve .bakim-rafi fieldset:disabled .goz>*{opacity:1}
+.cerceve .bakim-rafi .sira-bunda:not(:disabled){box-shadow:0 0 0 4px #fff,0 0 0 8px #ff5fa2;z-index:1}
+.cerceve .banyo-islem-rafi .dok-durula:not(:disabled),.cerceve .banyo-islem-rafi .dok-bitir[data-kazanildi=true]{filter:var(--pati-hat);z-index:1;--pati-hat:drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff) drop-shadow(0 0 4px #ff5fa2) drop-shadow(0 0 8px #ff5fa2)}
+@keyframes pati-hat-nabiz{50%{scale:1.06}}
+.cerceve .bakim-sahne .yatak:not(:disabled),.cerceve .oda-dekor,.cerceve .elde-oyuncak{transition:transform .14s cubic-bezier(.3,1.5,.5,1)}
+.cerceve .bakim-sahne .yatak:active:not(:disabled) img,.cerceve .oda-dekor:active img,.cerceve .elde-oyuncak:active>*{scale:1.08}
+.cerceve .elde-oyuncak>*{filter:drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff) drop-shadow(0 0 3px #ff5fa2) drop-shadow(0 0 6px #ff5fa2)}
+.sunulan{right:-4%;bottom:6%;width:clamp(66px,16dvh,150px);border:4px solid #fff;background:#fff9e4;box-shadow:0 0 0 5px #ff5fa2,0 0 18px 6px #ff5fa28c}
+@media(prefers-reduced-motion:no-preference){
+ .cerceve .bakim-rafi .goz:not(.sira-bunda):not(:disabled){animation:pati-parla-kutu 7.5s ease-in-out infinite;animation-delay:calc(var(--sira,0)*1.5s)}
+ .bakim-rafi .goz:nth-child(2){--sira:1}.bakim-rafi .goz:nth-child(3){--sira:2}.bakim-rafi .goz:nth-child(4){--sira:3}.bakim-rafi .goz:nth-child(5){--sira:4}.bakim-rafi .goz:nth-child(6){--sira:4.5}
+ /* Oyun bitince yalnız sıradaki iş parlar, öbürleri sakin durur */
+ [data-oyun-bitti] .cerceve .buyuk.tanisma>:is(.kopek,.kukla){animation:none}
+ [data-oyun-bitti] .cerceve .bakim-rafi:has(.sira-bunda) .goz:not(.sira-bunda):not(:disabled){animation:none}
+ .cerceve .bakim-rafi .sira-bunda:not(:disabled){animation:pati-parla-surekli 1.5s ease-in-out infinite}
+ .cerceve .banyo-islem-rafi .dok-durula:not(:disabled),.cerceve .banyo-islem-rafi .dok-bitir[data-kazanildi=true]{animation:pati-hat-nabiz 1.5s ease-in-out infinite}
+ .cerceve .bakim-sahne .yatak:not(:disabled) img,.cerceve .oda-dekor .arac{animation:pati-sira-siluet 7.5s ease-in-out infinite 6s}
+ .cerceve .harita-ok{animation:pati-sira-siluet 6s ease-in-out infinite 4.5s}
+}
+/* Banyo araçları parmağa göre: eskiden raf boşken düğmeler minicikti. */
+.cerceve .banyo-islem-rafi .dok-dugmeler button,.banyo-islem-rafi .dok-gosterge{width:calc(var(--raf-yukseklik) - 22px);height:calc(var(--raf-yukseklik) - 22px)}
+.banyo-islem-rafi .dok-gosterge .dok-isaret{height:100%;min-height:0;width:100%;object-fit:contain}
+.banyo-islem-rafi .dok-gosterge{grid-template-rows:minmax(0,1fr) 12px}
+.banyo-islem-rafi .dok-ilerleme{height:12px;border-radius:6px}
+.cerceve.sayfa-banyo{--raf-yukseklik:clamp(88px,19.5dvh,140px)}
+.cerceve .banyo-islem-rafi .dok-dugmeler button,.banyo-islem-rafi .dok-gosterge{width:calc(var(--raf-yukseklik) - 18px);height:calc(var(--raf-yukseklik) - 18px)}
+/* Kalabalık evde yer eşyaları yatakların altında kalıp yarım görünüyordu. */
+.alan:has(.alan-surusu:not(.tek-dost)) .ev-etkilesim{display:none}
+@media(max-height:520px){.cerceve .alan-surusu:not(.tek-dost) .sergi-yeri .sergi-isim{padding:7px!important;right:-12%;bottom:-6%}}
+/* Giydirme aynasının okları parmağa göre ve çizilmiş düğme. */
+.cerceve .donanim .donanim-hedef button[data-act=hedef-degistir]{width:56px;height:56px;bottom:auto;top:3px}
+/* Balığın mağarası arkadaki mağaranın üstüne binmesin; yem de görünecek boyda olsun. */
+/* Mağara suda asılı kalmaz, kumun üstünde durur; uyuyan balık da onunla iner. */
+.cerceve .bakim-sahne.ortam-golet:not(.hareket-uyu){--kum:88dvh;overflow:visible}
+.cerceve .bakim-sahne.ortam-golet:not(.hareket-uyu) .yatak{left:0;bottom:auto;top:calc(var(--kum) - 21dvh);height:21dvh}
+.cerceve .bakim-sahne.ortam-golet.hareket-uyu .yatak{bottom:calc(13% - var(--in,2.5%))}
+.cerceve .bakim-sahne.ortam-golet.hareket-uyu .buyuk{bottom:calc(23% - var(--in,2.5%))}
+/* İnci yatağının ön kenarı yatakla birlikte iner; balığın karnı kenarın arkasında, minderin üstünde kalır. */
+.cerceve .bakim-sahne.ortam-golet.hareket-uyu .yatak-kenari{bottom:calc(13% - var(--in,2.5%))}
+.cerceve .bakim-sahne.ortam-golet.hareket-uyu:has(.yatak-kenari) .buyuk{bottom:calc(14.5% - var(--in,2.5%))}
+@media(max-height:520px){.cerceve .bakim-sahne.ortam-golet:not(.hareket-uyu){--kum:91dvh}.cerceve .bakim-sahne.ortam-golet.hareket-uyu{--in:8%}}
+.yem-tanesi.secilen-yem{width:clamp(26px,5dvh,44px);height:clamp(26px,5dvh,44px);translate:-50% -50%}
+/* 23 Aralık · akşam ve gece evin camında da olur: oda, göğü ve ışığı çizilmiş hâliyle gelir, üstüne ayrıca gölge serilmez. */
+#pati[data-vakit=aksam] .alan-ev{--taban:url('../assets/pati-yeni/ortam/alan-ev-aksam.webp');--pencere:url('../assets/pati-yeni/ortam/alan-ev-aksam-pencere.webp');--raf:url('../assets/pati-yeni/ortam/alan-ev-aksam-raf.webp')}
+#pati[data-vakit=gece] .alan-ev{--taban:url('../assets/pati-yeni/ortam/alan-ev-gece.webp');--pencere:url('../assets/pati-yeni/ortam/alan-ev-gece-pencere.webp');--raf:url('../assets/pati-yeni/ortam/alan-ev-gece-raf.webp')}
+#pati[data-vakit=aksam] .sayfa-bakim:has(.ortam-ev){--taban:url('../assets/pati-yeni/ortam/ev-aksam.webp');--pencere:url('../assets/pati-yeni/ortam/ev-aksam-pencere.webp');--dolap:url('../assets/pati-yeni/ortam/ev-aksam-dolap.webp')}
+#pati[data-vakit=aksam] .alan-ev:before,#pati[data-vakit=gece] .alan-ev:before,#pati[data-vakit=aksam] .cerceve.sayfa-bakim:has(.ortam-ev):before{background:transparent}
+#pati[data-vakit=aksam] .cerceve header .vakit>img{width:80%;height:80%}
+/* Kart düğmesi yatağın üstüne binmez, sağında ayrı durur. Kalabalık evde yanına yer kalmıyor: orada gizlenir, kart mağazadaki kendi hayvanından açılır. */
+.cerceve .alan-surusu .sergi-yeri .sergi-isim,.cerceve .alan-surusu:not(.tek-dost) .sergi-yeri .sergi-isim{left:calc(50% + var(--yatak-yari,50%));right:auto;bottom:-2%}
+.alan-surusu{--yatak-yari:45%}.alan-surusu.az-dost{--yatak-yari:37%}
+@media(max-height:520px){.alan-surusu:not(.tek-dost){--yatak-yari:33%}}
+/* Tek yavru gezerken kart düğmesi topun ve mama kabının üstüne biniyordu: tek yavruda düğme alt şeridin sağında sabit durur (vitrin.js). */
+.cerceve .alan-alt>.sergi-isim{flex:none;pointer-events:auto;margin-left:auto;width:58px;height:58px;min-width:58px;min-height:58px}
+.cerceve .alan-alt>.sergi-isim+.gece{margin-left:14px}
+.cerceve .alan-surusu:not(.tek-dost) .sergi-yeri.dipte-uyur .sergi-isim{left:66%;bottom:64%}
+.cerceve .alan-surusu:has(.sergi-yeri:nth-last-child(5)) .sergi-isim{display:none}
+/* Balon kendi hayvanının başında durur, arkadakinin yüzünü örtmez. */
+@media(min-height:521px){.cerceve .alan-surusu:not(.tek-dost) .ihtiyac{right:auto;left:calc(50% + 7.5dvh);top:-9%;width:clamp(52px,8.4dvh,72px)}}
+@media(max-height:520px){.cerceve .alan-surusu:not(.tek-dost) .ihtiyac{width:46px;top:-12%;right:0;border-width:2px}}
+.cerceve .alan-surusu:has(.sergi-yeri:nth-last-child(7)) .ihtiyac{left:auto;width:clamp(42px,7.2dvh,60px);top:-11%;right:-2%;border-width:2px}
+/* Dükkân resminin kenarındaki ince çerçeve çizgisi ekranın dışında kalsın. */
+.cerceve:has(.dost-vitrini),.cerceve.sayfa-magaza:has(.pati-market){background-size:101.5% auto}
+@media(max-aspect-ratio:16/9){.cerceve:has(.dost-vitrini),.cerceve.sayfa-magaza:has(.pati-market){background-size:auto 101.5%}}
+/* Tek çizimli uyuyanlar yatağın içinde kalsın, kenarından taşmasın. */
+.alan .hareket-uyu>.cizili-uyku.tek{height:min(86cqw,86cqh);width:min(86cqw,86cqh);bottom:6%}
+/* Yatakta uyuyan: minderin üstünde yatar, patileri ön kenarın arkasında kalır. Ölçü yatağın kendi çizimine göre. */
+[data-yatak=sepet-yatak]{--oran:1.528;--on:.21;--kay:0}[data-yatak=kus-yatagi]{--oran:1.69;--on:.28;--kay:-.02}[data-yatak=cicek]{--oran:1.805;--on:.21;--kay:0}[data-yatak=kayik]{--oran:1.992;--on:.2;--kay:-.08}[data-yatak=ay-yatak]{--oran:1.805;--on:.23;--kay:0}[data-yatak=incili-yuva]{--oran:1.528;--on:.33;--kay:0}
+/* Çadırın kapısı dar: dost küçülür, içerideki minderde yatar, perdeler ile eşik önünde kalır. */
+[data-yatak=cadir]{--oran:1.155;--on:.38;--kay:-.05;--sig:.54;--boy:1.7;--alt:.2765}
+.alan-yatagi[data-yatak=cadir]:not(.dipte){height:37.4%;transform:translate(-50%,-77.6%)}.alan-surusu.az-dost .alan-yatagi[data-yatak=cadir]{height:45.9%}.alan-surusu.tek-dost .alan-yatagi[data-yatak=cadir]{height:59.5%;transform:translate(-50%,-77.6%)}
+.cerceve .bakim-sahne[data-yatak=cadir]:not(.hareket-uyu) .yatak{height:38%;width:27%}
+.bakim-sahne[data-yatak=cadir]{--c:min(40vw,74dvh)}
+.cerceve .bakim-sahne[data-yatak=cadir].hareket-uyu .yatak,.bakim-sahne[data-yatak=cadir] .yatak-kenari{left:calc(50% - var(--c)/2);width:var(--c);height:calc(var(--c)/1.155);bottom:12%}
+.sergi-yeri.yatakta{--yb:.44}.az-dost .sergi-yeri.yatakta{--yb:.4219}.tek-dost .sergi-yeri.yatakta{--yb:.4268}
+.yatak-onu{position:absolute;left:0;bottom:0;width:100%;height:calc(var(--yb)*var(--boy,1)*100%);transform-origin:50% 100%;transform:scale(calc(1/var(--derinlik,1))) translateY(calc((.5 - var(--alt,.12))*100%));pointer-events:none}
+.yatak-onu img{width:100%;height:100%;object-fit:contain}
+.alan .yatakta .hayvana-git:before{display:none}
+.alan .sergi-yeri.yatakta .hayvana-git .sergi-hayvan{height:100%;transform:none}
+.alan .yatakta .hareket-uyu>.cizili-uyku,.alan .yatakta .hareket-uyu>.cizili-uyku.tek{--e:calc(min(100cqw,100cqh*var(--yb)*var(--boy,1)*var(--oran))/var(--derinlik,1));width:calc(var(--e)*var(--sig,.76));height:calc(var(--e)*var(--sig,.76));left:calc(50% + var(--e)*var(--kay));bottom:calc(100cqh*var(--yb)*var(--boy,1)*var(--alt,.12)/var(--derinlik,1) - var(--e)/var(--oran)*var(--on))}
+.alan .sergi-yeri.yatakta .hayvana-git .sergi-hayvan:not(:has(.cizili-uyku)){transform:translateY(7%) scale(.74)}
+.alan .sergi-yeri.yatakta[data-yatak=cadir] .hayvana-git .sergi-hayvan:not(:has(.cizili-uyku)){transform:translate(-4%,3%) scale(.62)}
+/* Kulübede çatı görünür kalsın: uyuyan kapının önünde yatar. */
+.alan .sergi-yeri[data-yatak=yuva] .hareket-uyu>.cizili-uyku{width:min(62cqw,62cqh);height:min(62cqw,62cqh);bottom:-26cqh}
+/* Bakım odasındaki yatağın yerdeki gölgesi. Kulübenin, mağaranın ve kumdaki yuvanın gölgesi kendi çiziminde. */
+.cerceve .bakim-sahne:is([data-yatak=sepet-yatak],[data-yatak=kus-yatagi],[data-yatak=cicek],[data-yatak=kayik],[data-yatak=ay-yatak],[data-yatak=cadir]) .yatak{container-type:size}
+.bakim-sahne:is([data-yatak=sepet-yatak],[data-yatak=kus-yatagi],[data-yatak=cicek],[data-yatak=kayik],[data-yatak=ay-yatak],[data-yatak=cadir]) .yatak:before{content:'';position:absolute;--e:min(100cqw,100cqh*var(--oran,1.4));left:50%;translate:-50% 0;width:calc(var(--e)*.86);height:calc(var(--e)*.11);bottom:calc((100cqh - var(--e)/var(--oran,1.4))/2 - var(--e)*.03);border-radius:50%;background:#51463639}
+.bakim-sahne .yatak>img{position:relative}
+.cerceve .bakim-sahne.hareket-uyu:has(.yatak-kenari):has(.cizili-uyku) .buyuk{width:min(29%,39dvh);height:37%;margin-left:calc(var(--kay)*36%)}
+.cerceve .bakim-sahne[data-yatak=cadir].hareket-uyu:has(.yatak-kenari) .buyuk{width:calc(var(--c)*.5);height:calc(var(--c)*.48);bottom:calc(12% + var(--c)*.095);margin-left:calc(var(--c)*-.03)}
+.cerceve .bakim-sahne[data-yatak=cadir].hareket-uyu:has(.yatak-kenari) .buyuk:not(:has(.cizili-uyku)){width:calc(var(--c)*.4);height:calc(var(--c)*.4)}
+.alan .sergi-yeri[data-yatak=yuva]:has(.hareket-uyu) .sergi-hayvan:not(:has(.cizili-uyku)){transform:translateY(24%) scale(.6)}
+.sergi-yeri:has(.hareket-uyu) .alan-yatagi[data-yatak=kovuk]:not(.dipte){height:30%;width:calc(var(--iz-genislik)*1.35);transform:translate(-50%,-72%)}.alan-surusu.az-dost .sergi-yeri:has(.hareket-uyu) .alan-yatagi[data-yatak=kovuk]:not(.dipte){height:37%}.alan-surusu.tek-dost .sergi-yeri:has(.hareket-uyu) .alan-yatagi[data-yatak=kovuk]:not(.dipte){height:47%;transform:translate(-50%,-72%)}
+.alan .sergi-yeri[data-yatak=kovuk] .hareket-uyu>.cizili-uyku{width:min(68cqw,68cqh);height:min(68cqw,68cqh);bottom:-24cqh;left:42%}
+/* Mağarada ve kulübede uyuyan damın üstünde değil, kapının önünde yatar; yuva büyür, kapısı dostu çevreler. */
+.bakim-sahne.hareket-uyu:not(.ortam-golet)[data-yatak=kovuk]{--c:min(52vw,92dvh);--en:.702;--dost:.47;--kapi:-.085}
+.bakim-sahne.hareket-uyu:not(.ortam-golet)[data-yatak=yuva]{--c:min(46vw,80dvh);--en:.866;--dost:.5;--kapi:-.13}
+.cerceve .bakim-sahne.hareket-uyu:not(.ortam-golet):is([data-yatak=kovuk],[data-yatak=yuva]) .yatak{left:calc(50% - var(--c)/2);width:var(--c);height:calc(var(--c)*var(--en));bottom:13%}
+.cerceve .bakim-sahne.hareket-uyu:not(.ortam-golet):is([data-yatak=kovuk],[data-yatak=yuva]) .buyuk{width:calc(var(--c)*var(--dost));height:calc(var(--c)*var(--dost));margin-left:calc(var(--c)*var(--kapi));bottom:11.5%}
+/* Kart rozetlerinin içindeki çizilmiş işaretler (onay, yeniden, yıldız) */
+:is(.sergi-fiyat,.donanim-fiyat,.urun-kart>span,.haftalik-sofra small)>.od-isaret{width:1.35em;height:1.35em;margin:auto}
+/* Dik ekranda bütün sayfalar ekranı doldurur; oda ve mağaza ortada küçük bir kutuda kalmaz. */
+@media(orientation:portrait){
+  #pati{display:block;padding:0;min-height:100dvh}
+  #pati>.cerceve{width:100%;height:100dvh;max-height:none;border:0;border-radius:0;box-shadow:none}
+}
+/* Dikey telefon: başlık ve dükkân sekmeleri üst düğmelerin üstüne binmesin. */
+@media(max-width:600px) and (orientation:portrait){
+  .pati-market .market-ust{inset:76px 2% auto}
+  .pati-market :is(.cesit-vitrini,.donanim){top:156px}
+  .cerceve.sayfa-menu>header h1{position:static;translate:none;order:1;padding:.15em .5em;white-space:nowrap}
+  .cerceve.sayfa-bakim header h1{top:76px}
+  .cerceve.sayfa-bakim .istek{top:140px}
+}
+/* Dik ekranda mağaza kartları incecik ve upuzun olmasın: dört dost ikişerli, eşyalar dostun altında, yiyecekler daha büyük. */
+@media(orientation:portrait){
+  .cerceve .pati-market .cesit-sirasi.iki-raf{grid-template:repeat(2,minmax(0,1fr))/repeat(2,minmax(0,1fr));width:96%;height:98%}
+  .cerceve .pati-market .cesit-sirasi.son-uclu{grid-template:repeat(2,minmax(0,1fr))/repeat(2,minmax(0,1fr));width:96%;height:98%}
+  .pati-market:not(.sofra-secimi) .urun-rafi{inset:15% 4% 4%;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(0,calc((100% - 46px)/5))}
+  .cerceve .pati-market .donanim{inset:14% 5% 3%;grid-template:32% minmax(0,1fr)/minmax(0,1fr);gap:10px}
+  .cerceve .pati-market .donanim .donanim-raf{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(0,calc((100% - 20px)/3));gap:8px}
+}
+@media(max-width:600px) and (orientation:portrait){
+  .pati-market:not(.sofra-secimi) .urun-rafi{top:156px}
+  .cerceve .pati-market .donanim{top:156px;grid-template-rows:27% minmax(0,1fr)}
+  .cerceve .pati-market .donanim .donanim-raf{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:max(112px,calc((100% - 20px)/3))}
+}
+
+/* 26 Aralık · AG-6.2: Gece sonu kartı uyuyan hayvanı örtmez, arkadaki parlamalar durur, tek parlayan "Günü bitir" olur. */
+.cerceve .onay-perdesi:has(.gece-karti){background:rgba(20,24,58,.16)}
+.cerceve .gece-karti{width:min(86%,420px)}
+.cerceve .gece-karti .gelir-listesi li:not(:has(strong)){justify-content:center}
+
+@media(orientation:landscape){
+  .cerceve .onay-perdesi:has(.gece-karti){
+    justify-items:end;
+    align-items:center;
+    padding:max(10px,2dvh) max(2.5vw,env(safe-area-inset-right)) max(10px,2dvh) 2vw;
+  }
+  .cerceve .gece-karti{
+    width:min(44vw,396px);
+    max-height:92%;
+    padding:clamp(10px,2.2dvh,22px) clamp(14px,2vw,24px) clamp(12px,2.6dvh,24px);
+    gap:clamp(4px,1dvh,11px);
+  }
+  .cerceve.sayfa-bakim:has(.gece-karti) .bakim-sahne.hareket-uyu>.buyuk{
+    animation:none!important;
+  }
+  .cerceve.sayfa-bakim:has(.gece-karti) .bakim-sahne.hareket-uyu>:is(.yatak,.yatak-kenari,.platform,.buyuk,.uyku-izi){
+    transform:translateX(-22vw);
+  }
+  .cerceve:is(.sayfa-menu,.sayfa-akvaryum):has(.gece-karti) .alan-surusu{
+    right:48%;
+  }
+  .cerceve.sayfa-menu:has(.gece-karti) .ev-esyalari .ev-hali{
+    left:28%;
+    width:clamp(280px,46%,520px);
+  }
+}
+
+@media(orientation:portrait){
+  .cerceve .onay-perdesi:has(.gece-karti){
+    align-items:start;
+    justify-items:center;
+    padding:clamp(86px,11dvh,130px) 4vw 2dvh;
+  }
+  .cerceve .gece-karti{
+    width:min(84%,440px);
+    max-height:40dvh;
+    padding:clamp(14px,2dvh,24px) clamp(16px,4vw,28px) clamp(16px,2.4dvh,26px);
+    gap:clamp(6px,1dvh,12px);
+  }
+  .cerceve.sayfa-bakim:has(.gece-karti) .bakim-sahne.hareket-uyu>.buyuk{
+    animation:none!important;
+  }
+}
+
+.cerceve:has(.gece-karti) .uyku-alt,.cerceve:has(.gece-karti) .alan-alt [data-act=gece]{visibility:hidden}
+.cerceve:has(.gece-karti) :is(.ortu-bekler .buyuk,.ev-esyalari .ev-etkilesim img,.sergi-dugme.dukkan,.harita-ok,.oda-dekor .arac,.bakim-sahne .yatak img,.bakim-rafi .goz,.bakim-rafi .sira-bunda,.uyku-alt button){
+  animation:none!important;
+  filter:none!important;
+}
+.cerceve:has(.gece-karti) .bakim-rafi .sira-bunda{box-shadow:none!important}
+
+.cerceve .gece-karti [data-act=uyu]{
+  filter:drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff) drop-shadow(0 0 5px #ff5fa2) drop-shadow(0 0 10px #ff5fa2);
+}
+@media(prefers-reduced-motion:no-preference){
+  .cerceve .gece-karti [data-act=uyu]{animation:gece-bitir-parla 1.5s ease-in-out infinite}
+}
+@keyframes gece-bitir-parla{
+  0%,100%{filter:drop-shadow(2.5px 0 0 #fff) drop-shadow(-2.5px 0 0 #fff) drop-shadow(0 2.5px 0 #fff) drop-shadow(0 -2.5px 0 #fff) drop-shadow(0 0 4px #ff5fa2) drop-shadow(0 0 8px #ff5fa2)}
+  50%{filter:drop-shadow(4px 0 0 #fff) drop-shadow(-4px 0 0 #fff) drop-shadow(0 4px 0 #fff) drop-shadow(0 -4px 0 #fff) drop-shadow(0 0 8px #ff5fa2) drop-shadow(0 0 16px #ff5fa2)}
+}

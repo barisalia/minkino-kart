@@ -1,4 +1,5 @@
 import {expect,test} from '@playwright/test';
+import {kazanc} from './sef-el';
 // Kayıp bir düğme 120 sn beklemesin: Şef'te her eylem en çok 15 sn, her sayfa açılışı en çok 30 sn bekler.
 test.use({actionTimeout:15_000,navigationTimeout:30_000});
 
@@ -29,7 +30,7 @@ test('Çocuğun hazırladığı bahçe sofrası sepette korunur ve bir kez servi
   await expect(page.getByRole('status',{name:'3 / 3 eşya sepette'})).toBeVisible();
   if(process.env.SEF_PIKNIK_KARE)await page.screenshot({path:process.env.SEF_PIKNIK_KARE});
   await page.getByRole('button',{name:'Pikniği servis et'}).tap();
-  await expect(page.getByRole('button',{name:/6 jeton kazanıldı/})).toBeVisible();
+  await kazanc(page,6);
   await page.reload();
   const t=await page.evaluate(()=>JSON.parse(localStorage.getItem('minkino-sef-v1')!).tepsiler);
   expect(t.jeton).toBe(6);expect(t.gun.ziyaret).toBe(1);

@@ -17,5 +17,6 @@
 .piknik-esya:disabled{visibility:hidden}
 .piknik-yolla{position:absolute;right:3%;bottom:5%;display:flex;align-items:center;justify-content:center;gap:.3cqw;padding:1.4cqh;border:2px solid #364438;background:#b9edaf;border-radius:4cqh;min-height:44px;min-width:60px}
 .piknik-yolla[hidden]{display:none}.piknik-yolla .ikon{width:6cqh;height:6cqh}
-.piknik-elde{position:absolute;width:12%;height:18%;translate:-50% -50%;pointer-events:none;display:grid;place-items:center}
-.piknik-yakin{outline:3px dashed #498453;outline-offset:3px;border-radius:45%}
+.piknik-elde{position:absolute;translate:-50% -50%;pointer-events:none;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center}
+.piknik-sepet[data-hedef]{filter:var(--hedef-hatti)}
+.piknik-yakin{scale:1.03}

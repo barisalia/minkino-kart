@@ -1,0 +1,130 @@
+{
+  "id": "kurabiye",
+  "baslik": "Kino Bakes Cookies",
+  "kapak": {
+    "renk": "#f6dd99",
+    "tarif": "Kino shows Lokum a star-shaped cookie in Mom’s kitchen.",
+    "satirlar": [
+      { "kim": "anlatici", "metin": "Kino Bakes Cookies." }
+    ]
+  },
+  "sayfalar": [
+    {
+      "no": 1,
+      "ad": "Raindrops on the window",
+      "tarif": "Mom has a big bowl and a star-shaped cookie cutter.",
+      "renk": "#efe3ba",
+      "satirlar": [
+        { "kim": "anlatici", "metin": "Kino was watching two raindrops race down the window. One slid all the way down. The other didn’t budge. Then he heard a clatter in the kitchen. Mom had taken out her biggest bowl. Next to it was a star-shaped cookie cutter." },
+        { "kim": "kino", "metin": "Mom, are you making cookies? Can I help?" },
+        { "kim": "anne", "metin": "Come on in, head chef. Let’s wash our hands first." }
+      ]
+    },
+    {
+      "no": 2,
+      "ad": "Two little chefs",
+      "tarif": "Kino wears a yellow apron. Lokum reaches out from her high chair.",
+      "renk": "#efe3ba",
+      "satirlar": [
+        { "kim": "anlatici", "metin": "Kino dried his hands and pulled his stool up to the counter. Mom tied his yellow apron around his waist. Lokum reached out both hands from her high chair." },
+        { "kim": "lokum", "metin": "Me too! Lokum’s a chef, too!" },
+        { "kim": "anlatici", "metin": "Mom gave her a little bowl and her blue cup. Kino straightened his apron." },
+        { "kim": "kino", "metin": "Let me put the flour in, Mom. I can do it all by myself!" }
+      ]
+    },
+    {
+      "no": 3,
+      "ad": "Right on his nose",
+      "tarif": "A little puff of flour lands on Kino’s nose.",
+      "renk": "#efe3ba",
+      "satirlar": [
+        { "kim": "anne", "metin": "Hold the cup close to the bowl, Kino. Now pour slowly." },
+        { "kim": "anlatici", "metin": "Kino already had the cup up high. One quick flip and all the flour tumbled in. Poof! A little cloud of flour floated up and settled on the tip of his nose." },
+        { "kim": "lokum", "metin": "Kino! It snowed on your nose!" },
+        { "kim": "anlatici", "metin": "Kino blinked. He leaned over the shiny bowl Mom was holding. There was his white nose! He laughed and wiped it clean." }
+      ]
+    },
+    {
+      "no": 4,
+      "ad": "Dough that won’t let go",
+      "tarif": "The dough sticks to Kino’s rolling pin.",
+      "renk": "#efe3ba",
+      "satirlar": [
+        { "kim": "anlatici", "metin": "Mom mixed everything together and shared out the dough. Kino pressed his rolling pin down on his piece. He lifted the pin. Up came the dough, too! He pulled it off and it stuck to his thumb." },
+        { "kim": "kino", "metin": "Mom, it won’t let go of me! How can I make a star like this?" },
+        { "kim": "anlatici", "metin": "He put the rolling pin down. A minute ago, Kino had wanted to pour the flour all by himself. Now he made room for Mom." },
+        { "kim": "kino", "metin": "Could you show me just once?" }
+      ]
+    },
+    {
+      "no": 5,
+      "ad": "A pinch of flour",
+      "tarif": "Mom sprinkles flour on Kino’s hands and the rolling pin.",
+      "renk": "#efe3ba",
+      "satirlar": [
+        { "kim": "anlatici", "metin": "Mom took a pinch of flour. She sprinkled some on Kino’s hands and some on the rolling pin." },
+        { "kim": "anne", "metin": "Now push gently. Then pull it back toward you." },
+        { "kim": "anlatici", "metin": "Kino rolled forward, then back. Forward and back again… Each time, the dough spread a little wider. Kino lifted the rolling pin very slowly. The dough stayed on the counter!" },
+        { "kim": "kino", "metin": "Look, Mom! It let go this time!" }
+      ]
+    },
+    {
+      "no": 6,
+      "ad": "Lokum’s cookie cutter",
+      "tarif": "Lokum turns her cup upside down to make a round cookie.",
+      "renk": "#efe3ba",
+      "satirlar": [
+        { "kim": "anlatici", "metin": "Kino pressed down with the yellow cutter. When he lifted it, a little star was left in the dough. He fit a heart, a pine tree and another star beside it. Lokum didn’t have a cutter. She turned her cup upside down and pressed it into her dough." },
+        { "kim": "lokum", "metin": "Kino, look! I made a ball!" },
+        { "kim": "anlatici", "metin": "It was a plump little circle, a bit flat on one side. Kino made room for it at the front of the tray." },
+        { "kim": "kino", "metin": "Yours can go here. We’ll see it through the oven door." }
+      ]
+    },
+    {
+      "no": 7,
+      "ad": "The little oven window",
+      "tarif": "Kino and Mino watch the cookies puff up.",
+      "renk": "#efe3ba",
+      "satirlar": [
+        { "kim": "anlatici", "metin": "Mom slid the tray into the oven. Kino sat on his stool and rested his chin in his hands. When Dad and Mino came into the kitchen, he was still staring at the same spot." },
+        { "kim": "kino", "metin": "[whispers] Mino, see that star? It wasn’t that puffy a minute ago." },
+        { "kim": "mino", "metin": "The one in front puffed up, too! Did you make that round one?" },
+        { "kim": "kino", "metin": "Lokum did. With a cup!" }
+      ]
+    },
+    {
+      "no": 8,
+      "ad": "The last cutter",
+      "tarif": "Kino washes the cutters while Dad wipes the counter.",
+      "renk": "#efe3ba",
+      "satirlar": [
+        { "kim": "baba", "metin": "Kino, if I wipe the counter, who’ll wash the cutters?" },
+        { "kim": "kino", "metin": "Me! There’s still dough in the points of the star." },
+        { "kim": "anlatici", "metin": "Dad wiped up the flour with a damp cloth. Kino dipped the cutters into soapy water. Heart, done. Pine tree, done. He washed the last point of the star. Just then the oven timer rang. Ding!" },
+        { "kim": "kino", "metin": "Hear that, Dad? Just as we finished!" }
+      ]
+    },
+    {
+      "no": 9,
+      "ad": "The first bite",
+      "tarif": "Kino shares the warm cookies with everyone.",
+      "renk": "#efe3ba",
+      "satirlar": [
+        { "kim": "anlatici", "metin": "Mom slipped on her oven mitts, took out the tray and left the cookies to cool. From the other end of the counter, three little mouths blew all at once. At last the cookies were cool enough to eat. Kino found the circle with one flat side first." },
+        { "kim": "kino", "metin": "This one’s yours, Lokum. The heart’s for Mino. Mom, Dad, will you share the big star?" },
+        { "kim": "anlatici", "metin": "He bit a point off his own star. Crunch! Lokum took a bite of her circle. Then she pushed her cup toward her big brother." },
+        { "kim": "lokum", "metin": "Can we do it again?" },
+        { "kim": "kino", "metin": "Yes! You bring your cup and I’ll bring my star!" }
+      ]
+    }
+  ],
+  "ebeveyn": {
+    "baslik": "Let’s remember together",
+    "sorular": [
+      "What happened the first time Kino lifted the rolling pin?",
+      "What did Lokum use to cut out her cookie?",
+      "How would you spot your own cookie on a plate?"
+    ],
+    "not": "Try rolling out some play dough together. See what shapes you can make with little cutters from your kitchen."
+  }
+}

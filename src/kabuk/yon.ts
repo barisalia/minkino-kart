@@ -20,17 +20,40 @@ export function menuSayfasiMi(yol: string): boolean {
  * Android geri tuşuna sayfanın kendi cevabı: `fn` true dönerse tuş işlendi (ör. ebeveyn köşesinden menüye dönüldü).
  * İşlenmezse kabuk karar verir: ana menüde uygulamadan çıkılır, oyunda ana menüye dönülür. Bırakma fonksiyonu döner.
  */
-export function geriDinle(fn: () => boolean): () => void {
-  const d = (e: Event) => {
-    if (fn()) e.preventDefault();
-  };
-  window.addEventListener(GERI_OLAYI, d);
-  return () => window.removeEventListener(GERI_OLAYI, d);
-}
-
 /** Açık katmanlar (oyunun kendi açılır pencereleri, yakın bakış …): geri tuşu önce en üsttekini kapatır. */
 const katmanlar: { el: Element; kapat: () => void }[] = [];
-let katmanDinleniyor = false;
+const geriDinleyiciler: (() => boolean)[] = [];
+let geriBaglandi = false;
+
+function geriBagla() {
+  if (geriBaglandi) return;
+  geriBaglandi = true;
+  window.addEventListener(GERI_OLAYI, (e: Event) => {
+    if (e.defaultPrevented) return;
+    while (katmanlar.length) {
+      const k = katmanlar.pop()!;
+      if (!k.el.isConnected) continue;
+      k.kapat();
+      e.preventDefault();
+      return;
+    }
+    for (const fn of [...geriDinleyiciler].reverse()) {
+      if (fn()) {
+        e.preventDefault();
+        return;
+      }
+    }
+  });
+}
+
+export function geriDinle(fn: () => boolean): () => void {
+  geriBagla();
+  geriDinleyiciler.push(fn);
+  return () => {
+    const i = geriDinleyiciler.lastIndexOf(fn);
+    if (i >= 0) geriDinleyiciler.splice(i, 1);
+  };
+}
 
 /**
  * Oyunun açtığı pencereyi geri tuşuna bağlar: açıkken Android geri tuşu oyundan çıkmaz, önce bu pencere kapanır
@@ -38,18 +61,7 @@ let katmanDinleniyor = false;
  * (`el` bağlı değil) pencere atlanır. Bırakma fonksiyonu döner.
  */
 export function katmanAc(el: Element, kapat: () => void): () => void {
-  if (!katmanDinleniyor) {
-    katmanDinleniyor = true;
-    geriDinle(() => {
-      while (katmanlar.length) {
-        const k = katmanlar.pop()!;
-        if (!k.el.isConnected) continue;
-        k.kapat();
-        return true;
-      }
-      return false;
-    });
-  }
+  geriBagla();
   const k = { el, kapat };
   katmanlar.push(k);
   return () => {
@@ -77,7 +89,7 @@ export function telefonMu(en: number, boy: number): boolean {
 }
 
 /** Telefon oyunları ve yatay oynatıcılar. */
-export const YATAY_SAYFALAR: readonly string[] = ['matematik', 'alfabe', 'ingilizce', 'deney', 'kartlar', 'canlan', 'kino-ile-sen-sec', 'hazirlik', 'pati', 'pati-yeni', 'sef', 'izle', 'otobus', 'pasta', 'pazar', 'macera', 'dedektif', 'film', 'giysin', 'kino-otobus', 'restoran'];
+export const YATAY_SAYFALAR: readonly string[] = ['matematik', 'alfabe', 'ingilizce', 'deney', 'kartlar', 'canlan', 'kino-ile-sen-sec', 'hazirlik', 'pati', 'pati-yeni', 'sef', 'izle', 'otobus', 'pasta', 'pazar', 'macera', 'dedektif', 'film', 'giysin', 'kino-otobus', 'restoran', 'doktor', 'muzik-odasi', 'resim'];
 
 /** Adres yolundan telefon yönünü seçer. */
 export function sayfaYonu(yol: string): Yon {

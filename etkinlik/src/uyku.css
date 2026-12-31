@@ -1,0 +1,5 @@
+.uyuyan{position:absolute;width:0;height:0;transform-origin:0 0;z-index:900}
+.uyuyan>img{position:absolute;max-width:none}
+.cik-kagit{position:absolute;z-index:1600}
+.cikartma{position:absolute;max-width:none}
+.ayna-cam{position:absolute;overflow:hidden;border-radius:50%;z-index:1710}

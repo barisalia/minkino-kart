@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { existsSync } from 'node:fs';
 import { kelimeBul } from '../../ingilizce/src/icerik';
 import { MASAL_SORULARI, masalSorusuSesi } from '../../ingilizce/src/masal-oyun';
-import { GOL_MASALI, GOL2_MASALI, KUMSAL_MASALI, M2_TUVAL, masal2Cizimleri, masal2Sesleri, kutuda, type Dokunus } from '../../ingilizce/src/adimlar/masal2-veri';
+import { GOL_MASALI, GOL2_MASALI, KUMSAL_MASALI, M2_TUVAL, masal2Cizimleri, masal2Sesleri, sayfaOlaylari, kutuda, type Dokunus } from '../../ingilizce/src/adimlar/masal2-veri';
 
 // Masal 2.0 · Kino at the Lake (22 Kasım 2026, ingilizce/src/adimlar/masal2-veri.ts; çizimler Paket 31 S1–S2)
 describe('ingilizce · Masal 2.0 göl masalı', () => {
@@ -56,10 +56,10 @@ describe('ingilizce · Masal 2.0 etkileşim verisi', () => {
       }
     });
   }
-  it('göl masalı: 2. sayfada "cow" söyletilir, son sayfada "Where is the duck?" seçtirilir', () => {
-    expect(GOL_MASALI.sayfalar[1].soyle).toEqual({ kelime: 'cow', hedef: 'inek' });
-    expect(GOL_MASALI.sayfalar[5].sec).toEqual({ soru: 'en/q-duck', dogru: 'ordek' });
-    expect(masal2Sesleri(GOL_MASALI)).toEqual(expect.arrayContaining(['en/g-say-it', 'en/w-cow-yavas', 'en/q-duck', 'en/w-hat']));
+  it('göl masalı kesintisiz akar (14 Aralık 2026): her sayfanın olayı kendiliğinden oynar, içinde soru sorulmaz', () => {
+    expect(GOL_MASALI.sayfalar.map((s) => sayfaOlaylari(s).map((o) => (o.tip === 'canlan' ? o.yer : o.tip)))).toEqual([['sapka'], ['inek'], ['sapka'], ['gol'], ['ordek'], ['kino']]);
+    expect(masal2Sesleri(GOL_MASALI)).not.toContain('en/q-duck');
+    for (const m of [GOL2_MASALI, KUMSAL_MASALI]) for (const s of m.sayfalar) expect(sayfaOlaylari(s).length, s.resim).toBeGreaterThan(0);
   });
 });
 

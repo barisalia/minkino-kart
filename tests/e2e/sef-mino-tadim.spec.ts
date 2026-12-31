@@ -23,10 +23,12 @@ for(const puan of [3,1]){
     });
     const tabak=page.getByRole('button',{name:'Tavada Tavuk tattır'});
     await tabak.tap();
-    await expect.poll(()=>pozlar.jsonValue()).toContain('cigne-2');
-    await expect.poll(()=>pozlar.jsonValue()).toContain(puan===3?'cigne-4':'cigne-5');
+    await expect.poll(()=>pozlar.jsonValue()).toContain('ye-3');
+    await expect.poll(()=>pozlar.jsonValue()).toContain(puan===3?'ye-9':'eksi');
     await expect(tabak).toHaveAttribute('data-lokma-adedi','1');
     await expect(konuk).not.toHaveAttribute('data-tadim',/./);
-    await expect(konuk).toHaveAttribute('data-yuz','kapali');
+    await expect(konuk).toHaveAttribute('data-yuz',puan===3?'kapali':'eksi-kapali');
+    // Kötü lokmada konuk hiçbir anda gülümsemez.
+    if(puan===1)for(const sevinc of ['mutlu','ye-9'])expect(await pozlar.jsonValue()).not.toContain(sevinc);
   });
 }

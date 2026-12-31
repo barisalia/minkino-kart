@@ -40,7 +40,7 @@ export const sohbetKur: AdimKurucu<'sohbet'> = (b, a) => {
     }));
     if (!(await y.soyle(tur.soru.ses))) return;
     kilit = false;
-    ipucuKur(() => (yanlis >= 2 ? dogruDugme() : null), 6000);
+    ipucuKur(() => dogruDugme(), 5000, () => { yanlis ||= 1; });
   }
 
   async function sec(c: Ifade, d: HTMLButtonElement) {
@@ -64,11 +64,13 @@ export const sohbetKur: AdimKurucu<'sohbet'> = (b, a) => {
     if (!(await y.soyle(c.ses))) return;
     if (no % 2 === 1 || no === a.turlar.length - 1) {
       if (!(await y.soyle(soyleSirasi()))) return;
+      // dar ekranda söyleme düğmesi üçüncü cevabın üstüne biniyordu: söylenecek cümle tek başına kalır
+      cevaplar.classList.add('ing-soyleniyor');
       await soylet(altlik, y, { beklenen: c.en, ornek: c.yavas });
       if (!y.acik) return;
       if (!(await y.soyle(ovgu()))) return;
     } else if (!(await y.dur(300))) return;
-    cevaplar.classList.remove('ing-bitti');
+    cevaplar.classList.remove('ing-bitti', 'ing-soyleniyor');
     no++;
     if (no >= a.turlar.length) { b.bitti(); return; }
     void turGoster();

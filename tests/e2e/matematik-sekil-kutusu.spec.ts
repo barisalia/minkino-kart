@@ -14,10 +14,10 @@ async function ac(p: Page, yas: number) {
     localStorage.setItem('minkino-kartlar-v1', JSON.stringify({ yas: y, ayarlar: { muzik: false } }));
     localStorage.setItem('minkino-matematik-ceren-sayilar-v1', JSON.stringify({ biten: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], simdi: 10, tanitildi: true, bitti: true }));
     const onek = y < 4 ? 'minik-' : y === 4 ? 'dort-' : '';
-    localStorage.setItem('minkino-matematik-1-' + onek + 'sekil', JSON.stringify({ adim: 1, yer: 0, secimler: [], kuleTamam: true, misketiGecti: true, surum: 3, tekrar: 0 }));
+    localStorage.setItem('minkino-matematik-1-' + onek + 'sekil', JSON.stringify({ adim: 1, yer: 0, secimler: [], kuleTamam: true, misketiGecti: true, surum: 4, tekrar: 0 }));
   }, [yas] as const);
   await p.goto('/matematik/?test=1&yenitur=kutu');
-  await p.locator('.tezgah-oyuncak.k1').click({ force: true });
+  await p.locator(':is(.tezgah-oyuncak.k1, .tr-istasyon[data-kose="sekil"])').click({ force: true });
 }
 const sahne = (p: Page) => p.locator('.dk-sahne');
 const parca = (p: Page, i: number) => p.locator('.dk-parca[data-i="' + i + '"]');

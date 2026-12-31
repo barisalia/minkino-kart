@@ -6,10 +6,10 @@ import {
 
 // Açılır kitap (22 Kasım 2026 gecesi): göl masalının 3 boyutlu kitabı; kanıt sayfası (Paket Masal-K2-A)
 describe('açılır kitap · veri', () => {
-  it('kanıt sayfası 41 çizimdir (40 + Polly’nin kapalı gagalı konuşma karesi), hepsi kitap/gol altında ve tekrarsız', () => {
+  it('kanıt sayfası 42 çizimdir (40 + Polly’nin kapalı gagalı konuşma karesi + sayfa tırnağı), hepsi kitap/gol altında ve tekrarsız', () => {
     const l = kanitCizimleri();
-    expect(l).toHaveLength(41);
-    expect(new Set(l).size).toBe(41);
+    expect(l).toHaveLength(42);
+    expect(new Set(l).size).toBe(42);
     for (const y of l) expect(y).toMatch(/^kitap\/gol\/[a-z0-9-]+$/);
   });
 

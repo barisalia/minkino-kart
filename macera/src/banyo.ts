@@ -1,3 +1,6 @@
+import minoOdul from '../../assets/macera14/mino5.webp';
+import kinoOdul from '../../assets/macera14/kino5.webp';
+import { ingilizce } from '../../src/dil';
 /**
  * Bölüm: Mino Banyo Yapmıyor! (senaryo: ekip/senaryo/mino-banyo.md, 8 sahne)
  * Mino ile Kino çamura bulanmış gelir. Kino banyoya bayılır, Mino sudan kaçar. Çocuk ikisini de yıkar:
@@ -13,22 +16,23 @@
 import '../../src/karakter/karakter.css';
 import './banyo.css';
 import B from '../../content/macera-banyo.json';
-import { efekt, KINO_SESI, konus } from '../../src/audio/ses';
+import { efekt, KINO_SESI, konus, MACERA_SESI } from '../../src/audio/ses';
 import { muzikBaslat, muzikDurdur } from '../../src/audio/muzik';
 import { durum } from '../../src/engine/ilerleme';
-import { minoHalleriYukle } from '../../src/mino/mino';
 import { h, sure, TEST_MODU } from '../../src/ui/dom';
 import { konfetiPatlat } from '../../src/ui/konfeti';
 import { Perde, sesVar, Ufleme } from './gorev';
 import { kulak } from './kulak';
 import { davul, nota } from './sesler';
 import { KayitCalar, vurusaYakin } from '../../src/audio/sarki-kayit';
+import SOZSUZ from '../../assets/muzik/banyo-sozsuz.mp3?url';
 import SARKI_SESI from '../../assets/muzik/banyo-sozlu.mp3?url';
 import { resimSesi, resimSesiHazirla } from '../../canlan/src/ses';
 import type { BolumArayuz } from './dogumgunu';
 import { Sahne, yanDolguEkle } from './sahne';
-import { ASKI_TOPUZ, BANYO_ORAN, banyoAdres, cizimVar, esya, fularSvg, RAF_YUZ, SEPET_KENAR, TABURE_YUZ } from './banyo-gorsel';
-import { Kisi, kopukHtml } from './banyo-karakter';
+import { ASKI_TOPUZ, BANYO_ORAN, banyoAdres, cizimVar, esya, RAF_YUZ, SEPET_KENAR, TABURE_YUZ } from './banyo-gorsel';
+import { kare, Kisi } from './banyo-karakter';
+import { diziHazirla } from './poz-dizisi';
 import { Bugu, EkranDamlalari, geriDon, icinde, merkez, ovala, ParmakIpucu, Parcaciklar, surukle, yansiYazi, type IpucuTuru } from './banyo-efekt';
 import {
   BOLUM_BENIM,
@@ -39,7 +43,6 @@ import {
   Deneme,
   dolumHizi,
   gerekenBaloncuk,
-  ILIK,
   KOCAMAN_SURE,
   kucukMu,
   Ovalama,
@@ -61,6 +64,14 @@ import {
   type SuDurumu,
 } from './banyo-mantik';
 import { BanyoMuzik, bs, CanliUluma, SuSesi, ulu } from './banyo-ses';
+
+const doktorCizim = import.meta.glob<string>('../../assets/doktor/vaka/{su-damla-0,parilti-1,kabarcik-2,yildiz}.webp', { eager: true, query: '?url', import: 'default' });
+const vaka = (ad: string) => doktorCizim[`../../assets/doktor/vaka/${ad}.webp`] ?? '';
+const PARILTI = vaka('parilti-1');
+const RITIM_BOS = vaka('kabarcik-2');
+const RITIM_DOLU = vaka('yildiz');
+/** Banyo sırasının simgeleri: oyundaki eşyaların kendisi */
+const SIRA_RESMI = { islat: vaka('su-damla-0'), kopurt: banyoAdres('kopuk'), durula: banyoAdres('dus'), kurula: banyoAdres('havlu-mavi') };
 
 const IPTAL = Symbol('iptal');
 /** Kişinin kutusunun alt kenarının altını gizler (saklambaçta dalarken / çıkarken kutunun altı = örtünün çizgisi) */
@@ -93,6 +104,17 @@ const DIKEY_NOKTA = {
   /** desenli paspasın kutusu (sol, üst, sağ, alt): çizimdeki beyaz elipsin yeri (elips çizimden silindi; paspas ondan yassı) */
   paspas: [1021, 2520, 1450, 2655] as const,
 };
+/** Küvetin dış kenarı (ön çizimin tuvalinde: üstten oran, sol, sağ): içindekiler bunun dışına taşmaz */
+const KUVET_KENAR: [number, number, number][] = [
+  [0.205, 0.034, 0.966],
+  [0.286, 0.051, 0.947],
+  [0.357, 0.073, 0.927],
+  [0.429, 0.085, 0.915],
+  [0.5, 0.103, 0.898],
+  [0.571, 0.127, 0.874],
+  [0.643, 0.164, 0.838],
+  [0.7, 0.205, 0.795],
+];
 const KISI_W = 27;
 const KISI_ORAN = 1790 / 1360;
 const MINO_KUVET_X = 34;
@@ -101,8 +123,6 @@ const KINO_KUVET_X = 66;
 export async function banyoBolumu(kok: HTMLElement, ui: BolumArayuz): Promise<void> {
   const yas = durum.i.yas ?? 4;
   const kucuk = kucukMu(yas);
-  // Mino'nun sırılsıklam / pofuduk çizimleri (ağır, tembel paket) ilk kullanımdan önce hazır olsun
-  void minoHalleriYukle();
 
   // ================================================================ sahne kurulumu
   const sahne = new Sahne('banyo/arkaplan');
@@ -118,14 +138,14 @@ export async function banyoBolumu(kok: HTMLElement, ui: BolumArayuz): Promise<vo
   const sira = h(
     'div.bn-sira',
     { 'aria-hidden': 'true' },
-    ...(['islat', 'kopurt', 'durula', 'kurula'] as const).map((a) => h(`i.bn-sira-${a}`, { 'data-adim': a })),
+    ...(['islat', 'kopurt', 'durula', 'kurula'] as const).map((a) => h('i', { 'data-adim': a }, h('img', { src: SIRA_RESMI[a], alt: '' }))),
   );
   sahne.el.append(damla.el, sira, ipEl.el);
 
   // ölçüler: --b (CSS ile aynı) ve sahne yüksekliğine göre yüzdeler
   const W = () => sahne.el.clientWidth || innerWidth;
   const H = () => sahne.el.clientHeight || innerHeight;
-  const bPx = () => Math.min(innerWidth * 0.013, innerHeight * 0.0075);
+  const bPx = () => Math.min(innerWidth * 0.013, innerHeight * (matchMedia('(min-aspect-ratio: 13/10)').matches ? 0.0095 : 0.0075));
   /** b birimi → sahne yüksekliğinin %'si */
   const bY = (n: number) => ((n * bPx()) / H()) * 100;
   /** b birimi → sahne genişliğinin %'si */
@@ -143,15 +163,15 @@ export async function banyoBolumu(kok: HTMLElement, ui: BolumArayuz): Promise<vo
     sahne.dunya.querySelector<HTMLElement>('.mc-oda')?.style.setProperty('--resim-dikey', `url("${banyoAdres('arkaplan-dikey')}")`);
   }
   /**
-   * Kameranın taban yakınlığı: dikeyde küvete yaklaşılır, duvarın boş üstü azalır (alttan sabit). Karakterler
-   * kadrajdan taşacaksa kadraj koruması (kam) odağı kaydırır ya da yakınlığı düşürür.
-   */
-  const taban = kucukEkranMi ? 1.22 : 1;
-  /**
    * Yatay ekran (macera.css: banyoda 4:3'e yakın geniş bant): oda tam ekran geniş çizimle görünür; çizimin kendi
    * rafı ve askılığı kullanılır, küvet bantta büyür (karakterler önünde dururken arkada iri ve açık seçik görünsün).
    */
   const genisArka = !!banyoAdres('arkaplan-genis') && matchMedia('(min-aspect-ratio: 13/10)').matches;
+  /**
+   * Kameranın taban yakınlığı: küvete yaklaşılır, duvarın boş üstü azalır, karakterler iri görünür (alttan sabit).
+   * Karakterler kadrajdan taşacaksa kadraj koruması (kam) odağı kaydırır ya da yakınlığı düşürür.
+   */
+  const taban = kucukEkranMi ? 1.22 : 1;
   // küvet bandın en az ~yarısı kadar (dikey telefonda 66 b zaten ekranın %86'sı)
   const KUVET_W = Math.round(Math.min(84, Math.max(66, (0.48 * W()) / bPx())));
   /** küvetin yatay oranı (0 sol … 1 sağ) → sahnedeki x (eşyalar küvete göre durur; küvet büyüyünce birlikte açılır) */
@@ -165,11 +185,10 @@ export async function banyoBolumu(kok: HTMLElement, ui: BolumArayuz): Promise<vo
   const arkaUst = (x: number) => KUVET.y + kuvetH * (1 - arkaKenar(0.5 + (x - KUVET.x) / bX(KUVET_W)));
   const arkaUstY = arkaUst(50);
   const suCizgiY = KUVET.y + kuvetH * (1 - KV.suOrta);
-  const AYAKTA_Y = onKenarY - kisiH * 0.03;
-  const OTUR_Y = onKenarY - kisiH * 0.36;
-  // Kino'nun ağzı çiziminde Mino'nunkinden aşağıda: aynı derinlikte oturunca konuşurken ağzı su çizgisinin altında
-  // kalıyordu (dil suyun içinde); biraz daha yüksekte oturur
-  const KINO_OTUR_Y = OTUR_Y + kisiH * 0.08;
+  // ayakta: baldıra kadar suda (küvetin kenarına basmış gibi durmaz)
+  const AYAKTA_Y = onKenarY - kisiH * 0.14;
+  const OTUR_Y = onKenarY - kisiH * 0.29;
+  const KINO_OTUR_Y = OTUR_Y;
 
   /**
    * Arka plan resmindeki bir nokta (1344×768; background: cover, center 82%) sahnede nerede, görünüyor mu. Dik çizimde
@@ -213,7 +232,7 @@ export async function banyoBolumu(kok: HTMLElement, ui: BolumArayuz): Promise<vo
 
   // --- duvar: askılık ve raf (arka plandaki görünüyorsa onlar, yoksa çizilir)
   // geniş çizimde: rafın üst yüzü (aynanın iki yanı boş) ve askılığın 2. ve 4. topuzu
-  const genisAski = genisArka ? [genisNokta(3120, 942), genisNokta(3337, 980)] : null;
+  const genisAski = genisArka ? [genisNokta(3120, 1020), genisNokta(3337, 1020)] : null;
   const genisRaf = genisArka ? { sol: genisNokta(3035, 712), orta: genisNokta(3120, 712), sag: genisNokta(3395, 712) } : null;
   const genisAskiVar = !!genisAski?.every((n) => n.gorunur);
   const genisRafVar = !!genisRaf && genisRaf.sol.gorunur && genisRaf.sag.gorunur;
@@ -225,7 +244,14 @@ export async function banyoBolumu(kok: HTMLElement, ui: BolumArayuz): Promise<vo
   /** duvar eşyası sağ kenardan taşmasın: dikeyde kamera yaklaşınca da (≈1.3 kat) kadrajda kalacak kadar içeri alınır */
   const duvarX = (x: number, w: number) => Math.min(x, kucukEkranMi ? 50 + 36 - bX(w) / 2 : 100 - bX(w) / 2 - 3);
   let askiNokta: [{ x: number; y: number }, { x: number; y: number }];
-  if (genisAskiVar && genisAski) askiNokta = [genisAski[0], genisAski[1]];
+  if (genisAskiVar && genisAski) {
+    const [sol,sag] = genisAski;
+    const w = (sag.x-sol.x) / bX(ASKI_TOPUZ.x[2]-ASKI_TOPUZ.x[0]);
+    sahne.koy(h('div.bn-askilik', {}, esya('askilik')), {
+      x:(sol.x+sag.x)/2, y:sol.y-bY(w*BANYO_ORAN.askilik*.5), w, z:1,
+    });
+    askiNokta = [sol,sag];
+  }
   else if (askiVar) askiNokta = dikeyArka ? [arkaNokta(...D.topuz[0]), arkaNokta(...D.topuz[1])] : [arkaNokta(1128, 425), arkaNokta(1218, 432)];
   else {
     // askılık (üç topuzlu ahşap çubuk): fularlar iki yandaki topuza asılır
@@ -244,6 +270,14 @@ export async function banyoBolumu(kok: HTMLElement, ui: BolumArayuz): Promise<vo
   /** rafta duran şişeler (köpük, şampuan): görevde raftan inip kullanılır, bitince yerlerine döner */
   let rafSise: [{ x: number; y: number }, { x: number; y: number }];
   if (genisRafVar && genisRaf) {
+    const w = (genisRaf.sag.x-genisRaf.sol.x) / bX(.74);
+    const x = (genisRaf.sol.x + genisRaf.sag.x)/2;
+    sahne.koy(h('div.bn-raf', {}, esya('raf')), {
+      x, y:genisRaf.sol.y-bY(w*BANYO_ORAN.raf*(1-RAF_YUZ.y)), w, z:1,
+    });
+    sahne.koy(h('div.bn-duvar-aynasi', {}, esya('ayna')), {
+      x, y:genisRaf.sol.y+bY(2), w: w*.24, z:1,
+    });
     rafNokta = genisRaf.sag;
     rafSise = [genisRaf.sol, genisRaf.orta];
   } else if (rafVar) {
@@ -256,6 +290,9 @@ export async function banyoBolumu(kok: HTMLElement, ui: BolumArayuz): Promise<vo
     const ry = kucukEkranMi ? 56 : 68;
     sahne.koy(h('div.bn-raf', {}, esya('raf', '', 'Raf')), { x: rx, y: ry, w: RW, z: 1 });
     const yuz = ry + bY(RW * BANYO_ORAN.raf) * (1 - RAF_YUZ.y);
+    if(genisArka) sahne.koy(h('div.bn-duvar-aynasi', {}, esya('ayna')), {
+      x:rx+bX(1), y:yuz+bY(1), w:5, z:1,
+    });
     rafNokta = { x: rx + bX(RW) * 0.2, y: yuz };
     rafSise = [{ x: rx - bX(RW) * 0.3, y: yuz }, { x: rx - bX(RW) * 0.1, y: yuz }];
   }
@@ -291,16 +328,26 @@ export async function banyoBolumu(kok: HTMLElement, ui: BolumArayuz): Promise<vo
   const kuvetArka = sahne.koy(h('div.bn-kuvet.bn-kuvet-arka', {}, esya('kuvet-arka', '', 'Küvet')), { ...KUVET, z: 3 });
   const suArka = sahne.koy(h('div.bn-kuvet.bn-su.bn-su-arka', {}, h('div.bn-su-agiz', {}, h('div.bn-su-dolgu', {}, h('i.bn-su-yuzey')))), { ...KUVET, z: 3 });
   const suOn = sahne.koy(h('div.bn-kuvet.bn-su.bn-su-on', {}, h('div.bn-su-agiz', {}, h('div.bn-su-dolgu', {}, h('i.bn-su-yuzey')))), { ...KUVET, z: 5 });
-  const kopukYuzey = sahne.koy(h('div.bn-kopuk-yuzey', { html: kopukSerisi() }), { x: 50, y: suCizgiY - bY(5), w: 58, z: 5 });
+  const kopukYuzey = sahne.koy(h('div.bn-kopuk-yuzey', {}, h('img', { src: kare('kopuk-seridi'), alt: '' })), { x: 50, y: suCizgiY - bY(5), w: KUVET_W * 0.8, z: 5 });
   const kuvetOn = sahne.koy(h('div.bn-kuvet.bn-kuvet-on', {}, esya('kuvet-on', '', '')), { ...KUVET, z: 6 });
+  // küvetin içi: buradaki karakterin küvetin dışına düşen parçası (kuyruk ucu, ayak) görünmez; kenarın üstü serbest
+  const kuvetIci = h('div.bn-kuvet-ici');
+  {
+    const nokta = (v: number, u: number) => `${kuvetteX(u).toFixed(2)}% ${(100 - KUVET.y - kuvetH * (1 - v)).toFixed(2)}%`;
+    const [ust] = KUVET_KENAR;
+    const ustY = (100 - KUVET.y - kuvetH * (1 - ust[0])).toFixed(2);
+    kuvetIci.style.clipPath = `polygon(-100% -200%, 200% -200%, 200% ${ustY}%, ${KUVET_KENAR.map(([v, , sag]) => nokta(v, sag)).join(', ')}, ${[...KUVET_KENAR].reverse().map(([v, sol]) => nokta(v, sol)).join(', ')}, -100% ${ustY}%)`;
+  }
+  sahne.dunya.append(kuvetIci);
   const tasma = sahne.koy(h('div.bn-tasma', {}, h('i'), h('i'), h('i')), { x: 50, y: KUVET.y, w: 70, z: 6 });
   const birikinti = sahne.koy(h('div.bn-birikinti'), { x: 50, y: 0.5, w: 96, z: 2 });
   kuvetArka.dataset.bn = 'kuvet';
   // musluklar ve ağızlık küvetin arka kenarında, küvete göre (dikey telefondaki yerleri: %20, %35, %50)
   const MUS_X = { kirmizi: kuvetteX(0.197), agiz: kuvetteX(0.348), mavi: kuvetteX(0.5) };
+  // Musluk yalnız su görevinde düğmedir (muslukKontrol): öncesinde Kino önünde durur, dokununca bir şey olmaz.
   const musluklar = {
-    kirmizi: sahne.koy(h('div.bn-musluk', { 'data-renk': 'kirmizi', role: 'button', 'aria-label': 'Sıcak su musluğu' }, h('i.bn-musluk-halka'), esya('musluk-kirmizi')), { x: MUS_X.kirmizi, y: arkaUst(MUS_X.kirmizi) - bY(1.2), w: 9.5, z: 3 }),
-    mavi: sahne.koy(h('div.bn-musluk', { 'data-renk': 'mavi', role: 'button', 'aria-label': 'Soğuk su musluğu' }, h('i.bn-musluk-halka'), esya('musluk-mavi')), { x: MUS_X.mavi, y: arkaUst(MUS_X.mavi) - bY(1.2), w: 9.5, z: 3 }),
+    kirmizi: sahne.koy(h('div.bn-musluk', { 'data-renk': 'kirmizi', role: 'img', 'aria-label': 'Sıcak su musluğu' }, esya('musluk-kirmizi')), { x: MUS_X.kirmizi, y: arkaUst(MUS_X.kirmizi) - bY(1.2), w: 9.5, z: 3 }),
+    mavi: sahne.koy(h('div.bn-musluk', { 'data-renk': 'mavi', role: 'img', 'aria-label': 'Soğuk su musluğu' }, esya('musluk-mavi')), { x: MUS_X.mavi, y: arkaUst(MUS_X.mavi) - bY(1.2), w: 9.5, z: 3 }),
   };
   // ağızlık (ağzı solda, aşağı bakar): sağ ayağı kenarda durur
   const agizY = arkaUst(MUS_X.agiz) - bY(0.8);
@@ -310,8 +357,8 @@ export async function banyoBolumu(kok: HTMLElement, ui: BolumArayuz): Promise<vo
   akis.style.height = `${Math.max(2, agizAgziY - (suCizgiY - bY(2)))}%`;
   const isiGosterge = kucuk
     ? null
-    : sahne.koy(h('div.bn-isi', {}, h('i.bn-isi-yesil', { style: `--a:${ILIK.alt};--u:${ILIK.ust}` }), h('div.bn-isi-yol', {}, h('i.bn-isi-ok'))), { x: MUS_X.agiz, y: agizY + bY(15), w: 26, z: 4 });
-  const zincir = sahne.koy(h('div.bn-zincir', { role: 'button', 'aria-label': 'Tıpanın zinciri' }, h('i.bn-zincir-halka')), { x: kuvetteX(0.3135), y: onKenarY - bY(9), w: 4, z: 9 });
+    : sahne.koy(h('div.bn-isi', {}, h('img', { src: kare('isi-gosterge'), alt: '' }), h('div.bn-isi-yol', {}, h('img.bn-isi-ok', { src: kare('isi-ibre'), alt: '' }))), { x: MUS_X.agiz, y: agizY + bY(15), w: 26, z: 4 });
+  const zincir = sahne.koy(h('div.bn-zincir', { role: 'button', 'aria-label': 'Tıpanın zinciri' }, h('i.bn-zincir-boncuk', { style: `--zincir:url('${kare('zincir')}')` }), h('div.bn-zincir-halka', {}, h('img', { src: kare('zincir-halka'), alt: '' }))), { x: kuvetteX(0.3135), y: onKenarY - bY(9), w: 4, z: 9 });
   zincir.style.height = `${bY(9) + 1}%`;
   // ördek küvetin ARKA kenarında durur: küvetteki Kino'nun arkasında kalır (eskiden göğsünün önüne biniyordu)
   const ordek = sahne.koy(h('div.bn-ordek-kap', {}, h('div.bn-ordek', {}, esya('ordek', '', 'Lastik ördek'))), { x: kuvetteX(0.815), y: arkaUst(kuvetteX(0.815)) - bY(1.2), w: 9, z: 3 });
@@ -326,25 +373,43 @@ export async function banyoBolumu(kok: HTMLElement, ui: BolumArayuz): Promise<vo
   const sepetKenarY = () => SEPET_Y + bY(SEPET_W * BANYO_ORAN.sepet) * (1 - SEPET_KENAR);
   const havluMavi = sahne.koy(h('div.bn-havlu', { 'data-renk': 'mavi' }, esya('havlu-mavi', '', 'Mavi havlu')), { x: TABURE_X, y: tabureUst, w: 17, z: 7 });
   const havluTuruncu = sahne.koy(h('div.bn-havlu', { 'data-renk': 'turuncu' }, esya('havlu-turuncu', '', 'Turuncu havlu')), { x: TABURE_X - 1, y: tabureUst + bY(17 * 0.36), w: 17, z: 7 });
-  const top = sahne.koy(h('div.bn-top', {}, esya('top', '', 'Top')), { x: -10, y: 1.5, w: 7, z: 8 });
+  const top = sahne.koy(h('div.bn-top', {}, esya('top', '', 'Top')), { x: ekranSol - 10, y: 1.5, w: 7, z: 8 });
 
   // --- karakterler
   const M = new Kisi('mino');
   const KN = new Kisi('kino');
   for (const k of [M, KN]) {
-    sahne.koy(k.el, { x: k === M ? 120 : -20, y: 3, w: KISI_W, z: 8 });
+    sahne.koy(k.el, { x: k === M ? 100 - ekranSol + 20 : ekranSol - 20, y: 3, w: KISI_W, z: 8 });
   }
-  await KN.hazir();
+  M.el.classList.add('gizli');
+  await Promise.all([KN.hazir(), M.hazir()]);
   M.isabetleriKur();
   KN.isabetleriKur();
   M.fular(true);
   KN.fular(true);
+
+  /** Küvete girer ya da çıkar (kutunun yeri değişmez, yalnız kırpılan katmana geçer) */
+  const kuvette = (k: Kisi, icinde: boolean) => {
+    const kap = icinde ? kuvetIci : sahne.dunya;
+    if (k.el.parentElement !== kap) kap.append(k.el);
+    k.katman = icinde ? 4 : 8;
+  };
+  /** Zıplarken katman havada, en tepede değişir: gövde küvetin önünden arkasına birden atlamaz */
+  const kuveteAtla = async (k: Kisi, icinde: boolean, x: number, y: number, ms: number, yay: number) => {
+    const t = window.setTimeout(() => kuvette(k, icinde), sure(ms * 0.5));
+    await k.git(x, y, ms, yay);
+    clearTimeout(t);
+    kuvette(k, icinde);
+  };
 
   // --- kamera ve kadraj koruması
   // Sahne kodu çekimi ister (odak x/y, yakınlık z). Mino ile Kino (ve o an gereken eşyalar) kadrajın dışına
   // taşacaksa odak yana kayar; ikisi birden sığmıyorsa yakınlık düşer. Karakter yürümeye başlayınca yeniden bakılır.
   let cekim = { x: 50, y: 96, z: 1, tut: [] as HTMLElement[], kisiler: [M, KN] };
   let uygulanan = { x: 50, y: 96, z: 1 };
+  /** ekranda görünen alanın bant içindeki sınırı (yatay ekranda oda bandın iki yanına uzanır) */
+  const gorSol = ekranSol;
+  const gorSag = 100 - ekranSol;
   const kadrajHesap = () => {
     let l = Infinity;
     let r = -Infinity;
@@ -355,21 +420,21 @@ export async function banyoBolumu(kok: HTMLElement, ui: BolumArayuz): Promise<vo
     for (const k of cekim.kisiler) {
       const x = k.hedefX;
       // sahneye henüz girmemiş / çıkmış olan sayılmaz
-      if (x > -4 && x < 104) ekle(x, bX(KISI_W) * 0.48);
+      if (x > gorSol - 4 && x < gorSag + 4) ekle(x, bX(KISI_W) * 0.48);
     }
     for (const el of cekim.tut) {
       if (!el.isConnected) continue;
       ekle(Number(el.style.getPropertyValue('--x')) || 50, bX(Number(el.style.getPropertyValue('--w')) || 0) / 2);
     }
     if (l === Infinity) return { x: cekim.x, y: cekim.y, z: cekim.z };
-    l = Math.max(0, l - 3);
-    r = Math.min(100, r + 3);
-    const z = Math.max(1, Math.min(cekim.z, 100 / Math.max(1, r - l)));
+    l = Math.max(gorSol, l - 3);
+    r = Math.min(gorSag, r + 3);
+    const z = Math.max(1, Math.min(cekim.z, (gorSag - gorSol) / Math.max(1, r - l)));
     if (z <= 1.001) return { x: cekim.x, y: cekim.y, z: 1 };
-    // görünen aralık: [ox·(1 − 1/z), ox·(1 − 1/z) + 100/z]
+    // görünen aralık: [ox·(1 − 1/z) + gorSol/z, ox·(1 − 1/z) + gorSag/z]
     const k = 1 - 1 / z;
-    const alt = (r - 100 / z) / k;
-    const ust = l / k;
+    const alt = (r - gorSag / z) / k;
+    const ust = (l - gorSol / z) / k;
     const x = alt > ust ? (alt + ust) / 2 : Math.min(ust, Math.max(alt, cekim.x));
     return { x: Math.max(0, Math.min(100, x)), y: cekim.y, z };
   };
@@ -460,19 +525,18 @@ export async function banyoBolumu(kok: HTMLElement, ui: BolumArayuz): Promise<vo
   const mSoyle = async (t: string) => {
     if (kapandi || ui.kapandiMi()) throw IPTAL;
     ui.yazi(t);
-    await konus(t, { ton: 1.12 });
+    M.konus(true);
+    try { await konus(t, MACERA_SESI.mino); } finally { M.konus(false); }
     if (kapandi || ui.kapandiMi()) throw IPTAL;
   };
   const kSoyle = async (t: string) => {
     if (kapandi || ui.kapandiMi()) throw IPTAL;
     ui.yazi(t);
-    M.mino!.agizSus = true;
     KN.konus(true);
     try {
       await konus(t, KINO_SESI);
     } finally {
       KN.konus(false);
-      M.mino!.agizSus = false;
     }
     if (kapandi || ui.kapandiMi()) throw IPTAL;
   };
@@ -559,11 +623,11 @@ export async function banyoBolumu(kok: HTMLElement, ui: BolumArayuz): Promise<vo
         parca.sicrat(e.clientX, e.clientY, 'su', 5, 0.6);
         return;
       }
-      const b = M.mino!.bolge(e.clientX, e.clientY);
-      if (b === 'gobek') {
+      const [ix, iy] = M.cizimde(e.clientX, e.clientY);
+      if (M.bolgeBul(e.clientX, e.clientY, 1.5, ['gobek'])) {
         M.tepki('gidik');
         efektCal('kikir', 900);
-      } else if (b === 'burun') M.tepki('hapsu');
+      } else if (Math.hypot(ix - 1010, iy - 830) < 110) M.tepki('hapsu');
       else {
         M.tepki('mir');
         void M.balon(B.balon.mir, 900);
@@ -667,7 +731,7 @@ export async function banyoBolumu(kok: HTMLElement, ui: BolumArayuz): Promise<vo
     const topIc = top.querySelector<HTMLElement>('.bn-esya')!;
     topIc.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(1080deg)' }], { duration: sure(1500), easing: 'cubic-bezier(0.2, 0.7, 0.4, 1)' });
     // top küvetin önünde durur (sepetin önüne yuvarlanıp onu örtmesin)
-    await kayGit(top, -10, 57, 1500);
+    await kayGit(top, ekranSol - 10, 57, 1500);
     // Kino hoplayarak gelir (pati izleri bırakır)
     KN.kinoOynat('coskulu', 0);
     for (const x of [2, 16, 30]) {
@@ -676,6 +740,7 @@ export async function banyoBolumu(kok: HTMLElement, ui: BolumArayuz): Promise<vo
     }
     await kSoyle(B.kino.camur);
     // Mino somurtarak gelir (yandan yürüyerek)
+    M.el.classList.remove('gizli');
     await M.git(70, 3, 1300, 0, undefined, true);
     M.tepki('hayir');
     void M.balon(B.balon.hih, 900);
@@ -787,8 +852,9 @@ export async function banyoBolumu(kok: HTMLElement, ui: BolumArayuz): Promise<vo
     // "Banyo!" kelimesini duyan Kino boş küvete dalar
     KN.kinoOynat('kulakDik', 600);
     await kSoyle(B.kino.yasasin);
-    KN.katman = 4;
-    await KN.git(KINO_KUVET_X + 6, AYAKTA_Y, 900, 20);
+    // Mino yana çekilir: küvetteki Kino'nun önünü kapatmaz, iki fular da görünür
+    void M.git(40, 3, 900, 0, undefined, true);
+    await kuveteAtla(KN, true, KINO_KUVET_X + 1, AYAKTA_Y, 900, 20);
     KN.kinoOynat('yuz', 1800);
     parca.sicrat(...KN.bolgeEkran('gobek'), 'camur', 6, 0.5);
     await bekle(1800);
@@ -807,7 +873,7 @@ export async function banyoBolumu(kok: HTMLElement, ui: BolumArayuz): Promise<vo
       const [cx, cy] = k.fularEkran();
       const n = dunyada(cx, cy);
       const en = KISI_W * 0.42;
-      const el = sahne.koy(h('div.bn-fular', { 'data-renk': renk, html: fularSvg(renk) }), { x: n.x, y: n.y - bY(en * 0.75) / 2, w: en, z: 9 });
+      const el = sahne.koy(h('div.bn-fular', { 'data-renk': renk }, h('img', { src: kare(renk === 'kirmizi' ? 'fular-mino' : 'fular-kino'), alt: '', draggable: 'false' })), { x: n.x, y: n.y - bY(en * 0.75) / 2, w: en, z: 9 });
       return { k, renk, el, asili: false };
     });
     const asilan: string[] = [];
@@ -947,15 +1013,15 @@ export async function banyoBolumu(kok: HTMLElement, ui: BolumArayuz): Promise<vo
         KN.kinoIfade('sicak');
         if (!kinoKenarda) {
           kinoKenarda = true;
-          KN.katman = 7;
-          void KN.git(KINO_KUVET_X + 14, arkaUst(KINO_KUVET_X + 14) - kisiH * 0.3, 500, 8);
+          // sıcak suda durmaz: küvetin arka kenarına zıplar
+          void KN.git(KINO_KUVET_X + 6, onKenarY + kisiH * 0.06, 500, 8);
         }
         await kSoyle(B.kino.sicak);
       } else if (dd === 'soguk') {
         KN.kinoOynat('titre', 0);
         bs.takir();
         if (!buz) {
-          buz = KN.ekle('kafa', 'bn-buz', '<path d="M1010 990 L1070 990 L1044 1110 Z" fill="#dff4ff" stroke="#6aa9d6" stroke-width="10" stroke-linejoin="round"/><path d="M1028 1000 L1040 1060" stroke="#fff" stroke-width="8" stroke-linecap="round"/>');
+          buz = KN.ekle('bn-buz', kare('buz'), { x: 1078, y: 800, w: 100, h: 186 });
           bs.tin();
         }
         await kSoyle(B.kino.soguk);
@@ -1009,8 +1075,7 @@ export async function banyoBolumu(kok: HTMLElement, ui: BolumArayuz): Promise<vo
           }
           if (dd !== 'sicak' && kinoKenarda) {
             kinoKenarda = false;
-            KN.katman = 4;
-            void KN.git(KINO_KUVET_X + 6, AYAKTA_Y, 500, 8);
+            void KN.git(KINO_KUVET_X + 1, AYAKTA_Y, 500, 8);
           }
           if (dd === 'ilik') KN.kinoDur();
           if (!doldu) void kinoTepki(dd).catch(() => undefined);
@@ -1052,8 +1117,7 @@ export async function banyoBolumu(kok: HTMLElement, ui: BolumArayuz): Promise<vo
     KN.kinoIfade(null);
     void sondur(buz, 420, { opacity: 0, translate: '30px 140px' });
     if (kinoKenarda) {
-      KN.katman = 4;
-      await KN.git(KINO_KUVET_X + 6, AYAKTA_Y, 500, 8);
+      await KN.git(KINO_KUVET_X + 1, AYAKTA_Y, 500, 8);
     }
     // su yavaşça doğru seviyeye iner, Kino suya yayılır
     while (suSeviye > 1) {
@@ -1086,7 +1150,7 @@ export async function banyoBolumu(kok: HTMLElement, ui: BolumArayuz): Promise<vo
     M.tepki('hayir');
     await kSoyle(B.kino.kopuk);
     // köpük şişesi
-    const sise = sahne.koy(h('div.bn-sise.bn-sise-kopuk', {}, esya('kopuk', '', 'Köpük şişesi')), { x: 16, y: 2, w: 8, z: 9 });
+    const sise = sahne.koy(h('div.bn-sise.bn-sise-kopuk', {}, esya('kopuk', '', 'Köpük şişesi')), { x: 26, y: 2, w: 8, z: 9 });
     void raftanAl(rafKopuk, sise);
     await kam(cekim.x, cekim.y, cekim.z, 500, [sise]);
     ui.ipucu(B.ipucu.kopuk);
@@ -1118,7 +1182,7 @@ export async function banyoBolumu(kok: HTMLElement, ui: BolumArayuz): Promise<vo
     // halkanın uzun sapı karakterlerin yüzüne binmesin: halka başlarının üstünde, boş duvarda durur; askılığın ve
     // fularların önüne binmesin diye solda (baloncuklar sağdaki Mino'ya doğru ekranı geçer)
     const HALKA_W = 14;
-    const halkaKonum = { x: 36, y: AYAKTA_Y + kisiH * 0.95 + bY(HALKA_W * 2.2) };
+    const halkaKonum = { x: 36, y: Math.min(AYAKTA_Y + kisiH * 0.95 + bY(HALKA_W * 2.2), 100 - (72 / H()) * 100 - bY(HALKA_W)) };
     // halka: kutu halkanın kendisi (dokunma ve baloncuk yeri); çizimin sapı kutudan aşağı sarkar
     const halka = sahne.koy(h('div.bn-halka', { role: 'button', 'aria-label': 'Baloncuk halkası' }, esya('baloncuk-halkasi', 'bn-halka-resim'), h('i.bn-halka-zar')), { x: halkaKonum.x, y: halkaKonum.y, w: HALKA_W, z: 9 });
     girisZipla(halka);
@@ -1292,7 +1356,7 @@ export async function banyoBolumu(kok: HTMLElement, ui: BolumArayuz): Promise<vo
     await M.gov.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.18, 0.78) translateY(4%)' }], { duration: sure(380), easing: 'ease-in', fill: 'forwards' }).finished.catch(() => undefined);
     M.gov.getAnimations().forEach((a) => a.cancel());
     M.katman = 7;
-    const ucus = M.git(MINO_KUVET_X, OTUR_Y, 820, 26);
+    const ucus = kuveteAtla(M, true, MINO_KUVET_X, OTUR_Y, 820, 26);
     await bekle(390);
     if (sonB) {
       bs.pit();
@@ -1301,7 +1365,6 @@ export async function banyoBolumu(kok: HTMLElement, ui: BolumArayuz): Promise<vo
       setTimeout(() => sonB.remove(), sure(300));
     }
     await ucus;
-    M.katman = 4;
     // şlap
     bs.slap();
     const [sx, sy] = merkez(suOn);
@@ -1318,7 +1381,9 @@ export async function banyoBolumu(kok: HTMLElement, ui: BolumArayuz): Promise<vo
     await bekle(1400);
     M.tepki('kararsiz', 2);
     await bekle(1500);
-    M.ekle('k', 'bn-sakal', kopukHtml(1030, 1130, 150, 3));
+    // köpük sakal çenesinde kabarır
+    const sakal = M.ekle('bn-sakal', kare('sakal-kopuk'), { x: 1006, y: 1082, w: 564, h: 433 });
+    sakal.animate([{ scale: '0' }, { scale: '1.15', offset: 0.6 }, { scale: '1' }], { duration: sure(420), easing: 'ease-out' });
     bs.blup(true);
     M.tepki('mir', 1.8);
     await mSoyle(B.mino.fena_degil);
@@ -1339,7 +1404,7 @@ export async function banyoBolumu(kok: HTMLElement, ui: BolumArayuz): Promise<vo
     }
     kopukYuzey.classList.add("ince");
     await Promise.all([M.git(MINO_KUVET_X, AYAKTA_Y, 500, 5), KN.git(KINO_KUVET_X, AYAKTA_Y, 500, 5)]);
-    const sampuan = sahne.koy(h('div.bn-sise.bn-sise-sampuan', {}, esya('sampuan', '', 'Şampuan')), { x: 16, y: 2, w: 8, z: 9 });
+    const sampuan = sahne.koy(h('div.bn-sise.bn-sise-sampuan', {}, esya('sampuan', '', 'Şampuan')), { x: 26, y: 2, w: 8, z: 9 });
     void raftanAl(rafSampuan, sampuan);
     await kam(50, 92, taban * 1.12, 700, [sampuan]);
 
@@ -1384,6 +1449,8 @@ export async function banyoBolumu(kok: HTMLElement, ui: BolumArayuz): Promise<vo
             M.tepki('gidik', 2);
             efektCal('kikir', 1000);
             await mSoyle(B.mino.gidik);
+            // söz bitince birden asılmaz: gülüşü bir süre daha sürer
+            M.ifade('sevinc', 2600);
           } else {
             KN.kinoOynat('tekme', 1500);
             void KN.balon(B.balon.hihi, 1200);
@@ -1481,7 +1548,7 @@ export async function banyoBolumu(kok: HTMLElement, ui: BolumArayuz): Promise<vo
       return s;
     });
     const satirNo = [...new Set(vurusSatir)];
-    const kopukEl = T.vuruslar.map(() => h('i.bn-ritim-kopuk'));
+    const kopukEl = T.vuruslar.map(() => h('i.bn-ritim-kopuk', {}, h('img', { src: RITIM_BOS, alt: '' }), h('img.dolu', { src: RITIM_DOLU, alt: '' })));
     const satirEl = satirNo.map((s) => h('div.bn-ritim-satir', {}, ...kopukEl.filter((_, i) => vurusSatir[i] === s)));
     const ritim = h('div.bn-ritim', { 'aria-hidden': 'true', 'data-bn': 'ritim' }, ...satirEl);
     sahne.on.append(ritim);
@@ -1539,7 +1606,7 @@ export async function banyoBolumu(kok: HTMLElement, ui: BolumArayuz): Promise<vo
     let isabet = 0;
     let sonVurus = -1;
     const calar = new KayitCalar({
-      url: SARKI_SESI,
+      url: ingilizce() ? SOZSUZ : SARKI_SESI,
       tablo: T,
       sustur: (ms) => kulak.sustur(ms),
       yedekNota: (x) => nota(x.midi, (x.sureMs / 1000) * 0.95, 0.2),
@@ -1608,6 +1675,7 @@ export async function banyoBolumu(kok: HTMLElement, ui: BolumArayuz): Promise<vo
 
   // ================================================================ 6. Duş ve uluma
   async function sahne6() {
+    void diziHazirla('kino-veda');
     sahne.el.dataset.bnSahne = '6';
     siraYak('durula', 'simdi');
     await mSoyle(B.mino.durula);
@@ -1768,13 +1836,13 @@ export async function banyoBolumu(kok: HTMLElement, ui: BolumArayuz): Promise<vo
     await bekle(400);
     bs.gluk(5);
     yazi(...merkez(suOn), B.balon.gluk, '#3e9df2');
-    const girdap = sahne.koy(h('div.bn-girdap', { html: girdapSvg() }), { x: 44, y: suCizgiY - bY(3), w: 16, z: 5 });
+    const girdap = sahne.koy(h('div.bn-girdap', {}, h('img', { src: kare('girdap'), alt: '' })), { x: 44, y: suCizgiY - bY(3), w: 16, z: 5 });
     ordekGirdaba(44);
     KN.kinoOynat('bak', 1600, -1);
-    // Kino giden köpüğe el (pati) sallar: "Hoşça kal köpük!"
+    // Kino giden köpüğe el (pati) sallar: "Güle güle köpük!"
     setTimeout(() => {
       if (kapandi) return;
-      KN.kinoOynat('coskulu', 1400);
+      KN.kopugeVeda();
       void kSoyle(B.kino.hosca).catch(() => undefined);
     }, sure(900));
     const bas0 = performance.now();
@@ -1969,9 +2037,7 @@ export async function banyoBolumu(kok: HTMLElement, ui: BolumArayuz): Promise<vo
     siraYak('kurula', 'simdi');
     // kurulanmak için küvetten çıkarlar
     await kam(50, 96, taban, 10);
-    M.katman = 8;
-    KN.katman = 8;
-    await Promise.all([M.git(45, 3, 700, 16), KN.git(71, 3, 700, 16)]);
+    await Promise.all([kuveteAtla(M, false, 45, 3, 700, 16), kuveteAtla(KN, false, 71, 3, 700, 16)]);
     havluMavi.style.zIndex = '9';
     havluTuruncu.style.zIndex = '10';
     void kam(55, 96, taban * 1.1, 700, [havluMavi, havluTuruncu]);
@@ -2116,9 +2182,11 @@ export async function banyoBolumu(kok: HTMLElement, ui: BolumArayuz): Promise<vo
     // toplanma: havlular, sepet ve raf kadrajda; ikisi ortada, sepetin önünü kapatmadan durur
     void kam(50, 96, taban, 600, [havluMavi, havluTuruncu, sepet, rafHedef]);
     // dar ekranda (telefon) sığmazsa ikisi birlikte sağa kayar: Mino taburenin önüne binmesin
-    const kay = Math.max(0, 32 - (SEPET_X - bX(SEPET_W) * 0.5 - bX(KISI_W) * 0.92));
+    // yer varsa aralık açılır: Kino'nun kulağı Mino'nun yüzünü örtmesin
+    const ARA = Math.max(0.62, Math.min(0.88, (SEPET_X - bX(SEPET_W) * 0.5 - 32) / bX(KISI_W) - 0.3));
+    const kay = Math.max(0, 32 - (SEPET_X - bX(SEPET_W) * 0.5 - bX(KISI_W) * (0.3 + ARA)));
     const kinoX = SEPET_X - bX(SEPET_W) * 0.5 - bX(KISI_W) * 0.3 + kay;
-    await Promise.all([M.git(kinoX - bX(KISI_W) * 0.62, 3, 600, 8), KN.git(kinoX, 3, 600, 8)]);
+    await Promise.all([M.git(kinoX - bX(KISI_W) * ARA, 3, 600, 8), KN.git(kinoX, 3, 600, 8)]);
     await mSoyle(B.mino.topla);
     // --- ıslak havlular sepete
     ui.ipucu(B.ipucu.topla);
@@ -2254,56 +2322,83 @@ export async function banyoBolumu(kok: HTMLElement, ui: BolumArayuz): Promise<vo
     const ic = h('div.bn-ayna-ic');
     const yansiM = new Kisi('mino');
     const yansiK = new Kisi('kino');
-    ic.append(h('div.bn-ayna-arka', { style: `--resim:url("${banyoAdres('arkaplan')}")` }), h('div.bn-ayna-kisiler', {}, yansiM.el, yansiK.el));
-    const bugu = new Bugu();
-    const cerceve = esya('ayna-buyuk', 'bn-ayna-cerceve', 'Ayna');
-    yakin.append(cerceve, h('div.bn-ayna-cam', {}, ic, bugu.el, h('i.bn-ayna-parilti')));
-    sahne.on.append(yakin);
-    await yansiK.hazir();
-    yansiM.fular(true);
-    yansiK.fular(true);
-    yansiM.gov.classList.add('bn-parlak');
-    yansiK.gov.classList.add('bn-parlak');
-    await bekle(60);
-    bugu.kur();
-    yakin.classList.add('acik');
-    await bekle(600);
-    await mSoyle(B.mino.ayna);
-    ui.ipucu(B.ipucu.ayna);
-    durumYaz('ayna');
-    const d4 = new Deneme(yas);
-    const ipK4 = ipucuDongusu(d4, () => ipucuGoster('sil', merkez(bugu.el)));
-    await gorev<void>((coz) => {
-      bugu.onDegis = (o) => {
-        d4.hareket();
-        if (o >= 0.45) coz();
-      };
-      return () => (bugu.onDegis = () => undefined);
-    });
-    ipK4();
-    ui.ipucu(null);
-    durumYaz(null);
-    bugu.temizle();
-    bs.jingle();
-    for (const a of ['islat', 'kopurt', 'durula', 'kurula'] as const) siraYak(a, 'bitti');
-    sira.classList.add('hepsi');
-    const [ax, ay] = merkez(ic);
-    parca.parilti(ax, ay, 14);
-    yansiM.tepki('zipla');
-    yansiK.tepki('zipla');
-    await bekle(700);
-    yansiK.konus(true);
-    await kSoyle(B.kino.mis);
-    yansiK.konus(false);
-    await mSoyle(B.mino.guzelmis);
-    yakin.classList.remove('acik');
-    await bekle(500);
-    yakin.remove();
-    yansiM.kapat();
-    yansiK.kapat();
+    try {
+      ic.append(h('div.bn-ayna-arka', { style: `--resim:url("${banyoAdres('arkaplan')}")` }), h('div.bn-ayna-kisiler', {}, yansiM.el, yansiK.el));
+      const bugu = new Bugu();
+      const cerceve = esya('ayna-buyuk', 'bn-ayna-cerceve', 'Ayna');
+      yakin.append(cerceve, h('div.bn-ayna-cam', {}, ic, bugu.el));
+      sahne.on.append(yakin);
+      await Promise.all([yansiK.hazir(), yansiM.hazir()]);
+      yansiM.fular(true);
+      yansiK.fular(true);
+      yansiM.gov.classList.add('bn-parlak');
+      yansiK.gov.classList.add('bn-parlak');
+      await bekle(60);
+      bugu.kur();
+      yakin.classList.add('acik');
+      await bekle(600);
+      await mSoyle(B.mino.ayna);
+      ui.ipucu(B.ipucu.ayna);
+      durumYaz('ayna');
+      const d4 = new Deneme(yas);
+      const ipK4 = ipucuDongusu(d4, () => ipucuGoster('sil', merkez(bugu.el)));
+      try {
+        await gorev<void>((coz) => {
+          let minoGordu = false;
+          let kinoGordu = false;
+          bugu.onDegis = (o, sol, sag) => {
+            d4.hareket();
+            // Yansıma yatay çevrildiği için Kino solda, Mino sağda.
+            if (sag >= .28 && !minoGordu) {
+              minoGordu = true;
+              yansiM.tepki('sasir', .6);
+              yansiM.el.dataset.aynada = 'gordu';
+            }
+            if (sol >= .28 && !kinoGordu) {
+              kinoGordu = true;
+              yansiK.kinoOynat('kulakDik', 720);
+              yansiK.el.dataset.aynada = 'gordu';
+            }
+            if (o >= 0.45) coz();
+          };
+          return () => (bugu.onDegis = () => undefined);
+        });
+      } finally {
+        ipK4();
+      }
+      ui.ipucu(null);
+      durumYaz(null);
+      bugu.temizle();
+      bs.jingle();
+      for (const a of ['islat', 'kopurt', 'durula', 'kurula'] as const) siraYak(a, 'bitti');
+      sira.classList.add('hepsi');
+      const [ax, ay] = merkez(ic);
+      parca.parilti(ax, ay, 14);
+      yansiM.tepki('zipla');
+      yansiK.tepki('zipla');
+      await bekle(700);
+      yansiK.konus(true);
+      try {
+        await kSoyle(B.kino.mis);
+      } finally {
+        yansiK.konus(false);
+      }
+      yansiM.konus(true);
+      try {
+        await mSoyle(B.mino.guzelmis);
+      } finally {
+        yansiM.konus(false);
+      }
+      yakin.classList.remove('acik');
+      await bekle(500);
+    } finally {
+      yakin.remove();
+      yansiM.kapat();
+      yansiK.kapat();
+    }
 
     // --- final şakası: pencerede parıldayan çamur birikintisi
-    const pencere = h('div.bn-pencere', { style: `--resim:url("${banyoAdres('arkaplan')}")` }, h('i.bn-pencere-parilti'), h('i.bn-pencere-parilti'), h('i.bn-pencere-parilti'));
+    const pencere = h('div.bn-pencere', { style: `--resim:url("${banyoAdres('arkaplan')}")` }, ...[0, 1, 2].map(() => h('img.bn-pencere-parilti', { src: PARILTI, alt: '' })));
     sahne.on.append(pencere);
     await bekle(40);
     pencere.classList.add('acik');
@@ -2321,7 +2416,9 @@ export async function banyoBolumu(kok: HTMLElement, ui: BolumArayuz): Promise<vo
     efektCal('kikir', 1200);
     await bekle(1000);
     pencere.remove();
-    await M.git(KN.x - bX(KISI_W) * 0.45, 3, 600, 0, undefined, true);
+    // Mino önde ve yüzü açıkta sarılır
+    M.katman = 12;
+    await M.git(KN.x - bX(KISI_W) * 0.6, 3, 600, 0, undefined, true);
     M.tepki('saril', 1.8);
     parca.parilti(...M.bolgeEkran('kafa'), 7, 'kalp');
     await bekle(1200);
@@ -2339,9 +2436,9 @@ export async function banyoBolumu(kok: HTMLElement, ui: BolumArayuz): Promise<vo
       h(
         'div.bn-odul-resim',
         {},
-        h('div.bn-odul-kisi.bn-cizim', { html: M.mino!.el.outerHTML }),
-        h('div.bn-odul-kisi.bn-cizim', { html: KN.kap.innerHTML }),
-        h('div.bn-odul-tac', { html: tacSvg() }),
+        h('div.bn-odul-kisi.bn-cizim', {}, h('img', { src:minoOdul, alt:'' })),
+        h('div.bn-odul-kisi.bn-cizim', {}, h('img', { src:kinoOdul, alt:'' })),
+        h('img.bn-odul-tac', { src: kare('kopuk-tac'), alt: '' }),
       ),
       h('b', {}, B.kart),
     );
@@ -2518,7 +2615,7 @@ export async function banyoBolumu(kok: HTMLElement, ui: BolumArayuz): Promise<vo
     // kuyruk: kök örtünün arkasında, uç dışarıda
     const ky = yer.kuyruk();
     const kk = minoKutu(ky.x, ky.y, 1250, 1680, S);
-    const kIc = h('div.bn-saklanan-ic.bn-saklanan-kuyruk-ic', {}, M.minoKlon('q') ?? '');
+    const kIc = h('div.bn-saklanan-ic.bn-saklanan-kuyruk-ic', {}, M.minoKlon('q'));
     const kuyruk = sahne.koy(h('div.bn-saklanan.bn-saklanan-kuyruk', { 'aria-hidden': 'true' }, kIc), { x: kk.x, y: kk.y, w: KISI_W * S, z: yer.z });
     cizgiKirp(kuyruk, kk.y, MH, ky.cizgi);
     parcalar.push(kuyruk);
@@ -2530,13 +2627,13 @@ export async function banyoBolumu(kok: HTMLElement, ui: BolumArayuz): Promise<vo
     if (yer.kafaX !== null) {
       // kafanın tepesi (kulak uçları) çizginin biraz altında bekler
       const kb = minoKutu(yer.kafaX, cizgi - bY(1.5), 1030, 170, S);
-      kafaIc = h('div.bn-saklanan-ic', {}, M.minoKlon('k') ?? '');
+      kafaIc = h('div.bn-saklanan-ic', {}, M.minoKlon('k'));
       const kafa = sahne.koy(h('div.bn-saklanan.bn-saklanan-kafa', { 'aria-hidden': 'true' }, kafaIc), { x: kb.x, y: kb.y, w: KISI_W * S, z: yer.z });
       cizgiKirp(kafa, kb.y, MH, cizgi);
       parcalar.push(kafa);
     } else {
       // havlu: üstteki havlu kalkınca aradaki karanlıkta iki göz
-      gozler = sahne.koy(h('div.bn-sakli-gozler', { 'aria-hidden': 'true', html: gozlerSvg() }), { x: TABURE_X + bX(17) * 0.22, y: Number(havluTuruncu.style.getPropertyValue('--y')) + bY(1), w: 9, z: 7 });
+      gozler = sahne.koy(h('div.bn-sakli-gozler', { 'aria-hidden': 'true' }, h('img', { src: kare('mino-goz'), alt: '' })), { x: TABURE_X + bX(17) * 0.22, y: Number(havluTuruncu.style.getPropertyValue('--y')) + bY(1), w: 9, z: 7 });
       parcalar.push(gozler);
       havluTuruncu.style.zIndex = '8';
     }
@@ -2589,7 +2686,7 @@ export async function banyoBolumu(kok: HTMLElement, ui: BolumArayuz): Promise<vo
       hedef,
       kuyrukUcu: (): [number, number] => {
         const r = kuyruk.getBoundingClientRect();
-        return [r.left + ((1640 - 344) / 1360) * r.width, r.top + ((1250 - 140) / 1790) * r.height];
+        return [r.left + ((1440 - 344) / 1360) * r.width, r.top + ((1240 - 140) / 1790) * r.height];
       },
       salla(hizli: boolean) {
         kuyruk.classList.toggle('hizli', hizli);
@@ -2652,7 +2749,7 @@ export async function banyoBolumu(kok: HTMLElement, ui: BolumArayuz): Promise<vo
   }
   /** Yerde çamurlu pati izi */
   function patiIzi(x: number) {
-    const iz = sahne.koy(h('div.bn-pati-izi'), { x, y: 1.5, w: 4, z: 2 });
+    const iz = sahne.koy(h('div.bn-pati-izi', {}, h('img', { src: kare('pati-camur'), alt: '' })), { x, y: 1.5, w: 4.4, z: 2 });
     iz.animate([{ opacity: 0, transform: 'translateX(-50%) scale(0.5)' }, { opacity: 0.8, transform: 'translateX(-50%) scale(1)' }], { duration: sure(200), fill: 'forwards' });
   }
   /**
@@ -2764,7 +2861,9 @@ export async function banyoBolumu(kok: HTMLElement, ui: BolumArayuz): Promise<vo
     m.addEventListener('pointerup', kisaBit);
     m.addEventListener('pointercancel', birak);
     m.classList.add('etkin');
+    m.setAttribute('role', 'button');
     return () => {
+      m.setAttribute('role', 'img');
       m.removeEventListener('pointerdown', bas);
       m.removeEventListener('pointerdown', kisa);
       m.removeEventListener('pointermove', hareket);
@@ -2892,13 +2991,12 @@ export async function banyoBolumu(kok: HTMLElement, ui: BolumArayuz): Promise<vo
       kisiIs.set(k, () => undefined);
       const oteki = k === M ? KN : M;
       oteki.el.classList.add('bn-gecirgen');
-      /** hedef bölgede sürtme: köpük hemen ve bolca belirir, ilerleme halkası dolar */
+      /** hedef bölgede sürtme: köpük hemen belirir, ovaladıkça kabarır */
       const hedefeSurt = (b: Bolum, cx: number, cy: number, yol: number) => {
         const px = (k.bolge(b)?.r ?? 100) * k.birim();
         const o = oval.get(b)!;
         o.ekle(yol / px);
         k.kopuk(b, 0.45 + o.oran * 0.55);
-        k.ilerlemeCiz(b, o.oran);
         d.hareket();
         yanlisYol = 0;
         const simdi = performance.now();
@@ -2913,7 +3011,6 @@ export async function banyoBolumu(kok: HTMLElement, ui: BolumArayuz): Promise<vo
         }
         if (o.bitti) {
           bitenler.add(b);
-          k.ilerlemeCiz(null);
           parca.parilti(...k.bolgeEkran(b), 9);
           parca.yuksel(...k.bolgeEkran(b), 'baloncuk', 5, 40);
           efekt.nota(bitenler.size + 2);
@@ -2958,7 +3055,6 @@ export async function banyoBolumu(kok: HTMLElement, ui: BolumArayuz): Promise<vo
       };
     });
     ipK();
-    k.ilerlemeCiz(null);
     k.parla(null);
     ui.ipucu(null);
     durumYaz(null);
@@ -3024,45 +3120,4 @@ function karistir(a: string, b: string, t: number): string {
   const y = p(b);
   const u = Math.max(0, Math.min(1, t));
   return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * u).toString(16).padStart(2, '0')).join('');
-}
-
-/** Su yüzeyindeki köpük sırası (SVG) */
-function kopukSerisi(): string {
-  let s = '';
-  for (let i = 0; i < 26; i++) {
-    const x = 20 + i * 22 + (i % 3) * 4;
-    const y = 50 + ((i * 37) % 17) - 8;
-    const rr = 16 + ((i * 53) % 14);
-    s += `<circle cx="${x}" cy="${y}" r="${rr}" fill="#fff" stroke="#b9c9d8" stroke-width="2.5"/><circle cx="${x - rr * 0.35}" cy="${y - rr * 0.4}" r="${rr * 0.25}" fill="#e6f6ff"/>`;
-  }
-  for (let i = 0; i < 12; i++) {
-    const x = 50 + i * 44;
-    const rr = 12 + ((i * 29) % 10);
-    s += `<circle cx="${x}" cy="${30 + ((i * 17) % 10)}" r="${rr}" fill="#fff" stroke="#b9c9d8" stroke-width="2.5"/>`;
-  }
-  return `<svg viewBox="0 0 600 90" preserveAspectRatio="none" aria-hidden="true">${s}</svg>`;
-}
-
-/** Gider girdabı */
-function girdapSvg(): string {
-  return `<svg viewBox="0 0 200 80" aria-hidden="true"><g fill="none" stroke-linecap="round">
-    <ellipse cx="100" cy="40" rx="90" ry="32" stroke="#5aa6f0" stroke-width="6" opacity=".6"/>
-    <path d="M100 40 m-70 0 a70 26 0 1 1 70 26 a50 18 0 1 1 -40 -14 a28 10 0 1 1 30 6" stroke="#fff" stroke-width="7" opacity=".9"/>
-    <ellipse cx="100" cy="40" rx="12" ry="5" fill="#2c6fb3" stroke="none"/></g></svg>`;
-}
-
-/** Havlunun altındaki karanlıktan bakan iki göz (Mino'nun göz renkleri) */
-function gozlerSvg(): string {
-  const goz = (x: number) =>
-    `<ellipse cx="${x}" cy="50" rx="25" ry="29" fill="#fff" stroke="#3a1210" stroke-width="5"/>` +
-    `<circle cx="${x + 4}" cy="54" r="17" fill="#9a5a2a"/><circle cx="${x + 5}" cy="55" r="10" fill="#3a1210"/>` +
-    `<circle cx="${x - 2}" cy="45" r="6" fill="#fff"/>`;
-  return `<svg viewBox="0 0 200 100" aria-hidden="true"><ellipse cx="100" cy="52" rx="96" ry="44" fill="#2a1410" opacity=".82"/>${goz(68)}${goz(132)}</svg>`;
-}
-
-/** Ödül kartındaki köpük taç */
-function tacSvg(): string {
-  let s = '';
-  for (let i = 0; i < 9; i++) s += `<circle cx="${20 + i * 20}" cy="${50 - (i % 2) * 22}" r="${14 + (i % 2) * 4}" fill="#fff" stroke="#b9c9d8" stroke-width="3"/>`;
-  return `<svg viewBox="0 0 200 70" aria-hidden="true">${s}</svg>`;
 }

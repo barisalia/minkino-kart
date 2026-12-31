@@ -52,10 +52,13 @@ describe('Paket Doktor-Y4: çizim adları, ölçüler ve kare dizileri brief\'le
     const yaz = (l: { x: number; y: number }) => `(${l.x}, ${l.y})`;
     for (const l of LEKELER) expect(brief, l.yer).toContain(`${yaz(l)} yarıçap ${l.r}`);
     expect(brief).toContain(`Burun** ${yaz(BURUN)}`);
-    for (const b of BENEKLER) expect(brief).toContain(yaz(b));
-    expect(brief).toContain('x 40…460, y 400…820'); expect(KOVA.kutu).toEqual({ sol: 40, ust: 400, g: 420, y: 420 });
+    // benekler kodla konur (çizimde yok): brief yerine göz bandının dışında olmaları denetlenir (gözler y 420–480, telefon denetimi 26 Kasım)
+    for (const b of BENEKLER) if (b.renk === 0) expect(b.y + 35, `${b.x},${b.y}`).toBeLessThan(420);
+    // kova brief'teki yerinden 190 px yukarıda: tabanı dolabın üst yüzeyinde (oturtma, 26 Kasım; veri.ts KOVA_YUKARI)
+    expect(brief).toContain('x 40…460, y 400…820'); expect(KOVA.kutu).toEqual({ sol: 40, ust: 400 - 190, g: 420, y: 420 });
+    expect(KOVA.kutu.ust + 389).toBeGreaterThanOrEqual(371); expect(KOVA.kutu.ust + 389).toBeLessThanOrEqual(602);
     expect(brief).toContain('kova çiziminde (210, 130)'); expect(KOVA.yuz).toEqual({ x: KOVA.kutu.sol + 210, y: KOVA.kutu.ust + 130 });
-    expect(brief).toContain('(250, 380) çevresinde'); expect(KOVA.sunger).toEqual({ x: 250, y: 380 });
+    expect(brief).toContain('(250, 380) çevresinde'); expect(KOVA.sunger).toEqual({ x: 250, y: 400 - 190 + 41 });   // kova ağzında
     expect(brief).toContain('x 620…1140, y 700…920'); expect(PATILER).toEqual({ sol: 620, ust: 700, g: 520, y: 220 });
     expect(brief).toContain('baş merkezi (560, 300), yüz (560, 330), göğüs (560, 540)');
     expect(MASA.yuz).toEqual({ x: HUB.zipzip.sol + 560, y: HUB.zipzip.ust + 330 });
@@ -91,7 +94,7 @@ describe('senaryo: sekiz adım, her adımda el hareketi', () => {
   });
   it('kapanış en çok 2 sn; sözler 8–12, efektler 5–10; adlar Mino\'nunkilerle çakışmaz', () => {
     expect(KAPANIS.parlama + KAPANIS.kamera + KAPANIS.sevinc).toBeLessThanOrEqual(2000);
-    const n = Object.keys(SOZLER).length;
+    const n = Object.keys(SOZLER).filter(a => !a.startsWith('mi-kt-')).length;   // kontrol ziyaretinin sözleri (mi-kt-*) vakanın senaryosuna sayılmaz
     expect(n).toBeGreaterThanOrEqual(8); expect(n).toBeLessThanOrEqual(12);
     expect(EFEKTLER.length).toBeGreaterThanOrEqual(5); expect(EFEKTLER.length).toBeLessThanOrEqual(10);
     for (const e of ORTAK_EFEKTLER) expect(VAKA_EFEKTLER as readonly string[]).toContain(e);
@@ -147,6 +150,8 @@ describe('el hareketleri: ilerleme süreyle değil hareketle', () => {
     for (let i = 0; i < 20; i++) { ovAdimi(a, LEKELER[1], 0, 16, 90); ovAdimi(b, LEKELER[1], 30, 16, 90); }
     expect(b.deger.reduce((x, y) => x + y, 0)).toBeGreaterThan(a.deger.reduce((x, y) => x + y, 0) * 5);
     expect(LEKE_TAMAM).toBeLessThan(1);
+    // kenarda solmuş ama tam silinmemiş hücreler temiz leke sayılmayı engellemez; yarısı duran leke bitmez
+    const c = lekeIzgarasi([LEKELER[1]]); c.deger.fill(0.85); expect(lekeBittiMi(c, 0)).toBe(true); c.deger.fill(0, 0, Math.ceil(c.deger.length / 2)); expect(lekeBittiMi(c, 0)).toBe(false);
     const s = kirSiniri(iz, 4);
     expect([0, s / 2 - 1, s / 2, s - 1, s].map(k => kirKademesi(k, s))).toEqual([0, 0, 1, 1, 2]);
   });
@@ -207,5 +212,20 @@ describe('yüz ifadesi: her adımın kendi tepkisi', () => {
     expect(basPozu({ ...d, patiKalan: 100, an: 0 })).toBe('pati0'); expect(basPozu({ ...d, patiKalan: 100, an: 160 })).toBe('pati1');
     expect(basPozu({ ...d, ayna: 0.2 })).toBe('bakis'); expect(basPozu({ ...d, ayna: 0.6 })).toBe('ayna');
     expect(basPozu({ ...d, asama: 'son', morKalan: 100 })).toBe('gulen');
+  });
+});
+
+describe('kontrol ziyareti (Y4 kısa hâli)', () => {
+  it('tek leke, benek ve baloncuk yok; sırası sabun → ov → püskürt → kurula → sevinç', async () => {
+    const v = await import('../../doktor/src/vaka-boya/veri');
+    for (const yas of ['2-3', '4', '5+'] as const) {
+      const z = v.kontrolZorlugu(yas);
+      expect(z).toMatchObject({ leke: 1, benek: 0, baloncuk: 0 });
+      expect(v.secilenLekeler(yas, true)).toHaveLength(1);
+      const yol: string[] = []; let a: (typeof v.ASAMALAR)[number] = 'giris';
+      for (let i = 0; i < 10 && a !== 'son'; i++) { yol.push(a); a = v.sonrakiAsama(yas, a, true); }
+      expect(yol).toEqual(['giris', 'canta', 'kopurt', 'ov', 'pisk', 'kurula', 'kutlama']);
+      expect(v.sonrakiAsama(yas, 'calkala', true)).toBe('pisk');
+    }
   });
 });

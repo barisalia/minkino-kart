@@ -6,18 +6,23 @@ export type Yol = 'minik' | 'dort' | 'bes';
 
 export const SIRALAR: Record<Yol, Record<Kose, readonly number[]>> = {
   // Sayı masasında 16 ve 17: Hızlı Gözler (anlık sayılama, hizli-gozler.ts); ilk paylaştırmadan sonra gelir.
+  // 14 Aralık (Barış: "Niye taş diziyoruz?"): 2–4 yaşta karaktersiz boncuk dizme turu bir kez (2–3 yaş) kalır, 4 yaşta yok;
+  // paylaştırma Kino'yla Lokum'un masasında olur ve iki kez gelir.
   // 2–3 yaş: rakam yazma ve en az karşılaştırması yok; miktarlar küçük.
   minik: {
-    sayi: [0, 2, 16, 4, 1, 17, 8, 5],
+    sayi: [2, 16, 4, 1, 17, 8, 5],
     sekil: [0, 2, 1, 4, 3, 6, 5, 15],
-    olcu: [0, 3, 2, 4, 9, 7],
-    fener: [3, 0, 10, 3, 4, 10],
+    // Taşlı soyut terazi (2, 7) 2–4 yaşta kalktı: denge işi Bulut'un Tahterevallisi'nde (14 Aralık).
+    olcu: [0, 3, 4, 9],
+    // Besteci (10, 14) 2–4 yaşta kalktı: "kendi sıranı kur, sonra aynısını çal" işinin nedeni görünmüyordu (14 Aralık).
+    fener: [3, 0, 3, 4],
   },
   dort: {
-    sayi: [1, 2, 16, 3, 4, 8, 6, 7, 5, 12],
-    sekil: [0, 2, 1, 4, 3, 6, 5, 8, 7, 15],
-    olcu: [0, 3, 2, 8, 6, 7],
-    fener: [3, 4, 10, 7, 8, 14],
+    sayi: [2, 16, 3, 4, 8, 6, 7, 12],
+    // 7, üçüncü turun aynısıydı (tohumdan çiçeğe); aynı iş iki kez yapılmaz.
+    sekil: [0, 2, 1, 4, 3, 6, 5, 8, 15],
+    olcu: [0, 3, 8, 6],
+    fener: [3, 4, 7, 8],
   },
   bes: {
     // Ceren'in 1–10 dersinden ve on kutuluk kuleden sonra gelir: beş boncukla başlar, 10 − 4 ile biter
@@ -91,8 +96,16 @@ export function etkinSira(yol: Yol, k: Kose, acik: (n: number) => boolean = () =
 
 /** Eski düzende her oyuncak 16 turdu; eski kayıtlar bu ölçekte. */
 export const ESKI_SON = 16;
-/** Yeni kayıtların işareti: 3 = ek turlu sıra; 2 = ek turlardan önceki kısa sıra; işaretsiz = eski 16 turluk ölçek. */
-export const KAYIT_SURUMU = 3;
+/** Yeni kayıtların işareti: 4 = taşlı ve nedeni görünmeyen turlar çıktıktan sonra (14 Aralık); 3 = ek turlu sıra; 2 = ek turlardan önceki kısa sıra; işaretsiz = eski 16 turluk ölçek. */
+export const KAYIT_SURUMU = 4;
+/** 14 Aralık'ta sıradan çıkan turların eski yerleri (sürüm 2 ve 3 kayıtlarında; öbür turların sırası değişmedi). */
+export const KALKAN_YERLER: Record<Yol, Partial<Record<Kose, readonly number[]>>> = {
+  minik: { sayi: [0], olcu: [2, 5], fener: [2, 5] },
+  dort: { sayi: [0, 8], sekil: [8], olcu: [2, 5], fener: [2, 5] },
+  bes: {},
+};
+/** Sürüm 2 ya da 3 kaydının adımı: çocuk aynı turda kalır; o tur kalktıysa sıradaki tura gelir, bitirmiş çocuk bitmiş kalır. */
+export const kalkanlariDus = (yol: Yol, k: Kose, adim: number) => adim - (KALKAN_YERLER[yol][k] ?? []).filter((i) => i < adim).length;
 /** Sürüm 2'de Zıpzıp'ın ve Tahterevalli'nin yerine geçtiği eski tur yerleri: o yerdeki yarım hareketler başka işe aitti. */
 export const SURUM2_YERINE: Record<Yol, Partial<Record<Kose, number>>> = { minik: { olcu: 5 }, dort: { sayi: 9, olcu: 5 }, bes: { sayi: 8, olcu: 5 } };
 /**

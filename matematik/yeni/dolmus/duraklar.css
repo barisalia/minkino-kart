@@ -1,0 +1,53 @@
+/* İki araç aynı düzlemde. Koltukların ve kapıların etrafı ayrı ayrı dokunulabilir. */
+#aktarma{inset:0;pointer-events:none}
+.hat-arac{width:1560px;height:800px;transform-origin:0 0;top:-10px;left:100px;scale:.624}
+.hat-arac+.hat-arac{top:496px;left:580px}
+#sahne:has(#aktarma)~#anlat.yonerge{clip-path:inset(100%)}
+#sahne:has(#aktarma) #fonlar{visibility:hidden}
+#kiyi{position:absolute;width:calc(100vw / var(--s));height:calc(100dvh / var(--s));left:50%;top:50%;transform:translate(-50%,-50%);object-fit:fill}
+#aktarma .dost{left:var(--x);top:var(--y);scale:var(--boy)}
+@media(min-aspect-ratio:17/10){
+ .hat-arac,.hat-arac+.hat-arac{--aralik:min(964px,calc(50vw / var(--s)));scale:calc((var(--aralik) - 18px) / 1560px);left:calc(810px - var(--aralik));top:160px}
+ .hat-arac+.hat-arac{left:810px}
+ #aktarma .dost{left:var(--genis);top:480px;scale:.705}
+}
+@media(max-aspect-ratio:1699/1000){
+ #aktarma.serviste .hat-arac{top:0;scale:.54}
+ #aktarma.serviste .hat-arac+.hat-arac{top:408px;left:712px}
+}
+#sahne:has(#aktarma.serviste) #servis,#sahne:has(#aktarma.serviste) #ucan{z-index:3}
+.hat-kat{inset:0;width:100%;height:100%}
+.hat-arac .arka{left:325px}
+.hat-arac .on{left:1125px}
+.hat-surucu{left:1203px;top:96px;width:300px;height:290px}
+.hat-yolcu{top:98px;width:270px;height:252px}
+.hat-kapi{left:640px;top:385px;width:290px;height:360px}
+.hat-ip{left:958px;top:350px;width:230px;height:240px}
+.hat-ip img{left:70px;width:90px;height:230px}
+#aktarma .dost[aria-pressed=true]{translate:0 -42px}
+#sahne[data-bolum="1"] #onde button{width:278px;height:300px;top:100px}
+#sahne[data-bolum="1"] #onde button[data-inecek=true]{height:340px}
+#sahne[data-bolum="1"] #onde button[data-inecek=false] img{height:250px}
+#sahne[data-bolum="1"] #onde button[data-inecek=false] .vurgu{display:none}
+#sahne[data-bolum="1"] #onde button[data-inecek=false] img{filter:none}
+#sahne[data-bolum] #ip{left:1010px;width:126px}
+#sahne[data-bolum] #ip button img{left:18px;width:90px}
+#anlat.yonerge{position:fixed;top:6px;left:50%;transform:translateX(-50%);clip-path:none;width:calc(100% - 170px);height:auto;text-align:center;color:#193448;font:bold clamp(15px,2.4vh,23px)/1.06 system-ui,sans-serif;text-shadow:0 1px 2px white,0 -1px 2px white;pointer-events:none}
+#sahne[data-phase="ended"]~#anlat.yonerge{display:none}
+#onde .pay{width:115px;height:115px;top:284px}
+#onde .fazla{width:92px;height:92px;top:12px}
+#sahne[data-bolum] img[src$="/mila-alkis-0.webp"]:is(.hat-yolcu img,#onde img,#icerde img){object-fit:cover;object-position:50% 0}
+#aktarma .yagmur{top:0;width:21px;height:34px}
+#sahne:has(#aktarma) #el{z-index:15}
+#onde .sandalye{top:100px;width:278px;height:280px}
+#onde .sandalye img{height:250px}
+#onde .sandalye[aria-pressed=true]{translate:0 -30px}
+#sahne .sandalye.bos img{object-fit:fill}
+#sahne .sandalye.bos:disabled img{opacity:.45}
+/* İp halkası yerinde kalır. Dördüncü camın alt kenarı ipe basmaz. */
+#sahne[data-phase=koltuk] #ip button{top:30px;height:200px}
+#sahne[data-phase=koltuk] #ip button img{top:-30px;height:230px}
+#sahne[data-phase=koltuk] #el{width:92px}
+#sahne[data-bolum] button .vurgu[src$="/mila-alkis-0.webp"]{display:none}
+#sahne[data-bolum] .hat-yolcu:has(img[src$="/mila-alkis-0.webp"]){overflow:hidden}
+#sahne[data-bolum] .hat-yolcu img[src$="/mila-alkis-0.webp"]{height:auto;object-fit:contain;filter:none}

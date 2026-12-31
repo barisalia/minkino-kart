@@ -1,0 +1,132 @@
+.ing-vapur-giris img{width:3.5em}
+.ing-vapur{position:absolute;inset:0;overflow:hidden;isolation:isolate}
+.ing-vapur-fon{position:absolute;inset:0;width:100%;height:100%}
+.ing-vapur-tekne{position:absolute;left:50%;translate:-50% 0;width:min(62%,128cqh);bottom:35%;aspect-ratio:1280/414;z-index:1}
+.ing-vapur-tekne>img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.ing-vapur-yolcular{position:absolute;inset:0}
+.ing-vapur-koltuk{width:21%;height:62%;position:absolute;bottom:45%;transform-origin:50% 100%;translate:-50% 0}
+.ing-vapur-rihtim{position:absolute;left:8%;right:8%;bottom:9%;height:24%;display:flex;align-items:flex-end;justify-content:space-evenly;z-index:2}
+.ing-vapur-hayvan{position:relative;display:block;width:21%;height:100%;transform-origin:50% 100%;border-radius:45%;min-width:44px;min-height:44px}
+.ing .ing-vapur-hayvan:active{scale:1}
+.ing-vapur-hayvan img,.ing-vapur-koltuk img{width:100%;height:100%;object-fit:contain;object-position:center bottom;display:block;translate:0 var(--pati-payi);pointer-events:none}
+.ing-vapur-hayvan.tanimlanan:before{content:'';position:absolute;bottom:-2%;left:10%;width:80%;height:16%;border:3px solid #fff;outline:3px solid #ff5fa2;border-radius:50%;background:#ffd3e6}
+.ing-vapur-pano{position:absolute;left:50%;top:2.6%;translate:-50% 0;display:flex;align-items:center;gap:.65em;min-height:44px;padding:.3em .75em;background:#fff4d8;border:var(--cizgi) solid #282319;border-radius:1.1em;color:#2b2c22;font-size:clamp(14px,3.3cqh,28px);font-weight:850;white-space:nowrap}
+.ing-vapur-biletler,.ing-vapur-seferler{display:flex;align-items:center;gap:.3em}
+.ing-vapur-bilet{display:grid;grid-template: minmax(0,1fr) / minmax(0,1fr);place-items:center;width:1.8em;height:1.8em;border-radius:.4em;border:2px solid #beb8a1;background:#fff}
+.ing-vapur-bilet img{width:100%;height:100%;min-width:0;min-height:0;object-fit:contain}
+.ing-vapur-bilet.sirada{border-color:#ff5fa2}
+.ing-vapur-bilet.duyuluyor{background:#ffd3e6;border-color:#ff5fa2}
+.ing-vapur-bilet.tamam{background:#c8efce;border-color:#34714b}
+.ing-vapur-yardim{font-size:.8em;min-height:44px;border-left:1px solid #a28e70;padding-left:.6em}
+.ing-vapur:not([data-asama=secim]) .ing-vapur-yardim{visibility:hidden}
+.ing-vapur-seferler{position:absolute;bottom:2%;left:50%;translate:-50% 0;background:#fff5d8;border:2px solid #34291f;border-radius:2em;padding:4px 8px}
+.ing-vapur-seferler i{width:9px;height:9px;border:1px solid #453c33;background:white;border-radius:100%}
+.ing-vapur-seferler i.dolu{background:#36ad67}
+/* kalkış tek bir yumuşak hızlanma: duraklamadan artar, yükselip alçalmaz */
+.ing-vapur-tekne.aciliyor{animation:ing-vapur-ayril 1.9s cubic-bezier(.55,0,.85,.55) forwards}
+@keyframes ing-vapur-ayril{to{transform:translate(155%,0) rotate(-1deg)}}
+@media(prefers-reduced-motion:reduce){.ing-vapur-tekne.aciliyor{animation:none}}
+.ing[data-adim=vapur]>.ing-ust{pointer-events:none}
+.ing[data-adim=vapur]>.ing-ust button{pointer-events:auto}
+.ing-vapur-tekne.yanasiyor{animation:ing-vapur-yanas 1.1s cubic-bezier(.15,.6,.3,1) both}
+@keyframes ing-vapur-yanas{from{transform:translateX(-130%)}}
+.ing-piknik-pano{position:absolute;left:50%;top:3%;translate:-50% 0;display:flex;align-items:center;gap:.55em;background:#fff6dd;border:var(--cizgi) solid #332b25;border-radius:1em;padding:.25em .6em;font-size:clamp(15px,3.4cqh,28px);white-space:nowrap}
+.ing-piknik-secimler{display:flex;gap:.3em}
+.ing-piknik-bilet{height:clamp(44px,9cqh,72px);aspect-ratio:1;border:2px solid #996730;border-radius:22%;background:#fffdfa}
+.ing-piknik-bilet img{width:88%;height:88%;object-fit:contain}
+.ing-piknik-ipucu{min-height:44px;font-weight:800}
+.ing-vapur:not([data-asama=hatirla]) .ing-piknik-ipucu{display:none}
+.ing-piknik-yolcular .kayip img{visibility:hidden}
+.ing-piknik-yolcular .kayip::after{content:'';position:absolute;inset:auto -8% -2%;aspect-ratio:392/124;background:url('../../../assets/ingilizce/oyun/vapur/bos-minder.webp') 50% 100%/contain no-repeat;animation:ing-piknik-minder 1.6s ease-in-out infinite;transform-origin:50% 100%}@keyframes ing-piknik-minder{0%,100%{scale:1}50%{scale:1.05 .97}}@media(prefers-reduced-motion:reduce){.ing-piknik-yolcular .kayip::after{animation:none}}
+@media(prefers-reduced-motion:reduce){.ing-vapur-tekne.yanasiyor{animation:none}}
+.ing-vapur-rihtim button{touch-action:none}
+.ing-vapur-hayvan.elde img{opacity:.22}
+.ing-vapur-tasinan{position:absolute;z-index:10;pointer-events:none}
+.ing-vapur-tasinan img{width:100%;height:100%;object-fit:contain;object-position:center bottom;translate:0 var(--pati-payi)}
+.ing-vapur-tekne.hedef::after{content:'';position:absolute;left:24%;right:5%;bottom:44%;height:3%;background:#fff;outline:4px solid #ff5fa2;border-radius:100px}
+.ing-vapur-yardim,.ing-piknik-ipucu{display:flex;align-items:center;justify-content:center;gap:.35em}
+:is(.ing-vapur-yardim,.ing-piknik-ipucu)>span{display:block;width:clamp(56px,13cqh,76px);aspect-ratio:1}
+.ing-vapur-yardim small,.ing-piknik-ipucu small{font-size:.9em;font-weight:800}
+@container (max-width:680px){.ing-vapur-yardim small,.ing-piknik-ipucu small{display:none}.ing-vapur-yardim,.ing-piknik-ipucu{min-width:44px}}
+.ing-vapur-kaptan{position:absolute;left:6.7%;top:37.1%;width:8.8%;height:14.2%;overflow:hidden;border-radius:18% / 28%;pointer-events:none}
+.ing-vapur-kaptan .ing-kisi{width:100%;height:200%;position:absolute;top:-2%;animation:none}
+.ing-vapur-tekne>.ing-vapur-dalga{inset:auto auto -11% -6%;width:112%;height:auto}
+.ing-vapur-tekne.aciliyor .ing-vapur-dalga{animation:ing-vapur-dalga .65s ease-in-out infinite alternate}
+@keyframes ing-vapur-dalga{to{transform:translateX(-2.5%) scaleX(1.07)}}
+.ing-vapur-pano{font-size:clamp(17px,3.3cqh,28px)}
+.ing-vapur-bilet{width:clamp(38px,6.6cqh,62px);height:clamp(38px,6.6cqh,62px)}
+.ing-vapur-soz:has(strong){display:flex;flex-direction:column;text-align:center;line-height:1.05}
+.ing-vapur-soz strong{font-size:1.17em}
+.ing-vapur-soz small{font-size:.74em;color:#735438;font-weight:700}
+@media(prefers-reduced-motion:reduce){.ing-vapur-tekne.aciliyor .ing-vapur-dalga{animation:none}}
+.ing-piknik-yolcular .kayip.ing-piknik-golge img{visibility:visible;filter:brightness(0) opacity(.62)}
+.ing-piknik-yolcular .kayip.ing-piknik-golge::after{display:none}
+
+/* Son seferde boşalan yer iskelede kalır. İnen yolcu küpeştenin önünden geçer. */
+.ing .ing-vapur .ing-vapur-rihtim .ing-vapur-hayvan[hidden]{display:block!important;visibility:hidden}
+/* Çizimde 220–221 / 414 olan güverte çizgisinin içine bir piksel oturur. */
+.ing-vapur-koltuk{bottom:46.25%}
+.ing-vapur .ing-vapur-ucusta{z-index:3}
+.ing-vapur :is(.ing-vapur-hayvan,.ing-vapur-koltuk)>img{position:absolute;inset:auto 0 0;margin:auto;width:auto;height:auto;max-width:100%;max-height:100%}
+.ing-vapur :is(.ing-vapur-hayvan,.ing-vapur-koltuk):not(.ing-vapur-ucusta,.tanimlanan,.kayip,.elde)::before{
+  content:'';position:absolute;bottom:-3%;left:22%;width:56%;height:7%;border-radius:50%;background:#623a19;opacity:.23;pointer-events:none}
+.ing-vapur :is(.ing-vapur-hayvan,.ing-vapur-koltuk):is([data-hayvan=rabbit],[data-piknik=rabbit],[data-yolcu=rabbit])::before{left:33%;width:34%}
+.ing-vapur-karsi{position:absolute;inset:0 auto 0 110%;width:100%;height:100%}
+.ing-vapur-gecit{position:absolute;left:calc(100% - 1px);top:0;height:100%;width:calc(10% + 2px);pointer-events:none;background:#00d7f1}
+.ing-vapur-gecit::before,.ing-vapur-gecit::after{content:'';position:absolute;inset:0 0 59%;background:#00ebfd}
+.ing-vapur-gecit::after{background:#09ddfd;mask-image:linear-gradient(to right,transparent,#000)}
+.ing-vapur-gecit img{position:relative;z-index:1;width:100%;height:100%;display:block}
+.ing-vapur-su{position:absolute;pointer-events:none;left:0;width:100%}
+.ing-vapur-su{top:42.6%;height:29%}
+.ing-vapur-su img{position:absolute;inset:0;width:100%;height:100%}
+@media(prefers-reduced-motion:no-preference){
+  .ing-vapur .ing-vapur-yaklasiyor::before{visibility:visible;animation:ing-vapur-temas var(--ucus) ease-in both}
+  .ing-vapur-su img:nth-child(1){animation:ing-vapur-akinti 3.1s ease-in-out infinite alternate}
+  .ing-vapur-su img:nth-child(2){animation:ing-vapur-akinti 4.7s -.7s ease-in-out infinite alternate-reverse}
+  .ing-vapur-su img:nth-child(3){animation:ing-vapur-akinti 2.3s -1.1s ease-in-out infinite alternate-reverse}
+  .ing-vapur-son .ing-vapur-dalga{animation:ing-vapur-dalga 2.1s ease-in-out infinite alternate}
+  .ing-vapur-son:has(.aciliyor) :is(.ing-vapur-fon,.ing-vapur-gecit,.ing-vapur-karsi,.ing-vapur-rihtim){
+    animation:ing-vapur-kiyi 2.4s cubic-bezier(.5,0,.3,1) both}
+  .ing-vapur-son .ing-vapur-tekne.aciliyor{animation:ing-vapur-seyret 2.4s ease-in-out both}
+  .ing-vapur-son[data-asama=varis] .ing-vapur-tekne.yanasiyor{animation:ing-vapur-yavasla 1.1s ease-out both}
+  .ing-vapur-son:is([data-asama=gozlem],[data-asama=hatirla],[data-asama=kontrol]) .ing-vapur-tekne{
+    animation:ing-vapur-demirde 4.6s ease-in-out infinite}
+}
+@keyframes ing-vapur-temas{0%,50%{opacity:0;scale:.45}100%{opacity:.23;scale:1}}
+@keyframes ing-vapur-akinti{from{transform:translate(-1.7%,1%);opacity:.4}to{transform:translate(1.7%,-2%);opacity:1}}
+@keyframes ing-vapur-kiyi{to{transform:translateX(-110cqw)}}
+@keyframes ing-vapur-seyret{
+  0%{transform:translate(0,0)}
+  22%{transform:translate(1%,1%) rotate(-1.2deg)}
+  44%{transform:translate(3%,-2.8%) rotate(-.4deg)}
+  64%{transform:translate(5%,.5%) rotate(.6deg)}
+  84%{transform:translate(6%,-1.8%) rotate(-.5deg)}
+  100%{transform:translate(7%,0) rotate(.4deg)}}
+@keyframes ing-vapur-yavasla{
+  from{transform:translate(7%,0) rotate(.4deg)}
+  64%{transform:translate(-.4%,1%) rotate(-.55deg)}
+  83%{transform:translate(.12%,-.4%) rotate(.14deg)}
+  to{transform:translate(0,0)}}
+@keyframes ing-vapur-demirde{
+  0%,100%{transform:translate(0,0)}
+  25%{transform:translate(.35%,-1.6%) rotate(-.45deg)}
+  52%{transform:translate(.62%,.75%) rotate(.08deg)}
+  78%{transform:translate(.18%,-.9%) rotate(.43deg)}}
+/* bekleyen ve oturan hayvan nefes alır (patiler sabit) */
+@media(prefers-reduced-motion:no-preference){
+  .ing-vapur-nefes>img{animation:ing-vapur-nefes 2.6s var(--nefes,0s) ease-in-out infinite}
+}
+@keyframes ing-vapur-nefes{50%{scale:.992 1.022}}
+/* 14 Aralık: vapurun kapısı öbür oyunlar gibi büyük ve parmakla kolay dokunulur */
+.ing-vapur-giris{min-height:64px;font-size:clamp(16px,2.9cqh,26px)}
+.ing-vapur-giris img{width:4.4em}
+.ing-piknik-pano .ing-piknik-bilet{height:clamp(64px,13cqh,104px)}
+/* dokunulacak yolcu ve kart: beyaz ve pembe hat, soldan sağa sırayla parlar */
+.ing-vapur[data-asama=secim] .ing-vapur-rihtim .ing-vapur-hayvan:not(:disabled,.elde)>img{filter:drop-shadow(2px 0 #fff) drop-shadow(-2px 0 #fff) drop-shadow(0 -2px #fff);animation:ing-vapur-nefes 2.6s var(--nefes,0s) ease-in-out infinite,ing-vapur-sira 2.4s var(--sira,0s) ease-in-out infinite}
+@keyframes ing-vapur-sira{0%,45%,100%{filter:drop-shadow(2px 0 #fff) drop-shadow(-2px 0 #fff) drop-shadow(0 -2px #fff) drop-shadow(0 0 0 #ff5fa200)}18%{filter:drop-shadow(2px 0 #fff) drop-shadow(-2px 0 #fff) drop-shadow(0 -2px #fff) drop-shadow(0 0 4px #ff5fa2)}}
+.ing-vapur[data-asama=hatirla] .ing-piknik-bilet{border-color:#fff;outline:3px solid #ff5fa2;animation:ing-piknik-sira 2.4s var(--sira,0s) ease-in-out infinite}
+@keyframes ing-piknik-sira{0%,50%,100%{scale:1;outline-width:3px}20%{scale:1.07;outline-width:5px}}
+.ing-vapur :is(.ing-vapur-hayvan:nth-child(2)>img,.ing-piknik-bilet:nth-child(2)){--sira:.6s}
+.ing-vapur :is(.ing-vapur-hayvan:nth-child(3)>img,.ing-piknik-bilet:nth-child(3)){--sira:1.2s}
+.ing-vapur :is(.ing-vapur-hayvan:nth-child(4)>img,.ing-piknik-bilet:nth-child(4)){--sira:1.8s}
+@media(prefers-reduced-motion:reduce){.ing-vapur .ing-vapur-hayvan>img,.ing-vapur .ing-piknik-bilet{animation:none!important}}

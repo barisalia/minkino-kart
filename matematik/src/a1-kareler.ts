@@ -1,3 +1,4 @@
+import { coz, cozulduMu } from './coz';
 // Matematik · Paket Matematik-A1 kareleri (yönetici 23 Kasım gecesi, KALITE-KURALLARI madde 0: "çizilmiş hareket gereken yerde
 // tek resim ve CSS kaydırma olmasın"). Astra'nın kareleri kendi resminin klasörüne, AYNI TUVALDE ve aynı yerde gelir; ad kuralı:
 //  · <ad>-goz      göz kırpma karesi (karakterin bekleme pozu, gözler kapalı): 2,6–5,4 sn'de bir 0,15 sn görünür;
@@ -17,14 +18,17 @@ for (const [yol, url] of Object.entries(tum)) {
   addanUrl.set(ad, url);
 }
 export const kareVar = (ad: string) => addanUrl.has(ad);
-const dizi = (ad: string, n: number) => {
-  const a = Array.from({ length: n }, (_, i) => addanUrl.get(ad + '-' + i));
-  return a.every(Boolean) ? (a as string[]) : [];
-};
-/** Bir resim adının A1 kareleri (birim testi ve brief denetimi de bunu kullanır). */
-export function kareleri(ad: string) {
+/**
+ * Bir resim adının A1 kareleri. `kaynak`: ad → adres eşlemi (varsayılan: assets'teki gerçek dosyalar); birim testi sahte bir
+ * liste verir, sonuç assets'e o an hangi dosyanın konduğuna bağlı kalmaz.
+ */
+export function kareleri(ad: string, kaynak: ReadonlyMap<string, string> = addanUrl) {
+  const dizi = (onek: string, n: number) => {
+    const a = Array.from({ length: n }, (_, i) => kaynak.get(onek + '-' + i));
+    return a.every(Boolean) ? (a as string[]) : [];
+  };
   return {
-    goz: addanUrl.get(ad + '-goz'), sevinc: addanUrl.get(ad + '-sevinc'), saskin: addanUrl.get(ad + '-saskin'),
+    goz: kaynak.get(ad + '-goz'), sevinc: kaynak.get(ad + '-sevinc'), saskin: kaynak.get(ad + '-saskin'),
     hop: dizi(ad + '-hop', 3), bos: dizi(ad + '-bos', 2),
   };
 }
@@ -39,6 +43,8 @@ const bizim = (b: Bag, src: string | null) => !!src && [b.goz, b.sevinc, b.saski
 /** Resmi bir an `url` karesine çevirir; öncelik daha yüksek bir kare oynuyorsa beklemez, vazgeçer. */
 function goster(b: Bag, url: string, ms: number, oncelik: number) {
   if (b.oncelik > oncelik) return false;
+  // Kare çözülmeden gösterilmez (bir karelik boşluk olurdu); kısa sürede hazır olursa oynar.
+  if (!cozulduMu(url)) { const an = performance.now(); void coz(url).then(() => { if (cozulduMu(url) && performance.now() - an < 260) goster(b, url, ms, oncelik); }); return false; }
   const simdi = b.img.getAttribute('src');
   if (!bizim(b, simdi)) b.asil = simdi ?? undefined;
   b.img.src = url;

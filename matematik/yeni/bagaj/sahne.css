@@ -1,0 +1,34 @@
+body{background:#8fd0ff}
+#fonlar{left:-240px;top:-140px;width:2080px;height:1240px;isolation:isolate}
+#fonlar img{left:0;top:0;width:2080px;height:1240px;transform-origin:50% 45%;opacity:0}
+#fonlar img.acik{opacity:1}
+/* Giden yer üstte küçülüp açılır, gelen altında bekler. */
+#fon-0{z-index:3}
+#fon-1{z-index:2}
+#araba,#kasa,#ic,#govde,#koltuk,#baslar,#gozler,#esyalar,#ust,#kapak,#kapak button{left:0;top:0;width:1060px;height:800px}
+#sahne #araba{left:270px;transform-origin:50% 100%}
+#yol,#plaj,#kisiler,#ucan{left:0;top:0;width:1600px;height:960px}
+#sahne :is(#kasa,#baslar,#gozler,#esyalar,#ust,#yol,#plaj,#kisiler,#ucan,#kapak,#kapak div){pointer-events:none}
+#sahne #araba{pointer-events:none}
+/* Elde tutulan eşya Kino ile Babaanne'nin önünden geçer. */
+#sahne:is([data-phase=pack],[data-phase=gift]) #araba{z-index:5}
+#sahne button{pointer-events:auto}
+#baslar img{top:88px;width:270px;height:250px;scale:.56;transform-origin:50% 0}
+/* Kapak kapanınca arka cam alçalır; başlar cama sığacak kadar küçülür. */
+#araba.kapali #baslar img{top:120px;scale:.43}
+#sahne:not([data-phase]){visibility:hidden}
+#gozler img{object-fit:fill}
+/* Eşya kutusu kapladığı göz kadardır; resim kutunun içinde döner. */
+.esya{transition:left .2s ease-in,top .2s ease-in,scale .16s}
+.esya.tutulu{transition:scale .12s}
+.esya img{inset:auto;left:50%;top:50%;width:var(--w);height:var(--h);translate:-50% -50%;rotate:var(--r);object-position:50% 100%;transition:scale .14s,rotate .16s}
+/* Karpuz dört gözü tutar ama arkadaşların yanında dev durmasın. */
+.esya.karpuz img{padding:16% 8% 0}
+/* Açık kapağın yalnız üstteki görünen kısmına dokunulur; altındaki eşyaları örtmez. */
+#kapak{z-index:5}
+#kapak.acik{z-index:0}
+#kapak.acik button{clip-path:polygon(0 0,100% 0,100% 108px,0 108px)}
+#ust{z-index:6}
+.kisi,#plaj img{width:330px;height:460px;transform-origin:50% 100%}
+#ucan img{left:0;top:0}
+#el{z-index:12}

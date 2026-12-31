@@ -1,6 +1,6 @@
 import {h} from '../../src/ui/dom';
-import {dugme,ikon} from './gorsel';
-import {jest,merkez,icinde,type Nokta} from './hareket';
+import {dugme} from './gorsel';
+import {hareket,jest,merkez,icinde,zaman} from './hareket';
 import {kremaTorbasi,kremalar,type Krema} from './kurabiye-tepsisi';
 import {tartResmi,tartMeyveAdi} from './tart-tarifi';
 import './minik-kek.css';
@@ -8,7 +8,7 @@ import './minik-kek.css';
 export type KekFisi='cilek'|'orman'|'muz';
 type Meyve='cilek'|'yaban'|'muz';
 interface KremaCicegi {tat:Krema;boy:number}
-export interface KekPorsiyonu {cicekler:(KremaCicegi|null)[];meyveler:(Meyve|null)[]}
+export interface KekPorsiyonu {cig?:boolean;cicekler:(KremaCicegi|null)[];meyveler:(Meyve|null)[]}
 const fisler:Record<KekFisi,{tat:Krema;meyve:Meyve}>={cilek:{tat:'cilek',meyve:'cilek'},orman:{tat:'kakao',meyve:'yaban'},muz:{tat:'vanilya',meyve:'muz'}};
 export const kekFisiniOku=(v:unknown):KekFisi=>v==='orman'||v==='muz'?v:'cilek';
 const kremaMi=(v:unknown):v is Krema=>v==='cilek'||v==='kakao'||v==='vanilya';
@@ -16,12 +16,16 @@ const meyveMi=(v:unknown):v is Meyve=>v==='cilek'||v==='yaban'||v==='muz';
 const dosyalar=import.meta.glob<string>('../../assets/sef/minik-kek/*.webp',{eager:true,query:'?url',import:'default'});
 const cicek=(tat:Krema)=>h('img.mk-rozet',{src:dosyalar['../../assets/sef/minik-kek/'+tat+'.webp'],alt:'',draggable:false,'data-tat':tat});
 const meyve=(tat:Meyve)=>h('img.mk-meyve',{src:tartResmi(tat),alt:'',draggable:false,'data-meyve':tat});
-const kekTabani=new URL('../../assets/sef/tatli/kek-sade.webp',import.meta.url).href;
+const tabanlar={
+  tam:new URL('../../assets/sef/tatli/kek-sade.webp',import.meta.url).href,
+  cig:new URL('../../assets/sef/tatli/kek-cig.webp',import.meta.url).href,
+  yanik:new URL('../../assets/sef/tatli/kek-yanik.webp',import.meta.url).href,
+};
 const yerler=[{x:28,y:45},{x:51,y:36},{x:73,y:46}];
 export function kekPorsiyonunuOku(v?:Partial<KekPorsiyonu>):KekPorsiyonu{
   const cicekler=yerler.map((_,i)=>{const c=v?.cicekler?.[i];return c&&kremaMi(c.tat)&&Number.isFinite(c.boy)?{tat:c.tat,boy:Math.min(1,Math.max(.48,c.boy))}:null;});
   const meyveler=yerler.map((_,i)=>{const m=v?.meyveler?.[i];return meyveMi(m)?m:null;});
-  return {cicekler,meyveler};
+  return {cicekler,meyveler,...(v?.cig===true?{cig:true}:{})};
 }
 export function kekOrnegi(fis:KekFisi){
   const p=kekPorsiyonunuOku(),istek=fisler[fis];
@@ -30,11 +34,11 @@ export function kekOrnegi(fis:KekFisi){
 }
 export function kekFarki(p:KekPorsiyonu,fis:KekFisi){
   const istek=fisler[fis],c=p.cicekler.filter(Boolean),m=p.meyveler.filter(Boolean);
-  return Number(c.length!==2||c.some(rozet=>rozet?.tat!==istek.tat))+Number(m.length!==1||m[0]!==istek.meyve);
+  return Number(c.length!==2||c.some(rozet=>rozet?.tat!==istek.tat))+Number(m.length!==1||m[0]!==istek.meyve)+Number(!!p.cig);
 }
 export function kekFisRozeti(fis:KekFisi){
   const {tat,meyve:m}=fisler[fis];
-  return h('span.mk-fis',{role:'img','aria-label':'İki '+kremalar[tat].ad.toLocaleLowerCase('tr')+' krema çiçeği ve bir '+tartMeyveAdi[m].toLocaleLowerCase('tr')},cicek(tat),cicek(tat),meyve(m));
+  return h('span.mk-fis',{role:'img','aria-label':'İki '+{cilek:'çilekli',kakao:'kakaolu',vanilya:'vanilyalı'}[tat]+' krema çiçeği ve bir '+tartMeyveAdi[m].toLocaleLowerCase('tr')},cicek(tat),cicek(tat),meyve(m));
 }
 function dekor(k:HTMLElement,p:KekPorsiyonu){
   k.querySelectorAll('.mk-dekor').forEach(el=>el.remove());
@@ -44,70 +48,40 @@ function dekor(k:HTMLElement,p:KekPorsiyonu){
     if(m){const r=meyve(m);r.classList.add('mk-dekor');r.style.left=yer.x+'%';r.style.top=(yer.y-(c?7:2))+'%';k.append(r);}
   }
 }
-export function minikKek(p:KekPorsiyonu){
-  const k=h('span.mk-kek',{role:'img','aria-label':'Hazırladığın minik kek'},h('img.mk-taban',{src:kekTabani,alt:'',draggable:false}));
+export function minikKek(p:KekPorsiyonu,fazlaPisti=false){
+  const k=h('span.mk-kek',{role:'img','aria-label':'Hazırladığın minik kek'},h('img.mk-taban',{src:tabanlar[fazlaPisti?'yanik':p.cig?'cig':'tam'],alt:'',draggable:false}));
   dekor(k,p);return k;
 }
-export function kekSusle(alan:HTMLElement,raf:HTMLElement,p:KekPorsiyonu,kremaAdimi:boolean,kaydet:()=>void,ileri:()=>void){
-  const sunum=minikKek(p),stand=h('img.mk-stand',{src:dosyalar['../../assets/sef/minik-kek/stand.webp'],alt:'',draggable:false});
-  const tezgah=h('div.mk-tezgah',{},stand,sunum),yuvalar:HTMLButtonElement[]=[];
-  let tat:Krema='cilek',dilim:Meyve='cilek',etkin:number|undefined,baslangic=0,kare=0;
-  let sikilan:HTMLImageElement|null=null;
-  const torba=h('span.mk-elde',{'aria-hidden':'true'},kremaTorbasi(tat));torba.hidden=true;
-  const kalip=h('div.mk-kaynaklar',{role:'group','aria-label':kremaAdimi?'Krema seç':'Meyve dilimi seç'});
-  const tamam=dugme(kremaAdimi?'Meyveleri yerleştir':'Keki tabağa al','ta-sun',ikon('onay'));
-  function ciz(){dekor(sunum,p);yuvalar.forEach((b,i)=>{b.dataset.dolu=String(!!(kremaAdimi?p.cicekler[i]:p.meyveler[i]));});}
-  function meyveKoy(i:number,m:Meyve){p.meyveler[i]=p.meyveler[i]===m?null:m;kaydet();ciz();}
-  function goster(t:number){
-    if(etkin===undefined||!tezgah.isConnected)return;
-    const boy=Math.min(1,.48+(t-baslangic)/1200);
-    p.cicekler[etkin]={tat,boy};
-    if(sikilan)sikilan.style.width=(19+boy*20)+'%';
-    if(boy<1)kare=requestAnimationFrame(goster);
-  }
-  function bas(i:number){
-    if(etkin!==undefined)return;
-    etkin=i;baslangic=performance.now();
-    p.cicekler[i]={tat,boy:.48};ciz();
-    sikilan=sunum.querySelector<HTMLImageElement>(`.mk-rozet[data-yer="${i}"]`);
-    torba.replaceChildren(kremaTorbasi(tat));torba.style.left=yerler[i].x+'%';torba.style.top=yerler[i].y+'%';torba.hidden=false;
-    goster(baslangic);
-  }
-  function birak(){if(etkin===undefined)return;cancelAnimationFrame(kare);etkin=undefined;sikilan=null;torba.hidden=true;kaydet();}
-  yerler.forEach((yer,i)=>{
-    const b=dugme((i+1)+'. yere '+(kremaAdimi?'krema çiçeği sık':'meyve yerleştir'),'mk-hedef');
-    b.style.left=yer.x+'%';b.style.top=yer.y+'%';b.dataset.yer=String(i);
-    if(kremaAdimi)jest(b,{basla:()=>bas(i),birak:()=>birak(),iptal:birak,klavye:()=>{bas(i);if(p.cicekler[i])p.cicekler[i]!.boy=1;birak();ciz();}});
-    else b.onclick=()=>meyveKoy(i,dilim);
-    yuvalar.push(b);sunum.append(b);
-  });
-  function sec(k:Krema|Meyve,b:HTMLButtonElement){
-    if(kremaAdimi&&kremaMi(k))tat=k;
-    else if(!kremaAdimi&&meyveMi(k))dilim=k;
-    for(const tus of kalip.querySelectorAll('button'))tus.setAttribute('aria-pressed',String(tus===b));
-  }
+/** Torbaya ya da meyveye dokun, süs kekin sıradaki yerine kendi gider; yerler dolunca adım kapanır. */
+export function kekSusle(alan:HTMLElement,raf:HTMLElement,p:KekPorsiyonu,kremaAdimi:boolean,kaydet:()=>void,ileri:()=>void,istek?:KekFisi,fazlaPisti=false){
+  const sunum=minikKek(p,fazlaPisti),stand=h('img.mk-stand',{src:dosyalar['../../assets/sef/minik-kek/stand.webp'],alt:'',draggable:false});
+  const tezgah=h('div.mk-tezgah',{},stand,sunum);
+  const kalip=h('div.mk-kaynaklar',{role:'group','aria-label':kremaAdimi?'Krema torbaları':'Meyveler'});
+  const istenen=kremaAdimi?fisler[istek??'cilek'].tat:fisler[istek??'cilek'].meyve;
+  const bosYer=()=>kremaAdimi?[0,2].find(i=>!p.cicekler[i]):[1].find(i=>!p.meyveler[i]);
+  let mesgul=false;
+  const bitti=()=>{if(bosYer()===undefined){mesgul=true;window.setTimeout(()=>{if(tezgah.isConnected)ileri();},zaman(650));}};
   for(const k of kremaAdimi?(['cilek','kakao','vanilya'] as const):(['cilek','yaban','muz'] as const)){
-    const b=dugme(kremaAdimi?kremalar[k as Krema].ad+' kreması':tartMeyveAdi[k as Meyve]+' dilimi','mk-kaynak',kremaAdimi?kremaTorbasi(k as Krema):meyve(k as Meyve));
-    b.setAttribute('aria-pressed',String(k==='cilek'));b.dataset.tur=k;
-    if(kremaAdimi)b.onclick=()=>sec(k,b);
-    else{
-      let elde:HTMLImageElement|undefined;
-      const secili=()=>sec(k,b);
-      const temizle=()=>{elde?.remove();elde=undefined;};
-      jest(b,{basla:secili,tasi:(n,ilk)=>{
-        if(Math.hypot(n.x-ilk.x,n.y-ilk.y)<5&&!elde)return;
-        if(!elde){elde=meyve(k as Meyve);elde.className='mk-tasinan';document.body.append(elde);}
-        elde.style.left=n.x+'px';elde.style.top=n.y+'px';
-      },birak:(n,_ilk,tik)=>{if(!tik){const i=enYakin(n);if(i>=0)meyveKoy(i,k as Meyve);}temizle();},iptal:temizle,klavye:secili});
-    }
+    const b=dugme(kremaAdimi?kremalar[k as Krema].ad+' kremasını sık':tartMeyveAdi[k as Meyve]+' koy','mk-kaynak',kremaAdimi?kremaTorbasi(k as Krema):meyve(k as Meyve));
+    b.dataset.tur=k;if(k===istenen){b.dataset.el='';b.dataset.elHedef='.mk-tezgah .mk-kek';}
+    const koy=()=>{
+      const yer=bosYer();if(mesgul||yer===undefined)return;
+      mesgul=true;b.style.translate='';
+      const r=sunum.getBoundingClientRect(),m=merkez(b);
+      const dx=r.left+r.width*yerler[yer].x/100-m.x,dy=r.top+r.height*(yerler[yer].y-(kremaAdimi?14:4))/100-m.y;
+      const git={translate:dx+'px '+dy+'px'};
+      b.classList.add('mk-ucan');
+      void hareket(b,kremaAdimi?[{translate:'0 0'},{...git,offset:.45},{...git,offset:.8,scale:'.92'},{translate:'0 0'}]:[{translate:'0 0'},git],kremaAdimi?760:340).then(()=>{
+        if(!tezgah.isConnected)return;
+        b.classList.remove('mk-ucan');
+        if(!kremaAdimi)p.meyveler[yer]=k as Meyve;
+        mesgul=false;kaydet();dekor(sunum,p);bitti();
+      });
+      if(kremaAdimi)window.setTimeout(()=>{if(tezgah.isConnected){p.cicekler[yer]={tat:k as Krema,boy:.93};dekor(sunum,p);}},zaman(520));
+    };
+    jest(b,{tasi:(n,ilk)=>{if(!mesgul)b.style.translate=(n.x-ilk.x)+'px '+(n.y-ilk.y)+'px';},
+      birak:(n,_ilk,tik)=>{b.style.translate='';if(tik||icinde(sunum,n,20))koy();},iptal:()=>{b.style.translate='';},klavye:koy});
     kalip.append(b);
   }
-  function enYakin(n:Nokta){
-    let en=-1,mesafe=Infinity;yuvalar.forEach((b,i)=>{if(!icinde(b,n,5))return;const m=merkez(b),d=Math.hypot(n.x-m.x,n.y-m.y);if(d<mesafe){mesafe=d;en=i;}});
-    return en;
-  }
-  const sil=dugme(kremaAdimi?'Kremaları kaldır':'Meyveleri kaldır','mk-sil',ikon('tekrar'));
-  sil.onclick=()=>{birak();if(kremaAdimi)p.cicekler.fill(null);else p.meyveler.fill(null);kaydet();ciz();};
-  tamam.onclick=()=>{birak();ileri();};
-  sunum.append(torba);tezgah.append(sil);alan.append(tezgah);raf.append(kalip,tamam);ciz();
+  alan.append(tezgah);raf.append(kalip);bitti();
 }

@@ -35,6 +35,9 @@
 .tv-servis-tabagi{position:relative;display:inline-block;width:100%;height:100%;aspect-ratio:1.55}
 .tv-servis-tabagi>img{position:absolute;object-fit:contain;pointer-events:none}
 .tv-servis-tabagi>.tv-porsiyon-zemini{inset:0;width:100%;height:100%;object-fit:fill}
+/* Süsler hem ocağın yanındaki tabakta hem sofrada, tabağın kendi ölçüsüne göre aynı yerdedir. */
+:is(.tv-servis-tabagi,.tv-tabak)>.tv-sus{position:absolute;pointer-events:none;object-fit:contain;height:auto}
+.tv-sus[data-sus=marul]{left:50%;top:6%;width:25%;rotate:14deg}.tv-sus[data-sus=domates]{left:20%;top:62%;width:19%;rotate:14deg}.tv-sus[data-sus=limon]{left:69%;top:15%;width:17%;rotate:24deg}
 .tv-servis-tabagi>.tv-porsiyon-fileto{left:19%;top:19%;width:39%;height:53%;rotate:-12deg}
 .tv-servis-tabagi>.tv-porsiyon-fileto:last-child{left:45%;top:27%;rotate:9deg}
 .tv-servis-tabagi>.tv-porsiyon-fileto[hidden]{display:none}

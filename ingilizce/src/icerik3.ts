@@ -15,7 +15,7 @@ const k = (id: string, en: string, tr: string, tur: Tur, hece: number, ek: Parti
 
 export const YENI_UNITELER: Unite[] = [
   {
-    id: 'meyve', no: 13, en: 'Fruit and Vegetables', tr: 'Meyve ve Sebze', renk: '#ffd9a8', kapak: 'kutu',
+    id: 'meyve', no: 13, en: 'Fruit and Vegetables', tr: 'Meyve ve Sebze', renk: '#ffd9a8', kapak: 'kum',
     giris: 'Bugün bostandayız. Meyve ve sebzeleri toplayalım!',
     kelimeler: [
       k('grapes', 'grapes', 'üzüm', 'cogul', 1, { c: 'I like grapes.' }),
@@ -29,7 +29,7 @@ export const YENI_UNITELER: Unite[] = [
     ],
   },
   {
-    id: 'hava', no: 14, en: 'Weather', tr: 'Hava', renk: '#bfe0f7', kapak: 'kutu',
+    id: 'hava', no: 14, en: 'Weather', tr: 'Hava', renk: '#bfe0f7', kapak: 'balon',
     giris: 'Pencereden bakalım. Bugün hava nasıl?',
     kelimeler: [
       k('sun', 'sun', 'güneş', 'tekil', 1, { c: "It's sunny.", q: 'Where is the sun?', y: 'Is it sunny?' }),
@@ -43,21 +43,21 @@ export const YENI_UNITELER: Unite[] = [
     ],
   },
   {
-    id: 'doga', no: 15, en: 'Nature', tr: 'Doğa', renk: '#cde9b5', kapak: 'kutu',
+    id: 'doga', no: 15, en: 'Nature', tr: 'Doğa', renk: '#cde9b5', kapak: 'cali',
     giris: 'Bugün doğada yürüyüşe çıkıyoruz. Etrafına iyi bak!',
     kelimeler: [
       k('tree', 'tree', 'ağaç', 'tekil', 1),
       k('flower', 'flower', 'çiçek', 'tekil', 2),
       k('leaf', 'leaf', 'yaprak', 'tekil', 1, { cogulu: 'leaves' }),
       k('grass', 'grass', 'çimen', 'sayilamaz', 1),
-      k('river', 'river', 'dere', 'tekil', 2),
+      k('river', 'river', 'nehir', 'tekil', 2),
       k('mountain', 'mountain', 'dağ', 'tekil', 2),
       k('star', 'star', 'yıldız', 'tekil', 1, { ek: true }),
       k('moon', 'moon', 'ay', 'tekil', 1, { c: 'I see the moon.', q: 'Where is the moon?', y: 'Is it the moon?', ek: true }),
     ],
   },
   {
-    id: 'evim', no: 16, en: 'My Home', tr: 'Evim', renk: '#f6d3b8', kapak: 'kutu',
+    id: 'evim', no: 16, en: 'My Home', tr: 'Evim', renk: '#f6d3b8', kapak: 'kapi',
     giris: "Kino bizi evine çağırdı. Hadi, içeri girelim!",
     kelimeler: [
       k('house', 'house', 'ev', 'tekil', 1, { c: 'This is my house.', q: 'Where is the house?', y: 'Is it a house?' }),
@@ -75,17 +75,17 @@ export const YENI_UNITELER: Unite[] = [
     giris: 'Zil çaldı! Bugün Kino ile okula gidiyoruz.',
     kelimeler: [
       k('book', 'book', 'kitap', 'tekil', 1),
-      k('pencil', 'pencil', 'kurşunkalem', 'tekil', 2),
+      k('pencil', 'pencil', 'kurşun kalem', 'tekil', 2),
       k('bag', 'bag', 'çanta', 'tekil', 1),
       k('crayon', 'crayon', 'boya kalemi', 'tekil', 2),
-      k('paper', 'paper', 'kağıt', 'sayilamaz', 2),
+      k('paper', 'paper', 'kâğıt', 'sayilamaz', 2),
       k('scissors', 'scissors', 'makas', 'cogul', 2),
       k('desk', 'desk', 'sıra', 'tekil', 1, { ek: true }),
       k('school', 'school', 'okul', 'tekil', 1, { c: 'This is my school.', q: 'Where is the school?', y: 'Is it a school?', ek: true }),
     ],
   },
   {
-    id: 'duygular', no: 18, en: 'Feelings', tr: 'Duygular', renk: '#f7c6dc', kapak: 'kutu',
+    id: 'duygular', no: 18, en: 'Feelings', tr: 'Duygular', renk: '#f7c6dc', kapak: 'perde',
     giris: "Bugün Kino'nun yüzüne bakıp nasıl hissettiğini bulacağız.",
     kelimeler: [
       k('happy', 'happy', 'mutlu', 'sayilamaz', 2, { c: 'I am happy.', q: 'Who is happy?', y: 'Is Kino happy?' }),
@@ -99,7 +99,7 @@ export const YENI_UNITELER: Unite[] = [
     ],
   },
   {
-    id: 'sekiller', no: 19, en: 'Shapes and Sizes', tr: 'Şekil ve Boy', renk: '#d8cdf3', kapak: 'kutu',
+    id: 'sekiller', no: 19, en: 'Shapes and Sizes', tr: 'Şekil ve Boy', renk: '#d8cdf3', kapak: 'balon',
     giris: 'Bugün şekilleri ve büyük, küçük, uzun, kısa demeyi öğreniyoruz.',
     kelimeler: [
       k('circle', 'circle', 'daire', 'tekil', 2),
@@ -117,7 +117,7 @@ export const YENI_UNITELER: Unite[] = [
     giris: 'Sofra kuruldu! Lokum da bizimle yemek yiyecek.',
     kelimeler: [
       k('plate', 'plate', 'tabak', 'tekil', 1),
-      k('cup', 'cup', 'fincan', 'tekil', 1),
+      k('cup', 'cup', 'bardak', 'tekil', 1),
       k('spoon', 'spoon', 'kaşık', 'tekil', 1),
       k('fork', 'fork', 'çatal', 'tekil', 1),
       k('bowl', 'bowl', 'kâse', 'tekil', 1),
@@ -127,7 +127,7 @@ export const YENI_UNITELER: Unite[] = [
     ],
   },
   {
-    id: 'park', no: 21, en: 'The Park', tr: 'Park', renk: '#c7e8c4', kapak: 'kutu',
+    id: 'park', no: 21, en: 'The Park', tr: 'Park', renk: '#c7e8c4', kapak: 'kum',
     giris: 'Parka geldik! Kaydırak, salıncak, hepsi bizi bekliyor.',
     kelimeler: [
       k('slide', 'slide', 'kaydırak', 'tekil', 1),
@@ -141,7 +141,7 @@ export const YENI_UNITELER: Unite[] = [
     ],
   },
   {
-    id: 'vucudum', no: 22, en: 'My Body 2', tr: 'Vücudum', renk: '#fcd6c4', kapak: 'kutu',
+    id: 'vucudum', no: 22, en: 'My Body 2', tr: 'Vücudum 2', renk: '#fcd6c4', kapak: 'perde',
     giris: 'Kalk bakalım! Bugün Kino ile vücudumuzu tanıyoruz.',
     kelimeler: [
       k('arms', 'arms', 'kollar', 'cogul', 1, { c: 'Shake your arms.' }),
@@ -155,21 +155,21 @@ export const YENI_UNITELER: Unite[] = [
     ],
   },
   {
-    id: 'gunum', no: 23, en: 'My Day', tr: 'Günüm', renk: '#ffe6a6', kapak: 'kutu',
+    id: 'gunum', no: 23, en: 'My Day', tr: 'Günüm', renk: '#ffe6a6', kapak: 'kapi',
     giris: "Günaydın! Bugün Kino'nun bir gününü birlikte geçiriyoruz.",
     kelimeler: [
       k('wake-up', 'wake up', 'uyan', 'eylem', 2, { c: 'I wake up.', q: 'Wake up!', y: 'Is Kino waking up?' }),
-      k('wash', 'wash', 'yıka', 'eylem', 1, { c: 'I wash my face.', q: 'Wash!', y: 'Is Kino washing?' }),
-      k('brush', 'brush', 'fırçala', 'eylem', 1, { c: 'I brush my teeth.', q: 'Brush!', y: 'Is Kino brushing?' }),
+      k('wash', 'wash', 'yıka', 'eylem', 1, { c: 'I wash my face.', q: 'Wash your face!', y: 'Is Kino washing his face?' }),
+      k('brush', 'brush', 'fırçala', 'eylem', 1, { c: 'I brush my teeth.', q: 'Brush your teeth!', y: 'Is Kino brushing his teeth?' }),
       k('read', 'read', 'oku', 'eylem', 1, { c: 'I read a book.', q: 'Read!', y: 'Is Kino reading?' }),
       k('draw', 'draw', 'çiz', 'eylem', 1, { c: 'I draw a picture.', q: 'Draw!', y: 'Is Kino drawing?' }),
       k('sing', 'sing', 'şarkı söyle', 'eylem', 1, { c: 'I sing a song.', q: 'Sing!', y: 'Is Kino singing?' }),
       k('play', 'play', 'oyna', 'eylem', 1, { c: 'I play with my ball.', q: 'Play!', y: 'Is Kino playing?', ek: true }),
-      k('hug', 'hug', 'sarıl', 'eylem', 1, { c: 'I hug my teddy bear.', q: 'Hug!', y: 'Is Kino hugging?', ek: true }),
+      k('hug', 'hug', 'sarıl', 'eylem', 1, { c: 'I hug my teddy bear.', q: 'Hug your teddy bear!', y: 'Is Kino hugging his teddy bear?', ek: true }),
     ],
   },
   {
-    id: 'sayilar2', no: 24, en: 'Numbers and Colors 2', tr: 'Sayılar ve Renkler 2', renk: '#f3d4f2', kapak: 'kutu',
+    id: 'sayilar2', no: 24, en: 'Numbers and Colors 2', tr: 'Sayılar ve Renkler 2', renk: '#f3d4f2', kapak: 'balon',
     giris: 'Saymaya devam! Bugün on ikiye kadar sayıyor, yeni renkler öğreniyoruz.',
     kelimeler: [
       k('nine', 'nine', 'dokuz', 'sayi', 1),
@@ -216,7 +216,7 @@ export function yeniIlerisi(h: Kurucular): Record<string, Ilerisi> {
   // 13 · Meyve ve Sebze: rica (I want …, please) · renk (The lemon is yellow.)
   s.meyve = {
     a: kalip('Can I have a lemon?', 'Bir şey isterken İngilizce kibarca sorarız. Kino ne istiyor, dinle!', [
-      f('meyve-a1', 'Can I have grapes?', 'Üzüm alabilir miyim?', { k: 'grapes', kino: 'tut' }, [['Can I have', 'p'], ['grapes', 'w:grapes']]),
+      f('meyve-a1', 'Can I have some grapes?', 'Biraz üzüm alabilir miyim?', { k: 'grapes', kino: 'tut' }, [['Can I have', 'p'], ['some', 'p'], ['grapes', 'w:grapes']]),
       f('meyve-a2', 'Can I have a lemon?', 'Bir limon alabilir miyim?', { k: 'lemon', kino: 'tut' }, [['Can I have', 'p'], ['a lemon', 'w:lemon']]),
       f('meyve-a3', 'Can I have a carrot?', 'Bir havuç alabilir miyim?', { k: 'carrot', kino: 'tut' }, [['Can I have', 'p'], ['a carrot', 'w:carrot']]),
       f('meyve-a4', 'Can I have a tomato?', 'Bir domates alabilir miyim?', { k: 'tomato', kino: 'tut' }, [['Can I have', 'p'], ['a tomato', 'w:tomato']]),
@@ -253,10 +253,10 @@ export function yeniIlerisi(h: Kurucular): Record<string, Ilerisi> {
       f('hava-a4', "It's rainy today.", 'Bugün hava yağmurlu.', { k: 'rain' }, [["It's rainy", 'p'], ['today', 'p']]),
     ]),
     b: kalip('I see the sun and a cloud', 'Gökyüzüne bak! Polly iki şeyi birlikte söyleyecek.', [
-      f('hava-b1', 'I see the sun and a cloud.', 'Güneşi ve bir bulutu görüyorum.', { k: 'sun', ile: 'cloud' }, [['I see', 'p'], ['the sun', 'w:sun'], ['and', 'p'], ['a cloud', 'w:cloud']]),
+      f('hava-b1', 'I see the sun and a cloud.', 'Güneşi ve bir bulut görüyorum.', { k: 'sun', ile: 'cloud' }, [['I see', 'p'], ['the sun', 'w:sun'], ['and', 'p'], ['a cloud', 'w:cloud']]),
       f('hava-b2', 'I see a rainbow and a cloud.', 'Bir gökkuşağı ve bir bulut görüyorum.', { k: 'rainbow', ile: 'cloud' }, [['I see', 'p'], ['a rainbow', 'w:rainbow'], ['and', 'p'], ['a cloud', 'w:cloud']]),
       f('hava-b3', 'I see rain and snow.', 'Yağmur ve kar görüyorum.', { k: 'rain', ile: 'snow' }, [['I see', 'p'], ['rain', 'w:rain'], ['and', 'p'], ['snow', 'w:snow']]),
-      f('hava-b4', 'I see the sun and a rainbow.', 'Güneşi ve bir gökkuşağını görüyorum.', { k: 'sun', ile: 'rainbow' }, [['I see', 'p'], ['the sun', 'w:sun'], ['and', 'p'], ['a rainbow', 'w:rainbow']]),
+      f('hava-b4', 'I see the sun and a rainbow.', 'Güneşi ve bir gökkuşağı görüyorum.', { k: 'sun', ile: 'rainbow' }, [['I see', 'p'], ['the sun', 'w:sun'], ['and', 'p'], ['a rainbow', 'w:rainbow']]),
     ]),
     sohbet: { aciklama: 'Polly havayı soracak. Evet ya da hayır de, doğru cevaba dokun.', turlar: [
       ozelSoru('hava-s1', 'Is it hot?', 'Hava sıcak mı?', { k: 'hot' }, EVET_OYLE, { secenekler: [EVET_OYLE, HAYIR_DEGIL] }),
@@ -288,7 +288,7 @@ export function yeniIlerisi(h: Kurucular): Record<string, Ilerisi> {
     ]),
     b: kalip('The moon and the stars', 'Doğada her şey bir arada. Polly ikisini birlikte söyleyecek.', [
       f('doga-b1', 'A tree and a flower.', 'Bir ağaç ve bir çiçek.', { k: 'tree', ile: 'flower' }, [['A tree', 'w:tree'], ['and', 'p'], ['a flower', 'w:flower']]),
-      f('doga-b2', 'A river and a mountain.', 'Bir dere ve bir dağ.', { k: 'river', ile: 'mountain' }, [['A river', 'w:river'], ['and', 'p'], ['a mountain', 'w:mountain']]),
+      f('doga-b2', 'A river and a mountain.', 'Bir nehir ve bir dağ.', { k: 'river', ile: 'mountain' }, [['A river', 'w:river'], ['and', 'p'], ['a mountain', 'w:mountain']]),
       f('doga-b3', 'The moon and a star.', 'Ay ve bir yıldız.', { k: 'moon', ile: 'star' }, [['The moon', 'w:moon'], ['and', 'p'], ['a star', 'w:star']]),
       f('doga-b4', 'A leaf and the grass.', 'Bir yaprak ve çimenler.', { k: 'leaf', ile: 'grass' }, [['A leaf', 'w:leaf'], ['and', 'p'], ['the grass', 'w:grass']]),
     ]),
@@ -296,14 +296,14 @@ export function yeniIlerisi(h: Kurucular): Record<string, Ilerisi> {
     kur: [
       f('doga-k1', 'I see three flowers and a tree.', 'Üç çiçek ve bir ağaç görüyorum.', { k: 'flower', adet: 3, ile: 'tree' }, [['I see', 'p'], ['three', 'w:three'], ['flowers', 'c:flower'], ['and', 'p'], ['a tree', 'w:tree']]),
       f('doga-k2', 'I see a big mountain.', 'Büyük bir dağ görüyorum.', { k: 'mountain', boy: 'big' }, [['I see', 'p'], ['a big', 'p'], ['mountain', 'w:mountain']]),
-      f('doga-k3', 'I see the moon and five stars.', 'Ayı ve beş yıldızı görüyorum.', { k: 'star', adet: 5, ile: 'moon' }, [['I see', 'p'], ['the moon', 'w:moon'], ['and', 'p'], ['five', 'w:five'], ['stars', 'c:star']]),
+      f('doga-k3', 'I see the moon and five stars.', 'Ay’ı ve beş yıldız görüyorum.', { k: 'star', adet: 5, ile: 'moon' }, [['I see', 'p'], ['the moon', 'w:moon'], ['and', 'p'], ['five', 'w:five'], ['stars', 'c:star']]),
       f('doga-k4', 'I see a small flower.', 'Küçük bir çiçek görüyorum.', { k: 'flower', boy: 'small' }, [['I see', 'p'], ['a small', 'p'], ['flower', 'w:flower']]),
     ],
-    hikaye: hikaye('doga', 'Night by the River', 'Dere Kıyısında Gece', 'Kino dere kıyısında yürüyor. Akşam oluyor, bak neler göreceğiz!', [
-      ['Kino walks by the river.', 'Kino dere kıyısında yürüyor.'],
+    hikaye: hikaye('doga', 'Night by the River', 'Nehir Kıyısında Gece', 'Kino nehir kıyısında yürüyor. Akşam oluyor, bak neler göreceğiz!', [
+      ['Kino walks by the river.', 'Kino nehir kıyısında yürüyor.'],
       ['He sees a big tree.', 'Büyük bir ağaç görüyor.'],
       ['Look! The moon and the stars.', 'Bak! Ay ve yıldızlar.'],
-      ['Good night, river!', 'İyi geceler dere!'],
+      ['Good night, river!', 'İyi geceler nehir!'],
     ]),
   };
 
@@ -322,10 +322,10 @@ export function yeniIlerisi(h: Kurucular): Record<string, Ilerisi> {
       f('evim-b4', 'I love my kitchen.', 'Mutfağımı çok severim.', { k: 'kitchen', kalp: true }, [['I love', 'p'], ['my kitchen', 'w:kitchen']]),
     ]),
     sohbet: { aciklama: 'Polly, bunu evin neresinde yaparsın diye soracak. Doğru yere dokun.', turlar: [
-      ozelSoru('evim-s1', 'Where do you sleep?', 'Nerede uyursun?', o('eylem/kino-in-bedroom'), kc('bedroom')),
-      ozelSoru('evim-s2', 'Where do you cook?', 'Nerede yemek pişirirsin?', o('eylem/kino-in-kitchen'), kc('kitchen')),
-      ozelSoru('evim-s3', 'Where do you take a bath?', 'Nerede banyo yaparsın?', o('eylem/kino-in-bathroom'), kc('bathroom')),
-      ozelSoru('evim-s4', 'Where do you play?', 'Nerede oynarsın?', o('eylem/kino-in-garden'), kc('garden')),
+      ozelSoru('evim-s1', 'Where do you sleep?', 'Nerede uyursun?', o('eylem/kino-in-bedroom'), f('evim-s1', 'In the bedroom.', 'Yatak odasında.', { k: 'bedroom' })),
+      ozelSoru('evim-s2', 'Where do you cook?', 'Nerede yemek pişirirsin?', o('eylem/kino-in-kitchen'), f('evim-s2', 'In the kitchen.', 'Mutfakta.', { k: 'kitchen' })),
+      ozelSoru('evim-s3', 'Where do you take a bath?', 'Nerede banyo yaparsın?', o('eylem/kino-in-bathroom'), f('evim-s3', 'In the bathroom.', 'Banyoda.', { k: 'bathroom' })),
+      ozelSoru('evim-s4', 'Where do you play?', 'Nerede oynarsın?', o('eylem/kino-in-garden'), f('evim-s4', 'In the garden.', 'Bahçede.', { k: 'garden' })),
     ] },
     kur: [
       f('evim-k1', 'I see a house and a garden.', 'Bir ev ve bir bahçe görüyorum.', { k: 'house', ile: 'garden' }, [['I see', 'p'], ['a house', 'w:house'], ['and', 'p'], ['a garden', 'w:garden']]),
@@ -345,7 +345,7 @@ export function yeniIlerisi(h: Kurucular): Record<string, Ilerisi> {
   s.okul = {
     a: kalip('I have a book', 'Kino okul çantasını hazırlıyor. Elinde ne var, dinle!', [
       f('okul-a1', 'I have a book.', 'Bir kitabım var.', { k: 'book', kino: 'tut' }, [['I have', 'p'], ['a book', 'w:book']]),
-      f('okul-a2', 'I have a pencil.', 'Bir kurşunkalemim var.', { k: 'pencil', kino: 'tut' }, [['I have', 'p'], ['a pencil', 'w:pencil']]),
+      f('okul-a2', 'I have a pencil.', 'Bir kurşun kalemim var.', { k: 'pencil', kino: 'tut' }, [['I have', 'p'], ['a pencil', 'w:pencil']]),
       f('okul-a3', 'I have a bag.', 'Bir çantam var.', { k: 'bag', kino: 'tut' }, [['I have', 'p'], ['a bag', 'w:bag']]),
       f('okul-a4', 'I have scissors.', 'Bir makasım var.', { k: 'scissors', kino: 'tut' }, [['I have', 'p'], ['scissors', 'w:scissors']]),
     ]),
@@ -357,12 +357,12 @@ export function yeniIlerisi(h: Kurucular): Record<string, Ilerisi> {
     ]),
     sohbet: { aciklama: 'Polly, elinde ne var diye soracak. Doğru cevaba dokun.', turlar: ayniSoru('what-do-you-have', 'What do you have?', 'Elinde ne var?', [
       [{ k: 'book', kino: 'tut' }, f('okul-c1', 'I have a book.', 'Bir kitabım var.', { k: 'book', kino: 'tut' }, [], { ses: 'en/i-okul-a1' })],
-      [{ k: 'pencil', kino: 'tut' }, f('okul-c2', 'I have a pencil.', 'Bir kurşunkalemim var.', { k: 'pencil', kino: 'tut' }, [], { ses: 'en/i-okul-a2' })],
+      [{ k: 'pencil', kino: 'tut' }, f('okul-c2', 'I have a pencil.', 'Bir kurşun kalemim var.', { k: 'pencil', kino: 'tut' }, [], { ses: 'en/i-okul-a2' })],
       [{ k: 'bag', kino: 'tut' }, f('okul-c3', 'I have a bag.', 'Bir çantam var.', { k: 'bag', kino: 'tut' }, [], { ses: 'en/i-okul-a3' })],
       [{ k: 'scissors', kino: 'tut' }, f('okul-c4', 'I have scissors.', 'Bir makasım var.', { k: 'scissors', kino: 'tut' }, [], { ses: 'en/i-okul-a4' })],
     ]) },
     kur: [
-      f('okul-k1', 'I have a book and a pencil.', 'Bir kitabım ve bir kurşunkalemim var.', { k: 'book', ile: 'pencil' }, [['I have', 'p'], ['a book', 'w:book'], ['and', 'p'], ['a pencil', 'w:pencil']]),
+      f('okul-k1', 'I have a book and a pencil.', 'Bir kitabım ve bir kurşun kalemim var.', { k: 'book', ile: 'pencil' }, [['I have', 'p'], ['a book', 'w:book'], ['and', 'p'], ['a pencil', 'w:pencil']]),
       f('okul-k2', 'I have a red crayon.', 'Kırmızı bir boya kalemim var.', o('renkli/crayon-red'), [['I have', 'p'], ['a red', 'w:red'], ['crayon', 'w:crayon']]),
       f('okul-k3', 'I see a big school.', 'Büyük bir okul görüyorum.', { k: 'school', boy: 'big' }, [['I see', 'p'], ['a big', 'p'], ['school', 'w:school']]),
       f('okul-k4', 'I have paper and scissors.', 'Kâğıdım ve makasım var.', { k: 'paper', ile: 'scissors' }, [['I have', 'p'], ['paper', 'w:paper'], ['and', 'p'], ['scissors', 'w:scissors']]),
@@ -423,7 +423,7 @@ export function yeniIlerisi(h: Kurucular): Record<string, Ilerisi> {
       f('sekiller-k1', 'I see a big heart and a small star.', 'Büyük bir kalp ve küçük bir yıldız görüyorum.', { k: 'heart', ile: 'star' }, [['I see', 'p'], ['a big', 'p'], ['heart', 'w:heart'], ['and', 'p'], ['a small', 'p'], ['star', 'w:star']]),
       f('sekiller-k2', 'I have three circles.', 'Üç dairem var.', { k: 'circle', adet: 3, kino: 'tut' }, [['I have', 'p'], ['three', 'w:three'], ['circles', 'c:circle']]),
       f('sekiller-k3', 'I see two triangles.', 'İki üçgen görüyorum.', { k: 'triangle', adet: 2 }, [['I see', 'p'], ['two', 'w:two'], ['triangles', 'c:triangle']]),
-      f('sekiller-k4', 'I love a big red heart.', 'Büyük kırmızı bir kalbi çok severim.', { k: 'heart', boy: 'big', kalp: true }, [['I love', 'p'], ['a big', 'p'], ['red', 'w:red'], ['heart', 'w:heart']]),
+      f('sekiller-k4', 'I see a big red heart.', 'Büyük kırmızı bir kalp görüyorum.', { k: 'heart', boy: 'big' }, [['I see', 'p'], ['a big', 'p'], ['red', 'w:red'], ['heart', 'w:heart']]),
     ],
     hikaye: hikaye('sekiller', "Kino's Shape House", "Kino'nun Şekil Evi", 'Kino resim yapıyor. Hangi şekilleri çizecek, bakalım!', [
       ['Kino draws a square.', 'Kino bir kare çiziyor.'],
@@ -436,10 +436,10 @@ export function yeniIlerisi(h: Kurucular): Record<string, Ilerisi> {
   // 20 · Sofra: Pass the …, please. · I like … / I don't like …
   s.sofra = {
     a: kalip('Please pass the plate', 'Sofrada bir şey isterken kibarca isteriz. Polly ne istiyor, dinle!', [
-      f('sofra-a1', 'Please pass the plate.', 'Tabağı uzatır mısın, lütfen.', { k: 'plate' }, [['Please pass', 'p'], ['the plate', 'w:plate']]),
-      f('sofra-a2', 'Please pass the cup.', 'Fincanı uzatır mısın, lütfen.', { k: 'cup' }, [['Please pass', 'p'], ['the cup', 'w:cup']]),
-      f('sofra-a3', 'Please pass the spoon.', 'Kaşığı uzatır mısın, lütfen.', { k: 'spoon' }, [['Please pass', 'p'], ['the spoon', 'w:spoon']]),
-      f('sofra-a4', 'Please pass the fork.', 'Çatalı uzatır mısın, lütfen.', { k: 'fork' }, [['Please pass', 'p'], ['the fork', 'w:fork']]),
+      f('sofra-a1', 'Please pass the plate.', 'Lütfen tabağı uzatır mısın?', { k: 'plate' }, [['Please pass', 'p'], ['the plate', 'w:plate']]),
+      f('sofra-a2', 'Please pass the cup.', 'Lütfen bardağı uzatır mısın?', { k: 'cup' }, [['Please pass', 'p'], ['the cup', 'w:cup']]),
+      f('sofra-a3', 'Please pass the spoon.', 'Lütfen kaşığı uzatır mısın?', { k: 'spoon' }, [['Please pass', 'p'], ['the spoon', 'w:spoon']]),
+      f('sofra-a4', 'Please pass the fork.', 'Lütfen çatalı uzatır mısın?', { k: 'fork' }, [['Please pass', 'p'], ['the fork', 'w:fork']]),
     ]),
     b: kalip("I like cake · I don't like soup", 'Kino bazı yemekleri seviyor, bazılarını sevmiyor. Yüzüne bak!', [
       f('sofra-b1', 'I like cake.', 'Pasta severim.', { k: 'cake', kino: 'sev' }, [['I like', 'p'], ['cake', 'w:cake']]),
@@ -455,14 +455,14 @@ export function yeniIlerisi(h: Kurucular): Record<string, Ilerisi> {
     ] },
     kur: [
       f('sofra-k1', 'I eat soup with a spoon.', 'Çorbayı kaşıkla içerim.', { k: 'soup', ile: 'spoon' }, [['I eat', 'p'], ['soup', 'w:soup'], ['with', 'p'], ['a spoon', 'w:spoon']]),
-      f('sofra-k2', 'I drink juice from a cup.', 'Meyve suyunu fincandan içerim.', { k: 'juice', ile: 'cup' }, [['I drink', 'p'], ['juice', 'w:juice'], ['from', 'p'], ['a cup', 'w:cup']]),
+      f('sofra-k2', 'I drink juice from a cup.', 'Meyve suyunu bardaktan içerim.', { k: 'juice', ile: 'cup' }, [['I drink', 'p'], ['juice', 'w:juice'], ['from', 'p'], ['a cup', 'w:cup']]),
       f('sofra-k3', 'I eat cake with a fork.', 'Pastayı çatalla yerim.', { k: 'cake', ile: 'fork' }, [['I eat', 'p'], ['cake', 'w:cake'], ['with', 'p'], ['a fork', 'w:fork']]),
       f('sofra-k4', 'I have a plate and a bowl.', 'Bir tabağım ve bir kâsem var.', { k: 'plate', ile: 'bowl' }, [['I have', 'p'], ['a plate', 'w:plate'], ['and', 'p'], ['a bowl', 'w:bowl']]),
     ],
     hikaye: hikaye('sofra', 'Lunch Time', 'Öğle Yemeği', 'Öğle yemeği zamanı! Kino ve Lokum sofrada.', [
       ["It's lunch time.", 'Öğle yemeği zamanı.'],
       ['Kino has soup in a bowl.', 'Kino’nun kâsesinde çorba var.'],
-      ['Lokum has juice in a cup.', 'Lokum’un fincanında meyve suyu var.'],
+      ['Lokum has juice in a cup.', 'Lokum’un bardağında meyve suyu var.'],
       ['And now… cake! Yummy!', 'Ve şimdi… pasta! Nefis!'],
     ]),
   };
@@ -481,11 +481,11 @@ export function yeniIlerisi(h: Kurucular): Record<string, Ilerisi> {
       f('park-b3', 'A bench and a fountain.', 'Bir bank ve bir çeşme.', { k: 'bench', ile: 'fountain' }, [['A bench', 'w:bench'], ['and', 'p'], ['a fountain', 'w:fountain']]),
       f('park-b4', 'A seesaw and a ball.', 'Bir tahterevalli ve bir top.', { k: 'seesaw', ile: 'ball' }, [['A seesaw', 'w:seesaw'], ['and', 'p'], ['a ball', 'w:ball']]),
     ]),
-    sohbet: { aciklama: 'Polly, Kino ne yapıyor diye soracak. Doğru cevaba dokun.', turlar: ayniSoru('what-is-kino-doing', 'What is Kino doing?', 'Kino ne yapıyor?', [
+    sohbet: { aciklama: 'Polly, Kino nerede diye soracak. Doğru cevaba dokun.', turlar: ayniSoru('where-is-kino', 'Where is Kino?', 'Kino nerede?', [
       [o('eylem/kino-on-slide'), f('park-c1', 'He is on the slide.', 'Kaydırakta.', o('eylem/kino-on-slide'))],
       [o('eylem/kino-on-swing'), f('park-c2', 'He is on the swing.', 'Salıncakta.', o('eylem/kino-on-swing'))],
       [o('eylem/kino-on-seesaw'), f('park-c3', 'He is on the seesaw.', 'Tahterevallide.', o('eylem/kino-on-seesaw'))],
-      [o('eylem/kino-in-sand'), f('park-c4', 'He is in the sand.', 'Kumda oynuyor.', o('eylem/kino-in-sand'))],
+      [o('eylem/kino-in-sand'), f('park-c4', 'He is in the sand.', 'Kumda.', o('eylem/kino-in-sand'))],
     ]) },
     kur: [
       f('park-k1', 'I play in the sand with a bucket.', 'Kumda kovayla oynarım.', { k: 'sand', ile: 'bucket' }, [['I play', 'p'], ['in the sand', 'w:sand'], ['with', 'p'], ['a bucket', 'w:bucket']]),
@@ -513,14 +513,15 @@ export function yeniIlerisi(h: Kurucular): Record<string, Ilerisi> {
       f('vucudum-b1', 'Touch your knees and toes.', 'Dizlerine ve ayak parmaklarına dokun.', { k: 'knees', ile: 'toes' }, [['Touch your', 'p'], ['knees', 'w:knees'], ['and', 'p'], ['toes', 'w:toes']]),
       f('vucudum-b2', 'Touch your head and shoulders.', 'Başına ve omuzlarına dokun.', { k: 'head', ile: 'shoulders' }, [['Touch your', 'p'], ['head', 'w:head'], ['and', 'p'], ['shoulders', 'w:shoulders']]),
       f('vucudum-b3', 'Clap your hands and shake your arms.', 'Ellerini çırp ve kollarını salla.', { k: 'hands', ile: 'arms' }, [['Clap your', 'p'], ['hands', 'w:hands'], ['and', 'p'], ['shake your', 'p'], ['arms', 'w:arms']]),
-      f('vucudum-b4', 'Brush your hair and your teeth.', 'Saçını ve dişlerini fırçala.', { k: 'hair', ile: 'teeth' }, [['Brush your', 'p'], ['hair', 'w:hair'], ['and', 'p'], ['your teeth', 'w:teeth']]),
+      f('vucudum-b4', 'Brush your hair and your teeth.', 'Saçını tara ve dişlerini fırçala.', { k: 'hair', ile: 'teeth' }, [['Brush your', 'p'], ['hair', 'w:hair'], ['and', 'p'], ['your teeth', 'w:teeth']]),
     ]),
-    sohbet: { aciklama: 'Polly, bunlar ne diye soracak. Doğru cevaba dokun.', turlar: ayniSoru('what-is-it-2', 'What is this?', 'Bu ne?', [
+    sohbet: { aciklama: 'Polly, bunlar ne diye soracak. Doğru cevaba dokun.', turlar: [...ayniSoru('what-are-these', 'What are these?', 'Bunlar ne?', [
       [{ k: 'fingers' }, f('vucudum-c1', 'They are my fingers.', 'Bunlar benim parmaklarım.', { k: 'fingers' })],
       [{ k: 'knees' }, f('vucudum-c2', 'They are my knees.', 'Bunlar benim dizlerim.', { k: 'knees' })],
       [{ k: 'toes' }, f('vucudum-c3', 'They are my toes.', 'Bunlar benim ayak parmaklarım.', { k: 'toes' })],
+    ]), ...ayniSoru('what-is-it-2', 'What is this?', 'Bu ne?', [
       [{ k: 'tummy' }, f('vucudum-c4', 'It is my tummy.', 'Bu benim karnım.', { k: 'tummy' })],
-    ]) },
+    ])] },
     kur: [
       f('vucudum-k1', 'Head, shoulders, knees and toes!', 'Baş, omuzlar, dizler ve ayak parmakları!', { k: 'shoulders', ile: 'knees' }, [['Head,', 'w:head'], ['shoulders,', 'w:shoulders'], ['knees', 'w:knees'], ['and toes', 'w:toes']]),
       f('vucudum-k2', 'I have ten fingers.', 'On parmağım var.', { k: 'fingers' }, [['I have', 'p'], ['ten', 'w:ten'], ['fingers', 'w:fingers']]),

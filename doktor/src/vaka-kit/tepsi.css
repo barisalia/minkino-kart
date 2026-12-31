@@ -1,0 +1,70 @@
+/* Gövde, sap, mandallar ve bölmeler tek çizimdir (assets/doktor/tepsi). Üst kenarındaki sap aletlerin dokunma alanının dışında kalır.
+   Çizimin ölçüsü yuvaları tam ortalar: gözlerin içi şerit tuvalinde y 11…166. */
+.dr-tepsi { --oyuk: #6fbdc6; --derin: #448b9d; position: absolute; top: -72px; left: 0; height: 280px; pointer-events: none; }
+.dr-tepsi > .dr-govde { display: block; height: 100%; width: auto; max-width: none; }
+.dr-tepsi i {
+  position: absolute; top: 58px; width: 320px; height: 190px;
+  --iz: var(--oyuk); --kenar: var(--derin);
+}
+.dr-iz {
+  position:absolute; left:50%; top:50%; translate:-50% -50%; scale:1.07;
+  filter: drop-shadow(0 -5px var(--kenar)) drop-shadow(0 4px #ffffffc9);
+}
+.dr-iz > span {
+  position:absolute; inset:0; background:var(--iz);
+  mask-size:contain; mask-position:center; mask-repeat:no-repeat;
+}
+.dr-tepsi i:is([data-hal="hazir"],[data-hal="secim"],[data-hal="hedef"]) {
+  --iz:#fff; --kenar:#ff5fa2;
+}
+.dr-tepsi i:is([data-hal="hazir"],[data-hal="secim"],[data-hal="hedef"]) .dr-iz {
+  /* sırası gelen alet: kendi kenarına oturan beyaz ve pembe hat (bütün oyunlardaki işaret); çerçeveye ve kilide değmez */
+  scale:1;
+  filter: drop-shadow(-4px 0 var(--iz)) drop-shadow(4px 0 var(--iz)) drop-shadow(0 -4px var(--iz)) drop-shadow(0 4px var(--iz))
+          drop-shadow(-3px 0 var(--kenar)) drop-shadow(3px 0 var(--kenar)) drop-shadow(0 -3px var(--kenar)) drop-shadow(0 3px var(--kenar));
+}
+/* Boş göz düz görünür: soluk alet gölgesi "burada alet var" sanılıyordu (14 Aralık). Alet eldeyken yalnız gideceği gözün hattı yanar. */
+.dr-tepsi i:is([data-hal="bos"],[data-hal="sonra"],[data-hal="bitti"],[data-hal="elde"]) .dr-iz { display:none; }
+.dr-tepsi i[data-hal="elde"] { --iz:var(--derin); --kenar:#23596b; }
+.dr-tepsi i:is([data-hal="sonra"],[data-hal="bitti"]) .dr-iz { opacity:.55; }
+.dr-tepsi i:is([data-hal="bitti"],[data-hal="dolu"])::after {
+  content: ''; position: absolute; right: 6px; bottom: 24px; width: 58px; height: 52px;
+  background: center / contain no-repeat url('../../../assets/doktor/tepsi/tik.webp');
+}
+/* Üç tüpün biçimi birbirine yakın. Tatlar kendi renklerindeki kalıplara oturur. */
+#doktor[data-oyun="disler"] .vk-hub .dr-tepsi i[data-hal="bos"]:nth-of-type(2) { --iz:#6acc76; --kenar:#359453; }
+#doktor[data-oyun="disler"] .vk-hub .dr-tepsi i[data-hal="bos"]:nth-of-type(3) { --iz:#ffa24e; --kenar:#c16a2c; }
+#doktor[data-oyun="disler"] .vk-hub .dr-tepsi i[data-hal="bos"]:nth-of-type(4) { --iz:#ffdf55; --kenar:#cd9428; }
+/* İki alet birden seçilebiliyorsa çocuğun koyduğu ilk alet beyaz ve pembe, öbürü yalnız beyaz hatlıdır. */
+.dr-tepsi i.dr-oncelik .dr-iz {
+  --iz:#fff; --kenar:#ff5fa2; scale:1;
+  filter: drop-shadow(-4px 0 var(--iz)) drop-shadow(4px 0 var(--iz)) drop-shadow(0 -4px var(--iz)) drop-shadow(0 4px var(--iz))
+          drop-shadow(-3px 0 var(--kenar)) drop-shadow(3px 0 var(--kenar)) drop-shadow(0 -3px var(--kenar)) drop-shadow(0 3px var(--kenar));
+}
+.dr-tepsi:has(.dr-oncelik) i[data-hal="hazir"]:not(.dr-oncelik) .dr-iz {
+  filter: drop-shadow(-4px 0 var(--iz)) drop-shadow(4px 0 var(--iz)) drop-shadow(0 -4px var(--iz)) drop-shadow(0 4px var(--iz));
+}
+.vk-hub-serit { touch-action:none; cursor:pointer; }
+.vk-serit .dr-kalip { visibility:hidden; }
+.vk-serit .dr-tasiniyor { z-index:4; pointer-events:none; filter:drop-shadow(0 14px #3a2e4b44); }
+#doktor:is([data-oyun="cingirak"],[data-oyun="kuzu"]) .dr-tepsi { --oyuk:#e8b574; --derin:#b77d55; }
+.vk-dok-aleti::before { content: ''; position: absolute; inset: calc(-1 * var(--dok-boy, 0px)) calc(-1 * var(--dok-en, 0px)); }
+.vk-sahne .vk-serit .vk-dok-aleti.vk-sirada { animation: none; }
+.vk-sahne .vk-serit .vk-dok-aleti:focus-visible { outline: 6px solid #193d7a; border-radius: 32px; }
+@media (prefers-reduced-motion: no-preference) {
+  .vk-sahne .vk-serit .vk-dok-aleti.vk-sirada:not(.vk-kalkti) > img { animation: dr-kaldir 1.65s ease-in-out infinite; }
+  /* hat aletle birlikte kalkar; yoksa bir yanı kalın, öbür yanı kesik görünür */
+  .vk-dok .dr-tepsi i[data-hal="hazir"] .dr-iz { animation: dr-kaldir-iz 1.65s ease-in-out infinite; }
+  .dr-tepsi i:is([data-hal="bitti"],[data-hal="dolu"])::after { animation: dr-tamam .28s ease-out; }
+}
+@keyframes dr-kaldir { 0%, 62%, 100% { translate: 0 0; } 28% { translate: 0 -9px; } }
+@keyframes dr-kaldir-iz { 0%, 62%, 100% { translate: -50% -50%; } 28% { translate: -50% calc(-50% - 9px); } }
+@keyframes dr-tamam { from { scale: .2; } 70% { scale: 1.25; } }
+
+
+
+/* iPad'de masanın ön yüzü sahne kutusunun altına uzar. Kino'nun yüzü
+   alana taşsa da dokunuş yine sahneye ulaşmalı. Aletler onun üstünde. */
+#doktor:is([data-oyun="disler"],[data-oyun="ates"]) .vk-kino-yakin {
+  pointer-events: auto; cursor: pointer; touch-action: none;
+}

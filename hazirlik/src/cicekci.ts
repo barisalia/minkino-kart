@@ -1,34 +1,32 @@
 import {buketAdedi,tamamla,type KresKaydi} from './kres-kaydi';
 import {efekt,sesiAc} from '../../src/audio/ses';
 import {simge} from './cizim';
+import {okul,kart} from './okul-cizim';
+import {sirayaParlat} from './parlat';
 import './cicekci.css';
 
 const adlar=['Lale','Papatya','Çiğdem','Ayçiçeği','Gelincik','Unutmabeni'];
-const svg=(ic:string)=>'<svg viewBox="0 0 100 100" fill="none" stroke="#29242a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ic+'</svg>';
-const kurdele=svg('<path fill="#eb8d78" d="M47 47Q17 17 12 34t4 31q12 7 34-11l-14 25 13-3 5-15 9 16 13 1-19-26q31 19 34 0t-6-23q-10-7-31 14Z"/><ellipse cx="51" cy="50" rx="8" ry="9" fill="#ffca77"/>');
-const kagit=svg('<path d="M9 35 36 26 58 33 88 24 57 95H45Z" fill="#f4c582"/><path d="m9 35 39 31 40-42-34 60Z" fill="#ffe8af"/><path d="m29 60 28 11" stroke="#b78952"/>');
-const vazo=svg('<path fill="#8cccb9" d="M22 54h56l-5 33q-1 7-9 7H36q-8 0-9-7Z"/><rect x="19" y="49" width="62" height="10" rx="4" fill="#bce2cf"/>');
-const noktalar=[[],[[50,72]],[[40,72],[60,72]],[[31,72],[50,72],[69,72]],[[40,65],[60,65],[40,82],[60,82]],[[31,65],[50,65],[69,65],[40,82],[60,82]],[[31,64],[50,64],[69,64],[31,81],[50,81],[69,81]]];
-export function sayiEtiketi(n:number){
-  return svg('<path fill="#fff4d6" d="M17 16q0-7 7-7h53q7 0 7 7v70q0 7-7 7H24q-7 0-7-7Z"/><text x="50" y="55" text-anchor="middle" stroke="none" fill="#344c55" font-family="system-ui,sans-serif" font-weight="700" font-size="45">'+n+'</text>'+noktalar[n].map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="5" fill="#63ad9f"/>').join(''));
-}
+const kurdele=okul('kurdele');
+const vazo=(cicek:string)=>'<span class="cicek-vazosu">'+okul('vazo-arka','vazo-kat')+cicek+okul('vazo-on','vazo-kat')+'</span>';
+/** Sayı kartı: rakam ve altında o kadar çiçek */
+export const sayiEtiketi=(n:number)=>kart('<b class="buket-sayi">'+n+'</b><span class="buket-sayi-cicek">'+Array.from({length:n},()=>okul('cicek-bas')).join('')+'</span>');
+/** Çiçekler kâğıdın arka yüzüyle ön yüzünün arasında durur; ölçüler demet kutusunun yüzdesidir. */
 export function buketiGoster(cicekler:number[],res:(id:string)=>string,bagli=true){
+  const n=cicekler.length;
   const duzen=[
-    [],[[50,31]],[[34,31],[66,31]],[[23,39],[50,24],[77,39]],
-    [[18,40],[39,23],[61,23],[82,40]],
-    [[16,44],[31,24],[50,14],[69,24],[84,44]],
-    [[13,44],[25,26],[42,14],[58,14],[75,26],[87,44]]
-  ][cicekler.length];
-  const en=[0,36,30,26,22,19,16][cicekler.length],boy=[0,50,47,43,38,34,31][cicekler.length];
-  const saplar='<svg class="buket-saplar" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'+duzen.map(([x,y])=>{
-    const yol='M'+x+' '+(y+boy*.25)+'Q'+x+' '+(y+boy*.49)+' 50 83';
-    return '<path d="'+yol+'" fill="none" stroke="#2e342a" stroke-width="1.35"/><path d="'+yol+'" fill="none" stroke="#83b461" stroke-width=".72"/>';
-  }).join('')+'</svg>';
-  return '<span class="buket-demet" style="--en:'+en+'%;--boy:'+boy+'%">'+saplar+cicekler.map((n,i)=>{
+    [],[[50,25]],[[34,28],[66,28]],[[24,31],[50,22],[76,31]],
+    [[20,33],[40,22],[60,22],[80,33]],
+    [[17,34],[34,24],[66,24],[83,34],[50,19]],
+    [[15,35],[29,25],[71,25],[85,35],[43,18],[57,20]]
+  ][n];
+  const en=[0,42,42,38,34,32,29][n],boy=[0,48,48,46,43,41,39][n];
+  return '<span class="buket-demet" style="--en:'+en+'%;--boy:'+boy+'%">'+okul('buket-kagit-arka','buket-kagit')+cicekler.map((c,i)=>{
     const [x,y]=duzen[i];
-    return '<i style="--x:'+x+'%;--y:'+y+'%">'+res('etkinlik/bahce-'+n)+'</i>';
-  }).join('')+'<span class="buket-kagit">'+kagit+'</span>'+(bagli?'<span class="buket-bag">'+kurdele+'</span>':'')+'</span>';
+    return '<i style="--x:'+x+'%;--y:'+y+'%;--yat:'+((x-50)*.42).toFixed(0)+'deg">'+res('etkinlik/bahce-'+c)+'</i>';
+  }).join('')+okul('buket-kagit-on','buket-kagit')+(bagli?'<span class="buket-bag">'+kurdele+'</span>':'')+'</span>';
 }
+/** Paylaşma sofrasının ortasında duran çiçekli vazo: çiçekçi köşesinin kapısı */
+export const sofraVazosu=(res:(id:string)=>string)=>vazo([[0,-20,-16],[2,44,16],[1,12,0]].map(([c,x,yat])=>'<i style="left:'+x+'%;rotate:'+yat+'deg;top:'+(yat?8:0)+'%">'+res('etkinlik/bahce-'+c)+'</i>').join(''));
 export const buketSiparisi=(tur:number)=>(tur%2?'zip':'mino')+'_buket_'+buketAdedi(tur);
 export function buketSozu(k:KresKaydi){return {topla:'kres_cicekci',say:'kres_buket_kart',ver:'kres_buket_ver',hediye:k.buket.tur%2?'zip_buket_son':'mino_buket_son'}[k.buket.asama]}
 export function cicekciAc(alan:HTMLElement,k:KresKaydi,res:(id:string)=>string,kaydet:()=>void,soyle:(id:string,sonra?:()=>void)=>void,don:()=>void){
@@ -55,26 +53,23 @@ export function cicekciAc(alan:HTMLElement,k:KresKaydi,res:(id:string)=>string,k
   function ciz(){
     masa.replaceChildren();masa.dataset.asama=b.asama;
     const adet=buketAdedi(b.tur),kim=b.tur%2?'Zıpzıp':'Mino',teslim=b.asama==='hediye';
-    const ark=tus(kim+' ile konuş',res('etkinlik/'+(b.tur%2?'zipzip':'mino')+'-'+Number(teslim)),()=>{
+    tus(kim+' ile konuş',res('etkinlik/'+(b.tur%2?'zipzip':'mino')+'-'+Number(teslim)),()=>{
       clearTimeout(vakit);deneme++;
       if(b.asama==='ver')hediye();else soyle(b.asama==='topla'?buketSiparisi(b.tur):buketSozu(k));
     },masa,'buket-arkadas');
-    if(teslim)ark.insertAdjacentHTML('beforeend',buketiGoster(b.cicekler,res));
     tus(kim+' siparişini tekrarlasın',sayiEtiketi(adet),()=>soyle(buketSiparisi(b.tur)),masa,'buket-siparis').hidden=b.asama!=='topla';
     const tepsi=document.createElement('div');tepsi.className='buket-tepsi';masa.append(tepsi);
-    if(!teslim){
-      tepsi.innerHTML=buketiGoster(b.cicekler,res,b.asama!=='topla');
-      if(b.asama==='topla'){
+    tepsi.innerHTML=buketiGoster(b.cicekler,res,b.asama!=='topla');
+    if(b.asama==='topla'){
         // Çiçeğin başına dokunmak o çiçeği çıkarır. Kardeş saplar dokunmayı kesmez.
         tepsi.querySelectorAll<HTMLElement>('.buket-demet>i').forEach((el,i)=>{
-          tus(adlar[b.cicekler[i]]+' buketten çıkar','',()=>{b.cicekler.splice(i,1);tazele();efekt.dokunma()},el,'buket-geri');
+          tus(['Laleyi','Papatyayı','Çiğdemi','Ayçiçeğini','Gelinciği','Unutmabeniyi'][b.cicekler[i]]+' buketten çıkar','',()=>{b.cicekler.splice(i,1);tazele();efekt.dokunma()},el,'buket-geri');
         });
-      }
     }
     const raf=document.createElement('div');raf.className='buket-raf';masa.append(raf);
     if(b.asama==='topla'){
       for(const n of [[0,1,2],[2,3,4],[0,3,5],[1,4,5]][b.tur]){
-        const el=tus(adlar[n]+' bukete ekle',res('etkinlik/bahce-'+n)+vazo,()=>cicekAl(n),raf,'buket-vazo');
+        const el=tus('Bukete '+adlar[n].toLocaleLowerCase('tr')+' ekle',vazo(res('etkinlik/bahce-'+n)),()=>cicekAl(n),raf,'buket-vazo');
         let bas:{id:number;x:number;y:number}|undefined,hayalet:HTMLElement|undefined,suruk=false;
         const sil=()=>{hayalet?.remove();hayalet=undefined;bas=undefined};
         el.onpointerdown=e=>{if(e.button!==0||bas)return;sesiAc();suruk=false;bas={id:e.pointerId,x:e.clientX,y:e.clientY};el.setPointerCapture(e.pointerId)};
@@ -91,7 +86,7 @@ export function cicekciAc(alan:HTMLElement,k:KresKaydi,res:(id:string)=>string,k
         el.onpointercancel=el.onlostpointercapture=e=>{if(bas?.id===e.pointerId){suruk=true;sil()}};
         el.onclick=e=>{if(!e.detail||!suruk){sesiAc();cicekAl(n)}};
       }
-      tus('Buketi kurdeleyle bağla',kurdele,kontrol,masa,'buket-islem');
+      tus('Buketi kurdeleyle bağla',kurdele,kontrol,masa,'buket-islem').hidden=!b.cicekler.length;
     }else if(b.asama==='say'){
       const secimler=[[3,1,2],[3,4,2],[3,4,5],[6,4,5]][b.tur];
       secimler.forEach(n=>tus(n+' çiçek kartı',sayiEtiketi(n),()=>{
@@ -109,16 +104,17 @@ export function cicekciAc(alan:HTMLElement,k:KresKaydi,res:(id:string)=>string,k
           vakit=window.setTimeout(basla,5200);soyle('kres_buket_yeniden',basla);return;
         }
         b.asama='ver';tazele();soyle('kres_buket_ver');
-      },raf,'buket-etiket'));
+      },raf,'buket-etiket').dataset.adet=String(n));
     }else if(b.asama==='ver'){
       tepsi.insertAdjacentHTML('beforeend','<span class="buket-son-etiket">'+sayiEtiketi(adet)+'</span>');
-      tus('Buketi '+kim+' için ver',simge('tamam'),hediye,raf,'buket-son');
+      tus('Buketi '+(b.tur%2?'Zıpzıp’a':'Mino’ya')+' ver',simge('tamam'),hediye,raf,'buket-son');
     }else{
       tus('Sonraki arkadaşın buketini hazırla',simge('yenile'),()=>{
         b.tur=(b.tur+1)%4;b.cicekler=[];b.asama='topla';tazele();soyle(buketSiparisi(b.tur));
       },raf,'buket-son');
-      tus('Sınıfa dön',simge('tamam'),don,raf,'buket-son');
+      tus('Sınıfa dön',simge('tamam'),don,raf,'buket-son buket-sinifa');
     }
   }
-  ciz();return ()=>{clearTimeout(vakit);deneme++};
+  ciz();const parlamaz=sirayaParlat(masa,'.buket-vazo,.buket-etiket,.buket-islem');
+  return ()=>{parlamaz();clearTimeout(vakit);deneme++};
 }

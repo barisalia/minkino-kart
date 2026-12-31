@@ -23,7 +23,7 @@ describe('telefon mu', () => {
 describe('sayfa yönü (telefonda)', () => {
   it('geniş sahneli oyunlar yatay', () => {
     for (const oyun of OYUNLAR) expect(sayfaYonu(new URL(oyun.adres, 'https://localhost').pathname), oyun.ad).toBe('yatay');
-    for (const y of ['/pasta/index.html', '/pazar/', '/macera/index.html', '/dedektif/index.html', '/film/', '/giysin/index.html', '/kino-otobus/index.html']) expect(sayfaYonu(y), y).toBe('yatay');
+    for (const y of ['/pasta/index.html', '/pazar/', '/macera/index.html', '/dedektif/index.html', '/film/', '/giysin/index.html', '/kino-otobus/index.html', '/doktor/index.html', '/doktor/?oyun=klinik', '/muzik-odasi/', '/muzik-odasi/index.html']) expect(sayfaYonu(y), y).toBe('yatay');
   });
   it('ana menü yatay; gizlilik sayfası cihazı izler', () => {
     for (const y of ['/', '/index.html']) expect(sayfaYonu(y), y).toBe('yatay');

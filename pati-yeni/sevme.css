@@ -1,0 +1,51 @@
+.buyuk[data-yuz=uyku] .kafa.normal,.buyuk[data-yuz=sevin] .kafa.normal,.buyuk[data-yuz=uyku] .kafa.neseli,.buyuk[data-yuz=sevin] .kafa.uykulu{visibility:hidden}
+.buyuk[data-yuz=uyku] .kafa.uykulu,.buyuk[data-yuz=sevin] .kafa.neseli{visibility:visible}
+.buyuk.oksanabilir{outline:none}
+.buyuk.oksanabilir:focus-visible{outline:3px solid #127c68;outline-offset:-4px;border-radius:30px}
+.buyuk.oksanabilir:not(:has(.adimli)) :is(.kafa-grup,.kukla-ic>.yuz){transition:translate .16s ease-out}
+.buyuk.oksaniyor :is(.kafa-grup,.kukla-ic>.yuz){transition-duration:.05s}
+/* Yürüyen pozdan oturana geçerken baş gövdenin gerisinde kalmasın */
+.buyuk.gosteride :is(.kafa-grup,.kukla-ic>.yuz){transition:none!important}
+/* Kıkırdayan dost yerinde kıpırdar; çizim eğilmez */
+.buyuk.kikirdiyor>:is(.kopek,.kukla){animation:sevme-kikir .17s linear infinite}
+@keyframes sevme-kikir{0%,100%{transform:translateX(-1.2%)}50%{transform:translateX(1.2%)}}
+/* Mayışınca aynı dostun yatan çizimi, durduğu yerde */
+.sevme-yatis{position:absolute;inset:0;pointer-events:none}
+.sevme-yatis>.cizili-uyku{position:absolute;left:50%;bottom:var(--uyku-alt,3%);translate:-50% 0;height:auto;width:var(--yatis,min(78%,74cqh));max-width:none;animation:none}
+/* Köpek ve kedi yatınca küçülmesin, patileri aynı yere bassın */
+.yatis-kopek{--yatis:min(85.5%,81cqh);--uyku-alt:6%}.yatis-kedi{--yatis:min(81%,77cqh)}
+.buyuk.yatti>:is(.kopek,.kukla,.takili-papyon){opacity:0}
+.buyuk:not(.yatti)>.sevme-yatis{opacity:0}
+.sevme-yatis .cizili-uyku:not(.tek)>.uyku-karesi{opacity:0}
+.sevme-yatis[data-kare="0"] .uyku-karesi:nth-child(1),.sevme-yatis[data-kare="1"] .uyku-karesi:nth-child(2),.sevme-yatis[data-kare="2"] .uyku-karesi:nth-child(3),.sevme-yatis[data-kare="3"] .uyku-karesi:nth-child(4){opacity:1!important}
+.sevme-parca{position:absolute;height:auto;pointer-events:none;z-index:6;transform:translate(-50%,-50%)}
+.sevme-parca.dev-kabarcik{z-index:3}
+.tanima-ucan{position:fixed;left:0;top:0;z-index:60;pointer-events:none;height:auto}
+/* Adının yanındaki üç kalp: sevdiği yer, gıdıklandığı yer, burnu */
+.cerceve.sayfa-bakim header h1:has(.tanima){display:flex;align-items:center;gap:.4em}
+.tanima{display:inline-flex;align-items:center;gap:.12em}
+.tanima img{width:.86em;height:.86em;object-fit:contain;opacity:.32;filter:grayscale(1) brightness(1.25)}
+.tanima img.dolu{opacity:1;filter:none}
+@media(prefers-reduced-motion:no-preference){
+ .tanima img.yeni{animation:tanima-kon .5s cubic-bezier(.3,1.6,.5,1)}
+ .tanima.tamam img{animation:tanima-kutla .5s ease-in-out 3}
+ .tanima.tamam img:nth-child(2){animation-delay:.09s}.tanima.tamam img:nth-child(3){animation-delay:.18s}
+ .buyuk.tanisma:not(.oksaniyor)>:is(.kopek,.kukla){animation:sevme-cagir 3.4s ease-in-out 1.6s 3}
+}
+@keyframes tanima-kon{0%{scale:2.1}60%{scale:.85}100%{scale:1}}
+@keyframes tanima-kutla{50%{scale:1.45;rotate:-8deg}}
+@keyframes sevme-cagir{0%,42%,100%{filter:drop-shadow(0 0 0 #fff0)}14%,28%{filter:drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 -3px 0 #fff) drop-shadow(0 0 5px #ff5fa2) drop-shadow(0 0 9px #ff5fa2)}}
+/* Dost kıpırdarken istek balonu kafasına binmesin; bitince geri gelir. */
+.bakim-sahne .istek{transition:opacity .2s}
+.bakim-sahne:has(.buyuk.oksaniyor) .istek,.bakim-sahne:has(.atis-kalbi) .istek{opacity:0}
+/* Dost ekran dışına zıplamışken dokunulunca sahne ona doğru kaymasın */
+.cerceve.sayfa-bakim,.cerceve .bakim-sahne:not(.saklanir){overflow:clip}
+/* Tavşan rafın arkasına saklanır: sahnenin altı rafın üst kenarına kadar iner. */
+.bakim-sahne.saklanir{overflow:visible;clip-path:inset(0 0 -22px 0)}
+/* Dost şakasını yaparken yol gösteren el araya girmez */
+body:has(.bakim-sahne .buyuk.oksaniyor) .yol-eli{visibility:hidden}
+/* İlk tanışmada bir kez yol gösteren el */
+.sevme-eli{position:fixed;left:0;top:0;z-index:60;width:clamp(62px,13vmin,120px);height:auto;pointer-events:none}
+body:has(.sevme-eli) .yol-eli{visibility:hidden}
+/* Rafın üstünde kalan kulaklar dokunulacak yerdir: beyaz ve pembe hatla parlar */
+.buyuk.kulagi-gorunur>.kukla{filter:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(0 0 4px #ff5fa2) drop-shadow(0 0 7px #ff5fa2)}

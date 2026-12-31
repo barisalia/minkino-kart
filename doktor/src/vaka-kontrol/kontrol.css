@@ -1,0 +1,6 @@
+/* Minik Doktor · Y14 "Pamuk'un Kontrol Günü" (sahne.ts) */
+#doktor .kn-yok { opacity: .001 !important; pointer-events: none !important; }
+#doktor .kn-alan, #doktor .kn-isaret, #doktor .kn-zil { padding: 0; border: 0; background: none; touch-action: none; }
+#doktor .kn-alan { border-radius: 50%; }
+#doktor .kn-zipla { touch-action: none; }
+#doktor .kn-kino { position: absolute; inset: 0; pointer-events: none; }

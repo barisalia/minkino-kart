@@ -56,10 +56,26 @@ export function fisCumlesi(fis:PizzaFisi) {
 export interface PizzaParcasi { cesit: Cesit; x: number; y: number }
 export const CESIT_BASINA_DILIM=6;
 /** İlk dilim parmağın altında kalır. Serpilen diğerleri aynı bölgenin boş yerlerine düşer. */
+/** Pizzanın bütün boş yerleri (yarım pizzada yalnız o yarı). */
+const yerler=(taraf?:Taraf)=>{
+  const sonuc:{x:number;y:number}[]=[];
+  for(let x=16;x<=84;x+=4)for(let y=16;y<=84;y+=4)
+    if(Math.hypot(x-50,y-50)<=34&&(!taraf||(pizzaTarafi(x)===taraf&&Math.abs(x-50)>=7)))sonuc.push({x,y});
+  return sonuc;
+};
+const ARALIK=17;
+const bosluk=(dolu:readonly {x:number;y:number}[],n:{x:number;y:number})=>dolu.reduce((en,p)=>Math.min(en,Math.hypot(p.x-n.x,p.y-n.y)),Infinity);
+/** Bırakılan yer doluysa en yakın boş yer; hiç yoksa en açık yer. Malzeme malzemenin üstüne binmez. */
+export function bosYer(dolu:readonly {x:number;y:number}[],n:{x:number;y:number},taraf?:Taraf):{x:number;y:number}{
+  const yer=kenaraAl(n);
+  if(bosluk(dolu,yer)>=ARALIK)return yer;
+  const hepsi=yerler(taraf),bos=hepsi.filter(a=>bosluk(dolu,a)>=ARALIK),uzak=(a:{x:number;y:number})=>Math.hypot(a.x-yer.x,a.y-yer.y);
+  return bos.length?bos.reduce((a,b)=>uzak(b)<uzak(a)?b:a):hepsi.reduce((a,b)=>bosluk(dolu,b)>bosluk(dolu,a)?b:a);
+}
 export function porsiyonKoy(ust:readonly PizzaParcasi[],cesit:Cesit,merkez:{x:number;y:number},adet:1|3,ikiYari:boolean):PizzaParcasi[] {
   const kalan=CESIT_BASINA_DILIM-ust.filter(d=>d.cesit===cesit).length;
   if(kalan<=0)return [];
-  const ilk={cesit,...kenaraAl(merkez)};
+  const ilk={cesit,...bosYer(ust,merkez,ikiYari?pizzaTarafi(kenaraAl(merkez).x):undefined)};
   const yeni=[ilk];
   if(adet===1)return yeni;
   const taraf=pizzaTarafi(ilk.x);
@@ -76,11 +92,12 @@ export function porsiyonKoy(ust:readonly PizzaParcasi[],cesit:Cesit,merkez:{x:nu
     const dolu=[...ust,...yeni];
     let iyi=0,enGenis=-1;
     for(const [i,a] of adaylar.entries()){
-      let bosluk=Infinity;
-      for(const p of dolu)bosluk=Math.min(bosluk,(p.x-a.x)**2+(p.y-a.y)**2);
-      if(bosluk>enGenis+.1){iyi=i;enGenis=bosluk;}
+      const b=bosluk(dolu,a);
+      if(b>enGenis+.1){iyi=i;enGenis=b;}
     }
-    yeni.push(adaylar.splice(iyi,1)[0]);
+    // Yakın çevre doluysa dilim pizzanın başka bir boş yerine gider.
+    if(enGenis<ARALIK)yeni.push({cesit,...yerler(ikiYari?taraf:undefined).reduce((a,b)=>bosluk(dolu,b)>bosluk(dolu,a)?b:a)});
+    else yeni.push(adaylar.splice(iyi,1)[0]);
   }
   return yeni;
 }

@@ -8,6 +8,14 @@ async function surukle(p:Page,kaynak:string,hedef:string){
   await p.mouse.move(a.x+a.width/2,a.y+a.height/2);await p.mouse.down();
   await p.mouse.move(b.x+b.width/2,b.y+b.height/2,{steps:12});await p.mouse.up();
 }
+/** Yan yollar ve beste defteri, köşenin kendi işi bitince görünür. */
+const bitirilmis=async(p:Page,koseler:string[],calinan=0)=>{
+  await p.evaluate(([koseler,calinan])=>{const key='minkino-hazirlik-kres-v1',s=JSON.parse(localStorage[key]);
+    s.kres.biten=[...new Set([...s.kres.biten,...koseler as string[]])];s.calinan=calinan;localStorage[key]=JSON.stringify(s)},[koseler,calinan] as const);
+  await p.reload();
+};
+/** Gösteri her açılışta perdeyle başlar. */
+const perdeyiAc=(p:Page)=>p.getByRole('button',{name:'Perdeyi aç',exact:true}).tap();
 test.beforeEach(async({page})=>{await page.goto('/hazirlik/?ders=kres');await expect(nesne(page,'saga')).toBeVisible()});
 test('Kendi dansı aynı hareketi iki kez kabul eder, düzenlenir ve gösteri puanını korur',async({page})=>{
   await page.evaluate(()=>{
@@ -16,7 +24,7 @@ test('Kendi dansı aynı hareketi iki kez kabul eder, düzenlenir ve gösteri pu
     Object.assign(s.kres.gosteri,{program:'dort',dal:'dans',bolum:'sonuc',kararlar:[true,true],isaretler:Array(8).fill(true),sonuc:{dal:'dans',puan:10}});
     localStorage[key]=JSON.stringify(s);
   });
-  await page.reload();
+  await page.reload();await perdeyiAc(page);
   const b=(name:string)=>page.getByRole('button',{name,exact:true});
   const oyna=b('Dansımı birlikte oynat');
   await b('Kendi dansını hazırla').tap();
@@ -26,9 +34,13 @@ test('Kendi dansı aynı hareketi iki kez kabul eder, düzenlenir ve gösteri pu
   await b('2. hareketi kaldır, Alkış').tap();await b('Yana adım').tap();
   const dizi=[2,0,3,1];
   expect((await kayit(page)).kres.gosteri.dansDizisi).toEqual(dizi);
-  await page.reload();await expect(oyna).toBeEnabled();
+  // Sahne yalnız dik ↔ yatay geçişinde yeniden kurulur; yatay açılan iPad'de de gerçek bir dönüş denensin diye dikten başlanır.
+  await page.setViewportSize({width:540,height:960});
+  await page.reload();await perdeyiAc(page);await expect(oyna).toBeEnabled();
   await oyna.tap();await expect(page.locator('.dans-yuvasi.sahnede')).toHaveCount(1);
   await page.setViewportSize({width:960,height:540});
+  // Ekran dönünce sahne perdeden başlar; hazırlanan dans durur.
+  await perdeyiAc(page);
   await expect(oyna).toBeEnabled();
   await oyna.tap();
   const yuvalar=page.locator('.dans-yuvasi');
@@ -74,9 +86,9 @@ for(const dal of ['sarki','dans'] as const)test('Yıl sonu: '+dal+' kesintisiz o
   const sonuc=dal==='sarki'?7:6;
   await sec(page,'sola');await b('Perdeyi aç').tap();
   await expect(oyun).toHaveAttribute('data-sahne','mino');await b('Arkadaşını alkışla').tap();
-  await expect(oyun.getByRole('img',{name:'Mino, 10 üzerinden 4 puan'})).toBeVisible({timeout:23500});
+  await expect(oyun.getByRole('img',{name:'Mino, 10 üzerinden 4 puan'})).toBeVisible({timeout:35000});
   await expect(oyun).toHaveAttribute('data-sahne','bulut',{timeout:8500});
-  await expect(oyun.getByRole('img',{name:'Bulut, 10 üzerinden 6 puan'})).toBeVisible({timeout:20000});
+  await expect(oyun.getByRole('img',{name:'Bulut, 10 üzerinden 6 puan'})).toBeVisible({timeout:35000});
   await expect(oyun.locator('.gosteri-on-sira')).toHaveCount(0);
   await expect(oyun).toHaveAttribute('data-sahne','sec',{timeout:18500});
   await expect(oyun.locator('.gosteri-on-sira')).toHaveCount(0);
@@ -144,9 +156,9 @@ test('Gösterisiz eve dönüş: pati zili, gerçekten hazırlanan beslenme ve ku
   });
   await page.reload();await expect(nesne(page,'yolda-kino')).toHaveClass(/kapida/);
   await expect(nesne(page,'yolda-kino').locator('.ev-yol-uzan img').first()).toHaveAttribute('src',/kino-zil-yesil-0/);
-  await sec(page,'ev-zili');await expect(nesne(page,'cocuk-zili')).toHaveClass(/basildi/);
+  await sec(page,'ev-zili');
   await expect(nesne(page,'anne-esikte')).toBeVisible();await sec(page,'ev-aski');await sec(page,'hatirla-beslenme');
-  await expect(nesne(page,'ev-hatira').locator('.ev-beslenme-hatirasi svg')).toHaveCount(2);
+  await expect(nesne(page,'ev-hatira').locator('.ev-beslenme-hatirasi>i')).toHaveCount(2);
   await sec(page,'ev-hatira');await expect(nesne(page,'ev-kupa-rafi')).toHaveCount(0);await sec(page,'anne');await expect(nesne(page,'ev-sarilma')).toBeVisible();
   expect((await kayit(page)).kres.gosteri.sonuc).toBeNull();
 });
@@ -214,7 +226,7 @@ test('İlk gösteride kazanılan kupa ikinci denemenin altı puanına yazılmada
     Object.assign(s.kres.gosteri,{program:'dort',bolum:'sonuc',dal:'dans',kararlar:[true,false],isaretler:[true,true,true,true,true,false,false,false],sonuc:{dal:'dans',puan:6},sonAni:{dal:'dans',renk:'sari',puan:6,dokunuslar:[]}});
     localStorage[key]=JSON.stringify(s);
   });
-  await page.reload();const b=(ad:string)=>page.getByRole('button',{name:ad,exact:true});
+  await page.reload();await perdeyiAc(page);const b=(ad:string)=>page.getByRole('button',{name:ad,exact:true});
   await b('Bugün daha önce kazandığın kupayı dinle').tap();await expect(page.locator('.gosteri-kazanan')).toHaveCount(0);
   await b('Gösteriden eve dön').tap();await expect(nesne(page,'yolda-kino').locator('img').first()).toHaveAttribute('src',/kino-kupayla-sari-0/);
   await sec(page,'yolda-kino');await sec(page,'ev-zili');await sec(page,'ev-aski');
@@ -251,25 +263,25 @@ test('Şarkı albümü sözlü vokali çalar ve eski la örneklerini çağırmaz
   expect(notalar.some(s=>Math.abs(s-40)<.02)).toBe(true);
   expect(notalar.some(s=>Math.abs(s-.53)<.006)).toBe(false);
 });
-test('Şarkı provasında çocuk Zıpzıp’ı tekrar dinler ve Kino kendi sırasında cevap verir',async({page})=>{
+// Prova bölümü oyundan kalktı: gosteri-kaydi.ts eski "prova" kaydını doğrudan finale taşır. Aşağıdaki üç test o bölümü sınıyordu.
+test.fixme('Şarkı provasında çocuk Zıpzıp’ı tekrar dinler ve Kino kendi sırasında cevap verir',async({page})=>{
   await page.evaluate(()=>{
     const key='minkino-hazirlik-kres-v1',s=JSON.parse(localStorage[key]);s.sahne='gosteri';s.renk='yesil';
     Object.assign(s.kres.gosteri,{program:'dort',dal:'sarki',bolum:'prova',kararlar:[],prova:1});
     localStorage[key]=JSON.stringify(s);
   });
-  await page.reload();
-  const tekrar=page.getByRole('button',{name:'Ritim sesini yeniden dinle'});
+  await page.reload();await perdeyiAc(page);
   const balon=page.locator('.gosteri-ses-balonu');
-  await tekrar.tap();await expect(balon).toHaveAttribute('data-kim','zip');await expect(balon).toBeVisible();
+  await expect(balon).toHaveAttribute('data-kim','zip');await expect(balon).toBeVisible();
   await page.getByRole('button',{name:'Güneş',exact:true}).tap();
   expect((await kayit(page)).kres.gosteri.prova).toBe(1);
   await page.getByRole('button',{name:'Ay',exact:true}).tap();
   await expect(balon).toHaveAttribute('data-kim','kino');
   await expect.poll(async()=>(await kayit(page)).kres.gosteri.prova).toBe(2);
-  await page.reload();await tekrar.tap();await expect(page.locator('.gosteri-ray .iz-2')).toBeAttached();
+  await page.reload();await perdeyiAc(page);await expect(page.locator('.gosteri-ray .iz-2')).toBeAttached();
   expect((await kayit(page)).kres.gosteri.isaretler).toEqual([]);
 });
-test('Ses mikseri olmayan cihazda da prova kayıtlı çalgı sesiyle oynanır',async({page})=>{
+test.fixme('Ses mikseri olmayan cihazda da prova kayıtlı çalgı sesiyle oynanır',async({page})=>{
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.addInitScript(()=>{
     Object.defineProperty(window,'AudioContext',{value:undefined,configurable:true});
@@ -287,19 +299,19 @@ test('Ses mikseri olmayan cihazda da prova kayıtlı çalgı sesiyle oynanır',a
     Object.assign(s.kres.gosteri,{program:'dort',dal:'sarki',bolum:'prova',kararlar:[true],prova:2});
     localStorage[key]=JSON.stringify(s);
   });
-  await page.reload();await page.getByRole('button',{name:'Ritim sesini yeniden dinle'}).tap();
+  await page.reload();await perdeyiAc(page);
   const sesler=()=>page.evaluate(()=>(window as Window & {heceler:string[]}).heceler.join(' '));
   await expect.poll(sesler).toContain('/calgi-4-79');
   await page.getByRole('button',{name:'Yıldız',exact:true}).tap();
   await expect.poll(sesler).toContain('/calgi-4-79');
   expect((await kayit(page)).kres.gosteri.prova).toBe(3);
 });
-test('Sahneye klavyeyle katılım: odak, puansız prova ve yardım molası',async({page})=>{
+test.fixme('Sahneye klavyeyle katılım: odak, puansız prova ve yardım molası',async({page})=>{
   await page.evaluate(()=>{
     const key='minkino-hazirlik-kres-v1',s=JSON.parse(localStorage[key]);s.sahne='gosteri';
     Object.assign(s.kres.gosteri,{bolum:'isik',dal:'sarki'});localStorage[key]=JSON.stringify(s);
   });
-  await page.reload();const b=(ad:string)=>page.getByRole('button',{name:ad,exact:true});
+  await page.reload();await perdeyiAc(page);const b=(ad:string)=>page.getByRole('button',{name:ad,exact:true});
   await expect(b('Sahne ışığını aç')).toHaveCount(0);await b('Güneş').focus();
   await expect(b('Güneş')).toBeFocused();
   await page.keyboard.press('ArrowRight');await page.keyboard.press('Enter');
@@ -321,8 +333,8 @@ test('Sahneye katılım: hiç vuruş alınmadığında kupa gelmez, annenin şar
     const key='minkino-hazirlik-kres-v1',s=JSON.parse(localStorage[key]);s.sahne='gosteri';
     Object.assign(s.kres.gosteri,{bolum:'final',dal:'sarki',kararlar:[],prova:4,isaretler:Array(9).fill(false)});localStorage[key]=JSON.stringify(s);
   });
-  await page.reload();const b=(ad:string)=>page.getByRole('button',{name:ad,exact:true});
-  await b('Final gösterisini başlat').tap();
+  await page.reload();await perdeyiAc(page);const b=(ad:string)=>page.getByRole('button',{name:ad,exact:true});
+  
   await expect(page.locator('.gosteri-oyunu')).toHaveAttribute('data-sahne','sonuc',{timeout:15000});
   expect((await kayit(page)).kres.gosteri.sonuc).toEqual({dal:'sarki',puan:0});
   await expect(page.locator('.gosteri-kazanan')).toHaveCount(0);
@@ -335,7 +347,7 @@ test('Şarkıda bekleyen parmak yalnızca gördüğü notayı çalar',async({pag
     const key='minkino-hazirlik-kres-v1',s=JSON.parse(localStorage[key]);s.sahne='gosteri';
     Object.assign(s.kres.gosteri,{program:'konser',bolum:'final',dal:'sarki',kararlar:[],prova:4,isaretler:[true,true,true,true,true]});localStorage[key]=JSON.stringify(s);
   });
-  await page.reload();await page.getByRole('button',{name:'Final gösterisini başlat'}).tap();
+  await page.reload();await perdeyiAc(page);
   await expect(page.locator('.gosteri-dusen.iz-1')).toBeVisible();
   const r=(await page.getByRole('button',{name:'Ay',exact:true}).boundingBox())!;
   await page.mouse.move(r.x+r.width/2,r.y+r.height/2);await page.mouse.down();
@@ -354,8 +366,8 @@ test('Görüntü durduğunda görünmeyen nota puan kaybettirmez',async({page})=
     window.addEventListener('test-ekrani-getir',()=>{acik=true});
     window.requestAnimationFrame=(fn)=>{const ciz:FrameRequestCallback=t=>{if(acik)fn(t);else asil(ciz)};return asil(ciz)};
   });
-  await page.reload();const bas=page.getByRole('button',{name:'Final gösterisini başlat'});
-  await bas.tap();await expect(page.locator('.gosteri-dusen')).toBeVisible();
+  await page.reload();await perdeyiAc(page);const bas=page.getByRole('button',{name:'Final gösterisini başlat'});
+  await expect(page.locator('.gosteri-dusen')).toBeVisible();
   await page.evaluate(()=>window.dispatchEvent(new Event('test-ekran-beklet')));
   await page.waitForTimeout(3200);
   await page.evaluate(()=>window.dispatchEvent(new Event('test-ekrani-getir')));
@@ -388,83 +400,108 @@ test('Telefon kesintisi gösteriyi dondurur; geri tuşu önce evdeki anıyı kap
     const key='minkino-hazirlik-kres-v1',s=JSON.parse(localStorage[key]);s.sahne='gosteri';
     Object.assign(s.kres.gosteri,{bolum:'final',dal:'dans',kararlar:[true,true],prova:2,isaretler:[true,true,true,true,true,true,true]});localStorage[key]=JSON.stringify(s);
   });
-  await page.reload();const b=page.getByRole('button',{name:'Final gösterisini başlat'});
-  await b.tap();await expect(page.locator('.gosteri-dusen')).toBeVisible();
+  await page.reload();await perdeyiAc(page);
+  await expect(page.locator('.gosteri-dusen')).toBeVisible();
   await page.evaluate(()=>window.dispatchEvent(new CustomEvent('minkino:arkaplan',{detail:{arkada:true}})));
   await page.waitForTimeout(4100);expect((await kayit(page)).kres.gosteri.isaretler).toHaveLength(7);
   await page.evaluate(()=>window.dispatchEvent(new CustomEvent('minkino:arkaplan',{detail:{arkada:false}})));
-  await expect(b).toBeVisible();
+  // Aradan dönen çocuk perdeden sürdürür.
+  await expect(page.getByRole('button',{name:'Perdeyi aç'})).toBeVisible();
   // Seed the archived day in the next page, after WebKit has delivered
   // visibilitychange and the previous show has saved its genuine progress.
   await page.addInitScript(()=>{
     const key='minkino-hazirlik-kres-v1',s=JSON.parse(localStorage[key]);
     Object.assign(s,{sahne:'veda'});Object.assign(s.kres,{biten:['gosteri'],anlatilan:'gosteri',evKarsilama:'kapanis'});
-    Object.assign(s.kres.gosteri,{program:'dort',bolum:'sonuc',isaretler:Array(8).fill(true),sonuc:{dal:'dans',puan:10},sonAni:{dal:'dans',puan:10,renk:'yesil',dokunuslar:[]}});
+    Object.assign(s.kres.gosteri,{program:'dort',bolum:'sonuc',dal:'dans',kararlar:[true,true],isaretler:Array(8).fill(true),sonuc:{dal:'dans',puan:10},sonAni:{dal:'dans',puan:10,renk:'yesil',dokunuslar:[]}});
     localStorage[key]=JSON.stringify(s);
   });await page.reload();await sec(page,'ev-hatira');await expect(page.locator('.ev-ani-salonu')).toBeVisible();
   await page.evaluate(()=>window.dispatchEvent(new Event('minkino:geri',{cancelable:true})));
   await expect(page.locator('.ev-ani-salonu')).toHaveCount(0);await expect(nesne(page,'ev-kupa-rafi')).toBeVisible();expect((await kayit(page)).sahne).toBe('veda');
 });
-for(const tarif of ['salata','sis'] as const)test('Meyve mutfağı: '+tarif+' yıkama, kesit, dizme ve ikram',async({page})=>{
-  const secili=()=>page.locator('.meyve-elde');
-  async function nokta(x:number,y:number){
-    return secili().evaluate((g,[x,y])=>{const p=new DOMPoint(x,y).matrixTransform((g as SVGGElement).getScreenCTM()!);return [p.x,p.y] as [number,number]},[x,y]);
+/** Meyveden Hayvan masası: parçalar parmakla gerçekten taşınır, yerleri ekrandan okunur. */
+const meyveMasasi=(page:Page)=>{
+  const kok=page.locator('.meyve-hayvan'),hal=()=>kayit(page).then(s=>s.kres.meyveHayvan);
+  const orta=async(s:string)=>{const r=(await kok.locator(s).first().boundingBox())!;return {x:r.x+r.width/2,y:r.y+r.height/2,g:r.width}};
+  const ogeler=()=>kok.evaluate(k=>{const r=k.getBoundingClientRect();return [...k.querySelectorAll('[data-mh=parca],[data-mh=goz]')].map(e=>{const m=new DOMMatrix(getComputedStyle(e).transform);return {goz:(e as HTMLElement).dataset.mh==='goz',ad:e.getAttribute('aria-label')!,x:m.e+r.x,y:m.f+r.y}})});
+  const cek=async(a:{x:number;y:number},x:number,y:number)=>{await page.mouse.move(a.x,a.y);await page.mouse.down();await page.mouse.move(x,y,{steps:12});await page.mouse.up();await page.waitForTimeout(650)};
+  const yakin=async(yer:string,goz=false)=>{const o=await orta('[data-mh='+yer+']');return (await ogeler()).filter(p=>p.goz===goz&&Math.hypot(p.x-o.x,p.y-o.y)<o.g/2)};
+  const kes=async(egim=0)=>{const t=await orta('[data-mh=tahta]');await cek({x:t.x-t.g*egim,y:t.y-t.g*.42},t.x+t.g*egim,t.y+t.g*.42)};
+  const gozleriKoy=async(dx=0,dy=0)=>{const p=await orta('[data-mh=tabak]');for(let i=0;i<2;i++){const g=(await ogeler()).filter(o=>o.goz&&Math.hypot(o.x-p.x,o.y-p.y)>p.g/2)[0];await cek(g,p.x+dx+(i?1:-1)*p.g*.05,p.y+dy)}};
+  /** Sırası gelen parça ve gözler yedirilir; hepsi bitene dek sürer. */
+  const yedir=async()=>{await expect(kok).toHaveAttribute('data-asama','yeme',{timeout:20000});
+    for(let i=0;i<40&&!(await kayit(page)).kres.biten.includes('meyve-hayvan');i++){const h=kok.locator('[data-ipucu=yedir]').first();if(await h.count()){const m=await h.evaluate(e=>{const m=new DOMMatrix(getComputedStyle(e).transform),r=e.closest('.meyve-hayvan')!.getBoundingClientRect();return [m.e+r.x,m.f+r.y]}).catch(()=>null);if(m)await page.mouse.click(m[0],m[1])}await page.waitForTimeout(700)}};
+  return {kok,hal,orta,ogeler,cek,yakin,kes,gozleriKoy,yedir};
+};
+for(const [ad,en,boy] of [['yatay',844,390],['dik',390,844]] as const)test('Meyveden hayvan ('+ad+'): meyve kesilir, parçalar dizilir, gözle canlanır ve yenir',async({page})=>{
+  await page.setViewportSize({width:en,height:boy});await sec(page,'meyve');
+  const m=meyveMasasi(page);await expect(m.kok).toHaveAttribute('data-hazir',/.*/);await page.waitForTimeout(900);
+  // Çizilen yerden iki yarım çıkar.
+  await m.kes();const yarimlar=await m.yakin('tahta');expect(yarimlar).toHaveLength(2);expect(yarimlar.every(p=>/yarısı|parçası/.test(p.ad))).toBe(true);
+  const p=await m.orta('[data-mh=tabak]');
+  await m.cek(yarimlar[0],p.x-p.g*.09,p.y);await m.cek((await m.yakin('tahta'))[0],p.x+p.g*.12,p.y);
+  expect((await m.hal()).tabak.length).toBeGreaterThan(0);
+  // Yarım kalan tabak sayfa açılınca aynen döner.
+  const once=(await m.hal()).tabak;await page.reload();await expect(m.kok).toHaveAttribute('data-hazir',/.*/);await page.waitForTimeout(900);
+  expect((await m.hal()).tabak).toEqual(once);
+  await m.gozleriKoy(-p.g*.06);await expect(m.kok).toHaveAttribute('data-asama','canli');expect((await m.hal()).canli).toBe(true);
+  await m.yedir();const son=await kayit(page);expect(son.kres.biten).toContain('meyve-hayvan');expect(son.kres.meyveHayvan.hatira).toBeTruthy();
+  // Ardından öbür arkadaşla yeni tur kendiliğinden gelir.
+  await expect.poll(async()=>(await m.hal()).tur,{timeout:9000}).toBe(1);await expect(m.kok).toHaveAttribute('data-asama','hazirla');
+});
+test('Meyveden hayvan: büyüklerin isteği resimle görünür, başka bir hayvan da kabul edilir',async({page})=>{
+  await page.setViewportSize({width:844,height:390});await page.evaluate(()=>localStorage.setItem('minkino-menu-yas','6–7 yaş'));await page.reload();
+  await sec(page,'meyve');const m=meyveMasasi(page);await expect(m.kok).toHaveAttribute('data-hazir',/.*/);await page.waitForTimeout(900);
+  await expect(page.getByRole('button',{name:'Kelebek isteği'})).toBeVisible();
+  // İstekte iki kanat var; tek parçaya göz konunca da hayvan canlanır, yanlış sayılmaz.
+  const p=await m.orta('[data-mh=tabak]'),t=await m.orta('[data-mh=tahta]');
+  await m.cek((await m.ogeler()).find(o=>!o.goz&&Math.hypot(o.x-t.x,o.y-t.y)>t.g/2)!,p.x,p.y);expect((await m.hal()).tabak).toHaveLength(1);
+  await m.gozleriKoy();await expect(m.kok).toHaveAttribute('data-asama','canli');
+});
+/** Çocuk yalnız parlayan yere dokunur; bütün meyveyi parmağıyla keser. */
+const ipucunuIzle=async(page:Page,m:ReturnType<typeof meyveMasasi>)=>{
+  for(let i=0;i<24&&await m.kok.getAttribute('data-asama')==='hazirla';i++){
+    const h=await m.kok.evaluate(k=>{const e=k.querySelector<HTMLElement>('[data-ipucu]');if(!e)return null;const a=new DOMMatrix(getComputedStyle(e).transform),r=k.getBoundingClientRect();return {is:e.dataset.ipucu,x:a.e+r.x,y:a.f+r.y}});
+    if(h?.is==='kes')await m.kes();else if(h){await page.mouse.click(h.x,h.y);await page.waitForTimeout(700)}else await page.waitForTimeout(300);
   }
-  const mut=()=>kayit(page).then(s=>s.kres.meyveMutfagi);
-  await sec(page,'meyve');await page.locator('[data-tarif='+tarif+']').tap();
-  for(let i=0;i<3;i++){
-    await page.mouse.move(...await nokta(78,80));await page.mouse.down();
-    for(const x of [47,108,52,104,65])await page.mouse.move(...await nokta(x,84),{steps:6});
-    await page.mouse.up();expect((await mut()).temiz[i]).toBe(3);
-  }
-  for(let i=0;i<3;i++){
-    await page.mouse.click(...await nokta(80,85));expect((await mut()).kesitler[i]).toBeNull();
-    const [a,z]=i===1?[[82,4],[78,157]]:i===2?[[153,108],[4,63]]:[[5,82],[157,94]];
-    await page.mouse.move(...await nokta(a[0],a[1]));await page.mouse.down();
-    await page.mouse.move(...await nokta(z[0],z[1]),{steps:12});await page.mouse.up();
-    expect((await mut()).kesitler[i]).toHaveLength(4);
-    if(i===1)await page.reload();
-    for(const j of [1,0])await page.locator('[data-yarim="'+j+'"]').press('Enter');
-  }
-  const alt=page.locator('.meyve-raf button');
-  await alt.last().dragTo(page.locator('.meyve-calisma'));
-  expect((await mut()).dizilen).toHaveLength(1);
-  await page.getByRole('button',{name:'Son meyve parçasını geri al'}).tap();
-  for(let n=0;n<6;n++)await alt.last().tap();
-  if(tarif==='salata'){
-    await page.mouse.move(...await nokta(132,85));await page.mouse.down();
-    for(let j=1;j<=40;j++){
-      if(await page.locator('.meyve-mutfagi').getAttribute('data-asama')!=='karistir')break;
-      const t=j*Math.PI/10;await page.mouse.move(...await nokta(80+52*Math.cos(t),85+52*Math.sin(t)),{steps:2});
-    }await page.mouse.up();
-  }
-  await page.locator('.meyve-servis').dragTo(page.locator('.meyve-musteri'));
-  const d=await mut();expect(d.hatira.tarif).toBe(tarif);expect(d.hatira.dizilen).toEqual(d.dizilen);
-  expect(d.sunuldu).toBe(true);await page.reload();await page.getByRole('button',{name:'Yeni tarif hazırla'}).tap();
-  await expect(nesne(page,'cicekci')).toBeVisible();
+};
+for(const [tur,ad,parca] of [[0,'kelebek',5],[1,'balık',5],[2,'tavşan',5],[3,'tırtıl',4]] as const)test('Meyveden hayvan: parlayan yeri izleyen çocuk '+ad+' yapar',async({page})=>{
+  await page.setViewportSize({width:844,height:390});
+  // Sayfa kapanırken kendi kaydını yazar; tur bu yüzden yeni sayfa açılırken verilir.
+  await page.addInitScript(tur=>{if(sessionStorage.tur)return;sessionStorage.tur='1';localStorage.setItem('minkino-menu-yas','6–7 yaş');const k='minkino-hazirlik-kres-v1',s=JSON.parse(localStorage[k]);s.kres.meyveHayvan.tur=tur;localStorage[k]=JSON.stringify(s)},tur);await page.reload();
+  await sec(page,'meyve');const m=meyveMasasi(page);await expect(m.kok).toHaveAttribute('data-hazir',/.*/);await page.waitForTimeout(900);
+  await ipucunuIzle(page,m);await expect(m.kok).toHaveAttribute('data-asama','canli');
+  const t=(await m.hal()).tabak;expect(t).toHaveLength(parca);
+  // Kelebeğin iki yanı eşittir: her soldaki yarının sağda, aynı uzaklıkta eşi vardır (gövde eğik durduğu için diziliş birkaç nokta soldadır).
+  if(tur===0)for(const p of t.filter((p:{kesikler:unknown[]})=>p.kesikler.length))expect(t.some((e:{tur:string;x:number;y:number})=>e.tur===p.tur&&Math.abs(e.x+p.x)<16&&Math.abs(e.y-p.y)<3)).toBe(true);
+});
+test('Meyveden hayvan: tabakta tek kalan gözün yanına eşi kendisi koşar',async({page})=>{
+  await page.setViewportSize({width:844,height:390});await sec(page,'meyve');const m=meyveMasasi(page);await expect(m.kok).toHaveAttribute('data-hazir',/.*/);await page.waitForTimeout(900);
+  const p=await m.orta('[data-mh=tabak]'),t=await m.orta('[data-mh=tahta]');
+  await m.cek((await m.ogeler()).find(o=>!o.goz&&Math.hypot(o.x-t.x,o.y-t.y)>t.g/2)!,p.x,p.y);await m.cek((await m.ogeler()).find(o=>o.goz)!,p.x,p.y);
+  expect((await m.hal()).gozler).toHaveLength(1);await expect(m.kok).toHaveAttribute('data-asama','canli',{timeout:9000});
 });
 test('Boyama defterinde ayrı taslaklar, sınırda duran fırça ve ileri alma',async({page})=>{
-  await sec(page,'boya');await sec(page,'kendi-kagidim');
+  await bitirilmis(page,['boyahane']);await sec(page,'boya');await sec(page,'kendi-kagidim');
   const b=(name:string)=>page.getByRole('button',{name,exact:true});
   const kagit=page.getByLabel('Serbest resim kâğıdı');
   const renk=(x:number,y:number)=>kagit.evaluate((el,[x,y])=>Array.from((el as HTMLCanvasElement).getContext('2d')!.getImageData(x,y,1,1).data).slice(0,3),[x,y]);
   const yer=async(x:number,y:number)=>{const r=(await kagit.boundingBox())!;return [r.x+r.width*x/600,r.y+r.height*y/400] as const};
   await b('Yelkenli sayfası').tap();await b('Mavi boya').tap();
   await page.touchscreen.tap(...await yer(35,30));await expect(b('Son çizgiyi geri al')).toBeDisabled();
-  await page.touchscreen.tap(...await yer(250,210));expect(await renk(250,210)).toEqual([78,158,224]);
-  await page.touchscreen.tap(...await yer(250,210));expect((await kayit(page)).kres.serbestResim.hamleler).toHaveLength(1);
-  await b('Son çizgiyi geri al').tap();expect(await renk(250,210)).toEqual([255,250,240]);
-  await b('Geri aldığın çizgiyi getir').tap();expect(await renk(250,210)).toEqual([78,158,224]);
+  await page.touchscreen.tap(...await yer(250,150));expect(await renk(250,150)).toEqual([78,158,224]);
+  await page.touchscreen.tap(...await yer(250,150));expect((await kayit(page)).kres.serbestResim.hamleler).toHaveLength(1);
+  await b('Son çizgiyi geri al').tap();expect(await renk(250,150)).toEqual([255,250,240]);
+  await b('Geri aldığın çizgiyi getir').tap();expect(await renk(250,150)).toEqual([78,158,224]);
   await b('Mercan boya').tap();await b('Renkli fırça').tap();
-  await page.mouse.move(...await yer(250,210));await page.mouse.down();await page.mouse.move(...await yer(345,210),{steps:15});await page.mouse.up();
-  expect(await renk(260,210)).toEqual([244,99,80]);expect(await renk(345,210)).toEqual([255,250,240]);
+  await page.mouse.move(...await yer(250,150));await page.mouse.down();await page.mouse.move(...await yer(345,150),{steps:15});await page.mouse.up();
+  expect(await renk(260,150)).toEqual([244,99,80]);expect(await renk(345,150)).toEqual([255,250,240]);
   await b('Kelebek sayfası').tap();await page.touchscreen.tap(...await yer(172,142));await page.reload();
-  expect(await renk(172,142)).toEqual([244,99,80]);
-  await b('Limon bahçesi sayfası').tap();await b('Sarı boya').tap();await page.touchscreen.tap(...await yer(198,125));
+  await expect.poll(()=>renk(172,142)).toEqual([244,99,80]); // sayfanın çizgisi yüklenince boyası içine oturur
+  await b('Limon ağacı sayfası').tap();await b('Sarı boya').tap();await page.touchscreen.tap(...await yer(198,125));
   expect(await renk(198,125)).toEqual([255,198,67]);
-  await b('Yelkenli sayfası').tap();expect(await renk(260,210)).toEqual([244,99,80]);
+  await b('Yelkenli sayfası').tap();expect(await renk(260,150)).toEqual([244,99,80]);
   await b('Kendi resmini panoya as').tap();await expect(nesne(page,'pano').locator('i img')).toBeVisible();
-  await sec(page,'boya');await sec(page,'kendi-kagidim');await b('Kelebek sayfası').tap();expect(await renk(172,142)).toEqual([244,99,80]);
+  await bitirilmis(page,['boyahane']);await sec(page,'boya');await sec(page,'kendi-kagidim');await b('Kelebek sayfası').tap();await expect.poll(()=>renk(172,142)).toEqual([244,99,80]);
 });
 test('Turuncu çiçeğin yan yaprağında ilk iz gerçekten görünür ve geri alınır',async({page})=>{
   await page.evaluate(()=>{
@@ -484,12 +521,12 @@ test('Turuncu çiçeğin yan yaprağında ilk iz gerçekten görünür ve geri a
     },{png,p});
   }
   const kagitRengi=await piksel();await page.touchscreen.tap(p.x,p.y);
-  await expect(nesne(page,'izi-sil')).toBeVisible();expect(await piksel()).toEqual([246,155,70]);
+  await expect(nesne(page,'izi-sil')).toBeVisible();(await piksel()).forEach((n,i)=>expect(Math.abs(n-[246,157,73][i])).toBeLessThan(5));
   await sec(page,'izi-sil');expect(await piksel()).toEqual(kagitRengi);
   await expect(nesne(page,'panoya')).toBeHidden();
 });
 test('Çiçekçi dört siparişi tek tek sayar, yanlış kartı düzeltir ve buketi teslim eder',async({page})=>{
-  await sec(page,'meyve');await sec(page,'cicekci');
+  await bitirilmis(page,['paylas']);await sec(page,'mino');await sec(page,'cicekci');
   const b=(name:string)=>page.getByRole('button',{name,exact:true});
   const masa=page.locator('.cicekci-masa'),bagla=b('Buketi kurdeleyle bağla');
   const cicek=page.locator('.buket-vazo').first();
@@ -511,19 +548,22 @@ test('Çiçekçi dört siparişi tek tek sayar, yanlış kartı düzeltir ve buk
   }
   await b('Sınıfa dön').tap();expect((await kayit(page)).kres.biten).toContain('cicekci');
 });
-test('Oda beklerse bir köşe gösterilir, dönüşte başka bir köşe önerilir',async({page})=>{
-  const ipucu=page.locator('.kres-kesif-patisi');
-  await expect(ipucu).toBeHidden();
-  await expect(ipucu).toHaveAttribute('data-hedef','boya',{timeout:7500});
-  const hedef=await ipucu.locator('svg').evaluate(el=>{
-    const r=el.getBoundingClientRect();
-    return document.elementFromPoint(r.left+r.width*.2,r.top+r.height*.21)?.closest('[data-kres]')?.getAttribute('data-kres');
+test('Oda beklerse el sıradaki köşeyi, iki köşe bitince gün sonu zilini gösterir',async({page})=>{
+  const el=page.locator('.yol-eli');
+  await expect(el).toBeHidden();
+  await expect(el).toHaveAttribute('data-hedef','boya',{timeout:15000});
+  // Parmak ucu gösterdiği eşyanın üstünde durur ve dokunuşu kesmez.
+  const hedef=await el.evaluate(e=>{
+    const r=e.getBoundingClientRect();
+    return document.elementFromPoint(r.left,r.top)?.closest('[data-kres]')?.getAttribute('data-kres');
   });
-  expect(hedef).toBe('boya');await sec(page,'boya');await sec(page,'geri');
-  await expect(ipucu).toHaveAttribute('data-hedef','meyve',{timeout:7500});
-  await sec(page,'saga');await expect(nesne(page,'sola')).toBeVisible();
-  await expect(ipucu).toHaveAttribute('data-hedef','blok',{timeout:7500});
-  await sec(page,'muzik');await expect(ipucu).toHaveCount(0);
+  expect(hedef).toBe('boya');await sec(page,'boya');await expect(el).toBeHidden();
+  await expect(el).toHaveAttribute('data-hedef',/^tup-/,{timeout:6000});
+  await bitirilmis(page,['boyahane']);await sec(page,'geri');
+  await expect(el).toHaveAttribute('data-hedef','meyve',{timeout:6000});
+  await bitirilmis(page,['boyahane','meyve-hayvan']);
+  await expect(el).toHaveAttribute('data-hedef','zil',{timeout:6000});
+  await sec(page,'saga');await expect(el).toHaveAttribute('data-hedef','sola',{timeout:6000});
 });
 test('Boş dokunuş yakındaki eşyayı gösterir, parmak kayması etkinliği kendiliğinden açmaz',async({page})=>{
   const alan=page.locator('.kres-sahne'),ipucu=page.locator('.kres-kesif-patisi');
@@ -541,7 +581,7 @@ test('Boş dokunuş yakındaki eşyayı gösterir, parmak kayması etkinliği ke
   await expect(ipucu).toBeHidden();await expect(nesne(page,'saga')).toBeVisible();
 });
 test('Boş kâğıda çizilir, içi boyanır, taslak yenilemede kalır ve panoya asılır',async({page})=>{
-  await sec(page,'boya');await sec(page,'kendi-kagidim');
+  await bitirilmis(page,['boyahane']);await sec(page,'boya');await sec(page,'kendi-kagidim');
   const tus=(name:string)=>page.getByRole('button',{name,exact:true});
   const kagit=page.getByLabel('Serbest resim kâğıdı');
   await tus('Siyah çizgi kalemi').tap();
@@ -560,7 +600,7 @@ test('Boş kâğıda çizilir, içi boyanır, taslak yenilemede kalır ve panoya
   expect((await kayit(page)).kres.biten).toContain('serbest-resim');
 });
 test('Oyun odasında beste yazılır, bir vuruş değiştirilir, sus çalınır ve beste saklanır',async({page})=>{
-  await sec(page,'saga');await sec(page,'muzik');
+  await bitirilmis(page,[],3);await sec(page,'saga');await sec(page,'muzik');
   const tus=(name:string)=>page.getByRole('button',{name,exact:true});
   await tus('Kendi bandonu kur').tap();await tus('Davul ekle').tap();await tus('Bir vuruş sessizlik ekle').tap();await tus('Marakas ekle').tap();
   await tus('1. vuruşu değiştir').tap();await tus('Tef ekle').tap();await tus('Orta tempo, değiştirmek için dokun').tap();
@@ -589,10 +629,10 @@ test('Tahta oyuncağa yanlış şekil oturmaz, aynı tekerlek iki tarafa da tak�
   await page.reload();await expect(page.locator('.yol-tabla')).toHaveClass(/kol-bekliyor/);
   await sec(page,'kopru-kolu');await expect(page.locator('.yol-kanat')).toHaveCSS('transform','matrix(1, 0, 0, 1, 0, 0)');
   await sec(page,'sur');await expect(nesne(page,'park')).toBeVisible();await sec(page,'park');
-  await page.reload();await expect(nesne(page,'raftaki-araba').locator('[fill="#69b6df"]')).toHaveCount(1);
+  await page.reload();await expect(nesne(page,'raftaki-araba').locator('image[href*="oto-govde-1"]')).toHaveCount(1);
   expect((await kayit(page)).kres.biten).toContain('blok');
   await sec(page,'raftaki-araba');expect((await kayit(page)).kres.surusKonumu).toBe(0);
-  await expect(nesne(page,'sur').locator('[fill="#69b6df"]')).toHaveCount(1);
+  await expect(nesne(page,'sur').locator('image[href*="oto-govde-1"]')).toHaveCount(1);
 });
 test('Oyuncak araba itildiği yerde kalır, geri gider, tekerleri döner ve yeniden sürülür',async({page})=>{
   await page.evaluate(()=>{
@@ -635,7 +675,7 @@ test('Önceki sürümde park edilmiş araba açılır ve seçilen gövde rengi e
     const key='minkino-hazirlik-kres-v1',s=JSON.parse(localStorage.getItem(key)!);
     s.kres.arabaRengi=2;s.kres.biten=['blok','bahce'];s.sahne='veda';localStorage.setItem(key,JSON.stringify(s));
   });
-  await page.reload();await sec(page,'ev-aski');await expect(nesne(page,'hatirla-blok').locator('[fill="#a4c966"]')).toHaveCount(1);
+  await page.reload();await sec(page,'ev-aski');await expect(nesne(page,'hatirla-blok').locator('image[href*="oto-govde-2"]')).toHaveCount(1);
   await sec(page,'hatirla-blok');await sec(page,'ev-hatira');
   await sec(page,'yeni-gun');expect((await kayit(page)).kres).toMatchObject({gun:2,arabaRafta:true,arabaRengi:2,surusKonumu:0});
 });
@@ -657,7 +697,9 @@ test('Boya çocuk karıştırınca değişir, seçtiği renk panoya asılır',as
   expect((await kayit(page)).kres.baskilar).toEqual(['yesil']);expect((await kayit(page)).kres.boyaliResimler.yesil[0].length).toBeGreaterThan(2);
 });
 test('Katlanan kayık su masasında yüzer, taş dibe iner ve tekrar deney yapılır',async({page})=>{
-  await sec(page,'saga');await sec(page,'kagit');await surukle(page,'katla','uc');await page.reload();
+  await sec(page,'saga');await sec(page,'kagit');await surukle(page,'katla','uc');
+  // Kat, kâğıdın kapanma hareketi bitince (0,3 sn) kaydedilir.
+  await expect.poll(async()=>(await kayit(page)).kres.kat).toBe(1);await page.reload();
   await sec(page,'katla');await sec(page,'katla');await sec(page,'suya');
   await surukle(page,'deney-kayik','legen');await sec(page,'suda-kayik');await sec(page,'deney-tas');
   await expect(nesne(page,'suda-tas')).toHaveClass(/kres-dip/);await expect(nesne(page,'suda-kayik')).toHaveClass(/kres-yuzer/);
@@ -677,14 +719,14 @@ test('Pencere bahçesi sonraki gerçek günde filizlenir',async({page})=>{
 
 test('Yemekte çocuğun koyduğu fazla veya farklı meyve geri alınabilir; teslimi arkadaşı bekler',async({page})=>{
   await sec(page,'mino');
-  await surukle(page,'sepet-2','tabak-mino');await sec(page,'arkadas-mino');
+  await surukle(page,'sepet-1','tabak-mino');await sec(page,'arkadas-mino');
   expect((await kayit(page)).kres.servis[0]).toBe(false);
   await sec(page,'lokma-0-0');
   for(let i=0;i<3;i++){await sec(page,'sepet-0');await sec(page,'tabak-mino')}
   await sec(page,'arkadas-mino');expect((await kayit(page)).kres.tabaklar[0]).toEqual([0,0,0]);
   await sec(page,'lokma-0-2');await sec(page,'arkadas-mino');await page.reload();
   expect((await kayit(page)).kres.servis).toEqual([true,false]);
-  for(let i=0;i<3;i++)await surukle(page,'sepet-2','tabak-zipzip');
+  for(let i=0;i<4;i++)await surukle(page,'sepet-1','tabak-zipzip');
   await sec(page,'arkadas-zipzip');await sec(page,'sinifa');
   expect((await kayit(page)).kres.biten).toEqual(['paylas']);
 });

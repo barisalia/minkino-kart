@@ -1,14 +1,21 @@
 import { kalemYollari } from './yollar';
+// Kreşin boya kalemleri (Astra S31, 160×232, ucu yukarıda): iki derste aynı çizim
+import mercan from '../../assets/hazirlik/okul/kalem-0.webp';
+import turkuaz from '../../assets/hazirlik/okul/kalem-1.webp';
+import mor from '../../assets/hazirlik/okul/kalem-2.webp';
 
-const kalem = '<g class="uc" fill="#fc7656" stroke="#292722" stroke-width=".6">' +
-  '<path d="M0 0L1 -4 11 -20Q12 -21 14 -20L15 -19Q16 -18 15 -17L5 -2Z"/>' +
-  '<path d="M0 0L1 -4 5 -2Z" fill="#e9bb85"/><path d="M10 -18L14 -15" fill="none"/></g>';
+/** Albüm kartının kalem rengi düğmeleri; sıra kartlar.ts murekkepler ile aynı */
+export const kalemResimleri = [turkuaz, mercan, mor] as const;
 
-export function kalemiGoster(alan: HTMLElement, harf: string, hareket: boolean, ses?:{araliklar:number[][]; zaman:()=>number}): () => void {
+// Yazan kalem: ucu (dosyada 80,9) çizginin üstünde, gövdesi sağ yukarıda
+const kalem = '<g class="uc"><image href="' + turkuaz + '" width="160" height="232" transform="rotate(213) scale(.115) translate(-80 -9)"/></g>';
+
+export function kalemiGoster(alan: HTMLElement | SVGGElement, harf: string, hareket: boolean, ses?:{araliklar:number[][]; zaman:()=>number}): () => void {
   const yollar = kalemYollari(harf);
-  alan.innerHTML = '<svg viewBox="0 0 100 132" aria-label="Ceren’in ' + harf + ' örneği">' +
-    yollar.map(d => '<path class="ornek-yol" d="' + d + '"/>').join('') +
-    yollar.map(d => '<path class="ornek-kalem" d="' + d + '" pathLength="1"/>').join('') + kalem + '</svg>';
+  const cizim = yollar.map(d => '<path class="ornek-yol" d="' + d + '"/>').join('') +
+    yollar.map(d => '<path class="ornek-kalem" d="' + d + '" pathLength="1"/>').join('') + kalem;
+  alan.innerHTML = alan instanceof SVGGElement ? cizim :
+    '<svg viewBox="0 0 100 132" aria-label="Ceren’in ' + harf + ' örneği">' + cizim + '</svg>';
   const cizgiler = Array.from(alan.querySelectorAll<SVGPathElement>('.ornek-kalem'));
   const uc = alan.querySelector<SVGGElement>('.uc')!;
   if (!hareket) {

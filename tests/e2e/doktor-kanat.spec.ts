@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { suruklemeyiKes, vakaAc } from './doktor-vaka';
 
 // Minik Doktor · altıncı vaka "Polly'nin Karışık Kanadı" (doktor/src/vaka-kanat/). Asıl çizimler (Paket Doktor-Y6) gelene
 // kadar geliştirme sunucusunda geçici çizimlerle (?taslak) koşar: sekiz adım gerçek parmak hareketleriyle (yavaşça aç, çekip
@@ -28,7 +29,7 @@ test('kanat vakası: çizimler eksikken açılmaz, ekranda hiçbir görüntü yo
   await expect(kok).toHaveAttribute('data-oyun', 'kanat', { timeout: 30_000 });
   await expect(kok).toHaveAttribute('data-durum', /eksik|hazir/, { timeout: 30_000 });
   test.skip((await kok.getAttribute('data-durum')) === 'hazir', 'çizimler gelmiş');
-  await expect(kok.locator('img')).toHaveCount(0);
+  await expect(kok.locator('img:not(.dr-dugme)')).toHaveCount(0);
   await expect(kok.locator('.vk-sahne')).toHaveCount(0);
 });
 
@@ -37,14 +38,7 @@ for (const yas of ['2-3', '4', '5+']) {
     test.setTimeout(180_000);
     const hatalar: string[] = [];
     page.on('pageerror', e => hatalar.push(e.message));
-    const kok = page.locator('#doktor');
-    await page.goto('./doktor/index.html?oyun=kanat&test&yas=' + encodeURIComponent(yas));
-    await expect(kok).toHaveAttribute('data-durum', /eksik|hazir/, { timeout: 30_000 });
-    if ((await kok.getAttribute('data-durum')) === 'eksik') {
-      await page.goto('./doktor/index.html?oyun=kanat&test&taslak&yas=' + encodeURIComponent(yas));
-      await expect(kok).toHaveAttribute('data-durum', /eksik|hazir/, { timeout: 30_000 });
-    }
-    test.skip((await kok.getAttribute('data-durum')) === 'eksik', 'çizim yok');
+    const kok = await vakaAc(page, 'kanat', yas);
     const asamaNe = () => kok.getAttribute('data-asama');
     const asama = (a: string | RegExp, timeout = 15_000) => expect(kok).toHaveAttribute('data-asama', a, { timeout });
     const nokta = async (ad: string, i = 0) => (await K<Nokta | null>(page, 'nokta', ad, i))!;
@@ -66,6 +60,7 @@ for (const yas of ['2-3', '4', '5+']) {
 
     await kok.locator('.vk-canta').click({ force: true });
     await expect(kok.locator('.vk-hub .vk-kol-dugmesi')).toBeVisible();
+    await expect(kok.locator('.vk-hub .vk-kol-dugmesi')).toBeVisible({ timeout: 10_000 });
     await kok.locator('.vk-hub .vk-kol-dugmesi').click({ force: true });
     await asama('ac');
     for (const sec of ['.kn-uc', '.kn-sapka', '.vk-dok-aleti']) expect(await enKucukKenar(page, '#doktor ' + sec), sec).toBeGreaterThanOrEqual(64);
@@ -103,7 +98,10 @@ for (const yas of ['2-3', '4', '5+']) {
     await git(await nokta('bantSag', 0)); await git(await nokta('bantSol', 0), 10);
     await expect.poll(async () => (await sayim()).ters, { timeout: 2000 }).toBeGreaterThanOrEqual(1);
     for (let tur = 0; tur < 3 && (await asamaNe()) === 'tara'; tur++) for (let i = 0; i < S.hedefBant; i++) { await git(await nokta('bantSol', i), 4); await git(await nokta('bantSag', i), 20); }
-    await asama(yas === '2-3' ? 'cirp' : 'tuy'); await page.mouse.up();
+    // uzatma: tarama bitince parlayan üç tüyü say
+    await expect(page.locator('#doktor .kn-say').first()).toBeVisible({ timeout: 5000 }); await page.mouse.up();
+    for (let i = 0; i < 3; i++) { const b = page.locator('#doktor .kn-say').nth(i); const k = await b.boundingBox(); if (k) await page.mouse.click(k.x + k.width / 2, k.y + k.height / 2); await page.waitForTimeout(120); }
+    await asama(yas === '2-3' ? 'cirp' : 'tuy');
     expect((await sayim()).bant).toBe(S.hedefBant);
 
     // 4 · eğik tüyü çevirip oturt
@@ -123,7 +121,15 @@ for (const yas of ['2-3', '4', '5+']) {
     // 6 · askıyı kanadın altına koy; iki ucunu boynun arkasında birleştir
     await tut(await K<Nokta>(page, 'dugme', '.vk-dok-aleti[aria-label="Kanat askısı"]'));
     await git(await nokta('orta'), 10);
-    await asama('dugum'); await page.mouse.up();
+    await asama('dugum');
+    // Aşama açılır açılmaz iki uç da aynı karede dokunulabilir olmalı.
+    expect(await kok.locator('.kn-aski-ucu:visible').count()).toBe(2);
+    await page.mouse.up();
+    if (yas === '4') {
+      await tut(await K<Nokta>(page, 'dugme', '.kn-aski-ucu[aria-label="Askının sol ucu"]'));
+      await git(await nokta('boyun')); await suruklemeyiKes(page);
+      expect((await sayim()).bagli).toBe(0);
+    }
     for (const etiket of ['Askının sol ucu', 'Askının sağ ucu']) {
       await expect(kok.locator(`.kn-aski-ucu[aria-label="${etiket}"]`)).toBeVisible();
       await page.waitForTimeout(250);

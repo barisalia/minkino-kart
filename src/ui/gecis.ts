@@ -42,8 +42,11 @@ function perdeKur(): HTMLElement {
   return p;
 }
 
-/** Gelen sayfa: ilk ekran çizildikten sonra krem perde yumuşakça açılır (perde yoksa bir şey yapmaz). */
-export function sayfaAcildi(ekran?: HTMLElement) {
+/**
+ * Gelen sayfa: ilk ekran çizildikten sonra krem perde yumuşakça açılır (perde yoksa bir şey yapmaz).
+ * `gorunen`: gizli duran pozlar beklenmez, yalnız ekranda görünen resimler; o zaman sahne bütün gelsin diye daha uzun beklenebilir.
+ */
+export function sayfaAcildi(ekran?: HTMLElement, { enCok = 1200, gorunen = false } = {}) {
   const p = document.getElementById(PERDE_ID);
   if (!p) return;
   if (TEST_MODU) {
@@ -51,15 +54,18 @@ export function sayfaAcildi(ekran?: HTMLElement) {
     return;
   }
   // perde, ilk ekranın resimleri (img ve CSS arka planları) yüklenince açılır: sahne perdenin ardında
-  // sonradan bir anda belirmesin. En çok ~1.2 sn beklenir.
-  void Promise.race([resimleriBekle(ekran), new Promise((r) => setTimeout(r, 1200))]).then(() => perdeyiAc(p));
+  // sonradan bir anda belirmesin. En çok `enCok` ms (~1.2 sn) beklenir.
+  void Promise.race([resimleriBekle(ekran, gorunen), new Promise((r) => setTimeout(r, enCok))]).then(() => perdeyiAc(p));
 }
 
-async function resimleriBekle(ekran?: HTMLElement) {
+/** Ekrandaki resimler (img ve CSS arka planları) inip çözülene kadar bekler. `gorunen`: gizli ve ekran dışı olanlar beklenmez. */
+export async function resimleriBekle(ekran?: HTMLElement, gorunen = false) {
+  const disarida = (r: DOMRect) => r.top > innerHeight || r.bottom < 0 || r.left > innerWidth || r.right < 0;
   await new Promise((r) => requestAnimationFrame(() => r(null)));
   if (!ekran) return;
   const adresler = new Set<string>();
   for (const el of [ekran, ...ekran.querySelectorAll<HTMLElement>('*')]) {
+    if (gorunen && (!el.getClientRects().length || disarida(el.getBoundingClientRect()))) continue;
     if (el instanceof HTMLImageElement && el.src) adresler.add(el.currentSrc || el.src);
     for (const parca of [getComputedStyle(el).backgroundImage, getComputedStyle(el, '::before').backgroundImage, getComputedStyle(el, '::after').backgroundImage])
       for (const m of parca.matchAll(/url\(["']?([^"')]+)["']?\)/g)) if (!m[1].startsWith('data:')) adresler.add(m[1]);

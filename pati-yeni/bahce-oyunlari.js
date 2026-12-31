@@ -1,3 +1,5 @@
+import yildizResmi from '../assets/ingilizce/ui/yildiz.webp?url';
+export const puanYildizi=`<img class="puan-yildizi" src="${yildizResmi}" alt="" draggable="false">`;
 const yiyecekler = ['havuc','bezelye','yaprak'];
 const adlar = ['Havuç','Bezelye','Yaprak'];
 
@@ -8,7 +10,7 @@ export function bahceTahtasi(tip, art) {
    <span class="icerik">${art(id)}</span>${hafiza ? '<span class="ortu">'+art('yaprak')+'</span>' : ''}
   </button>`).join('');
  return `<div class="oyun-tahtasi bahce-oyunu" data-oyun="${tip}">
-  <span class="tur-izleri"><i></i><i></i><i></i></span><output class="tur-puani" aria-live="polite">★ 0 / 10</output>
+  <span class="tur-izleri"><i></i><i></i><i></i></span><output class="tur-puani" aria-live="polite">${puanYildizi} 0 / 10</output>
   <div class="bahce-kartlari">${kartlar}</div>
   <div class="hasat-sepeti">${art('bos-kase')}<span class="siparis">${yiyecekler.map(id=>art(id)).join('')}</span></div>
  </div>`;
@@ -43,7 +45,7 @@ export function bahceOyna(alan,bitir,ses,signal) {
   acik=false;ses();kart.classList.remove('kapali');kart.classList.add('buldu');
   const net=Math.max(1,(tur===2?4:3)-hata);toplam+=net;
   alan.querySelectorAll('.tur-izleri i')[tur].className='basarili';
-  alan.querySelector('output').textContent='★ '+toplam+' / 10';
+  alan.querySelector('output').innerHTML=puanYildizi+' '+toplam+' / 10';
   bekleme=setTimeout(()=>{if(++tur===3)bitir(toplam);else turAc();},700);
  }
  function temizle(){if(tutulan){tutulan.style.transform='';tutulan.classList.remove('tasiniyor');tutulan=null;}kase.classList.remove('yakin');}

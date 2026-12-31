@@ -3,8 +3,24 @@
 #doktor[data-oyun="bocek"]:not([data-asama="giris"]):not([data-asama="canta"]):not([data-asama="son"]) { background: #cfe9f7; }
 .bc-dal, .bc-kulak, .bc-yuva, .bc-pervaz { pointer-events: none; }
 .bc-yuva > .bc-bocek { pointer-events: none; }
+.bc-yaprak-ustu { z-index: 7; }
+.bc-guven[hidden] { display: none; }
+.bc-guven { pointer-events: none; }
 .bc-bocek { left: 0; top: 0; will-change: transform; }
-.bc-bocek > img { width: 100%; height: 100%; display: block; }
+.bc-bocek > img { width: 100%; height: 100%; display: block; transition: scale .22s ease; }
+.bc-bocek.bc-sayim > img { scale: 2; }
+.bc-benekler { inset: -75px; pointer-events: none; }
+.bc-benekler > img { opacity: 0; }
+.bc-benekler > .bc-sayildi { opacity: 1; }
+.bc-benekler > .bc-bekliyor { animation: bc-isik 1s ease-in-out infinite; }
+.bc-bocek.bc-hazir > img { animation: bc-havalan 1.35s ease-in-out infinite; }
+@keyframes bc-isik { 0%,100% { opacity: .18; } 50% { opacity: .72; } }
+@keyframes bc-havalan { 0%,60%,100% { translate: 0 0; } 30% { translate: 0 -42px; } }
+@media (prefers-reduced-motion: reduce) {
+  .bc-bocek.bc-hazir > img, .bc-benekler > .bc-bekliyor { animation: none; }
+  .bc-benekler > .bc-bekliyor { opacity: .5; }
+  .bc-bocek > img { transition: none; }
+}
 .bc-bocek[hidden], .bc-pervaz[hidden], .bc-bocek-dugmesi[hidden], .bc-selam[hidden], .bc-kulak-ucu[hidden], .bc-mercek[hidden] { display: none; }
 .bc-tutam-kati { pointer-events: none; }
 .bc-tutam { pointer-events: auto; border-radius: 50%; }

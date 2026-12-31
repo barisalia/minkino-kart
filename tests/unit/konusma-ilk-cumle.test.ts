@@ -122,6 +122,64 @@ describe('ilk cümle: kayıt varken robot ses yok (K1)', { timeout: 20000 }, () 
     expect(motor.calinan).toHaveLength(1);
     expect(bitti).toBe(true);
     expect(speak).not.toHaveBeenCalled();
+    expect(fetch).toHaveBeenCalledWith('./ses/manifest.json');
+    expect(fetch).toHaveBeenCalledWith('./ses/a.mp3');
+  });
+
+  it('İngilizce menü çevrilmiş başlığın kaydını kendi dizininden çalar', async () => {
+    vi.stubGlobal('localStorage', { getItem: (id: string) => id === 'minkino-dil' ? 'en' : null });
+    vi.mocked(fetch).mockResolvedValueOnce(Response.json({ dosyalar: { Activities: 'activities.mp3' } }));
+    const { konus, konusmaAni } = await yukle();
+    const okuma = konus('Etkinlikler');
+    await vi.advanceTimersByTimeAsync(50);
+    expect(konusmaAni()).toMatchObject({ kaynak: 'kayit', metin: 'Activities' });
+    expect(motor.calinan).toHaveLength(1);
+    expect(vi.mocked(fetch).mock.calls).toEqual([['./ses/en/manifest.json'], ['./ses/en/activities.mp3']]);
+    expect(speak).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(500);
+    await okuma;
+  });
+
+  it.each(['matematik/', 'deney/index.html', 'hazirlik/', 'muzik-odasi/', 'doktor/index.html'])('İngilizce %s ortak ses kitaplığına ulaşır', async (sayfa) => {
+    vi.stubGlobal('localStorage', { getItem: (id: string) => id === 'minkino-dil' ? 'en' : null });
+    vi.stubGlobal('location', { pathname: '/' + sayfa, search: '' });
+    vi.mocked(fetch).mockResolvedValueOnce(Response.json({ dosyalar: { 'Your turn!': 'your-turn.mp3' } }));
+    const { konus } = await yukle();
+    const okuma = konus('Your turn!');
+    await vi.advanceTimersByTimeAsync(550);
+    await okuma;
+    expect(vi.mocked(fetch).mock.calls).toEqual([['../ses/en/manifest.json'], ['../ses/en/your-turn.mp3']]);
+    expect(motor.calinan).toHaveLength(1);
+  });
+
+  it('aynı repliği söyleyen çocukların ve öğretmenin İngilizce kayıtlarını karıştırmaz', async () => {
+    vi.stubGlobal('localStorage', { getItem: (id: string) => id === 'minkino-dil' ? 'en' : null });
+    vi.stubGlobal('location', { pathname: '/hazirlik/index.html', search: '' });
+    vi.mocked(fetch).mockResolvedValueOnce(Response.json({ dosyalar: { 'La. La.': 'yedek.mp3' }, oyunlar: {
+      'hazirlik/kino': { dosyalar: { 'La. La.': 'kino/la.mp3' } },
+      'hazirlik/zipzip': { dosyalar: { 'La. La.': 'zipzip/la.mp3' } },
+      'hazirlik/ogretmen': { dosyalar: { 'La. La.': 'ogretmen/la.mp3' } },
+    }}));
+    const { konus } = await yukle();
+    for (const karakter of ['kino','zipzip','ogretmen']) {
+      const okuma = konus('La. La.', { karakter });
+      await vi.advanceTimersByTimeAsync(550);
+      await okuma;
+      expect(fetch).toHaveBeenLastCalledWith('../ses/en/'+karakter+'/la.mp3');
+    }
+    expect(motor.calinan).toHaveLength(3);
+    const { kayitVar } = await import('../../src/audio/kayit');
+    expect(kayitVar('La. La.', { karakter: 'lokum' })).toBe(false);
+  });
+
+  it('İngilizce kayıt bulunamadığında yedek dizinde de sadece İngilizce arar', async () => {
+    vi.stubGlobal('localStorage', { getItem: (id: string) => id === 'minkino-dil' ? 'en' : null });
+    vi.mocked(fetch).mockResolvedValue(new Response(null, { status: 404 }));
+    await yukle();
+    const { sesKokuAyarla, hamKayit } = await import('../../src/audio/kayit');
+    sesKokuAyarla('../ses', './ses/');
+    expect(await hamKayit('Activities')).toBeNull();
+    expect(vi.mocked(fetch).mock.calls).toEqual([['../ses/en/manifest.json'], ['./ses/en/manifest.json']]);
   });
 
   it.each(['running', 'suspended'] as const)('iPad: motor %s iken ilk kayıt doğrudan çalar ve durdurulabilir', async (state) => {
@@ -141,6 +199,26 @@ describe('ilk cümle: kayıt varken robot ses yok (K1)', { timeout: 20000 }, () 
     await okuma;
     expect(pause).toHaveBeenCalled();
     expect(speak).not.toHaveBeenCalled();
+  });
+
+  it.each([300, 2000])('iPad: bağlam yoksa reddedilen kayıt %i ms sonra ilk dokunuşta bir kez denenir', async gecikme => {
+    vi.stubGlobal('location', { protocol: 'capacitor:', search: '' });
+    const hedef = new EventTarget();
+    vi.stubGlobal('window', Object.assign(hedef, { speechSynthesis, SpeechSynthesisUtterance }));
+    motor.var = false;
+    const play = vi.fn().mockRejectedValueOnce(new Error('NotAllowedError')).mockResolvedValue(undefined);
+    vi.stubGlobal('Audio', vi.fn(function () { return { play, pause: vi.fn() }; }));
+    const { konus, sus } = await yukle();
+    const okuma = konus(KAYITLI);
+    await vi.advanceTimersByTimeAsync(manifestGecikme + gecikme);
+    expect(play).toHaveBeenCalledTimes(1);
+    hedef.dispatchEvent(new Event('pointerup'));
+    hedef.dispatchEvent(new Event('pointerup'));
+    await vi.advanceTimersByTimeAsync(20);
+    expect(play).toHaveBeenCalledTimes(2);
+    expect(speak).not.toHaveBeenCalled();
+    sus();
+    await okuma;
   });
 
   it('iPad: doğrudan oynatma reddedilirse aynı kaydı açık motorda çalar', async () => {

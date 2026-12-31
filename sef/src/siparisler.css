@@ -16,7 +16,6 @@
  .sef-restoran-kapisi:focus-visible .kapi-tabela,.sef-restoran-kapisi:hover .kapi-tabela{background:#d4f7cb}
 }
 .siparisler .siparis-karti { width:100%;height:100%; transform:none; border-radius:2.3cqh; box-shadow:0 .7cqh 0 #9a6948; }
-.siparisler .siparis-karti::before {inset:3% 3%;border-radius:1.7cqh;}
 .siparisler .kart-ad {font-size:clamp(11px,3.75cqh,29px); line-height:1.04;}
 .siparisler .yemek-fotografi {width:86%;height:71%; margin-top:.8cqh;}
 .siparisler .kart-misafir {width:17%;top:5%;left:5.5%;}
@@ -28,7 +27,7 @@
 .siparisler .sis {background:#e3f4ee;} .siparisler .sis .mandal {background:#79c5c4;}
 .siparisler .kart-devam,.siparisler .kart-yildiz {width:5.8cqh;height:5.8cqh;top:3%;right:2%;}
 .siparisler .siparis-karti[data-tarif]{display:grid;grid-template-rows:minmax(0,1fr) 26%;place-items:stretch;padding:0;overflow:hidden;background:var(--sef-kumanda-fonu, #fff9e8);border:max(1.5px,.4cqh) solid #4a3531}
-.siparisler .siparis-karti[data-tarif]::before,.siparisler .siparis-karti[data-tarif] .mandal{display:none}
+.siparisler .siparis-karti[data-tarif] .mandal{display:none}
 .siparisler .siparis-karti[data-tarif] .yemek-fotografi{grid-row:1;width:100%;height:100%;object-fit:cover;object-position:center;margin:0}
 .siparisler .siparis-karti[data-tarif] .kart-ad{grid-row:2;align-self:stretch;display:grid;align-content:center;max-width:none;padding:0 2px;background:var(--sef-kumanda-fonu, #fff9e8);border-top:1px solid #b69977;font-size:clamp(10px,3.13cqh,23px);line-height:1.03}
 .siparisler .siparis-karti[data-tarif] .kart-misafir{z-index:1;top:4px;left:4px;width:clamp(14px,4.4cqh,28px)}
@@ -44,7 +43,6 @@
 .kapi-icerisi .restoran-oyuncusu{--misafir-x:57%}
 .kapi-cercevesi{object-fit:fill}
 .siparisler .siparis-karti[data-tezgah]{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) 26%;place-items:stretch;overflow:hidden;padding:0;border:max(1.5px,.4cqh) solid #4a3531;background:var(--sef-kumanda-fonu, #ffe7bc)}
-.siparisler .siparis-karti[data-tezgah]::before{display:none}
 .siparisler .siparis-karti[data-tezgah]:nth-child(3n+1){background:var(--sef-kumanda-fonu, #fbe1c8)}
 .siparisler .siparis-karti[data-tezgah]:nth-child(3n+2){background:#dfebcc}
 .siparisler .siparis-karti[data-tezgah]:nth-child(3n){background:#e1e8f3}
@@ -81,3 +79,21 @@
 .tarif-tentesi i:nth-child(even){background:#ffda88}
 .tarif-bankosu{position:absolute;inset:91% 0 0;background:#72c5bf;border-top:2px solid #3c635f}
 .tarif-bankosu::before{content:'';position:absolute;inset:0 0 auto;height:19%;background:#94ded4;border-bottom:1px solid #4a938a}
+/* Tarif rafı ekranın tamamını kullanır: iPad'de kartlar uzar, uzun telefonda yanlarda boşluk kalmaz. */
+.mutfak-sahnesi[data-raf-ekrani]{width:100%;height:100%;height:100dvh;aspect-ratio:auto}
+.siparisler .siparis-karti[data-tarif]{grid-template-columns:minmax(0,1fr)}
+/* iPad'de kartlar dar kalmasın: kapı biraz incelir, kalan en kartlara gider, yemek kartı doldurur. */
+@media(max-aspect-ratio:3/2){
+  [data-raf-ekrani] .siparisler{left:29.5%;right:2.2%;bottom:11.5%;gap:2.6cqh 1.5cqw}
+  [data-raf-ekrani] .sef-restoran-kapisi{left:2.2%;right:73%}
+  [data-raf-ekrani] .siparisler .siparis-karti[data-tarif]{grid-template-rows:minmax(0,1fr) 23%}
+  [data-raf-ekrani] .siparisler .be-raf{grid-template-rows:minmax(0,1fr) 23%}
+  [data-raf-ekrani] .siparisler .siparis-karti[data-tarif] .yemek-fotografi{transform:scale(1.12)}
+}
+/* ISTEK-18 Bonus B9: Yatay telefonda sağ alt sayfa oku son tarif kartının üstüne binmez; etiketler net okunur. */
+@media(max-height:460px){
+  [data-raf-ekrani] .siparisler{inset:15.5% 2.5% max(16%, 62px) 32%;gap:2.4cqh 1.8cqw}
+  [data-raf-ekrani] .sef-restoran-kapisi{top:15.5%;bottom:max(16%, 62px);left:2.2%;right:70.5%}
+  [data-raf-ekrani] .siparisler .siparis-karti[data-tarif] .kart-ad{font-size:clamp(11.5px,3.35cqh,22px)}
+  [data-raf-ekrani] .kapi-tabela{padding:.8cqh 1.8cqh;bottom:4%;font-size:clamp(13px,4.2cqh,26px)}
+}

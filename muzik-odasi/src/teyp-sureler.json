@@ -1,0 +1,78 @@
+{
+  "kino-dans": {
+    "alkis": 6,
+    "adim": 3,
+    "w": 302,
+    "h": 413,
+    "kaynak": "ekip/film/ortak-poz-arsivi/karakter-hareketleri/yil-sonu/kino-dans",
+    "referans": "ekip/film/youtube-referans-2026-11-06/12-pasta-092.jpg",
+    "yon": "sag veya uc ceyrek",
+    "olcek": 0.85,
+    "temas": [
+      151,
+      409
+    ],
+    "sahne": [
+      438,
+      625
+    ],
+    "sira": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "ms": [
+      175,
+      108,
+      100,
+      207,
+      155,
+      104,
+      172,
+      175
+    ]
+  },
+  "zip-dans": {
+    "alkis": 2,
+    "adim": 4,
+    "w": 317,
+    "h": 422,
+    "kaynak": "ekip/film/ortak-poz-arsivi/karakter-hareketleri/yil-sonu/zip-dans",
+    "referans": "ekip/film/youtube-referans-2026-11-06/15-buldum-115.jpg",
+    "yon": "sola üç çeyrek",
+    "olcek": 0.85,
+    "temas": [
+      151,
+      417
+    ],
+    "sahne": [
+      1592,
+      625
+    ],
+    "sira": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "ms": [
+      152,
+      108,
+      100,
+      170,
+      180,
+      121,
+      147,
+      218
+    ]
+  }
+}

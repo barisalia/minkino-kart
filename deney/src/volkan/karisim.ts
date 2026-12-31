@@ -93,18 +93,68 @@ export const bilesenleri = (k: Karisim): readonly Renk[] => BILESEN[k];
 
 /** Ceren'in hedefi: istenen renk ve (5+ yaşta) kocaman köpük. */
 export type Hedef = { renk: Karisim; boy?: Boy };
+/** Ceren'in istediği ara renkler (üç ana rengin ikişer karışımı). */
+export const ARA_RENKLER: readonly Karisim[] = ['mor', 'yesil', 'turuncu'];
 /**
- * Yaşa göre tur (her girişte iki ya da üç volkan; "bir daha" denince sıradaki hedefler):
- * - 2–3 yaş: hedef yok, serbest; üç volkan, her renk sürpriz. Karbonat volkanda hazır.
- * - 4 yaş: iki ara renk (mor, yeşil; sonra turuncu, mor; …).
- * - 5+ yaş: bir ara renk, sonra kocaman (üç ölçek) bir ara renk.
+ * Bu oynayışın hedef sırası (yönetici 26 Kasım: her oynayışta Ceren başka renk istesin). Oyun sayacı sırayı döndürür (mor, yeşil,
+ * turuncu; sonra yeşil, turuncu, mor; …); çocuğun henüz yapmadığı renkler öne alınır, defterde yeni sayfa açılsın.
  */
-export function tur(yas: Yas, tekrar = 0): { hedefler: (Hedef | null)[]; karbonatHazir: boolean } {
-  const ara: Karisim[] = ['mor', 'yesil', 'turuncu'];
-  const a = ara[tekrar % 3], b = ara[(tekrar + 1) % 3];
+export function hedefSirasi(yapilan: readonly string[], oyun: number): Karisim[] {
+  const donmus = ARA_RENKLER.map((_, i) => ARA_RENKLER[(i + oyun) % ARA_RENKLER.length]);
+  const yeni = donmus.filter((r) => !yapilan.includes(r));
+  return [...yeni, ...donmus.filter((r) => yapilan.includes(r))];
+}
+/**
+ * Yaşa göre tur (her oynayışta üç tur: 14 Aralık, Barış "bu etkinliği biraz uzatın"; hedefler hedefSirasi'ndan):
+ * - 2–3 yaş: hedef yok, serbest; üç volkan, her renk sürpriz. Karbonat volkanda hazır.
+ * - 4 ve 5+ yaş: iki ara renk. İkinci turda çocuk seçer: "başka renk" ikinci rengi ister, "kocaman volkan" ikinci rengi üç
+ *   ölçek (Senaryo.hedef). Önceden 5+ yaşın ikinci hedefi hep üç ölçekti: "başka renk" de kocaman volkana dönüyordu.
+ */
+export function tur(yas: Yas, tekrar = 0, yapilan: readonly string[] = []): { hedefler: (Hedef | null)[]; karbonatHazir: boolean } {
+  const [a, b, c] = hedefSirasi(yapilan, tekrar);
   if (yas === 'minik') return { hedefler: [null, null, null], karbonatHazir: true };
-  if (yas === 'dort') return { hedefler: [{ renk: a }, { renk: b }], karbonatHazir: false };
-  return { hedefler: [{ renk: b }, { renk: a, boy: 3 }], karbonatHazir: false };
+  return { hedefler: [{ renk: a }, { renk: b }, { renk: c }], karbonatHazir: false };
+}
+
+/** 5+ yaş tahmini: üç ara renk karışık sırada (hedef de içinde). `r` 0–1 arası rastgele sayı üretir. */
+export function tahminSecenekleri(r: () => number = Math.random): Karisim[] {
+  const l = [...ARA_RENKLER];
+  for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; }
+  return l;
+}
+
+// ----- Deney Defteri: her yeni karışım kendi sayfası (yönetici 26 Kasım) -----
+/** Volkanın renk kaydı: kaç kez oynandı ve köpürtülen renkler (ilk yapılıştan sona, tekrarsız). */
+export const VOLKAN_RENK_ANAHTARI = 'minkino-volkan-renk-v1';
+export type VolkanKaydi = { oyun: number; renkler: Karisim[] };
+export function volkanKaydiTemiz(v: unknown): VolkanKaydi {
+  const o = (v && typeof v === 'object' ? v : {}) as { oyun?: unknown; renkler?: unknown };
+  const oyun = typeof o.oyun === 'number' && Number.isFinite(o.oyun) && o.oyun >= 0 ? Math.floor(o.oyun) : 0;
+  const renkler = Array.isArray(o.renkler) ? [...new Set(o.renkler.filter((x): x is Karisim => typeof x === 'string' && x in BOYA))] : [];
+  return { oyun, renkler };
+}
+export const renkEkle = (k: VolkanKaydi, r: Karisim): VolkanKaydi => (k.renkler.includes(r) ? k : { ...k, renkler: [...k.renkler, r] });
+/** Defter sayfası olan karışımlar ve sırası (ana renkler genel Volkan sayfasında). */
+export const SAYFA_RENKLERI: readonly Karisim[] = ['turuncu', 'yesil', 'mor', 'kahve'];
+const SAYFA_METNI: Record<string, { ad: string; bilim: string }> = {
+  turuncu: { ad: 'Turuncu köpük', bilim: 'Kırmızıyla sarı karışınca turuncu oldu!' },
+  yesil: { ad: 'Yeşil köpük', bilim: 'Sarıyla mavi karışınca yeşil oldu!' },
+  mor: { ad: 'Mor köpük', bilim: 'Kırmızıyla mavi karışınca mor oldu!' },
+  kahve: { ad: 'Kahverengi köpük', bilim: 'Üç renk birden karışınca kahverengi oldu!' },
+};
+export interface VolkanSayfaGirdisi { id: string; renk: Karisim; ad: string; bilim: string; ses: string; dolu: boolean }
+/**
+ * Defterin Volkan renk sayfaları: yapılan her karışım (ilk yapılış sırasıyla) dolu bir sayfa; ardından sıradaki yapılmamış ara renk
+ * boş ve gölgede (merak için; Mucit Panosu'ndaki gibi). Hiç karışım yapılmadıysa boş sayfa da yok. `eski`: minkino-volkan-v1'deki
+ * çıkartma renkleri (bu kayıttan önce yapılanlar da sayılır).
+ */
+export function volkanSayfaGirdileri(k: VolkanKaydi, eski: readonly string[] = []): VolkanSayfaGirdisi[] {
+  const yapilan = [...new Set([...eski, ...k.renkler])].filter((r): r is Karisim => SAYFA_RENKLERI.includes(r as Karisim));
+  const sayfa = (renk: Karisim, dolu: boolean): VolkanSayfaGirdisi => ({ id: 'volkan-' + renk, renk, ...SAYFA_METNI[renk], ses: 'df-c-volkan-' + renk, dolu });
+  const l = yapilan.map((r) => sayfa(r, true));
+  const siradaki = ARA_RENKLER.find((r) => !yapilan.includes(r));
+  if (l.length && siradaki) l.push(sayfa(siradaki, false));
+  return l;
 }
 /** Patlama hedefi tuttu mu (hedef yoksa her köpük olur). */
 export const tuttu = (h: Hedef | null, p: Patlama) => !h || (p.renk === h.renk && (!h.boy || p.boy >= h.boy));

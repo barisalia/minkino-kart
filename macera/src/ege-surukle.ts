@@ -1,9 +1,10 @@
 /**
  * Bölüm 2 elle yapılan işler: sürükle-bırak (hedefe bırakınca yerleşir, yanlışsa yavaşça geri kayar ve hedefe
- * parlayan bir iz çıkar), parmak ipucu (2 yanlışta ya da 12 sn'de) ve FLIP ile yer değiştirme.
+ * giden eli gösterir), parmak ipucu (2 yanlışta ya da 12 sn'de) ve FLIP ile yer değiştirme.
  * Sürüklenen eleman dünya içindedir (kamera ölçeğine göre düzeltilir); yalnız transform ile (translate).
  */
 import { h, sure, TEST_MODU } from '../../src/ui/dom';
+import EL from '../../assets/ortak/dugme/el.webp';
 import { EL_MS, HALE_MS, hale, YANLIS_HALE_MS } from './ipucu-sira';
 
 /** Ekran kutusunun (DOMRect) pay kadar büyütülmüş hâlinde nokta var mı */
@@ -47,11 +48,13 @@ export class Surukle {
     el.addEventListener('pointerdown', this.basla);
     el.addEventListener('pointermove', this.hareket);
     el.addEventListener('pointerup', this.bitir);
-    el.addEventListener('pointercancel', this.bitir);
+    el.addEventListener('pointercancel', this.iptal);
+    el.addEventListener('lostpointercapture', this.iptal);
   }
 
   private basla = (e: PointerEvent) => {
-    if (this.kapali || this.aktif !== null) return;
+    // yeni ilk parmak: eskisinin kalktığı duyulmamış olsa da eşya yeniden tutulur
+    if (this.kapali || !e.isPrimary || e.button !== 0) return;
     e.stopPropagation();
     e.preventDefault();
     this.aktif = e.pointerId;
@@ -75,7 +78,16 @@ export class Surukle {
     const dx = (e.clientX - this.bas.x) / this.olcek;
     const dy = (e.clientY - this.bas.y) / this.olcek;
     this.el.style.translate = `${dx}px ${dy}px`;
-    this.a.kaydir?.(e.clientX, e.clientY);
+    // yavaş cihazda bir kareye toplanan ara noktalar da sayılır: hızlı silme ve daireler boşa gitmez
+    const ara = e.getCoalescedEvents?.() ?? [];
+    for (const n of ara.length ? ara : [e]) this.a.kaydir?.(n.clientX, n.clientY);
+  };
+
+  private iptal = (e: PointerEvent) => {
+    if (this.aktif !== e.pointerId) return;
+    this.aktif = null;
+    this.el.classList.remove('tutuldu');
+    this.geri(240);
   };
 
   private bitir = (e: PointerEvent) => {
@@ -111,7 +123,8 @@ export class Surukle {
     this.el.removeEventListener('pointerdown', this.basla);
     this.el.removeEventListener('pointermove', this.hareket);
     this.el.removeEventListener('pointerup', this.bitir);
-    this.el.removeEventListener('pointercancel', this.bitir);
+    this.el.removeEventListener('pointercancel', this.iptal);
+    this.el.removeEventListener('lostpointercapture', this.iptal);
   }
 }
 
@@ -136,18 +149,10 @@ export async function tasi(el: HTMLElement, x: number, y: number, ms = 450, w?: 
     .finished.catch(() => undefined);
 }
 
-/** Yanlış bırakışta: elemandan hedefe parlayan kesikli iz (katman: mc-on, ekran koordinatı) */
+/** Yanlış bırakışta: el, elemandan hedefe bir kez gidip yolu gösterir (katman: mc-on, ekran koordinatı) */
 export function iz(katman: HTMLElement, a: DOMRect, b: DOMRect) {
-  const k = katman.getBoundingClientRect();
-  const x1 = a.left + a.width / 2 - k.left;
-  const y1 = a.top + a.height / 2 - k.top;
-  const x2 = b.left + b.width / 2 - k.left;
-  const y2 = b.top + b.height / 2 - k.top;
-  const el = h('div.eg-iz', {
-    html: `<svg width="100%" height="100%"><path d="M${x1} ${y1}Q${(x1 + x2) / 2} ${Math.min(y1, y2) - 60} ${x2} ${y2}" pathLength="100"/><circle cx="${x2}" cy="${y2}" r="${Math.max(24, Math.min(b.width, b.height) / 2.4)}"/></svg>`,
-  });
-  katman.append(el);
-  setTimeout(() => el.remove(), sure(1700));
+  const kaldir = parmak(katman, () => a, () => b);
+  setTimeout(kaldir, sure(1700));
 }
 
 /**
@@ -157,9 +162,7 @@ export function iz(katman: HTMLElement, a: DOMRect, b: DOMRect) {
 export function parmak(katman: HTMLElement, kaynak: () => DOMRect, hedef?: () => DOMRect): () => void {
   // ipucu sırasının 25 sn basamağı (Ipucu): el yerine hedefin üstünde yumuşak hale
   if (parmakKipi === 'hale') return hale(katman, kaynak);
-  const el = h('div.eg-parmak', {
-    html: '<svg viewBox="0 0 48 56"><path d="M18 4c3 0 5 2 5 5v17l3-1c2-6 11-4 10 2l4-1c3 0 5 3 4 6l-3 14c-1 5-5 8-10 8H21c-4 0-7-2-9-5L3 34c-2-3 1-7 5-5l5 4V9c0-3 2-5 5-5z" fill="#fff" stroke="#5a3617" stroke-width="3.5" stroke-linejoin="round"/></svg>',
-  });
+  const el = h('div.eg-parmak', {}, h('img', { src: EL, alt: '', draggable: 'false' }));
   katman.append(el);
   let dur = false;
   const k = () => katman.getBoundingClientRect();

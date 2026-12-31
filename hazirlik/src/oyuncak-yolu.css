@@ -1,24 +1,28 @@
-.oyuncak-yolu{position:absolute;inset:16% 2% 8%;display:grid;place-items:center;container-type:size}
-.yol-kadraj{position:relative;width:min(100cqw,240cqh);overflow:hidden}
+.oyuncak-yolu{position:absolute;inset:14% 1% 4%;display:grid;place-items:center;container-type:size}
+.yol-kadraj{position:relative;width:min(100cqw,277.78cqh);overflow:hidden}
 .yol-tabla{position:relative;touch-action:none}
-.yol-manzara,.yol-tabla button svg,.yol-park svg,.yol-tekrar img{display:block;width:100%;height:100%;pointer-events:none}
-.yol-manzara{position:absolute;inset:0}
+.yol-tabla button svg,.yol-park img,.yol-tekrar img{display:block;width:100%;height:100%;pointer-events:none}
+.yol-kat{position:absolute;display:block;object-fit:fill;pointer-events:none}.yol-on{z-index:2}
 .yol-arabasi,.yol-kolu,.yol-park,.yol-tekrar{position:absolute;display:block;padding:0;border:0;background:none;touch-action:none}
-.yol-arabasi{aspect-ratio:190 / 108;cursor:grab}
+.yol-arabasi{aspect-ratio:190 / 108;cursor:grab;z-index:1}
 .yol-arabasi:active{cursor:grabbing}
-.yol-kolu{width:9%;aspect-ratio:70/76;min-width:44px;transform:translateX(-12%);cursor:pointer}
+.yol-kolu{left:30%;bottom:9%;width:12.5%;aspect-ratio:1;min-width:64px;cursor:pointer;z-index:3}
 .yol-kolu:disabled{opacity:1;cursor:default}
-.yol-kanat{transform-origin:0 0;transform:rotate(var(--yol-kopru-acisi,-57deg))}
-.yol-mandali{transform-origin:23px 45px;transform:rotate(var(--yol-kol-acisi,0deg))}
+.yol-kol-kat{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.yol-kanat{transform-origin:3.6% 44.4%;transform:rotate(var(--yol-kopru-acisi,-57deg))}
+.yol-mandali{transform-origin:34.6% 55%;transform:rotate(var(--yol-kol-acisi,0deg))}
 .kopru-indi .yol-kanat{transform:rotate(0)}
 .kopru-indi .yol-mandali{transform:rotate(58deg)}
+.kres .yol-tabla:not(.kol-bekliyor) .yol-arabasi,.kres .kol-bekliyor .yol-kolu{filter:var(--hat)}
+.kres .araba-garajda .yol-arabasi{filter:none}
 .yol-tekrar,.yol-park{width:clamp(45px,9cqw,80px);aspect-ratio:1;bottom:-2%;z-index:2}
 .yol-tekrar{left:72%}.yol-park{right:1%}
 .oyuncak-yolu button[hidden]{display:none}
 .kres-araba-boyasi svg{max-width:100%;max-height:100%;overflow:visible}
 @media(max-aspect-ratio:1/1){
   .oyuncak-yolu{inset:22% 1.5% 19%}
-  .yol-kadraj{width:min(100cqw,108.75cqh)}
+  .yol-kadraj{width:min(100cqw,140.28cqh)}
+  .yol-kolu{width:11%}
   .yol-tekrar,.yol-park{width:clamp(48px,13cqw,80px);bottom:-4%}
 }
 @media(prefers-reduced-motion:no-preference){

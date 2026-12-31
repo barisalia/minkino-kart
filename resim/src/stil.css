@@ -1,0 +1,45 @@
+* { box-sizing: border-box; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; overflow: clip; overscroll-behavior: none; background: #e0d7ef; }
+#oda { position: fixed; left: 0; top: 0; width: 100%; height: 100%; overflow: hidden; overflow: clip; background: #fcf5e0; touch-action: none; transform-origin: 0 0; }
+#duvar, #masa { position: absolute; left: 0; right: 0; pointer-events: none; }
+#duvar { top: 0; border-style: solid; border-color: transparent; border-image-repeat: stretch; }
+#masa { bottom: 0; background-size: 100% 100%; }
+#sahne { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
+#sahne > * { position: absolute; left: 0; top: 0; }
+#sahne img, #sahne canvas { display: block; -webkit-user-drag: none; }
+button { appearance: none; border: 0; padding: 0; margin: 0; background: transparent; cursor: pointer; touch-action: none; outline: none; }
+
+/* Dokunulan her parçanın arkasında kendi biçiminde beyaz + pembe hat durur; sırası gelince parlar. */
+.parca { transform-origin: 50% 50%; will-change: transform; }
+.parca > * { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
+.parca > .hat { opacity: 0; transition: opacity .18s ease-out; }
+.parca.parla > .hat { animation: parla 1.15s ease-in-out infinite; }
+.parca.parla.sirali > .hat { animation: parla-sira calc(var(--kac, 4) * .6s) ease-in-out calc(var(--sira) * .6s) infinite; }
+.parca.basili > .hat, .parca.parla.sirali.basili > .hat { opacity: 1; animation: none; }
+[data-kagit] > .hat { opacity: 0; }
+[data-kagit] > .hat.parla { animation: parla 1.15s ease-in-out infinite; }
+/* Aynı anda tek yer çağırır: önce kâğıt, kâğıtta iş yokken kulak, ikisi de susunca masa. El bir şeyi gösterirken öbürleri yanmaz. */
+[data-cagri=el] > .parca.parla:not(.basili) > .hat, [data-cagri=kagit] > .parca.parla:not(.basili) > .hat, [data-cagri=kulak] > .parca.parla:not(.basili) > .hat, [data-cagri=kulak] > [data-kagit] > .hat.parla { animation: none; opacity: 0; }
+.parca > .ic { transition: scale .16s ease-out; }
+.parca.basili > .ic { scale: 1.07; }
+@keyframes parla { 0%, 100% { opacity: 0; } 45%, 62% { opacity: 1; } }
+.davet { animation: davet 1.5s ease-in-out infinite; }
+@keyframes davet { 0%, 74%, 100% { opacity: 0; } 10%, 64% { opacity: 1; } } /* yarı saydam kalmaz: solgunken boyanmış yerde ikinci hat gibi görünüyordu */
+@keyframes parla-sira { 0%, 32%, 100% { opacity: 0; } 11%, 20% { opacity: 1; } }
+
+/* Dokunulabilen canlı ve dostlar: hat, çizimin kendi biçiminden çıkar (hat.ts), canlının hemen arkasında yanıp söner. */
+.canli-hat { opacity: 0; pointer-events: none; }
+.canli-hat.yan { animation: parla 1.15s ease-in-out infinite; }
+.canli-hat.yan.sirali { animation: parla-sira calc(var(--kac, 4) * .6s) ease-in-out calc(var(--sira) * .6s) infinite; }
+.canli-hat.bas { opacity: 1; animation: none; }
+
+.sessiz { pointer-events: none; }
+.gizli { visibility: hidden; }
+
+/* Köşedeki canlı düğmeler (dugmeler.ts) */
+#ev, #dinle { --cd: var(--dugme, clamp(54px, 13.2vmin, 118px)); position: absolute; z-index: 40; top: max(1.6vmin, env(safe-area-inset-top)); }
+#ev { left: max(1.6vmin, env(safe-area-inset-left)); }
+#dinle { right: max(1.6vmin, env(safe-area-inset-right)); }
+
+#el { z-index: 60; width: 150px; margin: -4px 0 0 -66px; pointer-events: none; opacity: 0; transition: opacity .2s; }
+#el.acik { opacity: 1; }

@@ -11,7 +11,7 @@ import { baglam, sesMotorunuAc } from '../../src/audio/motor';
 export type KulakDurumu = 'kapali' | 'aciliyor' | 'hazir' | 'yok';
 
 class KulakSinifi {
-  private mik = new Mikrofon();
+  private mik: Mikrofon | null = null;
   durum: KulakDurumu = 'kapali';
   /** detektörler bu nesneyi paylaşır: taban güncellenince hepsi görür */
   readonly ayar: Ayar = { taban: -62, duyarlilik: 0, kare: 1024 / 48000 };
@@ -37,27 +37,39 @@ class KulakSinifi {
       this.durumYap('yok');
       return false;
     }
+    // Her istek ayrı bir akışa sahip. Eski bir izin yanıtı yeni oyunun mikrofonuna dokunamaz.
+    this.mik?.kapat();
+    const mik = new Mikrofon();
+    this.mik = mik;
     this.durumYap('aciliyor');
     try {
       const ctx = sesMotorunuAc() ?? baglam();
-      await this.mik.ac({ yankiIptal: false, gurultuBastir: false, otoSeviye: false }, ctx);
+      await mik.ac({ yankiIptal: false, gurultuBastir: false, otoSeviye: false }, ctx);
     } catch {
+      mik.kapat();
+      if (this.mik !== mik) return false;
+      this.mik = null;
       this.durumYap('yok');
       return false;
     }
-    this.ayar.kare = this.mik.kareSuresi;
+    if (this.mik !== mik) {
+      mik.kapat();
+      return false;
+    }
+    this.ayar.kare = mik.kareSuresi;
     const olcer = new OrtamOlcer();
     await new Promise<void>((coz) => {
       const bitis = performance.now() + 1100;
-      this.mik.onKare = (o) => {
+      mik.onKare = (o) => {
         olcer.ekle(o);
         if (performance.now() > bitis && olcer.hazir) coz();
       };
       setTimeout(coz, 2500);
     });
+    if (this.mik !== mik) return false;
     this.ayar.taban = Math.min(-35, olcer.taban);
-    this.mik.onKare = (o) => this.kare(o);
-    this.mik.onHam = (g) => this.hamDinleyici?.(g);
+    mik.onKare = (o) => { if (this.mik === mik) this.kare(o); };
+    mik.onHam = (g) => { if (this.mik === mik) this.hamDinleyici?.(g); };
     this.durumYap('hazir');
     return true;
   }
@@ -103,14 +115,20 @@ class KulakSinifi {
 
   /** Mikrofonsuz (dokunarak) oyna */
   mikrofonsuz() {
-    this.mik.kapat();
+    this.kapat();
     this.durumYap('yok');
   }
 
   kapat() {
-    this.mik.kapat();
+    this.mik?.kapat();
+    this.mik = null;
     this.dinleyici = null;
-    if (this.durum === 'hazir') this.durumYap('kapali');
+    this.hamDinleyici = null;
+    this.dinliyor = false;
+    this.seviye = 0;
+    this.son = [];
+    this.sayac = 0;
+    if (this.durum !== 'yok') this.durumYap('kapali');
   }
 }
 

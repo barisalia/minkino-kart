@@ -12,8 +12,8 @@ export type Lokma = { id: string; ad: string; ses: string; resim?: string; harf?
 export type Tabak = { kartlar: Lokma[]; hedefler: string[]; siraIle: boolean; etiket: string; soru: string; sesler: string[] };
 const kucult = (s:string) => s.toLocaleLowerCase('tr');
 const buyut = (s:string) => s.toLocaleUpperCase('tr');
-// Üçü de doğru bir adlandırma olur: jet bir uçak, vapur bir gemi, uskumru bir balıktır.
-const karisabilenResimler: Record<string,string> = { Jet:'Uçak', Vapur:'Gemi', Uskumru:'Balık', Öküz:'İnek' };
+// İkisi de doğru bir adlandırma olur: jet bir uçak, vapur bir gemidir.
+const karisabilenResimler: Record<string,string> = { Jet:'Uçak', Vapur:'Gemi' };
 
 function karistir<T>(liste:T[], rastgele:()=>number) {
   const s = [...liste];
@@ -21,8 +21,8 @@ function karistir<T>(liste:T[], rastgele:()=>number) {
   return s;
 }
 
-export function resimTabaklari(ders:Ders,rastgele=Math.random):Tabak[] {
-  const havuz:Lokma[]=[...kartlar,...baskaOrnekler,...ekKutuKartlari].map(k=>({id:k.id,ad:k.ad,resim:k.gorsel,ses:'lokma-'+k.ses}));
+export function oburHavuzu():Lokma[] {
+  const havuz:Lokma[]=[...kartlar,...baskaOrnekler,...ekKutuKartlari].map(k=>({id:k.id,ad:k.ad,resim:k.gorsel,ses:k.ses.startsWith('pano-')?k.ses:'lokma-'+k.ses}));
   havuz.push({id:'deve',ad:'Deve',resim:deve,ses:'obur-kart-deve'},
     {id:'domates',ad:'Domates',resim:domates,ses:'pano-ad-domates'},
     {id:'dondurma',ad:'Dondurma',resim:dondurma,ses:'obur-kart-dondurma'});
@@ -31,6 +31,11 @@ export function resimTabaklari(ders:Ders,rastgele=Math.random):Tabak[] {
     if (havuz.some(k=>k.ad===ad)) continue;
     havuz.push({id:'hayvan-'+harf,ad,resim:aileResmi(harf,false),ses:'aile-'+harf.codePointAt(0)+'-2'});
   }
+  return havuz;
+}
+
+export function resimTabaklari(ders:Ders,rastgele=Math.random):Tabak[] {
+  const havuz = oburHavuzu();
   const uyar=(ad:string,harf:string)=>harf==='Ğ'?kucult(ad).includes('ğ'):buyut(ad).startsWith(harf);
   const ilk=havuz.find(k=>k.id===ders.id)!;
   // Obur yalnız 2–3 yaşın dersinde çıkar (çift numaralı harfler; 4 ve 5+ derste Resimde Bul): 3 tabak yeter

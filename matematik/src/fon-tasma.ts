@@ -5,8 +5,11 @@
  * - Üst ve alt (iPad 4:3): fonun kendi kenar satırı uzar. Gökyüzü yukarı, çimen ve zemin aşağı devam eder. Kenar
  *   satırı koyu bir kontur çizgisiyse (en alttaki çerçeve çizgisi gibi) birkaç satır içeriden alınır.
  * - Sol ve sağ (geniş telefon): fonun kendi kenarı aynalanır (çiçek, çimen, duvar sürer; çizgi uzamaz).
+ *   Yaprak, perde, pencere gibi parçalar fon-ayna.ts'teki aralıklarda çizimin kendisiyle aynalanır.
  * Yeni çizim yok: yalnız fonun kendi pikselleri. Fon yoksa bantlar sahnenin zemin rengini alır.
  */
+import { araligiDoldur, aynaKur, aynasi } from './fon-ayna';
+
 const SINIF = 'fon-tasma';
 type Bantlar = { ust: HTMLElement; alt: HTMLElement; sol: HTMLElement; sag: HTMLElement };
 
@@ -45,6 +48,29 @@ export function cizgileriAt(rgba: Uint8ClampedArray, R: number): Uint8ClampedArr
 }
 
 /**
+ * Süzgeçten geniş olduğu için kurtulan koyu parçalar (raf çerçevesi, ağaç gövdesinin gölgesi) bant uzayınca siyah şerit
+ * olarak akıyordu (14 Aralık, kule masası): koyu her parça iki yanındaki en yakın açık rengi alır.
+ */
+export function koyuSeritleriAt(rgba: Uint8ClampedArray, esik = 70): Uint8ClampedArray<ArrayBuffer> {
+  const W = rgba.length / 4;
+  const cikti = new Uint8ClampedArray(new ArrayBuffer(rgba.length));
+  cikti.set(rgba);
+  const koyu = (x: number) => (rgba[x * 4] + rgba[x * 4 + 1] + rgba[x * 4 + 2]) / 3 < esik;
+  for (let x = 0; x < W; x++) {
+    if (!koyu(x)) continue;
+    let j = x;
+    while (j + 1 < W && koyu(j + 1)) j++;
+    // Satırın çoğu koyuysa (gece sahnesi) bu bir şerit değil, fonun kendisi.
+    if (j - x < W * 0.12) for (let i = x; i <= j; i++) {
+      const s = x === 0 ? j + 1 : j === W - 1 ? x - 1 : i - x < j - i ? x - 1 : j + 1;
+      cikti.set(rgba.subarray(s * 4, s * 4 + 4), i * 4);
+    }
+    x = j;
+  }
+  return cikti;
+}
+
+/**
  * Satırı yatayda yumuşatır (kayan ortalama, yarıçap R): ortanca süzgeçten kalan yaprak, sap gibi dar renk şeritleri
  * komşu renge yumuşakça karışır; bant uzayınca köşede keskin dikey bloklar kalmaz. Renkler satırın kendi renklerinin
  * ortalamasıdır; düz kenarda (gökyüzü, duvar, zemin) hiçbir şey değişmez.
@@ -60,6 +86,48 @@ export function yumusat(rgba: Uint8ClampedArray, R: number): Uint8ClampedArray<A
     while (a < ilk) { for (let k = 0; k < 4; k++) top[k] -= rgba[a * 4 + k]; a++; }
     const n = b - a + 1;
     for (let k = 0; k < 4; k++) cikti[x * 4 + k] = Math.round(top[k] / n);
+  }
+  return cikti;
+}
+
+/**
+ * Düz duvar ya da zeminde kalan belli belirsiz ton izlerini siler (14 Aralık: iPad'de yaş ekranının duvarı ve zemini
+ * dikey şerit şerit uzuyordu). Geniş ortalamadan farkı esik'ten küçük olan piksel geniş ortalamanın rengini alır; perde,
+ * çimen, yaprak gibi gerçek renk sınırları olduğu gibi kalır.
+ */
+export function izleriSil(rgba: Uint8ClampedArray, R: number, esik = 7): Uint8ClampedArray<ArrayBuffer> {
+  const genis = yumusat(rgba, R);
+  const cikti = new Uint8ClampedArray(new ArrayBuffer(rgba.length));
+  cikti.set(rgba);
+  for (let i = 0; i < rgba.length; i += 4) {
+    let fark = 0;
+    for (let k = 0; k < 3; k++) fark = Math.max(fark, Math.abs(rgba[i + k] - genis[i + k]));
+    if (fark < esik) cikti.set(genis.subarray(i, i + 4), i);
+  }
+  return cikti;
+}
+
+/**
+ * Yan bantta ufuk çizgisini korur (14 Aralık: telefonda volkan tezgâhının kenar çizgisi iki yanda kesiliyordu). İki geniş
+ * renk alanını ayıran ince koyu çizgi (duvar ile masa arası) süzülmüş sütuna geri konur; iki yanı aynı renk olan yaprak, sap
+ * çizgileri silinmiş kalır. ham: kenar sütunu, suzulen: süzgeçten çıkmış hâli, pay: sınırın yumuşatma payı.
+ */
+export function ufukCizgileri(ham: Uint8ClampedArray, suzulen: Uint8ClampedArray, pay: number, enKalin = 14): Uint8ClampedArray<ArrayBuffer> {
+  const N = ham.length / 4;
+  const cikti = new Uint8ClampedArray(new ArrayBuffer(ham.length));
+  cikti.set(suzulen);
+  const koyu = (i: number) => (ham[i * 4] + ham[i * 4 + 1] + ham[i * 4 + 2]) / 3 < 90;
+  for (let i = 0; i < N; i++) {
+    if (!koyu(i)) continue;
+    let j = i;
+    while (j + 1 < N && koyu(j + 1)) j++;
+    const ust = i - pay * 2, alt = j + pay * 2;
+    if (j - i < enKalin && ust >= 0 && alt < N) {
+      let fark = 0;
+      for (let k = 0; k < 3; k++) fark = Math.max(fark, Math.abs(suzulen[ust * 4 + k] - suzulen[alt * 4 + k]));
+      if (fark > 24) for (let y = i - pay; y <= j + pay; y++) cikti.set(ham.subarray(y * 4, y * 4 + 4), y * 4);
+    }
+    i = j;
   }
   return cikti;
 }
@@ -100,23 +168,24 @@ async function kenarSatirlari(adres: string): Promise<{ ust: string; alt: string
   // perde, duvar, zemin gibi geniş alanların sınırı keskin kalır. Ardından %0,4'lük (7 px) yumuşatma yalnız sınırları
   // pürüzsüzleştirir (22 Kasım: geniş ortalama perde kenarını bulanıklaştırıyordu).
   const R = Math.max(3, Math.round(W * 0.03)), Y = Math.max(2, Math.round(W * 0.004));
-  const serit = (satir: number) => {
+  const serit = (satir: number, duz?: readonly [number, number]) => {
     const s = document.createElement('canvas');
     s.width = W;
     s.height = 1;
-    const ham = veri.data.subarray(satir * W * 4, (satir + 1) * W * 4);
-    s.getContext('2d')!.putImageData(new ImageData(yumusat(cizgileriAt(ham, R), Y), W, 1), 0, 0);
+    const kenar = veri.data.subarray(satir * W * 4, (satir + 1) * W * 4), ham = duz ? araligiDoldur(kenar, duz) : kenar;
+    s.getContext('2d')!.putImageData(new ImageData(izleriSil(yumusat(koyuSeritleriAt(cizgileriAt(cizgileriAt(ham, R), R * 2)), Y), R * 2), W, 1), 0, 0);
     return s.toDataURL('image/png');
   };
-  const sonuc = { ust: serit(ustSatir), alt: serit(altSatir) };
+  const ayna = aynasi(adres), sonuc = { ust: serit(ustSatir, ayna?.ust?.duz), alt: serit(altSatir, ayna?.alt?.duz) };
   onbellek.set(adres, sonuc);
   return sonuc;
 }
 
 const sutunBellegi = new Map<string, { sol: string; sag: string }>();
+/** hamca: kenarı dümdüz oda (duvar, süpürgelik, zemin) süzülmez, ince süpürgelik bantta da sürer. */
 /** Fonun sol ve sağ kenar sütunu, 1 piksel genişlikte (yan bant bunu enine uzatır; satırlarla aynı süzgeçler). */
-async function kenarSutunlari(adres: string): Promise<{ sol: string; sag: string } | null> {
-  const hazir = sutunBellegi.get(adres);
+async function kenarSutunlari(adres: string, hamca = false): Promise<{ sol: string; sag: string } | null> {
+  const anahtar = (hamca ? 'ham ' : '') + adres, hazir = sutunBellegi.get(anahtar);
   if (hazir) return hazir;
   const img = new Image();
   img.src = adres;
@@ -139,13 +208,16 @@ async function kenarSutunlari(adres: string): Promise<{ sol: string; sag: string
     const e = document.createElement('canvas');
     e.width = 1;
     e.height = H;
-    e.getContext('2d')!.putImageData(new ImageData(yumusat(cizgileriAt(ham, R), Y), 1, H), 0, 0);
+    e.getContext('2d')!.putImageData(new ImageData(hamca ? ham : ufukCizgileri(ham, izleriSil(yumusat(cizgileriAt(ham, R), Y), R * 2), Y + 2), 1, H), 0, 0);
     return e.toDataURL('image/png');
   };
   const sonuc = { sol: serit(0), sag: serit(1) };
-  sutunBellegi.set(adres, sonuc);
+  sutunBellegi.set(anahtar, sonuc);
   return sonuc;
 }
+
+/** Bir fonun bantlarını ekrana gelmeden hesaplar: sahne açılınca kenarlar aynı karede dolar. */
+export const bantlariHazirla = (adres: string) => Promise.all([kenarSatirlari(adres), kenarSutunlari(adres)]);
 
 function adresi(bg: string): string | null {
   const m = /url\(["']?(.*?)["']?\)/.exec(bg);
@@ -174,9 +246,10 @@ function dersSeridi(sahne: HTMLElement) {
 
 /**
  * Bantları kurar ve sahnenin fonunu izler. yanlar: 'ayna' (varsayılan; çiçek, perde sürer) ya da 'uzat' (kenar sütunu
- * enine uzar; kenarda kule, pencere gibi tek bir nesne olan fonlarda ikinci bir kopya görünmesin diye; Deneyler parkuru).
+ * enine uzar; kenarda kule, pencere gibi tek bir nesne olan fonlarda ikinci bir kopya görünmesin diye; Deneyler parkuru)
+ * ya da 'ham' (uzat gibi, süzgeçsiz: kenarı düz renk olan fonda masa çizgisi ve ton birebir sürer; Volkan).
  */
-export function fonTasmasiKur(sahne: HTMLElement, ayar: { yanlar?: 'ayna' | 'uzat' } = {}) {
+export function fonTasmasiKur(sahne: HTMLElement, ayar: { yanlar?: 'ayna' | 'uzat' | 'ham' } = {}) {
   dersSeridi(sahne);
   const yap = (yon: string) => {
     const e = document.createElement('div');
@@ -186,25 +259,42 @@ export function fonTasmasiKur(sahne: HTMLElement, ayar: { yanlar?: 'ayna' | 'uza
     return e;
   };
   const b: Bantlar = { ust: yap('ust'), alt: yap('alt'), sol: yap('sol'), sag: yap('sag') };
+  // Volkan'da tek piksellik kenarı bant enine büyütmek, uçlardaki yarı saydam
+  // örnekleri de büyütüyor. Kendi ekseninde 1 px tekrarla, öteki ekseni sahneye uydur.
+  const ham = ayar.yanlar === 'ham';
+  if (ham) {
+    for (const e of [b.ust, b.alt]) {
+      e.style.backgroundSize = '100% 1px';
+      e.style.backgroundRepeat = 'repeat-y';
+    }
+    for (const e of [b.sol, b.sag]) e.style.backgroundRepeat = 'repeat-x';
+  }
   let sira = 0;
   const guncelle = async () => {
     const no = ++sira;
     const adres = adresi(sahne.style.backgroundImage || '');
     const zemin = getComputedStyle(sahne).backgroundColor;
     for (const e of Object.values(b)) e.style.backgroundColor = zemin;
+    aynaKur(b.ust, adres, 'ust');
+    aynaKur(b.alt, adres, 'alt');
     if (!adres) {
       for (const e of Object.values(b)) e.style.backgroundImage = 'none';
       return;
     }
-    const uzat = ayar.yanlar === 'uzat';
-    // Yanlar: aynada fonun kendisi (CSS'te scale -1 1); uzatmada kenar sütunu.
-    if (!uzat) b.sol.style.backgroundImage = b.sag.style.backgroundImage = 'url("' + adres + '")';
-    const [satirlar, sutunlar] = await Promise.all([kenarSatirlari(adres), uzat ? kenarSutunlari(adres) : null]);
+    const pencereli = !!sahne.querySelector(':scope > .bd-pencereye');
+    const uzat = ayar.yanlar === 'uzat' || ayar.yanlar === 'ham' || sahne.dataset.ekran === 'domino' || sahne.dataset.ekran === 'su-olcusu' || pencereli;
+    // Bu odalarda kenardaki pencerenin ikinci kopyası oluşmasın.
+    if (!uzat) for (const e of [b.sol,b.sag]) {
+      e.style.removeProperty('scale');
+      e.style.removeProperty('background-size');
+      e.style.backgroundImage = 'url("' + adres + '")';
+    }
+    const [satirlar, sutunlar] = await Promise.all([kenarSatirlari(adres), uzat ? kenarSutunlari(adres, pencereli || ayar.yanlar === 'ham') : null]);
     if (no !== sira) return;
     if (uzat) {
       for (const [e, s] of [[b.sol, sutunlar?.sol], [b.sag, sutunlar?.sag]] as const) {
         e.style.scale = '1';
-        e.style.backgroundSize = '100% 100%';
+        e.style.backgroundSize = ham ? '1px 100%' : '100% 100%';
         e.style.backgroundImage = s ? 'url("' + s + '")' : 'none';
       }
     }

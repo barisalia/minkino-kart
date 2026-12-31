@@ -1,14 +1,13 @@
 
 import { adSesi, heceler, panoSesiMi, parcaSesi, panoAdi, panoResmi } from './pano-sozcukleri';
 import { yeniPano, turuGetir, turuSakla, panoyuTamamla, panoyuBirak, type PanoTuru } from './hece-pano-kaydi';
-import { heceKulakKur } from './hece-kulak';
-import { resim } from './resimler';
 import { oyunSesi } from './oyun-sesi';
 import { bosBekleyici } from './bos-bekle';
 import { cerenSustur, cerenYuzu } from './konusma-dersi';
 import { tamDers } from './yas-grubu';
-import { IKON } from '../../src/ui/ikonlar';
-import { bitisKutla } from './cila';
+import { IKON } from './ikon';
+import { ISARET } from '../../src/ui/ortak-dugme';
+import { bitisKutla, parilti } from './cila';
 import './hece-pano.css';
 
 type Oku=(id:string,sonra?:()=>void,oynarken?:(sn:number)=>void)=>void;
@@ -16,23 +15,20 @@ type Soz={id:string;basla?:()=>void};
 type Konum={x:number;y:number};
 type Tasima={tas:HTMLButtonElement;id:number;bas:Konum;kopya?:HTMLElement};
 
-export function hecePanoKur(alan:HTMLElement,oku:Oku,bitir:()=>void):()=>void{
+export function hecePanoKur(alan:HTMLElement,oku:Oku):()=>void{
   const pano=document.createElement('section');
   pano.className='hp-pano'+(tamDers?'':' hp-kilavuz');
   pano.setAttribute('aria-label','Hece mıknatısları');
-  pano.innerHTML='<div class="hp-yonerge"><button class="hp-yardim" type="button" aria-label="Ceren örnek göstersin">'+cerenYuzu('hp-ogretmen')+'<span>Ceren göstersin</span></button><div class="hp-baslik"><h2>Hece panom</h2><span class="hp-sayac"></span></div><button type="button" class="hp-dinle" aria-label="Yönergeyi dinle">'+IKON.hoparlor+'</button></div>'+
+  pano.innerHTML='<div class="hp-yonerge"><button class="hp-yardim" type="button" aria-label="Ceren örnek göstersin">'+cerenYuzu('hp-ogretmen')+'</button><div class="hp-baslik"><h2>Hece panom</h2><span class="hp-sayac"></span></div><button type="button" class="hp-dinle" aria-label="Yönergeyi dinle">'+IKON.hoparlor+'</button></div>'+
     '<p class="hp-durum" role="status"></p><div class="hp-nesneler"></div><div class="hp-raf"><div class="hp-miknatislar" role="group" aria-label="Karışık heceler"></div></div>'+
-    '<div class="hp-son" hidden><button type="button" class="hp-tekrar"><img src="'+resim('hece-yeni-pano')+'" alt=""><span>Yeni pano</span></button>'+
-    '<button type="button" class="hp-ileri"><img src="'+resim('hece-yildiz')+'" alt=""><span>İleri seviye</span></button>'+
-    '<button type="button" class="hp-kulak-ac" hidden>'+IKON.hoparlor+'<span>Dinle ve bul</span></button>'+
-    '<button type="button" class="hp-bitir"><img src="'+resim('hece-oyun-kapisi')+'" alt=""><span>Oyunlara dön</span></button></div>';
+    // Pano bitince tek iş kalır: yeni pano. (14 Aralık 2026: dört düğme yan yanaydı; geri dönüş zaten üstte.)
+    '<div class="hp-son" hidden><button type="button" class="hp-tekrar od-genis">'+ISARET.yeniden+'<span>Yeni pano</span></button></div>';
   alan.replaceChildren(pano);
   const bul=<T extends HTMLElement>(s:string)=>pano.querySelector<T>(s)!;
   const nesneler=bul('.hp-nesneler'),tepsi=bul('.hp-miknatislar'),durum=bul('.hp-durum'),son=bul('.hp-son');
-  const sayac=bul('.hp-sayac'),yardim=bul<HTMLButtonElement>('.hp-yardim'),kulak=bul<HTMLButtonElement>('.hp-kulak-ac');
+  const sayac=bul('.hp-sayac'),yardim=bul<HTMLButtonElement>('.hp-yardim');
   let tur:PanoTuru,secili:HTMLButtonElement|undefined,tasinma:Tasima|undefined;
-  let kapali=false,sozSirasi=0,ornekNesne='',kulakBirak:(()=>void)|undefined;
-  const hatalar=new Map<string,number>();
+  let kapali=false,sozSirasi=0;
   const hareketler=new Set<Animation>();
   const azHareket=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
   const tuslar=()=>[...tepsi.querySelectorAll<HTMLButtonElement>('button')];
@@ -73,9 +69,23 @@ export function hecePanoKur(alan:HTMLElement,oku:Oku,bitir:()=>void):()=>void{
   // mıknatısı yerine uçurarak örnek gösterir. Pano bitince hatırlatma yok (birkaç seçenek var).
   const bos=bosBekleyici(kacinci=>{
     if(kapali||tur.bitti||tasinma)return;
-    if(kacinci===1)anlat([{id:'hece-pano'}]);else ornekGoster();
+    if(kacinci===1)siradakiniOku();else ornekGoster();
+  },undefined,()=>{
+    if(kapali||tasinma)return;
+    if(tur.bitti){const t=bul<HTMLElement>('.hp-tekrar');hopla(t);return t;}
+    // 5 sn sessizlik: sıradaki boşluğa gelecek mıknatıs hoplayarak kendini gösterir.
+    const yer=siradakiYuva(),tas=yer&&eslesen(yer.dataset.hece!);
+    if(tas){tas.classList.add('hp-ipucu');hopla(tas);return {nereden:tas,nereye:yer};}
   });
-  function bosKur(){if(!kapali&&!tur.bitti&&!tasinma)bos.kur();}
+  function hopla(el:HTMLElement){hareket(el,[{translate:'0 0'},{translate:'0 -18px',offset:.3},{translate:'0 0',offset:.5},{translate:'0 -10px',offset:.72},{translate:'0 0'}],950);}
+  /** Sıra hep tek yerdedir: soldan ilk bitmemiş resim ve onun ilk boş kutusu. */
+  const siradakiYuva=()=>yuvalar().find(y=>!y.disabled);
+  function siradakiniOku(){
+    const yer=siradakiYuva();if(!yer)return;
+    const id=yer.dataset.nesne!;
+    anlat([{id:adSesi(id),basla:()=>vurgu(kart(id).querySelector('.hp-resim')!)},{id:parcaSesi(yer.dataset.hece!),basla:()=>vurgu(yer)}],()=>vurgu());
+  }
+  function bosKur(){if(!kapali&&!tasinma)bos.kur();}
   function anlat(sozler:Soz[],sonra?:()=>void){
     bos.dur();
     const son=()=>{sonra?.();bosKur();};
@@ -148,7 +158,6 @@ export function hecePanoKur(alan:HTMLElement,oku:Oku,bitir:()=>void):()=>void{
   function sec(b:HTMLButtonElement){
     if(b.disabled)return;
     secili?.setAttribute('aria-pressed','false');secili=b;b.setAttribute('aria-pressed','true');
-    durum.textContent='“'+b.textContent+'” hangi boşluğa gelecek?';
     const secim=++secimSayisi;
     anlat([{id:parcaSesi(b.textContent!),basla:()=>{okunanSecim=secim;}}]);
   }
@@ -158,13 +167,18 @@ export function hecePanoKur(alan:HTMLElement,oku:Oku,bitir:()=>void):()=>void{
       const bos=el.querySelector<HTMLButtonElement>('.hp-yuva:enabled');
       el.classList.toggle('hp-tamam',!bos);
       el.querySelector('.hp-sira')?.classList.remove('hp-sira');
-      if(!tamDers&&!tur.ileri)bos?.classList.add('hp-sira');
       if(!bos)biten++;
+      // Resmin rengi kaçmıştır; her doğru hece rengin bir kısmını geri getirir.
+      const hepsi=el.querySelectorAll('.hp-yuva').length,dolu=el.querySelectorAll('.hp-yuva:disabled').length;
+      (el as HTMLElement).style.setProperty('--hp-renk-orani',(dolu/hepsi).toFixed(3));
     }
+    const yer=siradakiYuva(),sirali=yer?.closest('.hp-nesne');
+    yer?.classList.add('hp-sira');
+    for(const el of nesneler.children)el.classList.toggle('hp-siradaki',el===sirali);
     sayac.textContent=biten+' / 3 sözcük';
     // Üç sözcük de tamamlandığı an (yeniden yansıtmada değil): oyun sonu kutlaması.
     if(biten===3&&son.hidden)requestAnimationFrame(()=>bitisKutla(pano));
-    son.hidden=biten!==3;kulak.hidden=!tamDers;bul<HTMLButtonElement>('.hp-ileri').hidden=!!tur.ileri;yardim.disabled=biten===3;
+    son.hidden=biten!==3;yardim.disabled=biten===3;
     bul('.hp-raf').hidden=biten===3;
   }
   function yardimKaydet(id:string){
@@ -172,7 +186,7 @@ export function hecePanoKur(alan:HTMLElement,oku:Oku,bitir:()=>void):()=>void{
   }
   function ornekGoster(){
     if(tur.bitti)return;
-    const yer=yuvalar().find(y=>!y.disabled&&y.dataset.nesne===ornekNesne)??yuvalar().find(y=>!y.disabled);
+    const yer=siradakiYuva();
     if(!yer)return;
     const id=yer.dataset.nesne!,h=yer.dataset.hece!,tas=eslesen(h)!;
     yardimKaydet(id);
@@ -184,14 +198,13 @@ export function hecePanoKur(alan:HTMLElement,oku:Oku,bitir:()=>void):()=>void{
   function yerlestir(yer:HTMLButtonElement,tas:HTMLButtonElement,bas=merkez(tas)){
     if(tas.disabled||yer.disabled||tur.bitti)return;
     const id=yer.dataset.nesne!,h=yer.dataset.hece!,konum=yer.dataset.konum!;
-    ornekNesne=id;
     tepsi.querySelectorAll('.hp-ipucu').forEach(b=>b.classList.remove('hp-ipucu'));
     if(h!==tas.textContent){
-      const kez=(hatalar.get(konum)??0)+1;hatalar.set(konum,kez);yardimKaydet(id);
+      yardimKaydet(id);
       oyunSesi('geri');ucur(tas,merkez(yer),merkez(tas),true);
       hareket(yer,[{transform:'translateX(0)'},{transform:'translateX(-3px)'},{transform:'translateX(3px)'},{transform:'translateX(0)'}],240);
       durum.textContent='Bu yeri birlikte dinleyelim.';
-      anlat([{id:adSesi(id)},...(kez>=2||!tamDers?[{id:parcaSesi(h),basla:()=>{vurgu(yer);eslesen(h)?.classList.add('hp-ipucu');}}]:[])],()=>vurgu());
+      anlat([{id:adSesi(id)},{id:parcaSesi(h),basla:()=>{vurgu(yer);const d=eslesen(h);if(d){d.classList.add('hp-ipucu');hopla(d);}}}],()=>vurgu());
       return;
     }
     ucur(tas,bas,merkez(yer),false);
@@ -204,20 +217,30 @@ export function hecePanoKur(alan:HTMLElement,oku:Oku,bitir:()=>void):()=>void{
     const tam=!kart(id).querySelector('.hp-yuva:enabled');
     if(tur.dolu.length===yuvalar().length)panoyuTamamla(tur);else turuSakla(tur);
     durumuYansit();oyunSesi(tam?'birles':'miknatis');
-    durum.textContent=tur.bitti?'Üç sözcüğü de kurdun!':tam?kart(id).dataset.ad+' tamamlandı!':'Sıradaki heceyi seç.';
+    durum.textContent=tur.bitti?'Üç sözcüğü de kurdun!':tam?kart(id).dataset.ad+' tamamlandı!':'';
+    if(tam)requestAnimationFrame(()=>{if(!kapali){parilti(kart(id),9);hopla(kart(id).querySelector<HTMLElement>('.hp-resim img')!);}});
     const geriBildirim:Soz[]=[];
     if(okunanSecim!==secimSayisi)geriBildirim.push({id:parcaSesi(h),basla:()=>vurgu(yer)});
     if(tam)geriBildirim.push({id:adSesi(id),basla:()=>vurgu(kart(id).querySelector('.hp-resim')!)});
     // Pano bitince öteki oyunlardaki gibi kısa bir övgü: "Üç sözcüğü de kurdun!" (ekrandaki yazıyla aynı).
     if(tur.bitti)geriBildirim.push({id:'pano-buldu'});
+    // Resim bitince sıradaki resmin adı söylenir: gözler yeni resme geçer.
+    else if(tam){const y=siradakiYuva();if(y)geriBildirim.push({id:adSesi(y.dataset.nesne!),basla:()=>vurgu(kart(y.dataset.nesne!).querySelector('.hp-resim')!)});}
     vurgu(yer);anlat(geriBildirim,()=>vurgu());
-    (tur.bitti?(tamDers?kulak:bul<HTMLButtonElement>('.hp-tekrar')):tuslar().find(b=>!b.disabled))?.focus({preventScroll:true});
+    (tur.bitti?bul<HTMLButtonElement>('.hp-tekrar'):tuslar().find(b=>!b.disabled))?.focus({preventScroll:true});
+  }
+  /** Mıknatısa dokununca kendisi yerine uçar; ayrıca kutu seçmek gerekmez. Öbür resimlerin sıradaki hecesiyse oraya gider. */
+  function dokun(b:HTMLButtonElement){
+    if(b.disabled||tur.bitti)return;
+    const uygun=[...nesneler.children].map(el=>el.querySelector<HTMLButtonElement>('.hp-yuva:enabled')).filter(y=>y&&y.dataset.hece===b.textContent)[0];
+    const yer=uygun??siradakiYuva();
+    secimSayisi++;if(yer)yerlestir(yer,b);
   }
   function tasYap(h:string){
     const b=document.createElement('button');b.type='button';b.className='hp-tas hp-renk-'+tur.taslar.indexOf(h)%4;
     b.textContent=h;b.setAttribute('aria-pressed','false');
     let suruklendi=false;
-    b.onclick=e=>{if(!suruklendi||e.detail===0)sec(b);suruklendi=false;};
+    b.onclick=e=>{if(!suruklendi||e.detail===0)dokun(b);suruklendi=false;};
     b.onpointerdown=e=>{
       if(e.button!==0||tasinma||b.disabled)return;
       suruklendi=false;tasinma={tas:b,id:e.pointerId,bas:{x:e.clientX,y:e.clientY}};b.setPointerCapture(e.pointerId);bos.dur();
@@ -244,7 +267,7 @@ export function hecePanoKur(alan:HTMLElement,oku:Oku,bitir:()=>void):()=>void{
     return b;
   }
   function panoGoster(kayit?:PanoTuru){
-    suruklemeyiBirak();konusmayiKes();secili=undefined;ornekNesne='';hatalar.clear();
+    suruklemeyiBirak();konusmayiKes();secili=undefined;
     tur=kayit??yeniPano(tur?.ileri);
     pano.classList.toggle('hp-kilavuz',!tamDers&&!tur.ileri);
     pano.dataset.seviye=tur.ileri?'ileri':'ilk';
@@ -252,14 +275,14 @@ export function hecePanoKur(alan:HTMLElement,oku:Oku,bitir:()=>void):()=>void{
       const ad=panoAdi(id);
       const el=document.createElement('article');el.className='hp-nesne';el.dataset.ad=ad;el.dataset.kart=id;
       el.innerHTML='<button type="button" class="hp-resim" aria-label="'+ad+' sözcüğünü dinle"><img src="'+panoResmi(id)+'" alt="'+ad+'" draggable="false"><span>'+IKON.hoparlor+'</span></button><div class="hp-yuvalar"></div>';
-      el.querySelector<HTMLButtonElement>('.hp-resim')!.onclick=()=>{ornekNesne=id;diziyiOku(id,true);};
+      el.querySelector<HTMLButtonElement>('.hp-resim')!.onclick=()=>{diziyiOku(id,true);};
       el.querySelector('.hp-yuvalar')!.append(...heceler[id].map((h,i)=>{
         const y=document.createElement('button'),konum=id+'-'+i;
         y.type='button';y.className='hp-yuva';y.dataset.hece=h;y.dataset.nesne=id;y.dataset.konum=konum;
         y.disabled=tur.dolu.includes(konum);y.textContent=y.disabled?h:'';
         if(y.disabled)y.dataset.renk=String(tur.taslar.indexOf(h)%4);
         y.setAttribute('aria-label',ad+' için '+(i+1)+'. hece'+(y.disabled?', '+h:''));
-        y.onclick=()=>{ornekNesne=id;if(secili)yerlestir(y,secili);else diziyiOku(id,true);};
+        y.onclick=()=>{if(secili)yerlestir(y,secili);else diziyiOku(id,true);};
         return y;
       }));
       return el;
@@ -271,31 +294,21 @@ export function hecePanoKur(alan:HTMLElement,oku:Oku,bitir:()=>void):()=>void{
       return b;
     }));
     durumuYansit();turuSakla(tur);
-    durum.textContent=tur.bitti?'Üç sözcüğü de kurdun!':tur.dolu.length?'Kaldığın yerden devam et.':'Bir resmi dinle, hecelerini altına tak.';
-    anlat([{id:tur.bitti?'pano-buldu':tur.dolu.length?'pano-devam':tur.ileri?'pano-ileri':tamDers?'pano-bes':'pano-dort'}]);
+    durum.textContent='';
+    const ilk=siradakiYuva()?.dataset.nesne;
+    anlat([{id:tur.bitti?'pano-buldu':tur.dolu.length?'pano-devam':'pano-renk'},...(ilk?[{id:adSesi(ilk),basla:()=>vurgu(kart(ilk).querySelector('.hp-resim')!)}]:[])],()=>vurgu());
   }
-  function dinlemeKapat(){
-    kulakBirak?.();kulakBirak=undefined;alan.replaceChildren(pano);kulak.focus({preventScroll:true});
-  }
-  function dinlemeAc(){
-    if(!tamDers||!tur.bitti||kulakBirak)return;
-    konusmayiKes();
-    const bolum=document.createElement('div');bolum.className='hp-ek-tur';
-    const geri=document.createElement('button');geri.type='button';geri.className='hp-panoya-don';geri.textContent='Panoma dön';geri.onclick=dinlemeKapat;
-    const sahne=document.createElement('div');bolum.append(geri,sahne);alan.replaceChildren(bolum);
-    kulakBirak=heceKulakKur(sahne,tur.kartlar,oku,dinlemeKapat);
-    geri.focus({preventScroll:true});
-  }
-  bul<HTMLButtonElement>('.hp-dinle').onclick=()=>anlat([{id:tur.bitti?'pano-buldu':'hece-pano'}]);
-  bul<HTMLButtonElement>('.hp-ileri').onclick=()=>panoGoster(yeniPano(true));
-  yardim.onclick=ornekGoster;kulak.onclick=dinlemeAc;
-  bul<HTMLButtonElement>('.hp-tekrar').onclick=()=>panoGoster();
-  bul<HTMLButtonElement>('.hp-bitir').onclick=()=>{panoyuBirak();bitir();};
+  bul<HTMLButtonElement>('.hp-dinle').onclick=()=>{if(tur.bitti)anlat([{id:'pano-buldu'}]);else siradakiniOku();};
+  yardim.onclick=ornekGoster;
+  // İlk panodan sonra birkaç fazladan mıknatıs da gelir (eski "İleri seviye" düğmesinin yaptığı iş).
+  bul<HTMLButtonElement>('.hp-tekrar').onclick=()=>panoGoster(yeniPano(true));
   const iptal=()=>suruklemeyiBirak();
   window.addEventListener('resize',iptal);window.addEventListener('blur',iptal);
-  panoGoster(turuGetir());
+  // Bitmiş pano yeniden açılmaz; çocuk her gelişinde oynanacak bir pano bulur.
+  const kayitli=turuGetir();if(kayitli?.bitti)panoyuBirak();
+  panoGoster(kayitli?.bitti?undefined:kayitli);
   return ()=>{
-    kapali=true;bos.kapat();kulakBirak?.();suruklemeyiBirak();konusmayiKes();
+    kapali=true;bos.kapat();suruklemeyiBirak();konusmayiKes();
     window.removeEventListener('resize',iptal);window.removeEventListener('blur',iptal);
     for(const anim of hareketler)anim.cancel();
     alan.replaceChildren();

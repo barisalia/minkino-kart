@@ -19,7 +19,7 @@ export function blenderTezgahi(sahne:HTMLElement,kap:HTMLElement,s:Siparis,secil
     const uzaklik=(p:HTMLElement)=>Math.hypot(parseFloat(p.style.left)-yuva[0],parseFloat(p.style.top)-yuva[1]);
     const odak=parcaciklar.sort((a,b)=>uzaklik(a)-uzaklik(b))[0];
     const ad={patates:'Patatesi',domates:'Domatesi',havuc:'Havucu',marul:'Marulu',salatalik:'Salatalığı'}[id];
-    const b=dugme(ad+' ez','blender-noktasi');
+    const b=dugme(ad+' ez','blender-noktasi sef-halka sef-sirada');
     const kutu=kap.getBoundingClientRect();
     const parcaMerkezi=odak?merkez(odak):undefined;
     b.style.left=parcaMerkezi&&kutu.width?(parcaMerkezi.x-kutu.left)*100/kutu.width+'%':yuva[0]+'%';

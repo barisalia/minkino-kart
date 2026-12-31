@@ -1,7 +1,9 @@
+import { bulduklarimiGoster, type Bulduklarim } from './bulduklarim';
+import { pullariKur } from './album-pullari';
 import dersler from './harfler.json';
 import { harfYazisi, type Ders, type Kalemler } from './kartlar';
 import { resim } from './resimler';
-import { IKON } from '../../src/ui/ikonlar';
+import { IKON } from './ikon';
 import { An, azHareket } from './canlanma';
 import { oyunSesi } from './oyun-sesi';
 import { parilti } from './cila';
@@ -10,29 +12,61 @@ import './album.css';
 type Ses = (id: string, bitince?: () => void) => void;
 export function albumKur(alan: HTMLElement, biten: string[], renkler: Record<string,Kalemler>,
   ilkKart: string, oku: Ses, sustur: () => void, dersAc: (id:string)=>void, ekOyun?: { resim: string; ad: string; ac: () => void },
-  sozlukAc?: (id: string) => void) {
+  sozlukAc?: (id: string) => void, bulunanlar: Record<string,Bulduklarim> = {}) {
   const kartlar = biten.map(id => dersler.find(d => d.id === id)!).filter(Boolean);
-  let sayfa = Math.max(0, Math.floor(kartlar.findIndex(d => d.id === ilkKart) / 2));
-  const sayfaSayisi = Math.ceil(kartlar.length / 2);
+  // Bir sonraki harf kazanılınca önceki harfin buldukları kapanmasın.
+  // Eski, bulma kaydı olmayan kartlar eskisi gibi ikişerli durur.
+  const acilimlar: Ders[][] = [];
+  for (const d of kartlar) {
+    const son = acilimlar[acilimlar.length - 1];
+    if (!bulunanlar[d.id] && son?.length === 1 && !bulunanlar[son[0].id]) son.push(d);
+    else acilimlar.push([d]);
+  }
+  let sayfa = Math.max(0, acilimlar.findIndex(cift => cift.some(d => d.id === ilkKart)));
+  const sayfaSayisi = acilimlar.length;
   const an = new An();
+  const yapisanlar = new Map<string, number>();
   function kart(ders: Ders) {
     return '<button type="button" class="ka-kart" data-dinle="' + ders.id + '" aria-label="' + ders.example + '">' +
       harfYazisi(ders, renkler[ders.id]) + '<img src="' + resim(ders.id) + '" alt="" draggable="false">' +
       '<span>' + ders.example + '</span></button>';
   }
+  // Dik tablette kitabın altındaki dizin: 29 küçük yuva; kazanılan kart kendi sayfasını açar (öbür ekranlarda album.css gizler).
+  function dizin(gorunen: Ders[]) {
+    if (!kartlar.length) return '';
+    return '<div class="ka-dizin" role="group" aria-label="Bütün harf kartlarım">' + dersler.map(d => {
+      const yer = acilimlar.findIndex(a => a.includes(d));
+      return yer < 0 ? '<span aria-hidden="true">' + d.lower + '</span>' :
+        '<button type="button" data-kart="' + d.id + '" data-sayfa="' + yer + '"' + (gorunen.includes(d) ? ' class="ka-burada"' : '') +
+        ' aria-label="' + d.upper + ' harfinin sayfasını aç"><img src="' + resim(d.id) + '" alt="" draggable="false"></button>';
+    }).join('') + '</div>';
+  }
   function sayfayiCiz() {
-    const gorunen = kartlar.slice(sayfa * 2, sayfa * 2 + 2);
+    const gorunen = acilimlar[sayfa] ?? [];
     alan.innerHTML = '<section class="ka-album"><h1>Harf albümüm</h1>' +
       '<div class="ka-kitap"><div class="ka-sayfalar">' +
-      (gorunen.length ? gorunen.map(kart).join('') : '<div class="ka-ilk"><h2>İlk kartını yap</h2><button type="button" class="at-basla">Bir harf seç</button></div>') +
+      (gorunen.length ? gorunen.map(kart).join('') : '<div class="ka-ilk"><h2>İlk kartını yap</h2><button type="button" class="at-basla od-genis">Bir harf seç</button></div>') +
       (gorunen.length === 1 ? '<div class="ka-bos" aria-hidden="true"></div>' : '') +
       // Resimli Sözlük: her sayfanın köşesinde harfin sözlüğünü açan düğme (resimli-sozluk.ts).
-      '</div>' + (sozlukAc ? gorunen.map((d, i) => '<button type="button" class="ka-sozluk-ac ' + (i ? 'ka-sag' : 'ka-sol') + '" data-sozluk="' + d.id + '" aria-label="' + d.upper + ' harfinin resimli sözlüğü">' + IKON.resim + '<span>Sözlük</span></button>').join('') : '') +
+      '</div>' + (sozlukAc ? gorunen.map((d, i) => '<button type="button" class="ka-sozluk-ac ' + (i ? 'ka-sag' : 'ka-sol') + '" data-sozluk="' + d.id + '" aria-label="' + d.upper + ' harfinin resimli sözlüğü">' + IKON.album + '<span>Sözlük</span></button>').join('') : '') +
       '</div><div class="ka-kumanda">' +
       (ekOyun ? '<button type="button" class="ka-kurabiye" aria-label="' + ekOyun.ad + '"><img src="' + ekOyun.resim + '" alt="" draggable="false"></button>' : '') +
-      (sayfaSayisi > 1 ? '<button class="at-geri ka-once" type="button" aria-label="Önceki sayfa"' + (sayfa===0?' disabled':'') + '>' + IKON.geri + '</button>' : '') +
-      (sayfaSayisi > 1 ? '<button class="at-geri ka-sonra" type="button" aria-label="Sonraki sayfa"' + (sayfa===sayfaSayisi-1?' disabled':'') + '>' + IKON.geri + '</button>' : '') +
-      '</div></section>';
+      (sayfaSayisi > 1 ? '<button class="at-geri ka-once" type="button" aria-label="Önceki sayfa"' + (sayfa===0?' disabled':'') + '>' + IKON.onceki + '</button>' : '') +
+      (sayfaSayisi > 1 ? '<button class="at-geri ka-sonra" type="button" aria-label="Sonraki sayfa"' + (sayfa===sayfaSayisi-1?' disabled':'') + '>' + IKON.sonraki + '</button>' : '') +
+      '</div>' + dizin(gorunen) + '</section>';
+    for (const b of alan.querySelectorAll<HTMLButtonElement>('[data-sayfa]')) b.onclick = () => {
+      const fark = Number(b.dataset.sayfa) - sayfa, id = b.dataset.kart!;
+      if (fark) cevir(fark);
+      oku(id + '-label');
+      const acilan = alan.querySelector<HTMLElement>('[data-kart="' + id + '"]');
+      acilan?.focus({ preventScroll: true });
+      if (acilan) parilti(acilan, 5);
+    };
+    if (gorunen.length === 1) {
+      const d = gorunen[0];
+      const defter = bulduklarimiGoster(alan.querySelector('.ka-bos')!, d, bulunanlar[d.id], oku);
+      if (defter) pullariKur(alan, d.id, defter, an, yapisanlar, sustur);
+    }
     const once = alan.querySelector<HTMLButtonElement>('.ka-once'), sonra = alan.querySelector<HTMLButtonElement>('.ka-sonra');
     if (once) once.onclick = () => cevir(-1);
     if (sonra) sonra.onclick = () => cevir(1);
@@ -70,6 +104,7 @@ export function albumKur(alan: HTMLElement, biten: string[], renkler: Record<str
     const yeni = alan.querySelectorAll<HTMLElement>('.ka-sayfalar > *');
     if (!kitap || !yeni.length) return;
     oyunSesi('kagit');
+    kopya.inert = true;
     kopya.removeAttribute('data-dinle'); kopya.setAttribute('aria-hidden', 'true'); kopya.tabIndex = -1;
     kopya.classList.add('ka-cevrilen');
     Object.assign(kopya.style, { position: 'absolute', left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px', margin: '0', zIndex: '3', pointerEvents: 'none' });

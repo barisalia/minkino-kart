@@ -15,7 +15,7 @@ export interface ElektrikAyar {
   sessiz: number;
   /** sahne 4: ses gelince kaynağı kıpırdar mı (3-4: evet; 5-6: yalnız sesin yönü) */
   kaynakKipir: boolean;
-  /** sahne 5: Can'ın iki turdaki fener işaret sayısı */
+  /** sahne 5: Zıpzıp'ın iki turdaki fener işaret sayısı */
   isaretler: [number, number];
   /** sahne 6: kamp şarkısında alkış sayısı */
   alkis: number;
@@ -106,7 +106,7 @@ export function sessizlikIlerle(gecen: number, dt: number, sessiz: boolean): num
 /** Stereo yön: sesin kaynağının sahnedeki x'inden (%) −1 (sol) … 1 (sağ) */
 export const yon = (x: number) => Math.max(-1, Math.min(1, (x - 50) / 35));
 
-// ---------------------------------------------------------------- sahne 5: Can'ın işaretleri
+// ---------------------------------------------------------------- sahne 5: Zıpzıp'ın işaretleri
 export type IsaretSonuc = 'dogru' | 'az' | 'cok';
 export function isaretSonuc(hedef: number, sayi: number): IsaretSonuc {
   return sayi === hedef ? 'dogru' : sayi < hedef ? 'az' : 'cok';

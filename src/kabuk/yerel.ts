@@ -13,7 +13,8 @@ import { Capacitor } from '@capacitor/core';
 import { Preferences } from '@capacitor/preferences';
 import { ScreenOrientation } from '@capacitor/screen-orientation';
 import { aynaDepo, aynala, geriYukle, kaliciMi, type KaliciDepo } from './kalici';
-import { ARKA_PLAN_OLAYI, GERI_OLAYI, geriKarari, menuSayfasiMi, SAYFA_YON_OLAYI, YON_OLAYI, type SayfaYonIstegi, type Yon } from './yon';
+import { yerelMedyaKur } from './yerel-medya';
+import { GERI_OLAYI, geriKarari, menuSayfasiMi, SAYFA_YON_OLAYI, YON_OLAYI, type SayfaYonIstegi, type Yon } from './yon';
 import { yonYoneticisi, type YonEklentisi } from './yon-yonetici';
 
 if (Capacitor.isNativePlatform()) kabuguKur();
@@ -96,74 +97,18 @@ function kabuguKur() {
   })();
 
   // ---------------------------------------------------------------- arka plan: ses, müzik, mikrofon dursun
-  const baglamlar = new Set<AudioContext>();
-  const AC = window.AudioContext;
-  if (AC) {
-    class IzlenenBaglam extends AC {
-      constructor(o?: AudioContextOptions) {
-        super(o);
-        baglamlar.add(this);
-      }
-    }
-    window.AudioContext = IzlenenBaglam;
-    (window as unknown as { webkitAudioContext?: unknown }).webkitAudioContext = IzlenenBaglam;
-  }
-  const medyalar = new Set<HTMLMediaElement>();
-  const asilCal = HTMLMediaElement.prototype.play;
-  HTMLMediaElement.prototype.play = function (this: HTMLMediaElement) {
-    medyalar.add(this);
-    return asilCal.call(this);
-  };
-  const akislar = new Set<MediaStream>();
-  const md = navigator.mediaDevices;
-  if (md?.getUserMedia) {
-    const asilMik = md.getUserMedia.bind(md);
-    md.getUserMedia = async (k?: MediaStreamConstraints) => {
-      const s = await asilMik(k);
-      akislar.add(s);
-      return s;
-    };
-  }
-
-  let duranMedya: HTMLMediaElement[] = [];
-  let duranBaglam: AudioContext[] = [];
-  const arkaPlan = (arkada: boolean) => {
-    if (arkada) {
-      duranMedya = [...medyalar].filter((m) => !m.paused && !m.ended);
-      duranMedya.forEach((m) => m.pause());
-      for (const m of medyalar) if (m.paused) medyalar.delete(m);
-      duranBaglam = [...baglamlar].filter((c) => c.state === 'running');
-      duranBaglam.forEach((c) => void c.suspend().catch(() => undefined));
-      try {
-        speechSynthesis.cancel();
-      } catch {
-        /* yok */
-      }
-      for (const s of akislar) s.getAudioTracks().forEach((t) => (t.enabled = false));
-    } else {
-      for (const s of akislar) {
-        const canli = s.getAudioTracks().filter((t) => t.readyState === 'live');
-        if (!canli.length) akislar.delete(s);
-        canli.forEach((t) => (t.enabled = true));
-      }
-      duranBaglam.forEach((c) => void c.resume().catch(() => undefined));
-      duranMedya.forEach((m) => void m.play().catch(() => undefined));
-      duranMedya = [];
-      duranBaglam = [];
-    }
-    window.dispatchEvent(new CustomEvent(ARKA_PLAN_OLAYI, { detail: { arkada } }));
-  };
+  const arkaPlan = yerelMedyaKur(window);
   void App.addListener('appStateChange', ({ isActive }) => arkaPlan(!isActive));
 
   // ---------------------------------------------------------------- Android geri tuşu
-  // Açık pencere (kilit anı, ebeveyn kapısı, abonelik) kapanır; sayfa kendi işleyebilir (menüde Ebeveyn Köşesi → menü);
+  // Açık pencere (Premium sayfası, kutlama, inceleme kodu) kapanır; sayfa kendi işleyebilir (menüde Anne Baba → menü);
   // oyundan ana menüye dönülür; yalnız ana menüde uygulamadan çıkılır. (Dinleyici varken WebView'ın kendi geri
   // davranışı çalışmaz: geçmişte geri gidip aynı oyunu yeniden açmak yok.)
   let gidiliyor = false;
   window.addEventListener('pageshow', () => (gidiliyor = false));
   void App.addListener('backButton', () => {
     if (gidiliyor) return;
-    const pencereAcik = !!document.querySelector('.kapi-perde, .ab-perde:not(.cikiyor), .kl-perde:not(.cikiyor)');
+    const pencereAcik = !!document.querySelector('.ik-perde, .ab-perde:not(.cikiyor), .kt-perde:not(.cikiyor)');
     const sayfaIsledi = !pencereAcik && !window.dispatchEvent(new CustomEvent(GERI_OLAYI, { cancelable: true }));
     const karar = geriKarari({ pencereAcik, sayfaIsledi, menude: menuSayfasiMi(location.pathname) });
     if (karar === 'pencere') document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));

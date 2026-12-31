@@ -25,9 +25,20 @@
   .yp-tepsili .yp-sag { justify-content: space-between; padding-top: 0; }
   .yp-tepsili .yp-sag .yp-ceren { width: 100%; height: auto; aspect-ratio: 1; flex: none; }
   .yp-tepsi { position: relative; width: 100%; height: 100%; }
+  /* Sürüklenen taş tepsinin dışına çıkınca da görünür ve sahnenin üstünde kalır. */
+  .yp-tepsili .yp-sol { overflow: visible; }
+  .yp-tepsili .yp-sol:has(.suruklenen) { position: relative; z-index: 20; }
   .yp-tepsi > .hk-tas { width: 92%; max-height: 23%; }
   .yp-tepsi > .hk-tas span { font-size: 26px; }
   /* Tepsiden suya uçan taş sahnenin kenarında kesilmesin. */
   .yp-tepsili .hk-sahne { overflow: visible; }
   .yp-tepsili .hk-fon { border-radius: inherit; }
+}
+
+/* Oturtma (26 Kasım, telefon taraması): Ceren panonun ortasında belden kesik havada duruyordu. Dinle düğmesi üste, Ceren alta;
+   büstün kavisli kesiği panonun alt kenarında kırpılır (sol panodaki Ceren gibi). */
+@container (min-aspect-ratio: 205 / 100) {
+  .yp-tepsili .yp-sag { justify-content: space-between; padding: 8px 0 0; overflow: hidden; }
+  .yp-tepsili .yp-sag .yp-dinle { order: -1; }
+  .yp-tepsili .yp-sag .yp-ceren { margin-bottom: -16%; }
 }

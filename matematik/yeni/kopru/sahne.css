@@ -1,0 +1,38 @@
+body{background:linear-gradient(#7ad1fd 50%,#a1e75e 0)}
+/* Geniş fon 2800×2100; özgün 2080×960 çizim içinde 360,570 noktasında, sahnedeki yeri eskisiyle aynı. */
+#fon{left:-600px;top:-570px;width:2800px;height:2100px}
+/* İki uç da derenin kıyısına biner. */
+#kopru{left:-92px;top:250px;width:1744px;height:330px;object-fit:fill}
+#ordek{left:1080px;top:535px;width:120px;height:112px;animation:yuz 2.4s ease-in-out infinite alternate}
+@keyframes yuz{from{translate:-18px 0;rotate:-3deg}to{translate:18px 5px;rotate:3deg}}
+#dost{left:1352px;top:112px;width:218px;height:300px;transform-origin:bottom;animation:nefes 1.6s ease-in-out infinite alternate}
+@keyframes nefes{from{scale:1 1}to{scale:.99 1.018}}
+#delik{left:800px;top:375px}
+#bosluk{translate:-50% -50%}
+#rampa{left:560px;top:235px;width:480px;height:250px}
+#sicrama{width:320px;height:220px;z-index:6;transform-origin:50% 98%}
+#sahne #yol{inset:0;z-index:4;pointer-events:none}
+#kamyon{left:40px;top:165px;width:470px;height:300px;pointer-events:auto}
+#govde{position:absolute;inset:0;transform-origin:50% 100%}
+#kamyon .vurgu,#kasa{inset:0;width:100%;height:100%}
+#zipzip{left:125px;top:-75px;width:260px;height:280px}
+#kamyon .teker{left:45px;top:200px;width:120px;height:120px}
+#kamyon .teker+.teker{left:315px}
+#kamyon:enabled:is(:hover,:active) img.sade{scale:1}
+#raf{left:85px;top:648px;width:1430px;height:300px}
+#tahta{inset:0;width:100%;height:100%;object-fit:fill}
+.parca{z-index:5;cursor:grab}
+.parca .ic{position:absolute;inset:0;transition:rotate .22s ease-out,transform .24s ease-out}
+.parca.kapak .ic{transform-origin:0 100%;transform:rotate(-24deg) scaleY(.5)}
+/* Kamyon yola çıkınca raf ve kalan parçalar iner, köprünün altındaki su açılır. */
+#raf,.parca:not(.yerinde){transition:translate .34s ease-in-out}
+#sahne[data-raf="asagi"] :is(#raf,.parca:not(.yerinde)){translate:0 max(420px,calc(50dvh/var(--s)))}
+/* Büyük seviye: parçalar ve delikler bir buçuk kat; köprü ile raf onlara yer açar. */
+#sahne[data-level="buyuk"] #kopru{top:200px;height:430px}
+#sahne[data-level="buyuk"] #delik{top:365px}
+#sahne[data-level="buyuk"] #ordek{top:544px}
+#sahne[data-level="buyuk"] #raf{top:632px;height:322px}
+.parca.yerinde{z-index:2}
+.parca.yerinde:enabled img:not(.vurgu){filter:none}
+#iskele{left:1240px;top:534px;width:234px;height:100px;pointer-events:none}
+#govde #yuk{position:absolute;inset:auto;pointer-events:none}

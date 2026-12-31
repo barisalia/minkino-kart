@@ -1,0 +1,40 @@
+/* Canlı tahmin kartları: aynı nesne iki olasılığı sırayla değil, yan yana gösterir. */
+#sahne .cm-mk-secim {
+  z-index:9; border:.27cqw solid #1c1a1c; border-radius:19%; background:#fff5d8;
+  box-shadow:0 .7cqw 0 #c89148,0 .95cqw 0 #261a12;animation:none;
+}
+#sahne .cm-mk-secim.cm-secildi {background:#bff3cc;translate:0 .45cqw}
+.cm-mk-secim .cm-parca {pointer-events:none}
+.cm-mk-ornek {width:43%;height:35%;left:28.5%;top:9%;animation:mk-kaldir 2.35s ease-in-out infinite}
+.cm-mk-ornek-nesne {width:48%;height:35%;left:26%;bottom:6%}
+[data-tahmin=ceker]>.cm-mk-ornek-nesne {animation:mk-cek 2.35s ease-in-out infinite;bottom:25%}
+[data-tahmin=cekmez]>.cm-mk-ornek {top:9%}
+@keyframes mk-kaldir {0%,100%,16%{translate:0 0}44%,56%{translate:0 54%}}
+@keyframes mk-cek {0%,100%,16%{translate:0 0}44%,56%{translate:0 54%}}
+#sahne .cm-mk-parca,#sahne .cm-mk-tepsi,#sahne .cm-mk-miknatis {animation:none;touch-action:none}
+#sahne .cm-mk-asili {pointer-events:none;z-index:9}
+#sahne .cm-mk-miknatis::after {display:none}
+#sahne .cm-mk-miknatis.cm-tutuluyor {filter:none;scale:1;z-index:11}
+#sahne .cm-mk-miknatis.cm-mk-hazir:not(.cm-tutuluyor)>img {animation:mk-seslen 2s ease-in-out infinite;transform-origin:50% 80%}
+.cm-mk-pati {z-index:21;pointer-events:none}
+#sahne .cm-mk-tepsi.cm-isaret>img,#sahne .cm-mk-tepsi.cm-mk-serbest>img {animation:mk-tepsi 1.5s ease-in-out infinite}
+#sahne .cm-mk-parca.cm-mk-sira>img {animation:mk-goster 1.35s ease-in-out infinite}
+#sahne .cm-mk-parca.cm-mk-sira::before {content:"";position:absolute;translate:none;inset:-.65cqw;width:auto;height:auto;background:#fff4bc;
+  border-radius:24%;outline:.22cqw dashed #8b4319;z-index:-1}
+@keyframes mk-goster {50%{translate:0 -7%}}
+@keyframes mk-seslen {8%{rotate:-4deg}18%{rotate:4deg}28%,100%{rotate:0deg}}
+@keyframes mk-tepsi {50%{translate:0 -7%;scale:1.045}}
+@media(prefers-reduced-motion:reduce) {
+ #sahne[data-deney=miknatis] .cm-parca,#sahne[data-deney=miknatis] .cm-parca>img {animation:none!important}
+}
+
+#sahne .cm-mk-parca::before {width:max(100%,42px);height:max(100%,44px)}
+#sahne .cm-mk-parca.cm-mk-sira::before {width:auto;height:auto}
+#sahne .cm-mk-secim.cm-secildi {outline:none}
+#sahne .cm-mk-asili>img{animation:none}
+#sahne[data-tepsi] .cm-mk-parca[data-sonuc=cekti] {pointer-events:none}
+#sahne .cm-mk-secim::before {width:100%;height:100%}
+
+
+/* Seçim kartları gelince arkadaki raf sakinleşir (15 Aralık: kartlar rafın resimleriyle karışıyordu). */
+#sahne:has(.cm-mk-secim) .cm-raf-kutu {opacity:0;animation:none;transition:opacity .25s}

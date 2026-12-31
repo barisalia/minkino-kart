@@ -10,8 +10,8 @@ for (const [ad, c] of Object.entries(cihazlar)) {
   await s.goto(KOK); await s.waitForTimeout(3500);
   await s.locator('.ym-yas-kart').nth(1).click().catch(() => {});
   await s.waitForTimeout(600); await cek('1-menu');
-  for (const [n, bolum] of [['2-oyunlar', 'Oyunlar'], ['3-etkinlikler', 'Etkinlikler'], ['4-kitaplar', 'Kitaplar'], ['5-filmler', 'Çizgi Filmler']]) {
-    await s.locator(`.ym-ana [aria-label="${bolum}"], .ym-yan [aria-label="${bolum}"]`).first().click();
+  for (const [n, bolum] of [['2-oyunlar', 'Oyunlar'], ['3-etkinlikler', 'Etkinlikler'], ['4-kitaplar', 'Kitaplar'], ['5-filmler', 'Çizgi Filmler'], ['6-etkinlik-kitaplari', 'Etkinlik Kitapları']]) {
+    await s.locator(`.ym-yan [aria-label="${bolum}"]`).first().click();
     await cek(n);
   }
   await b.close();

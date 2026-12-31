@@ -54,8 +54,8 @@
 .tatli-vitrin-karti[data-kademe="4"] .tatli-raf-istasyon>img:last-child {width:94%;height:84%;right:1%;bottom:2%}
 .tatli-vitrin-karti[data-kademe="4"] .tatli-raf-arac {width:40%;height:42%;bottom:-10%;left:3%;z-index:2;transform:rotate(-18deg)}
 .tatli-dukkan[data-pastane=kapali] .tatli-vitrin-karti strong {font-size:clamp(11px,3.4cqh,27px)}
-.tatli-dukkan[data-pastane=kapali] .tatli-raf-istasyon>img:first-child {display:none}
-.tatli-dukkan[data-pastane=kapali] .tatli-raf-istasyon>img:last-child {right:10%;width:80%}
+.tatli-dukkan[data-pastane=kapali] .tatli-raf-arac {display:none}
+.tatli-dukkan[data-pastane=kapali] .tatli-raf-istasyon>img:not(.tatli-raf-arac) {right:10%;width:80%}
 .tatli-vitrin-rozet {gap:1cqh; font-size:clamp(14px,4.7cqh,36px); font-weight:800; padding:.6cqh 1.4cqh}
 .tatli-vitrin-rozet>.ikon {height:4.7cqh; width:4.7cqh}
 .tatli-vitrin-karti:enabled .tatli-vitrin-rozet {background:#abdfb5; box-shadow:0 .65cqh #798e68}
@@ -76,3 +76,22 @@
 
 .tatli-vitrin-karti[data-kademe="5"] .tatli-raf-istasyon>.sl-kase {position:absolute;width:77%;right:0;bottom:4%}
 .tatli-vitrin-karti[data-kademe="5"] .tatli-raf-arac {width:46%;height:54%;left:-1%;bottom:32%}
+/* 14 Aralık: az ve büyük kart; kilitli tatlı soluk, üstünde tek kilit ya da anahtar. */
+.tatli-raf{grid-auto-columns:minmax(0,24%);justify-content:center}
+.tatli-vitrin-cizim{height:58%}
+.tatli-raf-istasyon>.tatli-raf-arac{display:none}
+.tatli-raf-istasyon>img:last-child,.tatli-vitrin-karti[data-kademe] .tatli-raf-istasyon>:last-child{width:88%;height:100%;right:6%;bottom:0}
+.tatli-vitrin-karti[data-durum=sirada] .tatli-raf-istasyon{opacity:.4;filter:grayscale(.6)}
+.tatli-raf-kilit{position:absolute;left:50%;top:29%;translate:-50% -50%;width:max(64px,15cqh);aspect-ratio:1;z-index:2}
+#sef .tatli-vitrin-karti strong{border:0;background:url('../../assets/ortak/dugme/tabela.webp') center/104.9% 258% no-repeat;top:67%;font-size:clamp(12px,3.1cqh,26px);width:auto;max-width:none;white-space:nowrap;padding:.8em 1em .55em}
+#sef .tatli-vitrin-rozet{border:0;background:none;box-shadow:none}
+#sef .tatli-vitrin-ust h2{border:0;box-shadow:none;background:url('../../assets/ortak/dugme/tabela.webp') center/104.9% 258% no-repeat;padding:.75em 1.6em .5em}
+#sef .tatli-cuzdan{border:0;background:none}
+#sef .tatli-geri{border:0;background:none;box-shadow:none;padding:0;width:max(59px,11cqh)}
+#sef .tatli-raf-adet{border:0;background:none;top:44%}
+#sef .tatli-birikim{display:none}
+#sef .tatli-vitrin-karti .tatli-vitrin-rozet{top:84%}
+.tatli-raf{grid-auto-columns:minmax(0,30%)}
+#sef :is(.dekor-magaza-ac,.vitrin-pul-defteri){border:0;background:none;box-shadow:none;width:max(64px,11cqh);height:max(64px,11cqh)}
+#sef .tatli-vitrin-karti[data-kademe] .tatli-raf-istasyon>.sl-kase{height:auto;width:88%}
+#sef .tatli-vitrin-karti[data-kademe] .tatli-raf-istasyon>.tart-tam-gorsel{height:auto;width:96%;right:2%}

@@ -1,0 +1,11 @@
+.hm-parca{position:absolute;width:0;height:0}
+.hm-parca>canvas,.hm-kirinti{position:absolute}
+/* Kamera süslenen arkadaşlara kalkınca ve dik ekranda duvarın rengi sahnenin üstünde sürer. */
+.hm-duvar{position:absolute;left:0;top:-500px;width:2720px;height:501px;background:#caf9e3;pointer-events:none}
+/* Gerilen hamurun ortası büyümeden parlar: büyürse iki ucundaki ek yeri açılır. Hat arkadaki kopyanın çevresindedir; uçları maskeyle yumuşak biter. */
+.sahne .hm-ger.sira,.sahne .hm-ger.sira.yerli{animation:none}
+.hm-isik{position:absolute;visibility:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 24%,#000 76%,transparent);mask-image:linear-gradient(90deg,transparent,#000 24%,#000 76%,transparent)}
+.hm-isik>canvas{position:absolute}
+.hm-ger.sira>.hm-isik{visibility:inherit}
+.hm-ger.sira>.hm-isik>canvas{animation:hm-parla 1.1s ease-in-out}
+@keyframes hm-parla{25%,70%{filter:drop-shadow(0 calc(var(--hat)*-1) 0 #fff) drop-shadow(0 var(--hat) 0 #fff) drop-shadow(0 calc(var(--hat)*-1.4) 0 #ff2f86) drop-shadow(0 calc(var(--hat)*1.4) 0 #ff2f86)}}

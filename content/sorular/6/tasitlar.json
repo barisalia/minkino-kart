@@ -14,7 +14,7 @@
     { "tip": "BUL", "soru_metni": "Adı hangi kartta yazıyor?", "soru_ses": "Adı hangi kartta yazıyor?", "gosterge": ["gemi"], "kartlar": [{ "yazi": "TREN" }, { "yazi": "UÇAK" }, { "yazi": "ARABA" }, { "yazi": "GEMİ" }], "dogru": 3, "ipucu": "G ile başlar." },
     { "tip": "BUL", "soru_metni": "Bisiklet hangi harfle başlar?", "soru_ses": "Bisiklet! Hangi harfle başlar?", "gosterge": ["bisiklet"], "kartlar": ["harf-p", "harf-d", "harf-b", "harf-m"], "dogru": "harf-b", "ipucu": "İlk sesi dinle: Bi..." },
     { "tip": "HAFIZA", "soru_metni": "Aynı kartları bul!", "soru_ses": "Aynı taşıtları bul!", "kartlar": ["itfaiye", "ambulans", "helikopter", "yelkenli"] },
-    { "tip": "ESLESTIR", "soru_metni": "Bu gölge hangi taşıtın?", "soru_ses": "Kimin gölgesi? Sürükle!", "gosterge": [{ "kart": "helikopter", "bicim": "golge" }], "kartlar": ["ucak", "roket", "helikopter", "ucanbalon"], "dogru": "helikopter", "ipucu": "Tepesinde pervane döner." },
+    { "tip": "ESLESTIR", "soru_metni": "Bu gölge neyin?", "soru_ses": "Bu gölge neyin? Sürükle!", "gosterge": [{ "kart": "helikopter", "bicim": "golge" }], "kartlar": ["ucak", "roket", "helikopter", "ucanbalon"], "dogru": "helikopter", "ipucu": "Tepesinde pervane döner." },
     { "tip": "ESLESTIR", "soru_metni": "İtfaiyeyi garajına sürükle!", "soru_ses": "İtfaiyeyi garajına sürükle!", "gosterge": [{ "kart": "itfaiye", "bicim": "yuva" }], "kartlar": ["ambulans", "polis", "otobus", "itfaiye"], "dogru": "itfaiye", "ipucu": "Uzun merdiveni var." }
   ]
 }

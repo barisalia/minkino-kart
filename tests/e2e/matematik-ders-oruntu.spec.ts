@@ -17,7 +17,7 @@ async function ac(p: Page, yas: Record<string, unknown>, kayit?: object, adres =
     if (k) localStorage.setItem(a, JSON.stringify(k));
   }, [yas, kayit ?? null, KAYIT] as const);
   await p.goto(adres);
-  await p.locator('.tezgah-oyuncak.k3').click({ force: true });
+  await p.locator(':is(.tezgah-oyuncak.k3, .tr-istasyon[data-kose="fener"])').click({ force: true });
 }
 const kayit = (p: Page) => p.evaluate((a) => JSON.parse(localStorage.getItem(a) || 'null'), KAYIT);
 const okunan = (p: Page) => p.evaluate(() => window.__oruntuSesleri ?? []);
@@ -63,7 +63,7 @@ test('4 yaş: renk AB, şekil AAB, ses AB (iki boşluk), kendi örüntüsü; hat
   expect(o[0]).toBe('giris');
   expect(o).toEqual(expect.arrayContaining(['renk_ab', 'renk_sor', 'sekil_aab', 'ses_dinle', 'ses_sor', 'kendi_basla', 'kendi_bitti', 'bitis', 'hatira']));
   // Ders bitti: Fener tiyatrosu kendi oyununu açar.
-  await p.locator('.tezgah-oyuncak.k3').click({ force: true });
+  await p.locator(':is(.tezgah-oyuncak.k3, .tr-istasyon[data-kose="fener"])').click({ force: true });
   await expect(p.locator('.dr-dunya')).toHaveCount(0);
   await expect(p.locator('#sahne')).not.toHaveAttribute('data-ekran', 'menu');
 });

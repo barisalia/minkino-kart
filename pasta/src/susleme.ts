@@ -48,7 +48,7 @@ export async function zigzagCiz(b: SuslemeBaglam, parti: Parti, renk: Renk): Pro
   const sahne = h('div.ps-panel-sahne', {}, h('i.ps-panel-tabak', { 'aria-hidden': 'true' }), urun);
   sahne.append(cizim, el);
   const kart = h('div.ps-panel-kart', {}, sahne);
-  const panel = h('div.ps-panel', { role: 'dialog', 'aria-label': 'Zigzag krema', 'data-adim': 'desen', 'data-bitti': '0' }, kart);
+  const panel = h('div.ps-panel', { role: 'dialog', 'aria-label': 'Zikzak krema', 'data-adim': 'desen', 'data-bitti': '0' }, kart);
   b.kok.append(panel);
   panel.animate([{ opacity: 0 }, { opacity: 1 }], { duration: TEST_MODU ? 1 : 200 });
   sahne.animate([{ transform: 'scale(.4)' }, { transform: 'scale(1.05)', offset: 0.7 }, { transform: 'none' }], { duration: TEST_MODU ? 1 : 360, easing: 'cubic-bezier(.3,1.4,.5,1)' });

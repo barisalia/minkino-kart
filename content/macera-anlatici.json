@@ -1,0 +1,8 @@
+{
+  "aciklama": "Sesli Maceralar: Ateşböceği, Posta ve Doğum Günü'nde Ceren'in (nehir), Salıncak ve Uyku'da yeni adlarla Mino'nun söylediği cümleler. Metin koddakiyle aynı olmalı (tests/unit/macera-anlatici.test.ts denetler).",
+  "menu": ["Nereye gidelim? Sen seç!"],
+  "posta": ["Möö!", "Meee!", "Vak vak!", "İnek! Möö!", "Koyun! Meee!", "Ördek! Vak vak!", "İnek!", "Koyun!", "Ördek!", "Elma!", "Armut!", "Muz!", "O gölge ne? Sesini dinleyip bulalım.", "Aynı sayıları bul!", "Kapıya dokun!", "Tren! Çuf çuf!", "Sırada hangisi var?", "Harika oynadın!"],
+  "salincak_mino": ["Zıpzıp'ın sırası bitti. Şimdi Mino!", "Lokum minicik. Fısıltıyla it: hop…"],
+  "ege_mino": ["Şşş! Burası Kino'nun evi.", "Lokum ağlıyor. Anne de çok yorgun.", "Anne dinlensin. Lokum ne istiyor, bulalım!", "Bu ses de ne? Lokum acıkmış!", "Şimdi Lokum'a ver.", "Lokum esniyor. Uyku vakti!", "Fısıltıyla söyle: İyi geceler Lokum!", "Lokum mışıl mışıl uyuyor. Teşekkürler!"],
+  "dogumgunu": ["Merhaba! Bugün arkadaşımız Mila'nın doğum günü!", "Mila birazdan gelecek. Ona sürpriz bir parti hazırlayalım!", "Şşş! Mila geliyor! Hemen saklanalım!", "Hiç ses çıkarma. Mila hiçbir şey duymasın.", "Eyvah! Mila bir ses duydu. Şşş!", "İyi ki doğdun Mila!", "Hadi Mila'ya şarkı söyleyelim! Önce bir dinle.", "Mila dilek tutuyor. Şimdi mumları üfle!", "Mila dilek tutuyor.", "Harika bir parti oldu! Mila çok mutlu. Teşekkürler!"]
+}

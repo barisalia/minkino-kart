@@ -1,0 +1,177 @@
+/*
+ * 22 Aralık 2026, üçüncü tur: tahtanın boş kalan yerleri. Selam ve veda, "Where is the…?" kart sorusu,
+ * Eksik olanı bul. Yeni çizim yok; resimler onaylı ada ve kelime çizimleridir.
+ */
+
+/* ---- Selam ve veda: solda başlık ve altında ada (ya da öğrenilen sözcükler), sağda büyük Polly */
+.ing-sahne-acilis.ing-selam .ing-tahta{display:grid;grid-template:"baslik polly" auto "orta polly" minmax(0,1fr) "alt polly" auto/minmax(0,1fr) 29%;gap:calc(1*var(--u)) calc(1.4*var(--u));padding:calc(1.4*var(--u)) calc(1.6*var(--u)) calc(1*var(--u));align-items:center;justify-items:center}
+.ing-sahne-acilis .ing-acilis-baslik{grid-area:baslik}
+.ing-sahne-acilis .ing-acilis-baslik strong{font-size:calc(11.5*var(--u));text-align:center;text-wrap:balance}
+.ing-sahne-acilis .ing-acilis-baslik[data-uzun] strong{font-size:calc(7*var(--u))}
+.ing-sahne-acilis .ing-acilis-baslik small{font-size:calc(4.4*var(--u))}
+.ing-sahne-acilis .ing-selam-alt{grid-area:alt;width:100%;min-height:0}
+.ing-sahne-acilis .ing-acilis-polly{grid-area:polly;position:static;align-self:end;justify-self:center;width:100%;max-width:none;align-items:center;gap:calc(1.2*var(--u))}
+.ing-sahne-acilis .ing-polly-kose.ing-polly-kutuk{width:min(100%,34cqh)}
+.ing-sahne-acilis .ing-acilis-polly .ing-soz-balonu{font-size:min(calc(3.7*var(--u)),8cqh);max-width:none;padding-inline:.6em;text-align:center;text-wrap:balance}
+.ing-sahne-acilis .ing-acilis-polly .ing-soz-balonu.ing-uzun{font-size:min(calc(3.4*var(--u)),6cqh)}
+
+/* ada: haritadaki canlı ada; adım kısa olduğu için gelişi hızlı */
+.ing-acilis-ada{grid-area:orta;width:100%;height:100%;min-height:0;container-type:size;display:grid;place-items:center;pointer-events:none}
+.ing-acilis-ada .ing-panel-ada{width:min(82cqw,112cqh);height:auto;max-width:none;aspect-ratio:1/.92;animation:ing-gir .4s cubic-bezier(.3,1.5,.6,1)}
+.ing-acilis-ada .ing-ada-zemin{bottom:0}
+.ing-acilis-ada .ing-ada-sahne{left:-13%;width:126%;bottom:7%}
+.ing-acilis-ada .ing-ada-kelimeler{left:4%;right:4%;bottom:20%;height:60%}
+
+/* vedada ad küçülür, kartlar büyür */
+.ing-tahta:has(.ing-acilis-yuvalar)>.ing-acilis-baslik strong{font-size:calc(8*var(--u))}
+.ing-tahta:has(.ing-acilis-yuvalar)>.ing-acilis-baslik[data-uzun] strong{font-size:calc(5.4*var(--u))}
+.ing-tahta:has(.ing-acilis-yuvalar)>.ing-acilis-baslik small{font-size:calc(3.6*var(--u))}
+
+/* veda kartları: beyaz çizim kâğıdında resim ve İngilizce adı, kart hücreyi doldurur; Polly "Goodbye!" derken sırayla zıplar.
+   25 Aralık: albümün bej yuvasında resim küçük ve soluk kalıyordu. Kâğıdın çevresindeki saydam pay zemin boyuyla dışarıda kalır. */
+.ing-sahne-acilis .ing-acilis-yuvalar{--c:var(--sutun);grid-area:orta;width:100%;height:100%;min-height:0;display:grid;grid-template-columns:repeat(var(--c),minmax(0,calc(24*var(--u))));grid-auto-rows:minmax(0,calc(30*var(--u)));gap:calc(1.2*var(--u));align-content:center;justify-content:center}
+.ing-acilis-yuvalar>.ing-yuva>*,.ing-acilis-yuvalar>.ing-yuva::before{--en:min(100cqw,92cqh);--boy:min(100cqh,calc(var(--en)*1.42))}
+.ing-acilis-yuvalar>.ing-yuva::before{width:var(--en);height:var(--boy);aspect-ratio:auto;rotate:none;background:url("../../assets/resim/boya-karistir/kagit-bos.webp") 46.6% 84.2%/109.6% 117.6% no-repeat;filter:drop-shadow(0 0 .7px #2b2a2a) drop-shadow(0 calc(.3*var(--u)) 0 rgb(43 42 42/.16))}
+.ing-acilis-yuvalar>.ing-yuva>.ing-resim{width:calc(var(--en)*.94);height:calc(var(--boy)*.74)}
+.ing-acilis-yuvalar>.ing-yuva small{font-size:min(calc(3.4*var(--u)),calc(var(--boy)*.19),calc(var(--en)*min(.22,1.5/var(--harf))));line-height:1.1;font-weight:900;color:#0f5a4e;white-space:nowrap}
+/* ad ile Türkçesi yan yana: açılan boy kartlara gider */
+.ing-sahne-acilis .ing-tahta:has(.ing-acilis-yuvalar)>.ing-acilis-baslik{flex-flow:row wrap;justify-content:center;align-items:baseline;gap:0 calc(2*var(--u))}
+.ing-sahne-acilis .ing-tahta:has(.ing-acilis-yuvalar)>.ing-acilis-baslik:not([data-uzun]) strong{text-wrap:nowrap}
+.ing-veda-sevinc .ing-acilis-yuvalar .ing-resim{transform-origin:50% 90%;animation:ing-sevinc .5s ease-out calc(var(--n)*.12s) 2}
+
+@container ing-ekran (min-aspect-ratio: 17/10){
+  .ing-sahne-acilis.ing-selam .ing-tahta{grid-template-columns:minmax(0,1fr) 27%;gap:calc(.6*var(--u)) calc(1.2*var(--u));padding:calc(.6*var(--u)) calc(1.4*var(--u)) calc(.4*var(--u))}
+  .ing-sahne-acilis .ing-acilis-baslik{flex-direction:row;align-items:baseline;gap:calc(2*var(--u))}
+  .ing-sahne-acilis .ing-acilis-baslik strong{font-size:calc(8.6*var(--u))}
+  .ing-sahne-acilis .ing-acilis-baslik[data-uzun] strong{font-size:calc(5.8*var(--u))}
+  .ing-sahne-acilis .ing-acilis-baslik small{font-size:calc(3.8*var(--u))}
+  .ing-sahne-acilis .ing-acilis-yuvalar{--c:var(--sutun-genis)}
+  .ing-sahne-acilis .ing-polly-kose.ing-polly-kutuk{width:min(100%,31cqh)}
+  .ing-sahne-acilis .ing-acilis-polly .ing-soz-balonu{font-size:min(calc(4.2*var(--u)),10cqh)}
+  .ing-sahne-acilis .ing-acilis-polly .ing-soz-balonu.ing-uzun{font-size:min(calc(3*var(--u)),7cqh)}
+  /* selam: ad solda, ada ortada bütün boyda, Polly sağda */
+  .ing-sahne-acilis.ing-selam .ing-tahta:has(.ing-acilis-ada){grid-template:"baslik orta polly" minmax(0,1fr) "alt alt polly" auto/32% minmax(0,1fr) 25%}
+  .ing-tahta:has(.ing-acilis-ada)>.ing-acilis-baslik{flex-direction:column;align-items:center;gap:calc(.6*var(--u))}
+  .ing-tahta:has(.ing-acilis-ada)>.ing-acilis-baslik strong{font-size:calc(9.4*var(--u))}
+  .ing-tahta:has(.ing-acilis-ada)>.ing-acilis-baslik[data-uzun] strong{font-size:calc(5.4*var(--u))}
+}
+
+/* günlük söz ("I'm fine, thank you!"): uzun balon iki satır, Polly bir boy küçülür; balon tahtanın içinde kalır */
+.ing-sahne-acilis .ing-tahta:has(.ing-soz-balonu.ing-uzun) .ing-polly-kose.ing-polly-kutuk{width:min(86%,27cqh)}
+.ing-sahne-acilis .ing-acilis-polly .ing-soz-balonu.ing-uzun{max-width:100%;padding:.5em .4em;line-height:1.15}
+
+/* ---- "Where is the…?" kart sorusu, iPad: kartlar tahtanın boyunu kullanır */
+@container ing-ekran (max-aspect-ratio: 3/2){
+  .ing-bul .ing-masa{gap:calc(1.2*var(--u))}
+  .ing-bul .ing-soru{font-size:calc(4.2*var(--u));margin-top:calc(.8*var(--u))}
+  .ing-bul .ing-secenekler{gap:calc(1.8*var(--u));padding:0 calc(.8*var(--u)) calc(1*var(--u));box-sizing:border-box}
+  .ing-bul .ing-secenekler .ing-secim{padding:calc(.6*var(--u))!important}
+  .ing-bul .ing-secenekler[data-adet="2"] .ing-secim{max-width:none;height:100%;aspect-ratio:auto}
+  /* üç kart: biri yukarıda, biri aşağıda; tahtanın boyu dolar, göz gezer */
+  .ing-bul .ing-secenekler[data-adet="3"] .ing-secim{max-width:none;aspect-ratio:4/5}
+  .ing-bul .ing-secenekler[data-adet="3"]>:nth-child(odd){align-self:flex-start}
+  .ing-bul .ing-secenekler[data-adet="3"]>:nth-child(even){align-self:flex-end}
+  /* dört kart: ikişerli iki sıra */
+  .ing-bul .ing-secenekler[data-adet="4"]{display:grid;grid-template:repeat(2,minmax(0,1fr))/repeat(2,minmax(0,1fr))}
+  .ing-bul .ing-secenekler[data-adet="4"] .ing-secim{max-width:none;width:100%;height:100%;aspect-ratio:auto}
+}
+
+/* ---- Eksik olanı bul: raftakiler rafa oturur; telefonda raf ve kartlar büyür */
+.ing-eksik .ing-raf-yuva .ing-resim>img{translate:0 var(--taban,0%);object-position:50% 50%}
+@container ing-ekran (min-aspect-ratio: 17/10){
+  .ing-eksik .ing-masa{gap:calc(.8*var(--u))}
+  .ing-eksik .ing-eksik-sahne{flex:1.5}
+  .ing-eksik .ing-raf{inset:2% 1.5% 5%;gap:3%}
+  .ing-eksik .ing-raf-yuva{height:100%}
+  .ing-eksik .ing-secenekler{flex:1;gap:calc(1.4*var(--u))}
+  .ing-eksik .ing-secim{max-width:none;height:100%;aspect-ratio:auto;padding:calc(.4*var(--u))!important}
+}
+
+/* ---- Tanışma balonu, telefon: süzülürken tahtanın üst çerçevesine binmez */
+@container ing-ekran (min-aspect-ratio: 17/10){
+  .ing-tanis .ing-ac-balon-govde,.ing-tanis .ing-ac-balon-pat{top:7%;height:88%}
+}
+
+/* ---- Ders sonucu, telefon: başlık ve yıldızlar tek sırada; açılan yer düğmelere (64 px) ve çıkartmalara gider */
+@container ing-ekran (min-aspect-ratio: 17/10){
+  .ing-sonuc.ing-sinifta .ing-tahta{display:grid;grid-template:"baslik yildiz" auto "kart kart" minmax(0,1fr) "dugme dugme" auto/auto auto;justify-content:center;align-items:center;justify-items:center;column-gap:calc(2.4*var(--u));row-gap:calc(.8*var(--u))}
+  .ing-sonuc.ing-sinifta .ing-sonuc-baslik{grid-area:baslik;margin:0}
+  .ing-sonuc.ing-sinifta .ing-sonuc-yildiz{grid-area:yildiz;height:calc(6.6*var(--u))}
+  .ing-sonuc.ing-sinifta .ing-sonuc-cikartmalar{grid-area:kart}
+  .ing-sonuc.ing-sinifta .ing-sonuc-dugmeler{grid-area:dugme}
+  .ing-sonuc.ing-sinifta .ing-sonuc-dugmeler>*{min-height:max(64px,calc(8.4*var(--u)))}
+  .ing-sonuc.ing-sinifta .ing-sonuc-cikartmalar:not(.ing-sonuc-cumleler,[data-cok],:has(>:nth-child(6))) .ing-sonuc-cikartma{width:calc(14*var(--u))}
+  .ing-sonuc.ing-sinifta .ing-sonuc-cikartmalar:not(.ing-sonuc-cumleler,[data-cok],:has(>:nth-child(6))) .ing-mini-cikartma{width:calc(13*var(--u));height:calc(13*var(--u))}
+  .ing-sonuc.ing-sinifta .ing-sonuc-cikartmalar[data-cok]{grid-template-columns:repeat(6,auto)}
+  .ing-sonuc.ing-sinifta .ing-sonuc-cikartmalar[data-cok] .ing-sonuc-cikartma{width:calc(10*var(--u))!important}
+  .ing-sonuc.ing-sinifta .ing-sonuc-cikartmalar[data-cok] .ing-mini-cikartma{width:calc(8*var(--u))!important;height:calc(8*var(--u))!important}
+}
+@container ing-ekran (min-aspect-ratio: 17/10){
+  /* altı, yedi, sekiz kart: dörderli iki sıra */
+  .ing-sonuc.ing-sinifta .ing-sonuc-cikartmalar:not(.ing-sonuc-cumleler,[data-cok]):has(>:nth-child(6)){display:grid;grid-template-columns:repeat(4,auto);gap:calc(.6*var(--u)) calc(2*var(--u))}
+  .ing-sonuc.ing-sinifta .ing-sonuc-cikartmalar:not(.ing-sonuc-cumleler,[data-cok]):has(>:nth-child(6)) .ing-sonuc-cikartma{width:calc(11*var(--u))}
+  .ing-sonuc.ing-sinifta .ing-sonuc-cikartmalar:not(.ing-sonuc-cumleler,[data-cok]):has(>:nth-child(6)) .ing-mini-cikartma{width:calc(8*var(--u));height:calc(8*var(--u))}
+  /* cümle kartları, dörde kadar */
+  .ing-sonuc.ing-sinifta .ing-sonuc-cumleler:not(:has(>:nth-child(5))) .ing-sonuc-cumle{width:calc(15.4*var(--u))}
+  .ing-sonuc.ing-sinifta .ing-sonuc-cumleler:not(:has(>:nth-child(5))) .ing-mini-cikartma{width:calc(14.6*var(--u));height:calc(13*var(--u))}
+  .ing-sonuc.ing-sinifta .ing-sonuc-cumleler:not(:has(>:nth-child(5))) small{font-size:calc(1.9*var(--u))}
+}
+
+/* ---- 23 Aralık gecesi: bütün dersler iki ekranda oynandı, telefonda çıkan açıklar */
+/* resmi olmayan söz taşı sarı değil, açık nane (tahtada sarı düğme yok) */
+.ing-tas:not(:has(.ing-tas-resim)){background:#e3f3df!important}
+@container ing-ekran (min-aspect-ratio: 17/10){
+  /* cümle kurma: dört taşa kadar taşlar ve yuvalar büyük, yazısı okunur */
+  .ing-kur .ing-masa:not(:has(.ing-kur-taslar>:nth-child(5))) :is(.ing-kur-yuva,.ing-tas){width:calc(14.4*var(--u));height:calc(12.4*var(--u))}
+  .ing-kur .ing-masa:not(:has(.ing-kur-taslar>:nth-child(5))) .ing-tas strong{font-size:calc(2.2*var(--u))}
+  /* açılışta Polly'nin "How are you?" sözü tek satır: üç satıra bölünüp hoparlörün üstüne çıkıyordu */
+  .ing-sahne-acilis .ing-acilis-polly .ing-soz-balonu:not(.ing-uzun){font-size:min(calc(2.7*var(--u)),8cqh);white-space:nowrap}
+}
+
+/* sohbet cevabındaki ✓ / ✗: düğme resminin yalnız işaretli sol ucu, kare ve büyük (şerit ezik duruyordu) */
+.ing-cevap-simge{overflow:hidden;border-radius:calc(1.4*var(--u))}
+.ing-cevap-simge :is(.ing-g-ozel,img){display:block;width:100%;height:100%}
+.ing-cevap-simge img{object-fit:cover;object-position:0 50%}
+/* tablet: tahta boş durmasın */
+@container ing-ekran (max-aspect-ratio: 17/10){
+  .ing-sirala-resimler{grid-template-columns:repeat(2,minmax(0,1fr));width:min(74%,calc(47*var(--u)));align-self:center}
+  .ing-kur .ing-masa :is(.ing-kur-yuva,.ing-tas){width:calc(15*var(--u));height:calc(12.6*var(--u))}
+  .ing-kur .ing-masa .ing-tas strong{font-size:calc(2.2*var(--u))}
+  .ing-kur .ing-masa .ing-tas:not(:has(.ing-tas-resim)) strong{font-size:calc(3*var(--u))}
+  .ing-kur-taslar{min-height:calc(12.6*var(--u))}
+  .ing-kur .ing-kur-alt{min-height:calc(7.4*var(--u))}
+}
+
+/* tablet: kitaplık ve defter başlığın altından başlar (tahta "Masallar" ve "Kelimelerim" yazılarının üstüne biniyordu) */
+@container ing-ekran (max-aspect-ratio: 17/10){
+  .ing-masallar{top:calc(8.6*var(--u))}
+  .ing-album{top:calc(8.4*var(--u))}
+}
+/* telefon: ağaç evi ekranı doldurur; adı yazmaya yer kalmaz, oda zaten kendini anlatır */
+@container ing-ekran (min-aspect-ratio: 17/10){
+  .ing-ae{inset:8px 0 8px;padding-block:0}
+  .ing:has(.ing-ae) .ing-baslik{visibility:hidden}
+}
+@container ing-ekran (min-aspect-ratio: 17/10){
+  /* mektup büyük, uzun cümle ("I see the sun and a rainbow.") etiketin içinde kalır */
+  .ing-zarf-yeri{width:calc(29*var(--u))}
+  .ing-zarf-cizimli .ing-zarf-yazi{left:16%;right:16%;font-size:calc(2.2*var(--u));line-height:1.05}
+}
+@container ing-ekran (max-aspect-ratio: 17/10){
+  /* raftaki resimler kenara değmez */
+  .ing-eksik .ing-raf{inset-inline:4%}
+  .ing-eksik .ing-raf-yuva .ing-resim{scale:.88;transform-origin:50% 100%}
+}
+
+/* şarkının sonu: iri hayvanlar arka çizgide, küçükler ve Polly ön çizgide; her sıra tek çizgiye basar (sarki.ts → SON_SIRA) */
+.ing-sarki-sira.ing-hepsi{display:block;inset:0;height:auto}
+:is(.ing-sarki-arka,.ing-sarki-on){position:absolute;display:flex;align-items:flex-end;justify-content:space-evenly}
+.ing-sarki-arka{left:9%;right:7%;bottom:36%;height:23%}
+.ing-sarki-on{left:19%;right:2.5%;bottom:5%;height:26.5%}
+.ing-sarki-sira.ing-hepsi .ing-sarki-hayvan.ing-sirada{flex:0 0 auto;width:auto;min-width:0;min-height:0;animation:none}
+/* küçük hayvanın dokunma alanı çizimden geniş */
+.ing-sarki-sira.ing-hepsi .ing-sarki-hayvan::after{content:'';position:absolute;inset:-8px}
+@container ing-ekran (min-aspect-ratio: 17/10){
+  .ing-sarki-arka{left:17%;right:9%;bottom:42%;height:32%}
+  .ing-sarki-on{left:20%;right:2%;bottom:6%;height:35%}
+}

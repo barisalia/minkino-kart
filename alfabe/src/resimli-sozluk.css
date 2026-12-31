@@ -13,9 +13,10 @@
 .sz[data-durum=kapali] .sz-harf{filter:grayscale(.7);opacity:.6}
 .sz-kilit{position:absolute;right:6%;bottom:6%;width:clamp(18px,14cqi,34px);aspect-ratio:1;display:grid;place-items:center;border-radius:50%;background:#33483c;color:#fff;opacity:.9}
 .sz-kilit svg{width:62%;height:62%}
-.sz-bos{border:2px dashed #c9c2a6;border-radius:12px;background:rgba(255,255,255,.25)}
-/* Sözcük kartı: resim ve altında yazı. */
-.sz-kart{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:3%;min-width:0;min-height:0;padding:5% 4% 4%;border:2px solid transparent;border-radius:14px;background:transparent;cursor:pointer;color:#24382f;transition:background .2s}
+.sz-bos{background:url('../../assets/kartlar/album/yuva.webp') center/contain no-repeat}
+/* Sözcük kartı: resim ve altında yazı. Albümdeki gibi çizilmiş yuvasında durur, kâğıdı köşelerin altına girer (album.css → .ka-kart). */
+.sz-kart{position:relative;isolation:isolate;justify-self:center;box-sizing:border-box;height:100%;max-width:100%;aspect-ratio:5/6;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:2%;min-width:0;min-height:0;padding:7% 8% 7%;border:0;background:url('../../assets/kartlar/album/yuva.webp') center/100% 100% no-repeat;cursor:pointer;color:#24382f}
+.sz-kart::before{content:'';position:absolute;inset:0;z-index:-1;background:#fffaf0;transition:background .2s;clip-path:polygon(22% 1.4%,78% 1.4%,98.2% 18.4%,98.2% 81.6%,78% 98.6%,22% 98.6%,1.8% 81.6%,1.8% 18.4%)}
 .sz-kart:focus-visible{outline:3px solid #14695b;outline-offset:2px}
 .sz-resim{position:relative;min-height:0}
 .sz-resim img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
@@ -30,10 +31,9 @@
 .sz-ilk{font-weight:700}
 /* Dokununca harf harfin renginde parlar. */
 .sz-parla .sz-ilk{animation:sz-parla 1.2s ease-out}
-@keyframes sz-parla{0%{color:inherit;text-shadow:none}25%{color:var(--harf);text-shadow:0 0 .35em color-mix(in srgb,var(--harf) 60%,#fff)}100%{color:var(--harf);text-shadow:none}}
+@keyframes sz-parla{0%{color:inherit;text-shadow:none}25%{color:var(--harf);text-shadow:none}100%{color:var(--harf);text-shadow:none}}
 .sz-ilk{color:var(--harf)}
-.sz-bulundu{background:#e3efcf;border-color:#7fb06a}
-.sz[data-evre=bul] .sz-kart{background:rgba(255,255,255,.35)}
+.sz-bulundu::before{background:#e3efcf}
 .sz-kumanda{display:flex;gap:12px;align-items:center;justify-content:center;margin:8px 0}
 .sz-kumanda .at-geri{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:6px 12px}
 .sz-sonra svg{transform:rotate(180deg)}
@@ -47,3 +47,13 @@
 .ka-sozluk-ac.ka-sol{right:56.5%}.ka-sozluk-ac.ka-sag{right:9.5%}
 /* Telefonda düğme yalnız simge: kartın harflerini örtmesin. */
 @media(orientation:landscape) and (max-height:530px){.ka-sozluk-ac{top:7%;min-height:34px;width:34px;padding:0;justify-content:center}.ka-sozluk-ac span{display:none}.ka-sozluk-ac.ka-sol{right:55.5%}.ka-sozluk-ac.ka-sag{right:8.5%}}
+/* Alt sıradaki kartlar sayfanın alt çerçeve çizgisine değiyor, telefonda altında kalıyordu (26 Kasım): kartlar çizimdeki
+   sayfanın içinde biter, çerçeveyle aralarında boşluk kalır. */
+.sz-sayfalar{inset:8% 8% 14% 7%}
+@media(orientation:landscape) and (max-height:530px){.sz-sayfalar{inset:9% 8.5% 16.5% 7.5%;column-gap:11%}.sz-sayfa{gap:5%}}
+
+/* "Yeniden dinle": 64 px dokunma alanı (kalite.css ::after) kitabın üstünde kalsın; kitap alt yarısını örtüyordu. */
+.sz-dinle { position: relative; z-index: 3; }
+
+/* Telefon: önceki ve sonraki harf kitabın iki yanında; altta kesilmiyor, kitap büyüyor (14 Aralık). Dinle düğmesi sağ sütunun üstünde durur, kitabın yerini almaz (25 Aralık). */
+@media(orientation:landscape) and (max-height:530px){.sz{margin-bottom:0}.sz .sz-kitap{width:min(100% - 180px,126svh)}.sz .sz-dinle{position:absolute;top:0;right:8px}.sz .sz-kumanda{position:static;margin:0}.sz .sz-kumanda .at-geri{position:absolute;top:55%;translate:0 -50%}.sz .sz-kumanda .sz-once{left:8px}.sz .sz-kumanda .sz-sonra{right:8px}.sz .sz-sira{display:none}}

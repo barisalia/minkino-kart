@@ -6,12 +6,15 @@
  * - Parmak kalkarsa yarım kalan parça geri çekilir, kaldığı noktadan devam edilir.
  */
 import { efekt, konus } from '../../src/audio/ses';
-import { svg as ikon } from '../../src/ui/dom';
-import { IKON } from '../../src/ui/ikonlar';
+import { elCizimi } from './yol-eli';
 import type { Cizgi, Tuval } from '../../src/ui/tuval';
 import { yolD } from './canlandir';
 import { noktaDizisi, ornekle, uzunluk } from './puan';
 import type { Nokta, Resim } from './resimler';
+import bosResim from '../../assets/ortak/dugme/ilerleme-bos.webp';
+import doluResim from '../../assets/ortak/dugme/ilerleme-dolu.webp';
+import halkaResim from '../../assets/sef/isaret/bas.webp';
+import { hatResmi, kesikYol } from './kesik-yol';
 
 const NS = 'http://www.w3.org/2000/svg';
 const sv = <K extends keyof SVGElementTagNameMap>(ad: K, a: Record<string, string | number> = {}) => {
@@ -19,6 +22,12 @@ const sv = <K extends keyof SVGElementTagNameMap>(ad: K, a: Record<string, strin
   for (const [k, v] of Object.entries(a)) e.setAttribute(k, String(v));
   return e;
 };
+// Noktalar her adımda yeniden kurulur; resimler önceden çözülür ki boş görünmesin.
+const hazirResimler = typeof Image === 'undefined' ? [] : [bosResim, doluResim, halkaResim, hatResmi].map((src) => Object.assign(new Image(), { src }));
+for (const i of hazirResimler) void i.decode().catch(() => undefined);
+/** Merkezi (x, y) olan kare çizim. */
+export const daireResmi = (href: string, r: number, sinif: string, x = 0, y = 0) =>
+  sv('image', { href, x: x - r, y: y - r, width: 2 * r, height: 2 * r, class: sinif });
 const SAYILAR = ['Bir', 'İki', 'Üç', 'Dört', 'Beş', 'Altı', 'Yedi', 'Sekiz', 'Dokuz', 'On'];
 /** Noktaya "vardı" sayılma yarıçapı ve başlarken noktaya dokunma yarıçapı */
 const VARIS = 0.06;
@@ -72,10 +81,10 @@ function karistir(sablon: Nokta[], cocuk: Nokta[]): Nokta[] {
 }
 
 /** Parmak ipucu: bir el simgesi verilen yol boyunca kayar (yol tek noktaysa oraya dokunur). */
-export function parmakIpucu(kagit: HTMLElement, kilavuz?: SVGPathElement) {
+export function parmakIpucu(kagit: HTMLElement, kilavuz?: SVGGElement) {
   const el = document.createElement('div');
   el.className = 'cc-el';
-  el.append(ikon(IKON.el));
+  el.append(elCizimi());
   el.hidden = true;
   kagit.append(el);
   let raf = 0;
@@ -83,11 +92,13 @@ export function parmakIpucu(kagit: HTMLElement, kilavuz?: SVGPathElement) {
     goster(yol: Nokta[]) {
       cancelAnimationFrame(raf);
       if (!yol.length) return;
-      if (kilavuz && yol.length > 2) kilavuz.setAttribute('d', yolD(yol));
+      if (kilavuz && yol.length > 2) kilavuz.replaceChildren(...kesikYol(yol));
       el.hidden = false;
       const t0 = performance.now();
+      // uzun yolda parmak acele etmez: gözle izlenebilir hızda gider
+      const sure = Math.max(1700, uzunluk(yol) * 2400);
       const adim = (t: number) => {
-        const u = (Math.max(0, t - t0) / 1700) % 1.5;
+        const u = (Math.max(0, t - t0) / sure) % 1.4;
         const k = Math.min(1, u);
         const p = yol[Math.min(yol.length - 1, Math.floor(k * (yol.length - 1)))];
         el.style.left = `${p[0] * 100}%`;
@@ -100,7 +111,7 @@ export function parmakIpucu(kagit: HTMLElement, kilavuz?: SVGPathElement) {
     gizle() {
       cancelAnimationFrame(raf);
       el.hidden = true;
-      kilavuz?.setAttribute('d', '');
+      kilavuz?.replaceChildren();
     },
   };
 }
@@ -137,7 +148,7 @@ export function noktaOyunu(o: {
   tuval.el.style.pointerEvents = 'none';
   const katman = sv('g', { class: 'cc-noktalar' });
   const canli = sv('path', { class: 'cc-nokta-canli', fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
-  const kilavuz = sv('path', { class: 'cc-nokta-kilavuz' });
+  const kilavuz = sv('g', { class: 'cc-nokta-kilavuz' });
   ust.append(kilavuz, canli, katman);
   const ipucu = parmakIpucu(kagit, kilavuz);
   const adimlar = document.createElement('div');
@@ -155,7 +166,9 @@ export function noktaOyunu(o: {
   let bitenler: Cizgi[] = bas0.bitenler;
   let hata = o.hata ?? 0;
   let kapandi = false;
-  let bosta: number | undefined;
+  let bosta: number | undefined, bitis: number | undefined;
+  /** Yanlış yere basan çocuğa parmak beklemeden yolu gösterir */
+  let yanlis = false;
 
   const sayiHedef = () => {
     const sr = seritler[s];
@@ -187,11 +200,13 @@ export function noktaOyunu(o: {
       const vardi = hedef > 0 && i < hedef && !(sr.kapali && i === 0 && hedef === sr.noktalar.length);
       const sinif = ['cc-nokta', vardi ? 'yandi' : '', i === siradaki ? 'siradaki' : '', i === 0 ? 'ilk' : '', tek ? 'tek' : ''].filter(Boolean).join(' ');
       const g = sv('g', { class: sinif, transform: `translate(${x} ${y})`, 'data-i': i });
-      if (i === siradaki) g.append(sv('circle', { r: 0.064, class: 'cc-nokta-halka' }));
-      g.append(sv('circle', { r: tek ? 0.046 : 0.042, class: 'cc-nokta-daire' }));
-      const t = sv('text', { y: 0.016 });
-      t.textContent = tek ? '★' : String(i + 1);
-      g.append(t);
+      if (i === siradaki) g.append(daireResmi(halkaResim, 0.064, 'cc-nokta-halka'));
+      g.append(daireResmi(vardi || tek ? doluResim : bosResim, tek ? 0.048 : 0.044, 'cc-nokta-daire'));
+      if (!vardi && !tek) {
+        const t = sv('text', { y: 0.016 });
+        t.textContent = String(i + 1);
+        g.append(t);
+      }
       katman.append(g);
     });
     canli.setAttribute('d', toplam.length ? yolD([...toplam, ...yolParca.slice(1)]) : '');
@@ -205,16 +220,17 @@ export function noktaOyunu(o: {
   function bostaKur() {
     clearTimeout(bosta);
     ipucuGizle();
-    bosta = window.setTimeout(ipucuGoster, 3200);
+    bosta = window.setTimeout(ipucuGoster, yanlis ? 450 : 3200);
+    yanlis = false;
   }
   function ipucuGoster() {
     if (kapandi || ciziyor) return;
     const sr = seritler[s];
     if (!sr) return;
-    if (hedef === 0 || sr.noktalar.length === 1) return ipucu.goster([sr.noktalar[0]]);
-    const bas = hedef - 1;
-    const son = sayiHedef();
-    ipucu.goster(son === 0 ? sr.yol.slice(sr.yer[bas]) : sr.yol.slice(sr.yer[bas], sr.yer[son] + 1));
+    if (sr.noktalar.length === 1) return ipucu.goster([sr.noktalar[0]]);
+    // kaldığı noktadan çizginin sonuna kadar: çocuk parmağını kaldırmadan bitirebilir
+    const bas = Math.max(0, hedef - 1);
+    ipucu.goster(sr.kapali ? sr.yol.slice(sr.yer[bas]) : sr.yol.slice(sr.yer[bas], sr.yer[sr.yer.length - 1] + 1));
   }
 
   function konum(e: PointerEvent): Nokta {
@@ -250,7 +266,8 @@ export function noktaOyunu(o: {
     ciz();
     if (s >= seritler.length) {
       clearTimeout(bosta);
-      setTimeout(() => !kapandi && o.bitti(hata), 700);
+      clearTimeout(bitis);
+      bitis = window.setTimeout(() => !kapandi && o.bitti(hata), 700);
     } else bostaKur();
   }
 
@@ -270,14 +287,32 @@ export function noktaOyunu(o: {
       } else {
         hata++;
         salla(0);
+        efekt.dokunma();
+        yanlis = true;
+        bostaKur();
       }
       return;
     }
     const baslangic = hedef === 0 ? sr.noktalar[0] : (toplam[toplam.length - 1] ?? sr.noktalar[0]);
+    // sürüklemeden sıradaki sayıya dokunan çocuk: çizgi kendiliğinden oraya uzanır
+    if (hedef > 0 && yakin(p, sr.noktalar[sayiHedef()], DOKUNMA) && !yakin(p, baslangic, Math.hypot(p[0] - sr.noktalar[sayiHedef()][0], p[1] - sr.noktalar[sayiHedef()][1]))) {
+      const i = sayiHedef();
+      const onceki = hedef - 1;
+      toplam.push(...(i === 0 ? sr.yol.slice(sr.yer[onceki]) : sr.yol.slice(sr.yer[onceki], sr.yer[i] + 1)).slice(1));
+      yolParca = [];
+      if (i === 0) efekt.nota(sr.noktalar.length);
+      else soyle(hedef);
+      hedef++;
+      if (bittiMi()) cizgiBitti(toplam);
+      else ciz();
+      return;
+    }
     if (!yakin(p, baslangic, DOKUNMA)) {
       hata++;
       salla(hedef === 0 ? 0 : hedef - 1);
       efekt.dokunma();
+      yanlis = true;
+      bostaKur();
       return;
     }
     kagit.setPointerCapture?.(e.pointerId);
@@ -295,6 +330,7 @@ export function noktaOyunu(o: {
   function surukle(e: PointerEvent) {
     if (!ciziyor || e.pointerId !== parmak) return;
     const sr = seritler[s];
+    if (!sr || hedef <= 0) return;
     const olaylar = e.getCoalescedEvents?.() ?? [e];
     for (const ev of olaylar) {
       const p = konum(ev);
@@ -339,6 +375,8 @@ export function noktaOyunu(o: {
       return hata;
     },
     geriAl() {
+      clearTimeout(bitis);
+      ciziyor = false;
       if (toplam.length > 1 || hedef > 0) {
         hedef = 0;
         toplam = [];
@@ -353,6 +391,8 @@ export function noktaOyunu(o: {
       bostaKur();
     },
     temizle() {
+      clearTimeout(bitis);
+      ciziyor = false;
       bitenler = [];
       tuval.yukle([]);
       s = 0;
@@ -365,6 +405,7 @@ export function noktaOyunu(o: {
     kapat() {
       kapandi = true;
       clearTimeout(bosta);
+      clearTimeout(bitis);
       ipucuGizle();
       kagit.removeEventListener('pointerdown', bas);
       kagit.removeEventListener('pointermove', surukle);

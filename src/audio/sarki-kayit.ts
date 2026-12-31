@@ -211,13 +211,42 @@ export class KayitCalar {
     const q = TEST_MODU ? Number(new URLSearchParams(location.search).get('sarkihiz')) : 0;
     this.hiz = TEST_MODU ? (q > 0 ? q : (this.s.testHizi ?? 8)) : 1;
     this.bas = performance.now();
+    let durak = 0;
+    let denendi = false;
+    let sonT = -1;
+    const yedekSaateGec = (t: number) => {
+      this.kayitli = false;
+      this.ses?.pause();
+      this.bas = performance.now() - t / this.hiz;
+    };
     await new Promise<void>((coz) => {
       this.bitir = coz;
       const adim = () => {
         if (this.bitti) return;
-        const t = this.zaman;
+        let t = this.zaman;
         // şarkı sürerken hoparlör düğmesiyle sessize alınırsa (ya da müzik kapatılırsa) kayıt da hemen susar
         if (this.ses) sarkiSesiAyarla(this.ses);
+        if (this.kayitli && this.ses) {
+          if (this.ses.error) yedekSaateGec(t);
+          else if (document.hidden) {
+            durak = 0;
+            denendi = false;
+          } else if ((this.ses.paused || t === sonT) && !this.ses.ended) {
+            if (this.ses.paused && !denendi) {
+              denendi = true;
+              void this.ses.play().catch(() => {
+                if (this.kayitli) yedekSaateGec(t);
+              });
+            }
+            if (!durak) durak = performance.now();
+            else if (performance.now() - durak > 1200) yedekSaateGec(t);
+          } else {
+            sonT = t;
+            durak = 0;
+            denendi = false;
+          }
+          if (!this.kayitli) t = this.zaman;
+        }
         if (this.kayitli) sustur?.(Math.max(0, this.sonMs - t) + 800);
         const k = hangiHece(this.s.tablo, t);
         while (this.sonHece < k) {
@@ -226,7 +255,10 @@ export class KayitCalar {
           this.s.onHece?.(this.sonHece);
         }
         const v = hangiVurus(this.s.tablo.vuruslar, t);
-        while (this.sonVurus < v) this.s.onVurus?.(++this.sonVurus);
+        while (this.sonVurus < v) {
+          this.sonVurus++;
+          this.s.onVurus?.(this.sonVurus);
+        }
         if (t >= this.sonMs || (this.kayitli && this.ses?.ended)) return this.durdur();
         this.raf = requestAnimationFrame(adim);
       };

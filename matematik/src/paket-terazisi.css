@@ -1,0 +1,54 @@
+.pt-sahne {position:absolute;inset:0;container-type:size;color:#233a3a;touch-action:manipulation}
+.pt-bas {position:absolute;inset:2% 16% auto;display:grid;justify-items:center;gap:.25em;z-index:2}
+.pt-bas h1,.pt-bas span {margin:0;border-radius:2em;background:#fff2c9}
+.pt-bas h1 {padding:.14em .72em;border:2px solid #42372e;font-size:clamp(16px,2.6cqw,40px)}
+.pt-terazi {position:absolute;left:16%;top:12%;width:68%;aspect-ratio:1000/490;container-type:inline-size;pointer-events:none}
+.pt-direk {position:absolute;top:9.6%;left:35%;width:30%;height:90.4%}
+.pt-kol {position:absolute;left:5%;width:90%;height:16.33%;top:8.6%;rotate:var(--pt-aci);transform-origin:50% 50%;transition:rotate .52s cubic-bezier(.22,.7,.25,1)}
+.pt-cubuk,.pt-tabak {width:100%;height:100%;object-fit:fill;position:absolute;inset:0}
+.pt-aski {position:absolute;top:50%;width:32%;height:320%;transform:translate(-50%,-2.5%)}
+.pt-sol {left:4.44%}.pt-sag {left:95.56%}
+.pt-kefe {position:absolute;inset:0;transform-origin:50% 2.5%;rotate:calc(-1 * var(--pt-aci));transition:rotate .52s cubic-bezier(.22,.7,.25,1)}
+.pt-yuk {position:absolute;left:8%;right:8%;bottom:18%;display:flex;align-items:end;justify-content:center;gap:.1cqw;flex-wrap:wrap-reverse;pointer-events:auto}
+.pt-paket {position:relative;width:73%;aspect-ratio:620/290}
+.pt-paket img {display:block;width:100%;height:100%}
+.pt-paket strong {position:absolute;left:62%;top:40%;width:22%;height:42%;display:grid;place-items:center;font-size:clamp(11px,2cqw,24px);color:#243b42}
+.pt-birim {display:flex;align-items:flex-end;justify-content:center;gap:0;pointer-events:none}
+.pt-birim img {display:block;width:4.4cqw;aspect-ratio:1}
+.pt-yuk-tasi {background:transparent;border:0;padding:0;min-width:0;min-height:0;color:inherit;box-shadow:none;opacity:1}
+.pt-yuk-tasi:enabled::after {content:'';position:absolute;inset:-.8cqw 0}
+.pt-yuk-tasi {position:relative}
+.pt-bak {outline:3px dashed #4e4096;outline-offset:3px}
+.pt-hedef::after {content:'';position:absolute;left:12%;right:12%;bottom:12%;height:30%;border:3px dashed #385770;border-radius:50%;pointer-events:none}
+.pt-al,.pt-ekle {touch-action:none;user-select:none;cursor:grab}
+.pt-al:active,.pt-ekle:active {cursor:grabbing}
+.pt-tepsi:has(:active) {z-index:4}
+.pt-tepsi,.pt-kontrol {position:absolute;inset:auto 14% 4%;display:flex;align-items:center;justify-content:center;gap:2.3cqw}
+.pt-tepsi:empty,.pt-kontrol:empty {display:none}
+.pt-ekle,.pt-al {display:grid;place-items:center;min-height:56px;min-width:56px;padding:.55cqw 1.4cqw;border:2px solid #3c4338;border-radius:1.4cqw;background:#fff0c4;color:#293d3a;box-shadow:0 3px #4b5346;transition:transform .12s cubic-bezier(.3,1.5,.5,1)}
+.pt-ekle:active,.pt-al:active {transform:scale(.93)}
+.pt-ekle .pt-birim img,.pt-al img {height:clamp(32px,5cqw,74px);width:auto}
+.pt-al {padding:.5cqw 1cqw}.pt-al img {height:clamp(42px,6.4cqw,86px)}
+.pt-sahne button:focus-visible {outline:3px solid #3147a0;outline-offset:3px}
+.pt-ekran-okuyucu {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.pt-dede {position:absolute;left:.5%;bottom:2%;width:18.5%;aspect-ratio:384/512;z-index:1;pointer-events:none}
+.pt-dede > img {position:absolute;inset:0;width:100%;height:100%}
+.pt-dede img[hidden],.pt-teslim-paketi[hidden] {display:none}
+.pt-teslim-paketi {position:absolute;translate:-50% -50%;aspect-ratio:620/290}
+.pt-teslim-paketi img {width:100%;height:100%}
+.pt-teslim-paketi b {position:absolute;left:62%;top:40%;width:22%;height:42%;display:grid;place-items:center;font:bold clamp(5px,1.1cqw,15px)/1 system-ui}
+.pt-sahne[data-evre='hazir'] .pt-paket {visibility:hidden}
+@media (prefers-reduced-motion:reduce) {.pt-kol,.pt-kefe {transition-duration:0s}}
+/* Kaç paket kaldığı: yazı yerine noktalar. */
+.pt-noktalar {display:flex;gap:.5em;padding:.2em .6em;font-size:clamp(11px,1.4cqw,20px)}
+.pt-noktalar i {width:.82em;height:.82em;border-radius:50%;border:2px solid #42372e;background:#fff7e0}
+.pt-noktalar .bitti {background:#63b840}
+.pt-noktalar .simdi {background:#ffc93c}
+/* Dengede küpler tek tek sayılır. */
+.pt-yuk-tasi:disabled {opacity:1}
+.pt-sayildi {animation:pt-say .46s ease-out;filter:saturate(1.25) brightness(1.12)}
+@keyframes pt-say {0%,100%{translate:0 0}45%{translate:0 -42%}}
+.pt-sahne[data-evre='damga'] .pt-bas h1 {background:#d6f3b9}
+.pt-yeniden {background:none;border:0;padding:0;width:clamp(72px,11cqw,150px);aspect-ratio:1}
+.pt-yeniden img {width:100%;height:100%}
+@media (prefers-reduced-motion:reduce) {.pt-sayildi {animation:none}}

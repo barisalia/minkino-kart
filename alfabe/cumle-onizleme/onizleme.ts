@@ -2,7 +2,7 @@
 // ?harfler=01,02,… bitmiş harfler (yoksa hepsi), ?yas=4|5+ (yoksa 5+), ?hizli=1 kayıtları çalmadan kısa bekleme (testler).
 // ?yaptir=1 "Okuduğunu yaptır" anı ve öyküler Astra'nın kareleri gelmeden yer tutucuyla oynar; ?oyku=oyku-1 öyküyle başlar.
 import '../src/stil.css';
-import { IKON } from '../../src/ui/ikonlar';
+import { IKON } from '../src/ikon';
 import { cumleOkumaKur } from '../src/cumle-okuma';
 import { cerenKonus, cerenSustur } from '../src/konusma-dersi';
 import type { CumleYasi } from '../src/cumle-okuma-kurallari';

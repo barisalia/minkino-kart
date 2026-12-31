@@ -1,116 +1,133 @@
 /**
- * "Salıncak Kimin?" parktaki çocuklar ve anne.
- *
- * Can ve Ada: tasarımcının önden iskeleti (assets/karakter-iskelet/can, ada) ortak Karakter bileşeniyle; Can
- * yürürken yan görünüşe (can-profil, src/karakter/yandan.ts) döner, adımları yola göre. Bankta ve salıncakta oturan
- * çocuk: kalçası oturakta, bacakları önden sarkar ve sallanır. Can'ın asık yüzü: ağzın yerine ters kavis, kaşlar
- * kalkık (kodla, kafa katmanına eklenir; kafa dönünce onlar da döner).
- *
- * Anne: Ege bölümündeki çizimler (assets/ege/anne.webp ayakta, anne-sariliyor.webp oturan, kollar açık); aynı
- * piksel ölçeğinde (anne-hizalama.json), baş boyu pozdan poza değişmez.
+ * "Salıncak Kimin?" parktaki karakterler (güncel düz 2D Minkino çizimleri: assets/macera/salincak/).
+ * - can → Zıpzıp (tilki)
+ * - ada → Mila (turuncu kedi)
+ * - anne → Kino'nun annesi
+ * - lokum → Lokum (yavru köpek, eski Bebek Ege rolünde)
  */
-import { h, sure, TEST_MODU } from '../../src/ui/dom';
-import { boyGenislik, CIZIM } from '../../src/karakter/boy';
-import { Karakter, type Poz } from '../../src/karakter/karakter';
-import { YandanKarakter, yandanVar } from '../../src/karakter/yandan';
-import { ANNE_TUVAL, egeAdres } from './ege-cizim';
-import { AnneIskelet, anneIskeletVar } from './ege-anne';
-import { AnneGoz } from './anne-goz';
-import { CAN_ASIK_AGIZ, CAN_UZGUN_KAS } from './salincak-cizim';
+import { h, sure } from '../../src/ui/dom';
 import { AZ_HAREKET } from './oyuncu';
+import { diziHazirla, diziKes, diziOynat } from './poz-dizisi';
 
-const NS = 'http://www.w3.org/2000/svg';
-const S = Math.sin;
+const SL_KAR = import.meta.glob<string>('../../assets/macera/salincak/*.webp', { eager: true, query: '?url', import: 'default' });
+const slResim = (ad: string) => SL_KAR[`../../assets/macera/salincak/${ad}.webp`] ?? '';
 
-/**
- * Boylar tek tablodan (src/karakter/boy.ts): Mino'nun (ve Kino'nun) kutusu MINO_W (b); çocuklar, anne ve Ege ona göre.
- */
+/** Poz geçişinde kırpışma olmasın diye karakter pozlarını önceden çöz */
+function onYukle(adlar: string[]): Promise<void> {
+  return Promise.all(
+    adlar.map((ad) => {
+      const u = slResim(ad);
+      if (!u) return Promise.resolve();
+      const img = new Image();
+      img.src = u;
+      return img.decode?.().catch(() => undefined) ?? Promise.resolve();
+    }),
+  ).then(() => undefined);
+}
+
+/** Poz bazlı genişlik çarpanı: kol/kulak açılınca baş ve gövde boyu sabit kalsın */
+const POZ_W: Record<string, number> = {
+  'zipzip-dur': 1,
+  'zipzip-otur': 1,
+  'zipzip-uzgun': 1.076,
+  'zipzip-sallan': 1.035,
+  'zipzip-sevin': 1.19,
+  'mila-selam': 1,
+  'mila-sevin': 1.136,
+  'anne-dur': 1,
+  'anne-otur': 1,
+  'anne-sss': 0.977,
+  'anne-sevin': 0.909,
+  'lokum-otur': 1,
+  'lokum-kikir': 0.965,
+  'lokum-saskin': 0.965,
+};
+
+function pozUygula(img: HTMLImageElement, ad: string) {
+  diziKes(img);
+  const u = slResim(ad);
+  if (u && img.src !== u) img.src = u;
+  img.style.setProperty('--poz-w', String(POZ_W[ad] ?? 1));
+  img.dataset.poz = ad;
+}
+
+/** Mino'nun (ve Kino'nun) kutu genişliği (b); öbür karakterler buna orantılı */
 export const MINO_W = 21;
 
-/**
- * Çocuk ölçüleri (2048'lik çizim birimi): başın tepesi ve ayak tabanı (önden ve yandan) boy tablosunun çizim ölçüsünden;
- * kalça (oturunca oturağa değen): tasarımcının çizimi (scratchpad incelemesi, 2026-09-29).
- */
-const OLCU: Record<'can' | 'ada', { tepe: number; taban: number; kalca: number; yanTepe: number; yanTaban: number }> = {
-  can: { tepe: CIZIM.can.tepe, taban: CIZIM.can.taban, kalca: 1440, yanTepe: CIZIM['can-profil'].tepe, yanTaban: CIZIM['can-profil'].taban },
-  ada: { tepe: CIZIM.ada.tepe, taban: CIZIM.ada.taban, kalca: 1560, yanTepe: CIZIM['ada-profil'].tepe, yanTaban: CIZIM['ada-profil'].taban },
+/** Zıpzıp ('can') ve Mila ('ada') sahne genişliği (b) — Mino/Kino (~27.6 b boy) ile tutarlı */
+const COCUK_W: Record<'can' | 'ada', number> = {
+  can: 15.8,
+  ada: 18.8,
 };
-/** Çocuğun kutu genişliği (b): boy tablosundaki boyda (Mino'nun ~1.35 katı) */
-export const cocukGenislik = (ad: 'can' | 'ada') => boyGenislik(ad, MINO_W);
+export const cocukGenislik = (ad: 'can' | 'ada') => COCUK_W[ad];
+
+/** Lokum'un sahne genişliği (b) — anne kucağında ve bebek salıncağında */
+export const LOKUM_W = 11.4;
 
 export class Cocuk {
   readonly el: HTMLElement;
   readonly yol: HTMLElement;
   readonly gov: HTMLElement;
   readonly kap: HTMLElement;
-  readonly kar: Karakter;
-  readonly yan: YandanKarakter | null;
-  private yanKap: HTMLElement | null = null;
+  private img: HTMLImageElement;
   private balonEl: HTMLElement;
-  private asik: SVGGElement | null = null;
-  /** 0 neşeli … 1 surat asık */
-  private uzgunluk = 0;
-  private uzgunSimdi = 0;
   private oturuyor = false;
-  private sayBas = -9;
-  private selamBas = -9;
-  private selamSure = 0;
-  private sevinBas = -9;
-  private zincirTut = false;
-  private t = 0;
+  private zincirde = false;
+  private uzgunMu = false;
+  private seviniyor = false;
+  private selamZaman = 0;
+  private ifadeZaman = 0;
   hedefX: number | null = null;
   hedefY: number | null = null;
 
   constructor(readonly ad: 'can' | 'ada') {
-    this.kar = new Karakter(ad, h('div'));
-    this.kap = h('div.sl-cocuk-on', {}, this.kar.el);
-    this.yan = yandanVar(ad) ? new YandanKarakter(ad) : null;
-    const o = OLCU[ad];
-    const kutular: HTMLElement[] = [this.kap];
-    if (this.yan) {
-      // yan görünüş aynı boyda: başın tepesi ile ayak tabanı önden çizimle aynı yerde
-      const olcek = (o.taban - o.tepe) / (o.yanTaban - o.yanTepe);
-      const altPay = ((2048 - o.taban) - (2048 - o.yanTaban) * olcek) / 2048;
-      this.yanKap = h('div.sl-cocuk-yan', { style: `width:${(olcek * 100).toFixed(2)}%;bottom:${(altPay * 100).toFixed(2)}%` }, this.yan.el);
-      kutular.push(this.yanKap);
-    }
+    const ilk = this.pozAdi();
+    this.img = h('img.sl-kar-resim', {
+      src: slResim(ilk),
+      alt: ad === 'can' ? 'Zıpzıp' : 'Mila',
+      draggable: 'false',
+    }) as HTMLImageElement;
+    pozUygula(this.img, ilk);
+    this.kap = h('div.sl-cocuk-on.sl-duz', {}, this.img);
     this.balonEl = h('div.mc-oy-balon.sl-kisi-balon');
-    this.gov = h('div.sl-cocuk-gov', {}, ...kutular);
+    this.gov = h('div.sl-cocuk-gov', {}, this.kap);
     this.yol = h('div.sl-cocuk-yol', {}, h('i.sl-golge'), this.gov);
-    this.el = h('div.sl-cocuk', { 'data-el': ad }, this.yol, this.balonEl);
-    this.kar.ekHareket = (p, t) => this.poz(p, t);
-    void this.kar.hazir.then(() => this.yuzKur());
+    this.el = h('div.sl-cocuk.sl-cocuk-duz', { 'data-el': ad }, this.yol, this.balonEl);
+  }
+
+  private pozAdi(): string {
+    if (this.ad === 'can') {
+      if (this.oturuyor && this.zincirde) return 'zipzip-sallan';
+      if (this.seviniyor && !this.zincirde) return 'zipzip-sevin';
+      if (this.uzgunMu) return 'zipzip-uzgun';
+      return this.oturuyor ? 'zipzip-otur' : 'zipzip-dur';
+    }
+    return this.seviniyor ? 'mila-sevin' : 'mila-selam';
+  }
+
+  private tazele() {
+    pozUygula(this.img, this.pozAdi());
   }
 
   hazir() {
-    return this.kar.hazir;
+    return Promise.all([this.ad === 'ada' && diziHazirla('mila-selam'), onYukle(
+      this.ad === 'can'
+        ? ['zipzip-dur', 'zipzip-otur', 'zipzip-uzgun', 'zipzip-sallan', 'zipzip-sevin']
+        : ['mila-selam', 'mila-sevin'],
+    )]);
   }
 
-  /** Oturunca kalçanın kutu altından yüksekliği (kutu yüksekliğinin oranı) */
+  /** Oturunca kalçanın kutu altından yüksekliği (CAN_W * kalcaOran = b cinsinden kalça yüksekliği) */
   get kalcaOran() {
-    return (2048 - OLCU[this.ad].kalca) / 2048;
+    return this.ad === 'can' ? 0.56 : 0.45;
   }
-  /** Ayak tabanının kutu altından yüksekliği (oran) */
   get tabanOran() {
-    return (2048 - OLCU[this.ad].taban) / 2048;
+    return 0.02;
   }
-  /** Başın tepesi (kutu altından, oran) */
   get tepeOran() {
-    return (2048 - OLCU[this.ad].tepe) / 2048;
+    return 0.96;
   }
 
-  private yuzKur() {
-    const kafa = this.kar.parcaG('kafa');
-    if (!kafa || this.ad !== 'can') return;
-    const g = document.createElementNS(NS, 'g');
-    g.setAttribute('class', 'sl-asik');
-    g.innerHTML = CAN_UZGUN_KAS + CAN_ASIK_AGIZ;
-    g.style.opacity = '0';
-    kafa.append(g);
-    this.asik = g;
-  }
-
-  // ---------------------------------------------------------------- konum
   get x() {
     return Number(this.el.style.getPropertyValue('--x')) || 50;
   }
@@ -127,7 +144,7 @@ export class Cocuk {
     this.hedefY = y;
   }
 
-  /** (x, y) noktasına yürür (dünya %, y alttan); uzun yolda yan görünüşle, adımlar yola göre */
+  /** (x, y) noktasına yürür (dünya %, y alttan); hafif adım sekmesiyle */
   async git(x: number, y: number, ms = 900, yandan = true) {
     const kok = this.el.parentElement;
     this.hedefX = x;
@@ -137,43 +154,31 @@ export class Cocuk {
     const H = kok.clientHeight;
     const dx = ((x - this.x) / 100) * W;
     const dy = (-(y - this.y) / 100) * H;
-    const genis = this.el.offsetWidth || 1;
-    const yanla = yandan && !!this.yan && Math.abs(dx) > genis * 0.25;
-    if (yanla && this.yan) {
-      this.yan.yon = dx < 0 ? -1 : 1;
-      this.el.classList.add('sl-yandan');
-      const geo = this.yan.geo;
-      const yolCizim = (Math.abs(dx) / Math.max(1, (this.yanKap?.offsetWidth ?? genis))) * 2048;
-      const dongu = yolCizim / (geo?.donguYolu ?? 900);
-      this.yan.yuru(Math.min(3, Math.max(1, dongu / Math.max(0.2, sure(ms) / 1000))));
-    } else void this.kar.oynat('yuru', ms);
-    const a = this.yol.animate([{ transform: 'translate(0, 0)' }, { transform: `translate(${dx}px, ${dy}px)` }], {
-      duration: sure(ms),
-      easing: yanla ? 'linear' : 'cubic-bezier(0.45, 0, 0.3, 1)',
-      fill: 'forwards',
-    });
+    const adim = yandan && !AZ_HAREKET ? Math.max(2, Math.round(sure(ms) / 220)) : 1;
+    const kf: Keyframe[] = [];
+    for (let i = 0; i <= adim * 2; i++) {
+      const u = i / (adim * 2);
+      const sek = yandan && !AZ_HAREKET && i % 2 === 1 ? -6 : 0;
+      const eg = yandan && !AZ_HAREKET ? (i % 2 === 0 ? 0 : i % 4 === 1 ? 2.5 : -2.5) : 0;
+      kf.push({ transform: `translate(${(dx * u).toFixed(1)}px, ${(dy * u + sek).toFixed(1)}px) rotate(${eg}deg)` });
+    }
+    const a = this.yol.animate(kf, { duration: sure(ms), easing: 'linear', fill: 'forwards' });
     await a.finished.catch(() => undefined);
     this.koy(x, y);
     a.cancel();
-    if (yanla) {
-      this.yan?.dur();
-      await new Promise((r) => setTimeout(r, sure(160)));
-      this.el.classList.remove('sl-yandan');
-    }
   }
 
   /** Yerinde zıplama (esneyip basılır) */
   zipla(yukseklik = 16, ms = 600) {
     const y = AZ_HAREKET ? yukseklik * 0.4 : yukseklik;
-    this.sevinBas = this.t;
     return this.gov
       .animate(
         [
           { transform: 'translateY(0) scale(1, 1)' },
-          { transform: 'translateY(0) scale(1.1, 0.88)', offset: 0.18 },
-          { transform: `translateY(-${y * 0.85}%) scale(0.94, 1.08)`, offset: 0.4 },
+          { transform: 'translateY(0) scale(1.08, 0.9)', offset: 0.18 },
+          { transform: `translateY(-${y * 0.85}%) scale(0.95, 1.06)`, offset: 0.4 },
           { transform: `translateY(-${y}%) scale(1, 1)`, offset: 0.52 },
-          { transform: 'translateY(0) scale(1.12, 0.88)', offset: 0.8 },
+          { transform: 'translateY(0) scale(1.1, 0.9)', offset: 0.8 },
           { transform: 'translateY(0) scale(1, 1)' },
         ],
         { duration: sure(ms), easing: 'cubic-bezier(0.45, 0, 0.3, 1)' },
@@ -181,40 +186,68 @@ export class Cocuk {
       .finished.catch(() => undefined);
   }
 
-  // ---------------------------------------------------------------- duruş
-  /** Oturuyor (bank, salıncak): bacaklar sallanır */
   otur(acik: boolean) {
     this.oturuyor = acik;
+    if (!acik) this.zincirde = false;
     this.el.classList.toggle('sl-oturuyor', acik);
-  }
-  /** Salıncakta: kollar yukarı, zincirleri tutar */
-  zincir(acik: boolean) {
-    this.zincirTut = acik;
-  }
-  /** Surat asıklığı (0..1); yarının üstünde asık ağız ve kalkık kaşlar görünür */
-  uzgun(o: number) {
-    this.uzgunluk = Math.max(0, Math.min(1, o));
-  }
-  ifade(ad: 'mutlu' | 'saskin' | 'dilek' | null, ms = 0) {
-    this.kar.ifade(ad, ms);
-  }
-  /** Parmakla sayar: sağ kol kalkar, iner */
-  say() {
-    this.sayBas = this.t;
-  }
-  /** El sallar (ms) */
-  selam(ms = 1400) {
-    this.selamBas = this.t;
-    this.selamSure = ms / 1000;
-  }
-  /** Sevinç: kollar havada, zıplar, gülüyor */
-  sevin(ms = 1200) {
-    this.kar.ifade('mutlu', ms);
-    void this.kar.oynat('sevin', ms);
-    this.sevinBas = this.t;
+    this.tazele();
   }
 
-  /** Konuşma balonu (seslendirilmez) */
+  zincir(acik: boolean) {
+    this.zincirde = acik;
+    this.tazele();
+  }
+
+  uzgun(o: number) {
+    const v = Math.max(0, Math.min(1, o));
+    this.uzgunMu = v > 0.5;
+    this.el.classList.toggle('sl-uzgun', this.uzgunMu);
+    this.tazele();
+  }
+
+  ifade(ad: 'mutlu' | 'saskin' | 'dilek' | null, ms = 0) {
+    clearTimeout(this.ifadeZaman);
+    this.seviniyor = ad === 'mutlu';
+    this.tazele();
+    if (ad && ms > 0) {
+      this.ifadeZaman = window.setTimeout(() => {
+        this.seviniyor = false;
+        this.tazele();
+      }, sure(ms));
+    }
+  }
+
+  say() {
+    if (AZ_HAREKET) return;
+    void this.gov.animate([{ rotate: '0deg' }, { rotate: '-5deg', translate: '0 -3%' }, { rotate: '0deg' }], { duration: sure(420), easing: 'ease-out' });
+  }
+
+  selam(ms = 1400) {
+    clearTimeout(this.selamZaman);
+    this.tazele();
+    if (this.ad === 'ada' && diziOynat(this.img, 'mila-selam')) {
+      this.img.style.setProperty('--poz-w', '1.48');
+    } else if (!AZ_HAREKET) {
+      void this.gov.animate([{ rotate: '0deg' }, { rotate: '-3deg' }, { rotate: '3deg' }, { rotate: '0deg' }], { duration: sure(Math.min(ms, 900)), easing: 'ease-in-out' });
+    }
+    this.selamZaman = window.setTimeout(() => {
+      this.tazele();
+    }, sure(ms));
+  }
+
+  sevin(ms = 1200) {
+    clearTimeout(this.ifadeZaman);
+    this.seviniyor = true;
+    this.tazele();
+    void this.zipla(14, ms > 0 ? Math.min(ms, 700) : 700);
+    if (ms > 0) {
+      this.ifadeZaman = window.setTimeout(() => {
+        this.seviniyor = false;
+        this.tazele();
+      }, sure(ms));
+    }
+  }
+
   async balon(yazi: string, ms = 1300) {
     this.balonEl.textContent = yazi;
     this.balonEl.classList.remove('acik');
@@ -224,62 +257,15 @@ export class Cocuk {
     this.balonEl.classList.remove('acik');
   }
 
-  private poz(p: Poz, t: number) {
-    this.t = t;
-    // asık yüz yumuşak gelir
-    this.uzgunSimdi += (this.uzgunluk - this.uzgunSimdi) * (TEST_MODU ? 1 : 0.08);
-    const u = this.uzgunSimdi;
-    const asikGorunsun = u > 0.5 && !this.kar.ifadeSu;
-    if (this.asik) this.asik.style.opacity = asikGorunsun ? '1' : '0';
-    this.kar.gizle('agiz', asikGorunsun);
-    this.kar.gizle('kas', asikGorunsun);
-    if (u > 0.01) {
-      p.kafaY += 2.2 * u;
-      p.kafa += 3 * u;
-      p.kolSol -= 8 * u;
-      p.kolSag -= 8 * u;
-    }
-    if (this.oturuyor) {
-      // bacaklar önden sarkar, sırayla sallanır (asıkken ağır, neşeliyken canlı)
-      const hiz = 3 + 3 * (1 - u);
-      p.bacakSol += 9 * S(t * hiz);
-      p.bacakSag += 9 * S(t * hiz + 2.1);
-    }
-    if (this.zincirTut) {
-      p.kolSol += 58;
-      p.kolSag += 58;
-    }
-    // parmakla sayma: sağ kol hızla kalkar, iner
-    const ds = t - this.sayBas;
-    if (ds >= 0 && ds < 0.7) {
-      const z = S((ds / 0.7) * Math.PI);
-      p.kolSag += 95 * z;
-      p.kafa -= 3 * z;
-    }
-    // el sallama
-    const dl = t - this.selamBas;
-    if (dl >= 0 && dl < this.selamSure) {
-      const z = Math.min(1, dl / 0.2, (this.selamSure - dl) / 0.25);
-      p.kolSag += (100 + 18 * S(dl * 14)) * z;
-    }
-    // sevinç: iki kol havada
-    const dv = t - this.sevinBas;
-    if (dv >= 0 && dv < 1.1) {
-      const z = Math.min(1, dv / 0.15, (1.1 - dv) / 0.3);
-      p.kolSol += 100 * z;
-      p.kolSag += 100 * z;
-    }
-  }
-
   kapat() {
-    this.kar.kapat();
-    this.yan?.kapat();
+    diziKes(this.img);
+    clearTimeout(this.selamZaman);
+    clearTimeout(this.ifadeZaman);
   }
 }
 
-// ---------------------------------------------------------------- anne
-/** Anne çiziminin b ölçeği (b / px): ayakta çizim boy tablosundaki boyda (çocuğun 1.35 katı) */
-export const ANNE_B = boyGenislik('anne', MINO_W) / ANNE_TUVAL.ayakta[0];
+// ---------------------------------------------------------------- Kino'nun Annesi
+export const ANNE_B = 1;
 export type AnneHal = 'ayakta' | 'oturuyor';
 
 export class Anne {
@@ -287,41 +273,37 @@ export class Anne {
   readonly gov: HTMLElement;
   private img: HTMLImageElement;
   private balonEl: HTMLElement;
-  /** kucaktaki / eldeki Ege'nin yuvası */
+  private pozZaman = 0;
+  /** kucaktaki Lokum'un yuvası */
   readonly kucak: HTMLElement;
   hal: AnneHal = 'ayakta';
-  private iskelet: AnneIskelet | null = null;
-  /** göz kırpma (anne-goz.ts) */
-  private goz = new AnneGoz();
 
   constructor() {
-    this.img = h('img.sl-anne-resim', { src: egeAdres('anne'), alt: 'Anne', draggable: 'false' }) as HTMLImageElement;
+    this.img = h('img.sl-anne-resim', { src: slResim('anne-dur'), alt: "Kino'nun annesi", draggable: 'false' }) as HTMLImageElement;
     this.kucak = h('div.sl-anne-kucak');
-    this.gov = h('div.sl-anne-gov', {}, this.img, this.goz.el, this.kucak);
+    this.gov = h('div.sl-anne-gov', {}, this.img, this.kucak);
     this.balonEl = h('div.mc-oy-balon.sl-kisi-balon');
     this.el = h('div.sl-anne', { 'data-el': 'anne' }, h('i.sl-golge'), this.gov, this.balonEl);
-    // ayakta konuşurken (balon) ağzı oynar: Bölüm 2'nin katmanlı anne iskeleti (ege-anne.ts), img'nin üstünde
-    if (egeAdres('anne') && anneIskeletVar()) {
-      this.iskelet = new AnneIskelet(this.balonEl, () => this.el.classList.add('iskeletli'));
-      this.gov.append(this.iskelet.el);
-    }
     this.poz('ayakta');
   }
 
-  /** Genişlik (b) */
+  hazir() {
+    return Promise.all([diziHazirla('anne-alkis'), onYukle(['anne-dur', 'anne-otur', 'anne-sss', 'anne-sevin'])]);
+  }
+
+  /** Genişlik (b): oturan (428×999 → boy ~39.7 b, bank oturağı 14.2 b ile hizalı), ayakta (395×1002 → boy ~44 b) */
   get genislik() {
-    return ANNE_TUVAL[this.hal === 'ayakta' ? 'ayakta' : 'sariliyor'][0] * ANNE_B;
+    return this.hal === 'oturuyor' ? 17.0 : 17.4;
   }
   get boy() {
-    return ANNE_TUVAL[this.hal === 'ayakta' ? 'ayakta' : 'sariliyor'][1] * ANNE_B;
+    return this.hal === 'oturuyor' ? 39.7 : 44.1;
   }
 
   poz(hal: AnneHal) {
+    clearTimeout(this.pozZaman);
     this.hal = hal;
     this.el.dataset.hal = hal;
-    const ad = hal === 'ayakta' ? 'anne' : 'anne-sariliyor';
-    this.img.src = egeAdres(ad) || egeAdres('anne');
-    this.goz.poz(egeAdres(ad) ? ad : 'anne');
+    pozUygula(this.img, hal === 'oturuyor' ? 'anne-otur' : 'anne-dur');
     this.el.style.setProperty('--w', this.genislik.toFixed(2));
   }
 
@@ -335,7 +317,6 @@ export class Anne {
     this.el.style.zIndex = String(z);
   }
 
-  /** Yürür: hafif iniş-kalkış ve yalpalama (tek çizim; adım adım) */
   async git(x: number, y: number, ms = 1200) {
     const kok = this.el.parentElement;
     if (!kok) return;
@@ -354,14 +335,29 @@ export class Anne {
     a.cancel();
   }
 
-  /** "Yavaş" işareti: eğilip başını sallar */
-  yavasIsaret() {
+  yavasIsaret(ms = 1400) {
+    clearTimeout(this.pozZaman);
+    pozUygula(this.img, 'anne-sss');
+    this.pozZaman = window.setTimeout(() => {
+      pozUygula(this.img, this.hal === 'oturuyor' ? 'anne-otur' : 'anne-dur');
+    }, sure(ms));
     return this.gov
-      .animate([{ rotate: '0deg' }, { rotate: '-4deg' }, { rotate: '3deg' }, { rotate: '-2deg' }, { rotate: '0deg' }], { duration: sure(900), easing: 'ease-in-out' })
+      .animate([{ rotate: '0deg' }, { rotate: '-3deg' }, { rotate: '2deg' }, { rotate: '0deg' }], { duration: sure(900), easing: 'ease-in-out' })
       .finished.catch(() => undefined);
   }
-  /** Gülümseyip hafifçe sallanır */
-  sevin() {
+
+  sevin(ms = 2200) {
+    clearTimeout(this.pozZaman);
+    pozUygula(this.img, 'anne-sevin');
+    if (ms > 0) {
+      this.pozZaman = window.setTimeout(() => {
+        pozUygula(this.img, this.hal === 'oturuyor' ? 'anne-otur' : 'anne-dur');
+      }, sure(ms));
+    }
+    if (this.hal === 'ayakta' && diziOynat(this.img, 'anne-alkis')) {
+      this.img.style.setProperty('--poz-w', '1.81');
+      return Promise.resolve();
+    }
     return this.gov
       .animate([{ scale: '1 1' }, { scale: '1.03 0.97' }, { scale: '0.98 1.02' }, { scale: '1 1' }], { duration: sure(600), easing: 'ease-out' })
       .finished.catch(() => undefined);
@@ -377,7 +373,59 @@ export class Anne {
   }
 
   kapat() {
-    this.iskelet?.kapat();
-    this.goz.kapat();
+    diziKes(this.img);
+    clearTimeout(this.pozZaman);
+  }
+}
+
+// ---------------------------------------------------------------- Lokum (yavru köpek, eski Bebek Ege rolünde)
+export class SalincakLokum {
+  readonly el: HTMLElement;
+  private img: HTMLImageElement;
+  private pozZaman = 0;
+
+  constructor() {
+    this.img = h('img.sl-lokum-resim', { src: slResim('lokum-otur'), alt: 'Lokum', draggable: 'false' }) as HTMLImageElement;
+    pozUygula(this.img, 'lokum-otur');
+    this.el = h('div.eg-ege.sl-lokum', { 'data-ege': 'bebek' }, this.img);
+  }
+
+  hazir() {
+    return Promise.all([diziHazirla('lokum-kikir'), onYukle(['lokum-otur', 'lokum-kikir', 'lokum-saskin'])]);
+  }
+
+  ifade(ad: string, ms = 0) {
+    clearTimeout(this.pozZaman);
+    const poz = ad === 'kikir' || ad === 'kahkaha' ? 'lokum-kikir' : ad === 'saskin' ? 'lokum-saskin' : 'lokum-otur';
+    pozUygula(this.img, poz);
+    if (ad === 'kahkaha' && diziOynat(this.img, 'lokum-kikir')) {
+      this.img.style.setProperty('--poz-w', '1.29');
+    }
+    if (poz !== 'lokum-otur' && ms > 0) {
+      this.pozZaman = window.setTimeout(() => {
+        pozUygula(this.img, 'lokum-otur');
+      }, sure(ms));
+    }
+  }
+
+  oynat(ad: string, ms = 900) {
+    if (ad === 'kahkaha' || ad === 'kikir') {
+      this.ifade(ad, ms);
+      if (ad === 'kahkaha') return;
+      if (AZ_HAREKET) return;
+      void this.img.animate(
+        [{ transform: 'translateY(0) scale(1,1)' }, { transform: 'translateY(-8%) scale(1.05,0.95)' }, { transform: 'translateY(0) scale(1,1)' }],
+        { duration: sure(Math.min(ms, 650)), iterations: 2, easing: 'ease-in-out' },
+      );
+    } else if (ad === 'irkil') {
+      this.ifade('saskin', ms);
+      if (AZ_HAREKET) return;
+      void this.img.animate([{ rotate: '0deg' }, { rotate: '-5deg' }, { rotate: '4deg' }, { rotate: '0deg' }], { duration: sure(450) });
+    }
+  }
+
+  kapat() {
+    diziKes(this.img);
+    clearTimeout(this.pozZaman);
   }
 }

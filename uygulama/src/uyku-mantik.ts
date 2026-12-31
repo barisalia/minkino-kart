@@ -4,7 +4,7 @@
  */
 
 /**
- * Özelliğin bayrağı. Barış onaylayana kadar KAPALI: menüde ay lambası, Ebeveyn Köşesi düğmesi, "uygulama sabaha kadar
+ * Özelliğin bayrağı. Barış onaylayana kadar KAPALI: menüde ay lambası, Anne Baba sayfasındaki düğme, "uygulama sabaha kadar
  * uyur" kilidi ve sabah "Günaydın!" hiç devreye girmez. Denemek için adrese ?uyku=1 eklenir (saat taklidi: &saat=21).
  */
 export const UYKU_ACIK = false;

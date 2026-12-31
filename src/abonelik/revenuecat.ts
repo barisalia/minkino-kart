@@ -13,12 +13,14 @@ import {
   type PurchasesPackage,
   type PurchasesStoreProduct,
 } from '@revenuecat/purchases-capacitor';
-import { premiumAyarla } from '../engine/erisim';
+import { premiumAyarla, type DurumKaynagi } from '../engine/erisim';
 import { REVENUECAT } from '../kabuk/ayar';
 import type { Platform } from '../kabuk/ortam';
 import { ayaBol, denemeGunu, gosterilecekDeneme, type Plan, type PlanId, type Saglayici } from './satin';
 
 const premiumVar = (c: CustomerInfo) => !!c.entitlements.active[REVENUECAT.yetki];
+/** Aboneliğin mağazadaki ilk başlangıcı (ms): "yeni açıldı" kutlaması eski aboneye görünmesin (src/engine/erisim.ts) */
+const baslangic = (c: CustomerInfo) => c.entitlements.active[REVENUECAT.yetki]?.originalPurchaseDateMillis;
 
 /**
  * Pakette ücretsiz deneme var mı (iOS: introPrice 0; Android: varsayılan seçeneğin ücretsiz evresi).
@@ -55,7 +57,9 @@ export async function revenueCatSaglayici(p: Platform, anahtar: string): Promise
   const { isConfigured } = await Purchases.isConfigured().catch(() => ({ isConfigured: false }));
   // çok sayfalı uygulama: her sayfa açılışında yeniden yapılandırma yok (yerel taraf tek örnek)
   if (!isConfigured) await Purchases.configure({ apiKey: anahtar });
-  void Purchases.addCustomerInfoUpdateListener((c) => premiumAyarla(premiumVar(c))).catch(() => undefined);
+  // satın alma ya da geri yükleme sürerken dinleyici cevaptan önce gelebilir: durum o işin adıyla kaydedilir
+  let suren: DurumKaynagi = 'magaza';
+  void Purchases.addCustomerInfoUpdateListener((c) => premiumAyarla(premiumVar(c), suren, baslangic(c))).catch(() => undefined);
 
   let paketler: Partial<Record<PlanId, PurchasesPackage>> = {};
 
@@ -68,14 +72,15 @@ export async function revenueCatSaglayici(p: Platform, anahtar: string): Promise
       paketler = { aylik: bul(REVENUECAT.urunler.aylik, teklif.monthly), yillik: bul(REVENUECAT.urunler.yillik, teklif.annual) };
       const ios = p === 'ios';
       const urunler = (['aylik', 'yillik'] as const).map((id) => paketler[id]?.product).filter((u): u is PurchasesStoreProduct => !!u);
-      // iOS'ta deneme hakkı kullanıcıya göre: yalnız denemesi olan ürünler için mağazaya sorulur
-      const hak = ios ? await iosDenemeHakki(urunler.filter((u) => deneme(u)).map((u) => u.identifier)) : {};
+      // iOS'ta deneme ve indirimli giriş hakkı kullanıcıya göre: böyle bir teklifi olan ürünler için mağazaya sorulur
+      const hak = ios ? await iosDenemeHakki(urunler.filter((u) => deneme(u) || u.introPrice).map((u) => u.identifier)) : {};
       const sonuc: Plan[] = [];
       for (const id of ['aylik', 'yillik'] as const) {
         const u = paketler[id]?.product;
         if (!u) continue;
-        // ücretli giriş teklifi (lansman indirimi, App Store "Introductory Offer"): teklif fiyatı gösterilir, asıl fiyat üstü çizili
-        const ip = u.introPrice && u.introPrice.price > 0 ? u.introPrice : null;
+        // ücretli giriş teklifi (lansman indirimi, App Store "Introductory Offer"): teklif fiyatı gösterilir, asıl fiyat üstü çizili.
+        // iOS'ta yalnız mağaza bu ebeveyni uygun sayarsa: yoksa ekranda indirim, ödemede tam fiyat görünürdü
+        const ip = u.introPrice && u.introPrice.price > 0 && (!ios || hak[u.identifier] === true) ? u.introPrice : null;
         sonuc.push({
           id,
           fiyat: ip ? ip.priceString : u.priceString,
@@ -90,26 +95,34 @@ export async function revenueCatSaglayici(p: Platform, anahtar: string): Promise
     async satinAl(id: PlanId) {
       const paket = paketler[id];
       if (!paket) return 'hata';
+      suren = 'satin-alma';
       try {
         const { customerInfo } = await Purchases.purchasePackage({ aPackage: paket });
         const var_ = premiumVar(customerInfo);
-        premiumAyarla(var_);
+        premiumAyarla(var_, 'satin-alma');
         return var_ ? 'tamam' : 'hata';
       } catch (e) {
         const h = e as { code?: string; userCancelled?: boolean | null };
         if (h.userCancelled || h.code === PURCHASES_ERROR_CODE.PURCHASE_CANCELLED_ERROR) return 'iptal';
         return 'hata';
+      } finally {
+        suren = 'magaza';
       }
     },
     async geriYukle() {
-      const { customerInfo } = await Purchases.restorePurchases();
-      const var_ = premiumVar(customerInfo);
-      premiumAyarla(var_);
-      return var_;
+      suren = 'geri-yukle';
+      try {
+        const { customerInfo } = await Purchases.restorePurchases();
+        const var_ = premiumVar(customerInfo);
+        premiumAyarla(var_, 'geri-yukle');
+        return var_;
+      } finally {
+        suren = 'magaza';
+      }
     },
     async durumSor() {
       const { customerInfo } = await Purchases.getCustomerInfo();
-      return premiumVar(customerInfo);
+      return { premium: premiumVar(customerInfo), baslangic: baslangic(customerInfo) };
     },
     ...(p === 'ios'
       ? {

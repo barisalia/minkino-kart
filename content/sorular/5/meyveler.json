@@ -15,7 +15,7 @@
     { "tip": "BUL", "soru_metni": "Hangisi sebze?", "soru_ses": "Hangisi sebze?", "kartlar": ["armut", "nar", "patates", "kiraz"], "dogru": "patates", "ipucu": "Toprağın altında büyür." },
     { "tip": "BUL", "soru_metni": "En büyük meyve hangisi?", "soru_ses": "En büyük meyve hangisi?", "kartlar": ["cilek", "kiraz", "uzum", "karpuz"], "dogru": "karpuz", "ipucu": "İçi kırmızı, dışı yeşil." },
     { "tip": "ESLESTIR", "soru_metni": "Mor olanı sepete koy!", "soru_ses": "Mor olanı sepete koy!", "gosterge": [{ "kart": "renk-mor", "bicim": "renk" }], "kartlar": ["elma", "uzum", "muz", "portakal"], "dogru": "uzum", "ipucu": "Salkım salkım olur." },
-    { "tip": "ESLESTIR", "soru_metni": "Kimin gölgesi? Sürükle!", "soru_ses": "Kimin gölgesi? Sürükle!", "gosterge": [{ "kart": "ananas", "bicim": "golge" }], "kartlar": ["armut", "havuc", "ananas", "karpuz"], "dogru": "ananas", "ipucu": "Tepesi sivri yapraklı." },
+    { "tip": "ESLESTIR", "soru_metni": "Bu gölge neyin? Sürükle!", "soru_ses": "Bu gölge neyin? Sürükle!", "gosterge": [{ "kart": "ananas", "bicim": "golge" }], "kartlar": ["armut", "havuc", "ananas", "karpuz"], "dogru": "ananas", "ipucu": "Tepesi sivri yapraklı." },
     { "tip": "HAFIZA", "soru_metni": "Aynı kartları bul!", "soru_ses": "Aynı kartları bul!", "kartlar": ["cilek", "havuc", "ananas"] }
   ]
 }

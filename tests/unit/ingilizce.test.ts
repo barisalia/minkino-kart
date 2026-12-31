@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { seviye1Sirasi } from '../../ingilizce/src/ders-cesit';
 import {
   CEREN_SOZLERI, TUM_DERSLER, TUM_KELIMELER, UNITELER, cumle, dersKelimeleri, evetHayir, kelimeSesleri, ortakSesler, soru,
   SAYI_KELIMELERI, kelimeBul, uniteSesleri, yeniKelimeler,
@@ -61,6 +62,11 @@ describe('ingilizce · müfredat', () => {
     expect(evetHayir(bul('milk'))).toBe('Is it milk?');
     expect(soru(bul('eyes'))).toBe('Where are the eyes?');
     expect(cumle(bul('mom'))).toBe('This is my mom.');
+    expect(evetHayir(bul('mom'))).toBe('Is this my mom?');
+    // çoğul: resme bakıp gösterirken these (they daha önce adı geçen şey içindir)
+    expect(evetHayir(bul('eyes'))).toBe('Are these eyes?');
+    expect(cumle(bul('feet'))).toBe('Stomp your feet.');
+    expect(cumle(bul('drink'))).toBe('I am drinking water.');
     expect(cumle(bul('elephant'))).toBe('I see an elephant.');
   });
 
@@ -117,13 +123,19 @@ describe('ingilizce · müfredat', () => {
   });
 });
 
+/** Adaya özel oyunun yerine geçtiği kelime oyunu: 1. derste ikinci oyun, 2. derste son oyun, şenlikte bulma oyunu */
+const yerineGecilen = (uniteId: string, no: 0 | 1 | 2): string => {
+  const s = seviye1Sirasi(uniteId);
+  return [s.d0[1], s.d1[2], s.d2[0]][no];
+};
+
 describe('ingilizce · ders planı', () => {
   const ciftlik = UNITELER[0], renkler = UNITELER[1];
   const tipler = (a: Adim[]) => a.map((x) => x.tip);
 
   it('1. ders: selam, dört tanışma, bul, Kino, söyle, veda', () => {
     const plan = dersPlani({ unite: ciftlik, no: 0, yas: '4', bilinen: [], isinma: [], ilk: true }, tohum(1));
-    expect(tipler(plan)).toEqual(['selam', 'tanis', 'tanis', 'tanis', 'tanis', 'bul', 'ogret', 'soyle', 'veda']);
+    expect(tipler(plan)).toEqual(['selam', 'tanis', 'tanis', 'kullan', 'tanis', 'tanis', 'kullan', 'bul', 'ogret', 'soyle', 'veda']);
     const tanisilan = (p: Adim[]) => p.filter((a) => a.tip === 'tanis').map((a) => (a.tip === 'tanis' ? a.kelime.id : ''));
     expect(tanisilan(plan)).toEqual(['sheep', 'cow', 'duck', 'cat']);
     // Ceren ünitenin girişini yalnız ünitenin ilk dersinde söyler
@@ -133,15 +145,15 @@ describe('ingilizce · ders planı', () => {
     expect(tanisilan(eksik)).toEqual(['dog', 'horse']);
     expect(eksik[0].tip === 'selam' && eksik[0].giris).toBeUndefined();
     const tam = dersPlani({ unite: ciftlik, no: 1, yas: '4', bilinen: [], isinma: [], ilk: false }, tohum(1));
-    expect(tanisilan(tam)).toEqual(['dog', 'horse', 'chicken', 'pig']);
+    expect(tanisilan(tam)).toEqual(['dog', 'horse', 'chicken', 'bull']);
   });
 
-  it('üç dersin akışı birbirinden farklıdır: 2. ders balon ve Ne Eksik, şenlik konuşan resim, Obur ve eşleştirme', () => {
+  it('üç dersin akışı birbirinden farklıdır: 2. ders balon ve Ne Eksik, şenlik konuşan resim, Bul ve eşleştirme (Obur hayvan yemez)', () => {
     const onceki = yeniKelimeler(ciftlik, 0);
     const b = dersPlani({ unite: ciftlik, no: 1, yas: '5+', bilinen: onceki, isinma: onceki.slice(0, 2), ilk: false }, tohum(2));
-    expect(tipler(b)).toEqual(['selam', 'tekrar', 'tanis', 'tanis', 'tanis', 'tanis', 'balon', 'sasirt', 'eksik', 'soyle', 'veda']);
+    expect(tipler(b)).toEqual(['selam', 'tekrar', 'tanis', 'tanis', 'kullan', 'tanis', 'tanis', 'kullan', 'balon', 'sasirt', 'eksik', 'soyle', 'veda']);
     const c = dersPlani({ unite: ciftlik, no: 2, yas: '5+', bilinen: [], isinma: [], ilk: false }, tohum(3));
-    expect(tipler(c)).toEqual(['selam', 'resim', 'besle', 'eslestir', 'soyle', 'veda']);
+    expect(tipler(c)).toEqual(['selam', 'resim', 'bul', 'eslestir', 'soyle', 'veda']);
     // şenlikte sekiz kelimenin hepsi değil, dördü söylenir
     const soyle = c.find((a) => a.tip === 'soyle');
     expect(soyle?.tip === 'soyle' && soyle.kelimeler).toHaveLength(4);
@@ -231,8 +243,8 @@ describe('ingilizce · ders planı', () => {
       const plan = dersPlani({ unite, no, yas: '5+', bilinen: ciftlik.kelimeler, isinma: [], ilk: false }, tohum(11 + no));
       const adim = plan.find((a) => a.tip === 'say');
       if (adim?.tip !== 'say') throw new Error('Kaç Tane adımı yok');
-      // üniteye özel oyun, genel ikinci oyunun (Kino, Ne Eksik, Obur) yerini alır
-      expect(plan.some((a) => a.tip === 'ogret' || a.tip === 'eksik' || a.tip === 'besle'), `ders ${no}`).toBe(false);
+      // üniteye özel oyun, adanın o dersteki kelime oyununun yerini alır (25 Kasım 2026: her adanın kendi sırası)
+      expect(plan.some((a) => a.tip === yerineGecilen(unite.id, no)), `ders ${no}`).toBe(false);
       for (const t of adim.turlar) {
         expect(t.adet).toBe(SAYI_KELIMELERI.indexOf(t.hedef.id) + 1);
         expect(t.secenekler.some((w) => w.id === t.hedef.id)).toBe(true);
@@ -249,8 +261,8 @@ describe('ingilizce · ders planı', () => {
       const plan = dersPlani({ unite, no, yas: '5+', bilinen: ciftlik.kelimeler, isinma: [], ilk: false }, tohum(11 + no));
       const adim = plan.find((a) => a.tip === 'yap');
       if (adim?.tip !== 'yap') throw new Error('Polly Diyor ki adımı yok');
-      // üniteye özel oyun, genel ikinci oyunun (Kino, Ne Eksik, Obur) yerini alır
-      expect(plan.some((a) => a.tip === 'ogret' || a.tip === 'eksik' || a.tip === 'besle'), `ders ${no}`).toBe(false);
+      // üniteye özel oyun, adanın o dersteki kelime oyununun yerini alır (25 Kasım 2026: her adanın kendi sırası)
+      expect(plan.some((a) => a.tip === yerineGecilen(unite.id, no)), `ders ${no}`).toBe(false);
       for (const q of adim.sorular) expect(q.secenekler.every((w) => w.tur === 'eylem')).toBe(true);
     }
   });
@@ -261,15 +273,15 @@ describe('ingilizce · ders planı', () => {
       const plan = dersPlani({ unite, no, yas: '5+', bilinen: ciftlik.kelimeler, isinma: [], ilk: false }, tohum(11 + no));
       const adim = plan.find((a) => a.tip === 'kapi');
       if (adim?.tip !== 'kapi') throw new Error('Kapıda Kim Var adımı yok');
-      // üniteye özel oyun, genel ikinci oyunun (Kino, Ne Eksik, Obur) yerini alır
-      expect(plan.some((a) => a.tip === 'ogret' || a.tip === 'eksik' || a.tip === 'besle'), `ders ${no}`).toBe(false);
+      // üniteye özel oyun, adanın o dersteki kelime oyununun yerini alır (25 Kasım 2026: her adanın kendi sırası)
+      expect(plan.some((a) => a.tip === yerineGecilen(unite.id, no)), `ders ${no}`).toBe(false);
       for (const q of adim.sorular) expect(q.secenekler.every((w) => w.tur === 'kisi')).toBe(true);
     }
   });
 
   it('oyun planı her oyun için üretilir', () => {
     for (const tip of ['bul', 'ogret', 'balon', 'eksik', 'besle', 'eslestir'] as const) {
-      const a = oyunPlani(tip, ciftlik.kelimeler, renkler.kelimeler, '4', tohum(11));
+      const a = oyunPlani(tip, tip === 'besle' ? renkler.kelimeler : ciftlik.kelimeler, tip === 'besle' ? [] : renkler.kelimeler, '4', tohum(11));
       expect(a.tip).toBe(tip);
       expect(soruSayisi([a])).toBeGreaterThan(0);
     }
@@ -650,11 +662,14 @@ describe("ingilizce · Polly'nin Postası", () => {
       }
     }
   });
-  it("bir adada Cümle Kur yalnız iki derste (4. ve 8.), Polly'nin Postası 5. derste", () => {
+  it("bir adada Cümle Kur yalnız iki derste (4. ya da 5. ve 8.), Polly'nin Postası öbüründe", () => {
     for (const u of UNITELER) {
       const dersler = ([3, 4, 5, 6, 7, 8] as const).map((no) => tipler(dersPlani({ unite: u, no, yas: '4', bilinen: [], isinma: [], ilk: false }, tohum(no))));
       expect(dersler.filter((d) => d.includes('kur')).length, u.id).toBe(2);
-      expect(dersler[1], u.id).toContain('posta');
+      expect(dersler[4], u.id).toContain('kur');
+      // 25 Kasım 2026: Cümle Kur ile Posta adaya göre 4. ve 5. derste yer değiştirir (ders-cesit.ts → ustSira)
+      expect([dersler[0], dersler[1]].filter((d) => d.includes('posta')).length, u.id).toBe(1);
+      expect([dersler[0], dersler[1]].filter((d) => d.includes('kur')).length, u.id).toBe(1);
     }
   });
 });
@@ -681,34 +696,37 @@ describe("ingilizce · Kino'yu Giydir", () => {
   });
 });
 
-describe('ingilizce · hayvan dersleri (12 · 30 · 100)', () => {
+describe('ingilizce · hayvan dersleri (12 · 30 · 99)', () => {
   const tipler = (a: Adim[]) => a.map((x) => x.tip);
-  it('1. derste Hayvan Geçidi 12 hayvan, 2. derste 18 yeni (toplam 30), 3. derste Hayvanat Bahçesi 70 yeni (toplam 100)', () => {
+  const gecenler = (p: Adim[]) => p.flatMap((a) => (a.tip === 'gecit' ? a.hayvanlar : []));
+  it('1. derste Hayvan Geçidi 12 hayvan, 2. derste 18 yeni (toplam 30), 3. derste Hayvanat Bahçesi 69 yeni (toplam 99)', () => {
     const p0 = hayvanPlani({ no: 0, yas: '4', ilk: true, isinma: [] }, tohum(1));
     const p1 = hayvanPlani({ no: 1, yas: '4', ilk: false, isinma: [] }, tohum(2));
     const p2 = hayvanPlani({ no: 2, yas: '4', ilk: false, isinma: [] }, tohum(3));
-    expect(tipler(p0)).toEqual(['selam', 'gecit', 'bul', 'soyle', 'veda']);
-    expect(tipler(p1)).toEqual(['selam', 'gecit', 'balon', 'sasirt', 'soyle', 'veda']);
+    // 14 Aralık 2026: geçit üç bölümde, ilk ikisinin ardından iki hayvan vapura biner
+    const gecitler = ['gecit', 'kullan', 'gecit', 'kullan', 'gecit'];
+    expect(tipler(p0)).toEqual(['selam', ...gecitler, 'bul', 'soyle', 'veda']);
+    expect(tipler(p1)).toEqual(['selam', ...gecitler, 'balon', 'sasirt', 'soyle', 'veda']);
     expect(tipler(p2)).toEqual(['selam', 'bahce', 'veda']);
-    const g0 = p0.find((a) => a.tip === 'gecit'), g1 = p1.find((a) => a.tip === 'gecit'), b2 = p2.find((a) => a.tip === 'bahce');
-    if (g0?.tip !== 'gecit' || g1?.tip !== 'gecit' || b2?.tip !== 'bahce') throw new Error('adım yok');
-    expect(g0.hayvanlar).toHaveLength(12);
-    expect(g1.hayvanlar).toHaveLength(18);
+    const g0 = gecenler(p0), g1 = gecenler(p1), b2 = p2.find((a) => a.tip === 'bahce');
+    if (b2?.tip !== 'bahce') throw new Error('adım yok');
+    expect(g0).toHaveLength(12);
+    expect(g1).toHaveLength(18);
     expect(b2.bolumler).toHaveLength(6);
-    const hepsi = [...g0.hayvanlar, ...g1.hayvanlar, ...b2.bolumler.flatMap((b) => b.hayvanlar)].map((w) => w.id);
-    expect(hepsi).toHaveLength(100);
-    expect(new Set(hepsi).size).toBe(100);
+    const hepsi = [...g0, ...g1, ...b2.bolumler.flatMap((b) => b.hayvanlar)].map((w) => w.id);
+    expect(hepsi).toHaveLength(99);
+    expect(new Set(hepsi).size).toBe(99);
+    expect(hepsi).not.toContain('pig');
+    expect(g1.map(w => w.id)).toContain('bull');
     // her bölümde iki soru, sorulan hayvan o bölümde
     for (const b of b2.bolumler) { expect(b.sorular).toHaveLength(2); for (const w of b.sorular) expect(b.hayvanlar).toContain(w); }
     // şarkı verilince 1. dersin sonunda çalar
     const sarkili = hayvanPlani({ no: 0, yas: '4', ilk: true, isinma: [], sarki: { id: 's', uniteId: 'ciftlik', en: 'S', tr: 'S', satirlar: [] } }, tohum(1));
-    expect(tipler(sarkili)).toEqual(['selam', 'gecit', 'bul', 'sarki', 'soyle', 'veda']);
+    expect(tipler(sarkili)).toEqual(['selam', ...gecitler, 'bul', 'sarki', 'soyle', 'veda']);
   });
   it('domuz yavrusu yok; 1. dersin 12 hayvanı şarkıdakilerin aynısı (domuz 2. derste)', () => {
     const p0 = hayvanPlani({ no: 0, yas: '5+', ilk: false, isinma: [] }, tohum(4));
-    const g0 = p0.find((a) => a.tip === 'gecit');
-    if (g0?.tip !== 'gecit') throw new Error('geçit yok');
-    expect(g0.hayvanlar.map((w) => w.id).sort()).toEqual(['bird', 'cat', 'chicken', 'cow', 'dog', 'donkey', 'duck', 'goat', 'horse', 'mouse', 'rabbit', 'sheep']);
+    expect(gecenler(p0).map((w) => w.id).sort()).toEqual(['bird', 'cat', 'chicken', 'cow', 'dog', 'donkey', 'duck', 'goat', 'horse', 'mouse', 'rabbit', 'sheep']);
     const p2 = hayvanPlani({ no: 2, yas: '5+', ilk: false, isinma: [] }, tohum(4));
     const b2 = p2.find((a) => a.tip === 'bahce');
     if (b2?.tip !== 'bahce') throw new Error('bahçe yok');
@@ -716,10 +734,8 @@ describe('ingilizce · hayvan dersleri (12 · 30 · 100)', () => {
   });
   it('açık olmayan hayvan (çizimi ya da sesi yok) derslere girmez', () => {
     const p0 = hayvanPlani({ no: 0, yas: '4', ilk: false, isinma: [], acik: (w) => w.id !== 'rabbit' && w.id !== 'goat' }, tohum(5));
-    const g0 = p0.find((a) => a.tip === 'gecit');
-    if (g0?.tip !== 'gecit') throw new Error('geçit yok');
-    expect(g0.hayvanlar.map((w) => w.id)).not.toContain('rabbit');
-    expect(g0.hayvanlar).toHaveLength(10);
+    expect(gecenler(p0).map((w) => w.id)).not.toContain('rabbit');
+    expect(gecenler(p0)).toHaveLength(10);
   });
 });
 

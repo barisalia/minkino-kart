@@ -1,19 +1,30 @@
 import { DUDAK, sekilDizisi, zarfCikar, type AgizSekli } from '../../src/audio/dudak-mantik';
-import { cerenEkKatmani, cerenTepkisi, gozKirpmayiKur } from './ceren-tepki';
+import { cerenEkKatmani, cerenTepkisi, gizliPoz, gozKirpmayiKur } from './ceren-tepki';
 import type harfler from './harfler.json';
 import { kalemYollari } from './yollar';
 import { mikrofonHazirla } from './mikrofon';
 import { resim } from './resimler';
 import { dersSesSeviyesi, medyaSeviyesiniUygula, oyunSesi } from './oyun-sesi';
-import { IKON } from '../../src/ui/ikonlar';
-import { bosBekleyici } from './bos-bekle';
+import { IKON, SUS } from './ikon';
+import elResmi from '../../assets/ortak/dugme/el.webp?url';
+import { bosBekleyici, hopla } from './bos-bekle';
 import { An, azHareket, isikSac, kabaGore } from './canlanma';
 import { sesKutusuAcik, sesKutusuCizimi } from './h14-cizimler';
+import { kutuKacagiAcik, kutuKacagiKur, type KutuKonus } from './kutu-kacagi';
+import { KACAK_TABLOSU } from './kutu-kacagi-secim';
+import { tamDers } from './yas-grubu';
+import { turSayisi } from './ikinci-tur';
 import './konusma-dersi.css';
 
 // Kasaba oyunlarının kayıtları 19 Kasım temizliğinde silindi; dışlama kalıbına gerek kalmadı.
 const kayitlar = import.meta.glob<string>('../../assets/alfabe/ses/*.mp3', { query:'?url', import:'default' });
 const pozlar = import.meta.glob<string>('../../assets/alfabe/ceren-konus/[0-3].webp', { eager:true, query:'?url', import:'default' });
+/** Ceren'in masası: kapsayıcıda .kursulu varsa büstün önünde durur, belden kesiği doğal örter. Astra'nın öğretmen masası
+ *  (Paket Türkçe-O3) gelene kadar onaylı sözcük resmi "masa" (aynı çizgi, aynı düz renk); dosya olduğu gibi, kırpılmadan. */
+const masaOgretmen = Object.values(import.meta.glob<string>('../../assets/alfabe/ceren-masa.webp', { eager:true, query:'?url', import:'default' }))[0];
+const masaKelime = Object.values(import.meta.glob<string>('../../assets/alfabe/kelime/masa.webp', { eager:true, query:'?url', import:'default' }))[0];
+const kursu = masaOgretmen ?? masaKelime;
+const kursuSinif = masaOgretmen ? 'alf-kursu alf-masa-ogretmen' : 'alf-kursu alf-masa-kelime';
 const aciklik: Record<AgizSekli, number> = {kapali:0, gulumse:0, az:1, dis:1, orta:2, yuvarlak:3};
 type Klip = { buffer:AudioBuffer; cerceveler:AgizSekli[] };
 const onbellek = new Map<string,Promise<Klip>>();
@@ -21,7 +32,8 @@ let motor:AudioContext|undefined, kaynak:AudioBufferSourceNode|undefined;
 let konusmaCikisi:GainNode|undefined;
 let medya:HTMLAudioElement|undefined;
 let medyaBeklemeyiBaslat:(()=>void)|undefined;
-let medyaBekleme=0;
+let medyaBekleme=0, sesBekcisi=0;
+let sesBekcisiniKur:(()=>void)|undefined;
 let sira=0, animasyon=0;
 // Kayıt yüklenirken de Ceren konuşuyor sayılır: üst üste dokunuş sözü baştan başlatmasın.
 let yukleniyor=false;
@@ -30,18 +42,25 @@ export const cerenKonusuyor=()=>yukleniyor||!!kaynak||!!medya;
 export const cerenKaydiVar=(id:string)=>!!kayitlar['../../assets/alfabe/ses/'+id+'.mp3'];
 
 export function cerenYuzu(sinif=''){
-  const katmanlar = Object.values(pozlar).map((src,i)=>'<img src="'+src+'" alt="" draggable="false" '+(i?'hidden':'')+'>');
+  const katmanlar = Object.values(pozlar).map((src,i)=>'<img src="'+src+'" alt="" draggable="false" '+(i?gizliPoz():'')+'>');
   // Saydam köşeler alttaki düğmeleri örtmesin diye resim dokunuşu geçirir; yalnız gövdeye denk gelen alan dokunulur.
   // Göz kırpma ve tepki pozları (Paket Harf-A1; ceren-tepki.ts): kareler gelince ayrı sarmalayıcıda eklenir.
   gozKirpmayiKur();
-  return '<span class="alf-ceren '+sinif+'" role="img" aria-label="Ceren Öğretmen">'+katmanlar.join('')+cerenEkKatmani()+'<i class="alf-ceren-dokun" aria-hidden="true"></i></span>';
+  return '<span class="alf-ceren '+sinif+'" role="img" aria-label="Ceren Öğretmen">'+katmanlar.join('')+cerenEkKatmani()+(kursu?'<i class="'+kursuSinif+'" aria-hidden="true" style="background-image:url(&quot;'+kursu+'&quot;)"></i>':'')+'<i class="alf-ceren-dokun" aria-hidden="true"></i></span>';
 }
 
-function agizGoster(poz:number){
+/** Gizli duran ağız ve tepki pozları önden çözülür: ilk gösterildikleri karede takılma olmaz. */
+export async function cerenPozlariniCoz(){
+  for(const r of document.querySelectorAll<HTMLImageElement>('.alf-ceren img[hidden]'))await r.decode().catch(()=>{});
+}
+function agizGoster(istenen:number){
   for (const yuz of document.querySelectorAll<HTMLElement>('.alf-ceren')){
+    const pozlar=yuz.querySelectorAll<HTMLImageElement>(':scope>img');
+    // Ağız karesi daha inmediyse ağzı kapalı yüz durur; Ceren hiçbir an kaybolmaz.
+    const poz=pozlar[istenen]?.complete?istenen:0;
     if (yuz.dataset.agiz===String(poz)) continue;
     yuz.dataset.agiz=String(poz);
-    yuz.querySelectorAll<HTMLElement>(':scope>img').forEach((el,i)=>el.hidden=i!==poz);
+    pozlar.forEach((el,i)=>el.hidden=i!==poz);
   }
 }
 
@@ -83,9 +102,11 @@ export function cerenSustur(){
   clearTimeout(medyaBekleme);
   medyaBeklemeyiBaslat=undefined;
   if(medya){
-    medya.onended=medya.onerror=medya.onplaying=null;
+    medya.onended=medya.onerror=medya.onplaying=medya.ondurationchange=null;
     medya.pause();medya.removeAttribute('src');medya.load();medya=undefined;
   }
+  clearTimeout(sesBekcisi);
+  sesBekcisiniKur=undefined;
   if(kaynak){
     kaynak.onended=null;
     kaynak.stop();kaynak.disconnect();kaynak=undefined;
@@ -101,22 +122,30 @@ async function klipYukle(id:string,ctx:AudioContext):Promise<Klip>{
   const zarf=zarfCikar(buffer.getChannelData(0),buffer.sampleRate);
   return {buffer,cerceveler:sekilDizisi(zarf,10,{...DUDAK,enAzMs:88})};
 }
-export function cerenKonus(id:string,sonra?:()=>void, oynarken?:(saniye:number)=>void){
+/** Dosya isteği hiç dönmezse ders boş beklemesin: süre dolunca hata sayılır, söz atlanır ve oyun sürer (23 Aralık). */
+function enCok<T>(is:Promise<T>,ms:number):Promise<T>{
+  return new Promise((tamam,hata)=>{
+    const zaman=window.setTimeout(()=>hata(new Error('Ses kaydı gecikti')),ms);
+    is.then(tamam,hata).finally(()=>clearTimeout(zaman));
+  });
+}
+/** kazanc: kaydın ses düzeyini öbür kayıtlarla eşitleyen doğrusal çarpan (kutu-kacagi-secim.ts). */
+export function cerenKonus(id:string,sonra?:()=>void, oynarken?:(saniye:number)=>void, kazanc=1){
   cerenSustur();
-  const bu=sira;
+  const bu=sira, duzey=()=>dersSesSeviyesi('konusma')*kazanc;
   async function medyaIleOynat(){
     const adres=kayitlar['../../assets/alfabe/ses/'+id+'.mp3'];
     if(!adres)throw new Error('Ses kaydı bulunamadı: '+id);
-    const [url,{default:tablo}]=await Promise.all([adres(),import('./agiz-zamanlari.json')]);
+    const [url,{default:tablo}]=await enCok(Promise.all([adres(),import('./agiz-zamanlari.json')]),3000);
     if(bu!==sira)return;
     const ses=new Audio(url);
-    medyaSeviyesiniUygula(ses,dersSesSeviyesi('konusma'));
+    medyaSeviyesiniUygula(ses,Math.min(1,duzey()));
     medya=ses;yukleniyor=false;
     const zamanlar=(tablo as Record<string,number[][]>)[id]??[];
     let indeks=0;
     function izle(){
       if(bu!==sira||medya!==ses)return;
-      medyaSeviyesiniUygula(ses,dersSesSeviyesi('konusma'));
+      medyaSeviyesiniUygula(ses,Math.min(1,duzey()));
       const saniye=ses.currentTime;
       while(indeks+1<zamanlar.length&&zamanlar[indeks+1][0]<=saniye*1000)indeks++;
       agizGoster(zamanlar[indeks]?.[1]??0);
@@ -125,24 +154,33 @@ export function cerenKonus(id:string,sonra?:()=>void, oynarken?:(saniye:number)=
     }
     function bitir(){
       if(bu!==sira||medya!==ses)return;
-      ses.onended=ses.onerror=ses.onplaying=null;
+      ses.onended=ses.onerror=ses.onplaying=ses.ondurationchange=null;
       clearTimeout(medyaBekleme);medyaBeklemeyiBaslat=undefined;ses.pause();
       medya=undefined;
       cancelAnimationFrame(animasyon);agizGoster(0);sonra?.();
     }
     ses.onended=bitir;ses.onerror=bitir;
-    // Gömülü oynatıcı bazen "playing" bildirip tek bir ses örneği bile
-    // ilerletmez. Arka planda geçen zamanı bekleme süresine katma.
+    // Süre sonradan gelebilir. Görünür olunca yalnız kalan kısmı bekle.
+    let sure=0;
     function beklemeyiBaslat(){
+      if(medya!==ses)return;
       clearTimeout(medyaBekleme);
-      if(document.hidden||medya!==ses)return;
+      if(document.hidden)return;
       const baslangic=ses.currentTime;
+      sure=ses.duration;
+      if(Number.isFinite(sure)&&sure>0){
+        medyaBekleme=window.setTimeout(bitir,Math.ceil(Math.max(0,sure-baslangic)*1000)+2000);
+        return;
+      }
+      // Süre bilinmiyorsa beş saniye hiç ilerlemeyen kaydı bırak.
       medyaBekleme=window.setTimeout(()=>{
         if(document.hidden||medya!==ses)return;
         if(ses.currentTime>baslangic)beklemeyiBaslat();
         else bitir();
       },5000);
     }
+    ses.ondurationchange=()=>{if(!Object.is(sure,ses.duration))beklemeyiBaslat();};
+    ses.onplaying=beklemeyiBaslat;
     medyaBeklemeyiBaslat=beklemeyiBaslat;
     beklemeyiBaslat();
     if(!document.hidden)try{await ses.play();}catch{bitir();return;}
@@ -152,7 +190,9 @@ export function cerenKonus(id:string,sonra?:()=>void, oynarken?:(saniye:number)=
     try{
       motor??=new AudioContext();
       const ctx=motor;
-      const hazir=ctx.resume();
+      // Kullanıcı etkileşimi bekleyen resume hiç sonuçlanmayabilir.
+      // Bu durumda mevcut HTML ses yoluna geç, eski istek geç dönse de yeniden çalma.
+      const hazir=enCok(ctx.resume(),2000);
       let is=onbellek.get(id);
       if(!is){
         // Kısa kayıtlar tekrar dinlenir; bütün alfabenin çözümlenmiş PCM'ini bellekte tutma.
@@ -160,7 +200,7 @@ export function cerenKonus(id:string,sonra?:()=>void, oynarken?:(saniye:number)=
         is=klipYukle(id,ctx);onbellek.set(id,is);
         is.catch(()=>onbellek.delete(id));
       }
-      const [klip]=await Promise.all([is,hazir]);
+      const [klip]=await Promise.all([enCok(is,5000).catch(h=>{onbellek.delete(id);throw h;}),hazir]);
       if(bu!==sira)return;
       const dugum=ctx.createBufferSource();
       if(!konusmaCikisi) {
@@ -168,23 +208,35 @@ export function cerenKonus(id:string,sonra?:()=>void, oynarken?:(saniye:number)=
         konusmaCikisi.connect(ctx.destination);
       }
       const cikis=konusmaCikisi;
-      cikis.gain.value=dersSesSeviyesi('konusma');
+      cikis.gain.value=duzey();
       kaynak=dugum;yukleniyor=false;dugum.buffer=klip.buffer;dugum.connect(cikis);
       const bas=ctx.currentTime;
       function ciz(){
-        const seviye=dersSesSeviyesi('konusma');
+        const seviye=duzey();
         if(cikis.gain.value!==seviye) cikis.gain.value=seviye;
         oynarken?.(ctx.currentTime-bas);
         const an=Math.floor(Math.max(0,ctx.currentTime-bas)*100);
         agizGoster(aciklik[klip.cerceveler[an]??'kapali']);
         animasyon=requestAnimationFrame(ciz);
       }
-      dugum.onended=()=>{
-        if(bu!==sira)return;
+      let bitti=false;
+      const bitir=()=>{
+        if(bitti||bu!==sira)return;
+        bitti=true;clearTimeout(sesBekcisi);sesBekcisiniKur=undefined;dugum.onended=null;
         oynarken?.(klip.buffer.duration);
-        cancelAnimationFrame(animasyon);agizGoster(0);dugum.disconnect();kaynak=undefined;sonra?.();
+        cancelAnimationFrame(animasyon);agizGoster(0);
+        try{dugum.stop();}catch{/* zaten bitti */}
+        dugum.disconnect();kaynak=undefined;sonra?.();
       };
-      dugum.start(bas);ciz();
+      dugum.onended=bitir;
+      // ended gelmezse iki saniye pay bırak. Arka planda geçen süreyi sayma.
+      sesBekcisiniKur=()=>{
+        clearTimeout(sesBekcisi);
+        if(document.hidden)return;
+        const kalan=Math.max(0,klip.buffer.duration-(ctx.currentTime-bas));
+        sesBekcisi=window.setTimeout(bitir,Math.ceil(kalan*1000)+2000);
+      };
+      dugum.start(bas);ciz();sesBekcisiniKur();
     }catch{
       if(bu!==sira)return;
       try{await medyaIleOynat();}
@@ -202,6 +254,7 @@ function sesKapat(){
 }
 window.addEventListener('pagehide',sesKapat);
 document.addEventListener('visibilitychange',()=>{
+  sesBekcisiniKur?.();
   if(medya){
     const etkin=medya;
     medyaBeklemeyiBaslat?.();
@@ -216,50 +269,70 @@ document.addEventListener('visibilitychange',()=>{
 let kartNo=0;
 function harfSekli(harf:string,renk:string,kalinlik:number){
   return '<g fill="none" stroke="'+renk+'" stroke-width="'+kalinlik+'" stroke-linecap="round" stroke-linejoin="round">'+
-    kalemYollari(harf).map(y=>'<path d="'+y+'"/>').join('')+'</g>';
+    kalemYollari(harf).map((y,i)=>{
+      // Kalın büyük harfte Ğ'nin yayı ve Ö, Ü, İ'nin noktaları gövdeye yapışmasın: işaret biraz yukarıda ve ince durur (boyamadaki gibi).
+      const isaret=kalinlik>10&&i>0?(harf==='Ğ'?[10,5]:'ÖÜİ'.includes(harf)?[3,10]:undefined):undefined;
+      return '<path d="'+y+'"'+(isaret?' transform="translate(0 -'+isaret[0]+')" stroke-width="'+isaret[1]+'"':'')+'/>';
+    }).join('')+'</g>';
 }
 
 type Harf=typeof harfler[number];
-export function sesDersiKur(alan:HTMLElement,ders:Harf,konus:(id:string,sonra?:()=>void)=>void,sonraki:()=>void){
+export function sesDersiKur(alan:HTMLElement,ders:Harf,konus:KutuKonus,sonraki:()=>void){
   const kesit='ses-dolgu-'+(++kartNo);
   const temel=harfSekli(ders.upper,'#97cbbc',13), dolu=harfSekli(ders.upper,'#00594f',13);
   const kucuk=harfSekli(ders.lower,'#ef6a54',7);
   // Paket Harf-H14 (h14-cizimler.ts): çizimler gelince cep yerine Ses Kutusu; gelmeden eski görünüş.
   const kutulu=sesKutusuAcik();
+  // Kutudaki Kaçak (kutu-kacagi.ts): 13 çizimi tamsa kartın ve üç dokunuşun yerine geçer; örnek ve mikrofon yolu aynıdır.
+  const kacakli=kutuKacagiAcik();
   const kutuResmi=(ad:Parameters<typeof sesKutusuCizimi>[0],sinif:string)=>'<img class="'+sinif+'" src="'+sesKutusuCizimi(ad)+'" alt="" draggable="false">';
   const cep=kutulu
     ?'<div class="alf-kutu" aria-hidden="true">'+kutuResmi('kutu-arka','alf-kutu-arka')+'<span class="alf-ses-halka" aria-hidden="true"></span><img class="alf-ses-nesnesi" src="'+resim(ders.id)+'" alt="" draggable="false">'+kutuResmi('kutu-on','alf-kutu-on')+kutuResmi('kutu-kapak','alf-kutu-kapak')+'</div>'
     :'<div class="alf-resim-cebi" aria-hidden="true"><span class="alf-ses-halka" aria-hidden="true"></span><img class="alf-ses-nesnesi" src="'+resim(ders.id)+'" alt="" draggable="false"><span class="alf-cep-on"><b class="alf-cep-harf">'+ders.upper+'</b></span></div>';
-  alan.innerHTML='<section class="alf-soyle'+(kutulu?' alf-kutulu':'')+'" data-durum="ornek">'+cerenYuzu('alf-soyle-hoca')+
-    '<div class="alf-soyle-ders"><div class="alf-soyle-kart"><svg viewBox="0 0 220 139" role="img" aria-label="Büyük '+ders.upper+' ve küçük '+ders.lower+'">'+
+  alan.innerHTML='<section class="alf-soyle'+(kacakli?'':' kursulu')+(kutulu?' alf-kutulu':'')+'" data-durum="ornek">'+cerenYuzu('alf-soyle-hoca')+
+    (kacakli?'<div>':'<div class="alf-soyle-ders"><div class="alf-soyle-kart"><svg viewBox="0 0 220 139" role="img" aria-label="Büyük '+ders.upper+' ve küçük '+ders.lower+'">'+
     '<defs><clipPath id="'+kesit+'"><rect class="alf-dolgu" x="0" y="123" width="105" height="0"/></clipPath></defs>'+
     '<g transform="translate(6 1)">'+temel+'<g clip-path="url(#'+kesit+')">'+dolu+'</g></g><g transform="translate(108 1)">'+kucuk+'</g></svg>'+
-    cep+'</div>'+
-    '<div class="alf-soyle-alt"><div class="alf-soyle-sira"><svg class="alf-mik-isaret" aria-hidden="true" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="11" y="3" width="6" height="13" rx="3"/><path d="M7 12v2a7 7 0 0 0 14 0v-2M14 21v4m-4 0h8"/></svg><p class="alf-soyle-durum" role="status"></p></div><div class="alf-soyle-dugmeler">'+
-    '<button type="button" class="alf-mik" hidden aria-label="Mikrofonla dene">'+IKON.mikrofon+'</button><button type="button" class="alf-yardim" hidden aria-label="Dokunarak devam et">'+IKON.oyna+'<span>Dokunarak devam et</span></button></div></div></div>'+
-    '<button type="button" class="alf-yine" aria-label="Ceren’i yeniden dinle">'+IKON.hoparlor+'</button></section>';
+    cep+'</div>')+
+    '<div class="alf-soyle-alt"><div class="alf-soyle-sira"><span class="alf-mik-isaret" aria-hidden="true">'+SUS.mikrofon+'</span><p class="alf-soyle-durum" role="status"></p></div><div class="alf-soyle-dugmeler">'+
+    '<button type="button" class="alf-mik" hidden aria-label="Mikrofonla dene">'+IKON.mikrofon+'</button><button type="button" class="alf-yardim od-genis" hidden aria-label="Dokunarak devam et"><img class="od-isaret" src="'+elResmi+'" alt="" draggable="false"><span>Dokunarak devam et</span></button></div></div></div>'+
+    '<button type="button" class="alf-yine" aria-label="Ceren Öğretmen’i yeniden dinle">'+IKON.hoparlor+'</button></section>';
 
   const sahne=alan.querySelector<HTMLElement>('.alf-soyle')!, durum=sahne.querySelector<HTMLElement>('[role=status]')!;
   if(kutulu)sahne.querySelector('.alf-soyle-hoca')?.insertAdjacentHTML('beforeend',
     '<b class="alf-ceren-poz" data-poz="dinliyor">'+kutuResmi('ceren-dinliyor','')+'</b><b class="alf-ceren-poz" data-poz="alkis">'+kutuResmi('ceren-alkis','')+'</b>');
-  const dolgu=sahne.querySelector('rect')!;
+  const dolgu=sahne.querySelector('rect');
   const tekrar=sahne.querySelector<HTMLButtonElement>('.alf-yine')!,mik=sahne.querySelector<HTMLButtonElement>('.alf-mik')!,yardim=sahne.querySelector<HTMLButtonElement>('.alf-yardim')!;
-  let kapali=false,deneme=0,nesil=0,mikrofon:ReturnType<typeof mikrofonHazirla>|undefined;
+  let kapali=false,soyledi=false,deneme=0,nesil=0,mikrofon:ReturnType<typeof mikrofonHazirla>|undefined;
   const an=new An();
+  const kacak=kacakli?kutuKacagiKur(sahne,{
+    harfId:ders.id,harf:ders.upper,zor:tamDers,gelis:turSayisi('soyle',ders.id),konus,
+    // Mikrofon dinlerken kutuya dokunan çocuk beklemeden kutuya geçer; Ceren'in sözü ise kesilmez.
+    erkenDokunus:()=>{if(sahne.dataset.durum==='dinliyor'||sahne.dataset.durum==='mikrofon')kutuyaGec(true);},
+    bitti:()=>{if(!kapali)sonraki();},
+  }):undefined;
+  function kutuyaGec(dokundu=false){sustur();doldur(0);mik.hidden=true;yardim.hidden=true;durum.textContent='';kacak?.basla({soyledi,dokundu});}
   function doldur(yuzde:number){
     const oran=Math.min(1,Math.max(0,yuzde*.01));
+    if(!dolgu){kacak?.seviye(oran);return;}
     const h=132*oran;
     dolgu.setAttribute('y',String(123-h));dolgu.setAttribute('height',String(h));
     sahne.style.setProperty('--ses-nesne-y', String(68-76*oran)+'%');
     sahne.style.setProperty('--ses-oran', oran.toFixed(3));
   }
   // Mikrofon yardımı açıkken çocuk bir şey yapmazsa Ceren yönlendirmeyi yineler, düğme hafifçe sallanır.
+  let dokunYineleme=0;
   const bos=bosBekleyici(()=>{
-    if(!kapali&&sahne.dataset.durum==='dokun'){kutuSalla();konus('soyle-kutu-dokun',dokunBekle);return;}
+    // Aynı söz üst üste: en çok iki kez; sonra yalnız kutu sallanır ve işaret parlar (denetçi, 26 Kasım).
+    if(!kapali&&sahne.dataset.durum==='dokun'){kutuSalla();if(++dokunYineleme<=2)konus('soyle-kutu-dokun',dokunBekle);else dokunBekle();return;}
     if(kapali||sahne.dataset.durum!=='yardim')return;
     const dugme=yardim.hidden?mik:yardim;
     if(!matchMedia('(prefers-reduced-motion: reduce)').matches){dugme.classList.remove('alf-durt');void dugme.offsetWidth;dugme.classList.add('alf-durt');}
     konus(yardim.hidden?'ses-mikrofon-tekrar':'manual',yardimdaBekle);
+  },undefined,()=>{
+    // 5 sn sessizlikte dokunulacak yer kendini gösterir: hediye kutusu ya da görünen düğme.
+    if(sahne.dataset.durum==='dokun'){kutuSalla();return sahne.querySelector<HTMLElement>('.alf-kutu')??undefined;}
+    if(sahne.dataset.durum==='yardim')return hopla(yardim.hidden?mik:yardim);
   });
   function yardimdaBekle(){if(!kapali&&sahne.dataset.durum==='yardim')bos.kur();}
   // Ses Kutusu, mikrofonsuz yol: yazılı düğme yerine çocuk kutuya dokunur, her dokunuşta Ceren'le birlikte söyler
@@ -272,7 +345,7 @@ export function sesDersiKur(alan:HTMLElement,ders:Harf,konus:(id:string,sonra?:(
     an.hareket(kutu,[{transform:'none'},{transform:'rotate(-5deg) translateY(-3%)',offset:.25},{transform:'rotate(4deg)',offset:.55},{transform:'rotate(-2deg)',offset:.8},{transform:'none'}],{duration:520,easing:'ease-in-out'});
   }
   function dokunmayaGec(){
-    dokunus=0;doldur(0);sahne.dataset.durum='dokun';yardim.hidden=true;
+    dokunus=0;dokunYineleme=0;doldur(0);sahne.dataset.durum='dokun';yardim.hidden=true;
     durum.textContent='Kutuya dokun, Ceren’le birlikte söyle.';
     kutuSalla();konus('soyle-kutu-dokun',dokunBekle);
   }
@@ -280,6 +353,11 @@ export function sesDersiKur(alan:HTMLElement,ders:Harf,konus:(id:string,sonra?:(
   function resmiAc(sesle:boolean){
     if(kapali||sahne.dataset.durum==='dogru')return;
     sustur();const bu=nesil,bas=performance.now();
+    if(kacak){
+      soyledi=true;sahne.dataset.durum='duydum';mik.hidden=true;durum.textContent=ders.example+'!';oyunSesi('birles');
+      konus(ders.id+'-label',()=>{if(!kapali&&bu===nesil)kutuyaGec();},undefined,KACAK_TABLOSU[ders.id]?.sozcukler[0].kazanc);
+      return;
+    }
     doldur(100);sahne.dataset.durum='dogru';tekrar.disabled=true;mik.hidden=true;yardim.hidden=true;
     durum.textContent=ders.example+'!';oyunSesi('birles');dogruAni();
     if(kutulu){sahne.classList.add('alf-alkis');an.sonra(1700,()=>sahne.classList.remove('alf-alkis'));}
@@ -294,13 +372,12 @@ export function sesDersiKur(alan:HTMLElement,ders:Harf,konus:(id:string,sonra?:(
   // yıldızlar parlar, büyük harf sevinçle zıplar, parıltı sesi duyulur. Ceren'in sözü ve ders akışı aynı.
   function dogruAni(){
     if(azHareket())return;
-    const harfler=kart.querySelector('svg')!,nesne=kabaGore(kart,sahne.querySelector('.alf-ses-nesnesi')!),yazi=kabaGore(kart,harfler);
+    const harfler=kart.querySelector('svg')!,nesne=kabaGore(kart,sahne.querySelector('.alf-ses-nesnesi')!);
     an.hareket(harfler,[{transform:'none'},{transform:'translateY(-3%) scale(1.07)',offset:.4},{transform:'translateY(.5%) scale(.99,1.01)',offset:.75},{transform:'none'}],{duration:480,easing:'ease-out'});
     an.sonra(160,()=>{
-      isikSac(an,kart,nesne.cx,nesne.cy,{adet:8,uzaklik:nesne.w*.78,boy:Math.max(26,nesne.w*.32),sure:900});
+      isikSac(an,kart,nesne.cx,nesne.cy,{uzaklik:nesne.w*.78,boy:Math.max(26,nesne.w*.32),sure:900});
       oyunSesi('parilti');
     });
-    an.sonra(300,()=>isikSac(an,kart,yazi.x+yazi.w*.27,yazi.cy,{adet:7,uzaklik:yazi.h*.42,boy:Math.max(20,yazi.h*.14)}));
   }
   function dinlemeyeBasla(){
     if(kapali||document.hidden||sahne.dataset.durum==='dogru')return;
@@ -316,12 +393,14 @@ export function sesDersiKur(alan:HTMLElement,ders:Harf,konus:(id:string,sonra?:(
       if(sonuc==='dogru'){
         resmiAc(true);return;
       }
+      if(kacak){kutuyaGec();return;}
       deneme++;doldur(0);
       durum.textContent=sonuc==='erisim'?'Mikrofon açılamadı.':'Birlikte yeniden deneyelim.';
       sahne.dataset.durum='yardim';
       mik.hidden=false;
       yardim.hidden=sonuc!=='erisim'&&deneme<2;
-      if(kutulu&&!yardim.hidden){dokunmayaGec();return;}
+      // İlk sessizlikte kutu dokunmaya açılır; mikrofon düğmesi isteyene durur (14 Aralık: sessiz çocuk orada kalıyordu).
+      if(kutulu){dokunmayaGec();return;}
       konus(yardim.hidden?'ses-mikrofon-tekrar':'manual',yardimdaBekle);
     },()=>{
       sahne.dataset.durum='dinliyor';durum.textContent='Şimdi sen söyle: '+ders.target;
@@ -331,6 +410,8 @@ export function sesDersiKur(alan:HTMLElement,ders:Harf,konus:(id:string,sonra?:(
   }
   function ornek(){
     if(kapali||sahne.dataset.durum==='dogru')return;
+    if(kacak?.basladi()){kacak.yinele();return;}
+    if(soyledi){kutuyaGec();return;}
     sustur();const bu=nesil;
     mikrofon=mikrofonHazirla(deneme>0);mikrofon.hazirla();
     sahne.dataset.durum='ornek';tekrar.disabled=false;mik.hidden=true;yardim.hidden=true;
@@ -338,15 +419,16 @@ export function sesDersiKur(alan:HTMLElement,ders:Harf,konus:(id:string,sonra?:(
     konus(ders.id+'-speak',()=>{if(!kapali&&bu===nesil)dinlemeyeBasla();});
   }
   function gorunurluk(){
-    if(document.hidden){sustur();return;}
+    if(document.hidden){sustur();kacak?.durdur();return;}
     if(kapali)return;
+    if(kacak){kacak.devam();if(kacak.basladi())return;}
     if(sahne.dataset.durum==='dogru'){sonraki();return;}
     ornek();
   }
   // Harf kartına dokunuş zıplatır. Mikrofon dinlerken ses çalınmaz (yanlış "duydum" olmasın);
   // yalnız yardım beklerken harfin sesi duyulur.
   const kart=sahne.querySelector<HTMLElement>('.alf-soyle-kart')!;
-  kart.onclick=()=>{
+  if(!kacak)kart.onclick=()=>{
     kart.classList.remove('alf-kart-zipla');void kart.offsetWidth;kart.classList.add('alf-kart-zipla');
     if(!kapali&&sahne.dataset.durum==='dokun'){
       bos.dur();cerenSustur();dokunus++;doldur(Math.min(100,dokunus*34));kutuSalla();oyunSesi('damla');
@@ -365,7 +447,7 @@ export function sesDersiKur(alan:HTMLElement,ders:Harf,konus:(id:string,sonra?:(
   window.addEventListener('pagehide',sustur);
   ornek();
   return ()=>{
-    kapali=true;bos.kapat();sustur();an.durdur();
+    kapali=true;kacak?.kapat();bos.kapat();sustur();an.durdur();
     document.removeEventListener('visibilitychange',gorunurluk);
     window.removeEventListener('pagehide',sustur);
   };

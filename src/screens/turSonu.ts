@@ -3,12 +3,13 @@ import { buyukHarfBas, metin, sayiAdi } from '../audio/metin';
 import { temaBul } from '../engine/katalog';
 import { durum, kaydetDurum } from '../engine/ilerleme';
 import { kutlanacakTemalar } from '../engine/odul';
-import { bekle, h, sure, svg } from '../ui/dom';
-import { IKON } from '../ui/ikonlar';
+import { premiumMu } from '../engine/erisim';
+import { bekle, h, sure, TEST_MODU } from '../ui/dom';
 import { konfetiPatlat } from '../ui/konfeti';
 import { azHareket } from '../ui/hareket';
 import { Mino, type Tepki } from '../mino/mino';
-import { yuvarlakDugme } from '../ui/ortak';
+import { buyukYildiz, yuvarlakDugme } from '../ui/ortak';
+import { CIZIM } from '../ui/ortak-dugme';
 import type { Ekran, Uygulama } from '../uygulama';
 import { albumSayfasi } from './album';
 import type { TurSonucu } from './oyun';
@@ -18,16 +19,14 @@ export function turSonuEkrani(app: Uygulama, p: TurSonucu): Ekran {
   const tema = temaBul(p.tema)!;
   let kapandi = false;
   const yildizlar = h('div.yildizlar');
-  const yildizEl = [0, 1, 2].map(() => h('div.buyuk-yildiz', {}, svg(IKON.yildiz)));
+  const yildizEl = [0, 1, 2].map(() => buyukYildiz());
   yildizlar.append(...yildizEl);
 
   const sayfa = albumSayfasi(tema, { yeni: p.yeniKartlar });
-  const kaydir = h('div.kaydir', {}, sayfa);
+  const kaydir = h('div.kaydir', {}, sayfa.el);
 
-  const tekrar = yuvarlakDugme(IKON.tekrar, 'Tekrar oyna', () => app.git('oyun', { tema: tema.id }));
-  tekrar.style.setProperty('--r', '#FF8A2B');
-  const yeniTema = yuvarlakDugme(IKON.izgara, 'Yeni tema', () => app.git('temalar', { yeniAcilan: p.acilanTemalar[0] }));
-  yeniTema.style.setProperty('--r', '#3E9DF2');
+  const tekrar = yuvarlakDugme(CIZIM.yeniden, 'Tekrar oyna', () => app.git('oyun', { tema: tema.id }));
+  const yeniTema = yuvarlakDugme(CIZIM.oynat, 'Yeni tema', () => app.git('temalar', { yeniAcilan: p.acilanTemalar[0] }));
 
   // Ödül anı: Mino yıldızların yanında her yıldızda sevinir, sonunda dans eder; dokununca yine oynar
   const mino = new Mino();
@@ -53,6 +52,9 @@ export function turSonuEkrani(app: Uygulama, p: TurSonucu): Ekran {
       buyukHarfBas(metin('yildiz', { yildiz: sayiAdi(p.yildiz) })),
       p.yeniKartlar.length ? metin('yeni_kartlar') : '',
     ]);
+    // gizli duran pembe yıldız çözülmeden gösterilince bir an boş kare görünüyordu
+    await Promise.all(yildizEl.flatMap((y) => [...y.querySelectorAll('img')]).map((im) => im.decode().catch(() => undefined)));
+    if (kapandi) return;
     for (let i = 0; i < p.yildiz; i++) {
       await bekle(sure(380));
       if (kapandi) return;
@@ -61,19 +63,26 @@ export function turSonuEkrani(app: Uygulama, p: TurSonucu): Ekran {
       if (!azHareket()) mino.tepki(i === p.yildiz - 1 ? 'dans' : 'sevinc');
     }
     // Yeni kartlar albüme yapışıyor
-    const yeniEl = sayfa.querySelector('.kart.yeni');
-    yeniEl?.scrollIntoView({ block: 'center', behavior: 'smooth' });
-    p.yeniKartlar.forEach((_, i) => setTimeout(() => !kapandi && efekt.yapis(), sure(500 + i * 260 + 380)));
-    await Promise.all([konusma, bekle(sure(600 + p.yeniKartlar.length * 260))]);
+    const oturt = async () => {
+      for (const { yaprak, adet } of sayfa.yeniYapraklar()) {
+        sayfa.yapragaGit(yaprak);
+        for (let i = 0; i < adet; i++) setTimeout(() => !kapandi && efekt.yapis(), sure(500 + i * 260 + 380));
+        await bekle(sure(1000 + adet * 260));
+        if (kapandi) return;
+      }
+    };
+    await Promise.all([konusma, oturt()]);
     if (kapandi) return;
     // bu turda açılanlar ve önceki turlarda kutlaması kaçırılanlar (erken "Tekrar oyna", tur ortasında çıkış)
-    for (const id of kutlanacakTemalar(p.acilanTemalar, durum.i.album.length, durum.i.premium, durum.i.kutlananTemalar)) {
+    for (const id of kutlanacakTemalar(p.acilanTemalar, durum.i.album.length, premiumMu(), durum.i.kutlananTemalar)) {
       if (durum.i.kutlananTemalar.includes(id)) continue;
       durum.i.kutlananTemalar.push(id);
       kaydetDurum();
       await paketKutla(app, id);
       if (kapandi) return;
     }
+    // sıradaki düğme kendini gösterir: yeni paket açıldıysa paketler, yoksa tekrar (14 Aralık)
+    if (!TEST_MODU) (p.acilanTemalar.length ? yeniTema : tekrar).classList.add('sirada');
   })();
 
   return {
@@ -95,7 +104,6 @@ export function paketKutla(app: Uygulama, temaId: string): Promise<void> {
     const perde = h(
       'div.kutlama',
       { role: 'dialog', 'aria-label': 'Yeni paket açıldı' },
-      h('div.isinlar'),
       h('div.kutlama-ic', {}, h('div', {}, 'Yeni paket açıldı!'), paket, h('div', { style: 'font-size:.7em;opacity:.7' }, 'Dokun ve devam et')),
     );
     app.kok.append(perde);
@@ -104,9 +112,12 @@ export function paketKutla(app: Uygulama, temaId: string): Promise<void> {
     konfetiPatlat(app.kok, r.left + r.width / 2, r.top + r.height / 2, 160, 1.4);
     void konus(metin('tema_acildi', { tema: t.ad }));
     const kapat = () => {
+      clearTimeout(kendi);
       perde.remove();
       coz();
     };
+    // okuyamayan çocuk perdede kalmasın: dokunmasa da birkaç saniye sonra açılır
+    const kendi = TEST_MODU ? 0 : window.setTimeout(kapat, 6000);
     perde.addEventListener('click', kapat);
   });
 }

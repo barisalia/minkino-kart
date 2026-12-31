@@ -1,0 +1,133 @@
+{
+  "id": "alisveris",
+  "baslik": "Kino Shops with Dad",
+  "kapak": {
+    "renk": "#E9CF91",
+    "tarif": "Kino shows Dad his picture list beside a little shopping cart.",
+    "satirlar": [
+      { "kim": "anlatici", "metin": "Kino Shops with Dad." }
+    ]
+  },
+  "sayfalar": [
+    {
+      "no": 1,
+      "ad": "Three little pictures",
+      "tarif": "Mom draws an apple, a carton of milk and a loaf of bread.",
+      "renk": "#F0DFC3",
+      "satirlar": [
+        { "kim": "anlatici", "metin": "After breakfast, Dad picked up the bread basket. Just a few crumbs were left. Mom checked the fridge. The milk and apples were all gone, too." },
+        { "kim": "baba", "metin": "I’m going to the store. Who’s coming with me?" },
+        { "kim": "kino", "metin": "Me! But how will I remember what to buy?" },
+        { "kim": "anlatici", "metin": "Mom drew a red apple on a piece of paper. Under it she drew a carton of milk, then a loaf of bread. Kino traced the three pictures with his finger and slipped the list into his pocket." }
+      ]
+    },
+    {
+      "no": 2,
+      "ad": "A cart with a flag",
+      "tarif": "Kino steers a small cart. Lokum rides in Dad’s cart.",
+      "renk": "#F0DFC3",
+      "satirlar": [
+        { "kim": "anlatici", "metin": "The doors slid open. Kino saw two rows of carts. The handles on the big ones came almost up to his shoulders. Beside them was a little cart with an orange flag. Kino took the handle. Just his size!" },
+        { "kim": "lokum", "metin": "Beep, beep! Lokum’s coming, too!" },
+        { "kim": "anlatici", "metin": "Lokum was tucked into the seat of Dad’s cart. Kino patted his pocket. The list was there." },
+        { "kim": "kino", "metin": "I’ll find the apples. Follow me!" }
+      ]
+    },
+    {
+      "no": 3,
+      "ad": "Three runaway oranges",
+      "tarif": "Three oranges roll away from a low basket.",
+      "renk": "#F0DFC3",
+      "satirlar": [
+        { "kim": "anlatici", "metin": "Kino pushed faster. The orange flag swung around the corner, but the front of the cart bumped a low basket. Tap! Three oranges rolled off in three different directions." },
+        { "kim": "lokum", "metin": "Dad, look! The balls got away!" },
+        { "kim": "anlatici", "metin": "Dad caught the first one. Kino found the second by a shelf and the third under his little cart. They put the oranges back in the basket." },
+        { "kim": "baba", "metin": "Let’s walk around that corner side by side this time." },
+        { "kim": "kino", "metin": "It’s much easier to stop this way!" }
+      ]
+    },
+    {
+      "no": 4,
+      "ad": "The fifth apple",
+      "tarif": "Kino weighs a bag of five red apples.",
+      "renk": "#F0DFC3",
+      "satirlar": [
+        { "kim": "anlatici", "metin": "Kino unfolded the list. Right across the aisle was a perfect match for the first picture. Dad held a bag open. Kino dropped the red apples in one by one." },
+        { "kim": "kino", "metin": "One for Mom, one for Dad, one for Lokum, one for Mino… And the fifth one’s for me!" },
+        { "kim": "baba", "metin": "Let’s weigh them. Which button do you think we need?" },
+        { "kim": "anlatici", "metin": "Kino found the apple picture on the scale and pressed it. Whirr, click! A little white sticker slid out of the side." }
+      ]
+    },
+    {
+      "no": 5,
+      "ad": "Stuck fast",
+      "tarif": "The sticker clings to Kino’s finger.",
+      "renk": "#F0DFC3",
+      "satirlar": [
+        { "kim": "anlatici", "metin": "Kino pulled out the sticker. Just as he reached for the bag, a corner curled up and stuck to his finger. He lifted it with his other hand. Now it was stuck to his thumb! He shook his hand. The sticker shook, too." },
+        { "kim": "kino", "metin": "Dad, here’s the bag and here’s the sticker. I can’t get them together!" },
+        { "kim": "anlatici", "metin": "Dad reached out. This time Kino kept his fingers very still." }
+      ]
+    },
+    {
+      "no": 6,
+      "ad": "One end in each hand",
+      "tarif": "Kino smooths the sticker onto the bag.",
+      "renk": "#F0DFC3",
+      "satirlar": [
+        { "kim": "anlatici", "metin": "Dad gently peeled off the curled-up sticker. The bag was still on the scale. Kino pressed the apple button again." },
+        { "kim": "baba", "metin": "Hold one corner with this hand and the other corner with that hand. Now bring it close to the bag." },
+        { "kim": "anlatici", "metin": "Kino held both ends. The middle touched the bag first. Then he smoothed down the edges. When he lifted his hands, the sticker stayed put." },
+        { "kim": "kino", "metin": "Look, Dad! My finger came with me and the sticker didn’t!" }
+      ]
+    },
+    {
+      "no": 7,
+      "ad": "Milk on the shelf",
+      "tarif": "Dad lifts Kino up to reach a carton of milk.",
+      "renk": "#F0DFC3",
+      "satirlar": [
+        { "kim": "anlatici", "metin": "Kino found the second picture on his list. The milk was one shelf up. He stood on tiptoe, but his fingers barely touched the shelf." },
+        { "kim": "baba", "metin": "Want me to lift you up?" },
+        { "kim": "anlatici", "metin": "Dad lifted him and Kino took a carton in both hands. They put it next to the apples. At the bakery, they slipped a loaf into a paper bag. Lokum leaned in for a sniff." },
+        { "kim": "lokum", "metin": "Mmm! Warm bread!" },
+        { "kim": "kino", "metin": "Apples, milk, bread. We’ve got all three!" }
+      ]
+    },
+    {
+      "no": 8,
+      "ad": "That little beep",
+      "tarif": "Kino holds the apple sticker up to the scanner.",
+      "renk": "#F0DFC3",
+      "satirlar": [
+        { "kim": "anlatici", "metin": "Kino lined up the milk, the bread and finally the apples on the black belt. As soon as he let go, all three set off for the register. The cashier scanned the milk and bread. She left the apples for Kino." },
+        { "kim": "kino", "metin": "Can I use the sticker I put on?" },
+        { "kim": "anlatici", "metin": "The cashier pointed to a little glass window. Kino lifted the bag with both hands and turned the sticker toward the glass. Beep!" },
+        { "kim": "kino", "metin": "Did you hear that, Dad? My apples made that sound!" }
+      ]
+    },
+    {
+      "no": 9,
+      "ad": "Whose apple?",
+      "tarif": "Kino gives Mino and Lokum an apple each.",
+      "renk": "#F0DFC3",
+      "satirlar": [
+        { "kim": "anlatici", "metin": "On the way home, the apples rode in Kino’s blue cloth bag. Mom and Mino met them at the door. Kino handed Mom the list." },
+        { "kim": "kino", "metin": "You can check all three, Mom. They’re all here!" },
+        { "kim": "anlatici", "metin": "They washed the apples together. Kino left two in the bowl for Mom and Dad. Then he handed one to Mino and one to Lokum." },
+        { "kim": "mino", "metin": "You counted me, too?" },
+        { "kim": "kino", "metin": "Of course! Yours was number four." },
+        { "kim": "anlatici", "metin": "Kino took a bite of the fifth apple. This time, instead of a little beep, the kitchen filled with a great big CRUNCH!" }
+      ]
+    }
+  ],
+  "ebeveyn": {
+    "baslik": "Let’s remember together",
+    "sorular": [
+      "How could Kino use his list without reading any words?",
+      "How did Kino hold the sticker to get it on the bag?",
+      "What three pictures would you draw on your shopping list?"
+    ],
+    "not": "Draw three things together. Use your picture list to play store at home."
+  }
+}

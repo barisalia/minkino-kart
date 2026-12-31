@@ -6,7 +6,7 @@
 import './stil.css';
 import { menuYasiOku } from '../../src/engine/menu-yas';
 import { TEST_MODU } from '../../src/ui/dom';
-import { IKON } from '../../src/ui/ikonlar';
+import { CIZIM } from '../../src/ui/ortak-dugme';
 import { anaMenuyeDon } from '../../src/uygulama';
 import { efekt, konus, sesleriYukle } from './ses';
 import { elKatmaniKur, merkez, suz, tutmaBaslat, uzaklik, type Nokta, type Tutma, type TutmaOlaylari } from './tutma';
@@ -51,7 +51,7 @@ const dugme = (sinif: string, etiket: string) => {
 };
 
 const geri = dugme('dk-geri', 'Geri');
-geri.innerHTML = IKON.geri;
+geri.innerHTML = CIZIM.ev; // ana menüye çıkar
 geri.addEventListener('click', () => anaMenuyeDon());
 
 if (!oyunAcilir) {
@@ -92,7 +92,7 @@ const nabiz = div('dk-nabiz');
 const tepsi = div('dk-tepsi');
 const secim = div('dk-secim');
 const tekrar = dugme('dk-tekrar', 'Yeniden oyna');
-tekrar.innerHTML = IKON.tekrar;
+tekrar.innerHTML = CIZIM.yeniden;
 tekrar.addEventListener('click', () => location.reload());
 
 function olcekle() {
@@ -644,7 +644,7 @@ function bantTut(ad: BantAdi, b: HTMLButtonElement, e?: PointerEvent) {
   if (mesgul || adim !== 'bant') return;
   const hedef = () => yakinNokta(cizik.x, cizik.y);
   const yakinMi = (uc: Nokta) => uzaklik(uc, hedef()) < (Math.max(cizik.g * SAHNE.g, cizik.y2 * SAHNE.y) / 2 + 110) * S;
-  const t = tut(b, { ad, boyPx: bantBoy() * S, tut: [0.5, 0.5], uc: [0.5, 0.5], kaldir: Math.min(innerHeight * 0.05, 40) }, {
+  const t = tut(b, { ad, boyPx: bantBoy() * S, tut: [0.5, 0.5], uc: [0.5, 0.5], kaldir: Math.max(22, Math.min(innerHeight * 0.05, 40)) }, {
     birak: uc => { if (!yakinMi(uc)) return false; void bantKondu(ad, t); return true; },
   }, e);
   if (!e) void suz(t, hedef(), 700).then(() => bantKondu(ad, t));

@@ -10,6 +10,13 @@ export type Hayvan = 'zurafa' | 'tavsan' | 'ordek' | 'kaplumbaga';
 
 /** Hayvanın boyu (tahta). Astra'nın tuvalinde bir tahta 160 px, ayak tabanı y = 860 (700 × 900). */
 export const BOY: Record<Hayvan, number> = { zurafa: 5, ordek: 3, tavsan: 2, kaplumbaga: 1 };
+/** Orijinal sheet sırası. Milisaniyeler, ölçüm sırasında ayakları sabit kalan canlının bakışıdır. */
+export const HAYVAN_HAREKETI: Record<Hayvan, { bakis: [number, number][]; sevinc: number; dinlen: number }> = {
+  zurafa: { bakis: [[1, 2250], [2, 105], [3, 210], [0, 1900]], sevinc: 4, dinlen: 5 },
+  ordek: { bakis: [[1, 1800], [2, 125], [3, 265], [0, 2100]], sevinc: 4, dinlen: 5 },
+  tavsan: { bakis: [[1, 2000], [2, 95], [3, 100], [4, 95], [5, 2150]], sevinc: 6, dinlen: 7 },
+  kaplumbaga: { bakis: [[1, 2550], [2, 170], [3, 210], [4, 2250]], sevinc: 5, dinlen: 7 },
+};
 export const TUVAL = { en: 700, boy: 900, taban: 860, tahta: 160 } as const;
 export const KURBAGA_TUVAL = { en: 500, boy: 500, temas: 440 } as const;
 /** Göletin boş su şeridi (fon 1672 × 941'in oranı): yapraklar buraya dizilir. */

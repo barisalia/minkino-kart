@@ -1,4 +1,4 @@
-/* Harf Atölyesi · Büyükler için (veli sayfası, veli.ts). Matematik'in veli sayfasının kardeşi, Harf'in dilinde:
+/* Harf Atölyesi · Anne Baba (veli sayfası, veli.ts). Matematik'in veli sayfasının kardeşi, Harf'in dilinde:
    krem zemin, koyu yeşil mürekkep, Harf yeşili ve sarısı, Atolye Nunito yazısı (stil.css). Kodla çizim yok; Astra'nın
    çizimleri (assets/alfabe/veli/) gelince yerine oturur. iPad yatayda iki sütun, dikey iPad'de tek sütun; dokunma ≥44 px. */
 .hv-veli {
@@ -45,9 +45,8 @@
   align-items: center;
   gap: 12px;
   padding: max(10px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 10px max(16px, env(safe-area-inset-left));
-  background: rgba(255, 246, 230, 0.94);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
+  /* Düz, opak üst şerit (buzlu cam bulanıklığı yok; yönetici 26 Kasım: bulanık kenar yapay zekâ izi). */
+  background: #fff6e6;
   border-bottom: 1px solid #e7dfc4;
 }
 .hv-baslik { grid-column: 2; text-align: center; min-width: 0; }
@@ -56,24 +55,10 @@
 .hv-geri {
   grid-column: 1;
   justify-self: start;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  min-width: 44px;
-  min-height: 44px;
-  padding: 0 16px 0 8px;
-  border: 2px solid var(--hv-murekkep);
-  border-radius: 99px;
-  background: var(--hv-kart);
-  box-shadow: 0 3px 0 var(--hv-golge);
-  color: var(--hv-murekkep);
-  font: 800 15px/1 var(--hv-yazi);
-  white-space: nowrap;
+  width: 60px;
+  height: 60px;
   cursor: pointer;
 }
-.hv-geri .ikon { display: inline-flex; width: 24px; height: 24px; }
-.hv-geri .ikon svg { width: 100%; height: 100%; }
-.hv-geri:active { translate: 0 2px; box-shadow: 0 1px 0 var(--hv-golge); }
 .hv-geri:focus-visible { outline: 4px solid #185aa9; outline-offset: 2px; }
 
 /* ---------- içerik ---------- */
@@ -255,7 +240,17 @@
 }
 /* Dar ekranda geri düğmesi yalnız ok (adı yine okunur: aria-label). */
 @media (max-width: 520px) {
-  .hv-geri { width: 44px; padding: 0; justify-content: center; }
-  .hv-geri > span:not(.ikon) { display: none; }
   .hv-ozet { gap: 8px; }
 }
+/* Harf harf ilerleme: 29 küçük kart, öğrenme sırasıyla. Öğrendi yeşil, yarım/sırada sarı kesik çizgi, henüz değil sade;
+   zorlandığı harfte turuncu etiket, son tekrar altta. */
+.hv-ilerleme { margin-top: 14px; }
+.hv-il-liste { list-style: none; padding: 0; margin: 0 0 6px; display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; }
+.hv-il-liste li { display: grid; gap: 3px; align-content: start; min-height: 64px; padding: 8px 10px; border: 2px solid #d9cdb8; border-radius: 14px; background: #fffdf7; color: var(--hv-murekkep); }
+.hv-il-liste li > b { font: 900 22px/1 var(--hv-yazi); }
+.hv-il-liste li > span { font-size: 13px; line-height: 1.25; }
+.hv-il-liste li[data-durum='ogrendi'] { background: var(--hv-nane); border-color: var(--hv-yesil-koyu); }
+.hv-il-liste li[data-durum='yarim'], .hv-il-liste li[data-durum='sirada'] { background: #fff1c2; border-style: dashed; border-color: var(--hv-murekkep); }
+.hv-il-liste li[data-durum='bekliyor'] { color: #7b7266; }
+.hv-il-zor { justify-self: start; padding: 1px 8px; border: 2px solid #c8603f; border-radius: 9px; background: #ffe6da; color: #8a3519; font-weight: 800; }
+.hv-il-tekrar { color: #2c6a5a; font-weight: 700; }

@@ -119,7 +119,7 @@ export function acilisEkrani(app: Uygulama): Ekran {
         void konus(k.id === 'vaka3' ? M3.kilitli : M2.kilitli, SES.mino);
         return;
       }
-      // erişim: Dedektif abonelikle (src/engine/erisim.ts → dedektif/<vaka>); kilitliyse kilit anı açılır, vaka açılmaz
+      // erişim: Dedektif abonelikle (src/engine/erisim.ts → dedektif/<vaka>); kilitliyse Premium sayfası açılır, vaka açılmaz
       if (!erisimVarMi(`dedektif/${k.id}`, app.kok)) return;
       ses.vaka();
       app.git(EKRAN[k.id], { adim: 'giris' });

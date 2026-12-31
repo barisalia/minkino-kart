@@ -1,7 +1,7 @@
 import { chromium } from '@playwright/test';
 import { readFile, mkdir } from 'node:fs/promises';
 const html=await readFile('C:/Users/Minkex/.codex/visualizations/2026/11/05/01a1add2-d3de-7d51-8b27-6be1a5cac4ce/pati-ui-onizleme.html','utf8');
-const browser=await chromium.launch({channel:'msedge',headless:true});
+const browser=await chromium.launch({channel:'msedge',headless:true,args:['--mute-audio']});
 const page=await browser.newPage({viewport:{width:1024,height:900}});
 const errors=[];page.on('pageerror',e=>errors.push(e.message));
 await page.setContent(html);

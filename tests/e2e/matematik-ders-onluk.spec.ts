@@ -19,7 +19,7 @@ async function ac(p: Page, yas: number, hatira: boolean, kayit?: object, adres =
     if (k) localStorage.setItem(a, JSON.stringify(k));
   }, [yas, hatira, kayit ?? null, KAYIT] as const);
   await p.goto(adres);
-  await p.locator('.tezgah-oyuncak.k0').click({ force: true });
+  await p.locator(':is(.tezgah-oyuncak.k0, .tr-istasyon[data-kose="sayi"])').click({ force: true });
 }
 const kayit = (p: Page) => p.evaluate((a) => JSON.parse(localStorage.getItem(a) || 'null'), KAYIT);
 const okunan = (p: Page) => p.evaluate(() => window.__onlukSesleri ?? []);

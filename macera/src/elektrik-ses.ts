@@ -1,3 +1,4 @@
+import { ingilizce } from '../../src/dil';
 /**
  * "Elektrikler Kesildi!" sesleri: hepsi Web Audio sentezi, kredi harcamaz.
  *
@@ -525,8 +526,9 @@ const KAMP_JSON = import.meta.glob<KampKayit>('../../assets/muzik/kamp.json', { 
 export function kampKaydi(): { sozlu: string; sozsuz: string; kayit: KampKayit } | null {
   const kayit = KAMP_JSON['../../assets/muzik/kamp.json'];
   const sozlu = KAMP_SES['../../assets/muzik/kamp-sozlu.mp3'];
-  const sozsuz = KAMP_SES['../../assets/muzik/kamp-sozsuz.mp3'] ?? sozlu;
-  return kayit && sozlu ? { sozlu, sozsuz, kayit } : null;
+  const sozsuz = KAMP_SES['../../assets/muzik/kamp-sozsuz.mp3'];
+  const ana = ingilizce() ? sozsuz : sozlu;
+  return kayit && ana ? { sozlu: ana, sozsuz: sozsuz ?? ana, kayit } : null;
 }
 
 /** Kaydın bir parçasını çalar (başı–sonu ms); bitince çözülür. Mikrofon parça boyunca (ve biraz sonrasında) susar. */

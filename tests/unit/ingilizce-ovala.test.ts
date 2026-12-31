@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { existsSync } from 'node:fs';
 import { UNITELER, kelimeBul, uniteBul } from '../../ingilizce/src/icerik';
-import { dersPlani, type Adim } from '../../ingilizce/src/plan';
+import { bulmaSirasi, dersPlani, type Adim } from '../../ingilizce/src/plan';
 import { OVALA_SAHNELERI, OV_TUVAL, ovalaPlani, ovalaSesleri, type Kutu } from '../../ingilizce/src/adimlar/ovala-veri';
 
 // Ovala, Bul (22 Kasım 2026, ingilizce/src/adimlar/ovala-veri.ts)
@@ -36,9 +36,10 @@ describe('ingilizce · Ovala, Bul', () => {
     const plan = (uniteId: string, no: 0 | 1 | 2) => dersPlani({ unite: uniteBul(uniteId)!, no, yas: '4', bilinen: [], isinma: [], ilk: false }, rnd);
     for (const s of OVALA_SAHNELERI) {
       const ilk = plan(s.uniteId, 0).find((x) => x.tip === 'ovala') as Extract<Adim, { tip: 'ovala' }> | undefined;
-      expect(ilk?.yedek.tip, s.uniteId).toBe('bul');
+      // yedek, adanın 1. dersindeki bulma oyunudur (25 Kasım 2026: her adanın kendi sırası, ders-cesit.ts)
+      expect(ilk?.yedek.tip, s.uniteId).toBe(bulmaSirasi(uniteBul(s.uniteId)!)[0]);
       const senlik = plan(s.uniteId, 2).find((x) => x.tip === 'ovala') as Extract<Adim, { tip: 'ovala' }> | undefined;
-      expect(senlik?.yedek.tip, s.uniteId).toBe('besle');
+      expect(senlik?.yedek.tip, s.uniteId).toBe(bulmaSirasi(uniteBul(s.uniteId)!)[2]);
       expect(plan(s.uniteId, 1).some((x) => x.tip === 'ovala'), s.uniteId).toBe(false);
     }
     for (const u of UNITELER.filter((x) => !OVALA_SAHNELERI.some((s) => s.uniteId === x.id) && x.id !== 'ciftlik')) {

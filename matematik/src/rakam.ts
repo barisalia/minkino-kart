@@ -18,6 +18,7 @@ export function rakamAtolyesi(
   bitir: () => void,
   onceki?: { satir: number; nokta: number },
   sakla?: (satir: number, nokta: number) => void,
+  uyar?: () => void,
 ) {
   const svg = document.createElementNS(ns, 'svg');
   svg.setAttribute('viewBox', '0 0 240 232');
@@ -47,7 +48,14 @@ export function rakamAtolyesi(
   const uc = document.createElementNS(ns, 'circle');
   uc.setAttribute('r', '10');
   uc.setAttribute('class', 'yazi-uc');
-  svg.append(uc);
+  uc.style.transformBox = 'fill-box';
+  uc.style.transformOrigin = 'center';
+  // Bekleyen elin gideceği yer: yolun biraz ilerisi (görünmez).
+  const ileri = document.createElementNS(ns, 'circle');
+  ileri.setAttribute('r', '10');
+  ileri.setAttribute('class', 'yazi-ileri');
+  ileri.setAttribute('fill', 'none');
+  svg.append(ileri, uc);
   const noktalar = () => yolNoktalari(cizgiler[satir]);
   if (onceki && Number.isInteger(onceki.satir) && onceki.satir >= 0 && onceki.satir < cizgiler.length) {
     satir = onceki.satir;
@@ -59,6 +67,9 @@ export function rakamAtolyesi(
       p = a[i];
     uc.setAttribute('cx', String(p[0]));
     uc.setAttribute('cy', String(p[1]));
+    const ilerisi = a[Math.min(a.length - 1, i + Math.max(6, Math.round(a.length / 2)))];
+    ileri.setAttribute('cx', String(ilerisi[0]));
+    ileri.setAttribute('cy', String(ilerisi[1]));
     ilerleme[satir].style.strokeDashoffset = String(1 - i / (a.length - 1));
   }
   function nokta(e: PointerEvent) {
@@ -77,7 +88,7 @@ export function rakamAtolyesi(
   function ilerlet(x: number, y: number) {
     const a = noktalar();
     let yeni = i,
-      mesafe = 17;
+      mesafe = 28;
     for (let j = i + 1; j < Math.min(a.length, i + 8); j++) {
       const d = Math.hypot(a[j][0] - x, a[j][1] - y);
       if (d < mesafe) {
@@ -105,7 +116,12 @@ export function rakamAtolyesi(
     if (!e.isPrimary || e.button !== 0 || id !== null || son) return;
     const p = nokta(e),
       a = noktalar()[i];
-    if (!p || Math.hypot(a[0] - p.x, a[1] - p.y) > 24) return;
+    if (!p || Math.hypot(a[0] - p.x, a[1] - p.y) > 40) {
+      // Yanlış yerden başlayan sessiz kalmaz: yeşil nokta büyüyüp kendini gösterir.
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) uc.animate([{ scale: '1' }, { scale: '2' }, { scale: '1' }, { scale: '1.6' }, { scale: '1' }], { duration: 700 });
+      uyar?.();
+      return;
+    }
     id = e.pointerId;
     svg.setPointerCapture(id);
   };

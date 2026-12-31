@@ -3,15 +3,14 @@
  * "şimdi sen söyle" kutusu.
  */
 import { h } from '../../../src/ui/dom';
-import { IKON } from '../../../src/ui/ikonlar';
-import type { Unite } from '../icerik';
-import { bekle, cizim, dugme, ipucuKur, kisi, pozBirak, pozTut } from '../kit';
+import type { Kelime, Unite } from '../icerik';
+import { SUS, bekle, cerenTamBoy, dugme, ipucuKur, isaret, kisi, pollyKutukte, pozBirak, pozTut } from '../kit';
 import { sozEslesti } from '../../../src/audio/soz-esle';
 import { sozDinle, sozTanimaHazirla, type SozDinleme } from '../../../src/audio/soz-tanima';
 import { dinle, mikrofonAc, mikrofonKapat, mikrofonTercihi, type Dinleme } from '../mikrofon';
 import type { Adim, Yas } from '../plan';
-import { konus, konusuyorMu, tik } from '../ses';
-import { sesAdresi } from '../varlik';
+import { konus, konusmaSirasi, konusuyorMu, tik } from '../ses';
+import { resim, sesAdresi } from '../varlik';
 
 export interface AdimBaglami {
   /** adımın çizileceği boş alan */
@@ -19,10 +18,16 @@ export interface AdimBaglami {
   yas: Yas;
   /** dersin ünitesi (Oyunlar bölümünde yok) */
   unite: Unite | null;
+  /** dersin yeni kelimeleri: vedada tahtadaki yuvalar bunlarla dolar */
+  dersinKelimeleri?: readonly Kelime[];
   /** adım tamamlandı: sıradaki adıma geç */
   bitti(): void;
   /** bir geri çağırma sorusunun sonucu (aralıklı tekrar kaydı) */
   cevap(kelimeId: string, ilkDenemedeDogru: boolean): void;
+  /** Hayvanat Bahçesi sonunda bu turda gerçekten buluşan iki hayvan. */
+  hatirlananCift?(cift: readonly Kelime[]): void;
+  /** Manav alışverişinde çocuğun cümlesini tamamlayıp torbaya koyduğu ürün. */
+  torbayaKoydu?(id: string): void;
   /** yıldız hesabı için bir hata say */
   hata(): void;
   /** üstteki "yeniden dinle" düğmesi ne yapsın */
@@ -72,11 +77,75 @@ export function yasam() {
 }
 export type Yasam = ReturnType<typeof yasam>;
 
+/** Çocuk kaydı yeniden başlatırsa otomatik adım, en son istediği kaydın bitişini bekler. */
+export function elleTekrar(y: Yasam) {
+  let son: Promise<boolean> | undefined;
+  return {
+    dinle(...idler: string[]) { son = y.soyle(...idler); },
+    async bekle() {
+      let beklenen;
+      do {
+        beklenen = son;
+        if (beklenen) await beklenen;
+      } while (y.acik && son !== beklenen);
+      return y.acik;
+    },
+  };
+}
+
+/**
+ * Ders sahnesi (1.2 planı madde 1; 26 Kasım 2026). Ders düz şeftali ekranda değil, adanın sahnesinde geçer: tahta tabanda iki
+ * ayağı üstünde duran krem pano (oyun alanı), Ceren yanında tam boy, adanın misafiri sırasında oturur ve doğru cevaba sevinir.
+ *   - Çiftlik adası: açık hava sınıfı (onaylı çiftlik fonu, ufukta ahır); misafir Lokum.
+ *   - Öbür adalar: ağaç ev sınıfı (onaylı sahne-ana/ana-fon), Astra'nın ada fonları (Paket ders anahtar karesi) gelene dek.
+ * Adanın kendi fonu (ders/<ünite>) gelince o kullanılır.
+ */
+let aktifUnite: string | null = null;
+/** ders ekranı derse girerken adayı bildirir (ders.ts); Oyunlar bölümünde null */
+export function sahneUnitesi(id: string | null) { aktifUnite = id; }
+const MISAFIR: Record<string, string> = { ciftlik: 'lokum' };
+
+/** Adanın misafiri (sırasında oturan; doğru cevaba sevinir) ya da null */
+function misafirKur(): HTMLElement | null {
+  const misafir = aktifUnite ? MISAFIR[aktifUnite] : undefined;
+  if (!misafir) return null;
+  const kareler = [0, 1, 2].map((i) => resim(`sahne-ana/${misafir}-${i}`)).filter((x): x is string => !!x);
+  if (!kareler.length) return null;
+  return h('span.ing-misafir', { 'aria-hidden': 'true', 'data-misafir': misafir }, h('span.ing-misafir-golge'),
+    ...kareler.map((src, i) => h('img', { src, alt: '', draggable: 'false', 'data-kare': String(i), hidden: i > 0 })));
+}
+
+/** Dersin bütün alanına sahnenin fonu (kendi düzeni olan adımlarda da, ör. Hayvan Geçidi): boş düz alan kalmaz */
+export function dersAlaniFonu(alan: HTMLElement) {
+  sinifFonu(alan, true);
+}
+
+function sinifFonu(kok: HTMLElement, yalnizFon = false) {
+  const adaFonu = aktifUnite ? resim(`ders/${aktifUnite}`) : undefined;
+  const ciftlik = aktifUnite === 'ciftlik' && !adaFonu ? resim('sahne/ciftlik') : undefined;
+  const fon = adaFonu ?? ciftlik ?? resim('sahne-ana/ana-fon');
+  if (!fon) return;
+  kok.classList.add('ing-sinifta');
+  if (!adaFonu && !ciftlik) kok.classList.add('ing-agac-sinifi');
+  kok.style.setProperty('--sinif-fon', `url("${fon}")`);
+  // panonun iki ayağı (sahne/yiyecekler masasının çizilmiş ayağı, altında temas gölgesi)
+  for (const yan of ['sol', 'sag']) { const ayak = resim(`ui/pano-ayak-${yan}`); if (ayak) kok.style.setProperty(`--pano-ayak-${yan}`, `url("${ayak}")`); }
+  if (ciftlik) {
+    // açık hava sınıfı: fonun ufkunda (fon boyunun %59'u) onaylı ahır; fon "cover" yerleşimini taşıyan kutuda
+    kok.classList.add('ing-acik-hava');
+    const ahir = resim('kapak/ahir-govde');
+    if (ahir) kok.prepend(h('div.ing-sahne-fonkutu', { 'aria-hidden': 'true' }, h('span.ing-sahne-ahir-golge'), h('img.ing-sahne-ahir', { src: ahir, alt: '', draggable: 'false' })));
+  }
+  void yalnizFon;
+}
+
 /** Yüz yüze ders düzeni: solda büyük Ceren Öğretmen, sağda tahta alanı */
 export function yuzYuze(alan: HTMLElement, sinif = ''): { kok: HTMLElement; tahta: HTMLElement } {
   const tahta = h('div.ing-tahta');
-  const kok = h('section.ing-yuzyuze', {}, kisi('ceren', 'ing-hoca'), tahta);
+  // Ceren tam boy, sınıfın tabanında duruyor (çizimleri yoksa eski yarım boy)
+  const kok = h('section.ing-yuzyuze', {}, cerenTamBoy('ing-hoca') ?? kisi('ceren', 'ing-hoca'), tahta);
   if (sinif) kok.classList.add(...sinif.split(' ').filter(Boolean));
+  sinifFonu(kok);
   alan.replaceChildren(kok);
   return { kok, tahta };
 }
@@ -84,11 +153,15 @@ export function yuzYuze(alan: HTMLElement, sinif = ''): { kok: HTMLElement; taht
 /** Oyun düzeni: solda Polly ve küçük Ceren, sağda oyun masası */
 export function oyunDuzeni(alan: HTMLElement, sinif = '', pollyeDokun?: () => void): { kok: HTMLElement; masa: HTMLElement; yan: HTMLElement } {
   const masa = h('div.ing-masa');
-  const polly = kisi('polly', 'ing-yan-polly');
+  const polly = pollyKutukte('ing-yan-polly');
   const dinleDugmesi = dugme('ing-polly-dugme', 'Polly’yi yeniden dinle', () => { tik.dokun(); pollyeDokun?.(); }, polly);
-  const yan = h('div.ing-yan', {}, dinleDugmesi, kisi('ceren', 'ing-yan-ceren'));
+  // adanın misafiri varsa yan sütunda sırasında oturur ve doğru cevaba sevinir (Ceren'in sesi sürer; öğretim adımlarında
+  // Ceren tahtanın yanında tam boy). Misafir yoksa Ceren tam boy.
+  const misafir = misafirKur();
+  const yan = h('div.ing-yan', {}, dinleDugmesi, misafir ?? cerenTamBoy('ing-yan-ceren') ?? kisi('ceren', 'ing-yan-ceren'));
   const kok = h('section.ing-oyunduzeni', {}, yan, masa);
   if (sinif) kok.classList.add(...sinif.split(' ').filter(Boolean));
+  sinifFonu(kok);
   alan.replaceChildren(kok);
   return { kok, masa, yan };
 }
@@ -125,8 +198,8 @@ const SOZ_DENEME = 3;
  */
 export function soylet(kap: HTMLElement, y: Yasam, o: SoyletSecenek = {}): Promise<void> {
   return new Promise((coz) => {
-    const halka = h('div.ing-mik', { 'aria-hidden': 'true', html: IKON.mikrofon });
-    const yildiz = dugme('ing-yildiz-dugme', 'Söyledim, devam et', () => bitir(true), cizim('ui/yildiz'), h('span', {}, o.bekleyenMetin ?? 'Söyledim!'));
+    const halka = h('div.ing-mik', { 'aria-hidden': 'true', html: SUS.mikrofon });
+    const yildiz = dugme('ing-yildiz-dugme od-genis', 'Söyledim, devam et', () => bitir(true), isaret('yildiz'), h('span', {}, o.bekleyenMetin ?? 'Söyledim!'));
     const kutu = h('div.ing-soylet', {}, halka, yildiz);
     kap.append(kutu);
     let bitti = false, ipucuCaldi = false, dinleme: Dinleme | undefined, sozDinleme: SozDinleme | undefined;
@@ -141,7 +214,8 @@ export function soylet(kap: HTMLElement, y: Yasam, o: SoyletSecenek = {}): Promi
       coz();
     };
     y.kapaninca(() => { dinleme?.birak(); sozDinleme?.durdur(); pozBirak('ceren'); });
-    yildiz.hidden = true;
+    // Cihaz izin penceresini beklerken de çocuk dokunarak devam edebilir.
+    yildiz.hidden = false;
     halka.hidden = true;
     const yildizaDon = (bekleme: number) => {
       halka.classList.add('ing-sustu');
@@ -163,6 +237,7 @@ export function soylet(kap: HTMLElement, y: Yasam, o: SoyletSecenek = {}): Promi
         halka.classList.remove('ing-sustu');
         pozTut('ceren', 'dinle-0');
         let dolu = 0;
+        const baslangic = konusmaSirasi();
         sozDinleme = sozDinle({
           dil: 'en-US',
           ipuclari: [beklenen],
@@ -177,6 +252,7 @@ export function soylet(kap: HTMLElement, y: Yasam, o: SoyletSecenek = {}): Promi
         sozDinleme = undefined;
         if (bitti || !y.acik) return;
         pozBirak('ceren');
+        if (baslangic !== konusmaSirasi()) { deneme--; continue; }
         if (r.durum === 'duydu' && sozEslesti(r.metinler, beklenen, { dil: 'en-US', rakipler: o.rakipler })) return bitir(false);
         // tanıyıcı o an çalışmadı: eski yola dön (çocuk sesle yine geçebilsin)
         if (r.durum === 'yok') return sesleDinle();
@@ -214,6 +290,7 @@ export function soylet(kap: HTMLElement, y: Yasam, o: SoyletSecenek = {}): Promi
       // çocuk takılmasın: kısa süre sonra dokunma yolu da görünür
       y.sonra(() => { if (!bitti) yildiz.hidden = false; }, 2600);
       dinleme = dinle({
+        ornekCaliyor: konusuyorMu,
         seviye: (dolu, anlik) => { halka.style.setProperty('--dolu', dolu.toFixed(2)); halka.style.setProperty('--anlik', anlik.toFixed(2)); },
         bitti: (konustu) => {
           if (bitti || !y.acik) return;

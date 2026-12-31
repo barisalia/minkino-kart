@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+  <title>Robot Kino · Matematik</title>
+  <link rel="stylesheet" href="./robot.css?v=84">
+</head>
+<body>
+<main id="sahne" aria-label="Robot Kino">
+  <img id="fon" src="./resim/oda-pencere.webp" alt="">
+  <div id="serit" aria-label="Yol tarifi" hidden>
+    <img src="./resim/sira.webp" alt="">
+    <div id="yuvalar"></div>
+  </div>
+  <div id="zemin"></div>
+  <div id="oklar" aria-label="Yönler">
+    <button id="git" aria-label="Git" hidden disabled>
+      <img src="/assets/ortak/dugme/katman/govde-pembe.webp" alt="">
+      <span><img src="/assets/ortak/dugme/katman/kapak-pembe.webp" alt="">
+        <img src="/assets/ortak/dugme/katman/oynat.webp" alt=""></span>
+    </button>
+  </div>
+</main>
+<a id="geri" aria-label="Matematiğe dön" href="../../giris/"><img src="/assets/ortak/dugme/geri.webp" alt=""></a>
+<button id="dinle" aria-label="Tekrar dinle" hidden><img src="/assets/ortak/dugme/yeniden-dinle.webp" alt=""></button>
+<nav id="son" hidden><button id="tekrar" aria-label="Bir daha oyna"><img src="/assets/ortak/dugme/yeniden-dene.webp" alt=""></button></nav>
+<div id="anlat" role="status"></div>
+<script type="module" src="./oyun.js"></script>
+</body></html>

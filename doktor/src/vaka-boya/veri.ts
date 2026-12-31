@@ -7,6 +7,9 @@
 // dizileri ekip/senaryo/DOKTOR-Y3-Y4-PARCALAR.md ile birebirdir (anahtar kare onaylanınca Astra'ya o metin gider).
 // Saf veri ve hesap: DOM yok, birim testleri buradan sınar.
 import { HUB, SAHNE, VAKA, type Kutu, type Nokta, type Yas } from '../vaka/veri';
+import type { AletSorusu } from '../vaka-kit/dusunme';
+import { SAYI_SOZLERI, type SaymaSorusu } from '../vaka-kit/sayma';
+import { aralik, karistir, sec, type Rast } from '../vaka-kit/cesit';
 
 const dizi = (ad: string, n: number, ilk = 0): string[] => Array.from({ length: n }, (_, i) => `${ad}-${i + ilk}`);
 
@@ -29,6 +32,16 @@ export const BOYA = {
   ayna: 'ayna', aynaParilti: dizi('ayna-parilti', 3), kalp: dizi('kalp', 2),
 } as const;
 export const BOYA_DOSYALAR: readonly string[] = Object.values(BOYA).flatMap(v => (typeof v === 'string' ? [v] : Array.isArray(v) ? [...v] : Object.values(v as Record<string, string>)));
+
+// Süngerin ilk temasından su durulana kadar. Köpük kabarcıklara ayrılır, sonra patlar.
+const k = BOYA.kovaSicrama, p = BOYA.kopukPof, d = BOYA.kovaDalga;
+export const BOYA_OYUN = {
+  ...BOYA,
+  kovaDalga: ['kova-dalga-ara-0', d[0], 'kova-dalga-ara-2', d[1], 'kova-dalga-ara-4', d[2], 'kova-dalga-ara-6', 'kova-dalga-ara-7'],
+  kovaSicrama: ['kova-sicrama-ara-0', 'kova-sicrama-ara-1', k[0], 'kova-sicrama-ara-3', k[1], 'kova-sicrama-ara-5', k[2], 'kova-sicrama-ara-7'],
+  kopukPof: [p[0], 'kopuk-pof-ara-1', 'kopuk-pof-ara-2', p[1], 'kopuk-pof-ara-4', p[2], 'kopuk-pof-ara-6', 'kopuk-pof-ara-7'],
+} as const;
+export const BOYA_OYUN_DOSYALAR: readonly string[] = [...new Set([...BOYA_DOSYALAR, ...BOYA_OYUN.kovaDalga, ...BOYA_OYUN.kovaSicrama, ...BOYA_OYUN.kopukPof])];
 export const ORTAK = { hubFon: VAKA.hubFon, cantaKapali: VAKA.cantaKapali, cantaAcik: VAKA.cantaAcik, serit: VAKA.serit, pof: VAKA.pof, yildiz: VAKA.yildiz } as const;
 export const ORTAK_DOSYALAR: readonly string[] = Object.values(ORTAK).flat();
 
@@ -58,9 +71,15 @@ export const MASA = {
 
 // ——— yakın plan
 export type Renk = 'sari' | 'mavi' | 'yesil' | 'mor';
-export interface Leke { renk: Renk; x: number; y: number; r: number; yer: string; }
+export interface Leke { renk: Renk; x: number; y: number; r: number; yer: string;
+  /** çizim (lekeler.webp) başka yerdeyse: çizimdeki ortası ve ölçeği; leke buraya o çizimden taşınır (Astra'nın yeni çizimi gelene dek) */
+  kaynak?: { x: number; y: number; olcek: number };
+}
 export const LEKELER: readonly Leke[] = [
-  { renk: 'mavi', x: 1090, y: 500, r: 110, yer: 'yanak' },
+  // mavi yanağın altına indi (Astra lekeler, 26 Kasım: lekenin ortası 1099, 615; eni 204, boyu 160)
+  // mavi yanakta, gözün ve ağzın altında (yönetici 26 Kasım: sağ gözü örtüyordu; 12 yakın pozda göz ve ağız dışında kalan yer aranıp
+  // seçildi). Çizim lekeler.webp'te (1099, 615); Astra yeni yerine küçük çizene dek oradan %80 ölçekle buraya taşınır.
+  { renk: 'mavi', x: 1066, y: 645, r: 85, yer: 'yanak', kaynak: { x: 1099, y: 615, olcek: 0.8 } },
   { renk: 'yesil', x: 760, y: 820, r: 100, yer: 'sol pati' },
   { renk: 'sari', x: 880, y: 230, r: 110, yer: 'alın' },
   { renk: 'mor', x: 1000, y: 820, r: 100, yer: 'sağ pati' },
@@ -68,22 +87,38 @@ export const LEKELER: readonly Leke[] = [
 export const BURUN: Leke = { renk: 'mor', x: 880, y: 450, r: 70, yer: 'burun' };
 /** Küçük benekler: burnun çevresi (turuncu) ve sol kulağın arkası (mavi), sırayla birer birer. */
 export const BENEKLER: readonly (Nokta & { renk: 0 | 1 })[] = [
-  { x: 840, y: 440, renk: 0 }, { x: 600, y: 230, renk: 1 }, { x: 920, y: 455, renk: 0 }, { x: 640, y: 280, renk: 1 }, { x: 880, y: 500, renk: 0 }, { x: 575, y: 340, renk: 1 },
+  // turuncular alında (göz çizgileri y 420–480; önce gözlerin iç köşesindeydi, telefon denetimi 26 Kasım)
+  { x: 815, y: 378, renk: 0 }, { x: 600, y: 230, renk: 1 }, { x: 975, y: 378, renk: 0 }, { x: 640, y: 280, renk: 1 }, { x: 895, y: 362, renk: 0 }, { x: 575, y: 340, renk: 1 },
 ];
 export const BENEK_BOYU = 70;
 export const YUZ = { x: 880, y: 440, yariEn: 390, yariBoy: 350 } as const;
+/** gözlerin bandı: damla buraya konmaz (yüz ve gözler hep okunur); bandın içine düşen damla yanak hizasına iner */
+export const GOZ_BANDI: Kutu = { sol: 640, ust: 290, g: 480, y: 200 };
+export const damlaYeri = (p: Nokta): Nokta => (p.x >= GOZ_BANDI.sol && p.x <= GOZ_BANDI.sol + GOZ_BANDI.g && p.y >= GOZ_BANDI.ust && p.y <= GOZ_BANDI.ust + GOZ_BANDI.y
+  ? { x: p.x, y: GOZ_BANDI.ust + GOZ_BANDI.y + 40 } : p);
+/** bekletme listesi: kusurlu bulunan, yenisi Astra'dan beklenen çizimler. Oyunda hiç görünmez (kusurlu çizim oyuna girmez). */
+export const BEKLEYEN: readonly string[] = ['tuy-kabarik'];
 export const PATILER: Kutu = { sol: 620, ust: 700, g: 520, y: 220 };
+/**
+ * Kova dolabın üst yüzeyinde durur (oturtma, 26 Kasım): boya-fon'da dolabın üstü y 371–602; kova çiziminin tabanı tuvalde y 389.
+ * İlk yerinde (üst 400) taban y 789'du, kova çekmecenin önünde havada duruyordu: hepsi (kutu, su, yüz, sünger) 190 px yukarı.
+ */
+export const KOVA_YUKARI = 190;
 export const KOVA = {
-  kutu: { sol: 40, ust: 400, g: 420, y: 420 } as Kutu,
-  yuz: { x: 250, y: 530 } as Nokta,
-  su: { x: 250, y: 590, yariEn: 180, yariBoy: 120 },
+  kutu: { sol: 40, ust: 400 - KOVA_YUKARI, g: 420, y: 420 } as Kutu,
+  yuz: { x: 250, y: 530 - KOVA_YUKARI } as Nokta,
+  su: { x: 250, y: 590 - KOVA_YUKARI, yariEn: 180, yariBoy: 120 },
   /** sabunlanacak sünger kovanın kenarında durur */
-  sunger: { x: 250, y: 380 } as Nokta,
+  // sünger kovanın ağzına oturur: çizimin tabanı (düğme ortasının 32 px altı) kova ağzında (kutu üstü + 63 + 10)
+  sunger: { x: 250, y: 400 - KOVA_YUKARI + 63 + 10 - 32 } as Nokta,
   sungerBoyu: 300,
 } as const;
-/** Baloncuklar kovadan yükselip yüzün çevresinde süzülür: duracakları yerler (yaşa göre ilk n tanesi) */
+/** Baloncuklar kovadan yükselip yüzün çevresinde süzülür: duracakları yerler. Sabit kurulumda yaşa göre ilk n tanesi; oyunda her oynayış
+ *  bu havuzdan başka yerler ve ±1 sayı seçer (boyaCesitSec). Son dördü çeşitlilik için eklendi (node_modules/.doktor/baloncuk-ara.mts:
+ *  yüzde değil, şeridin ve Kino'nun dışında, iPad'in görünen eninde, tepsiye ve kovaya binmez). */
 export const BALONCUKLAR: readonly Nokta[] = [
   { x: 1300, y: 300 }, { x: 460, y: 250 }, { x: 1340, y: 660 }, { x: 420, y: 560 }, { x: 1140, y: 140 }, { x: 610, y: 120 }, { x: 1460, y: 460 },
+  { x: 1730, y: 110 }, { x: 610, y: 830 }, { x: 1470, y: 110 }, { x: 1150, y: 830 },
 ];
 export const BALONCUK_BOYU = 220;
 
@@ -104,12 +139,16 @@ export const ZORLUK: Record<Yas, Zorluk> = {
 };
 export const asamalar = (yas: Yas): Asama[] => ASAMALAR.filter(a => a !== 'cubuk' || ZORLUK[yas].benek > 0);
 /** Çalkalama ovmanın içinde gidip gelir; sıradaki aşama bu yüzden ikisini birlikte atlar. */
-export const sonrakiAsama = (yas: Yas, a: Asama): Asama => {
-  const l = asamalar(yas).filter(x => x !== 'calkala');
+/** kontrol ziyareti (klinik/kontrol.ts): tek küçük leke ve köpük; sabun → ov (gerekirse çalkala) → püskürt → kurula → sevinç */
+export const KONTROL_ASAMALARI: readonly Asama[] = ['giris', 'canta', 'kopurt', 'ov', 'calkala', 'pisk', 'kurula', 'kutlama', 'son'];
+/** kontrolün zorluğu: tek leke, benek ve baloncuk yok, kısa köpürtme ve püskürtme */
+export const kontrolZorlugu = (yas: Yas) => ({ ...ZORLUK[yas], leke: 1, benek: 0, baloncuk: 0, kopurt: Math.min(ZORLUK[yas].kopurt, 4), pis: Math.min(ZORLUK[yas].pis, 2) });
+export const sonrakiAsama = (yas: Yas, a: Asama, kontrol = false): Asama => {
+  const l = (kontrol ? [...KONTROL_ASAMALARI] : asamalar(yas)).filter(x => x !== 'calkala');
   const i = l.indexOf(a === 'calkala' ? 'ov' : a);
   return l[Math.min(l.length - 1, i + 1)];
 };
-export const secilenLekeler = (yas: Yas): Leke[] => LEKELER.slice(0, ZORLUK[yas].leke);
+export const secilenLekeler = (yas: Yas, kontrol = false): Leke[] => LEKELER.slice(0, kontrol ? 1 : ZORLUK[yas].leke);
 
 // ——— aletler
 export type AletAdi = 'sabun' | 'sunger' | 'cubuk' | 'sprey' | 'havlu' | 'ayna';
@@ -142,8 +181,14 @@ export const SOZLER = {
   'mi-yumusak': 'Mmm, yumuşacık havlu!',
   'mi-baloncuk': 'Baloncuk! Ben de patlatacağım!',
   'mi-temiz': 'Tertemiz oldum!',
+  // kontrol ziyareti
+  'mi-kt-merhaba': 'Merhaba Kino! Bak, yalnız küçücük bir leke kaldı.',
 } as const;
 export type SozAdi = keyof typeof SOZLER;
+/** komik yanlış hamleler (1.2 uzatma, cezasız; Kino'nun klonu): sünger Kino'ya sürülürse Kino köpüklenip kıkırdar, sprey Kino'ya
+ *  sıkılırsa Kino ıslanıp silkelenir. Her biri aralıklı yinelenebilir. */
+export const KINO_SAKA = { 'k-kopuk-kino': 'Hihi! Ben boyalı değilim ki!', 'k-islandim': 'Ay! Ben de ıslandım!', /** kontrol ziyareti: leke gidince */ 'k-kt-boya': 'Bir leke, biraz köpük. Hepsi bu!' } as const;
+export const SAKA = { sungerMs: 450, ara: 4500 } as const;
 export const KINO_SOZU = 'k-mila'; // "Mila, Mila! Yine mi boya?" (Scribe ile denetli)
 export const EFEKTLER = ['y-ov', 'y-calkala', 'y-pit', 'y-pis', 'y-havlu', 'y-sikis', 'y-sapir', 'y-sabun', 'y-baloncuk', 'y-ayna'] as const;
 export type EfektAdi = (typeof EFEKTLER)[number];
@@ -201,11 +246,15 @@ export function lekeBul(iz: LekeIzgarasi, p: Nokta): number {
   iz.merkezler.forEach((m, i) => { if (iz.deger[i] < 1) { const d = Math.hypot(m.x - p.x, m.y - p.y); if (d <= SUNGER_YARICAPI && d < u) { u = d; en = iz.leke[i]; } } });
   return en;
 }
-export const lekeOrani = (iz: LekeIzgarasi, i: number): number => { let n = 0, t = 0; iz.leke.forEach((l, j) => { if (l === i) { t++; if (iz.deger[j] >= 1) n++; } }); return t ? n / t : 1; };
+export const lekeOrani = (iz: LekeIzgarasi, i: number): number => { let n = 0, t = 0; iz.leke.forEach((l, j) => { if (l === i) { t++; if (iz.deger[j] >= LEKE_SOLDU) n++; } }); return t ? n / t : 1; };
 export const toplamOran = (iz: LekeIzgarasi): number => (iz.merkezler.length ? iz.deger.filter(v => v >= 1).length / iz.merkezler.length : 1);
-export const LEKE_TAMAM = 0.9;
+/** Rengi bu kadar açılan hücre çocuğa temiz görünür; lekenin kenarında kalan %10–15'lik görünmez iz bitişi bekletmez (14 Aralık).
+ *  Önce her hücre tam 1'e gelmeliydi: kenardaki birkaç hücre yüzünden temiz leke bitmiyordu. */
+export const LEKE_SOLDU = 0.8;
+export const LEKE_TAMAM = 0.86;
 export const lekeBittiMi = (iz: LekeIzgarasi, i: number): boolean => lekeOrani(iz, i) >= LEKE_TAMAM;
-export const KIRLENME = 0.85;
+// 14 Aralık: her lekede bir kova yerine iki lekede bir (aynı iş üç kez yineleniyordu)
+export const KIRLENME = 1.75;
 export const kirSiniri = (iz: LekeIzgarasi, lekeSayisi: number): number => Math.max(6, Math.round((iz.merkezler.length / Math.max(1, lekeSayisi)) * KIRLENME));
 /** Süngerin kirlilik kademesi (0 temiz, 1 biraz, 2 çok): kir sınırının yarısında birinci kademe */
 export const kirKademesi = (kir: number, sinir: number): 0 | 1 | 2 => (kir >= sinir ? 2 : kir >= sinir / 2 ? 1 : 0);
@@ -295,7 +344,8 @@ export function kurulaAdimi(damlalar: Damla[], p: Nokta, yol: number, dt: number
   });
   return emilen;
 }
-export const PIS_DAMLASI = 2, EN_COK_DAMLA = 12;
+/** sis anı hafif: püskürtme başına bir damla, yüzde en çok beş (yüz ve gözler hep okunur) */
+export const PIS_DAMLASI = 1, EN_COK_DAMLA = 3;
 
 /** Ayna: camın ortası yüzün önündeyken birikir; çekilince olduğu yerde kalır. */
 export const aynaAdimi = (birikim: number, onunde: boolean, dt: number, hedef: number): number => (onunde ? Math.min(hedef, birikim + dt) : birikim);
@@ -324,3 +374,55 @@ export const YUZ_DUGMESI: readonly [number, number] = [330, 260];
 /** Kovanın kenarındaki süngerin ve baloncukların dokunma kutusu (en küçük ekranda da 64 px) */
 export const SUNGER_DUGMESI = 260;
 export const BALONCUK_DUGMESI = 220;
+
+// ——————————————————————————— 5+ düşünme katmanı (vaka-kit/dusunme.ts): "Hangi alet?". Kino aleti söylemez, derdi anlatır; doğru alet ve
+// yanlışlar şeritte tam renkli durur, yanlış alet Mila'ya uçar, komik biçimde işe yaramaz, Kino ipucu verir. 2–3 ve 4 yaşta değişmez.
+// İki "Hangi alet?": başta "boyayı temizlemek için önce ne sürelim?" (sabun) ve alındaki minicik benekler (büyük sünger sığmaz:
+// pamuklu çubuk). Bir "Önce hangisi?" (yönetici, 26 Kasım: önce sabun, sonra durulama): köpüklü yüz önce suyla durulanır, sonra kurulanır.
+// Bir sayma (vaka-kit/sayma.ts): yakın plan açılınca "Kaç büyük boya lekesi var? Birlikte sayalım!" (lekelere tek tek dokunulur, Kino
+// sayar). Cevap ekranda tek anlamlı olsun diye 5+'ta minicik benekler o anda yok; pamuklu çubuk aşamasında belirir ("benekler kaldı").
+export const DUSUNME_SOZLER = {
+  'kd-boya-soru': "Mila'nın yüzü boya olmuş! Temizlemek için önce ne sürelim?",
+  'kd-boya-ipucu': 'Köpük köpük olan, kaygan bir şey lazım!',
+  'kd-boya-soru-cubuk': 'Alnında minicik benekler kaldı. Sünger çok büyük! Neyle silelim?',
+  'kd-boya-ipucu-cubuk': 'İncecik, ucu pamuklu bir şey lazım!',
+  'kd-boya-sira-soru': "Mila'nın yüzünde hâlâ köpük var. Önce ne yapalım?",
+  'kd-boya-sira-ipucu': 'Önce köpüğü suyla durulayalım; sonra kurularız!',
+  'kd-boya-say-soru': "Mila'nın yüzünde ve patilerinde kaç büyük boya lekesi var? Birlikte sayalım!",
+  'kd-boya-say-son': 'Dört büyük leke! Hepsini temizleyelim!',
+  // sayı sözleri bütün vakalara (vaka-kit/sayma.ts SAYI_SOZLERI; dosyaları bu klasörde)
+  ...SAYI_SOZLERI,
+} as const;
+export const DUSUNME_5: readonly (AletSorusu & { asama: Asama; dogru: AletAdi; yanlislar: readonly ('sabun' | 'cubuk' | 'sprey' | 'havlu')[] })[] = [
+  { tur: 'alet', asama: 'kopurt', dogru: 'sabun', dogruAdi: 'sabun', yanlislar: ['havlu', 'sprey'], soru: 'kd-boya-soru', ipucu: 'kd-boya-ipucu' },
+  { tur: 'alet', asama: 'cubuk', dogru: 'cubuk', dogruAdi: 'pamuklu çubuk', yanlislar: ['havlu', 'sprey'], soru: 'kd-boya-soru-cubuk', ipucu: 'kd-boya-ipucu-cubuk' },
+  { tur: 'sira', asama: 'pisk', sonra: 'kurula', dogru: 'sprey', dogruAdi: 'sprey', yanlislar: ['havlu'], soru: 'kd-boya-sira-soru', ipucu: 'kd-boya-sira-ipucu' },
+];
+/** sayma: kopurt aşamasının başında, sabun sorusundan önce; 5+'ta dört leke (toplam sözü "Dört leke!" buna bağlı, birim testi sınar) */
+export const SAYMA_5: readonly (SaymaSorusu & { asama: Asama })[] = [
+  { tur: 'say', asama: 'kopurt', soru: 'kd-boya-say-soru', son: 'kd-boya-say-son' },
+];
+
+// ——————————————————————————— her oynayışta değişen ayrıntı (vaka-kit/cesit.ts; yönetici 26 Kasım: iki oynayış en az 4 belirgin farklı)
+// Değişenler: baloncukların yeri ve sayısı (±1), Mila'nın giriş, baloncuk ve bitiş sözü (iki söyleyiş), Kino'nun sünger şakası.
+// Sözlerin ikinci söyleyişleri klonlarla kaydedildi (Mila, Kino; node_modules/.doktor/cesit-ses.mts).
+export const CESIT_SOZLERI = {
+  'mi-boya-2': 'Resim yaparken boya her yerime bulaştı! Hi hi!',
+  'mi-baloncuk-2': 'Bir baloncuk daha! Hepsini patlatalım!',
+  'mi-temiz-2': 'Pırıl pırıl oldum! Teşekkürler Kino!',
+  'k-kopuk-kino-2': 'Hihi! Gıdıklanıyorum, köpük bana değil!',
+} as const;
+export interface BoyaCesit {
+  baloncuklar: Nokta[];
+  giris: 'mi-boya' | 'mi-boya-2'; baloncukSozu: 'mi-baloncuk' | 'mi-baloncuk-2'; bitis: 'mi-temiz' | 'mi-temiz-2'; kinoSakasi: 'k-kopuk-kino' | 'k-kopuk-kino-2';
+}
+/** test kipinin ve kontrol ziyaretinin sabit kurulumu (bugünkü oynayış) */
+export const boyaCesitSabit = (yas: Yas): BoyaCesit => ({ baloncuklar: BALONCUKLAR.slice(0, ZORLUK[yas].baloncuk), giris: 'mi-boya', baloncukSozu: 'mi-baloncuk', bitis: 'mi-temiz', kinoSakasi: 'k-kopuk-kino' });
+export function boyaCesitSec(r: Rast, yas: Yas): BoyaCesit {
+  const n = Math.min(BALONCUKLAR.length, ZORLUK[yas].baloncuk + aralik(0, 1, r));
+  return {
+    baloncuklar: karistir(BALONCUKLAR, r).slice(0, n),
+    giris: sec(['mi-boya', 'mi-boya-2'] as const, r), baloncukSozu: sec(['mi-baloncuk', 'mi-baloncuk-2'] as const, r),
+    bitis: sec(['mi-temiz', 'mi-temiz-2'] as const, r), kinoSakasi: sec(['k-kopuk-kino', 'k-kopuk-kino-2'] as const, r),
+  };
+}

@@ -15,6 +15,6 @@
     { "tip": "BUL", "soru_metni": "Armut hangi harfle başlar?", "soru_ses": "Armut! Hangi harfle başlar?", "gosterge": ["armut"], "kartlar": ["harf-e", "harf-m", "harf-a", "harf-o"], "dogru": "harf-a", "ipucu": "İlk sesi dinle: Aaa..." },
     { "tip": "HAFIZA", "soru_metni": "Aynı kartları bul!", "soru_ses": "Aynı kartları bul!", "kartlar": ["cilek", "uzum", "ananas", "patlican"] },
     { "tip": "ESLESTIR", "soru_metni": "Mor sepete ne gider?", "soru_ses": "Mor olanı sepete koy!", "gosterge": [{ "kart": "renk-mor", "bicim": "renk" }], "kartlar": ["havuc", "limon", "domates", "patlican"], "dogru": "patlican", "ipucu": "Kabuğu parlak ve mor." },
-    { "tip": "ESLESTIR", "soru_metni": "Bu gölge kimin?", "soru_ses": "Kimin gölgesi? Sürükle!", "gosterge": [{ "kart": "armut", "bicim": "golge" }], "kartlar": ["elma", "nar", "armut", "limon"], "dogru": "armut", "ipucu": "Altı geniş, üstü ince." }
+    { "tip": "ESLESTIR", "soru_metni": "Bu gölge neyin?", "soru_ses": "Bu gölge neyin? Sürükle!", "gosterge": [{ "kart": "armut", "bicim": "golge" }], "kartlar": ["elma", "nar", "armut", "limon"], "dogru": "armut", "ipucu": "Altı geniş, üstü ince." }
   ]
 }

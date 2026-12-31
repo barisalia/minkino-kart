@@ -1,19 +1,47 @@
+import { coz, resimGoster } from './coz';
+import { birakarak, tasimaKur } from './tasima';
+import { cevir, ingilizce } from '../../src/dil';
 import { erisimVarMi, kilitGoster } from '../../src/abonelik/kilit';
 import { kilitli } from '../../src/engine/erisim';
 import { sayiKulesi, boncuklariCal as boncuklariCalAsil, boncukSesiniKes } from './sayi-oyuncaklari';
 import { durum as uygulamaDurumu, yukle } from '../../src/engine/ilerleme';
 import { MENU_YASLARI, menuYasiOku, menuYasiniSec } from '../../src/engine/menu-yas';
+import yasSelam from '../../assets/matematik/m67/ceren-selam.webp?url';
+import yasGoster from '../../assets/matematik/m67/ceren-goster.webp?url';
+import yasBekle from '../../assets/matematik/m67/ceren-bekle.webp?url';
+import yasGul from '../../assets/matematik/m67/ceren-gul.webp?url';
 import sozler from './sozler.json';
+import { dominoCizimleri, dominoDugmesi, muzikalDomino } from './muzikli-domino';
+import { suCizimleri, suOlcusu, suSimgesi } from './su-olcusu';
+import { bolumSayiBaslat } from './bolum-sayi';
+import evDugmesi from '../../assets/ortak/dugme/ev.webp?url';
+import geriDugmesi from '../../assets/ortak/dugme/geri.webp?url';
+import dinleDugmesi from '../../assets/ortak/dugme/yeniden-dinle.webp?url';
+import { paketCizimleri, paketSimgesi, paketTerazisi } from './paket-terazisi';
+import menuPirpir from '../../assets/macera-ates/ates-0.webp?url';
+import menuTeraziDiregi from '../../assets/matematik/esit-paylasim/terazi-direk.webp?url';
+import menuTeraziKolu from '../../assets/matematik/esit-paylasim/terazi-cubuk-2.webp?url';
+import menuKefesi from '../../assets/matematik/esit-paylasim/askili-tabak.webp?url';
+import menuKupu from '../../assets/matematik/tahterevalli/kup.webp?url';
 import { koseler, adlar, durum, kaydet, sifirla, sonu, minik, dortYas, seviyeyiYukle, turNumarasi, type Kose, type Tur } from './kayit';
 import { turTuru } from './tur-sirasi';
 import { YENIDEN_KAT, enBuyuk, hizliAdetler, hizliMi, hizliSorular, kendiniSay, nesneBoyu, yerlesim, type HgYol } from './hizli-gozler';
 import { basardi, konudaBasardi, konudaZorlandi, oneAl, zorKonular, zorlandi, zorlananlar, type TekrarAlani, type TekrarYolu } from './akilli-tekrar';
-import { BOY, KURBAGA_TUVAL, SERIT, SOZ, TUVAL, YAPRAK_EN, YER_TUTUCU, boyHayvanlari, olcuHazirMi, yaprakSayisi, type Hayvan, type OYol } from './olcu-yeni';
+import { BOY, HAYVAN_HAREKETI, KURBAGA_TUVAL, SERIT, SOZ, TUVAL, YAPRAK_EN, YER_TUTUCU, boyHayvanlari, olcuHazirMi, yaprakSayisi, type Hayvan, type OYol } from './olcu-yeni';
+import { bekleyenEl, type ElYeri } from './bekleyen-el';
+import oynatDugmesi from '../../assets/ortak/dugme/oynat.webp?url';
+import onayDugmesi from '../../assets/ortak/dugme/onay.webp?url';
+import ileriDugmesi from '../../assets/ortak/dugme/ileri.webp?url';
+import ileriIsareti from '../../assets/ortak/dugme/isaret/ileri.webp?url';
+import { ISARET } from '../../src/ui/ortak-dugme';
+import { canliDugmeleriBagla, canliDugmeSus } from '../../src/ui/canli-dugme';
 import { calgiSesi as calgiSesiAsil } from '../../src/audio/bando';
 import { oyunSesi as oyunSesiAsil } from '../../alfabe/src/oyun-sesi';
 import { OVGULER, YANLIS_YEDEK, dokunmaCanlan, dokunmaSesi, kaymaSesi, komikSalla, komikSes, parilti, pariltiNokta, sec, zipla, pofEfekti } from './cila';
 import { a1KareleriniKur, tepkiYay } from './a1-kareler';
 import { telefonKamerasiKur } from './telefon-kamera';
+import { oyunYeriKur, trenAcik, trenAnaKur, trenOnYukle, type OyunYeri } from './tren-ana';
+import { BILMECE_ANAHTARI, ROZETLER, bilmeceBitti, bosKayit, bugunCozuldu, gunAnahtari, gununSorulari, guncelSeri, kayitTemiz, type BilmeceKaydi, type Sekil } from './gunluk-bilmece';
 import { konus, sus, sesiAc } from '../../src/audio/ses';
 import { geriDinle, arkaPlanDinle } from '../../src/kabuk/yon';
 import { anaMenuyeDon } from '../../src/uygulama';
@@ -56,13 +84,14 @@ import {
   dogruSozu, sofraTuru, sofradakiler, takimSozu, uyar, yanlisSozu, type Boy, type Esya, type Kisi,
 } from './aile-sofrasi';
 import { DOST, ES_SOZ, KART, RESIM_ADI, esMi, esTuru, kartYeri, type Resim } from './es-kartlar';
+import { esKartDostu } from './es-kart-dostu';
 import {
   DEDE, DELIK, DOKUNMA as KUTU_DOKUNMA, KSEKIL_ADI, KUTU, KUTU_SEKILLERI, KUTU_SOZ, PARCA_TUVALI, PARCA_YERI, delikBul, girerMi, kutuTuru, type KSekil,
 } from './sekil-kutusu';
 import { tahterevalliGorunur, tahterevalliTuru } from './tahterevalli';
 import { turAcik } from './ek-turlar';
 import { resimHTML } from './ders-iskelet';
-import { fonTasmasiKur } from './fon-tasma';
+import { bantlariHazirla, fonTasmasiKur } from './fon-tasma';
 const kok = document.querySelector<HTMLElement>('#sahne')!;
 // 16:9 olmayan ekranda (iPad, geniş telefon) sahnenin dışını fonun kendi kenarı doldurur.
 fonTasmasiKur(kok);
@@ -76,16 +105,49 @@ const kaynak = import.meta.glob<string>(
     '../../assets/hazirlik/kres/{tekne-govde,tekne-direk,tekne-yelken}.webp',
     '../../assets/sef/{piknik/sepet,arabali-servis/araba}.webp',
     '../../assets/canlan/{kelebek,balik,tavsan,ev}.webp',
-    '../../assets/hazirlik/dugmeler/{ev,beste-oynat,oda-sol,oda-sag,dinle,tamam,tekrar,ileri}.webp',
     '../../assets/canlan/ev.webp',
     '../../assets/hazirlik/etkinlik/tohum-*.webp',
     '../../assets/hazirlik/kres/siir-tusu-*.webp',
     // Hızlı Gözler'in rakam düğmeleri: Ceren'in derste öğrettiği rakam blokları.
     '../../assets/matematik/ceren/rakam-{1,2,3,4,5,6,7,8,9,10}.webp',
+    // Ceren'in Günlük Bilmecesi: Ceren'in gösterme ve alkış pozu, ders masası fonu.
+    '../../assets/matematik/ceren/{ceren-goster,ceren-alkis,ders-masasi}.webp',
   ],
   { eager: true, import: 'default', query: '?url' },
 );
 const url = (s: string) => kaynak['../../assets/' + s + '.webp'];
+// Yaş seçme ekranının canlıları (bağımsız denetim 26 Kasım: "10 sn kıpırdamıyor, karakter yok"): Sayı Treni'nin onaylı sayı
+// karakterleri yaş düğmelerinde, Ceren yanda el sallar ve gösterir.
+const yasKarakter = import.meta.glob<string>(['../../assets/matematik/tren/sayi-{2,3,4,5,6}-bekle.webp', '../../assets/matematik/tren/tren-ceren-{bekle,el-salla,goster,gul}.webp'], { eager: true, import: 'default', query: '?url' });
+const trenUrl = (ad: string) => yasKarakter['../../assets/matematik/tren/' + ad + '.webp'];
+// Klasik turların sahneli hâli (MATEMATIK-PLAN madde 6; yönetici 26 Kasım): tur kendi yerinde geçer, Sayı Treni istasyonuna bağlı.
+// Mantık ve ölçme aynı; yalnız sahne ve etkileşim (aynı düğmeler, aynı etiketler) değişir. Çizimler Astra'dan
+// (assets/matematik/sahne-tur/; Paket Matematik-Sahne). Hepsi gelince uygulamada açılır; test kipinde ?sahnetur=1 ile yer tutucularla.
+const sahneTurKaynak = import.meta.glob<string>('../../assets/matematik/sahne-tur/*.webp', { eager: true, import: 'default', query: '?url' });
+const trenSayiKaynak = import.meta.glob<string>('../../assets/matematik/tren/sayi-*-bekle.webp', { eager: true, import: 'default', query: '?url' });
+export const SAHNE_TURLERI = {
+  esle: ['sahne-pazar-fon', 'sahne-pazar-sepet'],
+  konum: ['sahne-park-fon', 'sahne-park-top'],
+  olc: ['sahne-dere-fon', 'sahne-dere-tas', 'sahne-dere-kalas'],
+  // İkinci üçlü (yönetici 26 Kasım): sipariş (pazar) manav arabasında, paylaşma piknik örtüsünde, sayma meyve bahçesinde.
+  manav: ['sahne-manav-fon', 'sahne-manav-kasa'],
+  piknik: ['sahne-piknik-fon', 'sahne-piknik-tabak', 'sahne-piknik-sepet'],
+  bahce: ['sahne-bahce-fon'],
+} as const;
+type SahneTur = keyof typeof SAHNE_TURLERI;
+const stUrl = (ad: string) => sahneTurKaynak['../../assets/matematik/sahne-tur/' + ad + '.webp'];
+const sahneTurAcik = (ad: SahneTur) => SAHNE_TURLERI[ad].every((x) => !!stUrl(x)) || (TEST_KIPI && new URLSearchParams(location.search).has('sahnetur'));
+/** Sahne çizimi (yoksa adını taşıyan yer tutucu; yalnız test kipinde görülür). */
+const stImg = (ad: string) => (stUrl(ad) ? '<img src="' + stUrl(ad) + '" alt="" draggable="false">' : '<span class="st-yer" data-ad="' + ad + '"></span>');
+/** Turu sahnesine taşır: fon, sahne sınıfı ve çizim değişkenleri (CSS'te arka plan olarak kullanılanlar). */
+function sahneTurKur(ad: SahneTur) {
+  kok.classList.add('st-sahne', 'st-' + ad);
+  const [fon, ...digerleri] = SAHNE_TURLERI[ad];
+  kok.style.backgroundImage = stUrl(fon) ? 'url("' + stUrl(fon) + '")' : 'none';
+  kok.classList.toggle('st-cizimsiz', !stUrl(fon));
+  kok.dataset.stFon = fon;
+  for (const d of digerleri) kok.style.setProperty('--' + d, stUrl(d) ? 'url("' + stUrl(d) + '")' : 'none');
+}
 // Üçüncü meyve mandalina (Lokum'un İki Kâsesi'nin çizimi): çilek kural gereği çıktı (yönetici, 22 Kasım; KULLANICI-KURALLARI 15 Kasım).
 const meyve = ['elma', 'armut', 'iki-kase/mandalina'].map((ad) => 'matematik/' + ad);
 const sekil = ['tas', 'ucgen', 'daire'].map((ad) => 'matematik/' + ad);
@@ -95,15 +157,9 @@ const fenerAdlari = ['Güneş', 'Ay', 'Yıldız', 'Zil'];
 const fenerSesi = (i: number, vurgu = .85) => calgiSesi([3, 4, 3, 5][i], [72, 76, 79, 84][i], vurgu);
 const renkler = ['#ff8b70', '#ffcf64', '#79cba8', '#8dc6ff'];
 const img = (id: string) => '<img draggable="false" alt="" src="' + url(id) + '">';
-const dugmeler = {
-  home: 'ev',
-  play: 'beste-oynat',
-  back: 'oda-sol',
-  sound: 'dinle',
-  ok: 'tamam',
-  again: 'tekrar',
-};
-const glyph = (name: keyof typeof dugmeler) => img('hazirlik/dugmeler/' + dugmeler[name]);
+// Bütün oyunların ortak düğmeleri (assets/ortak/dugme).
+const dugmeler = { home: evDugmesi, play: oynatDugmesi, back: geriDugmesi, ok: onayDugmesi };
+const glyph = (name: keyof typeof dugmeler) => '<img draggable="false" alt="" src="' + dugmeler[name] + '">';
 let k: Kose = 'sayi',
   sahne = 'menu',
   metin = '',
@@ -111,13 +167,25 @@ let k: Kose = 'sayi',
   timer = 0,
   oturum = 0;
 let ses: HTMLAudioElement | undefined;
+let ingilizceOkuma: Promise<void> | undefined;
 let ipucunuTekrarla: (() => void) | undefined;
 let yardimSaati = 0;
+// Bekleyen el (14 Aralık): her tur yapılacak işi elYeri ile söyler; çocuk 3 sn durunca el orayı gösterir. Aynı turda
+// ikinci yanlıştan sonra beklemeden gelir.
+let elYeri: (() => ElYeri | null | undefined) | undefined;
+let el: ReturnType<typeof bekleyenEl> | undefined;
+let turYanlisi = 0;
+const elBasla = () => { if (elYeri && !el) el = bekleyenEl(kok, () => (kilit ? null : elYeri?.())); };
+const beklenenEl = () => el;
+/** Adı verilen, görünen düğme (rakam seçenekleri, vagonlar, bloklar). */
+const adliDugme = (kap: Element, ad: string | number) => [...kap.querySelectorAll<HTMLButtonElement>('button')].find((b) => !b.hidden && b.getAttribute('aria-label') === String(ad));
 // ----- Cila katmanı (cila.ts; yönetici, 22 Kasım gecesi: Top Parkuru'nun cilası Matematik turlarına) -----
 // Efekt sayacı bir dokunuşun işleyicisinin kendi sesini çalıp çalmadığını söyler; çalmadıysa cila yumuşak "pıt" ekler.
 // Doğru sesi parıltıyla görünür; sözsüz doğrularda Ceren kısa övgüyle hemen tepki verir (ovgu), tur sonunda her zaman.
 let efektSayaci = 0;
 a1KareleriniKur();
+// Tur sonu düğmesi ilk gösterildiği karede hazır olsun.
+window.setTimeout(() => void coz(onayDugmesi), 2500);
 let sonDokunulan: Element | undefined, sonDokunma = 0, sonOvgu = 0;
 const sonOvguler: number[] = [], sonYedekler: number[] = [];
 let sonSoylenen = '';
@@ -139,7 +207,9 @@ function boncuklariCal(...a: Parameters<typeof boncuklariCalAsil>) { efektSayaci
 /** Yanlışın sesi: yumuşak, komik "boyoyoy". */
 function yanlisSesi() { efektSayaci++; komikSes(); tepkiYay('yanlis'); }
 /** Ceren şu an konuşuyor mu? */
-const konusuyor = () => !!ses && !ses.paused && !ses.ended;
+const konusuyor = () => !!ingilizceOkuma || (!!ses && !ses.paused && !ses.ended);
+canliDugmeSus(konusuyor);
+canliDugmeleriBagla();
 type Olcum = { e: number; o: number; kilit: boolean };
 const olc = (): Olcum => ({ e: efektSayaci, o: oturum, kilit });
 /** Dokunuşun işleyicisi bitince: kendi sesi çalmadıysa yumuşak "pıt". */
@@ -159,9 +229,14 @@ function ovgu() {
 }
 // Parmak değdiği an: düğme hafifçe göçüp yaylanır (sahneyi kaplayan büyük düğmeler hariç).
 kok.addEventListener('pointerdown', (e) => {
-  if (!cilaEkrani || kilit || !e.isPrimary) return;
+  if (!cilaEkrani || !e.isPrimary) return;
   const b = (e.target as Element).closest('button');
-  if (!b || b.disabled || !kok.contains(b)) return;
+  // Boş yere ya da işin sürdüğü anda dokunmak da karşılıksız kalmaz: yumuşak ses ve küçük parıltı.
+  if (kilit || !b || b.disabled) {
+    if (!(e.target as Element).closest('.nav, .rakam-tahtasi, svg')) { dokunmaSesi(); pariltiNokta(kok, e.clientX, e.clientY); }
+    return;
+  }
+  if (!kok.contains(b)) return;
   sonDokunulan = b;
   sonDokunma = performance.now();
   if (b.getBoundingClientRect().width < kok.getBoundingClientRect().width * 0.4) dokunmaCanlan(b);
@@ -202,6 +277,7 @@ function yerTutucuOturt(img: HTMLImageElement, c: { ust?: number; alt?: number }
 }
 
 function susArtik() {
+  ingilizceOkuma = undefined;
   sus();
   ses?.pause();
   ses = undefined;
@@ -210,6 +286,11 @@ function soyle(m: string) {
   susArtik();
   sonSoylenen = m;
   if (document.hidden || dikTelefon.matches || !uygulamaDurumu.i.ayarlar.konusma) return;
+  if (ingilizce()) {
+    const okuma = ingilizceOkuma = konus(m);
+    void okuma.then(() => { if (ingilizceOkuma === okuma) ingilizceOkuma = undefined; });
+    return;
+  }
   const id = sozler.indexOf(m);
   const yol = recordings['../../assets/matematik/ses/ses-' + id + '.mp3'];
   if (yol) {
@@ -247,9 +328,11 @@ function alan(cls: string, ic = '') {
   return e;
 }
 let sahneyiKapat: (() => void) | undefined;
+let dersiSurdur: (() => void) | undefined;
 function temiz(s: string, bg: string | null, sesiKoru = false) {
-  sahneyiKapat?.(); sahneyiKapat = undefined;
+  sahneyiKapat?.(); sahneyiKapat = undefined; dersiSurdur=undefined;
   clearTimeout(yardimSaati);
+  el?.kapat(); el = undefined; elYeri = undefined; turYanlisi = 0;
   delete kok.dataset.bitti;
   oturum++;
   ipucunuTekrarla = undefined;
@@ -257,30 +340,90 @@ function temiz(s: string, bg: string | null, sesiKoru = false) {
   if (!sesiKoru) susArtik();
   kilit = false;
   sahne = s;
-  kok.classList.remove('liman-sahnesi');
+  kok.classList.remove('liman-sahnesi', 'st-sahne', 'st-esle', 'st-konum', 'st-olc', 'st-manav', 'st-piknik', 'st-bahce', 'st-cizimsiz');
+  delete kok.dataset.stFon;
   kok.replaceChildren();
   kok.dataset.ekran = s;
   cilaEkrani = s === 'oyun' || s === 'kule' || s === 'tangram';
   kok.style.backgroundImage = bg ? 'url("' + url('matematik/' + bg) + '")' : 'none';
 }
+const ortakDugme = (adres: string) => `<img alt="" draggable="false" src="${adres}">`;
 function nav() {
   if (sahne !== 'menu' || location.protocol !== 'file:')
     buton(
       kok,
       sahne === 'menu' ? 'Ana menü' : 'Oyuncaklara dön',
-      glyph('home'),
+      ortakDugme(sahne === 'menu' ? evDugmesi : geriDugmesi),
       () => (sahne === 'menu' ? anaMenuyeDon() : menu()),
       'nav ev',
     );
   buton(
     kok,
     'Tekrar dinle',
-    glyph('sound'),
+    ortakDugme(dinleDugmesi),
     () => (ipucunuTekrarla ? ipucunuTekrarla() : soyle(metin)),
     'nav ses',
   );
 }
 let parkurBaglantisi = new URLSearchParams(location.search).get('oyun') === 'misket';
+let dominoBaglantisi = new URLSearchParams(location.search).get('oyun') === 'domino';
+let suBaglantisi = new URLSearchParams(location.search).get('oyun') === 'su-olcusu';
+let paketBaglantisi = new URLSearchParams(location.search).get('oyun') === 'paket-terazisi';
+let dominoDuraklat: ((durdu: boolean) => void) | undefined;
+/** Çözülmüş çizimler elde tutulur: tarayıcı yeniden çözmek için ilk kareyi boş geçmesin. */
+const onCozulen = new Map<string, HTMLImageElement>();
+function onCoz(adresler: readonly (string | undefined)[]) {
+  return Promise.all(adresler.filter((u): u is string => !!u).map((u) => {
+    let i = onCozulen.get(u);
+    if (!i) { i = new Image(); i.src = u; onCozulen.set(u, i); }
+    return i.decode().catch(() => undefined);
+  }));
+}
+/**
+ * Küçük oyunlar tek parça açılır (14 Aralık: Su Ölçüsü'nde fon, musluk, damla ve ördek ilk karede boştu). Çizimler ve
+ * fonun kenar bantları hazır olana kadar ana ekran durur (çoğunlukla önceden hazırdır; en çok 0,9 sn), sonra oyun bir
+ * karede gelir. Listenin ilk çizimi oyunun fonudur.
+ */
+let oyunAciliyor = false;
+function oyunuHazirlaVeAc(cizimler: readonly string[], ac: () => void) {
+  if (oyunAciliyor) return;
+  oyunAciliyor = true;
+  const token = oturum;
+  void Promise.race([Promise.all([onCoz(cizimler), bantlariHazirla(cizimler[0])]), new Promise((r) => setTimeout(r, 900))]).then(() => {
+    oyunAciliyor = false;
+    if (token !== oturum) return;
+    ac();
+    // Boyamadan önce: çözülmüş çizimler bu karede yerinde olsun.
+    kok.querySelectorAll('img').forEach((i) => { i.decoding = 'sync'; });
+  });
+}
+function suOlcusuAc() {
+  if (!erisimVarMi('matematik/olcu', document.body)) return;
+  temiz('su-olcusu', null);
+  // İngilizce yönergede ölçü kaplarını tarif et, Türkçe ortak sıra kaydını koru.
+  const oyun=suOlcusu({kok,yas:menuYasiOku()??3,sesiAc,
+    soz:id=>soyle(ingilizce() && id === 55 ? 'Suyu ölçü kaplarına aktar' : sozler[id]),
+    damla:()=>oyunSesi('damla')});
+  nav(); ipucunuTekrarla=oyun.ipucu; dominoDuraklat=oyun.duraklat;
+  sahneyiKapat=()=>{oyun.kapat();dominoDuraklat=undefined;};
+}
+function dominoAc() {
+  if (!erisimVarMi('matematik/sayi', document.body)) return;
+  temiz('domino', null);
+  const masa = muzikalDomino({kok, yas: menuYasiOku() ?? 3, sesiAc,
+    soyle: id => soyle(sozler[id]), nota: midi => calgiSesi(3,midi,.7)});
+  nav();
+  ipucunuTekrarla = masa.ipucu;
+  dominoDuraklat = masa.duraklat;
+  sahneyiKapat = () => { masa.kapat(); dominoDuraklat = undefined; };
+}
+function paketTerazisiAc() {
+  if(!erisimVarMi('matematik/olcu',document.body))return;
+  temiz('paket-terazisi',null);
+  const oyun=paketTerazisi({kok,yas:menuYasiOku()??3,sesiAc,soz:id=>soyle(sozler[id]),tik:()=>oyunSesi('kutu')});
+  nav();ipucunuTekrarla=oyun.ipucu;dominoDuraklat=oyun.duraklat;
+  sahneyiKapat=()=>{oyun.kapat();dominoDuraklat=undefined;};
+}
 function menu() {
   boncukSesiniKes();
   // Tezgâha dönüldü: yoldan açılan ders yarıda bırakıldıysa sonraki ders yola dönmez; mola sayacı yeni girişten başlar.
@@ -295,18 +438,35 @@ function menu() {
       temiz('yas', 'masa');
       const kartlar = alan('atolye-yas');
       kartlar.setAttribute('aria-label', 'Kaç yaşındasın?');
-      MENU_YASLARI.forEach(y => buton(kartlar, y === 6 ? '6 yaş ve üzeri' : y + ' yaş',
-        y === 6 ? '6+' : String(y), () => {
-          menuYasiniSec(y);
-          seviyeyiYukle();
-          menu();
-        }));
-      buton(kok, 'Yaş sorusunu dinle', glyph('sound'), () => soyle(sozler[66]), 'nav ses');
+      MENU_YASLARI.forEach(y => {
+        const sayi = trenUrl('sayi-' + y + '-bekle');
+        const b = buton(kartlar, y === 6 ? '6 yaş ve üzeri' : y + ' yaş',
+          sayi ? '<img src="' + sayi + '" alt="" draggable="false">' + (y === 6 ? '<b class="yas-arti">+</b>' : '') : (y === 6 ? '6+' : String(y)), () => {
+            menuYasiniSec(y);
+            seviyeyiYukle();
+            menu();
+          });
+        if (sayi) b.classList.add('yas-karakter');
+      });
+      // Ceren yanda: açılışta el sallar, sonra düğmeleri gösterir; boşta göz alıcı bir poz sırası (2,4 sn'de bir).
+      const c = alan('yas-ceren', '<img src="' + yasSelam + '" alt="" draggable="false">');
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const img = c.querySelector('img')!;
+        const pozlar = [yasGoster, yasBekle, yasGul, yasBekle, yasSelam, yasBekle];
+        let i = 0;
+        const token = oturum;
+        const saat = window.setInterval(() => { if (oturum !== token) { clearInterval(saat); return; } if (!document.hidden) resimGoster(img, pozlar[i++ % pozlar.length]); }, 2400);
+      }
+      buton(kok, 'Yaş sorusunu dinle', ortakDugme(dinleDugmesi), () => soyle(sozler[66]), 'nav ses');
       soyle(sozler[66]);
+      setTimeout(trenOnYukle, 500);
     };
     if (menuYasiOku() === null) { yasSec(); return; }
-    buton(kok, 'Yaşı değiştir', menuYasiOku() === 6 ? '6+' : String(menuYasiOku()), yasSec, 'nav ev');
+    buton(kok, 'Yaşı değiştir', menuYasiOku() === 6 ? '6+' : String(menuYasiOku()), yasSec, 'nav ev od-yuvarlak-yazi yas-degis');
   }
+  if (dominoBaglantisi) { dominoBaglantisi = false; if(!kilitli('matematik/sayi')) {dominoAc();return;} }
+  if (suBaglantisi) { suBaglantisi=false; if(!kilitli('matematik/olcu')) {suOlcusuAc();return;} }
+  if(paketBaglantisi) {paketBaglantisi=false;if(!kilitli('matematik/olcu')){paketTerazisiAc();return;}}
   if (parkurBaglantisi) {
     parkurBaglantisi = false;
     if (parkurYasiUygun() && !kilitli('matematik/olcu')) {
@@ -315,32 +475,61 @@ function menu() {
       return;
     }
   }
-  // Ana ekran: tezgâhta dört oyuncak (Astra yerleşimi: merkezler %13,5 / %38 / %62,5 / %87, altlık altı %81)
+  // Oyuncağı açar (tezgâhtan da Sayı Treni'nin istasyonundan da aynı yol): kilit, açılış geçişi, sıradaki ders, tur.
+  const oyuncakAc = (id: Kose, dugme: HTMLElement) => {
+    const tur = durum[id];
+    // Sayı masası ücretsiz; diğer köşeler premium (src/engine/erisim.ts → matematik/<köşe>)
+    if (!erisimVarMi('matematik/' + id, document.body)) return;
+    acilisGecisi(dugme);
+    k = id;
+    // Yeni Bölüm 1 · Sayı dersi (Ceren Öğretmen tahtada + 4 canlı oyun: Bahçe, Piknik, Fındık, Fırın).
+    if (id === 'sayi' && !TEST_KIPI) {
+      susArtik();
+      sahneyiKapat = bolumSayiBaslat({
+        yas: menuYasiOku() ?? 4,
+        cikis: (tamamlandi) => {
+          sahneyiKapat = undefined;
+          if (tamamlandi) {
+            tur.adim = sonu('sayi');
+            tur.hatira = true;
+            yeniHatira = 'sayi';
+            kaydet('sayi');
+          }
+          menu();
+        },
+      });
+      return;
+    }
+    // Aşama 1: Sayı masası önce Ceren Öğretmen'in Sayılar 1–10 dersini açar (çizimler tamamsa).
+    if (id === 'sayi' && cerenDersiGorunur && !cerenDersiBitti()) { cerenDersiniAc(); return; }
+    // 5+ yaşta Sayı masasının hatırasından sonra (Clements & Sarama: parça-bütün onluk yapıdan önce; Antigravity CEVAP-06 B2):
+    // önce Toplama ve çıkarma (5'e, 10'a tamamlama; Astra M7), o bitince (ya da henüz yoksa) Sayılar 11–20 (Astra M6).
+    if (id === 'sayi' && toplamaDersiGorunur && !toplamaDersiBitti() && toplamaYasiUygun() && tur.hatira && yolSirada('topla')) { toplamaDersiniAc(); return; }
+    if (id === 'sayi' && onlukDersiGorunur && !onlukDersiBitti() && onlukAcilir(menuYasiOku(), tur.hatira) && yolSirada('onluk')) { onlukDersiniAc(); return; }
+    // Ceren'in 2. dersi (Şekiller) Şekil evini açar (Astra M3 çizimleri ve sözler tamamsa).
+    if (id === 'sekil' && sekillerDersiGorunur && !sekillerDersiBitti() && yolSirada('sekiller')) { sekillerDersiniAc(); return; }
+    // Ceren'in 3. dersi (Karşılaştır ve ölç) Ölçü tezgâhını açar (Astra M4 çizimleri ve sözler tamamsa).
+    if (id === 'olcu' && olcuDersiGorunur && !olcuDersiBitti() && yolSirada('olcu')) { olcuDersiniAc(); return; }
+    // Ceren'in 4. dersi (Örüntü) Fener tiyatrosunu açar (Astra M5 çizimleri ve sözler tamamsa).
+    if (id === 'fener' && oruntuDersiGorunur && !oruntuDersiBitti() && yolSirada('oruntu')) { oruntuDersiniAc(); return; }
+    if (tur.adim === sonu(id)) sifirla(k);
+    oyna(true);
+  };
+  // 1.2 ana ekranı: Sayı Treni (tren-ana.ts; çizimleri tamsa ya da test kipinde ?tren=1). Değilse bugünkü tezgâh.
+  if (trenAcik()) {
+    const oneri = trenOnerisi();
+    trenAnaKur(kok, { durum, sonu, adlar, yol: tekrarYolu(), ac: oyuncakAc, istasyonEkle: (el, id) => kilitGoster(el, 'matematik/' + id), yeniHatira, soyle, oneri });
+    menuAltDugmeleri();
+    trendeYonVer(oneri);
+    return;
+  }
+  // Ana ekran (bugün): tezgâhta dört oyuncak (Astra yerleşimi: merkezler %13,5 / %38 / %62,5 / %87, altlık altı %81)
   const raf = alan('atolye-tezgahi');
   koseler.forEach((id, i) => {
     const tur = durum[id];
     const dugme = buton(raf, adlar[id],
       img('matematik/atolye-' + id) + '<b class="oyuncak-adi">' + adlar[id] + '</b>',
-      () => {
-        // Sayı masası ücretsiz; diğer köşeler premium (src/engine/erisim.ts → matematik/<köşe>)
-        if (!erisimVarMi('matematik/' + id, document.body)) return;
-        acilisGecisi(dugme);
-        k = id;
-        // Aşama 1: Sayı masası önce Ceren Öğretmen'in Sayılar 1–10 dersini açar (çizimler tamamsa).
-        if (id === 'sayi' && cerenDersiGorunur && !cerenDersiBitti()) { cerenDersiniAc(); return; }
-        // 5+ yaşta Sayı masasının hatırasından sonra (Clements & Sarama: parça-bütün onluk yapıdan önce; Antigravity CEVAP-06 B2):
-        // önce Toplama ve çıkarma (5'e, 10'a tamamlama; Astra M7), o bitince (ya da henüz yoksa) Sayılar 11–20 (Astra M6).
-        if (id === 'sayi' && toplamaDersiGorunur && !toplamaDersiBitti() && toplamaYasiUygun() && tur.hatira && yolSirada('topla')) { toplamaDersiniAc(); return; }
-        if (id === 'sayi' && onlukDersiGorunur && !onlukDersiBitti() && onlukAcilir(menuYasiOku(), tur.hatira) && yolSirada('onluk')) { onlukDersiniAc(); return; }
-        // Ceren'in 2. dersi (Şekiller) Şekil evini açar (Astra M3 çizimleri ve sözler tamamsa).
-        if (id === 'sekil' && sekillerDersiGorunur && !sekillerDersiBitti() && yolSirada('sekiller')) { sekillerDersiniAc(); return; }
-        // Ceren'in 3. dersi (Karşılaştır ve ölç) Ölçü tezgâhını açar (Astra M4 çizimleri ve sözler tamamsa).
-        if (id === 'olcu' && olcuDersiGorunur && !olcuDersiBitti() && yolSirada('olcu')) { olcuDersiniAc(); return; }
-        // Ceren'in 4. dersi (Örüntü) Fener tiyatrosunu açar (Astra M5 çizimleri ve sözler tamamsa).
-        if (id === 'fener' && oruntuDersiGorunur && !oruntuDersiBitti() && yolSirada('oruntu')) { oruntuDersiniAc(); return; }
-        if (tur.adim === sonu(id)) sifirla(k);
-        oyna(true);
-      }, 'kose tezgah-oyuncak k' + i);
+      () => oyuncakAc(id, dugme), 'kose tezgah-oyuncak k' + i);
     kilitGoster(dugme, 'matematik/' + id);
     if (yeniHatira === id) {
       dugme.classList.add('hatira-geldi');
@@ -352,21 +541,100 @@ function menu() {
       iz.style.setProperty('--d', (100 * tur.adim / sonu(id)) + '%');
       dugme.append(iz);
     }
-    if (tur.hatira) dugme.insertAdjacentHTML('beforeend', '<span class="kart-yildiz" aria-hidden="true">★</span>');
+    if (tur.hatira) dugme.insertAdjacentHTML('beforeend', '<span class="kart-yildiz" aria-hidden="true">' + ISARET.yildizDolu + '</span>');
     // Bitirmiş çocuğa sıraya eklenen yeni turlar: yıldızı kalır, kartta "Yeni" rozeti.
     if (tur.hatira && tur.adim > 0 && tur.adim < sonu(id)) {
       dugme.classList.add('yeni-turlar');
       dugme.insertAdjacentHTML('beforeend', '<span class="kart-yeni" aria-hidden="true">Yeni</span>');
     }
   });
-  // Büyükler için (veli.ts): ebeveyn kapısının arkasında ilerleme sayfası; çocuğa göre küçük, yazılı düğme.
-  buton(kok, 'Büyükler için', 'Büyükler için', () => {
+  menuAltDugmeleri();
+}
+// ----- Sayı Treni'nde ilk dakikalar (yönetici 26 Kasım; Deneyler'in laboratuvarındaki yol) -----
+// Tek istasyon önerilir: sırayla (Sayı, Şekil, Ölçü, Fener) bitmemiş ve kilitsiz ilki; ilk gelişte Sayı masası. 0,4 sn'de Ceren
+// onu söyler ("Sayı masasına dokun! …"), istasyon parlar ve zıplar; 7,5 sn dokunulmazsa Ceren bir kez "Parlayan istasyona dokun!"
+// der. Söz sayfa açılışında bir kez (tura gidip dönünce yalnız parıltı); her istasyon dokunuşu ya da ekran değişimi susturur.
+const TREN_YON = { soz: 0.4, ceren: 7.5 } as const;
+const TREN_YON_SOZU: Record<Kose, string> = {
+  sayi: 'Sayı masasına dokun! Trene yeni bir sayı kazanalım.',
+  sekil: 'Şekil evine dokun! Trene yeni bir sayı kazanalım.',
+  olcu: 'Ölçü tezgâhına dokun! Trene yeni bir sayı kazanalım.',
+  fener: 'Fener tiyatrosuna dokun! Trene yeni bir sayı kazanalım.',
+};
+const TREN_YON_HATIRLAT = 'Parlayan istasyona dokun!';
+/** Son yön verilen istasyon: öneri değişince (bir istasyonun hatırası gelince) Ceren yenisini söyler; aynıysa susar. */
+let sonYonOnerisi: Kose | undefined;
+function trenOnerisi(): Kose | undefined {
+  // Önce bitmemiş, hatırası gelmemiş ve kilitsiz ilk istasyon; yoksa (ücretsiz çocukta Sayı masasının dersi bitince) turu kalan
+  // kilitsiz istasyon: tren hiçbir zaman önerisiz kalmaz.
+  return koseler.find((id) => durum[id].adim < sonu(id) && !durum[id].hatira && !kilitli('matematik/' + id))
+    ?? koseler.find((id) => durum[id].adim < sonu(id) && !kilitli('matematik/' + id));
+}
+function trendeYonVer(oneri: Kose | undefined) {
+  if (!oneri) return;
+  const token = oturum;
+  const sus = () => token !== oturum || sahne !== 'menu';
+  metin = TREN_YON_SOZU[oneri];
+  let dokundu = false;
+  kok.querySelectorAll('.tr-istasyon').forEach((b) => b.addEventListener('pointerdown', () => { dokundu = true; }, { once: true }));
+  if (oneri === sonYonOnerisi) return;
+  sonYonOnerisi = oneri;
+  // Trene yeni sayı biniyorsa söz binişten hemen sonra (biniş sahnesinin üstüne konuşulmaz); yoksa 0,4 sn'de.
+  const binisVar = () => !!kok.querySelector('.tr-sayi.peronda');
+  const soyleVeHatirlat = () => {
+    if (sus() || dokundu) return;
+    soyle(TREN_YON_SOZU[oneri]);
+    setTimeout(() => { if (!sus() && !dokundu) soyle(TREN_YON_HATIRLAT); }, (TREN_YON.ceren - TREN_YON.soz) * 1000);
+  };
+  const t0 = performance.now();
+  const bekle = () => {
+    if (sus() || dokundu) return;
+    if (binisVar() && performance.now() - t0 < 8000) { setTimeout(bekle, 100); return; }
+    soyleVeHatirlat();
+  };
+  setTimeout(bekle, TREN_YON.soz * 1000);
+}
+/** Ana ekranın altı: Anne Baba (veli.ts; çocuğun ilerlemesi, tek dokunuş), şenlik tabelası, yeni hatıra sesi. */
+function menuAltDugmeleri() {
+  const yeniOyunlar = alan('su-menu-oyunlari');
+  // Trende küçük birer oyun sahnesi. Eski tezgâhta yatay, tek simgeli girişler korunur.
+  const trende = !!kok.querySelector('.tr-dunya');
+  const parca = (sinif: string, src: string) => `<img class="${sinif}" draggable="false" alt="" src="${src}">`;
+  const giris = (ad: string, simge: string, oyun: string) =>
+    (trende ? `<span class="tm-oyuncak" aria-hidden="true">${oyun}</span>` : parca('', simge))
+    + `<span class="tm-oyun-adi">${ad}</span>`;
+  const pirpir = parca('tm-domino', dominoDugmesi) + parca('tm-pirpir', menuPirpir);
+  const terazi = parca('tm-direk', menuTeraziDiregi) + parca('tm-kol', menuTeraziKolu)
+    + parca('tm-kefe tm-sol', menuKefesi) + parca('tm-kefe tm-sag', menuKefesi)
+    + parca('tm-paket', paketSimgesi) + parca('tm-kup', menuKupu);
+  const dominoAdi = cevir('Pırpır ve Domino', 'Firefly & Dominoes');
+  const suAdi = cevir('Su Ölçüsü', 'Measuring Water');
+  const paketAdi = cevir('Paket Terazisi', 'Parcel Scales');
+  // Yeni sahnede (tren-ana.ts → sahne14) üç oyun çayırdaki yerlerine taşınır; değilse gökteki girişler kalır.
+  const oyunGirisi = (yer: OyunYeri, ad: string, ic: string, ac: () => void, cizimler: readonly string[]) => {
+    // Kilitliyse beklemeden abonelik ekranı gelir.
+    const gir = () => (kilitli(yer === 'domino' ? 'matematik/sayi' : 'matematik/olcu') ? ac() : oyunuHazirlaVeAc(cizimler, ac));
+    return oyunYeriKur(kok, yer, ad, () => { sesiAc(); gir(); }) ?? buton(yeniOyunlar, ad, ic, gir, 'dm-giris');
+  };
+  oyunGirisi('domino', dominoAdi, giris(dominoAdi, dominoDugmesi, pirpir), dominoAc, dominoCizimleri);
+  kilitGoster(oyunGirisi('su', suAdi, giris(suAdi, suSimgesi, parca('tm-olcekler', suSimgesi)), suOlcusuAc, suCizimleri), 'matematik/olcu');
+  kilitGoster(oyunGirisi('paket', paketAdi, giris(paketAdi, paketSimgesi, terazi), paketTerazisiAc, paketCizimleri), 'matematik/olcu');
+  if (!yeniOyunlar.childElementCount) yeniOyunlar.remove();
+  if (bilmeceHazir() || (TEST_KIPI && new URLSearchParams(location.search).has('bilmece'))) {
+    const b = buton(kok, "Ceren'in Bilmecesi", bilmeceResmi('bilmece-dugme') ? '<img alt="" src="' + bilmeceResmi('bilmece-dugme') + '">' : '<b>?</b>', bilmeceAc, 'bilmece-dugme');
+    if (!bugunCozuldu(bilmeceKaydiOku(), gunAnahtari(new Date()))) b.classList.add('yeni');
+  }
+  const buyuklerAdi = cevir('Anne Baba', 'Parents');
+  buton(kok, buyuklerAdi, buyuklerAdi, () => {
     susArtik();
     sahneyiKapat = veliSayfasiAc(kok, { zorlananlar: () => zorlananlar(tekrarYolu()), zorKonular: () => zorKonular(tekrarYolu()), kapaninca: () => { sahneyiKapat = undefined; } });
-  }, 'buyukler');
-  // Ders yolu (Bahçe Şenliği): tezgâhın üstünde şenlik tabelası.
+  }, 'buyukler od-genis od-pembe');
+  // Ders yolu (Bahçe Şenliği): şenlik tabelası.
   if (dersYoluGorunur) buton(kok, 'Şenlik hazırlığı', senlikTabelasi(), dersYoluAc, 'senlik-giris');
   if (yeniHatira) { yeniHatira = undefined; oyunSesi('birles'); }
+  // Ana ekran yerleşince üç oyunun ilk karesi hazırlanır.
+  const token = oturum;
+  setTimeout(() => { if (token === oturum) void onCoz([...suCizimleri, ...dominoCizimleri, ...paketCizimleri]).then(() => [suCizimleri, dominoCizimleri, paketCizimleri].forEach((l) => void bantlariHazirla(l[0]))); }, 1800);
 }
 let yeniHatira: Kose | undefined;
 /**
@@ -409,6 +677,7 @@ function dersYoluAc() {
   boncukSesiniKes();
   yoldan = false;
   temiz('ceren', null);
+  dersiSurdur=dersYoluAc;
   nav();
   const ac: Record<DersId, () => void> = {
     sayilar: cerenDersiniAc, sekiller: sekillerDersiniAc, olcu: olcuDersiniAc, oruntu: oruntuDersiniAc, topla: toplamaDersiniAc, onluk: onlukDersiniAc,
@@ -428,6 +697,7 @@ function cerenDersiniAc() {
   boncukSesiniKes();
   k = 'sayi';
   temiz('ceren', null);
+  dersiSurdur=cerenDersiniAc;
   nav();
   sahneyiKapat = cerenDersi({
     kok,
@@ -451,6 +721,7 @@ function sekillerDersiniAc() {
   boncukSesiniKes();
   k = 'sekil';
   temiz('ceren', null);
+  dersiSurdur=sekillerDersiniAc;
   nav();
   sahneyiKapat = sekillerDersi({
     kok,
@@ -464,6 +735,7 @@ function olcuDersiniAc() {
   boncukSesiniKes();
   k = 'olcu';
   temiz('ceren', null);
+  dersiSurdur=olcuDersiniAc;
   nav();
   sahneyiKapat = olcuDersi({ kok, sesiAc, tekrarDinle: (fn) => { ipucunuTekrarla = fn; }, bitir: dersBitince, ...konuIzi('olcu') });
 }
@@ -471,6 +743,7 @@ function oruntuDersiniAc() {
   boncukSesiniKes();
   k = 'fener';
   temiz('ceren', null);
+  dersiSurdur=oruntuDersiniAc;
   nav();
   sahneyiKapat = oruntuDersi({ kok, sesiAc, tekrarDinle: (fn) => { ipucunuTekrarla = fn; }, bitir: dersBitince, ...konuIzi('oruntu') });
 }
@@ -478,6 +751,7 @@ function onlukDersiniAc() {
   boncukSesiniKes();
   k = 'sayi';
   temiz('ceren', null);
+  dersiSurdur=onlukDersiniAc;
   nav();
   sahneyiKapat = onlukDersi({ kok, sesiAc, tekrarDinle: (fn) => { ipucunuTekrarla = fn; }, bitir: dersBitince });
 }
@@ -485,6 +759,7 @@ function toplamaDersiniAc() {
   boncukSesiniKes();
   k = 'sayi';
   temiz('ceren', null);
+  dersiSurdur=toplamaDersiniAc;
   nav();
   sahneyiKapat = toplamaDersi({ kok, sesiAc, tekrarDinle: (fn) => { ipucunuTekrarla = fn; }, bitir: dersBitince });
 }
@@ -496,7 +771,7 @@ function hareketIpucu(kaynak: Element, hedef: Element) {
     const a = kaynak.getBoundingClientRect(),
       b = hedef.getBoundingClientRect(),
       zemin = kok.getBoundingClientRect();
-    const iz = alan('dokunma-izi', img('hazirlik/dugmeler/ileri'));
+    const iz = alan('dokunma-izi', '<img draggable="false" alt="" src="' + ileriIsareti + '">');
     iz.setAttribute('aria-hidden', 'true');
     iz.style.left = a.left + a.width / 2 - zemin.left + 'px';
     iz.style.top = a.top + a.height / 2 - zemin.top + 'px';
@@ -554,6 +829,12 @@ function sozBitince(fn: () => void, enUzun = 7000) {
   const kayit = ses, token = oturum;
   let oldu = false;
   const git = () => { if (oldu || oturum !== token) return; oldu = true; fn(); };
+  // Ortak ses/altyazı oynatıcısında da ipucunun tamamını bekle.
+  if (ingilizceOkuma) {
+    void ingilizceOkuma.then(git);
+    window.setTimeout(git, enUzun);
+    return;
+  }
   if (!kayit || kayit.ended || kayit.error) { git(); return; }
   kayit.addEventListener('ended', git, { once: true });
   kayit.addEventListener('error', git, { once: true });
@@ -562,11 +843,13 @@ function sozBitince(fn: () => void, enUzun = 7000) {
 }
 /** Yanlış: yumuşak, komik ses ve sallanma; art arda aynı ipucu sözü olmaz (ikincisinde Ceren'in kısa yedek sözü gelir). */
 function ipucu(el: Element, yardim?: string) {
+  const yanlisEli = beklenenEl();
   if (yardim) soyle(yardim === sonSoylenen ? sozler[sec(YANLIS_YEDEK, sonYedekler)] : yardim);
   yanlisSesi();
   // Kendi "kıpır" hareketi olan öğe ikinci kez sallanmaz.
   if (!el.classList.contains('kipir')) komikSalla(el);
   pofEfekti(kok, el);
+  if (++turYanlisi >= 2) window.setTimeout(() => yanlisEli?.simdi(), 500);
 }
 function hatirayiGoster() {
   temiz('son', 'masa');
@@ -582,6 +865,136 @@ function hatirayiGoster() {
   kart.style.pointerEvents = 'auto';
   kart.addEventListener('click', () => { zipla(kart); parilti(kok, kart, 5); oyunSesi('parilti'); });
 }
+// ----- Ceren'in Günlük Bilmecesi (1.2 planı madde 5; gunluk-bilmece.ts). Ceren her gün üç kısa soru sorar (öğrenilen
+// konulardan, zorlanılan sayı ve şekil daha sık). Art arda günler seri; 3, 7, 14, 30 günde rozet. Bitince o günün sayısı
+// Sayı Treni'nde sevinir. Uygulamada giriş düğmesi Astra'nın bilmece kartı gelince (assets/matematik/bilmece/); test kipinde
+// ?bilmece=1 doğrudan açar. -----
+const bilmeceCizim = import.meta.glob<string>('../../assets/matematik/bilmece/*.webp', { eager: true, query: '?url', import: 'default' });
+const bilmeceResmi = (ad: string) => bilmeceCizim['../../assets/matematik/bilmece/' + ad + '.webp'] as string | undefined;
+const bilmeceHazir = () => !!bilmeceResmi('bilmece-kart') && ROZETLER.every((r) => !!bilmeceResmi('rozet-' + r));
+const BILMECE_SOZ = { giris: 368, say: 369, siradaki: 370, sekil: { daire: 371, kare: 372, ucgen: 373, dikdortgen: 374 }, cok: 375, tekrar: 376, bitti: 377, bugun: 378, rozet: 379, tren: 380 } as const;
+const SEKIL_RESMI: Record<Sekil, string> = { daire: 'matematik/daire', kare: 'matematik/kare-sari', ucgen: 'matematik/ucgen', dikdortgen: 'matematik/dikdortgen' };
+function bilmeceKaydiOku(): BilmeceKaydi {
+  try { return kayitTemiz(JSON.parse(localStorage.getItem(BILMECE_ANAHTARI(tekrarYolu())) || 'null')); } catch { return bosKayit(); }
+}
+function bilmeceKaydiYaz(k: BilmeceKaydi) {
+  try { localStorage.setItem(BILMECE_ANAHTARI(tekrarYolu()), JSON.stringify(k)); } catch { /* özel pencere */ }
+}
+function bilmeceAc() {
+  temiz('bilmece', 'ceren/ders-masasi');
+  nav();
+  const gun = gunAnahtari(new Date());
+  let kayit = bilmeceKaydiOku();
+  const kok2 = alan('bl-sahne');
+  kok2.dataset.gun = gun;
+  const ceren = document.createElement('div');
+  ceren.className = 'bl-ceren';
+  ceren.innerHTML = img('matematik/ceren/ceren-goster');
+  const seri = document.createElement('div');
+  seri.className = 'bl-seri';
+  const seriYaz = (n: number) => { seri.dataset.seri = String(n); seri.innerHTML = '<b>' + n + '</b>' + (bilmeceResmi('seri-alev') ? '<img alt="" src="' + bilmeceResmi('seri-alev') + '">' : '<span aria-hidden="true">★</span>'); seri.setAttribute('aria-label', n + ' gün üst üste'); };
+  seriYaz(guncelSeri(kayit, gun));
+  const kart = document.createElement('div');
+  kart.className = 'bl-kart';
+  if (bilmeceResmi('bilmece-kart')) kart.style.backgroundImage = 'url("' + bilmeceResmi('bilmece-kart') + '")';
+  const noktalar = document.createElement('div');
+  noktalar.className = 'bl-noktalar';
+  noktalar.innerHTML = '<i></i><i></i><i></i>';
+  const secenek = document.createElement('div');
+  secenek.className = 'bl-secenek';
+  kok2.append(ceren, seri, kart, noktalar, secenek);
+  const token = oturum;
+  if (bugunCozuldu(kayit, gun)) {
+    kok2.dataset.durum = 'bugun-bitti';
+    kart.innerHTML = rozetlerHtml(kayit);
+    ceren.innerHTML = img('matematik/ceren/ceren-alkis');
+    soyle(sozler[BILMECE_SOZ.bugun]);
+    return;
+  }
+  const yol = tekrarYolu();
+  const ogrenilen = { sekil: sekillerDersiBitti() || durum.sekil.adim > 0 || !!durum.sekil.hatira, olcu: durum.olcu.adim > 0 || !!durum.olcu.hatira };
+  const sorular = gununSorulari(gun, yol, ogrenilen, zorlananlar(yol), zorKonular(yol));
+  let no = 0;
+  const sorBunu = () => {
+    if (oturum !== token) return;
+    const s = sorular[no];
+    kok2.dataset.soru = String(no);
+    kok2.dataset.tur = s.tur;
+    if (TEST_KIPI) kok2.dataset.cevap = String(s.cevap);
+    noktalar.querySelectorAll('i').forEach((i, j) => { i.className = j < no ? 'dolu' : j === no ? 'simdi' : ''; });
+    ceren.innerHTML = img('matematik/ceren/ceren-goster');
+    secenek.replaceChildren();
+    secenek.inert = false;
+    if (s.tur === 'say') {
+      kart.innerHTML = '<div class="bl-elmalar">' + img('matematik/elma').repeat(s.cevap) + '</div>';
+      for (const n of s.secenekler) buton(secenek, String(n), rakamBloklari(n), () => cevapla(n === s.cevap, n, s.cevap), 'bl-rakam');
+      soyle(sozler[BILMECE_SOZ.say]);
+    } else if (s.tur === 'siradaki') {
+      kart.innerHTML = '<div class="bl-sira"><span>' + rakamBloklari(s.once) + '</span><span class="bl-bos">?</span></div>';
+      for (const n of s.secenekler) buton(secenek, String(n), rakamBloklari(n), () => cevapla(n === s.cevap, n, s.cevap), 'bl-rakam');
+      soyle(sozler[BILMECE_SOZ.siradaki]);
+    } else if (s.tur === 'sekil') {
+      kart.innerHTML = '';
+      for (const sk of s.secenekler) buton(secenek, sk, img(SEKIL_RESMI[sk]), () => cevapla(sk === s.cevap, undefined, undefined, sk === s.cevap ? undefined : s.cevap), 'bl-sekil');
+      soyle(sozler[BILMECE_SOZ.sekil[s.cevap]]);
+    } else {
+      const tabak = (n: number, yan: 'sol' | 'sag') => '<button type="button" class="bl-tabak" data-yan="' + yan + '" aria-label="' + (yan === 'sol' ? 'Soldaki tabak' : 'Sağdaki tabak') + '">' + img('matematik/elma').repeat(n) + '</button>';
+      kart.innerHTML = '<div class="bl-tabaklar">' + tabak(s.sol, 'sol') + tabak(s.sag, 'sag') + '</div>';
+      kart.querySelectorAll<HTMLButtonElement>('.bl-tabak').forEach((b) => b.addEventListener('click', () => { sesiAc(); cevapla(b.dataset.yan === s.cevap); }));
+      soyle(sozler[BILMECE_SOZ.cok]);
+    }
+  };
+  function cevapla(dogruMu: boolean, secilen?: number, cevap?: number, zorSekil?: Sekil) {
+    if (oturum !== token || secenek.inert) return;
+    const s = sorular[no];
+    if (!dogruMu) {
+      // Akıllı tekrar: yanlış bilinen sayı ve şekil deftere (ertesi günler ve oyuncaklarda daha sık gelir).
+      if (cevap !== undefined && secilen !== undefined) zorlandi(yol, cevap);
+      if (zorSekil) konudaZorlandi(yol, 'sekil', zorSekil);
+      yanlisSesi();
+      komikSalla(kart);
+      soyle(sozler[BILMECE_SOZ.tekrar]);
+      return;
+    }
+    if ((s.tur === 'say' || s.tur === 'siradaki')) basardi(yol, s.cevap);
+    if (s.tur === 'sekil') konudaBasardi(yol, 'sekil', s.cevap);
+    secenek.inert = true;
+    oyunSesi('parilti');
+    parilti(kok, kart, 7);
+    zipla(kart);
+    ceren.innerHTML = img('matematik/ceren/ceren-alkis');
+    soyle(sozler[sec(OVGULER, [])]);
+    no++;
+    sozBitince(() => {
+      if (oturum !== token) return;
+      if (no < sorular.length) { timer = window.setTimeout(sorBunu, 350); return; }
+      bitir();
+    }, 2600);
+  }
+  function bitir() {
+    const { kayit: yeni, yeniRozet } = bilmeceBitti(kayit, gun);
+    kayit = yeni;
+    bilmeceKaydiYaz(kayit);
+    kok2.dataset.durum = 'bitti';
+    noktalar.querySelectorAll('i').forEach((i) => { i.className = 'dolu'; });
+    seriYaz(kayit.seri);
+    zipla(seri);
+    secenek.replaceChildren();
+    kart.innerHTML = rozetlerHtml(kayit, yeniRozet);
+    if (yeniRozet) kok2.dataset.yeniRozet = String(yeniRozet);
+    [0, 900, 1800].forEach((ms) => window.setTimeout(() => { if (oturum === token) parilti(kok, kart, 9); }, ms));
+    sirayla([() => soyle(sozler[BILMECE_SOZ.bitti]), ...(yeniRozet ? [() => soyle(sozler[BILMECE_SOZ.rozet])] : []), () => soyle(sozler[BILMECE_SOZ.tren])], () => {}, 200);
+  }
+  soyle(sozler[BILMECE_SOZ.giris]);
+  sozBitince(() => sorBunu(), 4500);
+}
+/** Rozet tabağı: kazanılanlar renkli, sıradakiler soluk; yeni kazanılan büyüyerek gelir. */
+function rozetlerHtml(k: BilmeceKaydi, yeni?: number) {
+  return '<div class="bl-rozetler">' + ROZETLER.map((r) => {
+    const var_ = k.rozetler.includes(r), u = bilmeceResmi('rozet-' + r);
+    return '<span class="bl-rozet' + (var_ ? ' var' : '') + (r === yeni ? ' yeni' : '') + '" data-gun="' + r + '">' + (u ? '<img alt="" src="' + u + '">' : '<b>' + r + '</b>') + '</span>';
+  }).join('') + '</div>';
+}
 // ----- Mola anı (yönetici kararı 20 Kasım; Antigravity CEVAP-06 B4/D2): tek girişte 8–10 tur uzun. Oyuncağa girişten beri
 // biten tur 2–3 yaşta her 3'te, büyüklerde her 4'te bir kısa kutlama ve iki seçenek: "Devam" ya da "Tezgâha dön" (kaldığı
 // turdan sürer). Tur sayısı ve kayıt değişmez. Test kipinde ?mola=1 her turdan sonra gösterir. -----
@@ -594,7 +1007,7 @@ function molaGoster() {
   const m = alan('mola');
   m.setAttribute('role', 'dialog');
   m.setAttribute('aria-label', 'Mola');
-  const yildiz = Array.from({ length: sonu(k) }, (_, i) => '<i class="' + (i < t.adim ? 'dolu' : '') + '">★</i>').join('');
+  const yildiz = Array.from({ length: sonu(k) }, (_, i) => '<i class="' + (i < t.adim ? 'dolu' : '') + '">' + ISARET.yildizDolu + '</i>').join('');
   m.innerHTML = '<div class="mola-oyuncak">' + img('matematik/atolye-' + k) + '</div><div class="mola-yildizlar" aria-label="' + t.adim + ' / ' + sonu(k) + ' tur">' + yildiz + '</div>';
   const secim = document.createElement('div');
   secim.className = 'mola-secim';
@@ -602,6 +1015,10 @@ function molaGoster() {
   buton(secim, 'Devam', glyph('play'), () => { if (oturum !== token) return; m.remove(); oyna(true); }, 'mola-devam');
   buton(secim, 'Tezgâha dön', glyph('home'), () => { if (oturum !== token) return; menu(); }, 'mola-tezgah');
   metin = sozler[120];
+  kilit = false;
+  el?.kapat(); el = undefined;
+  elYeri = () => ({ nereden: m.querySelector('.mola-devam') });
+  elBasla();
   oyunSesi('parilti');
   soyle(sozler[120]);
 }
@@ -621,24 +1038,48 @@ function tamam(sonSoz?: string) {
   delete t.boncukHazir;
   delete t.plan;
   delete t.planZor;
+  delete t.esSayimi;
+  delete t.esAcikKarti;
+  delete t.yaprakAdimi;
+  delete t.boyAtolyesi;
+  delete t.kasedekiler;
+  delete t.grafikMeyveleri;
+  delete t.fenerMotifi;
   boncukYanlisAdim = -1;
   t.yer = 0;
   t.secimler = [];
   kaydet(k);
   kok.dataset.bitti = '1';
+  kok.querySelector('.oy-dost')?.classList.add('mutlu');
   const m = alan('basari', glyph('ok'));
   m.setAttribute('role', 'status');
   m.setAttribute('aria-label', 'Tamamlandı');
   requestAnimationFrame(() => parilti(kok, m, 10));
   if (sonSoz) soyle(sonSoz);
+  const bitenTur = oturum;
+  let gecildi = false;
   const gec = () => {
+    if (gecildi || oturum !== bitenTur) return;
+    gecildi = true;
+    clearTimeout(timer);
+    kok.removeEventListener('click', dokunGec, true);
     delete kok.dataset.bitti;
     if (t.adim === sonu(k)) hatirayiGoster();
     else if (++oturumTuru % molaAraligi() === 0) molaGoster();
     else oyna(true);
   };
+  // Övgü sürerken dokunan çocuk beklemez, sıradaki tura geçer.
+  function dokunGec(e: Event) { if (!(e.target as Element).closest('.nav')) gec(); }
+  window.setTimeout(() => { if (!gecildi && oturum === bitenTur) kok.addEventListener('click', dokunGec, true); }, 900);
   timer = window.setTimeout(gec, sonSoz ? 6000 : 1000);
-  if (sonSoz && ses) {
+  if (sonSoz && ingilizceOkuma) {
+    const token = oturum;
+    void ingilizceOkuma.then(() => {
+      if (oturum !== token || !kilit || document.hidden) return;
+      clearTimeout(timer);
+      timer = window.setTimeout(gec, 300);
+    });
+  } else if (sonSoz && ses) {
     const token = oturum;
     ses.addEventListener(
       'ended',
@@ -654,6 +1095,20 @@ function tamam(sonSoz?: string) {
     timer = window.setTimeout(gec, 1400);
   }
 }
+/**
+ * Sınıfta geçen klasik turlarda işi isteyen dost tahtanın yanında, masanın arkasında durur; tur bitince sevinir
+ * (14 Aralık, Barış: "Ortada bir oyun yok"). Çizimler hazır: Ceren tahtayı gösterir, Kino meyve bekler.
+ */
+const parkTopu = new URL('../../assets/matematik/ders/sekiller/top.webp', import.meta.url).href;
+function isteyenDost(kim: 'ceren' | 'kino' | 'lokum') {
+  const d = document.createElement('div');
+  d.className = 'oy-dost oy-' + kim;
+  d.innerHTML = kim === 'lokum' ? yeniResim('kelebek', 'lokum-kelebek-0', '', 'Lokum') + yeniResim('kelebek', 'lokum-kelebek-1', '', 'Lokum sevinir')
+    : kim === 'ceren' ? img('matematik/ceren/ceren-goster') + img('matematik/ceren/ceren-alkis')
+    : yeniResim('calgi', 'kino-alkis', '', 'Kino') + yeniResim('gun', 'kino-gun-1', '', 'Kino sevinir');
+  fonaYerlestir(d, 1262, 190, 400, 393);
+  kok.prepend(d);
+}
 const birakilanKonum = new WeakMap<Element, DOMRect>();
 function parcaninKonumu(b: Element) {
   return birakilanKonum.get(b) ?? (b.querySelector('img') ?? b).getBoundingClientRect();
@@ -668,7 +1123,7 @@ function yerineOtur(bas: DOMRect, hedef: Element | null) {
     {translate: x + 'px ' + y + 'px', scale: String(Math.min(2, Math.max(.6, bas.width / son.width)))},
     {translate: '0 -2px', scale: '1', offset: .86},
     {translate: '0 0', scale: '1'},
-  ], {duration: 360, easing: 'cubic-bezier(.23,.72,.33,1)'});
+  ], {duration: 360, easing: 'cubic-bezier(.32,.35,.33,1)'});
 }
 function surukle(
   b: HTMLButtonElement,
@@ -677,70 +1132,13 @@ function surukle(
   eksen?: 'yatay',
   kayma?: (dx: number) => void,
 ) {
-  let id = -1,
-    x = 0,
-    y = 0,
-    oynadi = false,
-    engelle = false;
-  const klik = b.onclick;
-  b.onclick = (e) => {
-    if (engelle && e.detail) {
-      engelle = false;
-      return;
-    }
-    klik?.call(b, e);
-  };
-  b.onpointerdown = (e) => {
-    if (id !== -1 || !e.isPrimary || e.button !== 0 || kilit) return;
-    engelle = false;
-    kayma?.(0);
-    id = e.pointerId;
-    x = e.clientX;
-    y = e.clientY;
-    oynadi = false;
-    b.setPointerCapture(id);
-  };
-  b.onpointermove = (e) => {
-    if (e.pointerId !== id) return;
-    const dx = e.clientX - x,
-      dy = e.clientY - y;
-    if (Math.hypot(dx, dy) > 7) oynadi = true;
-    if (oynadi) {
-      kayma?.(dx);
-      b.style.translate = dx + 'px ' + (eksen ? 0 : dy) + 'px';
-      b.style.zIndex = '8';
-    }
-  };
-  b.onpointerup = (e) => {
-    if (e.pointerId !== id) return;
-    id = -1;
-    const birakma = oynadi ? (b.querySelector('img') ?? b).getBoundingClientRect() : undefined;
-    b.style.translate = '';
-    b.style.zIndex = '';
-    if (!oynadi) return;
-    engelle = true;
-    const r = hedef(e);
-    if (
-      r &&
-      e.clientX >= r.left - 10 &&
-      e.clientX <= r.right + 10 &&
-      e.clientY >= r.top - 10 &&
-      e.clientY <= r.bottom + 10
-    ) {
-      sesiAc();
-      if (birakma) birakilanKonum.set(b, birakma);
-      const on = olc();
-      try { yap(); } finally { birakilanKonum.delete(b); }
-      cilaSonrasi(on);
-    } else ipucu(b);
-  };
-  b.onlostpointercapture = b.onpointercancel = (e) => {
-    if (e.pointerId !== id) return;
-    engelle = oynadi;
-    id = -1;
-    b.style.translate = '';
-    b.style.zIndex = '';
-  };
+  tasimaKur(b, hedef, birakma => {
+    sesiAc();
+    birakilanKonum.set(b, birakma);
+    const on = olc();
+    try { yap(); } finally { birakilanKonum.delete(b); }
+    cilaSonrasi(on);
+  }, {etkin: () => !kilit, yatay: eksen === 'yatay', kayma, disarida: () => ipucu(b)});
 }
 // ----- Sayı masası · Hızlı Gözler (anlık sayılama) -----
 // Nesneler bir an belirir ve saklanır; çocuk kaç tane gördüğünü rakam bloğundan seçer. Doğruda nesneler geri gelip
@@ -771,7 +1169,7 @@ function hizliGozler(t: Tur, n: number, pano: HTMLElement, masa: HTMLElement, se
   const yildizlar = document.createElement('div');
   yildizlar.className = 'hg-yildizlar';
   yildizlar.setAttribute('aria-hidden', 'true');
-  sorular.forEach((_, i) => yildizlar.insertAdjacentHTML('beforeend', '<i class="' + (i < t.secimler.length ? 'dolu' : '') + '">★</i>'));
+  sorular.forEach((_, i) => yildizlar.insertAdjacentHTML('beforeend', '<i class="' + (i < t.secimler.length ? 'dolu' : '') + '">' + ISARET.yildizDolu + '</i>'));
   pano.append(yildizlar);
   const alanEl = document.createElement('div');
   alanEl.className = 'hg-alan gizli';
@@ -790,7 +1188,7 @@ function hizliGozler(t: Tur, n: number, pano: HTMLElement, masa: HTMLElement, se
   });
   masa.classList.add('hg-rakamlar');
   masa.inert = true;
-  let yanlis = 0, cevaplandi = false;
+  let yanlis = 0, cevaplandi = false, bekleyis = 0;
   function goster(sure: number, acikKalsin = false) {
     if (oturum !== token) return;
     clearTimeout(timer);
@@ -804,6 +1202,8 @@ function hizliGozler(t: Tur, n: number, pano: HTMLElement, masa: HTMLElement, se
       alanEl.classList.add('gizli');
       pano.dataset.durum = 'sor';
       masa.inert = false;
+      // Kaçırdıysa kendiliğinden bir daha görünür; sonra açık kalır.
+      timer = window.setTimeout(() => goster(soru.sure * YENIDEN_KAT, ++bekleyis > 1), 2800);
     }, sure);
   }
   function bitir() {
@@ -834,6 +1234,7 @@ function hizliGozler(t: Tur, n: number, pano: HTMLElement, masa: HTMLElement, se
       return;
     }
     cevaplandi = true;
+    clearTimeout(timer);
     if (!yanlis) basardi(yol, soru.adet);
     masa.inert = true;
     b.classList.add('dogru');
@@ -862,7 +1263,8 @@ function hizliGozler(t: Tur, n: number, pano: HTMLElement, masa: HTMLElement, se
   soru.secenek.forEach((s) => {
     const b = buton(masa, String(s), img('matematik/ceren/rakam-' + s), () => cevap(s, b), 'parca hg-rakam');
   });
-  ipucunuTekrarla = () => { if (!cevaplandi) soyle(metin); };
+  elYeri = () => (pano.dataset.durum === 'sor' && !alanEl.classList.contains('gizli') ? { nereden: adliDugme(masa, soru.adet) } : null);
+  ipucunuTekrarla = () => { if (cevaplandi) return; soyle(metin); if (pano.dataset.durum === 'sor') goster(soru.sure * YENIDEN_KAT); };
   const basla = () => goster(soru.sure);
   // Zorlanılan sayı geri geldi: turda bir kez Ceren "Bu sayıyla bir daha oynayalım!" der (M9 çizimi gelince yanında görünür).
   const birDaha = !!t.planZor?.includes(soru.adet) && !t.secimler.some((a) => t.planZor!.includes(a));
@@ -870,7 +1272,7 @@ function hizliGozler(t: Tur, n: number, pano: HTMLElement, masa: HTMLElement, se
   // İlk soruda kısa yönerge, sonra hemen başlar; sonraki sorular sözsüz, tempolu.
   if (sesli && !t.secimler.length) {
     soyle(metin);
-    sozBitince(() => { timer = window.setTimeout(basla, 300); });
+    timer = window.setTimeout(basla, 900);
   } else if (birDaha) {
     if (birDahaCizim) pano.insertAdjacentHTML('beforeend', '<img class="hg-bir-daha" src="' + birDahaCizim + '" alt="" draggable="false">');
     timer = window.setTimeout(() => {
@@ -927,9 +1329,10 @@ function sayiDefteri() {
  * toplam ortada rakam bloklarıyla görünür. "Şimdi başka türlü!": aynı sayı başka biçimde. İki farklı bölüşümden sonra ikisi yer.
  * Kayıt: t.secimler tamamlanan bölüşümler (çiftler hâlinde).
  */
-function ikiKase(t: Tur, sesli: boolean) {
+/** esit verilirse eşit paylaştırma: o kadar mandalina, iki kâseye aynı sayıda; tek bölüşümde dostlar yer. */
+function ikiKase(t: Tur, sesli: boolean, esit = 0) {
   const S = YENI_SOZ.lokum;
-  const N = lokumSayisi(tekrarYolu(), t.tekrar ?? 0, turunZorlari(t));
+  const N = esit || lokumSayisi(tekrarYolu(), t.tekrar ?? 0, turunZorlari(t));
   const fon = yeniCizim('lokum', 'piknik-masasi');
   kok.style.backgroundImage = fon ? 'url("' + fon + '")' : 'none';
   const token = oturum;
@@ -937,6 +1340,8 @@ function ikiKase(t: Tur, sesli: boolean) {
   sahneEl.dataset.toplam = String(N);
   sahneEl.style.setProperty('--ik-m', N <= 5 ? '4cqw' : N <= 8 ? '3.4cqw' : '3cqw');
   const bolusumler: Bolusum[] = [];
+  // Küçükler için tek bölüşüm: paylaştır, dostlar yesin. "Başka türlü" isteği 5 yaştan itibaren.
+  const kacBolusum = esit || minik || dortYas ? 1 : BOLUSUM;
   for (let i = 0; i + 1 < t.secimler.length; i += 2) bolusumler.push([t.secimler[i], t.secimler[i + 1]]);
   // İkisi masanın arkasında: alt gövdeleri masanın arka kenarında (fon y 413) kalır, patileri masaya değer.
   const arka = document.createElement('div');
@@ -946,35 +1351,80 @@ function ikiKase(t: Tur, sesli: boolean) {
     const d = document.createElement('div');
     d.className = 'ik-dost ik-' + ad;
     d.dataset.poz = '0';
-    d.innerHTML = yeniResim('lokum', ad + '-kase-0', 'ik-poz ik-poz-0', ad === 'kino' ? 'Kino' : 'Lokum') + yeniResim('lokum', ad + '-kase-1', 'ik-poz ik-poz-1', '');
+    d.dataset.kare='0';
+    d.innerHTML = Array.from({length:6},(_,i)=>yeniResim('lokum',ad+'-dilim-'+i,'ik-oyuncu-kare',i===0?(ad==='kino'?'Kino':'Lokum'):'')).join('');
+    for(const [i,kare] of [...d.children].entries()) (kare as HTMLElement).dataset.kare=String(i);
     arka.append(d);
     return d;
   });
   const orta = document.createElement('div');
   orta.className = 'ik-orta';
   sahneEl.append(orta);
-  const dagilim: [number, number] = [0, 0];
+  const son=t.kasedekiler;
+  const dagilim: [number, number] = son&&son.sol+son.sag<N?[son.sol,son.sag]:[0,0];
+  const tasinan = [new Set<number>(),new Set<number>()];
   let mesgul = false;
   const kaseler = (['kino', 'lokum'] as const).map((ad, i) => buton(sahneEl, i ? "Lokum'un kâsesi" : "Kino'nun kâsesi",
     yeniResim('lokum', 'kase-' + ad, 'ik-kase-resim', i ? 'Lokum' : 'Kino') + '<div class="ik-ic"></div><div class="ik-sayi"></div>', () => koy(i), 'ik-kase ik-kase-' + i));
   const meyve = () => yeniResim('lokum', 'mandalina', 'ik-mandalina', '');
   function ciz() {
     const kalan = N - dagilim[0] - dagilim[1];
-    orta.innerHTML = kalan ? meyve().repeat(kalan) : rakamResmi(N);
+    orta.innerHTML = kalan ? '' : rakamResmi(N);
+    // Mandalinanın kendisi de tutulur: dokununca az olan kâseye gider, sürüklenince bırakıldığı kâseye.
+    for (let j = 0; j < kalan; j++) {
+      let secilen = -1;
+      const b = buton(orta, 'Mandalina', meyve(), () => koy(dagilim[0] <= dagilim[1] ? 0 : 1, b), 'ik-tane');
+      surukle(b, (e) => {
+        secilen = kaseler.findIndex((kb) => { const r = kb.getBoundingClientRect(); return e.clientX >= r.left && e.clientX <= r.right; });
+        return kaseler[secilen]?.getBoundingClientRect();
+      }, () => koy(secilen, b));
+    }
     orta.classList.toggle('toplam', !kalan);
     kaseler.forEach((kb, i) => {
       kb.dataset.sayi = String(dagilim[i]);
       kb.querySelector('.ik-ic')!.innerHTML = meyve().repeat(dagilim[i]);
+      for(const sira of tasinan[i]) {
+        const varis=kb.querySelector('.ik-ic')!.children[sira] as HTMLElement|undefined;
+        if(varis)varis.style.visibility='hidden';
+      }
       kb.querySelector('.ik-sayi')!.innerHTML = dagilim[i] && !kalan ? rakamResmi(dagilim[i]) : '';
     });
     sahneEl.dataset.bolusum = String(bolusumler.length);
   }
   const sifirla = () => { dagilim[0] = 0; dagilim[1] = 0; mesgul = false; ciz(); };
-  function koy(i: number) {
-    if (mesgul || kilit || dagilim[0] + dagilim[1] >= N) return;
+  function koy(i: number, tane = orta.querySelector('.ik-tane:last-child')) {
+    if (i < 0 || mesgul || kilit || dagilim[0] + dagilim[1] >= N) return;
+    // Eşit paylaştırmada payını alan kâse fazlasını almaz, öbürü parlar.
+    if (esit && dagilim[i] >= N / 2) { ipucu(kaseler[i], sozler[S.ikisineDe]); ipucuHedefi(kaseler[1 - i]); return; }
+    const once=tane?parcaninKonumu(tane):undefined;
+    const kopya=tane?.firstElementChild?.cloneNode(true) as HTMLElement|undefined;
+    const sira=dagilim[i];
+    const hareketli=once&&kopya&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if(hareketli)tasinan[i].add(sira);
     dagilim[i]++;
+    if(dagilim[0]+dagilim[1]<N)t.kasedekiler={tur:t.adim,sol:dagilim[0],sag:dagilim[1]};
+    else delete t.kasedekiler;
+    kaydet(k);
     oyunSesi('damla');
     ciz();
+    if(hareketli) {
+      const varis=kaseler[i].querySelector('.ik-ic')!.children[sira].getBoundingClientRect();
+      const yer=sahneEl.getBoundingClientRect(),dx=varis.left-once.left,dy=varis.top-once.top;
+      kopya.classList.add('ik-tasinan');kopya.setAttribute('aria-hidden','true');
+      Object.assign(kopya.style,{left:once.left-yer.left+'px',top:once.top-yer.top+'px',width:once.width+'px',height:once.height+'px'});
+      sahneEl.append(kopya);
+      const a=kopya.animate([
+        {transform:'none'},
+        {transform:'translate('+dx*.52+'px,'+(dy*.52-once.height*.9)+'px)',offset:.52},
+        {transform:'translate('+dx+'px,'+dy+'px)'}
+      ],{duration:410,easing:'ease-in-out'});
+      const birak=()=>{
+        kopya.remove();tasinan[i].delete(sira);
+        const el=kaseler[i].querySelector('.ik-ic')!.children[sira] as HTMLElement|undefined;
+        if(el)el.style.visibility='';
+      };
+      a.finished.then(birak,birak);
+    }
     const kalan = N - dagilim[0] - dagilim[1];
     if (kalan) { adediOku(dagilim[i]); return; }
     mesgul = true;
@@ -982,12 +1432,12 @@ function ikiKase(t: Tur, sesli: boolean) {
     if (!bolusumTamam(N, b[0], b[1])) {
       // Biri hiç almadı: Ceren "İkisine de ver!" der, mandalinalar ortaya döner.
       ipucu(kaseler[b[0] ? 1 : 0], sozler[S.ikisineDe]);
-      timer = window.setTimeout(() => { if (oturum === token) sifirla(); }, 1900);
+      timer = window.setTimeout(() => { if (oturum === token) sifirla(); }, 1100);
       return;
     }
     if (!farkliMi(bolusumler, b)) {
       soyle(sozler[S.ayni]);
-      timer = window.setTimeout(() => { if (oturum === token) sifirla(); }, 2300);
+      timer = window.setTimeout(() => { if (oturum === token) sifirla(); }, 1300);
       return;
     }
     // Yeni bir bölüşüm: Ceren iki sayıyı söyler, toplam ortada.
@@ -1004,21 +1454,40 @@ function ikiKase(t: Tur, sesli: boolean) {
         sozBitince(() => {
           timer = window.setTimeout(() => {
             if (oturum !== token) return;
-            if (bolusumler.length >= BOLUSUM) {
-              // İkisi afiyetle yer.
-              dost.forEach((d) => { d.dataset.poz = '1'; });
-              tamam(sozler[S.afiyet]);
+            if (bolusumler.length >= kacBolusum) {
+              afiyet();
               return;
             }
             metin = sozler[S.baskaTurlu];
             soyle(metin);
-            sozBitince(() => { timer = window.setTimeout(() => { if (oturum === token) sifirla(); }, 300); });
+            sifirla();
           }, 350);
         });
       }, 250);
     });
   }
+  function afiyet(){
+    mesgul=true;dost.forEach(d=>{d.dataset.poz='1';});
+    const bekleme=[260,200,185,540,270,420];
+    function lokma(kare:number){
+      if(oturum!==token)return;
+      dost.forEach(d=>{d.dataset.kare=String(kare);});
+      timer=window.setTimeout(()=>{
+        if(oturum!==token)return;
+        if(kare+1<bekleme.length)lokma(kare+1);else tamam(sozler[S.afiyet]);
+      },bekleme[kare]);
+    }
+    lokma(0);
+  }
+  if(bolusumler.length>=kacBolusum){
+    [dagilim[0],dagilim[1]]=bolusumler[kacBolusum-1];ciz();afiyet();return;
+  }
   ciz();
+  elYeri = () => {
+    // İkinci bölüşümde el ilkinden başka bir dağılımı gösterir.
+    const once = bolusumler[0], i = once ? (once[0] === 1 ? (dagilim[0] < 2 ? 0 : 1) : (dagilim[0] < 1 ? 0 : 1)) : dagilim[0] <= dagilim[1] ? 0 : 1;
+    return mesgul ? null : { nereden: orta.querySelector('.ik-tane:last-child'), nereye: kaseler[i] };
+  };
   metin = bolusumler.length ? sozler[S.baskaTurlu] : sozler[S.yonerge];
   if (sesli) soyle(metin);
 }
@@ -1100,8 +1569,8 @@ function sakliFindik(t: Tur, sesli: boolean) {
     });
   }
   function say(i: number) {
-    if (kilit || sahneEl.dataset.adim !== 'say') return;
     const b = findiklar[i];
+    if (kilit || sahneEl.dataset.adim !== 'say') { yenidenOynat(b, 'kipir'); return; }
     if (b.classList.contains('sayildi')) { yenidenOynat(b, 'kipir'); return; }
     sayilan++;
     b.classList.add('sayildi');
@@ -1115,8 +1584,8 @@ function sakliFindik(t: Tur, sesli: boolean) {
         if (oturum !== token) return;
         rozet.classList.add('acik');
         oyunSesi('parilti');
-        timer = window.setTimeout(sakla, 1000);
-      }, 250);
+        timer = window.setTimeout(sakla, 450);
+      }, 150);
     }, 2500);
   }
   function sakla() {
@@ -1155,7 +1624,7 @@ function sakliFindik(t: Tur, sesli: boolean) {
       ipucu(b, sozler[S.ipucu]);
       // Dışarıda kalanlar sırayla parlar: "kaç tane kaldı?"
       findiklar.filter((f) => !f.dataset.gizli).forEach((f, i) => window.setTimeout(() => { if (oturum === token) yenidenOynat(f, 'parla'); }, 250 + i * 260));
-      if (yanlis >= 2) { adim('goster'); timer = window.setTimeout(() => { if (oturum === token) ac(false); }, 2200); }
+      if (yanlis >= 2) { adim('goster'); timer = window.setTimeout(() => { if (oturum === token) ac(false); }, 1300); }
       return;
     }
     defter.dogru(sorular[no].gizli);
@@ -1197,12 +1666,15 @@ function sakliFindik(t: Tur, sesli: boolean) {
           secenekEl.replaceChildren();
           findiklar.forEach((f) => f.classList.remove('sayildi', 'zipla'));
           yerlestir();
-          timer = window.setTimeout(sakla, 900);
-        }, 500);
+          timer = window.setTimeout(sakla, 450);
+        }, 200);
       };
       if (buldu) { soyle(sozler[S.buldun]); sozBitince(sonraki, 2500); } else sonraki();
     }
   }
+  elYeri = () => (sahneEl.dataset.adim === 'say' ? { nereden: findiklar.find((b) => !b.classList.contains('sayildi')) }
+    : sahneEl.dataset.adim === 'sor' ? { nereden: adliDugme(secenekEl, sorular[no].gizli) } : null);
+  sepet.onclick = () => { sesiAc(); dokunmaSesi(); komikSalla(sepet); if (sahneEl.dataset.adim === 'sor') secenekEl.querySelectorAll('button').forEach(ipucuHedefi); };
   yerlestir();
   if (t.secimler.length) {
     // Yarıda kalan tur: fındıklar zaten sayıldı, ikinci saklama hemen gelir.
@@ -1331,6 +1803,11 @@ function takimCantasi(t: Tur, sesli: boolean) {
       mesgul = false;
     }, 1400);
   }
+  elYeri = () => {
+    if (mesgul) return null;
+    const i = secili >= 0 && !yerlesen().includes(secili) ? secili : parcalar.findIndex((_, j) => !yerlesen().includes(j));
+    return i < 0 ? null : { nereden: dugmeler[i], nereye: kutular[kutusu(olcutler[oi], parcalar[i])] };
+  };
   ciz();
   metin = sozler[olcutSozu(olcutler[oi])];
   if (sesli || t.secimler.length) soyle(metin);
@@ -1342,6 +1819,7 @@ const onlukSayiSesleri = import.meta.glob<string>('../../assets/matematik/ders/o
 const ONLUK_SAYI = ['on_bir', 'on_iki', 'on_uc', 'on_dort', 'on_bes', 'on_alti', 'on_yedi', 'on_sekiz', 'on_dokuz', 'yirmi'];
 function sayiyiOku(n: number) {
   if (n <= 10) { adediOku(n); return; }
+  if (ingilizce()) { soyle(String(n)); return; }
   const yol = onlukSayiSesleri['../../assets/matematik/ders/onluk/ses/' + ONLUK_SAYI[n - 11] + '.mp3'];
   susArtik();
   if (!yol || document.hidden || dikTelefon.matches || !uygulamaDurumu.i.ayarlar.konusma) return;
@@ -1392,6 +1870,11 @@ function elmaSandigi(t: Tur, sesli: boolean) {
   const token = oturum;
   const sahneEl = alan('es-sahne');
   sahneEl.dataset.toplam = String(N);
+  // Fonda çizili elma ağacının tacı oyun yeri (elmalar orada büyür ve toplanır): telefon kamerası onu da kadraja alır.
+  const agacYeri = document.createElement('div');
+  agacYeri.className = 'tk-alan';
+  fonaYerlestir(agacYeri, 70, 60, 560, 380);
+  sahneEl.append(agacYeri);
   const dede = document.createElement('div');
   dede.className = 'es-dede';
   dede.dataset.poz = '0';
@@ -1439,6 +1922,7 @@ function elmaSandigi(t: Tur, sesli: boolean) {
       b.style.left = fonCqw(p.x);
       b.style.top = fonCqw(p.y);
       if (i < toplanan) b.hidden = true;
+      surukle(b, () => kapEl[sayilan < 10 ? 0 : kapEl.length - 1].getBoundingClientRect(), () => topla(b));
       return b;
     });
   }
@@ -1447,7 +1931,7 @@ function elmaSandigi(t: Tur, sesli: boolean) {
   sahneEl.dataset.sayilan = String(sayilan);
   function topla(b: HTMLButtonElement) {
     if (kilit || mesgulMu || b.hidden || sayilan >= N) return;
-    const bas = (b.querySelector('img, span') ?? b).getBoundingClientRect();
+    const bas = parcaninKonumu(b);
     b.hidden = true;
     const goz = gozler[sayilan];
     goz.innerHTML = elma();
@@ -1503,6 +1987,7 @@ function elmaSandigi(t: Tur, sesli: boolean) {
     };
     sonraki();
   }
+  elYeri = () => (mesgulMu ? null : { nereden: agac.find((b) => !b.hidden), nereye: gozler[sayilan] });
   metin = sozler[S.yonerge];
   if (sayilan >= N) bitir();
   else if (sesli) soyle(metin);
@@ -1704,6 +2189,8 @@ function sayiTreni(t: Tur, sesli: boolean) {
   const isaretle = () => {
     const s = eksikIsi ? -1 : siradaki();
     yuvalar.forEach((y, i) => y.classList.toggle('bekliyor', eksikIsi ? !dolu.has(i) : i === s));
+    // Hangi sayıdan başlanacağı ilk boş yerde soluk rakamla görünür.
+    if (s === 0 && !yuvalar[0].innerHTML) yuvalar[0].innerHTML = '<span class="st-levha soluk-rakam">' + rakamBloklari(sayilar[0]) + '</span>';
     sahneEl.dataset.takilan = String(dolu.size);
   };
   // Perondaki vagonlar (ölçek 0,55; tekerlek tabanı peronda y 335): sırayla işlerde trenin sayıları karışık; eksik işinde
@@ -1715,7 +2202,12 @@ function sayiTreni(t: Tur, sesli: boolean) {
     const genislik = 209, bosluk = 12, bas = 1050 - ((peronSayilari.length * genislik + (peronSayilari.length - 1) * bosluk) / 2);
     fonaYerlestir(b, bas + j * (genislik + bosluk), 197, genislik, 143);
     if (yer >= 0 && dolu.has(yer)) b.hidden = true;
+    surukle(b, (e) => ([...sahneEl.querySelectorAll('.st-yuva.bekliyor')].find((y) => { const r = y.getBoundingClientRect(); return e.clientX >= r.left && e.clientX <= r.right; }) ?? sahneEl.querySelector('.st-yuva.bekliyor'))?.getBoundingClientRect(), () => tak(n, b));
   });
+  elYeri = () => {
+    const i = eksikIsi ? tt.eksik.find((e) => !dolu.has(e)) ?? -1 : siradaki();
+    return mesgul || i < 0 ? null : { nereden: adliDugme(sahneEl, sayilar[i]), nereye: yuvalar[i] };
+  };
   isaretle();
   function tak(n: number, b: HTMLButtonElement) {
     if (kilit || mesgul) return;
@@ -1729,7 +2221,7 @@ function sayiTreni(t: Tur, sesli: boolean) {
       return;
     }
     defter.dogru(n - kay);
-    const bas = (b.querySelector('img, span') ?? b).getBoundingClientRect();
+    const bas = parcaninKonumu(b);
     b.hidden = true;
     yuvalar[i].innerHTML = vagonHTML(n, i);
     yuvalar[i].classList.add('dolu');
@@ -1782,10 +2274,12 @@ function bulutunBalonlari(t: Tur, sesli: boolean) {
   lokum.dataset.poz = '0';
   lokum.hidden = true;
   lokum.innerHTML = yeniResim('balon', 'lokum-balon-0', 'bb-poz bb-poz-0', 'Lokum') + yeniResim('balon', 'lokum-balon-1', 'bb-poz bb-poz-1', 'Lokum alkışlar');
-  fonaYerlestir(lokum, 1120, 280, 500, 600);
+  // Telefon yatayda (MATEMATIK-PLAN madde 3) Lokum biraz daha sağda durur: rakamlar solda sütun, oyun ekranın enine yayılır.
+  const LOKUM_X = matchMedia('(orientation: landscape) and (max-height: 500px)').matches ? 1190 : 1120;
+  fonaYerlestir(lokum, LOKUM_X, 280, 500, 600);
   sahneEl.append(bulut, lokum);
   // Balonların ipi yumrukta toplanır: Bulut (330, 110), Lokum (300, 300) tuvallerinde.
-  const BULUT_EL = { x: 530 + 330, y: 280 + 110 }, LOKUM_EL = { x: 1120 + 300, y: 280 + 300 };
+  const BULUT_EL = { x: 530 + 330, y: 280 + 110 }, LOKUM_EL = { x: LOKUM_X + 300, y: 280 + 300 };
   const RENK = ['kirmizi', 'mavi', 'sari'];
   let balonlar: HTMLElement[] = [], sayac = 0;
   const yeniBalon = () => {
@@ -1795,6 +2289,7 @@ function bulutunBalonlari(t: Tur, sesli: boolean) {
     // Tuval oranı çizimden (kısa ipli 160 × 300 ya da uzun ipli 160 × 520); ip ucu her ikisinde de altta ortada.
     const r = b.querySelector('img');
     if (r) r.onload = () => { if (r.naturalWidth) b.style.aspectRatio = r.naturalWidth + ' / ' + r.naturalHeight; };
+    b.onclick = () => { sesiAc(); dokunmaSesi(); yenidenOynat(b, 'sek'); };
     sahneEl.append(b);
     return b;
   };
@@ -1840,7 +2335,7 @@ function bulutunBalonlari(t: Tur, sesli: boolean) {
       const gelenler = Array.from({ length: bt.gelen }, yeniBalon);
       diz(gelenler, LOKUM_EL);
       soyle(sozler[S.getirdi]);
-      sozBitince(() => {
+      {
         timer = window.setTimeout(() => {
           if (oturum !== token) return;
           balonlar = [...balonlar, ...gelenler];
@@ -1848,9 +2343,9 @@ function bulutunBalonlari(t: Tur, sesli: boolean) {
           oyunSesi('kagit');
           lokum.dataset.poz = '1';
           sahneEl.dataset.balon = String(balonlar.length);
-          timer = window.setTimeout(sor, 900);
-        }, 300);
-      }, 3000);
+          timer = window.setTimeout(sor, 700);
+        }, 1300);
+      }
     } else {
       // Birkaç balon uçar; Bulut şaşırır.
       const ucanlar = balonlar.slice(balonlar.length - bt.ucan);
@@ -1866,7 +2361,7 @@ function bulutunBalonlari(t: Tur, sesli: boolean) {
       diz(balonlar, BULUT_EL);
       sahneEl.dataset.balon = String(balonlar.length);
       soyle(sozler[S.uctu]);
-      sozBitince(() => { timer = window.setTimeout(sor, 400); }, 3000);
+      timer = window.setTimeout(sor, 1500);
     }
   }
   function sor() {
@@ -1888,8 +2383,8 @@ function bulutunBalonlari(t: Tur, sesli: boolean) {
       defter.yanlis(sorular[no].sonuc);
       durum('say');
       b.classList.add('soluk');
-      ipucu(b, sozler[S.ipucu]);
-      sozBitince(() => { timer = window.setTimeout(() => birlikteSay(() => durum('sor')), 250); }, 3500);
+      ipucu(b);
+      timer = window.setTimeout(() => birlikteSay(() => durum('sor')), 350);
       return;
     }
     defter.dogru(x);
@@ -1915,21 +2410,25 @@ function bulutunBalonlari(t: Tur, sesli: boolean) {
     // Önce Bulut'un balonları birlikte sayılır.
     durum('say');
     soyle(metin);
-    sozBitince(() => { timer = window.setTimeout(() => birlikteSay(() => { timer = window.setTimeout(olay, 400); }), 250); }, 3500);
+    sozBitince(() => { timer = window.setTimeout(() => birlikteSay(() => { timer = window.setTimeout(olay, 250); }), 100); }, 2500);
   } else timer = window.setTimeout(olay, 500);
+  elYeri = () => (sahneEl.dataset.durum === 'sor' ? { nereden: adliDugme(secenekEl, sorular[no].sonuc) } : null);
 }
 /** Sözleri sırayla okutur (her parça bir söz başlatır; bitince sıradaki), sonra devam eder. */
 function sirayla(parcalar: (() => void)[], sonra: () => void, ara = 120) {
-  const token = oturum;
+  const token = oturum, benim = ++siraNo;
   let i = 0;
   const adim = () => {
-    if (oturum !== token) return;
+    if (oturum !== token || benim !== siraNo) return;
     if (i === parcalar.length) { sonra(); return; }
     parcalar[i++]();
-    sozBitince(() => { timer = window.setTimeout(adim, ara); }, 3000);
+    sozBitince(() => { if (benim === siraNo) timer = window.setTimeout(adim, ara); }, 7000);
   };
   adim();
 }
+/** Süren söz dizisini bırakır: çocuk söz bitmeden dokununca iş onu beklemez. */
+let siraNo = 0;
+function siraKes() { siraNo++; clearTimeout(timer); susArtik(); }
 
 /**
  * Anne'nin Kek Fırını (M18; rakamla toplama ve çıkarma): fırının üstündeki panoda işlem rakam bloklarıyla yazılır
@@ -1975,7 +2474,7 @@ function kekFirini(t: Tur, sesli: boolean) {
     }
     cam.dataset.kek = String(n - soluk);
   }
-  function kur() {
+  function kur(ilk = false) {
     const is = islemler[no];
     sahneEl.dataset.soru = String(no);
     sahneEl.dataset.sonuc = String(is.sonuc);
@@ -1987,14 +2486,14 @@ function kekFirini(t: Tur, sesli: boolean) {
     defter = sayiDefteri();
     cam.replaceChildren();
     cam.dataset.kek = '0';
-    if (yol === 'minik') kekleriGoster(is.a + is.b);
+    // Kekler baştan camda: okumayan çocuk sayarak bulur (eklenenler parlak, alınacaklar soluk).
+    if (yol !== 'bes') { if (is.bilinmeyen === 'b') kekleriGoster(is.a); else if (is.isaret === '-') kekleriGoster(is.a, is.b); else kekleriGoster(is.a + is.b, 0, is.b); }
     secenekEl.replaceChildren();
-    secenekEl.inert = true;
-    durum('oku');
+    sor();
     // Ceren işlemi okur: "Üç. Artı. İki. Eşittir." Eksik toplananda: "Altı. Artı. Kaç? Eşittir. Dokuz."
-    sirayla(is.bilinmeyen === 'b'
+    sirayla(ilk ? [() => soyle(metin)] : is.bilinmeyen === 'b'
       ? [() => adediOku(is.a), () => soyle(sozler[S.arti]), () => soyle(sozler[S.kac]), () => soyle(sozler[S.esittir]), () => adediOku(is.sonuc)]
-      : [() => adediOku(is.a), () => soyle(sozler[is.isaret === '+' ? S.arti : S.eksi]), () => adediOku(is.b), () => soyle(sozler[S.esittir])], sor);
+      : [() => adediOku(is.a), () => soyle(sozler[is.isaret === '+' ? S.arti : S.eksi]), () => adediOku(is.b), () => soyle(sozler[S.esittir])], () => {});
   }
   function sor() {
     if (oturum !== token) return;
@@ -2030,7 +2529,7 @@ function kekFirini(t: Tur, sesli: boolean) {
     };
     if (is.isaret === '-') {
       anne.dataset.poz = '0';
-      timer = window.setTimeout(() => { if (oturum !== token) return; cam.querySelectorAll('.alinacak').forEach((k) => k.classList.add('gitti')); timer = window.setTimeout(say, 700); }, 700);
+      timer = window.setTimeout(() => { if (oturum !== token) return; cam.querySelectorAll('.alinacak').forEach((k) => k.classList.add('gitti')); timer = window.setTimeout(say, 400); }, 450);
     } else say();
   }
   function cevap(x: number, b: HTMLButtonElement) {
@@ -2040,11 +2539,13 @@ function kekFirini(t: Tur, sesli: boolean) {
       durum('say');
       b.classList.add('soluk');
       defter.yanlis(is.cevap);
-      ipucu(b, sozler[S.ipucu]);
-      sozBitince(() => { timer = window.setTimeout(() => kekleriSay(() => durum('sor')), 250); }, 3500);
+      siraKes();
+      ipucu(b);
+      timer = window.setTimeout(() => kekleriSay(() => durum('sor')), 350);
       return;
     }
     durum('dogru');
+    siraKes();
     b.classList.add('dogru');
     defter.dogru(is.cevap);
     secenekEl.inert = true;
@@ -2061,9 +2562,9 @@ function kekFirini(t: Tur, sesli: boolean) {
       }, 600);
     });
   }
+  elYeri = () => (sahneEl.dataset.durum === 'sor' ? { nereden: adliDugme(secenekEl, islemler[no].cevap), nereye: pano.querySelector('.kf-soru') } : null);
   metin = sozler[islemler[0].bilinmeyen === 'b' ? S.eksik : S.yonerge];
-  if (sesli && !t.secimler.length) { soyle(metin); sozBitince(() => { timer = window.setTimeout(kur, 250); }, 5000); }
-  else kur();
+  kur(sesli && !t.secimler.length);
 }
 /**
  * Lokum'un Asansörü (M19; bir fazla, bir eksik): apartmanın beş kat levhasında ardışık sayılar; Lokum kabinde bir katta.
@@ -2100,16 +2601,24 @@ function lokumunAsansoru(t: Tur, sesli: boolean) {
     fonaYerlestir(b, 985, KAT_Y[i] - 50, 120, 100);
     return b;
   });
-  void levhalar;
+  // Yön görünür: ok kabinin gideceği yanda durur, levhaya dokununca kabin oraya kayar.
+  const ok = document.createElement('div');
+  ok.className = 'la-ok';
+  ok.innerHTML = '<img draggable="false" alt="" src="' + ileriIsareti + '">';
+  sahneEl.append(ok);
+  const oku = () => { const yon = at.adimlar[no]; ok.hidden = !yon; if (!yon) return; ok.dataset.yon = yon > 0 ? 'yukari' : 'asagi'; fonaYerlestir(ok, 620, KAT_Y[kat - at.pencere] - 50, 100, 100); };
+  kabin.onclick = () => { sesiAc(); dokunmaSesi(); zipla(kabin); yenidenOynat(ok, 'parla'); };
   let bekle = true;
+  elYeri = () => (bekle ? null : { nereden: levhalar[kat + at.adimlar[no] - at.pencere] });
   function sor() {
     if (oturum !== token) return;
     if (no >= at.adimlar.length) { kabin.dataset.poz = '1'; tamam(sozler[S.vardi]); return; }
     const yon = at.adimlar[no];
     sahneEl.dataset.yon = yon > 0 ? 'fazla' : 'eksik';
     sahneEl.dataset.adim = String(no);
+    oku();
     metin = sozler[yon > 0 ? S.fazla : S.eksik];
-    soyle(metin);
+    if (!(sesli && no === 0 && konusuyor())) soyle(metin);
     bekle = false;
     ipucunuTekrarla = () => soyle(metin);
   }
@@ -2124,6 +2633,7 @@ function lokumunAsansoru(t: Tur, sesli: boolean) {
     }
     defter.dogru(hedef);
     bekle = true;
+    ok.hidden = true;
     kat = hedef;
     kataGit(kat);
     oyunSesi('kutu');
@@ -2133,12 +2643,11 @@ function lokumunAsansoru(t: Tur, sesli: boolean) {
     timer = window.setTimeout(() => {
       if (oturum !== token) return;
       sayiyiOku(kat);
-      sozBitince(() => { timer = window.setTimeout(sor, 400); }, 2500);
-    }, 900);
+      sozBitince(() => { timer = window.setTimeout(sor, 100); }, 1200);
+    }, 750);
   }
-  if (sesli && !t.secimler.length) { soyle(sozler[S.yonerge]); sozBitince(() => { timer = window.setTimeout(sor, 300); }, 5000); }
-  else timer = window.setTimeout(sor, 400);
-  metin = sozler[S.yonerge];
+  if (sesli && !t.secimler.length) soyle(sozler[S.yonerge]);
+  sor();
 }
 /**
  * Şekil Bahçesi (M20; oval, yıldız, kalp, altıgen): Ceren şekli tanıtır, büyük ahşap şekil gökte durur; örtüde karışık altı
@@ -2189,11 +2698,15 @@ function sekilBahcesi(t: Tur, sesli: boolean) {
       fonaYerlestir(b, ORTU_YERI[i].x - 100, ORTU_YERI[i].y - 100, 200, 200);
       b.dataset.dogru = n.dogru ? '1' : '';
     });
-    durum('tanit');
-    sirayla([...(sb.tanit.includes(s) ? [() => soyle(sozler[TANIT[s]])] : []), () => soyle(sozler[BUL[s]])], () => { durum('bul'); metin = sozler[BUL[s]]; });
+    // Çocuk sözü beklemeden bulabilir; dokununca süren sözler kesilir.
+    durum('bul'); metin = sozler[BUL[s]];
+    elYeri = () => (sahneEl.dataset.durum === 'bul' ? { nereden: ortu.querySelector('.sb-nesne[data-dogru="1"]:not(.bulundu)') } : null);
+    sirayla([...(sb.tanit.includes(s) ? [() => soyle(sozler[TANIT[s]])] : []), () => soyle(sozler[BUL[s]])], () => {});
     function sec(b: HTMLButtonElement, dogru: boolean) {
       if (kilit || sahneEl.dataset.durum !== 'bul' || b.classList.contains('bulundu')) return;
+      siraKes();
       if (!dogru) {
+        yenidenOynat(tabela, 'parla');
         if (!yanlis) { yanlis = true; konudaZorlandi(tekrarYolu(), 'sekil', s); }
         yenidenOynat(b, 'kipir');
         ipucu(b, sozler[S.ipucu]);
@@ -2241,7 +2754,10 @@ function resimYap(t: Tur, sesli: boolean) {
   tepsi.className = 'ry-tepsi';
   sahneEl.append(kagit, tepsi);
   // Parçalar masada: solda üç, sağda iki yer (kalemlerin altında); her biri en çok 200 px'lik kutuya sığar.
-  const TEPSI = [{ x: 260, y: 210 }, { x: 260, y: 480 }, { x: 260, y: 750 }, { x: 1410, y: 450 }, { x: 1410, y: 720 }];
+  const TEPSI_IPAD = [{ x: 260, y: 210 }, { x: 260, y: 480 }, { x: 260, y: 750 }, { x: 1410, y: 450 }, { x: 1410, y: 720 }];
+  // Telefon yatayda (MATEMATIK-PLAN madde 3) parçalar sırayla sol ve sağ tepsiye: 2–3 yaşın üç parçası da masanın iki yanına
+  // yayılır, sağ taraf boş kalmaz (kâğıt ortada, oyun ekranın enini kaplar). Sol üst tepsi (ev düğmesinin altı) en son.
+  const TEPSI = matchMedia('(orientation: landscape) and (max-height: 500px)').matches ? [1, 3, 2, 4, 0].map((i) => TEPSI_IPAD[i]) : TEPSI_IPAD;
   let ri = Math.min(Math.floor(t.secimler.length / 5), sira.length - 1);
   let secili = -1;
   const durum = (d: string) => { sahneEl.dataset.durum = d; };
@@ -2261,7 +2777,7 @@ function resimYap(t: Tur, sesli: boolean) {
     const yerlesen = new Set<number>([...hazir, ...t.secimler.filter((x) => Math.floor(x / 5) === ri).map((x) => x % 5)]);
     const dolu = new Set<number>();
     const yerler = resim.parcalar.map((p, i) => {
-      const y = buton(kagit, 'Yer: ' + p.ad.replace(/-/g, ' '), '', () => koy(i), 'ry-yer');
+      const y = buton(kagit, 'Yer: ' + ({ 'ev-govde': 'ev gövde', 'ev-cati': 'ev çatı', 'ev-kapi': 'ev kapı', 'ev-pencere': 'ev pencere', 'roket-govde': 'roket gövde', 'roket-burun': 'roket burun', 'roket-pencere': 'roket pencere', 'roket-kanat-sol': 'roket sol kanat', 'roket-kanat-sag': 'roket sağ kanat' }[p.ad] ?? p.ad.replace(/-/g, ' ')), '', () => koy(i), 'ry-yer');
       fonaYerlestir(y, ox + p.yer[0], oy + p.yer[1], p.yer[2], p.yer[3]);
       // Küçük yerler büyüklerin üstünde (pencere gövdenin üstünde dokunulur).
       y.style.zIndex = String(10 + Math.round(1e6 / (p.yer[2] * p.yer[3])));
@@ -2302,6 +2818,13 @@ function resimYap(t: Tur, sesli: boolean) {
     });
     let birakilan = -1;
     secili = -1;
+    elYeri = () => {
+      if (sahneEl.dataset.durum !== 'yap') return null;
+      const i = secili >= 0 && parcalar[secili] ? secili : parcalar.findIndex((b) => b);
+      const yer = yerler.findIndex((_, j) => !dolu.has(j) && i >= 0 && parcaYereUyar(resim, i, j));
+      if (yer < 0) return null;
+      return secili >= 0 ? { nereden: yerler[yer] } : { nereden: parcalar[i], nereye: yerler[yer] };
+    };
     sahneEl.dataset.kalan = String(resim.parcalar.length - dolu.size);
     function sec(i: number) {
       if (kilit || sahneEl.dataset.durum !== 'yap') return;
@@ -2310,7 +2833,10 @@ function resimYap(t: Tur, sesli: boolean) {
       oyunSesi('kagit');
     }
     function koy(yer: number) {
-      if (kilit || sahneEl.dataset.durum !== 'yap' || secili < 0 || yer < 0 || dolu.has(yer)) return;
+      if (kilit || sahneEl.dataset.durum !== 'yap' || yer < 0 || dolu.has(yer)) return;
+      // Parça seçmeden yere dokunan çocuğa o yere uyan parça kendiliğinden gelir.
+      if (secili < 0) secili = parcalar.findIndex((b, i) => !!b && parcaYereUyar(resim, i, yer));
+      if (secili < 0) return;
       const b = parcalar[secili]!;
       if (!parcaYereUyar(resim, secili, yer)) {
         yenidenOynat(b, 'kipir');
@@ -2324,10 +2850,10 @@ function resimYap(t: Tur, sesli: boolean) {
       t.secimler.push(ri * 5 + secili);
       kaydet(k);
       oyunSesi('miknatis');
-      soyle(sozler[SEKIL_SOZU[resim.parcalar[secili].sekil]]);
+      const konanSekil = resim.parcalar[secili].sekil;
       secili = -1;
       sahneEl.dataset.kalan = String(resim.parcalar.length - dolu.size);
-      if (dolu.size < resim.parcalar.length) return;
+      if (dolu.size < resim.parcalar.length) { soyle(sozler[SEKIL_SOZU[konanSekil]]); return; }
       // Resim tamam: canlanır.
       durum('canli');
       sozBitince(() => {
@@ -2348,7 +2874,7 @@ function resimYap(t: Tur, sesli: boolean) {
               ri++;
               soyle(sozler[S.roket]);
               kur();
-            }, 900);
+            }, 250);
           }, 5000);
         }, 300);
       }, 2500);
@@ -2403,50 +2929,19 @@ function buyuyenFenerler(t: Tur, sesli: boolean) {
     const yeni: HTMLElement[] = [];
     const yer = buton(sutunlar, 'Fener ekle', '', () => ekle(), 'bf-yer');
     fonaYerlestir(yer, xler[d.goster] - 90, 120, 180, ZEMIN - 120);
-    // Eklenen fenere dokununca en üstteki geri alınır.
-    const gerial = () => {
-      if (kilit || sahneEl.dataset.durum !== 'kur' || !yeni.length) return;
-      yeni.pop()!.remove();
-      oyunSesi('geri');
-      sahneEl.dataset.sayi = String(yeni.length);
-    };
     const ekle = () => {
-      if (kilit || sahneEl.dataset.durum !== 'kur' || yeni.length >= 9) return;
+      if (kilit || sahneEl.dataset.durum !== 'kur' || yeni.length >= hedef) return;
       const f = fener(d.goster, yeni.length, 'yeni');
-      f.setAttribute('role', 'button');
-      f.setAttribute('aria-label', 'Bir feneri geri al');
-      f.onclick = () => { sesiAc(); gerial(); };
       sutunlar.append(f);
       yeni.push(f);
       oyunSesi('kagit');
+      adediOku(yeni.length);
       sahneEl.dataset.sayi = String(yeni.length);
+      // Sütun merdivenin sıradaki basamağı kadar olunca fenerler kendiliğinden yanar; ayrı onay düğmesi yok.
+      if (yeni.length === hedef) { durum('say'); timer = window.setTimeout(() => { if (oturum === token) bitti(); }, 900); }
     };
     sahneEl.dataset.sayi = '0';
-    const ok = buton(sutunlar, 'Fenerleri kontrol et', glyph('ok'), () => {
-      if (kilit || sahneEl.dataset.durum !== 'kur') return;
-      if (yeni.length !== hedef) {
-        durum('say');
-        ipucu(ok, sozler[d.adim === 2 ? S.ikiFazla : S.birFazla]);
-        // Sütunlar sırayla sayılır.
-        sozBitince(() => {
-          let s = 0;
-          const say = () => {
-            if (oturum !== token) return;
-            if (s === d.goster) { durum('kur'); return; }
-            const n = d.bas + d.adim * s;
-            sutunlar.querySelectorAll<HTMLElement>('.bf-fener:not(.yeni)').forEach((f, i, hepsi) => {
-              const once = [...Array(s).keys()].reduce((a, j) => a + d.bas + d.adim * j, 0);
-              if (i >= once && i < once + n) yenidenOynat(f, 'parla');
-              void hepsi;
-            });
-            adediOku(n);
-            s++;
-            timer = window.setTimeout(say, 900);
-          };
-          say();
-        }, 3500);
-        return;
-      }
+    const bitti = () => {
       durum('bitti');
       sutunlar.querySelectorAll('.bf-fener').forEach((f) => f.classList.add('yandi'));
       mino.dataset.poz = '1';
@@ -2461,9 +2956,12 @@ function buyuyenFenerler(t: Tur, sesli: boolean) {
           no++;
           mino.dataset.poz = '0';
           kur();
-        }, 800);
+        }, 500);
       }, 3500);
-    }, 'onay bf-onay');
+    };
+    elYeri = () => (sahneEl.dataset.durum === 'kur' ? { nereden: golgeler[yeni.length] ?? yer } : null);
+    // Eklenecek fenerlerin yeri soluk görünür: kaç fener gerektiği sözsüz de bellidir.
+    const golgeler = Array.from({ length: hedef }, (_, kat) => { const g = fener(d.goster, kat, 'golge'); sutunlar.insertBefore(g, yer); return g; });
     durum('kur');
   }
   metin = sozler[S.yonerge];
@@ -2486,7 +2984,7 @@ function senlikBayraklari(t: Tur, sesli: boolean) {
   zipzip.className = 'sy-zipzip';
   zipzip.dataset.poz = '0';
   zipzip.innerHTML = yeniResim('bayrak', 'zipzip-bayrak-0', 'sy-poz sy-poz-0', 'Zıpzıp') + yeniResim('bayrak', 'zipzip-bayrak-1', 'sy-poz sy-poz-1', 'Zıpzıp sevinir');
-  fonaYerlestir(zipzip, 1140, 330, 500, 600);
+  fonaYerlestir(zipzip, 1190, 405, 440, 528);
   const ip = document.createElement('div');
   ip.className = 'sy-ip';
   const secenekEl = document.createElement('div');
@@ -2517,8 +3015,10 @@ function senlikBayraklari(t: Tur, sesli: boolean) {
     BAYRAK_TURLERI.forEach((tur, i) => {
       const b = buton(secenekEl, tur.replace('-', ' '), bayrak(tur), () => sec(tur, b), 'sy-secim');
       fonaYerlestir(b, 230 + i * 210, 690, 150, 206);
+      surukle(b, () => yerler[d.bosluk[sira]]?.getBoundingClientRect(), () => sec(tur, b));
     });
     durum('sec');
+    elYeri = () => (sahneEl.dataset.durum === 'sec' ? { nereden: secenekEl.children[BAYRAK_TURLERI.indexOf(d.dizi[d.bosluk[sira]])], nereye: yerler[d.bosluk[sira]] } : null);
     function diziyiIzle(sonra: () => void) {
       let i = 0;
       const adimla = () => {
@@ -2534,16 +3034,17 @@ function senlikBayraklari(t: Tur, sesli: boolean) {
       if (kilit || sahneEl.dataset.durum !== 'sec') return;
       const hedef = d.bosluk[sira];
       if (tur !== d.dizi[hedef]) {
-        durum('izle');
         yenidenOynat(b, 'kipir');
         ipucu(b, sozler[S.ipucu]);
-        sozBitince(() => diziyiIzle(() => durum('sec')), 3500);
+        clearTimeout(timer);
+        diziyiIzle(() => {});
         return;
       }
       const y = yerler[hedef];
+      clearTimeout(timer);
       y.classList.remove('bos');
       y.innerHTML = bayrak(tur);
-      yerineOtur(b.getBoundingClientRect(), y.firstElementChild);
+      yerineOtur(parcaninKonumu(b), y.firstElementChild);
       oyunSesi('kagit');
       sira++;
       sahneEl.dataset.bosluk = String(d.bosluk.length - sira);
@@ -2612,17 +3113,29 @@ function kinoSurdursun(t: Tur, sesli: boolean) {
   CALGILAR.forEach((c, i) => {
     const b = buton(raf, c === 'cingirak' ? 'çıngırak' : c === 'alkis' ? 'alkış' : 'davul', kartHTML(c), () => sec(c, b), 'ks-kart');
     fonaYerlestir(b, 300 + i * 260, 712, 180, 180);
+    surukle(b, () => siradakiYuva()?.getBoundingClientRect(), () => sec(c, b));
   });
+  const siradakiYuva = () => yuvalar[sahneEl.dataset.durum === 'kur' ? birim.length : u * 3 + bulunan] as HTMLElement | undefined;
+  // Sıradaki boş yer belirgin: önce çocuğun iki kartı, Kino çaldıktan sonra sondaki boşluk.
+  const yuvaGoster = () => yuvalar.forEach((y) => y.classList.toggle('siradaki', ['kur', 'sor'].includes(sahneEl.dataset.durum ?? '') && y === siradakiYuva()));
+  elYeri = () => {
+    const d = sahneEl.dataset.durum;
+    return d === 'kur' ? { nereden: raf.children[birim.length % CALGILAR.length], nereye: siradakiYuva() }
+      : d === 'sor' ? { nereden: raf.children[CALGILAR.indexOf(birim[bulunan % u])], nereye: siradakiYuva() } : null;
+  };
   function sec(c: Calgi, b: HTMLButtonElement) {
     if (kilit) return;
     const d = sahneEl.dataset.durum;
     if (d === 'kur') {
+      // Son kart ötekilerle aynıysa örüntü olmaz: kart sallanır, başka çalgı beklenir.
+      if (birim.length === u - 1 && birim.every((x) => x === c)) { ipucu(b, sozler[birimSozu]); return; }
       const y = yuvalar[birim.length];
       y.innerHTML = kartHTML(c);
-      yerineOtur(b.getBoundingClientRect(), y.firstElementChild);
+      yerineOtur(parcaninKonumu(b), y.firstElementChild);
       birim.push(c);
       cal(c);
       sahneEl.dataset.birim = birim.join(',');
+      yuvaGoster();
       if (birim.length < u) return;
       if (!birimGecerli(birim)) {
         // Hepsi aynı çalgı: örüntü olmaz; birim boşalır.
@@ -2646,9 +3159,10 @@ function kinoSurdursun(t: Tur, sesli: boolean) {
     const son = yuvalar[u * 3 + bulunan];
     son.classList.remove('son');
     son.innerHTML = kartHTML(c);
-    yerineOtur(b.getBoundingClientRect(), son.firstElementChild);
+    yerineOtur(parcaninKonumu(b), son.firstElementChild);
     cal(c);
     bulunan++;
+    yuvaGoster();
     sahneEl.dataset.bulunan = String(bulunan);
     if (bulunan < bosSay) return;
     durum('bitti');
@@ -2657,12 +3171,14 @@ function kinoSurdursun(t: Tur, sesli: boolean) {
   function kinoCalsin() {
     if (oturum !== token) return;
     soyle(sozler[S.kinoSurdursun]);
-    sozBitince(() => {
+    yuvaGoster();
+    {
       let i = 0;
       const vurus = () => {
         if (oturum !== token) return;
         if (i === u * 2) {
           durum('sor');
+          yuvaGoster();
           metin = sozler[S.siradaki];
           soyle(metin);
           return;
@@ -2674,10 +3190,11 @@ function kinoSurdursun(t: Tur, sesli: boolean) {
         i++;
         timer = window.setTimeout(vurus, 700);
       };
-      timer = window.setTimeout(vurus, 300);
-    }, 3500);
+      timer = window.setTimeout(vurus, 900);
+    }
   }
   durum('kur');
+  yuvaGoster();
   metin = sozler[birimSozu];
   if (sesli || t.secimler.length) soyle(metin);
 }
@@ -2685,7 +3202,7 @@ function kinoSurdursun(t: Tur, sesli: boolean) {
  * Anne'nin Sürahileri (M25; hacim): önce çocuk dolu sürahiye dokunur, sürahi eğilip boş bardağı yarıya, bir daha dokununca
  * tam doldurur ("Yarım oldu!", "Tam doldu!"). Sonra tezgâhta üç bardak (boş, yarım, dolu): Ceren birini sorar, çocuk gösterir;
  * bir soruda ilk yanlış konu defterine (ölçü: doluluk). 5+ yaşta sonda sürahi boşalana dek bardaklar dolar, "kaç bardak?".
- * 2–3 yaş yalnız dolu ve boş. Kayıt tutmaz (kısa tur; yarıda kalan baştan).
+ * 2–3 yaş yalnız dolu ve boş. t.yer biten yarım dolumları, t.secimler cevaplanan bardakları saklar.
  */
 function anneninSurahileri(t: Tur, sesli: boolean) {
   const S = YENI_SOZ.surahi;
@@ -2699,47 +3216,79 @@ function anneninSurahileri(t: Tur, sesli: boolean) {
   anne.className = 'as-anne';
   anne.dataset.poz = '0';
   anne.innerHTML = yeniResim('surahi', 'anne-surahi-0', 'as-poz as-poz-0', 'Anne') + yeniResim('surahi', 'anne-surahi-1', 'as-poz as-poz-1', 'Anne sevinir');
+  anne.insertAdjacentHTML('beforeend',
+    yeniResim('surahi','anne-surahi-eller-acik','as-poz as-poz-acik','Anne bardaklara bakar')+
+    yeniResim('surahi','anne-surahi-eller-yaklasir','as-poz as-poz-yakin','Anne patilerini birleştirir'));
+  let tepkiSirasi=0;
+  function anneninTepkisi() {
+    const sira=++tepkiSirasi;
+    const pozlar=['acik','yakin','1','yakin','acik','0'];
+    const bekleme=[240,220,650,220,220];
+    const goster=(i:number)=>{
+      if(oturum!==token||sira!==tepkiSirasi||!anne.isConnected)return;
+      anne.dataset.poz=pozlar[i];
+      if(i+1<pozlar.length)window.setTimeout(()=>goster(i+1),bekleme[i]);
+    };
+    goster(0);
+  }
   fonaYerlestir(anne, 1130, 240, 600, 700);
   const masa = document.createElement('div');
   masa.className = 'as-masa';
   sahneEl.append(masa, anne);
   const durum = (d: string) => { sahneEl.dataset.durum = d; };
   const bardakHTML = (d: Doluluk) => yeniResim('surahi', 'bardak-' + d, 'as-resim', 'bardak ' + d);
+  function suyuYukselt(bardak: HTMLElement, hedef: Doluluk, baslangic: number, sure: number) {
+    const kat=document.createElement('div');
+    kat.className='as-yukselen';
+    kat.innerHTML=bardakHTML(hedef);
+    bardak.append(kat);
+    kat.animate([{clipPath:'inset('+baslangic+'% 0 0)'},{clipPath:'inset(0 0 0)'}],
+      {duration:sure,fill:'forwards',easing:'ease-out'});
+  }
   // Tezgâhın üst yüzü y ~470…820; nesnelerin tabanı y 760.
   function doldurma() {
     masa.replaceChildren();
-    const surahi = buton(masa, 'Sürahi', yeniResim('surahi', 'surahi-dolu', 'as-resim', 'sürahi'), () => dok(), 'as-surahi');
+    let seviye: Doluluk = t.yer===1?'yarim':'bos';
+    const surahi = buton(masa, 'Sürahi', yeniResim('surahi', seviye==='yarim'?'surahi-yarim':'surahi-dolu', 'as-resim', ''), () => dok(), 'as-surahi');
     fonaYerlestir(surahi, 700, 340, 320, 420);
     const bardak = document.createElement('div');
     bardak.className = 'as-bardak';
     fonaYerlestir(bardak, 420, 500, 200, 260);
-    bardak.innerHTML = bardakHTML('bos');
+    bardak.innerHTML = bardakHTML(seviye);
     masa.append(bardak);
-    let seviye: Doluluk = 'bos';
     durum('doldur');
     sahneEl.dataset.seviye = seviye;
+    surukle(surahi, () => bardak.getBoundingClientRect(), dok);
+    elYeri = () => (sahneEl.dataset.durum === 'doldur' ? { nereden: surahi, nereye: bardak } : null);
     function dok() {
       if (kilit || sahneEl.dataset.durum !== 'doldur') return;
       durum('dokuyor');
-      surahi.innerHTML = yeniResim('surahi', 'surahi-egik', 'as-resim', 'sürahi eğik');
-      fonaYerlestir(surahi, 450, 190, 420, 420);
-      oyunSesi('damla');
+      const sakin=matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const egikX=450,egikY=190;
+      fonaYerlestir(surahi,egikX,egikY,420,420);
+      surahi.animate([{transform:'translate('+fonCqw(200)+','+fonCqw(150)+')'},{transform:'none'}],
+        {duration:sakin?0:380,easing:'ease-in-out'});
       timer = window.setTimeout(() => {
         if (oturum !== token) return;
-        seviye = seviye === 'bos' ? 'yarim' : 'dolu';
-        bardak.innerHTML = bardakHTML(seviye);
-        sahneEl.dataset.seviye = seviye;
-        surahi.innerHTML = yeniResim('surahi', seviye === 'yarim' ? 'surahi-yarim' : 'surahi-bos', 'as-resim', 'sürahi');
-        fonaYerlestir(surahi, 700, 340, 320, 420);
-        soyle(sozler[seviye === 'yarim' ? S.yarim : S.doldu]);
-        sozBitince(() => {
-          timer = window.setTimeout(() => {
-            if (oturum !== token) return;
-            if (seviye === 'yarim') durum('doldur');
-            else sor(0);
-          }, 300);
-        }, 3000);
-      }, 900);
+        surahi.innerHTML=yeniResim('surahi','surahi-egik','as-resim','sürahi eğik');
+        suyuYukselt(bardak,seviye==='bos'?'yarim':'dolu',seviye==='bos'?90:50,750);
+        oyunSesi('damla');
+        timer=window.setTimeout(() => {
+          if(oturum!==token)return;
+          seviye = seviye === 'bos' ? 'yarim' : 'dolu';
+          t.yer=seviye==='yarim'?1:2;kaydet(k);
+          bardak.innerHTML = bardakHTML(seviye);
+          anneninTepkisi();
+          sahneEl.dataset.seviye = seviye;
+          surahi.innerHTML = yeniResim('surahi', seviye === 'yarim' ? 'surahi-yarim' : 'surahi-bos', 'as-resim', 'sürahi');
+          fonaYerlestir(surahi, 700, 340, 320, 420);
+          surahi.animate([{transform:'translate('+fonCqw(-200)+','+fonCqw(-150)+')'},{transform:'none'}],{duration:sakin?0:370,easing:'ease-in-out'});
+          soyle(sozler[seviye === 'yarim' ? S.yarim : S.doldu]);
+          // Yarım bardakta beklenmez, çocuk hemen yeniden dökebilir.
+          if (seviye === 'yarim') durum('doldur');
+          else sozBitince(() => { timer = window.setTimeout(() => { if (oturum === token) sor(0); }, 300); }, 3000);
+        },800);
+      },sakin?0:380);
     }
   }
   function sor(no: number) {
@@ -2761,6 +3310,8 @@ function anneninSurahileri(t: Tur, sesli: boolean) {
           return;
         }
         if (!yanlis) konudaBasardi(yol, 'olcu', 'doluluk');
+        t.secimler.push(no);kaydet(k);
+        anneninTepkisi();
         durum('dogru');
         b.classList.add('dogru');
         oyunSesi('miknatis');
@@ -2770,6 +3321,13 @@ function anneninSurahileri(t: Tur, sesli: boolean) {
       fonaYerlestir(b, 360 + i * 260, 500, 200, 260);
     });
     durum('sor');
+    // Anne'nin istediği bardak yanında küçük bir kartta görünür: istek sözsüz de bellidir.
+    const istek = document.createElement('div');
+    istek.className = 'as-istek';
+    istek.innerHTML = bardakHTML(hedef);
+    fonaYerlestir(istek, 930, 190, 170, 200);
+    masa.append(istek);
+    elYeri = () => (sahneEl.dataset.durum === 'sor' ? { nereden: masa.querySelectorAll('.as-secim')[sira.indexOf(hedef)] } : null);
     metin = sozler[hedef === 'dolu' ? S.dolu : hedef === 'bos' ? S.bos : S.yarimBul];
     soyle(metin);
     ipucunuTekrarla = () => soyle(metin);
@@ -2800,6 +3358,7 @@ function anneninSurahileri(t: Tur, sesli: boolean) {
         surahi.innerHTML = yeniResim('surahi', 'surahi-bos', 'as-resim', 'sürahi');
         soyle(sozler[S.kacBardak]);
         durum('sor');
+        elYeri = () => (sahneEl.dataset.durum === 'sor' ? { nereden: adliDugme(masa, n) } : null);
         sahneEl.dataset.kacBardak = String(n);
         const secenek = document.createElement('div');
         secenek.className = 'as-secenek';
@@ -2818,21 +3377,37 @@ function anneninSurahileri(t: Tur, sesli: boolean) {
         });
         return;
       }
-      bardaklar[i].innerHTML = bardakHTML('dolu');
-      oyunSesi('damla');
-      i++;
-      if (i === Math.ceil(n / 2)) surahi.innerHTML = yeniResim('surahi', 'surahi-yarim', 'as-resim', 'sürahi');
-      timer = window.setTimeout(doldur, 750);
+      // Eğik sürahinin çizilmiş su ucu (56,414), her bardağın ortasına girer.
+      const x=505+i*170;
+      const eski=surahi.getBoundingClientRect();
+      fonaYerlestir(surahi,x,286,315,315);
+      const yeni=surahi.getBoundingClientRect();
+      const kay=matchMedia('(prefers-reduced-motion: reduce)').matches?0:350;
+      surahi.animate([{transform:'translate('+(eski.left-yeni.left)+'px,'+(eski.top-yeni.top)+'px)'},{transform:'none'}],{duration:kay,easing:'ease-in-out'});
+      timer=window.setTimeout(()=>{
+        if(oturum!==token)return;
+        surahi.innerHTML=yeniResim('surahi','surahi-egik','as-resim','sürahi eğik');
+        oyunSesi('damla');
+        suyuYukselt(bardaklar[i],'dolu',94,680);
+        timer=window.setTimeout(()=>{
+          if(oturum!==token)return;
+          bardaklar[i++].innerHTML=bardakHTML('dolu');
+          const durum=i===n?'bos':i*2>=n?'yarim':'dolu';
+          surahi.innerHTML=yeniResim('surahi','surahi-'+durum,'as-resim','sürahi');
+          timer=window.setTimeout(doldur,220);
+        },700);
+      },kay);
     };
     timer = window.setTimeout(doldur, 500);
   }
   function bitir() {
+    tepkiSirasi++;
     anne.dataset.poz = '1';
     tamam(sozler[S.bitti]);
   }
   metin = sozler[S.yonerge];
-  if (sesli) soyle(metin);
-  doldurma();
+  if(t.yer>=2)sor(Math.min(t.secimler.length,sorular.bul.length));
+  else {if(sesli)soyle(metin);doldurma();}
 }
 
 /**
@@ -2871,14 +3446,20 @@ function butunVeYarim(t: Tur, sesli: boolean) {
     durum('kes');
     metin = sozler[S.bol];
     soyle(metin);
+    elYeri = () => {
+      const d = sahneEl.dataset.durum;
+      return d === 'kes' ? { nereden: butun } : d === 'birlestir' ? { nereden: tahta.querySelector('.by-sol'), nereye: tahta.querySelector('.by-sag') } : null;
+    };
+    // Bıçak baştan meyvenin üstünde durur: ne olacağı görünür.
+    const bicak = document.createElement('div');
+    bicak.className = 'by-bicak bekler';
+    bicak.innerHTML = yeniResim('yarim', 'tahta-bicak', 'by-resim', 'bıçak');
+    fonaYerlestir(bicak, 835 - 40, 330, 300, 90);
+    tahta.append(bicak);
     function kes() {
       if (kilit || sahneEl.dataset.durum !== 'kes') return;
       durum('kesiyor');
-      const bicak = document.createElement('div');
-      bicak.className = 'by-bicak';
-      bicak.innerHTML = yeniResim('yarim', 'tahta-bicak', 'by-resim', 'bıçak');
-      fonaYerlestir(bicak, 835 - 40, 330, 300, 90);
-      tahta.append(bicak);
+      bicak.classList.remove('bekler');
       oyunSesi('kutu');
       timer = window.setTimeout(() => {
         if (oturum !== token) return;
@@ -2891,19 +3472,20 @@ function butunVeYarim(t: Tur, sesli: boolean) {
           return b;
         });
         requestAnimationFrame(() => yarimlar.forEach((b) => b.classList.add('ayrik')));
-        durum('ayrik');
-        soyle(sozler[S.ikiYarim]);
-        sozBitince(() => { timer = window.setTimeout(() => { if (oturum !== token) return; soyle(sozler[S.birlestir]); durum('birlestir'); }, 300); }, 3000);
+        durum('birlestir');
+        sirayla([() => soyle(sozler[S.ikiYarim]), () => { if (sahneEl.dataset.durum === 'birlestir') soyle(sozler[S.birlestir]); }], () => {});
+        yarimlar.forEach((b) => b.addEventListener('pointerdown', () => { sesiAc(); birlestir(); }));
         function birlestir() {
           if (kilit || sahneEl.dataset.durum !== 'birlestir') return;
           durum('birlesti');
+          siraKes();
           yarimlar.forEach((b) => b.classList.remove('ayrik'));
           oyunSesi('miknatis');
           timer = window.setTimeout(() => {
             if (oturum !== token) return;
             soyle(sozler[S.birButun]);
             babaanne.dataset.poz = '1';
-            sozBitince(() => { timer = window.setTimeout(() => { babaanne.dataset.poz = '0'; no++; yiyecek(); }, 500); }, 3000);
+            sozBitince(() => { timer = window.setTimeout(() => { babaanne.dataset.poz = '0'; no++; yiyecek(); }, 150); }, 3000);
           }, 500);
         }
       }, 700);
@@ -2925,6 +3507,7 @@ function butunVeYarim(t: Tur, sesli: boolean) {
       tahta.append(el);
     }
     durum('sor');
+    elYeri = () => (sahneEl.dataset.durum === 'sor' ? { nereden: adliDugme(tahta, n / 2) } : null);
     metin = sozler[S.kacButun];
     soyle(metin);
     const secenek = document.createElement('div');
@@ -2993,12 +3576,20 @@ function kinonunGunu(t: Tur, sesli: boolean) {
     kino.dataset.poz = '0';
     let sira = 0, yanlis = false;
     sahneEl.dataset.sira = '0';
+    // Boş çerçevelerin hepsi kartını bekler; kart hangi sırayla seçilirse seçilsin kendi çerçevesine gider.
+    const bosluk = yerler.map((x) => { const h = document.createElement('div'); h.className = 'kg-bos'; fonaYerlestir(h, x, 150, 380, 300); duvar.append(h); return h; });
+    const kalanlar = new Set(dizi);
+    elYeri = () => {
+      const c = dizi.find((x) => kalanlar.has(x));
+      return sahneEl.dataset.durum === 'sec' && c ? { nereden: raf.querySelector('[data-yer="' + dizi.indexOf(c) + '"]'), nereye: bosluk[dizi.indexOf(c)] } : null;
+    };
     const kartHTML = (c: GunKarti) => yeniResim('gun', 'kart-' + c, 'kg-resim', c);
     const raftakiler = gunKarisik(dizi, t.tekrar ?? 0);
     if (gt.celdirici) raftakiler.splice(((t.tekrar ?? 0) + di) % (raftakiler.length + 1), 0, gunCeldirici(dizi, (t.tekrar ?? 0) + di));
     raftakiler.forEach((c, i, hepsi) => {
       const b = buton(raf, c.replace('-', ' '), kartHTML(c), () => sec(c, b), 'kg-kart');
       b.dataset.yer = String(dizi.indexOf(c));
+      surukle(b, (e) => bosluk.map((h) => h.getBoundingClientRect()).find((r) => e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom), () => sec(c, b));
       // Dört kartta biraz küçük ve sola kayık (Kino'nun önüne binmez).
       const w = hepsi.length > 3 ? 250 : 300, ara = hepsi.length > 3 ? 30 : 40, merkez = hepsi.length > 3 ? 690 : 760;
       const bas = merkez - (hepsi.length * w + (hepsi.length - 1) * ara) / 2;
@@ -3009,28 +3600,31 @@ function kinonunGunu(t: Tur, sesli: boolean) {
     soyle(metin);
     function sec(c: GunKarti, b: HTMLButtonElement) {
       if (kilit || sahneEl.dataset.durum !== 'sec') return;
-      if (c !== dizi[sira]) {
+      if (!kalanlar.has(c)) {
         if (!yanlis) { yanlis = true; konudaZorlandi(yol, 'olcu', 'zaman'); }
         yenidenOynat(b, 'kipir');
         ipucu(b, sozler[S.ipucu]);
         return;
       }
-      durum('anlat');
+      kalanlar.delete(c);
+      const benim = dizi.indexOf(c), bas = parcaninKonumu(b);
+      if (!kalanlar.size) durum('anlat');
+      bosluk[benim].remove();
       const yer = document.createElement('div');
       yer.className = 'kg-yer';
-      fonaYerlestir(yer, yerler[sira], 150, 380, 300);
+      fonaYerlestir(yer, yerler[benim], 150, 380, 300);
       yer.innerHTML = kartHTML(c);
       duvar.append(yer);
-      yerineOtur(b.getBoundingClientRect(), yer.firstElementChild);
+      yerineOtur(bas, yer.firstElementChild);
       b.remove();
       oyunSesi('kagit');
       sira++;
       sahneEl.dataset.sira = String(sira);
       soyle(sozler[anlat(c, dizi.length)]);
+      if (sira < dizi.length) return;
       sozBitince(() => {
         timer = window.setTimeout(() => {
           if (oturum !== token) return;
-          if (sira < dizi.length) { durum('sec'); return; }
           if (!yanlis) konudaBasardi(yol, 'olcu', 'zaman');
           // Dizi tamam: kartlar sırayla parlar, Kino sevinir.
           kino.dataset.poz = '1';
@@ -3129,11 +3723,14 @@ function roketGeriSayimi(t: Tur, sesli: boolean) {
       const b = buton(bloklar, String(x), '<span class="rg-blok-ic">' + rakamBloklari(x) + '</span>', () => sec(x, b), 'rg-blok');
       const sira0 = Math.floor(i / sutun), adet = Math.min(sutun, sira.length - sira0 * sutun), x0 = 780 + (680 - w * adet) / 2;
       fonaYerlestir(b, x0 + (i % sutun) * w + (w - BLOK) / 2, 420 + sira0 * 185, BLOK, BLOK);
+      surukle(b, () => yuvalar[yerlesen]?.getBoundingClientRect(), () => sec(x, b));
     });
-    durum('goster');
+    // İlk yuvada soluk rakam: en büyük sayıdan başlanır. Çocuk söz sürerken de dizer.
+    yuvalar[0].innerHTML = '<span class="soluk-rakam">' + rakamBloklari(g.dizilen[0]) + '</span>';
+    durum('sec');
     metin = sozler[si === 0 ? S.yonerge : S.ikinci];
     soyle(metin);
-    sozBitince(() => { if (oturum === token) durum('sec'); }, 6000);
+    elYeri = () => (sahneEl.dataset.durum === 'sec' ? { nereden: adliDugme(bloklar, siradakiBlok(g.dizilen, yerlesen) ?? ''), nereye: yuvalar[yerlesen] } : null);
     function sec(x: number, b: HTMLButtonElement) {
       if (kilit || sahneEl.dataset.durum !== 'sec') return;
       if (x !== siradakiBlok(g.dizilen, yerlesen)) {
@@ -3146,7 +3743,7 @@ function roketGeriSayimi(t: Tur, sesli: boolean) {
       const yuva = yuvalar[yerlesen];
       yuva.innerHTML = rakamBloklari(x);
       yuva.classList.add('dolu');
-      yerineOtur(b.getBoundingClientRect(), yuva);
+      yerineOtur(parcaninKonumu(b), yuva);
       b.remove();
       yerlesen++;
       sahneEl.dataset.yerlesen = String(yerlesen);
@@ -3189,7 +3786,7 @@ function roketGeriSayimi(t: Tur, sesli: boolean) {
           if (si + 1 >= sayimlar.length) { durum('bitti'); tamam(sozler[S.bitti]); return; }
           si++;
           kur();
-        }, 3200);
+        }, 2400);
       }, 2000);
     }
   }
@@ -3253,11 +3850,9 @@ function kelebeginKanadi(t: Tur, sesli: boolean) {
   fonaYerlestir(sag, EKSEN + BAG * O - 5 * O, UST, 400 * O, 560 * O);
   fonaYerlestir(govde, EKSEN - 105 * O, UST, 210 * O, 560 * O);
   fonaYerlestir(lokum, 1250, 900 - 490, 420, 504);
-  // Boş yere dokunuş: dokunulan yerde küçük pırıltı, "pıt", Lokum hoplar (KALITE-KURALLARI 5).
+  // Boş yere dokunuş: Lokum hoplar (pırıltı ve "pıt" bütün turlarda ortak dinleyiciden gelir).
   sahneEl.addEventListener('pointerdown', (e) => {
     if (kilit || (e.target as Element).closest('button')) return;
-    pariltiNokta(kok, e.clientX, e.clientY);
-    dokunmaSesi();
     zipla(lokum);
   });
   const benekKonumu = (el: HTMLElement, x: number, y: number) => {
@@ -3307,6 +3902,15 @@ function kelebeginKanadi(t: Tur, sesli: boolean) {
       benekKonumu(h, aynaX(p.x), p.y);
       h.dataset.yer = String(yer);
     });
+    // Beklerken el, sol kanattaki beneği sağ kanattaki eşine taşır: aynalama sözsüz de görünür.
+    elYeri = () => {
+      if (sahneEl.dataset.durum !== 'koy') return null;
+      const j = desen.findIndex((b) => !konan.has(b.yer));
+      if (j < 0) return null;
+      const h = sag.querySelector('.kk-hedef[data-yer="' + desen[j].yer + '"]');
+      if (ikiRenk && secili !== desen[j].renk) return { nereden: renkler.querySelectorAll('.kk-renk')[desen[j].renk === 'mavi' ? 0 : 1] };
+      return { nereden: h };
+    };
     durum('koy');
     metin = sozler[ki === 0 ? S.yonerge : S.yeni];
     sirayla([() => soyle(metin), ...(ikiRenk ? [() => soyle(sozler[S.ikiRenk])] : [])], () => {}, 150);
@@ -3381,7 +3985,7 @@ function meyveGrafigi(t: Tur, sesli: boolean) {
   sahneEl.dataset.fazla = veri.fazla.join(',');
   const pano = document.createElement('div');
   pano.className = 'mg-pano';
-  pano.innerHTML = yeniResim('grafik', 'grafik-panosu', 'mg-resim', 'Grafik panosu');
+  pano.innerHTML = yeniResim('grafik', 'grafik-panosu', 'mg-resim', 'Meyve panosu');
   const sepet = document.createElement('div');
   sepet.className = 'mg-sepet';
   sepet.innerHTML = yeniResim('grafik', 'meyve-sepeti', 'mg-resim', 'Sepet');
@@ -3389,11 +3993,23 @@ function meyveGrafigi(t: Tur, sesli: boolean) {
   yigin.className = 'mg-yigin';
   const kartlar = document.createElement('div');
   kartlar.className = 'mg-kartlar';
+  const istek=document.createElement('div');istek.className='mg-istek';istek.setAttribute('role','status');
   const dede = document.createElement('div');
   dede.className = 'mg-dede';
   dede.dataset.poz = '0';
-  dede.innerHTML = yeniResim('grafik', 'dede-sepet-0', 'mg-poz mg-poz-0', 'Dede') + yeniResim('grafik', 'dede-sepet-1', 'mg-poz mg-poz-1', 'Dede alkışlar');
-  sahneEl.append(pano, dede, sepet, yigin, kartlar);
+  dede.innerHTML=[0,1,2,3].map(i=>yeniResim('grafik','dede-sepet-'+i,'mg-poz mg-poz-'+i,i?'':cevir('Dede Hasan','Grandpa Hasan'))).join('');
+  let dedeSirasi=0;
+  function dedeGoster(kutlama:boolean){
+    const no=++dedeSirasi;
+    const pozlar=kutlama?[1,2,1,0]:[3,0],sureler=kutlama?[220,850,220]:[850];
+    function ciz(i:number){
+      if(no!==dedeSirasi||oturum!==token)return;
+      dede.dataset.poz=String(pozlar[i]);
+      if(i<sureler.length)window.setTimeout(()=>ciz(i+1),sureler[i]);
+    }
+    ciz(0);
+  }
+  sahneEl.append(pano, dede, sepet, yigin, kartlar,istek);
   // Pano (760 × 760) 0,95 ölçekte sağda; şeritler x 70…250, 290…470, 510…690, dibi y 610, meyve yeri 90 px; etiketler
   // y 625…705. Sepet (380 × 260, taban y 255) çimende, Dede solunda (ayak tabanı y 880).
   fonaYerlestir(pano, 760, 66, 722, 722);
@@ -3406,7 +4022,7 @@ function meyveGrafigi(t: Tur, sesli: boolean) {
     etiket.innerHTML = yeniResim('grafik', m + '-grafik', 'mg-resim', '');
     etiket.style.left = ((SUTUN_X[i] + 50) / 7.6) + '%';
     pano.append(etiket);
-    const b = buton(pano, m === 'elma' ? 'Elma sütunu' : m === 'armut' ? 'Armut sütunu' : 'Muz sütunu', '', () => sutunaDokun(m, b), 'mg-sutun');
+    const b = buton(pano, m === 'elma' ? 'Elma sırası' : m === 'armut' ? 'Armut sırası' : 'Muz sırası', '', () => sutunaDokun(m, b), 'mg-sutun');
     b.style.left = (SUTUN_X[i] / 7.6) + '%';
     b.dataset.meyve = m;
     return b;
@@ -3427,25 +4043,31 @@ function meyveGrafigi(t: Tur, sesli: boolean) {
   };
   const sorular = ['cok', 'az', 'fazla'] as const;
   let soru = Math.min(t.secimler.length, sorular.length);
+  const yerlesen=new Set(t.grafikMeyveleri?.dizilen??[]);
   if (soru > 0) {
     MEYVELER.forEach((m) => { for (let i = 0; i < veri.sayilar[m]; i++) sutunaKoy(m); });
     sor();
   } else {
     const sira = sepetSirasi(veri.sayilar);
     sira.forEach((m, i) => {
-      const b = buton(yigin, m === 'elma' ? 'Elma' : m === 'armut' ? 'Armut' : 'Muz', yeniResim('grafik', m + '-grafik', 'mg-resim', ''), () => diz(m, b), 'mg-sepetteki');
+      if(yerlesen.has(i)){sutunaKoy(m);return;}
+      const b = buton(yigin, m === 'elma' ? 'Elma' : m === 'armut' ? 'Armut' : 'Muz', yeniResim('grafik', m + '-grafik', 'mg-resim', ''), () => diz(m, b, i), 'mg-sepetteki');
+      b.dataset.meyve=m;
+      surukle(b,()=>sutunlar[MEYVELER.indexOf(m)].getBoundingClientRect(),()=>diz(m,b,i));
       // Sepetin ağzında üç sıra, sıra başına beş meyve (alttaki sıra sepetin ağzına oturur).
       const sirada = Math.floor(i / 5), x = 380 + (i % 5) * 66 + (sirada % 2) * 33;
       fonaYerlestir(b, x, 600 - sirada * 72, 96, 96);
     });
     durum('diz');
+    istek.textContent=cevir('Meyveleri sıralarına koy','Sort the fruit into columns');
     metin = sozler[S.yonerge];
-    soyle(metin);
+    if(!yigin.childElementCount)sor();else {soyle(metin);dedeGoster(false);}
   }
-  function diz(m: Meyve, b: HTMLButtonElement) {
+  function diz(m: Meyve, b: HTMLButtonElement, i:number) {
     if (kilit || sahneEl.dataset.durum !== 'diz') return;
-    const bas = b.getBoundingClientRect();
+    const bas = parcaninKonumu(b);
     b.remove();
+    yerlesen.add(i);t.grafikMeyveleri={tur:t.adim,dizilen:[...yerlesen]};kaydet(k);
     const el = sutunaKoy(m);
     yerineOtur(bas, el);
     oyunSesi('damla');
@@ -3461,7 +4083,15 @@ function meyveGrafigi(t: Tur, sesli: boolean) {
     if (soru >= sorular.length) return;
     const q = sorular[soru];
     sahneEl.dataset.soru = q;
+    istek.replaceChildren();
+    if(q==='cok'||q==='az')istek.textContent=q==='cok'?cevir('En çok hangisinden var?','Which fruit has the most?'):cevir('En az hangisinden var?','Which fruit has the fewest?');
     if (q === 'fazla') {
+      const ad={elma:cevir('elma','apples'),armut:cevir('armut','pears'),muz:cevir('muz','bananas')};
+      const [a,b]=veri.fazla;
+      const adlar=cevir(ad[a]+' ile '+ad[b],ad[a]+' and '+ad[b]);
+      const simgeler=document.createElement('span');simgeler.className='mg-soru-cifti';simgeler.setAttribute('aria-label',adlar);
+      simgeler.innerHTML=yeniResim('grafik',a+'-grafik','',ad[a])+'<span>↔</span>'+yeniResim('grafik',b+'-grafik','',ad[b]);
+      istek.append(simgeler,document.createTextNode(cevir('Kaç fazla?','How many more?')));
       const dogru = kacFazla(veri);
       fazlaSecenekleri(dogru).forEach((x, i) => {
         const b = buton(kartlar, String(x), '<span class="mg-kart-ic">' + rakamBloklari(x) + '</span>', () => fazlaSec(x, b), 'mg-kart');
@@ -3478,10 +4108,27 @@ function meyveGrafigi(t: Tur, sesli: boolean) {
     soru++;
     oyunSesi('parilti');
     durum('dogru');
-    if (soru >= sorular.length) { dede.dataset.poz = '1'; tamam(sozler[S.bitti]); return; }
+    if (soru >= sorular.length) { dedeGoster(true); tamam(sozler[S.bitti]); return; }
     sonra?.();
     soyle(sozler[S.dogru]);
     sozBitince(() => { timer = window.setTimeout(sor, 300); }, 4000);
+  }
+  function sayarakKarsilastir() {
+    const [buyuk,kucuk]=veri.fazla;
+    const esler=veri.sayilar[kucuk];
+    const zaman=matchMedia('(prefers-reduced-motion: reduce)').matches?0:210;
+    // Her sıradaki iki meyve birlikte çerçevelenir. Eşi kalmayanlar sayılacak miktardır.
+    for(let i=0;i<esler;i++) {
+      const cift=[dizilen[buyuk][i],dizilen[kucuk][i]];
+      window.setTimeout(()=>{
+        if(oturum!==token||sahneEl.dataset.durum!=='fazla')return;
+        cift.forEach(el=>el.classList.add('mg-eslesti'));
+      },zaman*i);
+    }
+    window.setTimeout(()=>{
+      if(oturum!==token||sahneEl.dataset.durum!=='fazla')return;
+      dizilen[buyuk].slice(esler).forEach(el=>el.classList.add('mg-artan'));
+    },zaman*esler);
   }
   function sutunaDokun(m: Meyve, b: HTMLButtonElement) {
     const q = sahneEl.dataset.durum;
@@ -3495,7 +4142,10 @@ function meyveGrafigi(t: Tur, sesli: boolean) {
   function fazlaSec(x: number, b: HTMLButtonElement) {
     if (kilit || sahneEl.dataset.durum !== 'fazla') return;
     const dogru = kacFazla(veri);
-    if (x !== dogru) { defter.yanlis(dogru); yenidenOynat(b, 'kipir'); ipucu(b, sozler[S.ipucuFazla]); return; }
+    if (x !== dogru) {
+      defter.yanlis(dogru); yenidenOynat(b, 'kipir');
+      ipucu(b, sozler[S.ipucuFazla]); sayarakKarsilastir(); return;
+    }
     defter.dogru(dogru);
     // Büyük sütunun küçük sütunun boyunu aşan meyveleri parlar.
     const [buyuk, kucuk] = veri.fazla;
@@ -3607,12 +4257,18 @@ function lokumlaSaklambac(t: Tur, sesli: boolean) {
     // İlk turda Lokum önce odada görünür ve sevinir ("Lokum'la saklambaç oynayalım!"); sonra gözler kapanır, sayarken saklanır.
     const ilk = is === 0 && !t.secimler.length;
     if (ilk) { lokumKoy('sevinc', on, LOKUM_AYAKTA); yenidenOynat(lokum, 'sevin'); }
-    const parcalar = [...(ilk ? [() => soyle(sozler[S.giris])] : []), () => { gozler.classList.add('kapali'); soyle(sozler[S.gozler]); },
+    const parcalar = [...(ilk ? [() => soyle(sozler[S.giris])] : []), () => { gozler.classList.add('kapali'); if (is === 0) soyle(sozler[S.gozler]); },
       () => { lokumKoy(LOKUM_POZU[yer], yerKati[yer], LOKUM_SAKLI[yer]); adediOku(1); }, () => adediOku(2), () => adediOku(3)];
     sirayla(parcalar, () => {
       gozler.classList.remove('kapali');
-      soyle(sozler[S.ac]);
-      sozBitince(() => sonra(200, () => { durum('bul'); metin = sozler[S.bul[rel]]; soyle(metin); }), 3000);
+      durum('bul');
+      metin = sozler[S.bul[rel]];
+      soyle(metin);
+      // Lokum saklandığı yerde arada kıpırdar: yer, sözü duymayan çocuğa da görünür.
+      const kipir = window.setInterval(() => {
+        if (oturum !== token || sahneEl.dataset.durum !== 'bul' || sahneEl.dataset.rel !== rel) { clearInterval(kipir); return; }
+        birKezOynat(cizimler[yer], 'kipir', 320);
+      }, 2400);
     }, 150);
   }
   function yerSec(y: Yer) {
@@ -3623,11 +4279,8 @@ function lokumlaSaklambac(t: Tur, sesli: boolean) {
       yanlis++;
       yenidenOynat(cizimler[y], 'kipir');
       yanlisSesi();
-      durum('dinle');
-      sirayla([() => soyle(sozler[S.yok]), () => soyle(sozler[S.bul[rel]])], () => {
-        durum('bul');
-        if (yanlis >= 2) yenidenOynat(cizimler[dogru], 'parla');
-      }, 150);
+      soyle(sozler[yanlis % 2 ? S.yok : S.bul[rel]]);
+      yenidenOynat(cizimler[dogru], 'parla');
       return;
     }
     if (!yanlis) konudaBasardi(yol, 'konum', rel);
@@ -3668,6 +4321,10 @@ function lokumlaSaklambac(t: Tur, sesli: boolean) {
     b.onpointerup = (e) => {
       if (e.pointerId !== id) return;
       id = -1;
+      if (oynadi) birakilanKonum.set(b, b.getBoundingClientRect());
+      try { birakarak(b, () => birakildi(e)); } finally { birakilanKonum.delete(b); }
+    };
+    const birakildi = (e: PointerEvent) => {
       b.style.translate = '';
       b.classList.remove('tasiniyor');
       sesiAc();
@@ -3678,8 +4335,7 @@ function lokumlaSaklambac(t: Tur, sesli: boolean) {
     b.onpointercancel = b.onlostpointercapture = (e) => {
       if (e.pointerId !== id) return;
       id = -1;
-      b.style.translate = '';
-      b.classList.remove('tasiniyor');
+      birakarak(b, () => { b.style.translate = ''; b.classList.remove('tasiniyor'); });
     };
   }
   function sec(o: Oyuncak) {
@@ -3691,7 +4347,8 @@ function lokumlaSaklambac(t: Tur, sesli: boolean) {
   }
   // Seçili eşya varken sahneye dokunmak: eşya o noktaya bırakılır.
   sahneEl.addEventListener('click', (e) => {
-    if (!secili || kilit || sahneEl.dataset.durum !== 'koy' || (e.target as Element).closest('.sk-oyuncak')) return;
+    if (kilit || sahneEl.dataset.durum !== 'koy' || (e.target as Element).closest('.sk-oyuncak')) return;
+    if (!secili) { yenidenOynat(oyuncaklar[KOYMA[tur.koy[is - tur.bul.length]].oyuncak]!, 'kipir'); return; }
     const p = fonNoktasi(sahneEl, e.clientX, e.clientY);
     birak(secili, p.x, p.y);
   });
@@ -3717,8 +4374,8 @@ function lokumlaSaklambac(t: Tur, sesli: boolean) {
     (['top', 'ayicik'] as const).forEach((o) => { if (yol !== 'minik' || gerekli.has(o)) oyuncakKur(o); });
     // Yarıda kalan turda konmuş eşyalar yerinde.
     tur.koy.slice(0, is - tur.bul.length).forEach((r) => { const b = oyuncaklar[KOYMA[r].oyuncak]; if (b) yerine(r, b); });
-    durum('topla');
-    if (ilk) { metin = sozler[S.topla]; soyle(metin); sozBitince(() => sonra(250, koyDe), 5000); } else koyDe();
+    void ilk;
+    koyDe();
   }
   function koyDe() {
     const j = is - tur.bul.length;
@@ -3732,6 +4389,11 @@ function lokumlaSaklambac(t: Tur, sesli: boolean) {
     metin = sozler[S.koy[rel]];
     soyle(metin);
     durum('koy');
+    // İstenen eşya parlar, konacağı yer baştan belli.
+    const a = BIRAKMA[rel];
+    fonaYerlestir(ipucuAlani, a.x, a.y, a.w, a.h);
+    ipucuAlani.hidden = false;
+    yenidenOynat(oyuncaklar[KOYMA[rel].oyuncak]!, 'parla');
   }
   function birak(o: Oyuncak, x: number, y: number) {
     if (kilit || sahneEl.dataset.durum !== 'koy') return;
@@ -3746,21 +4408,13 @@ function lokumlaSaklambac(t: Tur, sesli: boolean) {
       yanlisSesi();
       yenidenOynat(b, 'kipir');
       birKezOynat(lokum, 'kipir', 320);
-      durum('dinle');
-      sirayla([() => soyle(sozler[o !== KOYMA[rel].oyuncak ? S.oyuncak : S.baska]), () => soyle(sozler[S.koy[rel]])], () => {
-        durum('koy');
-        if (yanlis >= 2) {
-          const a = BIRAKMA[rel];
-          fonaYerlestir(ipucuAlani, a.x, a.y, a.w, a.h);
-          ipucuAlani.hidden = false;
-          yenidenOynat(oyuncaklar[KOYMA[rel].oyuncak]!, 'parla');
-        }
-      }, 150);
+      soyle(sozler[o !== KOYMA[rel].oyuncak ? S.oyuncak : S.baska]);
+      yenidenOynat(oyuncaklar[KOYMA[rel].oyuncak]!, 'parla');
       return;
     }
     if (!yanlis) konudaBasardi(yol, 'konum', rel);
     ipucuAlani.hidden = true;
-    const bas = b.getBoundingClientRect();
+    const bas = birakilanKonum.get(b) ?? b.getBoundingClientRect();
     yerine(rel, b);
     yerineOtur(bas, b);
     oyunSesi('kutu');
@@ -3770,7 +4424,7 @@ function lokumlaSaklambac(t: Tur, sesli: boolean) {
     t.secimler.push(is);
     kaydet(k);
     is++;
-    sozBitince(() => sonra(400, koyDe), 4000);
+    sonra(900, koyDe);
   }
   function bitir() {
     durum('bitti');
@@ -3780,6 +4434,12 @@ function lokumlaSaklambac(t: Tur, sesli: boolean) {
     tamam(sozler[S.bitti]);
   }
   void sesli;
+  elYeri = () => {
+    if (sahneEl.dataset.durum === 'bul') return { nereden: sahneEl.querySelector('.sk-yer[data-yer="' + SAKLANMA_YERI[tur.bul[is]] + '"]') };
+    if (sahneEl.dataset.durum !== 'koy') return null;
+    const e = KOYMA[tur.koy[is - tur.bul.length]]?.oyuncak;
+    return e ? (secili === e ? { nereden: ipucuAlani } : { nereden: oyuncaklar[e], nereye: ipucuAlani }) : null;
+  };
   if (is >= tur.bul.length) toplamaya();
   else saklan();
 }
@@ -3802,18 +4462,6 @@ function kaydirakSirasi(t: Tur, sesli: boolean) {
   const durum = (d: string) => { sahneEl.dataset.durum = d; };
   const azHareket = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const sonraBagimsiz = (ms: number, fn: () => void) => { window.setTimeout(() => { if (oturum === token) fn(); }, ms); };
-  // Sırada bekleyenler canlı: soru sürerken arada biri heyecanla parmak ucunda hoplar (aynı kişi art arda değil).
-  let sonHoplayan = '';
-  const canli = window.setInterval(() => {
-    if (oturum !== token) { clearInterval(canli); return; }
-    const d0 = sahneEl.dataset.durum;
-    if (azHareket || (d0 !== 'kim' && d0 !== 'kac')) return;
-    const adaylar = dizi.filter((x) => x !== sonHoplayan && !['hop', 'kipir', 'ipucu'].some((c) => dostlar[x].classList.contains(c)));
-    const x = adaylar[Math.floor(Math.random() * adaylar.length)];
-    if (!x) return;
-    sonHoplayan = x;
-    birKezOynat(dostlar[x], 'bekle-hop', 520);
-  }, 1700);
   let soru = Math.min(t.secimler.length, tur.sorular.length);
   let dizi = soruDizisi(tur, soru);
   const dostlar = {} as Record<Dost, HTMLButtonElement>;
@@ -3894,8 +4542,14 @@ function kaydirakSirasi(t: Tur, sesli: boolean) {
       });
     });
   }
+  elYeri = () => {
+    const d = sahneEl.dataset.durum, q = tur.sorular[soru];
+    if (!q || (d !== 'kim' && d !== 'kac')) return null;
+    const c = cevapSirasi(dizi, q);
+    return { nereden: d === 'kim' ? dostlar[dizi[c - 1]] : kartlar.querySelector('[data-sira="' + c + '"]') };
+  };
   function sor() {
-    if (soru >= tur.sorular.length) { herkesKaysin(); return; }
+    if (soru >= tur.sorular.length) { tamam(sozler[S.bitti]); return; }
     const q = tur.sorular[soru];
     sahneEl.dataset.soru = String(soru);
     sahneEl.dataset.tur = q.tur;
@@ -3910,6 +4564,13 @@ function kaydirakSirasi(t: Tur, sesli: boolean) {
         b.dataset.sira = String(n);
         fonaYerlestir(b, 836 - (dizi.length * 175) / 2 + i * 175 + 7.5, 60, 160, 160);
       });
+    } else {
+      // Sorulan sıra yukarıda rakamla durur: "ikinci kim?" sözsüz de görünür.
+      const n = cevapSirasi(dizi, q), kart = document.createElement('div');
+      kart.className = 'kd-kart kd-soru';
+      kart.innerHTML = '<span class="kd-kart-ic">' + rakamBloklari(n) + '</span>';
+      fonaYerlestir(kart, 756, 60, 160, 160);
+      kartlar.append(kart);
     }
     soyle(metin);
     durum(q.tur === 'kacinci' ? 'kac' : 'kim');
@@ -3917,26 +4578,22 @@ function kaydirakSirasi(t: Tur, sesli: boolean) {
   function dokun(d: Dost) {
     if (kilit || sahneEl.dataset.durum !== 'kim') return;
     const q = tur.sorular[soru], cevap = cevapSirasi(dizi, q);
-    if (dizi.indexOf(d) + 1 !== cevap) { yenidenOynat(dostlar[d], 'kipir'); birlikteSay(cevap, q.tur === 'son'); return; }
+    if (dizi.indexOf(d) + 1 !== cevap) { yenidenOynat(dostlar[d], 'kipir'); dogruyuGoster(cevap); return; }
     dogru(cevap, q.tur === 'son');
   }
   function kartSec(n: number, b: HTMLButtonElement) {
     if (kilit || sahneEl.dataset.durum !== 'kac') return;
     const q = tur.sorular[soru], cevap = cevapSirasi(dizi, q);
-    if (n !== cevap) { yenidenOynat(b, 'kipir'); birlikteSay(cevap, false); return; }
+    if (n !== cevap) { yenidenOynat(b, 'kipir'); dogruyuGoster(cevap); return; }
     b.classList.add('dogru');
     dogru(cevap, false);
   }
-  /** Kaydıraktan başlayıp sorulan sıraya kadar birlikte say: her arkadaş zıplar, Ceren sırasını söyler. */
-  function birlikteSay(cevap: number, sonuncu: boolean) {
-    const geri = sahneEl.dataset.durum!;
+  /** Yanlışta kilit yok: Ceren ipucunu söyler, doğru arkadaş (ya da kart) parlar. */
+  function dogruyuGoster(cevap: number) {
     yanlisSesi();
-    durum('say');
-    sirayla([
-      () => soyle(sozler[S.ipucu]),
-      ...dizi.slice(0, cevap).map((d, i) => () => { yenidenOynat(dostlar[d], 'hop'); soyle(sozler[S.sira[i + 1]]); }),
-      ...(sonuncu ? [() => soyle(sozler[S.sonuncu])] : []),
-    ], () => { dostlar[dizi[cevap - 1]].classList.add('ipucu'); durum(geri); }, 120);
+    soyle(sozler[S.ipucu]);
+    dostlar[dizi[cevap - 1]].classList.add('ipucu');
+    if (++turYanlisi >= 2) window.setTimeout(() => el?.simdi(), 500);
   }
   function dogru(cevap: number, sonuncu: boolean) {
     durum('dogru');
@@ -3947,41 +4604,14 @@ function kaydirakSirasi(t: Tur, sesli: boolean) {
     t.secimler.push(soru);
     kaydet(k);
     soru++;
-    const ilkKayis = soru === 1;
-    sirayla([() => soyle(sozler[S.evet]), () => soyle(sozler[sonuncu ? S.sonuncu : S.sira[cevap]])], () => {
+    sirayla([() => soyle(sozler[sonuncu ? S.sonuncu : S.sira[cevap]])], () => {
       kartlar.replaceChildren();
       durum('kayiyor');
-      if (soru >= tur.sorular.length) { sonra(300, herkesKaysin); return; }
-      birinciKaysin(() => {
-        if (ilkKayis) { soyle(sozler[S.kaydi]); sozBitince(() => sonra(250, sor), 5000); } else sonra(250, sor);
-      });
+      birinciKaysin(() => sonra(250, sor));
     }, 150);
   }
-  /** Son: herkes sırayla kayar, Ceren sırasını söyler (birinci, ikinci, …). */
-  function herkesKaysin() {
-    durum('hepsi');
-    metin = sozler[S.hepsi];
-    soyle(metin);
-    const sira = [...dizi];
-    sozBitince(() => {
-      // Her arkadaş merdivene yürürken Ceren sırasını söyler; söz bitince sıradaki yola çıkar (merdivende ikisi çakışmaz).
-      const kay = (i: number) => {
-        if (i >= sira.length) { sonra(azHareket ? 100 : 1800, () => tamam(sozler[S.bitti])); return; }
-        soyle(sozler[S.sira[i + 1]]);
-        dizi = [...sira.slice(i)];
-        birinciKaysin(() => {}, false);
-        sozBitince(() => sonra(azHareket ? 150 : 900, () => kay(i + 1)), 2500);
-      };
-      kay(0);
-    }, 4000);
-  }
   void sesli;
-  if (soru === 0 && !t.secimler.length) {
-    durum('giris');
-    metin = sozler[S.giris];
-    soyle(metin);
-    sozBitince(() => sonra(300, sor), 6000);
-  } else sor();
+  sor();
 }
 
 /**
@@ -4074,6 +4704,10 @@ function kinoAileSofrasi(t: Tur, sesli: boolean) {
       b.onpointerup = (e) => {
         if (e.pointerId !== id) return;
         id = -1;
+        if (oynadi) birakilanKonum.set(b, b.getBoundingClientRect());
+        try { birakarak(b, () => birakildi(e)); } finally { birakilanKonum.delete(b); }
+      };
+      const birakildi = (e: PointerEvent) => {
         b.style.translate = '';
         b.classList.remove('tasiniyor');
         sesiAc();
@@ -4084,8 +4718,7 @@ function kinoAileSofrasi(t: Tur, sesli: boolean) {
       b.onpointercancel = b.onlostpointercapture = (e) => {
         if (e.pointerId !== id) return;
         id = -1;
-        b.style.translate = '';
-        b.classList.remove('tasiniyor');
+        birakarak(b, () => { b.style.translate = ''; b.classList.remove('tasiniyor'); });
       };
     });
     metin = sozler[takimSozu(esya, yol)];
@@ -4104,7 +4737,7 @@ function kinoAileSofrasi(t: Tur, sesli: boolean) {
       ipucu(b, sozler[S.yanlis[yanlisSozu(boy, ki)]]);
       return;
     }
-    const bas = b.getBoundingClientRect(), K = kutuBoyu(esya, boy), x = KISI_X[yol][ki]!;
+    const bas = birakilanKonum.get(b) ?? b.getBoundingClientRect(), K = kutuBoyu(esya, boy), x = KISI_X[yol][ki]!;
     b.classList.add('yerinde');
     b.dataset.kisi = ki;
     fonaYerlestir(b, x - K.w / 2, YER_Y - K.h, K.w, K.h);
@@ -4143,7 +4776,7 @@ function kinoAileSofrasi(t: Tur, sesli: boolean) {
  * önünde halıda kartlar kapalı; Mila ve Pamuk yanlarında oturur. Çocuk bir karta dokunur (açılır), sonra eşini arar. Eşse iki
  * kart açık kalır, Mila ya da Pamuk sevinir, Ceren söyler ("Eş! İki tren."); değilse iki kart bir an sonra kapanır (ilk
  * seferinde Ceren "Yerlerini aklında tut!"). 2–3 yaşta dört kart ve önce kısa bir bakış; 4 yaşta altı, 5+ yaşta sekiz kart.
- * Sonda (4+) eşler ikişer sayılır. Kayıt: t.secimler bulunan eşlerin resim sırası (yarıda kalan tur açık eşlerle sürer).
+ * Son eş turu bitirir. Kayıt: t.secimler bulunan eşlerin resim sırası (yarıda kalan tur açık eşlerle sürer).
  */
 function esKartlar(t: Tur, sesli: boolean) {
   const S = ES_SOZ, yol = tekrarYolu();
@@ -4153,6 +4786,8 @@ function esKartlar(t: Tur, sesli: boolean) {
   const token = oturum;
   const sonra = (ms: number, fn: () => void) => { timer = window.setTimeout(() => { if (oturum === token) fn(); }, ms); };
   const sahneEl = alan('pk-sahne');
+  const esAd:Record<Resim,string>={tren:cevir('Tren','Train'),davul:cevir('Davul','Drum'),gemi:cevir('Gemi','Boat'),semsiye:cevir('Şemsiye','Umbrella'),ucurtma:cevir('Uçurtma','Kite'),'kardan-adam':cevir('Kardan adam','Snowman')};
+  delete t.esSayimi;
   const durum = (d: string) => { sahneEl.dataset.durum = d; };
   sahneEl.dataset.kart = String(n);
   // Mila solda, Pamuk sağda halıda oturur.
@@ -4168,26 +4803,50 @@ function esKartlar(t: Tur, sesli: boolean) {
     return el;
   });
   const bulunan = new Set<Resim>(t.secimler.map((i) => tur.resimler[i]).filter(Boolean));
+  const oyuncular=dost.map((el,i)=>yeniCizim('eskart','mila-gul-5')?
+    esKartDostu(el,i===0?'mila':'pamuk',ad=>yeniCizim('eskart',ad)):undefined);
+  sahneyiKapat=()=>oyuncular.forEach(o=>o?.kapat());
+  function sevindir(i:number){
+    if(oyuncular[i])oyuncular[i]!.sevin();
+    else {dost[i].dataset.poz='1';sonra(1200,()=>{dost[i].dataset.poz='0';});}
+  }
   const kartlar = tur.dizilis.map((r, i) => {
-    const b = buton(sahneEl, 'Kart ' + (i + 1), '<span class="pk-ic"><span class="pk-yuz pk-arka">' + yeniResim('eskart', 'kart-arka', 'pk-resim', 'kart') + '</span>' +
+    const b = buton(sahneEl, cevir('Kart ','Card ') + (i + 1), '<span class="pk-ic"><span class="pk-yuz pk-arka">' + yeniResim('eskart', 'kart-arka', 'pk-resim', '') + '</span>' +
       '<span class="pk-yuz pk-on">' + yeniResim('eskart', 'kart-on', 'pk-resim', '') + '<span class="pk-simge">' + yeniResim('eskart', 'resim-' + r, 'pk-resim', RESIM_ADI[r]) + '</span></span></span>', () => ac(i), 'pk-kart');
     b.dataset.i = String(i);
     b.dataset.resim = r;
     const y = kartYeri(i, n);
     fonaYerlestir(b, y.x, y.y, KART.w, KART.h);
-    if (bulunan.has(r)) { b.dataset.acik = '1'; b.classList.add('es'); }
+    if (bulunan.has(r)) {
+      b.dataset.acik = '1'; b.classList.add('es');b.setAttribute('aria-label',esAd[r]);b.setAttribute('aria-disabled','true');
+    }
     return b;
   });
-  let acik: number[] = [], degilDendi = false, sevinen = 0;
-  const kapat = (i: number) => { delete kartlar[i].dataset.acik; };
+  const yarim=t.esAcikKarti;
+  const tekKart=yarim?.tur===t.adim && kartlar[yarim.kart] && !bulunan.has(tur.dizilis[yarim.kart]) ? yarim.kart : undefined;
+  let acik: number[] = tekKart===undefined?[]:[tekKart], degilDendi = false, sevinen = bulunan.size;
+  if(tekKart!==undefined){
+    kartlar[tekKart].dataset.acik='1';
+    kartlar[tekKart].setAttribute('aria-label',esAd[tur.dizilis[tekKart]]);
+  }
+  // Önce kapalı bir kartı, biri açıkken ve çocuk birkaç kez yanıldıysa gerçek eşini gösterir.
+  let yanildi = 0;
+  elYeri = () => {
+    if (sahneEl.dataset.durum !== 'oyna') return null;
+    const i = kartlar.findIndex((b, j) => !b.dataset.acik && (!acik.length || yanildi < 2 || esMi(tur.dizilis, acik[0], j)));
+    return i < 0 ? null : { nereden: kartlar[i] };
+  };
+  const kapat = (i: number) => { delete kartlar[i].dataset.acik;kartlar[i].setAttribute('aria-label',cevir('Kart ','Card ')+(i+1)); };
   function ac(i: number) {
     if (kilit || sahneEl.dataset.durum !== 'oyna') return;
     const b = kartlar[i];
     if (b.dataset.acik || acik.length >= 2) return;
     b.dataset.acik = '1';
+    b.setAttribute('aria-label',esAd[tur.dizilis[i]]);
     oyunSesi('kagit');
     acik.push(i);
-    if (acik.length < 2) return;
+    if (acik.length < 2) {t.esAcikKarti={tur:t.adim,kart:i};kaydet(k);return;}
+    delete t.esAcikKarti;
     const [a1, a2] = acik;
     if (esMi(tur.dizilis, a1, a2)) {
       const r = tur.dizilis[a1];
@@ -4195,47 +4854,43 @@ function esKartlar(t: Tur, sesli: boolean) {
       bulunan.add(r);
       kartlar[a1].classList.add('es');
       kartlar[a2].classList.add('es');
+      kartlar[a1].setAttribute('aria-disabled','true');kartlar[a2].setAttribute('aria-disabled','true');
       t.secimler.push(tur.resimler.indexOf(r));
       kaydet(k);
       sahneEl.dataset.bulunan = String(bulunan.size);
       oyunSesi('parilti');
-      const d = dost[sevinen++ % 2];
-      d.dataset.poz = '1';
-      yenidenOynat(d, 'sevin');
-      sonra(1600, () => { d.dataset.poz = '0'; });
+      sevindir(sevinen++ % 2);
       soyle(sozler[S.es[r]]);
-      if (bulunan.size === tur.resimler.length) { durum('bitti'); sozBitince(() => sonra(400, bitir), 3000); }
+      if (bulunan.size === tur.resimler.length) { durum('bitti'); sozBitince(() => sonra(300, bitir), 3000); }
       return;
     }
     // Eş değil: bir an açık kalır, sonra ikisi kapanır.
+    kaydet(k);
+    yanildi++;
     durum('bak');
     if (!degilDendi) { degilDendi = true; soyle(sozler[S.degil]); }
     sonra(1100, () => { kapat(a1); kapat(a2); acik = []; durum('oyna'); });
   }
   function bitir() {
-    dost.forEach((d) => { d.dataset.poz = '1'; yenidenOynat(d, 'sevin'); });
-    if (yol === 'minik') { tamam(sozler[S.bitti]); return; }
-    // 4+: eşler ikişer sayılır (her eş sırayla parlar).
-    durum('say');
-    sirayla([() => soyle(sozler[S.say]), ...tur.resimler.map((r, j) => () => {
-      kartlar.filter((b) => b.dataset.resim === r).forEach((b) => yenidenOynat(b, 'parla'));
-      adediOku((j + 1) * 2);
-    })], () => tamam(sozler[S.bitti]), 150);
+    tamam(sozler[S.bitti]);
   }
   void sesli;
   metin = sozler[S.cevir];
   // İlk gelişte giriş; 2–3 yaşta kartlar önce bir an açık gösterilir, sonra kapanır.
   const basla = () => { durum('oyna'); soyle(metin); };
-  if (bulunan.size === 0 && tur.onizleme) {
+  if (bulunan.size === tur.resimler.length) {
+    durum('bitti');sonra(400,bitir);
+  } else if (tekKart!==undefined) {
+    basla();
+  } else if (bulunan.size === 0 && tur.onizleme) {
     durum('onizleme');
     kartlar.forEach((b) => { b.dataset.acik = '1'; });
     sirayla([...(t.secimler.length ? [] : [() => soyle(sozler[S.giris])]), () => soyle(sozler[S.bak])], () => {
       sonra(TEST_KIPI ? 300 : 1800, () => { kartlar.forEach((b) => { if (!b.classList.contains('es')) delete b.dataset.acik; }); sonra(500, basla); });
     }, 150);
   } else if (bulunan.size === 0) {
-    durum('giris');
+    durum('oyna');
     soyle(sozler[S.giris]);
-    sozBitince(() => sonra(250, basla), 5000);
   } else basla();
 }
 
@@ -4304,6 +4959,10 @@ function sekilKutusu(t: Tur, sesli: boolean) {
     b.onpointerup = (e) => {
       if (e.pointerId !== id) return;
       id = -1;
+      if (oynadi) birakilanKonum.set(b, b.getBoundingClientRect());
+      try { birakarak(b, () => birakildi(e)); } finally { birakilanKonum.delete(b); }
+    };
+    const birakildi = (e: PointerEvent) => {
       b.style.translate = '';
       b.classList.remove('tasiniyor');
       sesiAc();
@@ -4318,8 +4977,7 @@ function sekilKutusu(t: Tur, sesli: boolean) {
     b.onpointercancel = b.onlostpointercapture = (e) => {
       if (e.pointerId !== id) return;
       id = -1;
-      b.style.translate = '';
-      b.classList.remove('tasiniyor');
+      birakarak(b, () => { b.style.translate = ''; b.classList.remove('tasiniyor'); });
     };
     return b;
   });
@@ -4342,7 +5000,7 @@ function sekilKutusu(t: Tur, sesli: boolean) {
     if (!yanlisKonu.has(p.sekil)) konudaBasardi(yol, 'sekil', p.sekil);
     // Girer: deliğin üstüne gelir, küçülerek kutuya düşer.
     const d = DELIK[delik], T = PARCA_TUVALI[p.sekil], K = { w: Math.max(T.w, KUTU_DOKUNMA), h: Math.max(T.h, KUTU_DOKUNMA) };
-    const bas = b.getBoundingClientRect();
+    const bas = birakilanKonum.get(b) ?? b.getBoundingClientRect();
     fonaYerlestir(b, KUTU.x + d.x - K.w / 2, KUTU.y + d.y - K.h / 2, K.w, K.h);
     yerineOtur(bas, b);
     b.classList.add('girdi');
@@ -4600,17 +5258,37 @@ function esitPaylasim(t: Tur, sesli: boolean) {
 // Astra'nın tuvali 700 × 900, ayak tabanı y = 860, bir tahta 160 px. Sahnede bir tahta TAHTA_BOY (cqw) yüksekliğinde;
 // hayvan kutusu bu ölçekle büyür, ayak tabanı masanın çizgisine (TABAN) oturur. 5+ yaşta iki dost ölçülür, sonra
 // "Hangisi daha uzun?" diye sorulur. Kayıt: t.yer bu hayvana konan tahta, t.secimler ölçülen hayvanların boyu.
-const TAHTA_BOY = 6.2, TAHTA_EN = (TAHTA_BOY * 480) / 208, TABAN = 6.75;
+let TAHTA_BOY = 6.2, TAHTA_EN = (TAHTA_BOY * 480) / 208;
+const TABAN = 6.75;
 const olcuYolu = (): OYol => (minik ? 'minik' : dortYas ? 'dort' : 'bes');
+const hayvanBekleme = new WeakMap<HTMLElement, number>();
 function hayvanPozla(el: HTMLElement, h: Hayvan, poz: number) {
-  const c = olcuCizim(h + '-' + poz);
-  if (!c) return;
+  window.clearTimeout(hayvanBekleme.get(el));
   const img = el.querySelector('img') ?? el.appendChild(document.createElement('img'));
-  img.src = c.src;
   img.alt = '';
   img.draggable = false;
-  yerTutucuOturt(img, c, (BOY[h] * TUVAL.tahta) / TUVAL.boy, 1 - TUVAL.taban / TUVAL.boy);
   el.dataset.poz = String(poz);
+  const hareket = HAYVAN_HAREKETI[h];
+  const dizi: [number, number][] = poz === 2 ? [[hareket.sevinc, 1350], [hareket.dinlen, 0]]
+    : poz === 0 ? [[0, 0]] : hareket.bakis;
+  function goster(i: number) {
+    const [kare, sure] = dizi[i];
+    const c = olcuCizim(h + '-' + kare);
+    if (!c) return;
+    resimGoster(img, c.src);
+    el.dataset.kare = String(kare);
+    yerTutucuOturt(img, c, (BOY[h] * TUVAL.tahta) / TUVAL.boy, 1 - TUVAL.taban / TUVAL.boy);
+    if (sure && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const ilerle = () => {
+        if (!el.isConnected) return;
+        if (document.hidden) hayvanBekleme.set(el, window.setTimeout(ilerle, 500));
+        else goster((i + 1) % dizi.length);
+      };
+      hayvanBekleme.set(el, window.setTimeout(ilerle, sure));
+    }
+  }
+  for (const k2 of new Set([...hareket.bakis.map((x) => x[0]), hareket.sevinc, hareket.dinlen])) void coz(olcuCizim(h + '-' + k2)?.src);
+  goster(0);
 }
 function tahtaEl(sayi: number) {
   const e = document.createElement('span');
@@ -4622,14 +5300,20 @@ function tahtaEl(sayi: number) {
 }
 function boyDuvari(t: Tur, sesli: boolean) {
   const hayvanlar = boyHayvanlari(olcuYolu(), t.tekrar ?? 0);
-  const fon = olcuCizim('boy-kosesi');
+  const fon = olcuCizim('pencere-odasi') ?? olcuCizim('boy-kosesi');
   if (fon) kok.style.backgroundImage = 'url("' + fon.src + '")';
   const token = oturum;
   const sahneEl = alan('bd-sahne');
   const iki = hayvanlar.length === 2;
   // [hayvan kutusunun solu, yığının solu] (cqw)
   // Yığın hayvan kutusunun hemen sağında (Astra'nın hayvanları sağa dönük, tuvali doldurur); tahta kaynağı sağ altta.
-  const yerler = iki ? [[0, 25.5], [40, 65.5]] : [[14, 39]];
+  // Ördek pencereden bakmak ister: kule pencerenin altında kurulur, boyu kadar olunca üstüne çıkar (14 Aralık: "niye diziyoruz?").
+  const pencereye = !iki && hayvanlar[0] === 'ordek';
+  sahneEl.classList.toggle('bd-pencereye', pencereye);
+  // Tek dostlu pencere sahnesinde oda boş kalmasın: ördek ve tahtalar daha iri, Kino yanda bekler ve sonunda alkışlar.
+  TAHTA_BOY = pencereye ? 7.1 : 6.2;
+  TAHTA_EN = (TAHTA_BOY * 480) / 208;
+  const yerler = iki ? [[0, 25.5], [40, 65.5]] : pencereye ? [[43, 71.1]] : [[14, 39]];
   const kutuBoy = (TUVAL.boy / TUVAL.tahta) * TAHTA_BOY, kutuEn = (kutuBoy * TUVAL.en) / TUVAL.boy;
   const olculen = Math.min(t.secimler.length, hayvanlar.length);
   const karsilastir = iki && olculen >= 2;
@@ -4640,7 +5324,7 @@ function boyDuvari(t: Tur, sesli: boolean) {
     he.type = 'button';
     he.className = 'bd-hayvan';
     he.dataset.hayvan = h;
-    he.setAttribute('aria-label', h);
+    he.setAttribute('aria-label', {zurafa:cevir('Zürafa','Giraffe'),tavsan:cevir('Tavşan','Rabbit'),ordek:cevir('Ördek','Duck'),kaplumbaga:cevir('Kaplumbağa','Turtle')}[h]);
     he.disabled = true;
     he.style.cssText = 'left:' + yerler[i][0] + 'cqw;width:' + kutuEn + 'cqw;height:' + kutuBoy + 'cqw;bottom:' + (TABAN - (1 - TUVAL.taban / TUVAL.boy) * kutuBoy) + 'cqw';
     hayvanPozla(he, h, i < olculen ? 2 : 0);
@@ -4652,10 +5336,26 @@ function boyDuvari(t: Tur, sesli: boolean) {
     y.style.bottom = TABAN + 'cqw';
     const dolu = i < olculen ? BOY[h] : i === aktif && !karsilastir ? Math.min(t.yer, BOY[h]) : 0;
     for (let n = 1; n <= dolu; n++) y.append(tahtaEl(n));
+    if(dolu===BOY[h])y.classList.add('olculdu');
     sahneEl.append(y);
     yiginlar.push(y);
     return he;
   });
+  const sonucSozu=iki?undefined:SOZ.boySonuc(hayvanlar[0]);
+  function bitirBoy(){
+    if(!(t.anlatilan??=[]).includes('boy-duvari'))t.anlatilan.push('boy-duvari');
+    tamam(sonucSozu);
+  }
+  // Ek kule atölyesi kalktı (14 Aralık): ölçüm bitince tur biter.
+  delete t.boyAtolyesi;
+  if (pencereye) {
+    const dost = document.createElement('div');
+    dost.className = 'oy-dost bd-kino';
+    dost.innerHTML = yeniResim('calgi', 'kino-alkis', '', 'Kino') + yeniResim('gun', 'kino-gun-1', '', 'Kino sevinir');
+    const pencere = document.createElement('i');
+    pencere.className = 'tk-alan bd-pencere-yeri';
+    sahneEl.prepend(dost, pencere);
+  }
   if (karsilastir) {
     // 5+ yaş: iki dost da ölçüldü; daha uzun olana dokun.
     metin = SOZ.hangisi;
@@ -4670,10 +5370,10 @@ function boyDuvari(t: Tur, sesli: boolean) {
         hayvanPozla(he, uzun, 2);
         he.classList.add('sevinc');
         yiginlar[i].lastElementChild?.classList.add('parla');
-        (t.anlatilan ??= []).includes('boy-duvari') || t.anlatilan.push('boy-duvari');
-        tamam();
+        bitirBoy();
       };
     });
+    elYeri = () => ({ nereden: kutular[hayvanlar.indexOf(uzun)] });
     ipucunuTekrarla = () => soyle(metin);
     if (sesli) soyle(metin);
     return;
@@ -4684,32 +5384,53 @@ function boyDuvari(t: Tur, sesli: boolean) {
   const ic = olcuCizim('tahta-yigini')
     ? olcuImg('tahta-yigini')
     : [0, 1, 2].map((k) => '<span class="yt-tahta yt-' + k + '">' + olcuImg('tahta') + '</span>').join('');
-  const kaynakBtn = buton(sahneEl, 'Bir tahta koy', ic, koy, 'bd-kaynak');
-  surukle(kaynakBtn, () => y.getBoundingClientRect(), koy);
+  const kaynakBtn = buton(sahneEl, cevir('Bir tahta koy','Add a block'), ic, koy, 'bd-kaynak');
+  // Boş yığının yüksekliği sıfır. Sürükleme hedefi her zaman sıradaki tahtanın gerçek hacmidir.
+  const hedef=document.createElement('span');hedef.className='bd-sonraki';
+  hedef.style.width=TAHTA_EN+'cqw';hedef.style.height=TAHTA_BOY+'cqw';
+  y.append(hedef);
+  surukle(kaynakBtn, () => hedef.getBoundingClientRect(), koy);
   let bitti = false;
+  // Hayvana ya da kesik çizgili yere dokunmak da tahta koyar.
+  he.disabled = false;
+  he.onclick = koy;
+  hedef.style.pointerEvents = 'auto';
+  hedef.onclick = koy;
+  elYeri = () => (bitti ? null : { nereden: kaynakBtn, nereye: hedef });
   function koy() {
     if (kilit || bitti || t.yer >= BOY[h]) return;
     const bas = parcaninKonumu(kaynakBtn);
     t.yer++;
     kaydet(k);
     const te = tahtaEl(t.yer);
-    y.append(te);
+    y.insertBefore(te,hedef);
+    if (t.yer === BOY[h]) {y.classList.add('olculdu');hedef.remove();}
     yerineOtur(bas, te.querySelector('img'));
+    yenidenOynat(he, 'hop');
     oyunSesi('kutu');
     adediOku(t.yer);
     if (t.yer >= BOY[h]) olctu();
   }
   function olctu() {
     bitti = true;
+    hedef.remove();
     kaynakBtn.disabled = true;
     hayvanPozla(he, h, 2);
     he.classList.add('sevinc');
     y.lastElementChild?.classList.add('parla');
+    sahneEl.querySelector('.bd-kino')?.classList.add('mutlu');
+    if (pencereye) {
+      const bas = he.getBoundingClientRect();
+      he.style.left = (yerler[0][1] + TAHTA_EN / 2 - 13.6 * TAHTA_BOY / 6.2) + 'cqw';
+      he.style.bottom = (parseFloat(he.style.bottom) + BOY[h] * TAHTA_BOY) + 'cqw';
+      const son = he.getBoundingClientRect(), dx = bas.left - son.left, dy = bas.top - son.top;
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
+        he.animate([{ translate: dx + 'px ' + dy + 'px' }, { translate: dx * .35 + 'px ' + (-son.height * .35) + 'px', offset: .6 }, { translate: '0 0' }], { duration: 900, easing: 'ease-in-out' });
+    }
     timer = window.setTimeout(() => {
       if (oturum !== token) return;
       if (!iki) {
-        (t.anlatilan ??= []).includes('boy-duvari') || t.anlatilan.push('boy-duvari');
-        tamam(SOZ.boySonuc(h));
+        bitirBoy();
         return;
       }
       // İki dost: sonucu söyle, sıradaki dosta geç.
@@ -4718,7 +5439,7 @@ function boyDuvari(t: Tur, sesli: boolean) {
       kaydet(k);
       soyle(SOZ.boySonuc(h));
       sozBitince(() => { timer = window.setTimeout(() => oyna(true), 350); });
-    }, 750);
+    }, pencereye ? 1300 : 750);
   }
   ipucunuTekrarla = () => soyle(metin);
   if (t.yer >= BOY[h]) olctu();
@@ -4734,13 +5455,21 @@ function yaprakYolu(t: Tur, sesli: boolean) {
   if (fon) kok.style.backgroundImage = 'url("' + fon.src + '")';
   const token = oturum;
   const sahneEl = alan('yy-sahne');
+  const adim=t.yaprakAdimi?.tur===t.adim?t.yaprakAdimi:{tur:t.adim,basilan:0,kendi:false};
+  // Kurbağa yol bitince kendisi zıplar; ayrı "ben zıplatayım" düğmesi yok (14 Aralık).
+  adim.kendi=false;
+  adim.basilan=t.yer>=N?Math.min(adim.basilan,N):0;
   const SAHNE_BOY = 56.25;
   const yc = ((SERIT.ust + SERIT.alt) / 2) * SAHNE_BOY;
   const yEn = YAPRAK_EN * 100, yBoy = (yEn * 260) / 400;
   const yerX = (i: number) => (SERIT.sol + YAPRAK_EN * (i + 0.5)) * 100;
   const yapraklar = Array.from({ length: N }, (_, i) => {
-    const e = document.createElement('div');
+    const e = document.createElement('button');
+    e.type='button';
     e.className = 'yy-yaprak' + (i < t.yer ? '' : ' bos');
+    e.setAttribute('aria-label',cevir((i+1)+'. yaprağa zıpla','Jump to lily pad '+(i+1)));
+    if(i<adim.basilan)e.classList.add('basildi');
+    e.onclick=()=>{if(i>=t.yer)koy();};
     e.style.cssText = 'left:' + yerX(i) + 'cqw;top:' + yc + 'cqw;width:' + yEn + 'cqw;height:' + yBoy + 'cqw';
     e.innerHTML = olcuImg('yaprak') + '<b>' + (i + 1) + '</b>';
     sahneEl.append(e);
@@ -4759,20 +5488,28 @@ function yaprakYolu(t: Tur, sesli: boolean) {
     const c = olcuCizim('kurbaga-' + p);
     if (!c) return;
     const img = kurbaga.querySelector('img') ?? kurbaga.appendChild(document.createElement('img'));
-    img.src = c.src;
+    resimGoster(img, c.src);
     img.alt = '';
     img.draggable = false;
     yerTutucuOturt(img, c, 0.78, 1 - KURBAGA_TUVAL.temas / KURBAGA_TUVAL.boy);
     kurbaga.dataset.poz = String(p);
   };
+  for (let p = 0; p < 6; p++) void coz(olcuCizim('kurbaga-' + p)?.src);
+  void coz(olcuCizim('sepet-bos')?.src);
   kurbaga.style.width = KEN + 'cqw';
-  kurbagaYer(SERIT.sol * 100 - KEN * 0.55);
-  kPoz(0);
+  kurbagaYer(adim.basilan?yerX(adim.basilan-1):SERIT.sol * 100 - KEN * 0.55);
+  kPoz(adim.basilan?4:0);
   sahneEl.append(kurbaga);
-  const sepetBtn = buton(sahneEl, 'Bir yaprak koy', olcuImg(t.yer >= N ? 'sepet-bos' : 'sepet-dolu'), koy, 'yy-sepet');
+  const sepetBtn = buton(sahneEl, cevir('Bir yaprak koy','Add a lily pad'), olcuImg(t.yer >= N ? 'sepet-bos' : 'sepet-dolu'), koy, 'yy-sepet');
+  function siradakiYaprak(){
+    if(oturum!==token)return;
+    if(adim.basilan>=N){zipla(N);return;}
+    zipla(adim.basilan);
+  }
   surukle(sepetBtn, () => yapraklar[Math.min(t.yer, N - 1)].getBoundingClientRect(), koy);
   metin = SOZ.yolYonerge;
   let tamamlandi = false;
+  elYeri = () => (tamamlandi ? null : { nereden: sepetBtn, nereye: yapraklar[t.yer] });
   function koy() {
     if (kilit || tamamlandi || t.yer >= N) return;
     const bas = parcaninKonumu(sepetBtn);
@@ -4799,11 +5536,10 @@ function yaprakYolu(t: Tur, sesli: boolean) {
     sepetBtn.disabled = true;
     const bos = olcuCizim('sepet-bos');
     const si = sepetBtn.querySelector('img');
-    if (bos && si) si.src = bos.src;
+    if (bos && si) resimGoster(si, bos.src);
     timer = window.setTimeout(() => {
       if (oturum !== token) return;
-      soyle(SOZ.yolHazir);
-      sozBitince(() => { timer = window.setTimeout(() => zipla(0), 250); });
+      siradakiYaprak();
     }, 450);
   }
   function zipla(i: number) {
@@ -4823,7 +5559,7 @@ function yaprakYolu(t: Tur, sesli: boolean) {
       kurbagaYer(yerX(i));
       const son = kurbaga.getBoundingClientRect();
       const dx = bas.left - son.left, dy = bas.top - son.top;
-      kPoz(3);
+      kPoz(2);
       if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
         kurbaga.animate([
           { transform: 'translate(' + dx + 'px,' + dy + 'px)' },
@@ -4833,11 +5569,16 @@ function yaprakYolu(t: Tur, sesli: boolean) {
       }
       timer = window.setTimeout(() => {
         if (oturum !== token) return;
-        kPoz(4);
-        yapraklar[i].classList.add('basildi');
-        adediOku(i + 1);
-        timer = window.setTimeout(() => zipla(i + 1), minik ? 620 : 520);
-      }, 460);
+        kPoz(3);
+        timer = window.setTimeout(() => {
+          if (oturum !== token) return;
+          kPoz(4);
+          yapraklar[i].classList.add('basildi');
+          adim.basilan=i+1;t.yaprakAdimi=adim;kaydet(k);
+          adediOku(i + 1);
+          timer = window.setTimeout(() => {siradakiYaprak();}, minik ? 620 : 520);
+        }, 310);
+      }, 150);
     }, 140);
   }
   ipucunuTekrarla = () => soyle(metin);
@@ -4881,7 +5622,7 @@ function misketiAc() {
   nav();
   const oyun = misketParkuru({
     kok,
-    ileri: img('hazirlik/dugmeler/oda-sag'),
+    ileri: '<img draggable="false" alt="" src="' + ileriDugmesi + '">',
     anlat: i => soyle(sozler[i]), sustur: susArtik,
     devam: basardi => {
       const t = durum.olcu;
@@ -4913,6 +5654,7 @@ function oyna(sesli = false) {
   // Ölçü tezgâhı: ikinci denge turu Bulut'un Tahterevalli Dengesi (Astra M13 ve sözleri tamamsa).
   if (k === 'olcu' && tahterevalliGorunur && tahterevalliYeri(tekrarYolu(), 'olcu', turNumarasi('olcu', durum.olcu.adim))) {
     temiz('ceren', null, !sesli);
+    dersiSurdur=()=>oyna(true);
     cilaEkrani = true;
     nav();
     sahneyiKapat = tahterevalliTuru({ kok, sesiAc, tekrarDinle: (fn) => { ipucunuTekrarla = fn; }, bitir: () => tamam(), tekrar: durum.olcu.tekrar ?? 0 });
@@ -4971,6 +5713,7 @@ function oyna(sesli = false) {
       const b = buton(masa, ['Kare', 'Üçgen', 'Daire', 'Dikdörtgen'][i], img(id), yap, 'parca');
       surukle(b, hedef, yap);
     });
+    elYeri = () => ({ nereden: masa.querySelectorAll('.parca')[beklenen], nereye: pano.querySelector('.sirada') });
   }
   const onceSaySonraPaylas = n === 9 || n === 13;
   const paylasmayaHazir = t.boncukHazir ?? t.secimler.length > 0;
@@ -5029,10 +5772,16 @@ function oyna(sesli = false) {
     esKartlar(t, sesli);
   } else if (yt === 'kutu') {
     sekilKutusu(t, sesli);
+  } else if (k === 'sayi' && (n === 2 || n === 5) && yeniCizim('lokum', 'piknik-masasi')) {
+    // Meyveleri isteyenler masada: Kino ve Lokum.
+    ikiKase(t, sesli, minik ? (n === 2 ? 2 : 4) : dortYas ? 4 : 6);
   } else if (k === 'sayi' && hizliMi(n)) {
+    isteyenDost('ceren');
     hizliGozler(t, n, pano, masa, sesli);
   } else if (k === 'sayi' && n === 4) {
     metin = sozler[72];
+    // Sahne: manav arabası (Sayı masası). Sipariş fişi arabanın tabelasında, meyveler kasalarda, piknik sepeti yerde.
+    if (sahneTurAcik('manav')) sahneTurKur('manav'); else { isteyenDost('kino'); masa.classList.add('yaninda-sepet'); }
     const ilk = cesit % 3, ikinci = (ilk + 1) % 3;
     const liste = [ilk, ikinci];
     if (!minik) liste.push(ilk);
@@ -5040,15 +5789,19 @@ function oyna(sesli = false) {
     pano.classList.add('piknik-pazar');
     pano.innerHTML = '<div class="pazar-fis">' + liste.map(i=>img(meyve[i])).join('') + '</div>';
     const sepet = document.createElement('div');
-    sepet.className = 'siparis-sepet'; sepet.innerHTML = img('sef/piknik/sepet'); pano.append(sepet);
+    sepet.className = 'siparis-sepet'; sepet.innerHTML = img('sef/piknik/sepet');
+    // Sepet Kino'nun önünde, masanın üstünde durur.
+    if (kok.classList.contains('st-manav')) pano.append(sepet); else kok.append(sepet);
     t.secimler.forEach((i,j)=>buton(sepet,'Sepetten meyveyi al',img(meyve[i]),()=>{
       if(kilit)return;
       t.secimler.splice(j,1);kaydet(k);yenile();
     },'sepette-meyve'));
+    const sayi = (l: number[], i: number) => l.filter((v) => v === i).length;
     meyve.forEach((id,i)=>{
       const ekle = () => {
         if(kilit)return;
-        if(t.secimler.length >= liste.length + 1){soyle(sozler[73]);return;}
+        // Kartta olmayan ya da fazla gelen meyve sepete girmez: sallanır, kart parlar.
+        if(sayi(t.secimler,i) >= sayi(liste,i)){ipucu(b);ipucuHedefi(pano.querySelector('.pazar-fis')!);return;}
         const bas = parcaninKonumu(b);
         sec(i); yenile();
         yerineOtur(bas, kok.querySelector('.sepette-meyve:last-child img'));
@@ -5056,88 +5809,64 @@ function oyna(sesli = false) {
       const b=buton(masa,['Elma','Armut','Mandalina'][i],img(id),ekle,'parca');
       surukle(b,()=>sepet.getBoundingClientRect(),ekle);
     });
-    buton(kok,'Piknik sepetini gönder',glyph('ok'),()=>{
-      if(kilit)return;
-      const ayni = liste.length === t.secimler.length && meyve.every((_,i)=>
-        liste.filter(v=>v===i).length === t.secimler.filter(v=>v===i).length);
-      if(!ayni){soyle(sozler[73]);ipucuHedefi(pano.firstElementChild!);return;}
-      sepet.classList.add('teslim-edildi');tamam();
-    },'onay');
+    // Sıradaki meyve kartta parlar; sepet karttaki gibi dolunca kendiliğinden yola çıkar.
+    const eksik = liste.findIndex((v, j) => sayi(liste.slice(0, j + 1), v) > sayi(t.secimler, v));
+    liste.forEach((v, j) => pano.firstElementChild!.children[j].classList.toggle('konuldu', sayi(liste.slice(0, j + 1), v) <= sayi(t.secimler, v)));
+    elYeri = () => ({ nereden: masa.querySelectorAll('.parca')[liste[eksik]], nereye: sepet });
+    if (liste.length === t.secimler.length) timer = window.setTimeout(() => { sepet.classList.add('teslim-edildi'); tamam(); }, 700);
   } else if (k === 'sekil' && n === 0) {
     const parcalar = ['tekne-govde','tekne-direk','tekne-yelken'];
     const parcaResmi = (i:number)=>img('hazirlik/kres/'+parcalar[i]);
     kok.classList.add('liman-sahnesi');
+    const tekneOturumu = oturum;
     kok.style.backgroundImage='url("'+url('matematik/liman')+'")';
     pano.classList.add('tekne-denizi');
     const tekne = document.createElement('div');tekne.className='kurulan-tekne';pano.append(tekne);
+    // Kino iskelede teknesini bekler; tekne bitince biner ve karşıya geçer.
+    const yolcu = document.createElement('div');yolcu.className='oy-dost tekne-yolcusu';
+    yolcu.innerHTML=yeniResim('calgi','kino-alkis','','Kino')+yeniResim('gun','kino-gun-1','','Kino sevinir');
+    kok.prepend(yolcu);
     parcalar.forEach((ad,i)=>{
-      const kat=document.createElement('span');kat.className=ad+(i<t.secimler.length?' takildi':'');
+      const kat=document.createElement('span');kat.className=ad+(t.secimler.includes(i)?' takildi':'');
       kat.innerHTML=parcaResmi(i);tekne.append(kat);
     });
     if(t.secimler.length<3){
       metin=sozler[70];
-      [2,0,1].filter(i=>i>=t.secimler.length).forEach(i=>{
+      const tekneParcalari: HTMLButtonElement[] = [];
+      const kalanParca = () => [0,1,2].find((i) => !t.secimler.includes(i))!;
+      elYeri = () => ({ nereden: tekneParcalari[kalanParca()], nereye: tekne.children[kalanParca()] });
+      [2,0,1].filter(i=>!t.secimler.includes(i)).forEach(i=>{
         const tak=()=>{
           if(kilit)return;
-          if(i!==t.secimler.length){ipucu(b);ipucuHedefi(tekne.children[t.secimler.length]);return;}
           const bas = parcaninKonumu(b);
-          sec(i);oyna(t.secimler.length===3);
+          sec(i);oyna(false);
           yerineOtur(bas, kok.querySelector('.kurulan-tekne .' + parcalar[i] + ' img'));
         };
         const b=buton(masa,['Gövde','Direk','Üçgen yelken'][i],parcaResmi(i),tak,'parca');
+        tekneParcalari[i]=b;
         surukle(b,()=>tekne.getBoundingClientRect(),tak);
       });
     } else {
-      metin=sozler[71];
-      const liman=buton(pano,'Deniz fenerine yanaş',glyph('ok'),yuzdur,'tekne-limani');
-      const yelken=buton(tekne,'Tekneyi yüzdür','',()=>ipucuHedefi(liman),'yelken-tut');
-      function yuzdur(){
-        if(kilit)return;
-        const bas = tekne.getBoundingClientRect();
-        tekne.style.transition='none';
-        tekne.style.translate='';
-        tekne.classList.add('limana-git');
-        const son = tekne.getBoundingClientRect();
-        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-          tekne.animate([{translate:(bas.left-son.left)+'px '+(bas.top-son.top)+'px'},{translate:'0 0'}],{duration:650,easing:'ease-out'});
-        }
-        tamam();
-      }
-      let parmak = -1, basX = 0, basY = 0;
-      yelken.onpointerdown = e => {
-        if (!e.isPrimary || e.button !== 0 || kilit) return;
-        parmak=e.pointerId; basX=e.clientX;basY=e.clientY;
-        yelken.setPointerCapture(parmak); sesiAc();
-      };
-      yelken.onpointermove = e => {
-        if(e.pointerId!==parmak)return;
-        tekne.style.translate=Math.max(-pano.clientWidth*.1,Math.min(pano.clientWidth*.63,e.clientX-basX))+'px '+Math.max(-pano.clientHeight*.18,Math.min(pano.clientHeight*.18,e.clientY-basY))+'px';
-      };
-      yelken.onpointerup = e => {
-        if(e.pointerId!==parmak)return;
-        parmak=-1;
-        const ulasti=tekne.getBoundingClientRect().right>=liman.getBoundingClientRect().left;
-        if(ulasti)yuzdur(); else tekne.style.translate='';
-      };
-      yelken.onpointercancel=()=>{parmak=-1;tekne.style.translate='';};
+      // Tekne tamam: kendi yelkeniyle karşıya geçer, ayrı bir "yanaş" düğmesi yok (14 Aralık).
+      metin=sozler[70];
+      const iskele = yolcu.getBoundingClientRect();
+      yolcu.classList.add('bindi','mutlu');tekne.prepend(yolcu);
+      yerineOtur(iskele, yolcu);
+      const bas = tekne.getBoundingClientRect();
+      tekne.style.transition='none';
+      tekne.classList.add('limana-git');
+      const son = tekne.getBoundingClientRect();
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
+        tekne.animate([{translate:(bas.left-son.left)+'px 0'},{translate:(bas.left-son.left)*.5+'px -3%',offset:.5},{translate:'0 0'}],{duration:2100,delay:600,fill:'backwards',easing:'ease-in-out'});
+      window.setTimeout(() => { if (oturum === tekneOturumu) tamam(); }, 2700);
     }
   } else if (k === 'sayi' && (n === 2 || n === 5 || (onceSaySonraPaylas && paylasmayaHazir))) {
     const pay = n < 5 ? 1 : n < 13 ? 2 : 3,
       kisi = n < 9 ? 2 : 3;
     metin = sozler[17];
+    // Sahne: ağaç altında piknik örtüsü (Sayı masası). Tabaklar örtüde, paylaştırılacak meyveler sepette, sepet çimende.
+    if (sahneTurAcik('piknik')) sahneTurKur('piknik');
     pano.classList.add('sofra');
-    if (!t.secimler.length) {
-      const tepsi = alan('piknik-secimi');
-      meyve.forEach((id, i) => {
-        const b = buton(tepsi, ['Elmalı piknik', 'Armutlu piknik', 'Mandalinalı piknik'][i], img(id), () => {
-          t.tarif = i;
-          kaydet(k);
-          oyunSesi('kutu');
-          yenile();
-        });
-        b.setAttribute('aria-pressed', String(id === meyveTuru));
-      });
-    }
     const tabaklar = Array.from({ length: kisi }, (_, i) => {
       const say = t.secimler.filter((x) => x === i).length;
       const b = buton(pano, 'Tabak ' + (i + 1), resimler(meyveTuru, say), () => ver(i), 'tabak');
@@ -5158,10 +5887,10 @@ function oyna(sesli = false) {
       } else yenile();
     }
     const kalan = pay * kisi - t.secimler.length;
-    const paylas = () => {
-      tabaklar[0].focus();
-      tabaklar.forEach(ipucuHedefi);
-    };
+    // Meyveye dokununca en boş tabağa gider; tabağa dokunmak ve sürüklemek de olur.
+    const enBos = () => tabaklar.map((_, i) => t.secimler.filter((x) => x === i).length).reduce((en, n, i, hepsi) => (n < hepsi[en] ? i : en), 0);
+    const paylas = () => ver(enBos());
+    elYeri = () => ({ nereden: masa.querySelector('.pay-meyvesi'), nereye: tabaklar[enBos()] });
     const sepet = document.createElement('div');
     sepet.className = 'sepet';
     masa.append(sepet);
@@ -5190,7 +5919,17 @@ function oyna(sesli = false) {
       [0, 2, 6, 9],
     ][(t.tekrar ?? 0) % 3][asama];
     metin = sozler[20];
+    // Sahne: Sayı Treni'nin pazar tezgâhı. Trendeki sayı (sayi-N-bekle) tezgâha gelir, tabelada rakamı; sepetlerden onunkini seçeriz.
+    const stEsle = sahneTurAcik('esle');
+    if (stEsle) sahneTurKur('esle'); else isteyenDost('ceren');
     pano.innerHTML = '<strong>' + hedefM + '</strong>';
+    if (stEsle && hedefM >= 1) {
+      const u = trenSayiKaynak['../../assets/matematik/tren/sayi-' + hedefM + '-bekle.webp'];
+      const sk = document.createElement('div');
+      sk.className = 'st-sayi-karakter';
+      sk.innerHTML = u ? '<img src="' + u + '" alt="" draggable="false">' : '<span class="st-yer" data-ad="sayi-' + hedefM + '-bekle"></span>';
+      kok.append(sk);
+    }
     if (t.secimler.length) {
       metin = 'Yeşil noktadan başla. Parmağınla rakamın yolunu izle.';
       pano.innerHTML = hedefM
@@ -5206,9 +5945,15 @@ function oyna(sesli = false) {
           t.cizim = { satir, nokta };
           kaydet(k);
         },
+        yanlisSesi,
       );
+      // El yolun başındaki yeşil noktadan birkaç adım ilerisine gider.
+      elYeri = () => ({ nereden: masa.querySelector('.yazi-uc'), nereye: masa.querySelector('.yazi-ileri') });
     } else {
       const farklar = [-1, 0, 1];
+      // Üç tabakta da meyveler aynı boyda: küçük elma "az", büyük elma "çok" sanılmasın. Boy, en dolu tabağa göre.
+      const enCok = hedefM === 0 ? 2 : hedefM + 1;
+      masa.dataset.cok = enCok <= 3 ? 'az' : enCok <= 6 ? 'orta' : 'cok';
       for (let i = 0; i < 3; i++) {
         const adet = hedefM === 0 ? (i + tur + asama + 2) % 3 : hedefM + farklar[(i + tur + asama) % 3];
         const b = buton(
@@ -5224,11 +5969,13 @@ function oyna(sesli = false) {
           },
           'tabak',
         );
+        if (adet === hedefM) elYeri = () => ({ nereden: b });
       }
     }
   } else if (k === 'sekil' && (n === 1 || n === 9)) {
     metin = sozler[5];
-    const parcalar = ['matematik/dikdortgen', 'matematik/daire', 'matematik/tas'];
+    const parcalar = ['matematik/dikdortgen', 'matematik/ay-tekeri', 'matematik/tas'];
+    isteyenDost('kino');
     const ad = ['Gövde', 'Tekerlek', 'Kare kabin'];
     const yerler = ['govde', 'arka-teker', 'on-teker', 'kabin'];
     const yerinParcasi = [0, 1, 1, 2];
@@ -5267,13 +6014,15 @@ function oyna(sesli = false) {
         yerineOtur(bas, kok.querySelector('.blok-araba .' + yerler[sira] + ' img'));
       };
       const b = buton(masa, ad[i], img(parcalar[i]), tak, 'parca');
-      surukle(b, () => araba.children[sira].getBoundingClientRect(), tak);
+      surukle(b, () => araba.getBoundingClientRect(), tak);
+      if (i === gereken) elYeri = () => ({ nereden: b, nereye: araba.children[sira] });
     });
   } else if (k === 'sekil' && [4, 5].includes(n)) {
     const kule = n === 4 ? [0, 1] : [3, 0, 1];
     const bloklar = n === 4 ? sekil : yeniBloklar;
     metin = sozler[21];
     pano.classList.add('insaat');
+    isteyenDost('kino');
     const bina = (ornek: boolean) => {
       const el = document.createElement('div');
       el.className = 'bina';
@@ -5297,6 +6046,7 @@ function oyna(sesli = false) {
         if (kilit) return;
         if (i !== kule[t.secimler.length]) {
           ipucu(b, sozler[49]);
+          ipucuHedefi(kat);
           return;
         }
         sec(i);
@@ -5312,6 +6062,7 @@ function oyna(sesli = false) {
         'parca',
       );
       surukle(b, () => yapi.getBoundingClientRect(), yerlestir);
+      if (i === kule[t.secimler.length]) elYeri = () => ({ nereden: b, nereye: kat });
     });
   } else if (k === 'sekil' && [2, 6, 10, 14].includes(n)) {
     const rotalar = [[0], [2], [1, 0], [2, 1, 0]],
@@ -5320,32 +6071,38 @@ function oyna(sesli = false) {
     const komut = ['Topu evin soluna koy.', 'Topu evin üstüne koy.', 'Topu evin sağına koy.'];
     metin = komut[konum];
     pano.classList.add('konum-masa');
-    pano.innerHTML = '<div class="minik-ev">' + img('canlan/ev') + '</div>';
+    // Sahne: Şekil evi'nin parkı. Oyun evi fonda; top çimende, çocuk sürükleyip evin soluna, çatısına ya da sağına koyar.
+    const stKonum = sahneTurAcik('konum');
+    if (stKonum) sahneTurKur('konum'); else isteyenDost('ceren');
+    const topResmi = stKonum ? stImg('sahne-park-top') : '<img draggable="false" alt="" src="' + parkTopu + '">';
+    // Penceresinden Kino bakan ev (Resim Yap'ın düz çizimi).
+    pano.innerHTML = '<div class="minik-ev">' + (yeniCizim('resim', 'ev-canli') ? yeniResim('resim', 'ev-canli', '', 'Kino evinde') : img('canlan/ev')) + '</div>';
     const hedefler = komut.map((ad, i) => buton(pano, ad, '', () => birak(i), 'yer-hedef yer-' + i));
     function birak(i: number) {
       if (kilit) return;
       if (i !== konum) {
-        ipucu(hedefler[i]);
+        ipucu(hedefler[i] ?? top, metin);
+        ipucuHedefi(hedefler[konum]);
         return;
       }
       sec(i);
       if (t.secimler.length === rota.length) {
-        hedefler[i].innerHTML = img(sekil[2]);
+        hedefler[i].innerHTML = topResmi;
         masa.replaceChildren();
         tamam();
       } else oyna(true);
     }
-    if (t.secimler.length) hedefler[t.secimler.at(-1)!].innerHTML = img(sekil[2]);
+    if (t.secimler.length) hedefler[t.secimler.at(-1)!].innerHTML = topResmi;
     const top = buton(
       masa,
       'Topu taşı',
-      img(sekil[2]),
-      () => {
-        hedefler[konum].focus();
-        soyle(metin);
-      },
+      topResmi,
+      () => { ipucuHedefi(hedefler[konum]); el?.simdi(); soyle(metin); },
       'parca',
     );
+    // İstenen yerde topun soluk gölgesi durur: ses kapalıyken de nereye konacağı bellidir.
+    hedefler[konum].innerHTML = '<span class="soluk-rakam">' + topResmi + '</span>';
+    elYeri = () => ({ nereden: top, nereye: hedefler[konum] });
     let j = -1;
     surukle(
       top,
@@ -5361,7 +6118,11 @@ function oyna(sesli = false) {
   } else if (k === 'sekil' && [3, 7, 11, 15].includes(n)) {
     const dizi = asama < 2 ? [0, 1, 2] : [0, 3, 1, 2];
     metin = sozler[22];
+    // Tohum yerinde hazır gelir: sıranın nereden başladığı görünür, çocuk sonrasını dizer.
+    if (!t.secimler.length) t.secimler.push(dizi[0]);
     const secim = dizi[t.secimler.length];
+    isteyenDost('ceren');
+    pano.classList.add('bitki-sirasi');
     dizi.forEach((v, i) => {
       const el = document.createElement('span');
       el.className =
@@ -5375,7 +6136,7 @@ function oyna(sesli = false) {
       const yap = () => {
         if (kilit) return;
         if (v !== secim) {
-          ipucu(b);
+          ipucu(b, metin);
           return;
         }
         sec(v);
@@ -5386,10 +6147,11 @@ function oyna(sesli = false) {
       };
       const b = buton(masa, 'Bitkinin gelişim resmi ' + v, img(id), yap, 'parca');
       surukle(b, hedef, yap);
+      if (v === secim) elYeri = () => ({ nereden: b, nereye: pano.querySelector('.sirada') });
     });
   } else if (k === 'olcu' && [2, 7, 11, 14].includes(n)) {
     const agirlik = [2, 3, 5, 6][asama];
-    metin = 'İki kefeyi dengele. Sağ kefeye taş ekle ya da sağdaki taşı geri al.';
+    metin = 'Terazinin iki tabağını dengele. Sağ tabağa taş ekle ya da sağdaki taşı geri al.';
     pano.classList.add('terazi');
     pano.innerHTML =
       '<div class="ayak">' +
@@ -5399,7 +6161,7 @@ function oyna(sesli = false) {
       '</div>';
     const kol = pano.querySelector<HTMLElement>('.kol')!;
     function kefeleriGoster() {
-      const egim = Math.max(-8, Math.min(8, (t.yer - agirlik) * 2));
+      const egim = Math.max(-8, Math.min(8, (t.yer - agirlik) * 4));
       kol.style.setProperty('--egim', egim + 'deg');
       sagTaslar.innerHTML = resimler(sekil[0], t.yer);
     }
@@ -5408,7 +6170,7 @@ function oyna(sesli = false) {
       el.className = 'kefe ' + (sagda ? 'sag' : 'sol');
       el.innerHTML = img('matematik/terazi-kefe') + '<span></span>';
       if (sagda) {
-        el.setAttribute('aria-label', 'Sağ kefeden bir taş al');
+        el.setAttribute('aria-label', 'Sağ tabaktan bir taş al');
         el.onclick = () => tasiDegistir(-1);
       } else el.lastElementChild!.innerHTML = resimler(sekil[0], agirlik);
       kol.append(el);
@@ -5424,6 +6186,11 @@ function oyna(sesli = false) {
       kaydet(k);
       oyunSesi('kutu');
       kefeleriGoster();
+      dengeBak();
+    }
+    function dengeBak() {
+      clearTimeout(timer);
+      if (t.yer === agirlik) timer = window.setTimeout(() => { if (t.yer === agirlik) tamam(ilkAciklama() ? sozler[46] : sozler[31 + agirlik]); }, 900);
     }
     const ekle = () => {
       if (kilit || t.yer >= 8) return;
@@ -5431,20 +6198,11 @@ function oyna(sesli = false) {
       tasiDegistir(1);
       yerineOtur(bas, sagTaslar.lastElementChild);
     };
-    const tas = buton(masa, 'Sağ kefeye taş ekle', img(sekil[0]), ekle, 'parca');
+    const tas = buton(masa, 'Sağ tabağa taş ekle', img(sekil[0]), ekle, 'parca');
     surukle(tas, () => pano.querySelector('.sag')?.getBoundingClientRect(), ekle);
-    const ok = buton(
-      kok,
-      'Teraziyi kontrol et',
-      glyph('ok'),
-      () => {
-        if (kilit) return;
-        // İlk terazide neden dengede olduğunu anlatır; ikincisinde iki kefedeki taş sayısını söyler.
-        if (t.yer === agirlik) tamam(ilkAciklama() ? sozler[46] : sozler[31 + agirlik]);
-        else ipucu(ok, sozler[52]);
-      },
-      'onay',
-    );
+    // Denge kurulunca kendiliğinden biter; ayrı onay düğmesi yok (14 Aralık).
+    elYeri = () => (t.yer === agirlik ? null : t.yer < agirlik ? { nereden: tas, nereye: pano.querySelector('.kefe.sag') } : { nereden: pano.querySelector('.kefe.sag') });
+    dengeBak();
   } else if (k === 'olcu' && [3, 6, 9, 15].includes(n)) {
     const enAz = asama % 2 === 1;
     metin = sozler[enAz ? 24 : 23];
@@ -5452,7 +6210,11 @@ function oyna(sesli = false) {
     kok.style.backgroundImage = 'url("' + url('matematik/manav-tezgahi') + '")';
     pano.classList.add('manav-raflari');
     masa.classList.add('manav-teslim');
+    // İsteyen dost sepetiyle bekler: çok acıkan Kino'nun sepeti büyük (en çok), minik Lokum'unki küçük (en az).
     masa.innerHTML = '<span class="manav-sepeti" aria-hidden="true">' + img('sef/piknik/sepet') + '</span>';
+    masa.classList.toggle('kucuk-sepet', enAz);
+    isteyenDost(enAz ? 'lokum' : 'kino');
+    fonaYerlestir(kok.querySelector<HTMLElement>('.oy-dost')!, 1262, 190, 400, 452);
     const ornek = enAz ? 0 : 2;
     // Son iki turda karşılaştırmadan önce üç rafın eksiğini çocuk tamamlar.
     const dagit = n >= 9 ? [1, 2, 0] : [];
@@ -5480,14 +6242,20 @@ function oyna(sesli = false) {
           if (idx === ornek) {
             b.classList.add('manav-secildi');
             adediOku(adetler[idx]);
+            // Seçilen rafın meyveleri dostun sepetine uçar.
+            const sepetI = masa.querySelector('.manav-sepeti')!, dolan = document.createElement('span');
+            dolan.className = 'manav-dolan';
+            sepetI.append(dolan);
+            b.querySelectorAll('img').forEach((m) => { const bas = m.getBoundingClientRect(); const y = m.cloneNode() as HTMLImageElement; dolan.append(y); (m as HTMLElement).style.visibility = 'hidden'; yerineOtur(bas, y); });
             tamam();
-          } else ipucu(b, sozler[48]);
+          } else { ipucu(b, sozler[48]); }
         },
         'sutun',
       );
       b.style.backgroundImage = 'url("' + url('matematik/manav-rafi') + '")';
       sutunlar.push(b);
     }
+    elYeri = () => (bekleyen.length ? { nereden: masa.querySelector('button'), nereye: sutunlar[bekleyen[0]] } : { nereden: sutunlar[[0, 1, 2].findIndex((i) => (i + tur + asama) % 3 === ornek)] });
     function yerlestir(i: number) {
       if (kilit || !bekleyen.length) return;
       if (i !== bekleyen[0]) {
@@ -5538,6 +6306,8 @@ function oyna(sesli = false) {
       const yuva = document.createElement('span');
       yuva.className = 'nota-yeri' + (i === t.secimler.length ? ' sirada' : '');
       if (i < t.secimler.length) yuva.innerHTML = img(lamba[t.secimler[i]]);
+      // Alt sıranın boş yerlerinde yukarıdakinin soluk gölgesi: ne isteneceği sözsüz de görünür.
+      else if (hazir) yuva.innerHTML = '<span class="soluk-rakam">' + img(lamba[t.secimler[i - uzunluk]]) + '</span>';
       partisyon.append(yuva);
     }
     function nota(i: number, yuva: Element) {
@@ -5552,15 +6322,11 @@ function oyna(sesli = false) {
       }
       clearTimeout(timer);
       susArtik();
-      masa.inert = true;
       const tok = oturum;
       let i = 0;
       function cal() {
         if (tok !== oturum || document.hidden || uygulamaArkada) return;
-        if (i >= Math.min(uzunluk, t.secimler.length)) {
-          masa.inert = false;
-          return;
-        }
+        if (i >= Math.min(uzunluk, t.secimler.length)) return;
         nota(t.secimler[i], partisyon.children[i]);
         i++;
         timer = window.setTimeout(cal, 650);
@@ -5578,6 +6344,7 @@ function oyna(sesli = false) {
             ipucu(b, sozler[60]);
             return;
           }
+          clearTimeout(timer);
           if (hazir && i !== t.secimler[t.secimler.length - uzunluk]) {
             ipucu(b);
             dinlet();
@@ -5616,9 +6383,12 @@ function oyna(sesli = false) {
       tamam(sozler[61]);
       return;
     }
-    if (t.secimler.length) {
-      buton(pano, 'Kendi sıranı dinle', glyph('play'), dinlet, 'beste-dinle');
-    }
+    ipucunuTekrarla = () => (t.secimler.length ? dinlet() : soyle(metin));
+    if (sesli) soyle(metin);
+    elYeri = () => {
+      const i = hazir ? t.secimler[t.secimler.length - uzunluk] : [0, 1, 2, 3].find((x) => !t.secimler.includes(x))!;
+      return masa.inert ? null : { nereden: masa.children[i], nereye: partisyon.children[t.secimler.length] };
+    };
   } else if (k === 'fener' && [3, 7, 11, 15].includes(n)) {
     // Her yaşın Fener sırası örüntüyle başlar (tur-sirasi.ts): ilk turda tanıtan, kısa örüntü.
     const ilkOyun = t.adim === 0;
@@ -5630,7 +6400,7 @@ function oyna(sesli = false) {
     const dizi = Array.from({length: motif.length * (minik || !asama ? 2 : 3)}, (_, i) => sembol(motif[i % motif.length]));
     const bosAdet = [1, 2, 2, 3][asama];
     const ilkBos = dizi.length - bosAdet;
-    metin = sozler[ilkOyun ? 77 : bosAdet === 1 ? 75 : 76];
+    metin = sozler[ilkOyun && ilk % lamba.length === 0 ? 77 : bosAdet === 1 ? 75 : 76];
     pano.classList.add('kus-partisyonu');
     masa.classList.add('muzik-tuslari');
     const sahneKusu = alan('muzik-kuklasi', '<span class="kukla-kusu"></span><span class="asili-fener">' + img('matematik/hatira-fener') + '</span><span class="cubuklu-kukla"></span>');
@@ -5641,7 +6411,7 @@ function oyna(sesli = false) {
     const hucreler: HTMLElement[] = [];
     for (let i = 0; i < dizi.length; i += motif.length) {
       const olcu = document.createElement('div');
-      olcu.className = 'nota-grubu';
+      olcu.className = 'nota-grubu tk-alan';
       pano.append(olcu);
       for (let j = 0; j < motif.length; j++) {
         const hucre = document.createElement('span');
@@ -5655,10 +6425,8 @@ function oyna(sesli = false) {
     }
     const token = oturum;
     let bekleyenSes: HTMLAudioElement | undefined;
-    function vurus(i: number) {
-      const nota = dizi[i];
-      pano.querySelector('.vurus')?.classList.remove('vurus');
-      hucreler[i].classList.add('vurus');
+    delete t.fenerMotifi;
+    function kuklayiOynat(nota: number) {
       kusSoyle(kus);
       sahneKusu.style.setProperty('--isik', renkler[nota]);
       kukla.innerHTML = img(lamba[nota]);
@@ -5666,6 +6434,12 @@ function oyna(sesli = false) {
         kukla.getAnimations().forEach(a => a.cancel());
         kukla.animate([{translate:'0 65%', rotate:'-8deg'}, {translate:'0 -3%', offset:.7}, {translate:'0 0', rotate:'0deg'}], { duration:330 });
       }
+    }
+    function vurus(i: number) {
+      const nota = dizi[i];
+      pano.querySelector('.vurus')?.classList.remove('vurus');
+      hucreler[i].classList.add('vurus');
+      kuklayiOynat(nota);
       fenerSesi(nota, i % motif.length === 0 ? .95 : .75);
     }
     function akisiKes() {
@@ -5679,7 +6453,7 @@ function oyna(sesli = false) {
       susArtik();
       if (final) { kilit = true; masa.inert = true; sahneKusu.classList.add('konser'); }
       const adet = final ? dizi.length : ilkOyun ? ilkBos : motif.length;
-      let sira = 0;
+      let sira = final ? Math.max(0, dizi.length - 2 * motif.length) : 0;
       function ilerle() {
         if (oturum !== token || document.hidden || uygulamaArkada) return;
         if (sira === adet) {
@@ -5725,6 +6499,10 @@ function oyna(sesli = false) {
       b.style.setProperty('--tus', renkler[nota]);
       surukle(b, () => pano.querySelector('.sirada')?.getBoundingClientRect(), yerlestir);
     });
+    elYeri = () => {
+      const nota = dizi[ilkBos + t.secimler.length];
+      return t.secimler.length >= bosAdet ? null : { nereden: masa.children[tuslar.indexOf(nota)], nereye: pano.querySelector('.sirada') };
+    };
     ipucunuTekrarla = ornek;
     if (t.secimler.length >= bosAdet) dinlet(true);
     else if (sesli) {
@@ -5739,18 +6517,16 @@ function oyna(sesli = false) {
       b = n === 8 ? 2 : n === 11 ? 3 : n === 12 ? 2 : 4,
       istenen = cikar ? a - b : a + b;
     metin = sozler[cikar ? 19 : 18];
+    // İki kasa masada yan yana, sayı kara tahtada; elmaları Kino bekliyor.
+    isteyenDost('kino');
+    masa.classList.add('iki-kasa');
+    pano.innerHTML = '<strong>' + (cikar ? istenen : a + ' + ' + b) + '</strong>';
     const sag = t.secimler.length,
       sol = cikar ? a - sag : a + sag;
     const kutu = document.createElement('div');
     kutu.className = 'meyve-kasa';
     kutu.innerHTML = resimler(meyve[0], sol);
-    pano.append(kutu);
-    if (cikar) {
-      const istek = document.createElement('span');
-      istek.className = 'siparis';
-      istek.textContent = String(istenen);
-      kutu.prepend(istek);
-    }
+    masa.append(kutu);
     const tasinacak = cikar ? sol : b - sag;
     const nesne = document.createElement('div');
     nesne.className = 'meyve-kasa ikinci';
@@ -5764,9 +6540,12 @@ function oyna(sesli = false) {
       if (!cikar && t.secimler.length === b) {
         adediOku(istenen);
         hedefKasa.insertAdjacentHTML('beforeend', img(meyve[0]));
+        pano.innerHTML = '<strong>' + a + ' + ' + b + ' = ' + istenen + '</strong>';
         kaynakKasa.replaceChildren();
         tamam();
       } else yenile();
+      // Kartta yazan kadar elma kalınca iş kendiliğinden biter; her taşımada kalan okunur.
+      if (cikar) adediOku(a - t.secimler.length);
     };
     kaynakKasa.querySelectorAll('img').forEach((el) => {
       const btn = buton(kaynakKasa, 'Bir elma taşı', el.outerHTML, aktar, 'meyve-tane');
@@ -5785,19 +6564,9 @@ function oyna(sesli = false) {
         surukle(dugme, () => kutu.getBoundingClientRect(), geri);
         el.remove();
       });
-      const onay = buton(
-        kok,
-        'Kalanı kontrol et',
-        glyph('ok'),
-        () => {
-          if (sol === istenen) {
-            adediOku(sol);
-            tamam();
-          } else ipucu(onay, sozler[53]);
-        },
-        'onay',
-      );
+      if (sol === istenen) timer = window.setTimeout(() => tamam(), 900);
     }
+    elYeri = () => ({ nereden: kaynakKasa.querySelector('.meyve-tane'), nereye: hedefKasa });
   } else if (k === 'sayi') {
     const hedefSayi = [1, 2, 3, 2, 3, 4, 5, 4, 5, 6, 7, 8, 7, 9, 9, 10][n],
       hazir = asama === 2 ? hedefSayi - 2 : asama === 3 ? 10 : 0,
@@ -5808,12 +6577,17 @@ function oyna(sesli = false) {
         ? 'Boncukların bir kısmı hazır. Her meyveye bir boncuk olacak kadar ekle.'
         : asama === 3
           ? 'Fazla boncukları geri kaydır. Her meyve için bir boncuk kalsın.'
-          : 'Her meyve için bir boncuğu sola kaydır. Bitince onayla.';
+          : 'Her meyve için bir boncuğu sola kaydır.';
     pano.classList.add('say-kumesi');
+    // Sahne: meyve bahçesi (Sayı masası). Meyveler ağacın dallarında asılı, sayma boncukları ağacın önündeki bankta.
+    if (sahneTurAcik('bahce')) sahneTurKur('bahce');
     const sayilanlar = new Set<HTMLButtonElement>();
     for (let i = 0; i < hedefSayi; i++) {
       const meyveDugmesi = buton(pano, (i + 1) + '. meyveyi say', img(meyveTuru), () => {
         if (kilit) return;
+        // Meyveye dokunmak da işi ilerletir: ona bir boncuk kayar.
+        const siradakiBoncuk = masa.querySelector<HTMLButtonElement>('.boncuk:not([data-solda])');
+        if (say < hedefSayi && siradakiBoncuk) { siradakiBoncuk.click(); return; }
         if (sayilanlar.size === hedefSayi) {
           sayilanlar.forEach(el => el.removeAttribute('data-sira'));
           sayilanlar.clear();
@@ -5879,6 +6653,7 @@ function oyna(sesli = false) {
         yap,
         'boncuk',
       );
+      b.toggleAttribute('data-solda', sol);
       b.style.left = (sol ? 2 + sira * 12 : 38 + sira * 12) + '%';
       surukle(
         b,
@@ -5898,11 +6673,7 @@ function oyna(sesli = false) {
         },
       );
     }
-    const ok = buton(
-      kok,
-      'Boncukları kontrol et',
-      glyph('ok'),
-      () => {
+    const kontrol = () => {
         if (kilit) return;
         if (say === hedefSayi) {
           if (boncukYanlisAdim !== t.adim) basardi(tekrarYolu(), hedefSayi);
@@ -5919,26 +6690,32 @@ function oyna(sesli = false) {
         } else {
           if (boncukYanlisAdim !== t.adim) { boncukYanlisAdim = t.adim; zorlandi(tekrarYolu(), hedefSayi); }
           const eksik = pano.querySelector('.say-meyvesi:not(.sayildi)');
-          const fazla = masa.querySelectorAll('.boncuk[aria-label="Bir boncuk geri al"]');
+          const fazla = masa.querySelectorAll('.boncuk[data-solda]');
           const hedef = say < hedefSayi ? eksik : fazla[hedefSayi];
           if (hedef) ipucuHedefi(hedef);
-          ipucu(ok);
+          ipucu(masa);
           soyle(
             say < hedefSayi
               ? 'Bir daha bak. Meyvelerin hepsine boncuk ayırdın mı?'
               : 'Boncuklar meyvelerden fazla. Bir kısmını geri kaydır.',
           );
         }
-      },
-      'onay',
-    );
+    };
+    // Ayrı onay yok: her meyvenin boncuğu olunca biter, fazla kayınca boncuklar sallanır.
+    if (t.secimler.length && say === hedefSayi) timer = window.setTimeout(kontrol, 700);
+    else if (t.secimler.length && say > hedefSayi && asama !== 3) timer = window.setTimeout(kontrol, 700);
+    elYeri = () => (say < hedefSayi ? { nereden: masa.querySelector('.boncuk:not([data-solda])'), nereye: pano.querySelector('.say-meyvesi:not(.sayildi)') }
+      : say > hedefSayi ? { nereden: [...masa.querySelectorAll('.boncuk[data-solda]')].at(-1), nereye: [...masa.querySelectorAll('.boncuk:not([data-solda])')].at(-1) ?? masa } : null);
   } else if (k === 'sekil') {
     // Şekil örüntüsü (tur 8, 12, 13): dizinin başı hazır, çocuk aynı düzeni sürdürür.
     const parcalar = yeniBloklar;
     const ilk = (tur + cesit + 3) % parcalar.length;
     const ikinci = (ilk + 1) % parcalar.length;
-    const seq = asama === 2 ? [ilk, ikinci, ilk, ikinci] : [ilk, ilk, ikinci, ilk, ilk, ikinci];
-    const sabit = asama === 2 ? 2 : 3,
+    // Düzen ekranda iki kez görünür (A B A B), çocuk son ikiliyi koyar.
+    const seq = asama === 2 ? [ilk, ikinci, ilk, ikinci, ilk, ikinci] : [ilk, ilk, ikinci, ilk, ilk, ikinci];
+    isteyenDost('ceren');
+    pano.classList.add('uzun-dizi');
+    const sabit = asama === 2 ? 4 : 3,
       ind = sabit + t.secimler.length;
     metin = sozler[6];
     seq.forEach((v, j) => {
@@ -5959,6 +6736,11 @@ function oyna(sesli = false) {
       ? 'İki kurdeleyi uç uca ölç. Boşluk bırakmadan taşlarını diz.'
       : 'Kurdeleyi baştan sona eşit taşlarla ölç.';
     pano.classList.add('cetvel');
+    // Sahne: Ölçü tezgâhının dere kenarı. Kalas derenin üstünde; çocuk kıyıdaki yığından eşit basamak taşlarını kalasın
+    // üstüne dizer, kalas ölçülünce top karşıya yuvarlanır.
+    const stOlc = sahneTurAcik('olc');
+    if (stOlc) sahneTurKur('olc');
+    const tasResmi = stOlc ? stImg('sahne-dere-tas') : img(sekil[0]);
     const top = document.createElement('span');
     top.className = 'kopru-topu';
     top.innerHTML = img(sekil[2]);
@@ -5974,7 +6756,7 @@ function oyna(sesli = false) {
           '<i class="' +
           (i < t.secimler.length ? 'var' : '') +
           '">' +
-          (i < t.secimler.length ? img(sekil[0]) : '') +
+          (i < t.secimler.length ? tasResmi : '') +
           '</i>',
       ).join('') +
       '</div>';
@@ -5985,14 +6767,14 @@ function oyna(sesli = false) {
         const sonTas = pano.querySelector('.taslar i:not(.var)');
         if (sonTas) {
           sonTas.classList.add('var');
-          sonTas.innerHTML = img(sekil[0]);
+          sonTas.innerHTML = tasResmi;
         }
         pano.classList.add('kopru-tamam');
         // İlk ölçüde taşın birim olduğunu anlatır; ikincisinde ölçünün sonucunu (kaç taş) söyler.
         tamam(ilkAciklama() ? sozler[45] : sozler[31 + uzun]);
       } else yenile();
     };
-    const b = buton(masa, 'Bir ölçü taşı yerleştir', img(sekil[0]), yap, 'parca');
+    const b = buton(masa, 'Bir ölçü taşı yerleştir', tasResmi, yap, 'parca');
     pano.querySelector('.taslar')!.append(top);
     const siradaki = pano.querySelector<HTMLElement>('.taslar i:not(.var)')!;
     siradaki.classList.add('olcu-hedefi');
@@ -6040,7 +6822,8 @@ function oyna(sesli = false) {
         if (dinliyor || kilit) return;
         if (seq[t.secimler.length] !== i) {
           ipucu(b);
-          goster();
+          // Yanlışta yalnız sıradaki fener yeniden yanar; çocuk hemen sürdürür.
+          goster(undefined, true);
           return;
         }
         masa.querySelector('.yankila')?.classList.remove('yankila');
@@ -6061,7 +6844,7 @@ function oyna(sesli = false) {
     }
     gosterge();
     let gosterim = 0;
-    function goster(anlatim?: string) {
+    function goster(anlatim?: string, yalnizSiradaki = false) {
       const buGosterim = ++gosterim;
       clearTimeout(timer);
       gosterge();
@@ -6069,7 +6852,7 @@ function oyna(sesli = false) {
       masa.inert = true;
       masa.classList.remove('sende');
       let i = 0;
-      const kalan = seq.slice(t.secimler.length);
+      const kalan = seq.slice(t.secimler.length, yalnizSiradaki ? t.secimler.length + 1 : undefined);
       const siradaki = () => {
         if (oturum !== token || buGosterim !== gosterim || document.hidden || uygulamaArkada) return;
         if (i === kalan.length) {
@@ -6078,11 +6861,15 @@ function oyna(sesli = false) {
           masa.inert = false;
           masa.classList.add('sende');
           if (minik) masa.children[kalan[0]]?.classList.add('yankila');
-          if (!t.secimler.length && n < 2) soyle(sozler[55]);
+          if (!t.secimler.length && !yalnizSiradaki) soyle(sozler[55]);
           return;
         }
-        yak(kalan[i++]);
-        timer = window.setTimeout(siradaki, minik ? 1050 : dortYas ? 900 : 800);
+        const no = t.secimler.length + i, v = kalan[i++];
+        yak(v);
+        // Yanan fenerin soluk izi alttaki dairesinde kalır.
+        const iz = sira.children[no];
+        if (iz && no >= t.secimler.length) iz.innerHTML = '<span class="soluk-rakam">' + img(lamba[v]) + '</span>';
+        timer = window.setTimeout(siradaki, minik ? 1150 : dortYas ? 1050 : 900);
       };
       if (anlatim) soyle(anlatim);
       const kayit = anlatim ? ses : undefined;
@@ -6093,21 +6880,21 @@ function oyna(sesli = false) {
             return;
           basladi = true;
           clearTimeout(timer);
-          timer = window.setTimeout(siradaki, 350);
+          timer = window.setTimeout(siradaki, 100);
         };
-        kayit.addEventListener('ended', baslat, { once: true });
-        kayit.addEventListener('error', baslat, { once: true });
-        timer = window.setTimeout(baslat, 6500);
+        // Söz bitmeden gösterim başlar: çocuk kilitli kartlara bakıp beklemez.
+        timer = window.setTimeout(baslat, 1200);
       } else timer = window.setTimeout(siradaki, 450);
     }
     ipucunuTekrarla = () => {
       if (!kilit) {
-        goster(sozler[56]);
+        goster();
       }
     };
+    elYeri = () => (dinliyor ? null : { nereden: masa.children[seq[t.secimler.length]] });
     goster(sesli ? metin : undefined);
   }
-  if (k !== 'fener' && n < 5 && !masa.classList.contains('yazim')) {
+  if (!elYeri && k !== 'fener' && !masa.classList.contains('yazim')) {
     const yuva = pano.querySelector('.sirada');
     const kalip = yuva?.querySelector('img')?.src;
     const eslesen =
@@ -6121,9 +6908,11 @@ function oyna(sesli = false) {
       masa.querySelector('.pay-meyvesi') ||
       (pano.classList.contains('terazi') && masa.querySelector('.parca'));
     const yer = yuva || tabak || pano.querySelector('.kefe.sag');
-    if (nesne && yer) hareketIpucu(nesne, yer);
+    if (nesne && yer) elYeri = () => ({ nereden: nesne, nereye: yer });
   }
-  if (sesli && !ipucunuTekrarla) soyle(metin);
+  elBasla();
+  // Turun kendi başlattığı söz baştan başlatılmaz (yoksa yönerge yarıda kesiliyordu).
+  if (sesli && !ipucunuTekrarla && !(sonSoylenen === metin && konusuyor())) soyle(metin);
 }
 window.addEventListener('pagehide', () => {
   boncukSesiniKes();
@@ -6136,9 +6925,12 @@ function duraklamayiGuncelle() {
   const bekle = document.hidden || uygulamaArkada || dikTelefon.matches;
   if (duraklatildi === bekle) return;
   duraklatildi = bekle;
+  dominoDuraklat?.(bekle);
   if (bekle) {
     oturum++;
-    if (sahne === 'tangram' || sahne === 'misket' || sahne === 'ceren') { sahneyiKapat?.(); sahneyiKapat=undefined; }
+    if (sahne === 'tangram' || sahne === 'misket' || sahne === 'ceren' || sahne === 'oyun' && kok.querySelector('.fm-sahne')) {
+      sahneyiKapat?.(); sahneyiKapat=undefined;
+    }
     boncukSesiniKes();
     clearTimeout(timer);
     clearTimeout(yardimSaati);
@@ -6152,7 +6944,7 @@ function duraklamayiGuncelle() {
   } else if (sahne === 'kule') {
     kuleTuru();
   } else if (sahne === 'ceren') {
-    cerenDersiniAc();
+    dersiSurdur?.();
   } else if (sahne === 'oyun') {
     if (durum[k].adim === sonu(k)) hatirayiGoster();
     else oyna(true);
@@ -6179,5 +6971,5 @@ window.addEventListener('pageshow', (e) => {
   }
 });
 
-menu();
+if (TEST_KIPI && new URLSearchParams(location.search).get('bilmece') === 'ac') bilmeceAc(); else menu();
 duraklamayiGuncelle();

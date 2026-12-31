@@ -84,7 +84,10 @@ describe('Sayı masası · Hızlı Gözler (anlık sayılama)', () => {
     for (const yol of YOLLAR) {
       const sira = SIRALAR[yol].sayi;
       expect(sira.filter((n) => turTuru('sayi', n) === 'hizli').length).toBeGreaterThanOrEqual(1);
-      expect(sira.slice(0, 2).map((n) => turTuru('sayi', n))).toEqual(['say', 'paylas']);
+      const turler = sira.map((n) => turTuru('sayi', n));
+      expect(turler.indexOf('hizli')).toBeGreaterThan(turler.indexOf('paylas'));
+      // 14 Aralık: 2–4 yaşta masa Kino ile Lokum'a paylaştırarak açılır (nedeni belli iş); karaktersiz boncuk turu başta değil.
+      expect(turler.slice(0, 2)).toEqual(yol === 'bes' ? ['say', 'paylas'] : ['paylas', 'hizli']);
     }
     // Doğru rakam seçeneklerde farklı konumlara düşer.
     const konumlar = new Set([0, 1, 2].map((i) => secenekler('dort', 3, i).indexOf(3)));

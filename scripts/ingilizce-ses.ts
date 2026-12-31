@@ -7,6 +7,10 @@
  *   --unite a,b     ünitelerin kelime sesleri          --ortak        Polly / Ceren / Kino ortak sözleri
  *   --id x,y        yalnız bu kayıtlar                  --efekt        ünitenin hayvan / taşıt sesleri
  *   --yeniden       var olan kaydı da yeniden üret      --kuru         üretmeden liste ve harf sayısı
+ *   --deney-defter  Deneyler'in defter ve dolap sözleri (--cikti assets/deney/defter/ses ile)
+ *   --dost          dost karakterlerin sohbet kayıtları (Kino, Ceren, oyun ve hediye bölümleri)
+ *   --ciftlik       Kino'nun Çiftliği: Polly'nin hayvan cümleleri ve Kino'nun sözleri (her cümle ayrı istek)
+ *   --harita        canlanan ada haritası: Polly'nin dürbün sözleri (sıradaki ada, ders, aşama sevinci)
  *   --stt           kayıtları yazıya çevirip söylenen sözü doğrula (İngilizce ve Türkçe)
  *   --cikti klasor  başka klasöre yaz (ses seçmesi)     --polly kimlik Polly için başka ses dene
  *   --neseli        Polly daha neşeli okur (seçmedeki B adayı)
@@ -22,6 +26,7 @@
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import { hesapSesi } from './ses-hesabi';
+import { HIZ, olc, type Olcum } from './ses-olc';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -35,13 +40,17 @@ import { agacEviSesMetinleri } from '../ingilizce/src/agac-evi-veri';
 import { bilmeceSesMetinleri } from '../ingilizce/src/adimlar/bilmece-veri';
 import { yerlestirSesMetinleri } from '../ingilizce/src/adimlar/yerlestir-veri';
 import { canlandirSesMetinleri } from '../ingilizce/src/adimlar/canlandir-veri';
+import { kullanSesMetinleri } from '../ingilizce/src/adimlar/kullan-veri';
 import { ovalaSesMetinleri } from '../ingilizce/src/adimlar/ovala-veri';
 import { sohbetSesMetinleri } from '../ingilizce/src/sohbet-veri';
+import { dostSesMetinleri } from '../ingilizce/src/dost-veri';
+import { ciftlikSesMetinleri } from '../ingilizce/src/ciftlik-veri';
+import { haritaSesMetinleri } from '../ingilizce/src/harita-veri';
+import { defterSesMetinleri } from '../deney/src/defter/sozler';
 import { masal2SesMetinleri } from '../ingilizce/src/adimlar/masal2-veri';
 
 const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ffmpeg: string = createRequire(import.meta.url)('ffmpeg-static');
-const HIZ = 44100;
 const API = 'https://api.elevenlabs.io/v1';
 
 const arg = process.argv.slice(2).filter((a) => a !== '--');
@@ -78,34 +87,6 @@ function pcm(mp3: Buffer): Float32Array {
   const ham = ff(['-i', 'pipe:0', '-ac', '1', '-ar', String(HIZ), '-f', 'f32le', 'pipe:1'], mp3);
   return new Float32Array(ham.buffer, ham.byteOffset, Math.floor(ham.byteLength / 4));
 }
-const db = (x: number) => 20 * Math.log10(Math.max(x, 1e-9));
-
-interface Olcum { bas: number; son: number; konusmaMs: number; toplamMs: number; tepe: number; rmsDb: number; enUzunSusmaMs: number }
-
-/** 5 ms'lik karelerle konuşmanın başladığı ve bittiği yer; arada en uzun susma */
-function olc(x: Float32Array): Olcum {
-  const kare = Math.round(HIZ * 0.005);
-  const n = Math.floor(x.length / kare);
-  const rms = new Float32Array(n);
-  let tepe = 0;
-  for (let i = 0; i < n; i++) {
-    let t = 0;
-    for (let j = 0; j < kare; j++) { const v = x[i * kare + j]; t += v * v; if (Math.abs(v) > tepe) tepe = Math.abs(v); }
-    rms[i] = Math.sqrt(t / kare);
-  }
-  const enYuksek = rms.reduce((a, b) => Math.max(a, b), 0);
-  const esik = Math.max(0.0012, enYuksek * 0.015);
-  let ilk = -1, sonKare = -1, susma = 0, enUzun = 0;
-  for (let i = 0; i < n; i++) {
-    if (rms[i] > esik) { if (ilk < 0) ilk = i; else enUzun = Math.max(enUzun, susma); sonKare = i; susma = 0; } else if (ilk >= 0) susma++;
-  }
-  if (ilk < 0) throw new Error('kayıt sessiz');
-  const bas = ilk * kare, son = Math.min(x.length, (sonKare + 1) * kare);
-  let t = 0;
-  for (let i = bas; i < son; i++) t += x[i] * x[i];
-  return { bas, son, konusmaMs: Math.round(((son - bas) / HIZ) * 1000), toplamMs: Math.round((x.length / HIZ) * 1000), tepe, rmsDb: db(Math.sqrt(t / Math.max(1, son - bas))), enUzunSusmaMs: enUzun * 5 };
-}
-
 /** Baş ve sondaki fazla sessizliği al (ünsüzleri yememek için pay bırak), düzeyi eşitle, mp3 yap */
 function isle(x: Float32Array, o: Olcum, hedefDb = -19, tavanDb = -1.5): { mp3: Buffer; x: Float32Array } {
   const bas = Math.max(0, o.bas - Math.round(HIZ * 0.045)), son = Math.min(x.length, o.son + Math.round(HIZ * 0.11));
@@ -184,7 +165,10 @@ interface Ayar { etiket: string; kararlilik: number; stil: number; benzerlik?: n
  * Etiket seçimi önemli: "[clearly]" boğaz temizleme sesi olarak yorumlandı; yalnız aşağıdaki denenmiş etiketler kullanılır.
  */
 /** Yavaş söyleyiş için sırayla denenen yönlendirmeler (bir kelime ilkinde bozuk çıkarsa sonraki denenir) */
-const YAVAS_ETIKETLERI = ['[slowly] ', '[very slowly, stretching the word] ', '[speaking slowly and gently] ', '[slowly, pronouncing every sound] ', '[slowly and clearly, like a teacher] '];
+// 25 Aralık 2026: "[speaking slowly and gently]" sesi fısıltıya kaydırıyordu (YR-34), çıktı; öğretmen tonu başa alındı.
+const YAVAS_ETIKETLERI = ['[slowly and clearly, like a teacher] ', '[slowly, pronouncing every sound] ', '[slowly] ', '[very slowly, stretching the word] '];
+/** Söylenişi yazımından farklı sözler: motora bu yazılır, uygulamadaki metin değişmez */
+const OKUNUS: Record<string, string> = { 'en/sh-ceren-merhaba': "Hello! I'm your teacher, Jeren." };
 function ayar(s: SesMetni, deneme: number): Ayar {
   // klon karakterler İngilizce konuşurken: kendi sesine sadık, neşeli
   if (s.dil === 'en' && (s.kim === 'mino' || s.kim === 'zipzip' || s.kim === 'lokum')) return { etiket: deneme === 0 ? '' : '[cheerfully] ', kararlilik: 0.45, stil: 0.35, benzerlik: 0.85 };
@@ -193,7 +177,7 @@ function ayar(s: SesMetni, deneme: number): Ayar {
     // --neseli: Polly seçmesindeki B adayının ayarı (aynı ses, daha neşeli ve oyuncu)
     if (bayrak('neseli')) return { etiket: deneme === 0 ? '[cheerful, playful] ' : '[cheerful] ', kararlilik: 0.45, stil: 0.45 };
     // seçmede Barış'ın dinleyip beğendiği ayar (kararlılık 0,5 · stil 0,3); ilk deneme bozuk çıkarsa sakin etiketle yeniden
-    return { etiket: deneme === 0 ? '' : '[calmly and clearly] ', kararlilik: 0.5, stil: 0.3 };
+    return { etiket: ['', '[calmly and clearly] ', '[slowly and clearly, like a teacher] '][deneme], kararlilik: 0.5, stil: 0.3 };
   }
   // Kino: çizgi filmlerdeki ayar (İtfaiye filmi; Barış 18 Kasım: Kino'nun sesi filmdeki)
   if (s.kim === 'kino') return { etiket: '', kararlilik: 0.47, stil: 0.3, benzerlik: 0.85 };
@@ -205,7 +189,7 @@ async function seslendir(s: SesMetni, a: Ayar, sesKimligi: string): Promise<Buff
 }
 async function seslendirBir(s: SesMetni, a: Ayar, sesKimligi: string): Promise<Buffer> {
   const govde: Record<string, unknown> = {
-    text: a.etiket + s.metin,
+    text: a.etiket + (OKUNUS[s.id] ?? s.metin),
     model_id: 'eleven_v4',
     language_code: s.dil,
     voice_settings: { stability: a.kararlilik, similarity_boost: a.benzerlik ?? 0.8, style: a.stil, use_speaker_boost: true },
@@ -224,6 +208,9 @@ interface Satir { id: string; kim: string; metin: string; konusmaMs: number; sin
 async function kayitUret(s: SesMetni, normalMs?: number): Promise<Satir> {
   const sesKimligi = bayrak('ceren-en') && s.dil === 'en' ? SES_KIMLIGI.ceren : SES_KIMLIGI[s.kim];
   const [enAz, enCok] = sureSiniri(s);
+  // yalnız yavaş kayıt yenileniyorsa ölçü, klasördeki normal kayıttır
+  const normalDosya = path.join(KOK, 'assets/ingilizce/ses', `${s.id.replace(/-yavas$/, '')}.mp3`);
+  if (s.yavas && !normalMs && fs.existsSync(normalDosya)) normalMs = olc(pcm(fs.readFileSync(normalDosya))).konusmaMs;
   const altSinir = s.yavas && normalMs ? Math.max(enAz, Math.round(normalMs * 1.35)) : enAz;
   let enIyi: { satir: Satir; mp3: Buffer; agiz: string; puan: number } | undefined;
   for (let deneme = 0; deneme < (s.yavas ? YAVAS_ETIKETLERI.length : 3); deneme++) {
@@ -236,7 +223,7 @@ async function kayitUret(s: SesMetni, normalMs?: number): Promise<Satir> {
     if (o.konusmaMs > enCok) uyari.push(`uzun (${o.konusmaMs} ms > ${enCok})`);
     if (o.tepe >= 0.995) uyari.push('tepe kırpılmış');
     if (o.bas < HIZ * 0.004) uyari.push('başı kesik olabilir');
-    if (x.length - o.son < HIZ * 0.004) uyari.push('sonu kesik olabilir');
+    if (x.length - o.son < HIZ * 0.03) uyari.push('sonu kesik olabilir');
     let yazi: string | undefined;
     if (bayrak('stt')) {
       yazi = await yaziyaCevir(ham, s.dil);
@@ -284,7 +271,6 @@ const EFEKT_TARIFI: Record<string, string> = {
   truck: 'A big truck horn, two short deep honks, clean recording, no background noise',
   rocket: 'A toy rocket launching, rising whoosh, clean recording, no background noise',
   chicken: 'A hen clucking, bok bok bok bagawk, close-up, clean recording, no background noise',
-  pig: 'A pig oinking three times, friendly oink oink, close-up, clean recording, no background noise',
   snake: 'A snake hissing once, soft long hiss, close-up, clean recording, no background noise',
   lion: 'A lion roaring once, friendly cartoon-like roar, not scary, clean recording, no background noise',
   monkey: 'A monkey chattering happily, ooh ooh aah aah, clean recording, no background noise',
@@ -406,9 +392,17 @@ async function calistir() {
   let istenen: SesMetni[] = bayrak('hayvanlar') ? EK_HAYVANLAR.flatMap(kelimeSesleri) : bayrak('ileri')
     ? [...ortakSesler2(), ...uniteler.flatMap(ilerisiSesleri)]
     : [...(bayrak('ortak') ? [...ortakSesler(), ...ekSesler()] : []), ...uniteler.flatMap(uniteSesleri)];
+  // --dost: dost karakterlerin sohbet kayıtları (Kino ve Ceren'in sohbeti, oyun ve hediye bölümleri; 25 Kasım 2026)
+  if (bayrak('dost')) istenen = [...sohbetSesMetinleri(), ...dostSesMetinleri()];
+  // --deney-defter: Deneyler'in Deney Defteri ve Parça Dolabı sözleri (Ceren, Kino; Türkçe); --cikti assets/deney/defter/ses ile
+  if (bayrak('deney-defter')) istenen = defterSesMetinleri();
+  // --ciftlik: Kino'nun Çiftliği (1.2 planı madde 3; 26 Kasım 2026)
+  if (bayrak('ciftlik')) istenen = ciftlikSesMetinleri();
+  // --harita: canlanan ada haritası (1.2 planı madde 2; 26 Kasım 2026)
+  if (bayrak('harita')) istenen = haritaSesMetinleri();
   const idler = liste('id');
   if (idler.length) {
-    const hepsi = [...ortakSesler(), ...ekSesler(), ...UNITELER.flatMap(uniteSesleri), ...ortakSesler2(), ...UNITELER.flatMap(ilerisiSesleri), ...EK_HAYVANLAR.flatMap(kelimeSesleri), ...saklambacSesMetinleri(), ...evdeSesMetinleri(), ...adaOyunuSesMetinleri(), ...agacEviSesMetinleri(), ...abcSesMetinleri(), ...trenSesMetinleri(), ...bilmeceSesMetinleri(), ...yerlestirSesMetinleri(), ...canlandirSesMetinleri(), ...ovalaSesMetinleri(), ...masal2SesMetinleri(), ...sohbetSesMetinleri()];
+    const hepsi = [...ortakSesler(), ...ekSesler(), ...UNITELER.flatMap(uniteSesleri), ...ortakSesler2(), ...UNITELER.flatMap(ilerisiSesleri), ...EK_HAYVANLAR.flatMap(kelimeSesleri), ...saklambacSesMetinleri(), ...evdeSesMetinleri(), ...adaOyunuSesMetinleri(), ...dostSesMetinleri(), ...ciftlikSesMetinleri(), ...haritaSesMetinleri(), ...defterSesMetinleri(), ...agacEviSesMetinleri(), ...abcSesMetinleri(), ...trenSesMetinleri(), ...bilmeceSesMetinleri(), ...yerlestirSesMetinleri(), ...canlandirSesMetinleri(), ...ovalaSesMetinleri(), ...kullanSesMetinleri(), ...masal2SesMetinleri(), ...sohbetSesMetinleri()];
     istenen = idler.map((id) => { const s = hepsi.find((x) => x.id === id); if (!s) throw new Error(`bilinmeyen kayıt: ${id}`); return s; });
   }
   if (deger('kim')) istenen = istenen.filter((s) => s.kim === deger('kim'));

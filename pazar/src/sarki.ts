@@ -6,6 +6,8 @@
  * ritme alkışlar (pazarda mikrofon yok; vuruşa yakın dokunuş parıltı + meyve zıplaması, ceza yok, geçme koşulu yok).
  */
 import SARKI_SESI from '../../assets/muzik/pazar-sozlu.mp3?url';
+import ENSTRUMANTAL from '../../assets/muzik/pazar-sozsuz.mp3?url';
+import { ingilizce } from '../../src/dil';
 import { efekt } from '../../src/audio/ses';
 import { KayitCalar, sozleEsle, vurusaYakin } from '../../src/audio/sarki-kayit';
 import type { Mino } from '../../src/mino/mino';
@@ -39,7 +41,14 @@ export function pazarSarkisi(p: { tezgah: HTMLElement; yazi: HTMLElement; ekran:
   // karaoke: balonda o anki satır, heceler sırayla yanar
   const eskiYazi = p.yazi.textContent;
   // heceler sözlerin yazımıyla (Mino’nun, virgüller); kelimeler bölünmeden satır atlar
-  const yazim = sozleEsle(PAZAR_SOZ, T.heceler.map((x) => x.hece));
+  // İngilizce sayımda da sözcükler ilgili meyve zıplarken yanar.
+  const yazim = ingilizce()
+    ? sozleEsle(
+      ['One apple, two pears', 'Three strawberries, four grapes', 'At Mino’s market', 'Come along and count with us'],
+      ['One', 'ap', 'ple', 'tw', 'o', 'pear', 's', 'Three', 'straw', 'berries', 'fo', 'ur', 'grape', 's',
+       'At', 'Mi', 'no', 's', 'mar', 'ket', 'Come', 'a', 'long', 'and', 'count', 'with', 'us'],
+    )
+    : sozleEsle(PAZAR_SOZ, T.heceler.map((x) => x.hece));
   const heceEl = yazim.map((y) => h('span.pz-hece', {}, y.yazi));
   let satir = -1;
   const satirGoster = (s: number) => {
@@ -68,7 +77,7 @@ export function pazarSarkisi(p: { tezgah: HTMLElement; yazi: HTMLElement; ekran:
   let isabet = 0;
   let sonVurus = -1;
   const calar = new KayitCalar({
-    url: SARKI_SESI,
+    url: ingilizce() ? ENSTRUMANTAL : SARKI_SESI,
     tablo: T,
     yedekNota: (x) => efekt.nota(Math.max(0, Math.round((x.midi - 60) / 2))),
     onHece: (i) => {

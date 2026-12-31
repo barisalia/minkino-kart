@@ -10,6 +10,11 @@
 //  6 · Mega zincir: hepsi bir arada, iki ekran genişliğinde; sonunda çan kulesi (mega.ts).
 import { n, TOP_R, type BolumTanimi, type Dogru, type Dunya, type Kutu, type Mekanizma, type Nokta, type Top, type Yas } from './motor';
 import { Degirmen, Huni, Kaykay, Koruk, Musluk, Trambolin, Yay, YuzeyParca } from './mekanizmalar';
+import { MUTFAK_ILK, MUTFAK_SON, mutfakBolumu } from './mutfak';
+import { BAHCE_ILK, BAHCE_SON, bahceBolumu } from './bahce';
+import { CATI_ILK, CATI_SON, catiBolumu } from './cati';
+import { SERBEST_NO, serbestBolumu, serbestFon, serbestYerlesim } from './serbest-model';
+import { ikinciHalBolumu, ikinciHalMi, tabanNo } from './ikinci-hal';
 
 const R = TOP_R;
 export const FON = { w: 1672, h: 941 } as const;
@@ -77,7 +82,7 @@ function bolum1(): Bolum {
 // ----- 2 · Kaykay: iki masa, aralarında boşluk (x 1100…1200); karşı masada üç domino ve zil -----
 export const B2 = {
   masaA: 1100, masaB: 1200,
-  rampa: { kutu: K(440, 356, 280, 210), yuzey: [n(448, 366), n(700, 560)] as Dogru },
+  rampa: { kutu: K(425, 355, 284, 252), yuzey: [n(448, 366), n(700, 560)] as Dogru },
   kaykay: { kutu: K(700, 600, 200, 90), guverte: { y: 642, sol: 12, sag: 188 } },
   takoz: { kutu: K(1040, 630, 56, 60), yuzey: [[n(1042, 690), n(1042, 640)], [n(1042, 640), n(1094, 640)]] as Dogru[] },
   ucus: { hedef: n(1228, 640), sure: 0.5 },
@@ -105,7 +110,7 @@ function bolum2(): Bolum {
 // ----- 3 · Yay ve pota -----
 export const B3 = {
   /** İki eğimli rampa: önce yatık, sonra kabın soluna dik iner (top kaba düşer). */
-  rampa: { kutu: K(440, 356, 360, 170), yuzey: [n(448, 366), n(700, 438)] as Dogru, dik: [n(700, 438), n(772, 492)] as Dogru },
+  rampa: { kutu: K(435, 359, 343, 183), yuzey: [n(448, 366), n(670, 421)] as Dogru, dik: [n(670, 421), n(772, 500)] as Dogru },
   yay: { kutu: K(740, 470, 170, 220), kap: { sol: 792, sag: 852, dip: 545 } },
   /** Pota: çember x 920…1020 (y 372); direk ve pano x 1050 (y 120…690). Ağ direğin altından sağa, kanalın başına. */
   pota: { kutu: K(890, 120, 200, 400), cember: { sol: 920, sag: 1020, y: 372 }, direk: [n(1050, 120), n(1050, 690)] as Dogru, ag: n(970, 440), cikis: n(1090, 480) },
@@ -255,9 +260,9 @@ export const B6 = {
   huniKanal: [n(985, 590), n(1190, 612)] as Dogru,
   kaykay: { kutu: K(1200, 600, 200, 90), guverte: { y: 642, sol: 12, sag: 188 } },
   takoz: { kutu: K(1700, 630, 56, 60), yuzey: [[n(1702, 690), n(1702, 640)], [n(1702, 640), n(1754, 640)]] as Dogru[] },
-  /** Kaykay durunca top potaya uçar: çember x 1900…2000 (y 470), direk x 2030. */
-  pota: { kutu: K(1870, 220, 200, 400), cember: { sol: 1900, sag: 2000, y: 470 }, direk: [n(2030, 220), n(2030, 690)] as Dogru, ag: n(1950, 540), cikis: n(2072, 580) },
-  ucus: { hedef: n(1950, 480), sure: 0.72 },
+  /** Kaykay durunca top yaya, yaydan potaya uçar: çember x 1930…2030 (y 470), direk x 2060. */
+  pota: { kutu: K(1900, 220, 200, 400), cember: { sol: 1930, sag: 2030, y: 470 }, direk: [n(2060, 220), n(2060, 690)] as Dogru, ag: n(1980, 540), cikis: n(2102, 580) },
+  ucus: { hedef: n(1890, 500), sure: 0.95 },
   potaKanal: { kutu: K(2040, 560, 200, 130), yuzey: [n(2050, 600), n(2210, 668)] as Dogru },
   koruk: { kutu: K(2250, 560, 200, 130), pedal: [n(2262, 690), n(2400, 690)] as Dogru, duvar: [n(2412, 600), n(2412, 690)] as Dogru },
   hortum: { kutu: K(2380, 600, 200, 90) },
@@ -279,6 +284,12 @@ function bolum6(): Bolum {
   const tram = b1.mekanizmalar[2] as Trambolin;
   const takoz = new YuzeyParca('takoz', B6.takoz.kutu, B6.takoz.yuzey);
   const kaykay = new Kaykay('kaykay', B6.kaykay.kutu, B6.kaykay.guverte, { id: 'takoz', x: 1702 }, B6.masaA, B6.ucus);
+  // Yayın tabanı ikinci masanın üstünde (masaB 1860'tan başlar): boşluğa taşmaz.
+  const yay = new Yay('yay', K(1840, 486, 90, 204), { sol: 1860, sag: 1910, dip: 545 }, n(1980, 470), 1.45);
+  const musluk = new Musluk('musluk', K(2100, 569, 38, 95), [n(2120, 660), n(2120, 595)], 'oluk');
+  const oluk = new YuzeyParca('oluk', K(2170, 410, 90, 105), []);
+  const degirmen = new Degirmen('degirmen', K(2120, 495, 180, 180), n(2210, 585), 82, 6, musluk,
+    { aci: -Math.PI / 2 + 0.35, vx: 185, vy: -20 }, 2.8);
   const pota = new MegaPota('pota', B6.pota.kutu);
   const potaKanal = new YuzeyParca('pota-kanal', B6.potaKanal.kutu, [B6.potaKanal.yuzey]);
   const koruk = new Koruk('koruk', B6.koruk.kutu, B6.koruk.pedal, B6.koruk.duvar, 'hortum', 'balon');
@@ -290,13 +301,17 @@ function bolum6(): Bolum {
     dunya: B6.dunya, zeminY: ZEMIN_Y, topBasi: KULE.topBasi, itis: KULE.itis,
     sabit: [KULE.platform, KULE.rampa, [n(B6.masaA, ZEMIN_Y), n(B6.masaA, ZEMIN_Y + 200)], [n(B6.masaB, ZEMIN_Y), n(B6.masaB, ZEMIN_Y + 200)], B6.pota.direk],
     masalar: [masa(-200, B6.masaA), masa(B6.masaB, W + 200)], dusmeY: 840,
-    mekanizmalar: [rampa, huni, tram, takoz, kaykay, pota, potaKanal, koruk, hortum, balon],
+    mekanizmalar: [rampa, huni, tram, takoz, kaykay, yay, pota, potaKanal, musluk, oluk, degirmen, koruk, hortum, balon],
     parcalar: [
       { id: 'rampa', cizim: 'parca-rampa', kutu: rampa.kutu, yerlesir: true },
       { id: 'trambolin', cizim: 'parca-trambolin', kutu: tram.kutu, yerlesir: true },
       { id: 'huni', cizim: 'mega-huni', kutu: huni.kutu, yerlesir: true },
       { id: 'kaykay', cizim: 'k2-kaykay', kutu: B6.kaykay.kutu, yerlesir: true },
       { id: 'takoz', cizim: 'k2-takoz', kutu: takoz.kutu, yerlesir: true },
+      { id: 'yay', cizim: 'k3-yay', kutu: yay.kutu, yerlesir: false },
+      { id: 'musluk', cizim: 'k4-musluk-kol', kutu: musluk.kutu, yerlesir: false },
+      { id: 'oluk', cizim: 'k4-oluk', kutu: oluk.kutu, yerlesir: false },
+      { id: 'degirmen', cizim: 'k4-cark', kutu: degirmen.kutu, yerlesir: false },
       { id: 'pota', cizim: 'mega-pota', kutu: pota.kutu, yerlesir: false },
       { id: 'pota-kanal', cizim: 'mega-pota-kanal', kutu: potaKanal.kutu, yerlesir: false },
       { id: 'koruk', cizim: 'mega-koruk', kutu: koruk.kutu, yerlesir: false },
@@ -312,8 +327,18 @@ function bolum6(): Bolum {
   };
 }
 
+/** Oyun Odası dünyası (haritanın altı durağı). */
 export const BOLUM_SAYISI = 6;
+/** Bütün bölümler: Oyun Odası 1–6, Mutfak 7–12 (mutfak.ts), Bahçe 13–18 (bahce.ts); çizimleri gelince haritaya girer, test kipinde ?bolum=N. */
+export const TOPLAM_BOLUM = CATI_SON;
 export function bolum(no: number): Bolum {
+  if (no >= MUTFAK_ILK && no <= MUTFAK_SON) return mutfakBolumu(no);
+  if (no >= BAHCE_ILK && no <= BAHCE_SON) return bahceBolumu(no);
+  // Çatı Katı 19–24 (cati.ts, Minik Şef oturumu): sarkaç saat ve makaralı asansör.
+  if (no >= CATI_ILK && no <= CATI_SON) return catiBolumu(no);
+  if (no === SERBEST_NO) return serbestBolumu(serbestYerlesim(), serbestFon());
+  // Oyun Odası'nın ikinci hâlleri (101–106; ikinci-hal.ts, İngilizce oturumu): aynı oda, başka parça ya da gizli yıldız.
+  if (ikinciHalMi(no)) return ikinciHalBolumu(tabanNo(no));
   switch (no) {
     case 2: return bolum2();
     case 3: return bolum3();

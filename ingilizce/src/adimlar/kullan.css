@@ -1,0 +1,87 @@
+/* Sözcüğü kullan (kullan.ts). Önek ing-kl-. Üstte iş yeri, altta raf; telefonda da aynı iki sıra. */
+.ing-kullan .ing-masa{gap:calc(1.2*var(--u));justify-content:space-between}
+.ing-kl-sahne{position:relative;flex:1.25 1 0;min-height:0;width:100%;display:grid;place-items:center;container-type:size;border-radius:calc(1.8*var(--u));overflow:hidden}
+.ing-kl-raf{flex:1 1 0;min-height:0}
+.ing-kl-raf .ing-secim{flex:0 1 auto;height:100%;width:auto;max-width:calc(26*var(--u));max-height:calc(26*var(--u));padding:calc(.8*var(--u))!important;touch-action:none;cursor:grab}
+.ing-kl-raf .ing-kl-gitti{visibility:hidden}
+.ing-kullan .ing-vapur-tasinan{z-index:20}
+.ing-kullan .ing-vapur-tasinan img{translate:none;object-position:center}
+.ing-kl-arac{position:relative;width:min(100cqw,var(--oran)*100cqh);aspect-ratio:var(--oran)}
+.ing-kl-govde{position:absolute;left:0;bottom:0;width:100%;height:auto}
+.ing-kl-yer{position:absolute}
+.ing-kl-nesne,.ing-kl-nesne img{display:block;width:100%;height:100%}
+.ing-kl-nesne{position:absolute;inset:0}
+.ing-kl-nesne img{object-fit:contain}
+/* sıradaki yer: işin kendi çizimi beyaz ve pembe hatla parlar (tepsi ve bavulun gövdesi, vagon, resim çerçevesi); vapurda boş minder */
+.ing-kl-arac:has(.ing-kl-sira):where([data-is=tepsi],[data-is=bavul])>.ing-kl-govde,.ing-kl-sira>:is(.ing-kl-vagon,.ing-kl-cerceve){animation:ing-hat 1.7s ease-in-out infinite}
+
+/* tepsi: iki sıra dört göz (2000 × 1000) */
+.ing-kl-arac[data-is=tepsi]{--oran:2;width:min(97cqw,var(--oran)*97cqh)}
+[data-is=tepsi] .ing-kl-yer{width:17.5%;height:35%;left:calc(6.8% + 22.95%*var(--s));top:calc(9.5% + 46.2%*var(--r))}
+/* bavul: içi (1600 × 1000) */
+.ing-kl-arac[data-is=bavul]{--oran:1.6}
+[data-is=bavul] .ing-kl-yer{width:38%;height:27%;left:calc(11.5% + 39%*var(--s));top:calc(37% + 26.5%*var(--r))}
+/* vapur: yolcular gövdenin arkasında, güvertede durur */
+.ing-kl-arac[data-is=vapur]{--oran:2.35}
+[data-is=vapur] .ing-kl-govde{z-index:2}
+[data-is=vapur] .ing-kl-yer{--en:min(22%,calc(72%/var(--adet)));width:var(--en);aspect-ratio:1;left:calc(23% + (74%/var(--adet))*(var(--i) + .5) - var(--en)/2);bottom:36%}
+[data-is=vapur] .ing-kl-yer:not(.ing-dolu)::before{content:"";position:absolute;inset:auto 0 -9%;aspect-ratio:392/124;background:url('../../../assets/ingilizce/oyun/vapur/bos-minder.webp') center/contain no-repeat}
+[data-is=vapur] .ing-kl-sira::before{animation:ing-hat 1.7s ease-in-out infinite}
+[data-is=vapur] .ing-kl-nesne{translate:0 var(--taban,0%)}
+[data-is=vapur] .ing-kl-nesne img{object-position:50% 100%}
+.ing-kl-vapur .ing-kl-sahne{background:linear-gradient(#bfeafc 0 70%,#22b7e8 70%);place-items:end center}
+[data-is=vapur]{margin-bottom:2cqh}
+[data-is=bavul] .ing-kl-nesne{scale:1.3}
+.ing-kl-vapur .ing-kl-arac{animation:ing-kl-dalga 3s ease-in-out infinite}
+@keyframes ing-kl-dalga{50%{translate:0 1.5%;rotate:.7deg}}
+/* tren: her sözcüğe bir vagon, lokomotif önde (sağda); tamponlar tek çizgide buluşur (vagon adımı 1,0436 v, lokomotifin payı 1,4454 v) */
+.ing-kl-arac[data-is=tren]{--oran:calc((var(--adet)*1.0436 + 1.4454)/1.12);--v:calc(100%/(var(--adet)*1.0436 + 1.4454));display:block}
+.ing-kl-tren .ing-kl-sahne{background:linear-gradient(#bfeafc 0 72%,#9ddc6a 72%);place-items:end center}
+.ing-kl-tren .ing-kl-sahne::after{content:"";position:absolute;inset:auto 0 0;height:9cqh;background:var(--ray) repeat-x left top/auto 100%}
+/* rayın üst çizgisi 6,75cqh yukarıda; tekerlek, çizimin altındaki boşluk kadar aşağı iner ve çizgiye basar */
+[data-is=tren]{margin-bottom:6.7cqh;max-height:93cqh}
+[data-is=tren] .ing-kl-yer{width:calc(var(--v)*1.06);bottom:0;left:calc(var(--v)*1.0436*var(--i));aspect-ratio:420/380;translate:0 5.4%}
+[data-is=tren] .ing-kl-loko{position:absolute;right:0;bottom:0;width:calc(var(--v)*1.48);height:auto;translate:0 4.5%}
+.ing-kl-vagon{position:absolute;inset:0;width:100%;height:100%}
+/* yük vagonun krem panosunda */
+[data-is=tren] .ing-kl-nesne{inset:10.5% auto auto 14%;width:72%;height:49%}
+/* balonlar: beyaz balon, boya alttan yukarı yayılır */
+.ing-kl-arac[data-is=boya]{--oran:calc(var(--adet)*.66)}
+[data-is=boya] .ing-kl-yer{height:100%;aspect-ratio:5/8;left:calc(100%/var(--adet)*(var(--i) + .5));translate:-50% 0;isolation:isolate;transform-origin:50% 100%;animation:ing-kl-salin 3.4s ease-in-out infinite;animation-delay:calc(var(--i)*-.8s)}
+.ing-kl-balon{position:absolute;inset:0;width:100%;height:100%;filter:grayscale(1) brightness(1.25) contrast(1.1)}
+.ing-kl-renk{position:absolute;inset:0;background:var(--renk,transparent);mask-size:100% 100%;-webkit-mask-size:100% 100%;mix-blend-mode:multiply;clip-path:circle(0 at 50% 75%)}
+.ing-dolu>.ing-kl-renk{clip-path:circle(80% at 50% 50%);transition:clip-path .7s ease-out}
+[data-is=boya] .ing-kl-sira>.ing-kl-renk{display:none}
+[data-is=boya] .ing-kl-yer:not(.ing-dolu,.ing-kl-sira){scale:.82}
+[data-is=boya] .ing-kl-yer{transition:scale .3s}
+@keyframes ing-kl-salin{50%{rotate:2.5deg}}
+/* resim çerçeveleri (1100 × 1300; içi 7–93 %, 6–85 %) */
+.ing-kl-arac[data-is=foto]{--oran:calc(var(--adet)*.9)}
+[data-is=foto] .ing-kl-yer{height:94%;top:3%;aspect-ratio:1100/1300;left:calc(100%/var(--adet)*(var(--i) + .5));translate:-50% 0;rotate:calc((var(--s) - .5)*5deg)}
+.ing-kl-cerceve{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
+[data-is=foto] .ing-kl-yer::after{content:"";position:absolute;inset:5% 6% 14%;background:#eef6f3}
+[data-is=foto] .ing-kl-nesne{inset:8% 10% 17%;width:80%;height:75%;z-index:1}
+.ing-kl-flas{position:absolute;inset:0;background:#fff;z-index:9;pointer-events:none;animation:ing-kl-flas .45s ease-out forwards}
+@keyframes ing-kl-flas{0%{opacity:.95}100%{opacity:0}}
+
+/* bitiş: ara işte kısa sevinç, dersin son işinde yola çıkış */
+.ing-kl-arac.ing-kl-sevinc{animation:ing-hop .6s ease-out}
+.ing-kl-vapur .ing-kl-arac.ing-kl-gider,.ing-kl-tren .ing-kl-arac.ing-kl-gider{animation:ing-kl-gider 1.6s .1s cubic-bezier(.5,0,.8,.5) forwards}
+@keyframes ing-kl-gider{to{translate:130cqw 0}}
+.ing-kl-boya .ing-kl-arac.ing-kl-gider{animation:ing-kl-ucar 1.6s cubic-bezier(.5,0,.8,.5) forwards}
+@keyframes ing-kl-ucar{to{translate:0 -120cqh}}
+.ing-kl-arac.ing-kl-gider:where([data-is=tepsi],[data-is=bavul],[data-is=foto]) .ing-kl-yer{animation:ing-hop .6s ease-out;animation-delay:calc(var(--i)*.13s)}
+/* geniş telefon: iş yeri solda büyük, raf sağda */
+@container ing-ekran (min-aspect-ratio:17/10){
+  .ing-kullan .ing-masa{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);column-gap:calc(1.6*var(--u));row-gap:calc(.6*var(--u));align-items:center;justify-items:center}
+  .ing-kullan .ing-masa>*{grid-column:2;grid-row:1}
+  .ing-kullan .ing-masa>.ing-kl-sahne{grid-column:1;grid-row:1/3;height:100%}
+  .ing-kullan .ing-masa>.ing-kl-raf{grid-column:2;grid-row:2;width:100%;height:100%;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:calc(1*var(--u))}
+  .ing-kl-raf .ing-secim{height:auto;width:calc(50% - 1*var(--u));max-width:calc(17*var(--u));max-height:none;aspect-ratio:1}
+  /* iki sıra kart: alttakinin gölgesi panonun çerçevesine binmez */
+  .ing-kl-raf:is([data-adet="3"],[data-adet="4"]) .ing-secim{width:calc(46% - 1*var(--u))}
+}
+@media (prefers-reduced-motion:reduce){.ing-kullan *,.ing-kullan *::before{animation:none!important;transition:none!important}}
+/* tek sıralı tepsi: sekiz gözlünün üst sırası (2000 × 540) */
+.ing-kl-arac[data-is=tepsi][data-sira="1"]{--oran:calc(2000/540)}
+[data-is=tepsi][data-sira="1"] .ing-kl-yer{height:64.8%;top:17.6%}

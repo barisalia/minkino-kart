@@ -49,7 +49,7 @@ export const OVALA_SAHNELERI: readonly OvalaSahnesi[] = [
     ad: 'kopuk', uniteId: 'oyuncaklar', fonRengi: '#dff0f7', ortuRengi: '#ffffff',
     // 22 Kasım 08:19 kararı: bez bebek (doll) insan biçimli, sahneden çıktı; yerine küvete uyan oyuncak tekne (boat)
     yerler: izgara(['ball', 'teddy-bear', 'boat', 'kite', 'robot', 'drum', 'balloon', 'puzzle'], 360),
-    giris: ceren('tr/c-ov-kopuk-giris', 'Oyuncaklar köpüğün altında kaldı! Polly hangisini sorarsa, parmağınla köpüğü sil ve onu bul.'),
+    giris: ceren('tr/c-ov-kopuk-giris', 'Oyuncaklar köpüğün altında kaldı! Polly hangisini sorarsa parmağınla köpüğü sil ve onu bul.'),
     son: polly('en/g-ov-kopuk-son', 'Splish, splash! All the toys are clean!'),
   },
   {

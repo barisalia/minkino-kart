@@ -1,0 +1,198 @@
+[
+  {
+    "id": "gokkusagi",
+    "ad": "Gökkuşağı",
+    "fon": "lila-oda",
+    "final": "kutlama-zemini",
+    "cikartma": "hediye-isik",
+    "deneyler": [
+      {
+        "id": "prizma",
+        "ad": "Işığı yakala",
+        "arac": "prizma",
+        "tahmin": [
+          "white",
+          "spectrum"
+        ],
+        "sonuc": "spectrum"
+      },
+      {
+        "id": "kopru",
+        "ad": "Yürüyen su",
+        "arac": "kagit-katli",
+        "tahmin": [
+          "green",
+          "purple"
+        ],
+        "sonuc": "green"
+      },
+      {
+        "id": "cark",
+        "ad": "Dönen renkler",
+        "arac": "cark",
+        "tahmin": [
+          "spectrum",
+          "white"
+        ],
+        "sonuc": "white"
+      },
+      {
+        "id": "hortum",
+        "ad": "Bahçe gökkuşağı",
+        "arac": "hortum",
+        "tahmin": [
+          "arc",
+          "line"
+        ],
+        "sonuc": "arc"
+      }
+    ]
+  },
+  {
+    "id": "bulut",
+    "ad": "Bulut Fabrikası",
+    "fon": "bahce-arabasi",
+    "final": "bahce-cicek",
+    "cikartma": "hediye-yagmur",
+    "deneyler": [
+      {
+        "id": "buz-kapak",
+        "ad": "Kavanozda bulut",
+        "arac": "kavanoz",
+        "tahmin": [
+          "cloud",
+          "clear"
+        ],
+        "sonuc": "cloud"
+      },
+      {
+        "id": "yagmur",
+        "ad": "Birleşen damlalar",
+        "arac": "damla",
+        "tahmin": [
+          "large",
+          "small"
+        ],
+        "sonuc": "large"
+      },
+      {
+        "id": "ruzgar",
+        "ad": "Üfle ve döndür",
+        "arac": "yel",
+        "tahmin": [
+          "strong",
+          "weak"
+        ],
+        "sonuc": "strong"
+      },
+      {
+        "id": "dongu",
+        "ad": "Damlanın yolculuğu",
+        "arac": "bulutcuk",
+        "tahmin": [
+          "up",
+          "down"
+        ],
+        "sonuc": "up"
+      }
+    ]
+  },
+  {
+    "id": "mutfak",
+    "ad": "Mutfak Kimyası",
+    "fon": "sef-mutfagi",
+    "final": "renkli-limonata",
+    "cikartma": "hediye-mutfak",
+    "deneyler": [
+      {
+        "id": "sut",
+        "ad": "Sütte renk dansı",
+        "arac": "damlalik",
+        "tahmin": [
+          "in",
+          "out"
+        ],
+        "sonuc": "out"
+      },
+      {
+        "id": "lahana",
+        "ad": "Morun sürprizi",
+        "arac": "limon",
+        "tahmin": [
+          "pink",
+          "green"
+        ],
+        "sonuc": "pink"
+      },
+      {
+        "id": "gaz",
+        "ad": "Şişedeki sürpriz",
+        "arac": "balon-dik",
+        "tahmin": [
+          "large",
+          "small"
+        ],
+        "sonuc": "large"
+      },
+      {
+        "id": "karisim",
+        "ad": "Suya ne oldu?",
+        "arac": "yag",
+        "tahmin": [
+          "clear",
+          "layers"
+        ],
+        "sonuc": "layers"
+      }
+    ]
+  },
+  {
+    "id": "uzay",
+    "ad": "Uzay Üssü",
+    "fon": "uzay-ussu",
+    "final": "ayda-bayrak",
+    "cikartma": "hediye-uzay",
+    "deneyler": [
+      {
+        "id": "roket",
+        "ad": "Balon roketi",
+        "arac": "balon-yatay",
+        "tahmin": [
+          "far",
+          "near"
+        ],
+        "sonuc": "far"
+      },
+      {
+        "id": "evre",
+        "ad": "Ay'ın ışığı",
+        "arac": "ay",
+        "tahmin": [
+          "crescent",
+          "full"
+        ],
+        "sonuc": "full"
+      },
+      {
+        "id": "dusus",
+        "ad": "Düşüş yarışı",
+        "arac": "tuy",
+        "tahmin": [
+          "feather",
+          "ball"
+        ],
+        "sonuc": "ball"
+      },
+      {
+        "id": "parasut",
+        "ad": "Yumuşak iniş",
+        "arac": "parasut",
+        "tahmin": [
+          "wide",
+          "narrow"
+        ],
+        "sonuc": "wide"
+      }
+    ]
+  }
+]

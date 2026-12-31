@@ -10,8 +10,6 @@
  *   - kitap pikseli: 1800 × 1140, baskı alanı (açılım) x 100–1700, y 70–1070, sırt x = 900;
  *   - açılım pikseli: 1600 × 1000; dik parçalar zeminde `y` çizgisine dikilir (alt kenarları o çizgidedir).
  */
-import type { SesMetni } from '../icerik';
-
 export const MASA = { en: 2400, boy: 1600 } as const;
 export const KITAP = { en: 1800, boy: 1140, sirt: 900 } as const;
 export const ACILIM = { x: 100, y: 70, en: 1600, boy: 1000 } as const;
@@ -119,13 +117,11 @@ export const EFEKT_CIZIMLERI = {
   sicrama: [g('sicrama-0'), g('sicrama-1'), g('sicrama-2')],
   halka: g('halka'),
   muzSuda: g('muz-suda'),
+  tirnak: g('sayfa-tirnagi'),
   etiketEvet: g('etiket-evet'),
   etiketHayir: g('etiket-hayir'),
   etiketSozcuk: g('etiket-sozcuk'),
 } as const;
-
-const hece = (s: string) => (s.toLowerCase().match(/[aeiouy]+/g) ?? []).length || 1;
-const polly = (id: string, metin: string): SesMetni => ({ id, kim: 'polly', dil: 'en', metin, hece: hece(metin) });
 
 /** Kanıt sayfası (4. sayfa · kabarcıklar): kayıtların hepsi Masal 2.0 v2 için üretildi (masal2-veri.ts → G2) */
 export const KABARCIK_SAYFASI = {
@@ -144,21 +140,13 @@ export const KABARCIK_SAYFASI = {
   cevap: "No! It's a banana!",
 } as const;
 
-/** Yeni kayıtlar (son sayfanın Şapka Çarkı; çizimler bağlanınca üretilir) */
-export const kitapSesMetinleri = (): SesMetni[] => [
-  polly('en/g-gol2-cark', 'Turn the wheel!'),
-  polly('en/g-gol2-cark-1', 'Kino has a flower!'),
-  polly('en/g-gol2-cark-2', 'The cow has a banana!'),
-  polly('en/g-gol2-cark-3', 'Kino has a banana!'),
-];
-
 const pozCizimleri = (o: OyuncuTanimi): string[] => [...Object.values(o.pozlar).flat(), ...Object.values(o.kirp ?? {})];
 
 /** Kanıt sayfasının bütün çizimleri (Paket Masal-K2-A: 40 çizim ve Polly'nin kapalı gagalı konuşma karesi) */
 export const kanitCizimleri = (): string[] => [
   ...Object.values(KITAP_CIZIMLERI),
   GOL_DEKORU.zemin, ...GOL_DEKORU.dikler.map((d) => d.resim), DALGA.resim,
-  ...EFEKT_CIZIMLERI.kabarcik, ...EFEKT_CIZIMLERI.sicrama, EFEKT_CIZIMLERI.halka, EFEKT_CIZIMLERI.muzSuda,
+  ...EFEKT_CIZIMLERI.kabarcik, ...EFEKT_CIZIMLERI.sicrama, EFEKT_CIZIMLERI.halka, EFEKT_CIZIMLERI.muzSuda, EFEKT_CIZIMLERI.tirnak,
   EFEKT_CIZIMLERI.etiketEvet, EFEKT_CIZIMLERI.etiketHayir, EFEKT_CIZIMLERI.etiketSozcuk,
   ...[KINO, ORDEK, POLLY, CEREN].flatMap(pozCizimleri),
 ];

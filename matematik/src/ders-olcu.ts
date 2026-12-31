@@ -1,3 +1,6 @@
+import dersSozleri from './ders-olcu-sozler.json';
+import {dersHareketleri} from './ders-hareketi';
+import {cevir} from '../../src/dil';
 // Matematik · Ceren Öğretmen dersi 3: Karşılaştır ve ölç (yol haritası adım 5). Ders iskeletinin üstünde.
 // Her kavramda Ceren bir çifti tanıtır (büyük/küçük ayıcık, aynı yerden başlayan uzun/kısa kalem, çok/az düğmeli kavanoz,
 // ağır karpuz/hafif tüy), sonra çocuk 1–2 hızlı soruda doğru olana dokunur; övgü; sonunda hatıra (mezura).
@@ -40,7 +43,7 @@ function kaydiOku(): OlcuKaydi {
 }
 export const olcuDersiBitti = () => kaydiOku().bitti;
 
-const ses = new DersSesi(sesAdresi, { hizli: HIZLI, okundu: (id) => window.__olcuDersSesleri?.push(id) });
+const ses = new DersSesi(sesAdresi, { metinler: dersSozleri, hizli: HIZLI, okundu: (id) => window.__olcuDersSesleri?.push(id) });
 
 /** Test kipinde, çizimi gelmemiş nesnenin kutusunda okunan ad. */
 const ETIKET: Record<string, string> = {
@@ -72,10 +75,11 @@ export function olcuDersi(b: OlcuDersiBaglami): () => void {
   dunya.className = 'cd-dunya do-dunya';
   dunya.innerHTML =
     resimHTML(cizim('oyuncak-odasi'), 'cd-sinif', 'oyuncak-odasi') +
-    cerenFiguru({ pozlar: POZLAR, pozResmi, agizKareleri, x: 0.005, ust: 0.4, h: 0.6 }) +
+    cerenFiguru({ pozlar: POZLAR, pozResmi, agizKareleri, x: 0.005, ust: 0.435, h: 0.6 }) +
     '<div class="do-alan" role="group" aria-label="Karşılaştır"></div>';
   const ceren = dunya.querySelector<HTMLButtonElement>('.cd-ceren')!;
   const alanEl = dunya.querySelector<HTMLElement>('.do-alan')!;
+  const istek=document.createElement('strong');istek.className='do-istek';istek.setAttribute('role','status');dunya.append(istek);
   const sira = document.createElement('div');
   sira.className = 'ds-sira do-sira';
   sira.setAttribute('role', 'group');
@@ -86,10 +90,16 @@ export function olcuDersi(b: OlcuDersiBaglami): () => void {
   b.kok.append(dunya, sira);
 
   const akis = new DersAkisi(ses, b.sesiAc, HIZLI);
+  akis.bosluk(b.kok, dunya);
   const { cerenPoz: poz, birak: cereniBirak } = cerenBagla(ceren, ses, { pozVar: (p) => !!pozResmi(p), sakin, hizli: HIZLI, kapandi: () => akis.kapandi });
   const cerenPoz = (p: Poz) => poz(p);
+  const sure=[170,150,170,480,190,270];
+  const oyuncu=dersHareketleri<'buyuk'|'kucuk'|'tart'>(ceren,{buyuk:sure,kucuk:sure,tart:sure},
+    (ad,i)=>cizim('ceren-'+ad+(i?'-'+i:'')),cerenPoz,akis.canli,sakin||HIZLI);
   const { zipla, salla } = hareketler(sakin, HIZLI);
   const isaretle = (adim: string) => { dunya.dataset.adim = adim; dunya.dataset.kavram = simdiki; };
+  // Derse ilgisiz "Atkımı da ölçeyim" düğmesi ve atkı atölyesi kalktı (14 Aralık).
+  delete kayit.mezura;
 
   function siraGuncelle() {
     siraDugmeleri.forEach((d) => {
@@ -105,7 +115,6 @@ export function olcuDersi(b: OlcuDersiBaglami): () => void {
     if (k === simdiki) { zipla(d); return; }
     if (!kayit.biten.includes(k)) { salla(d); return; }
     zipla(d);
-    void kavramDersi(k);
   }));
 
   /** Çifti halıya koyar: yatay olanlar üst üste (sol uçları aynı yerde), ötekiler yan yana. Belirerek gelir. */
@@ -137,13 +146,17 @@ export function olcuDersi(b: OlcuDersiBaglami): () => void {
     const { cift, sozler } = PLAN[k].tanit;
     const el = ciftiKoy(cift);
     isaretle('tanit');
+    istek.textContent=cevir(KAVRAM_ADI[k],{'buyuk-kucuk':'Big and small','uzun-kisa':'Long and short','cok-az':'More and fewer','agir-hafif':'Heavy and light'}[k]);
     if (!(await akis.bekle(450, a))) return false;
+    el.forEach((e) => akis.dokununca(e, () => { zipla(e, 0.5); agirHafif(e); oyunSesi('kutu'); }));
     for (const s of sozler) {
       const one = s.one ? el[cift.indexOf(s.one)] : null;
       el.forEach((e) => e.classList.toggle('one', e === one));
       if (one) zipla(one, 0.5); else el.forEach((e) => agirHafif(e));
+      const hareketli = s.poz === 'buyuk' || s.poz === 'kucuk' || s.poz === 'tart';
       cerenPoz(s.poz as Poz);
       simdikiSoz = s.soz;
+      if (hareketli) oyuncu.oynat(s.poz as 'buyuk' | 'kucuk' | 'tart', a);
       if (!(await akis.konus(s.soz, a))) return false;
       if (!(await akis.bekle(250, a))) return false;
     }
@@ -157,9 +170,11 @@ export function olcuDersi(b: OlcuDersiBaglami): () => void {
     const dogruEl = el[soru.cift.indexOf(soru.dogru)];
     simdikiSoz = soru.soz;
     isaretle('soru-' + i);
+    const sorular:Record<string,string>={soru_kucuk_sapka:'Find the small hat',soru_buyuk_kupa:'Find the big cup',soru_uzun_atki:'Find the long scarf',soru_kisa_tren:'Find the short train',soru_az_kavanoz:'Find the jar with fewer buttons',soru_hafif:'Which one is light?'};
+    istek.textContent=cevir(dersSozleri[soru.soz as keyof typeof dersSozleri],sorular[soru.soz]);
     let yanlis = 0;
     return akis.adim((bitir) => {
-      const bos = akis.bostaIzle(() => zipla(dogruEl, 0.3), () => soru.soz);
+      const bos = akis.bostaIzle(() => zipla(dogruEl, 0.3), () => soru.soz, () => ({ nereden: dogruEl }));
       let bitti = false;
       el.forEach((d) => akis.dokununca(d, () => {
         if (bitti) return;
@@ -167,15 +182,18 @@ export function olcuDersi(b: OlcuDersiBaglami): () => void {
         if (d !== dogruEl) {
           if (++yanlis === 1) b.zorlandi?.(k);
           salla(d);
+          bos.goster();
+          dogruEl.classList.add('ipucu');
           ses.sus();
           cerenPoz('goster');
           simdikiSoz = 'ipucu';
           void akis.bekle(500, a)
             .then((devam) => (devam && !bitti ? ses.cal('ipucu') : false))
-            .then(() => { if (!bitti && akis.canli(a)) { simdikiSoz = soru.soz; cerenPoz('sen-dene'); if (yanlis >= 2) dogruEl.classList.add('ipucu'); } });
+            .then(() => { if (!bitti && akis.canli(a)) { simdikiSoz = soru.soz; cerenPoz('sen-dene'); } });
           return;
         }
         bitti = true;
+        kayit.simdi=k;kayit.soru=i+1;sakla();
         bos.dur();
         if (!yanlis) b.basardi?.(k);
         oyunSesi('miknatis');
@@ -187,7 +205,8 @@ export function olcuDersi(b: OlcuDersiBaglami): () => void {
         simdikiSoz = dogruSesi(ovgu++);
         void akis.bekle(250, a).then((devam) => (devam ? ses.cal(simdikiSoz) : false)).then(() => akis.bekle(350, a)).then((devam) => bitir(devam));
       }));
-      cerenPoz('sen-dene');
+      // Büyük ya da küçük sorusunda Ceren boyu elleriyle gösterir.
+      cerenPoz(k === 'buyuk-kucuk' ? (soru.dogru.endsWith('kucuk') ? 'kucuk' : 'buyuk') : 'sen-dene');
       void ses.cal(soru.soz);
       return () => bos.dur();
     });
@@ -200,11 +219,16 @@ export function olcuDersi(b: OlcuDersiBaglami): () => void {
     siraGuncelle();
     const plan = PLAN[k];
     ses.onYukle([...plan.tanit.sozler.map((s) => s.soz), ...plan.sorular.map((s) => s.soz), 'dogru_1', 'dogru_2', 'dogru_3', 'ipucu']);
-    if (!(await tanit(k, a))) return;
-    for (let i = 0; i < plan.sorular.length; i++) {
+    const sira=kayit.simdi===k?kayit.soru:undefined;
+    if(sira===undefined){
+      if (!(await tanit(k, a))) return;
+      kayit.simdi=k;kayit.soru=0;sakla();
+    }
+    for (let i = sira??0; i < plan.sorular.length; i++) {
       if (!(await soruSor(k, i, a)) || !akis.canli(a)) return;
     }
     if (!kayit.biten.includes(k)) kayit.biten.push(k);
+    delete kayit.soru;
     const sonraki = siradaki(kayit, kavramlar);
     if (sonraki) kayit.simdi = sonraki;
     sakla();
@@ -220,22 +244,26 @@ export function olcuDersi(b: OlcuDersiBaglami): () => void {
     delete alanEl.dataset.dizilis;
     simdiki = kavramlar[kavramlar.length - 1];
     isaretle('hatira');
+    istek.textContent=cevir('Ölçü şeridin hazır!','Your measuring tape is ready!');
     cerenPoz('alkis');
     const h = document.createElement('div');
     h.className = 'ds-hatira do-hatira';
-    h.innerHTML = resimHTML(cizim('hatira-mezura'), 'ds-hatira-resim', 'hatira-mezura', '', 'mezura');
+    h.innerHTML = resimHTML(cizim('hatira-mezura'), 'ds-hatira-resim', 'hatira-mezura', '', 'ölçü şeridi');
     alanEl.append(h);
     oyunSesi('birles');
     if (!sakin) h.animate([{ transform: 'scale(.2)', opacity: 0 }, { transform: 'scale(1.08)', opacity: 1, offset: 0.7 }, { transform: 'none' }], { duration: HIZLI ? 1 : 560, easing: 'ease-out' });
     simdikiSoz = bitisSesi(kavramlar);
     if (!(await akis.bekle(700, a))) return;
     if (!(await akis.konus(simdikiSoz, a))) return;
-    simdikiSoz = 'hatira';
-    if (!(await akis.konus('hatira', a))) return;
-    kayit.bitti = true;
-    sakla();
+    dersiBitir();
     if (!(await akis.bekle(600, a))) return;
     b.bitir();
+  }
+
+  function dersiBitir() {
+    kayit.bitti = true;
+    delete kayit.mezura;
+    sakla();
   }
 
   let karsilandi = false;
@@ -274,6 +302,7 @@ export function olcuDersi(b: OlcuDersiBaglami): () => void {
   void basla();
 
   return () => {
+    oyuncu.kapat();
     akis.kapandi = true;
     akis.iptal();
     cereniBirak();

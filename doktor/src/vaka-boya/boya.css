@@ -11,6 +11,10 @@
 /* kova: renkli su kademeleri üst üste; dalga kareleri kovanın içinde */
 .by-kova { pointer-events: none; transform-origin: 50% 90%; }
 .by-kova > img, .by-kova > .by-kova-su { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* renkli su kovanın içindeki su yüzeyine oturur (çizim kovadan genişti, kapak gibi kenarın üstünde duruyordu; ölçü 420 px'lik tuvalde) */
+.by-kova > .by-kova-su > img { transform-origin: 50% 30.8%; transform: translateY(5.5%) scale(.72, .83); }
+.by-kova > .by-kova-su > img:first-child { transform: translateY(5.5%) scale(.72, 1.14); }
+.by-kova > .by-kova-su > img:nth-child(3) { transform: translateY(5.5%) scale(.72, .71); }
 .by-kova-su.by-berrak { opacity: .001; }
 .by-kova.vk-sirada { animation: vk-sirada 1s ease-in-out infinite; }
 
@@ -42,3 +46,6 @@
 @media (orientation: portrait) and (width < 600px) {
   #doktor[data-oyun="boya"] { visibility: hidden; }
 }
+
+/* eldeki aletin yuvasında soluk silueti kalır (yuva boş görünmesin) */
+#doktor[data-oyun="boya"] .vk-dok-aleti.vk-kalkti img { opacity: .28; filter: grayscale(.4); }

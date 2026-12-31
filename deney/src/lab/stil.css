@@ -1,0 +1,114 @@
+/* Deneyler · Kino'nun Laboratuvarı (lab/main.ts). Sahne 16:9, yerleşim fon pikseliyle; kenar bant fonun duvar rengiyle. */
+html, body { margin: 0; width: 100%; height: 100%; height: 100dvh; overflow: hidden; background: #f4e3c9; overscroll-behavior: none; }
+body { position: relative; }
+#sahne.lb-sahne { position: absolute; background-size: 100% 100%; isolation: isolate; overflow: hidden; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+.lb-oge { position: absolute; inset: 0; pointer-events: none; }
+.lb-oge img { display: block; width: 100%; height: 100%; object-fit: contain; -webkit-user-drag: none; }
+
+/* İstasyon: kaide, cihaz, oynat düğmesi; dokunma alanı bütün istasyon (en az 64 px). */
+.lb-istasyon { position: absolute; padding: 0; border: 0; background: none; cursor: pointer; z-index: 3; -webkit-tap-highlight-color: transparent; min-width: 64px; min-height: 64px; }
+.lb-istasyon .lb-dugme { inset: auto; z-index: 2; filter: drop-shadow(0 .4cqw 0 rgb(0 0 0 / .18)); transition: scale .16s ease-out, filter .16s ease-out; }
+.lb-istasyon:not(.ortulu):hover .lb-dugme,
+.lb-istasyon:not(.ortulu):focus-visible .lb-dugme,
+.lb-istasyon:not(.ortulu):active .lb-dugme {
+  animation-play-state: paused;
+  scale: 1.12;
+  filter: drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff)
+    drop-shadow(0 0 4px #ff5fa2) drop-shadow(0 0 11px #ff5fa2);
+}
+.lb-istasyon.ortulu .lb-cihaz { opacity: 0; }
+.lb-rozet { inset: auto; z-index: 4; }
+.lb-karakter { inset: auto; z-index: 2; transform-origin: 50% 100%; }
+.lb-ev { position: fixed; left: max(12px, env(safe-area-inset-left)); top: max(10px, env(safe-area-inset-top)); z-index: 20; width: 72px; height: 72px; padding: 0; border: 0; background: none; cursor: pointer; transition: transform .12s cubic-bezier(.3, 1.5, .5, 1); }
+.lb-ev:active { transform: scale(.93); }
+.lb-ev img { width: 100%; height: 100%; object-fit: contain; }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Boşta: istasyon cihazları sırayla hafifçe nefes alır, oynat düğmesi çağırır. */
+  .lb-istasyon:not(.ortulu) .lb-cihaz { animation: lb-nefes 2.8s ease-in-out infinite alternate; transform-origin: 50% 100%; }
+  .lb-istasyon:nth-of-type(2n) .lb-cihaz { animation-delay: -1.4s; }
+  .lb-istasyon:not(.ortulu) .lb-dugme { animation: lb-sira-hat 6s ease-in-out infinite; animation-delay: calc(var(--sira, 0) * 1.5s); }
+  .lb-karakter { animation: lb-nefes 3s ease-in-out infinite alternate; }
+  .lb-ceren { animation-delay: -1.5s; }
+  .lb-istasyon.bas { animation: lb-bas .22s ease-out; }
+  .lb-istasyon.secildi .lb-cihaz { animation: lb-sevin .35s cubic-bezier(.3, 1.6, .5, 1) both; }
+  .lb-kino.omuz { animation: lb-omuz .5s ease-in-out; }
+  .lb-kino.sevin { animation: lb-sevin .35s cubic-bezier(.3, 1.6, .5, 1) both; }
+}
+@keyframes lb-nefes { from { scale: 1; } to { scale: 1.015 1.03; } }
+@keyframes lb-cagir { 0%, 100% { scale: 1; } 50% { scale: 1.08; } }
+/* 4 masanın oynat düğmesinde sırayla yanan beyaz + pembe dokunma hattı (KULLANICI-KURALLARI.md) */
+@keyframes lb-sira-hat {
+  0%, 30%, 100% {
+    scale: 1;
+    filter: drop-shadow(0 .4cqw 0 rgb(0 0 0 / .18));
+  }
+  8%, 20% {
+    scale: 1.1;
+    filter: drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff)
+      drop-shadow(0 0 4px #ff5fa2) drop-shadow(0 0 11px #ff5fa2);
+  }
+}
+@keyframes lb-bas { 50% { scale: .96; } }
+@keyframes lb-salla { 20% { rotate: -3deg; } 50% { rotate: 3deg; } 80% { rotate: -1.5deg; } }
+@keyframes lb-sevin { 50% { scale: 1.08; translate: 0 -3%; } 100% { scale: 1; } }
+@keyframes lb-omuz { 30% { translate: 0 -2%; } 60% { translate: 0 0; } }
+
+/* Deney Defteri ve Parça Dolabı düğmeleri (sağ üst köşe). */
+
+/* Oturtma: her kaidenin ve karakterin altında tek, yumuşak, kenarı belirgin temas gölgesi (kaide tabanının genişliğinde). */
+.lb-istasyon::before, .lb-karakter::before { content: ''; position: absolute; z-index: 0; pointer-events: none; background: radial-gradient(closest-side, rgb(60 30 70 / .30), rgb(60 30 70 / .22) 62%, rgb(60 30 70 / 0) 100%); }
+.lb-istasyon::before { bottom: -2.2%; height: 7%; left: var(--gl, 12%); right: var(--gr, 12%); }
+.lb-istasyon[data-istasyon='parkur'] { --gl: 1%; --gr: 1%; }
+.lb-istasyon[data-istasyon='volkan'] { --gl: 1%; --gr: 1%; }
+.lb-istasyon[data-istasyon='pano'] { --gl: 1%; --gr: 1%; }
+.lb-istasyon[data-istasyon='ceren'] { --gl: 1%; --gr: 1%; }
+.lb-istasyon > .lb-oge, .lb-istasyon > * { z-index: 1; }
+.lb-karakter::before { height: 5%; }
+.lb-kino::before { top: 93%; left: 18%; right: 14%; }
+.lb-ceren::before { top: 93%; left: 22%; right: 22%; }
+
+/* İlk dakikalar (main.ts): önerilen istasyonun düğmesi parlar ve büyür, öbürleri susar; yıldız izi; varışta zıplama. */
+.lb-iz { position: absolute; z-index: 8; pointer-events: none; }
+.lb-iz img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.lb-sahne.lb-oneri-var .lb-istasyon:not(.lb-oneri) .lb-dugme { animation: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .lb-istasyon.lb-oneri .lb-dugme { animation: lb-oneri 1.1s ease-in-out infinite; }
+  .lb-istasyon.lb-zipla .lb-cihaz { animation: lb-sevin .4s cubic-bezier(.3, 1.6, .5, 1) both; }
+}
+.lb-istasyon.lb-oneri .lb-dugme {
+  filter: drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff)
+    drop-shadow(0 0 5px #ff5fa2) drop-shadow(0 0 12px #ff5fa2);
+}
+@media (prefers-reduced-motion: reduce) {
+  .lb-istasyon:not(.ortulu) .lb-dugme {
+    filter: drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff)
+      drop-shadow(0 0 4px #ff5fa2);
+  }
+}
+@keyframes lb-oneri { 0%, 100% { scale: 1; } 50% { scale: 1.16; } }
+
+/* Geçiş perdesi: düğmeden hedef ekranın renginde büyüyen daire (yeni sayfa aynı renkle açılır). */
+.lb-gecis { position: fixed; inset: 0; z-index: 30; pointer-events: none; clip-path: circle(0 at var(--x) var(--y)); animation: lb-gecis .38s ease-in forwards; }
+@keyframes lb-gecis { to { clip-path: circle(150vmax at var(--x) var(--y)); } }
+@media (prefers-reduced-motion: reduce) { .lb-gecis { animation: none; clip-path: none; } }
+@media (max-height: 460px) {
+}
+/* En küçük telefon: ev ve bahçe düğmeleri köşeye yaslanır, arkadaki istasyonların çizimine binmez. */
+@media (orientation: landscape) and (max-width: 720px) {
+  .lb-ev { left: max(4px, env(safe-area-inset-left)); width: 64px; height: 64px; }
+  /* Kino'nun tabanı ve gölgesi açıkta kalsın; tam sayılı ölçü dokuz dilimin ek yerlerini göstermez. */
+}
+/* Oda tek parça açılır (main.ts): çizimler çözülene kadar yalnız duvar rengi. */
+body:not(.lb-acilis) > #sahne { transition: opacity .22s ease-out; }
+body.lb-acilis > #sahne { opacity: 0; visibility: hidden; pointer-events: none; }
+/* Ceren'in deney takımı kaidenin tablasına oturur (çizimde beherler havada, tüplük ve şişe tabladan taşıyordu). */
+.lb-istasyon[data-istasyon='ceren'] .lb-cihaz { left: 18.5%; top: 27.6%; right: auto; bottom: auto; width: 63%; height: 63%; }
+/* Yeni yıldız alan rozet parlayarak dolar. */
+.lb-rozet-parilti { position: absolute; inset: -18%; width: 136% !important; height: 136% !important; }
+@media (prefers-reduced-motion: no-preference) {
+  .lb-rozet-doldu > img:first-child { animation: lb-rozet-doldu .6s cubic-bezier(.3, 1.6, .5, 1); }
+  .lb-rozet-parilti { animation: lb-rozet-parilti 1.2s ease-out both; }
+}
+@keyframes lb-rozet-doldu { 0% { scale: .6; } 55% { scale: 1.3; } 100% { scale: 1; } }
+@keyframes lb-rozet-parilti { 0% { opacity: 0; scale: .5; rotate: 0deg; } 35% { opacity: 1; scale: 1.1; } 100% { opacity: 0; scale: 1.25; rotate: 20deg; } }

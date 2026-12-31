@@ -1,7 +1,7 @@
 /**
  * Uyku Vakti (ekip/senaryo/GECE-ISI.md): çocuk Mino ile Kino'yu yatırır. Oyuncaklar sepete (Kino'nun kemiği Kino'ya),
  * yastıklar, battaniyeler (Kino bir kez tekmeler), perde ve "İyi geceler, Ay!", gece lambası; ikisi uyur ve uygulama
- * sabah 06:00'ya kadar uyuyan odada açılır (ebeveyn kapısı uyandırır). Her adım ya dokunarak ya sürükleyerek yapılır,
+ * sabah 06:00'ya kadar uyuyan odada açılır (ev düğmesi iki saniye basılı tutulunca uyanır). Her adım ya dokunarak ya sürükleyerek yapılır,
  * hiç dokunulmazsa yardım merdiveniyle (4 / 10 / 18 sn) kendiliğinden ilerler; hiçbir şey kilitlenmez.
  *
  * Karakterler kendi motorlarıyla oynar (Mino: src/mino/mino.ts, Kino: src/karakter/karakter.ts): yalnız poz, ifade,
@@ -16,10 +16,11 @@ import { efekt, KINO_SESI, konus, sus } from '../../src/audio/ses';
 import { Karakter, type Poz as KPoz } from '../../src/karakter/karakter';
 import '../../src/karakter/karakter.css';
 import { Mino } from '../../src/mino/mino';
-import { ebeveynKapisiAc } from '../../src/ui/ebeveyn-kapisi';
+import { basiliTutDugmesi } from '../../src/ui/basili-tut';
+import { ISARET } from '../../src/ui/ortak-dugme';
 import { KREM } from '../../src/ui/gecis';
-import { h, sure, svg, TEST_MODU } from '../../src/ui/dom';
-import { IKON } from '../../src/ui/ikonlar';
+import { h, sure, TEST_MODU } from '../../src/ui/dom';
+import elResmi from '../../assets/ortak/dugme/el.webp';
 import type { Ekran, Uygulama } from '../../src/uygulama';
 import { elSurukle, icinde } from '../../kino-otobus/src/dokunsal';
 import { acilisDurumu, aksamMi, kayitOku, simdiBul, type Adim, type Sahip, type UykuKaydi, UYKU_ANAHTAR, uykuEtkin, yardimBasamagi } from './uyku-mantik';
@@ -61,13 +62,13 @@ export function gunaydinSoylendi() {
   const k = kayitAl();
   if (k) kayitYaz({ ...k, gunaydin: true });
 }
-/** Ebeveyn kapısından geçildi: kilit silinir */
+/** Ev düğmesi basılı tutuldu: kilit silinir */
 export const uykuKilidiniSil = () => kayitYaz(null);
 
 /** Uyuyan odada mı (Android geri tuşu: uygulamadan çıkılır, kilit bozulmaz; ritüelde menüye dönülür) */
 export const uykuOdadaMi = () => document.querySelector<HTMLElement>('.ug-u-oda')?.dataset.adim === 'oda';
 
-/** Menüden / Ebeveyn Köşesi'nden uyku ekranına: krem perde iner, sonra ekran değişir (perdeyi uyku ekranı açar) */
+/** Menüden / Anne Baba sayfasından uyku ekranına: krem perde iner, sonra ekran değişir (perdeyi uyku ekranı açar) */
 export function uykuyaGec(app: Uygulama) {
   if (TEST_MODU || AZ) {
     app.git('uyku');
@@ -318,7 +319,7 @@ export function uykuEkrani(app: Uygulama, param?: UykuParam): Ekran {
   }
   const gece = h('div.ug-u-gece', { 'aria-hidden': 'true' });
   const zKatman = h('div.ug-u-zler', { 'aria-hidden': 'true' });
-  const elIpucu = h('div.ug-u-el', { 'aria-hidden': 'true' }, svg(IKON.el));
+  const elIpucu = h('div.ug-u-el', { 'aria-hidden': 'true' }, h('img', { src: elResmi, alt: '', draggable: false }));
 
   // ------------------------------------------------ karakterler (kendi motorlarıyla)
   const mino = new Mino();
@@ -337,7 +338,12 @@ export function uykuEkrani(app: Uygulama, param?: UykuParam): Ekran {
   const KK = karKur('kino', h('div.ug-u-kino-ic', {}, kino.el));
   const kar: Record<Sahip, typeof MK> = { mino: MK, kino: KK };
 
-  const kapi = h('button.ug-kapi.ug-u-kapi', { type: 'button', 'aria-label': 'Ebeveyn köşesi' }, h('span.ug-kapi-daire', {}, svg(IKON.ebeveyn)));
+  // çıkış: küçük çocuk uyuyan odadan yanlışlıkla çıkmasın diye iki saniye basılı tutulur (sorusuz); kilit silinir, menüye
+  const kapi = basiliTutDugmesi({ etiket: 'Uyku odasından çık, basılı tut', simge: ISARET.ev, sinif: 'ug-u-kapi' }, () => {
+    efekt.dokunma();
+    uykuKilidiniSil();
+    app.git('menu');
+  });
   const kose = h('div.ug-u-kose', {}, kapi);
 
   kok.append(
@@ -1055,15 +1061,6 @@ export function uykuEkrani(app: Uygulama, param?: UykuParam): Ekran {
       }
     });
   }
-
-  // ------------------------------------------------ ebeveyn köşesi: kilit silinir, menüye
-  kapi.addEventListener('click', async () => {
-    efekt.dokunma();
-    if (await ebeveynKapisiAc(app.kok)) {
-      uykuKilidiniSil();
-      app.git('menu');
-    }
-  });
 
   // ------------------------------------------------ son durum (kilitli açılış ya da ritüel sonu)
   const sonDurum = () => {

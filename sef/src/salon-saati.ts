@@ -41,7 +41,7 @@ export function salonSaatiniIlerlet(t:Tepsiler){
   const bas=koltuklar.slice(tercih,tercih+3).some(Boolean)?3-tercih:tercih;
   const sonucMasasi=t.ekran==='masa'&&t.masalar[t.secili]?.sunuldu?t.masalar[t.secili]:undefined;
   const sonMasa=sonucMasasi?.servisKoltugu;
-  const yemekYiyen=sonucMasasi&&(sonucMasasi.teslimAlan??menuBul(t.secili)?.misafir);
+  const yemekYiyen=sonucMasasi&&menuBul(t.secili)?.misafir;
   const yer=[0,1,2].map(i=>bas+(Math.floor(sayi/2)+i)%3).find(i=>!koltuklar[i]&&i!==sonMasa);
   const oturanlar=koltuklar.map(id=>id?menuBul(id)?.misafir:undefined);
   const gelen=sira.map((_,i)=>sira[(sayi+i)%sira.length]).find(id=>{

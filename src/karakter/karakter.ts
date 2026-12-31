@@ -182,12 +182,12 @@ export class Karakter {
   readonly hazir: Promise<void>;
 
   /** yedek: iskelet yoksa (ya da yüklenene kadar) gösterilecek tek görselin adresi */
-  constructor(ad: string, yedek: HTMLElement) {
+  constructor(ad: string, yedek: HTMLElement, secenek?: { iskeletsiz?: boolean }) {
     this.ad = ad;
     this.k = kisilik(ad);
     this.tek = h('div.kr-tek', {}, yedek);
     this.el = h('div.kr-karakter', { 'data-karakter': ad }, this.tek);
-    this.hazir = iskeletVar(ad) ? this.iskeletKur().catch(() => undefined) : Promise.resolve();
+    this.hazir = !secenek?.iskeletsiz && iskeletVar(ad) ? this.iskeletKur().catch(() => undefined) : Promise.resolve();
     this.raf = requestAnimationFrame((t) => this.kare(t));
   }
 

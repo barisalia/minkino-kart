@@ -1,0 +1,191 @@
+{
+  "id": "ucurtma",
+  "baslik": "Kino Flies a Kite",
+  "kapak": {
+    "renk": "#7fcad1",
+    "tarif": "Kino and Lokum fly a red and yellow kite with a blue tail.",
+    "satirlar": [
+      { "kim": "anlatici", "metin": "Kino Flies a Kite." }
+    ]
+  },
+  "sayfalar": [
+    {
+      "no": 1,
+      "ad": "Dancing leaves",
+      "tarif": "Kino watches the branches sway outside the window.",
+      "renk": "#75BDB0",
+      "satirlar": [
+        { "kim": "anlatici", "metin": "That morning, the branches of the big tree outside the window swayed from side to side. As Kino watched, Dad took the red and yellow kite down from the top of the closet." },
+        { "kim": "kino", "metin": "Dad, the leaves are going faster! Will our kite reach the clouds today?" },
+        { "kim": "baba", "metin": "Perfect kite weather. You can carry the spool." },
+        { "kim": "anlatici", "metin": "Kino held the white spool with both hands. He ran a finger over the string. It was strong and long." }
+      ]
+    },
+    {
+      "no": 2,
+      "ad": "Lokum’s blue scarf",
+      "tarif": "Lokum brings a long blue ribbon to the door.",
+      "renk": "#75BDB0",
+      "satirlar": [
+        { "kim": "anlatici", "metin": "As they put on their shoes, Lokum came to the door with a long blue ribbon. She’d wrapped one end around her arm twice to keep it off the floor." },
+        { "kim": "lokum", "metin": "Can we give the kite a scarf, Kino? It might get cold up there." },
+        { "kim": "kino", "metin": "Kites don’t get cold, Lokum! And if we tie that on, it’ll be too heavy to fly." },
+        { "kim": "anlatici", "metin": "Kino headed for the door. Lokum unwound her ribbon, gathered it carefully in her palm and tucked it into the pocket of her overalls." }
+      ]
+    },
+    {
+      "no": 3,
+      "ad": "Up on the hill",
+      "tarif": "Mino and Bulut wait on the windy hill.",
+      "renk": "#75BDB0",
+      "satirlar": [
+        { "kim": "anlatici", "metin": "Mino and Bulut were waiting when they reached the top of the hill. The breeze felt cooler up there." },
+        { "kim": "mino", "metin": "Come on, Kino! When it’s way up high, will you show me how to hold the string?" },
+        { "kim": "kino", "metin": "I will! As soon as I run, it’ll take off." },
+        { "kim": "anlatici", "metin": "Kino set the kite on the grass. Without waiting for Dad to catch up, he grabbed the spool and ran downhill." }
+      ]
+    },
+    {
+      "no": 4,
+      "ad": "A kite out for a walk",
+      "tarif": "Kino runs with the kite sliding along behind him.",
+      "renk": "#75BDB0",
+      "satirlar": [
+        { "kim": "anlatici", "metin": "With the wind at his back, Kino ran as fast as he could. Behind him, the red kite slid along the grass. Swish, swish!" },
+        { "kim": "lokum", "metin": "Kino’s taking the kite for a walk!" },
+        { "kim": "anlatici", "metin": "Kino stopped and looked back. He was out of breath, but the kite hadn’t lifted even an inch off the ground." },
+        { "kim": "kino", "metin": "Dad, I’m running, but my kite’s just walking!" }
+      ]
+    },
+    {
+      "no": 5,
+      "ad": "Which cheek feels the wind?",
+      "tarif": "A breeze lifts Kino’s ears.",
+      "renk": "#75BDB0",
+      "satirlar": [
+        { "kim": "anlatici", "metin": "Dad walked over with a smile. He took Kino by the shoulders and turned him around." },
+        { "kim": "baba", "metin": "You were running the same way as the wind. Stand still for a moment. Where can you feel it now?" },
+        { "kim": "anlatici", "metin": "A cool breeze lifted Kino’s long ears and blew them back." },
+        { "kim": "kino", "metin": "On my nose and both my cheeks!" },
+        { "kim": "baba", "metin": "Now turn toward me. Let the wind blow from behind you toward me. When I lift the kite, the string will pull tight. You’ll feel it in the spool." }
+      ]
+    },
+    {
+      "no": 6,
+      "ad": "A little tap, tap",
+      "tarif": "Dad lets the kite go and it sails above the trees.",
+      "renk": "#75BDB0",
+      "satirlar": [
+        { "kim": "anlatici", "metin": "Dad walked a little way downwind. He lifted the kite in both hands. When the string pulled tight, Kino nodded. Dad let go. The red and yellow kite rose into the air, trailing its white tail." },
+        { "kim": "bulut", "metin": "Look! It’s higher than the trees!" },
+        { "kim": "anlatici", "metin": "Each time the string pulled tight, Kino felt a little tug on the spool." },
+        { "kim": "kino", "metin": "Dad, the string’s going tap, tap in my hands! It’s like the kite’s alive up there!" }
+      ]
+    },
+    {
+      "no": 7,
+      "ad": "The blackberry bush",
+      "tarif": "A branch snags the kite’s paper tail.",
+      "renk": "#75BDB0",
+      "satirlar": [
+        { "kim": "anlatici", "metin": "Mino and Bulut were chasing the kite’s shadow when a gust swept over the hill. The red kite swooped sideways over a blackberry bush. Rrrip! Its paper tail caught on a branch and tore off." },
+        { "kim": "mino", "metin": "Kino, the tail’s still in the bush!" },
+        { "kim": "kino", "metin": "That’s okay! Its wings are fine. It’ll still fly." }
+      ]
+    },
+    {
+      "no": 8,
+      "ad": "A dizzy kite",
+      "tarif": "The tailless kite spins and lands on the grass.",
+      "renk": "#75BDB0",
+      "satirlar": [
+        { "kim": "anlatici", "metin": "The kite went up again without its tail. But this time it couldn’t stay straight. It tipped to the right, spun around twice and landed on the grass." },
+        { "kim": "kino", "metin": "Dad, my kite’s dizzy! Why won’t it look up?" },
+        { "kim": "anlatici", "metin": "Dad pointed to the scrap of paper caught in the bush." },
+        { "kim": "baba", "metin": "The tail kept it steady, Kino. Without a little weight at the back, it wobbles all over the place." }
+      ]
+    },
+    {
+      "no": 9,
+      "ad": "Too heavy",
+      "tarif": "Mino tries using a dry stick for a tail.",
+      "renk": "#75BDB0",
+      "satirlar": [
+        { "kim": "anlatici", "metin": "The children crouched around the kite. Mino found a dry stick and slipped it through the loop at the bottom." },
+        { "kim": "mino", "metin": "Even if this catches in a bush, it won’t tear off!" },
+        { "kim": "anlatici", "metin": "Kino pulled the string. But the stick was so heavy that even the nose of the kite stayed on the ground." },
+        { "kim": "bulut", "metin": "This tail weighs more than the kite!" }
+      ]
+    },
+    {
+      "no": 10,
+      "ad": "Blades of grass",
+      "tarif": "A gust of wind scatters the grass.",
+      "renk": "#75BDB0",
+      "satirlar": [
+        { "kim": "anlatici", "metin": "This time Kino gathered long blades of grass and tucked them into the end of the string. The moment he lifted the kite, a gust blew them away one by one." },
+        { "kim": "kino", "metin": "The stick’s too heavy and the grass falls right off. We need something long but light enough to fly." },
+        { "kim": "anlatici", "metin": "Kino looked around. All he could see on the hill were grass and stones." }
+      ]
+    },
+    {
+      "no": 11,
+      "ad": "A breeze in her pocket",
+      "tarif": "Lokum holds the ribbon up to the wind.",
+      "renk": "#75BDB0",
+      "satirlar": [
+        { "kim": "anlatici", "metin": "Just then Lokum reached into her pocket. Out came the blue ribbon she’d brought from home that morning. She held one end up high. The ribbon rippled like water in the breeze." },
+        { "kim": "lokum", "metin": "Look, Kino. My scarf can fly all by itself!" },
+        { "kim": "anlatici", "metin": "Kino watched the blue ribbon float like a feather. That morning he’d thought it would be too heavy. Now it was just the length they needed." },
+        { "kim": "kino", "metin": "Lokum! You offered me that this morning and I said no. Could we use your scarf for our kite’s tail?" }
+      ]
+    },
+    {
+      "no": 12,
+      "ad": "A knot for the blue tail",
+      "tarif": "Dad ties the ribbon to the loop at the bottom of the kite.",
+      "renk": "#75BDB0",
+      "satirlar": [
+        { "kim": "lokum", "metin": "So it won’t get cold?" },
+        { "kim": "kino", "metin": "So it won’t get dizzy!" },
+        { "kim": "anlatici", "metin": "Lokum held out the ribbon to her big brother with both hands. Kino threaded one end through the loop at the bottom of the kite. Dad tied a firm knot. The blue ribbon stretched out across the grass." },
+        { "kim": "bulut", "metin": "Let me hold the kite this time, Kino. Call out when the string pulls tight!" }
+      ]
+    },
+    {
+      "no": 13,
+      "ad": "Two ends of a spool",
+      "tarif": "Kino makes room for Lokum’s paw on the spool.",
+      "renk": "#75BDB0",
+      "satirlar": [
+        { "kim": "anlatici", "metin": "Bulut held the kite overhead. When Kino felt a tug, he called out. Bulut let go. Up sailed the kite, its blue tail streaming behind it. This time it didn’t tumble once. Kino moved closer to Lokum, who was looking up at the sky. There was room on the spool for one more little paw." },
+        { "kim": "kino", "metin": "It couldn’t fly without your scarf. Here, hold this end!" },
+        { "kim": "anlatici", "metin": "As the string pulled tight in the wind, Lokum’s little hands trembled." },
+        { "kim": "lokum", "metin": "Kino, the kite’s tapping at me!" }
+      ]
+    },
+    {
+      "no": 14,
+      "ad": "No more spins",
+      "tarif": "Kino carries the kite home with the ribbon still tied on.",
+      "renk": "#75BDB0",
+      "satirlar": [
+        { "kim": "anlatici", "metin": "On the way home that afternoon, Kino wound the string around the spool. But he left the blue ribbon on the kite. Dad smiled as they went inside." },
+        { "kim": "baba", "metin": "So kites do wear scarves after all, don’t they, Kino?" },
+        { "kim": "kino", "metin": "Not to keep warm, Dad. To keep from getting dizzy!" },
+        { "kim": "lokum", "metin": "It didn’t spin once!" },
+        { "kim": "anlatici", "metin": "As Kino climbed the stairs, he touched the end of the blue ribbon. The wind had lifted the kite into the sky, but Lokum’s ribbon had kept it steady up there." }
+      ]
+    }
+  ],
+  "arkaKapak": "Kino’s kite takes a walk on the grass and tumbles through the air. In Lokum’s pocket is a blue ribbon no one wanted this morning. Will the wind like it?",
+  "ebeveyn": {
+    "baslik": "Let’s remember together",
+    "sorular": [
+      "What did Kino feel in his hands when the string pulled tight?",
+      "How did the kite fly after it lost its tail?",
+      "What did Kino notice on the hill about the ribbon he hadn’t wanted that morning?"
+    ],
+    "not": "Stand outside together. Hold up a thin strip of paper and watch which way the wind carries it."
+  }
+}

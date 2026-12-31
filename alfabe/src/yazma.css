@@ -12,14 +12,18 @@
 .yz-kagit .murekkep,.yz-kagit .ornek-kalem{stroke:#04695e}
 .yz-iz .murekkep{stroke:var(--yazim,#087466)}
 .yz-palet{display:flex;gap:2px;justify-content:center;margin:2px 0 -36px 51%;position:relative;z-index:1;width:max-content}
-.yz-palet button{display:grid;place-items:center;background:transparent;border:none;width:44px;height:44px;padding:0;border-radius:50%}
-.yz-palet span{display:grid;place-items:center;width:25px;height:25px;border:1.5px solid #252c27;border-radius:50%;background:var(--kalem-rengi);color:white;font:700 16px system-ui}
-.yz-palet [aria-pressed=true] span{outline:2px solid var(--kalem-rengi);outline-offset:2px}
-.yz-palet [aria-pressed=true] span::after{content:'✓'}
+.yz-palet button{position:relative;display:grid;place-items:center;background:transparent;border:none;width:44px;height:44px;padding:0;border-radius:50%;touch-action:manipulation;cursor:pointer}
+.yz-renk-kalemi{display:block;width:100%;height:86%;object-fit:contain;pointer-events:none;transition:translate .16s,scale .16s}
+.yz-palet [aria-pressed=true] .yz-renk-kalemi{scale:1.14;translate:0 -4%}
+.yz-secili{position:absolute;right:4%;bottom:4%;width:36%;aspect-ratio:1;object-fit:contain;opacity:0;pointer-events:none}
+.yz-palet [aria-pressed=true] .yz-secili{opacity:1}
+.yz-soz-ornek{pointer-events:none}
+.yz-soz-ornek .ornek-yol{display:none}
+.yz-kagit .yz-soz-ornek .ornek-kalem{stroke:#b15c1b;stroke-width:5}
 .yz-atolye .yz-kontrol{width:49%;align-items:flex-start;flex-direction:column-reverse;gap:4px}
 @media(max-width:550px){.yz-atolye .yz-kontrol{width:100%}.yz-palet{margin:0 0 0 auto}.yz-palet button{width:44px;height:44px}}
 .yz-kagit .baslangic,.yz-kagit .kalemucu{fill:#f07755}.yz-kagit .kalemucu{opacity:.58}.yz-kagit .kilavuz{display:none}
-.yz-kagit .baslangic{stroke:#fff9e9;stroke-width:1.4;filter:drop-shadow(0 0 3px #f0775580)}
+.yz-kagit .baslangic{stroke:#2b2620;stroke-width:1.4;filter:none}
 .yz-masalar[data-sira=ceren] .kalemucu{opacity:0}
 .yz-masalar[data-sira=ceren] section:first-child .yz-kagit,
 .yz-masalar[data-sira=sen] section:last-child .yz-kagit{border-color:#087466;box-shadow:inset 0 0 0 1px #087466}
@@ -39,16 +43,38 @@
 .yz-maskot{cursor:pointer;-webkit-tap-highlight-color:transparent}
 /* Harf canlanır (19 Kasım 2026): iz sürerken ışık izi, biten vuruşun parlaması, harfin alttan yukarı renkle dolması
    ve sözcüğün resminin harfin içinden zıplayarak çıkması (yazma.ts → harfCanlanir). Yeni çizim yok. */
-.yz-isik{--b:clamp(13px,2.6vmin,22px);position:absolute;width:var(--b);height:var(--b);margin:calc(var(--b) / -2) 0 0 calc(var(--b) / -2);color:#ffc93c;pointer-events:none;z-index:2;filter:drop-shadow(0 0 3px #fff2a8);animation:yz-isik .6s ease-out forwards}
+.yz-isik{--b:clamp(13px,2.6vmin,22px);position:absolute;width:var(--b);height:var(--b);margin:calc(var(--b) / -2) 0 0 calc(var(--b) / -2);color:#ffc93c;pointer-events:none;z-index:2;animation:yz-isik .6s ease-out forwards}
 .yz-isik svg,.yz-isik img{display:block;width:100%;height:100%;object-fit:contain}
 /* Astra çizimleri (H1, H2): resimli harf ve sihirli kalem */
 .yz-resimli{position:absolute;object-fit:contain;pointer-events:none;z-index:2;opacity:0}
-.yz-sihirli-kalem{position:absolute;object-fit:contain;pointer-events:none;z-index:4;transition:opacity .25s;filter:drop-shadow(0 3px 4px rgba(45,40,20,.2))}
+.yz-sihirli-kalem{position:absolute;object-fit:contain;pointer-events:none;z-index:4;transition:opacity .25s;filter:drop-shadow(0 3px 0 rgba(45,40,20,.18))}
 .yz-sihirli-kalem.yz-kalem-gitti{opacity:0}
 @keyframes yz-isik{0%{opacity:1;transform:rotate(var(--donus,0deg)) scale(.35)}30%{opacity:1;transform:rotate(var(--donus,0deg)) scale(1.12)}100%{opacity:0;transform:rotate(var(--donus,0deg)) translateY(-9px) scale(.45)}}
 .yz-iz .murekkep.yz-parla{animation:yz-parla .45s ease-out}
-@keyframes yz-parla{0%{stroke-width:7}35%{stroke-width:11;filter:drop-shadow(0 0 2.5px #ffd75a)}100%{stroke-width:7}}
+@keyframes yz-parla{0%{stroke-width:7}35%{stroke-width:11}100%{stroke-width:7}}
 /* Dolgu, koyu mürekkebin altında kalem renginin açık tonuyla geniş bir gövde: çocuğun çizgisi ortada net kalır. */
 .yz-dolgu-yol{fill:none;stroke:#f7d77c;stroke:color-mix(in srgb,var(--dolgu,#087466) 38%,#fff4c4);stroke-width:16;stroke-linecap:round;stroke-linejoin:round}
-.yz-cikan{position:absolute;object-fit:contain;pointer-events:none;z-index:3;transform:translate(-50%,-50%);opacity:0;filter:drop-shadow(0 5px 6px rgba(45,40,20,.22))}
+.yz-cikan{position:absolute;object-fit:contain;pointer-events:none;z-index:3;transform:translate(-50%,-50%);opacity:0;filter:drop-shadow(0 4px 0 rgba(45,40,20,.18))}
 @media(prefers-reduced-motion:reduce){.yz-isik,.yz-sihirli-kalem{display:none}.yz-iz .murekkep.yz-parla{animation:none}}
+
+/* ---------- Küçük harf: sözcüğün boşluğuna yaz (yz-bosluklu) ---------- */
+.yz-bosluklu .yz-masalar{grid-template-columns:minmax(0,1fr)}
+.yz-bosluklu .yz-masalar>section:first-child{display:none!important}
+.yz-bosluklu .yz-masalar>section:last-child{display:block!important}
+.yz-soz-kagit{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2%;--satir:min(62%,40svh)}
+.yz-soz-kagit>.yz-soz-resim{position:static;display:block;width:auto;height:28%;max-height:28%;object-fit:contain}
+.yz-soz-satir{position:relative;display:flex;align-items:flex-start;gap:2%;height:var(--satir)}
+.yz-soz-satir>.yz-iz{position:relative;inset:auto;height:100%;width:auto;aspect-ratio:100/132;flex:none}
+.yz-soz-satir>.yz-iz svg{position:absolute;inset:0;width:100%;height:100%}
+/* Harfler iz kutusuyla aynı çizgide: kutunun taban çizgisi yüksekliğin %75,8'i (viewBox y 100/132). */
+.yz-soz-harf{display:block;height:100%;font:800 calc(var(--satir) * .6)/1 "Atolye Nunito","Trebuchet MS",system-ui,sans-serif;color:#2b2620;padding-top:calc(var(--satir) * .28);box-sizing:border-box;width:auto}
+.yz-soz-tamam .yz-soz-harf{animation:yz-soz-zipla .5s calc(var(--i) * .12s) cubic-bezier(.3,1.6,.5,1) 2}
+@keyframes yz-soz-zipla{40%{translate:0 -14%}}
+@media(prefers-reduced-motion:reduce){.yz-soz-tamam .yz-soz-harf{animation:none}}
+/* .yz-kagit>div kuralı (mutlak, tam kâğıt) sözcük satırına uymasın. */
+.yz-kagit.yz-soz-kagit>.yz-soz-satir{position:relative;inset:auto;width:auto;height:var(--satir);display:flex}
+.yz-kagit.yz-soz-kagit .yz-soz-satir>.yz-iz{position:relative;inset:auto;width:auto;height:100%}
+.yz-kagit.yz-soz-kagit .yz-soz-harf{position:relative;flex:none}
+/* Satır yüksekliği kâğıdın yüksekliğinden (container birimi; yüzde font boyunda işe yaramıyordu). */
+.yz-kagit.yz-soz-kagit{container-type:size;--satir:56cqh}
+.yz-kagit.yz-soz-kagit>.yz-soz-resim{height:30cqh;max-height:30cqh}

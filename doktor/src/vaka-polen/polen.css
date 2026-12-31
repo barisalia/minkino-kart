@@ -1,0 +1,15 @@
+/* Minik Doktor · Y16 "Mila'nın Gözünde Polen" (sahne.ts) */
+#doktor .pl-yok { opacity: .001 !important; pointer-events: none !important; }
+#doktor .pl-yer, #doktor .pl-kose { padding: 0; border: 0; background: none; touch-action: none; }
+#doktor .pl-kose { border-radius: 50%; }
+#doktor .pl-yer > img { width: 100%; height: 100%; display: block; }
+#doktor .pl-yer.vk-kalkti > img { visibility: hidden; }
+#doktor .pl-perde { overflow: hidden; }
+#doktor .pl-perde > img { position: absolute; top: 0; width: 294px; }
+#doktor .pl-tulum { pointer-events: none; }
+#doktor .vk-dok-aleti.us-kullanildi.pl-dene { pointer-events: auto; }
+#doktor .vk-kino-yakin.pl-ozel > img { visibility: hidden; }
+#doktor .pl-masa { display: none; }
+#doktor .vk-zipzip > img.vk-gorunur + .pl-masa { display: block; }
+#doktor .vk-kino-yakin.pl-doktor { margin-top: 0; animation: none; }
+#doktor .pl-kino { position: absolute; inset: 0; pointer-events: none; }

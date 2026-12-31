@@ -64,10 +64,12 @@ test('Hece Evleri: 5+ yaşta göster, birlikte, sen bul ve anahtar', async ({ pa
   }
   await expect(asama(page)).toHaveAttribute('data-asama', 'hatira', { timeout: 30_000 });
   await expect(page.locator('.he-anahtar .he-etiket')).toHaveText('l');
-  // Kapılar açılınca sekiz hece yeniden okunmaz (tekerleme yalnız anahtarda); 5+ yaşta 4 soru.
-  expect(await izlenen(page)).toEqual({ asamalar: ['goster', 'birlikte', 'sen', 'hatira'], sorular: ['1. soru', '2. soru', '3. soru', '4. soru'] });
+  // Kapılar açılınca sekiz hece yeniden okunmaz (tekerleme yalnız anahtarda); 5+ yaşta 3 soru.
+  expect(await izlenen(page)).toEqual({ asamalar: ['goster', 'birlikte', 'sen', 'hatira'], sorular: ['1. soru', '2. soru', '3. soru'] });
   await expect(page.locator('.he-sonraki')).toBeVisible({ timeout: 20_000 });
-  await page.locator('.he-listeye').click();
+  // Bitişte tek düğme vardır (sıradaki harf); listeye üstteki geri düğmesiyle dönülür.
+  await expect(page.locator('.he-son button')).toHaveCount(1);
+  await page.locator('.at-geri').click();
   await expect(page.locator('[data-unsuz="l"] .he-rozet')).toHaveCount(1);
   expect(hatalar).toEqual([]);
 });
@@ -90,10 +92,43 @@ test('Hece Evleri: bir harfi bitiren çocuğa kapı çalmanın anlatımı her de
   expect(sesler.some(s => s.startsWith('ev-k-e'))).toBe(true);
 });
 
+test('Hece Evleri: ilk harfte sıra 4 sn dolmadan çocuğa geçer; anlatım sürerken dokunulan kapı açılır, anlatım kesilmez', async ({ page }) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as { sesler: { ad: string; t: number }[] }; w.sesler = [];
+    const yaz = (u: string) => { const ad = decodeURIComponent(u).split('/').pop()!; if (ad.startsWith('ev-')) w.sesler.push({ ad, t: performance.now() }); };
+    const ab = Response.prototype.arrayBuffer;
+    Response.prototype.arrayBuffer = function () { yaz(this.url); return ab.call(this); };
+    const oynat = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = function () { yaz(this.src); return oynat.call(this); };
+  });
+  await ac(page, 6);
+  await page.evaluate(() => {
+    const w = window as unknown as { sira: number };
+    const bak = () => {
+      const d = document.querySelector<HTMLElement>('.he-ders[data-unsuz]'); if (!d) { requestAnimationFrame(bak); return; }
+      const bas = performance.now();
+      const bekle = () => { if (d.dataset.asama === 'birlikte' && d.querySelector('.he-ev.cagiran')) w.sira = performance.now() - bas; else requestAnimationFrame(bekle); };
+      bekle();
+    };
+    bak();
+  });
+  await page.locator('[data-unsuz="n"]').click();
+  await expect(asama(page)).toHaveAttribute('data-asama', 'birlikte');
+  expect(await page.evaluate(() => (window as unknown as { sira: number }).sira)).toBeLessThan(4000);
+  await page.locator('.he-ev[data-i="2"]').click();
+  await expect(page.locator('.he-ev[data-i="2"]')).toHaveClass(/okundu/, { timeout: 2500 });
+  // Heceler anlatım bitince, kapıların açılış sırasıyla okunur (anlatım 5,6 sn).
+  const sesler = () => page.evaluate(() => (window as unknown as { sesler: { ad: string; t: number }[] }).sesler.filter(s => /^ev-(goster|n-)/.test(s.ad)));
+  await expect.poll(async () => (await sesler()).length, { timeout: 15_000 }).toBeGreaterThanOrEqual(4);
+  const s = await sesler();
+  expect(s.slice(0, 4).map(x => x.ad.replace(/(-[A-Za-z0-9_]{8})?\.mp3.*$/, ''))).toEqual(['ev-goster', 'ev-n-a', 'ev-n-e', 'ev-n-ii']);
+  expect(s[1].t - s[0].t).toBeGreaterThan(5000);
+});
+
 test('Hece Evleri: 2–3 yaşta soru yok, birlikte açılan kapılardan sonra anahtar gelir', async ({ page }) => {
   const hatalar = hataTopla(page);
   await ac(page, 3);
-  await page.locator('[data-unsuz="m"]').click();
+  await page.locator('[data-unsuz="n"]').click();
   await expect(page.locator('.at-adim i')).toHaveCount(3);
   await izle(page);
   await kapilariAc(page);

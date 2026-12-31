@@ -80,10 +80,10 @@ test('yoldan açılan ders bitince yola dönülür: Karşılaştır ve ölç can
 test('oyuncak kapıları da yolun sırasına uyar: Şekiller bitmeden Fener tiyatrosu Örüntü dersini açmaz', async ({ page: p }) => {
   await ac(p, { yas: 5 }, {}, 'test=1&sekiller=1&oruntu=1&hizli=1');
   await expect(p.locator('.senlik-giris')).toHaveCount(0);
-  await p.locator('.tezgah-oyuncak.k3').click({ force: true });
+  await p.locator(':is(.tezgah-oyuncak.k3, .tr-istasyon[data-kose="fener"])').click({ force: true });
   await expect(p.locator('#sahne')).not.toHaveAttribute('data-ekran', 'menu');
   await expect(p.locator('.dr-dunya')).toHaveCount(0);
   await p.goto('/matematik/?test=1&sekiller=1&oruntu=1&hizli=1');
-  await p.locator('.tezgah-oyuncak.k1').click({ force: true });
+  await p.locator(':is(.tezgah-oyuncak.k1, .tr-istasyon[data-kose="sekil"])').click({ force: true });
   await expect(p.locator('.ds-dunya')).toBeVisible();
 });

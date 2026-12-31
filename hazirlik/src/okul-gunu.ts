@@ -1,6 +1,7 @@
 import {simge} from './cizim';
 // Okul günü: beslenmeden sonra sınıfta elle yapılan işler. Soru kartı yok; her sahnede çocuk gerçek bir eşyayı tutar.
 // Sıra: paylaş (meyve dağıt) → ek (tohum büyüt) → müzik (bando) → kolye (diz, hediye et) → resim (pano) → toplan → veda.
+import {okul,balon} from './okul-cizim';
 import './okul-gunu.css';
 import {tamamla} from './kres-kaydi';
 import {besteAc,besteIkonu} from './bando-bestesi';
@@ -35,19 +36,8 @@ export interface Kit {
 // Sahne yeniden kurulurken az önce olan şeyin hareketini oynatmak için.
 let olay='';
 
-const cizgi='stroke="#181619" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
-export const ibrik='<svg viewBox="0 0 180 130" width="100%" height="100%"><g '+cizgi+'>'+
-  '<path d="M138 62q34 0 34 22t-34 22" fill="none" stroke-width="12"/><path d="M138 62q34 0 34 22t-34 22" fill="none" stroke="#f4c64f" stroke-width="6"/>'+
-  '<path d="M84 50q23-36 46 0" fill="none" stroke-width="11"/><path d="M84 50q23-36 46 0" fill="none" stroke="#f4c64f" stroke-width="5"/>'+
-  '<path d="M76 94 28 46l10-10 40 34Z" fill="#5fb6d8"/><ellipse cx="30" cy="38" rx="17" ry="9" transform="rotate(-45 30 38)" fill="#f4c64f"/>'+
-  '<path d="M70 50h70l-5 62q-1 10-11 10H86q-10 0-11-10Z" fill="#5fb6d8"/><path d="M70 50h70" stroke-width="5"/><path d="M82 68h26" stroke="#d8f0f8" stroke-width="5"/></g></svg>';
-const gunes='<svg viewBox="0 0 140 140" width="100%" height="100%"><g '+cizgi+'>'+
-  [0,45,90,135,180,225,270,315].map(a=>'<path d="M70 6 60 28h20Z" fill="#ffb347" transform="rotate('+a+' 70 70)"/>').join('')+
-  '<circle cx="70" cy="70" r="34" fill="#ffd24a"/><path d="M58 76q12 11 24 0" fill="none"/><path d="M58 62v4m24-4v4" stroke-width="4"/></g></svg>';
-
-
 function saksi(k:Kit){ if(k.s.saksiCamda)k.parca('camdaki-saksi',res('etkinlik/tohum-2'),[10,40,8,24],undefined,undefined,'pasif'); }
-function masa(k:Kit){ k.parca('masa','<div class="kumas"></div>',[50,88,106,50],undefined,undefined,'masa'); }
+function masa(k:Kit){ k.parca('masa',okul('masa-ortu'),[50,88,106,50],undefined,undefined,'masa'); }
 function arkadas(k:Kit,kim:Kisi,x:number,mutlu:boolean,eylem?:unknown){
   const hediye=k.s.kolyeKimde??k.s.kres.hediye;
   const boncuk=k.s.kolyeKimde?k.s.kolye:k.s.kres.kolyeHatira;
@@ -70,8 +60,8 @@ function ek(k:Kit){
   k.parca('saksi',res('etkinlik/'+buyume[s.ekim]),[48,62,24,62],undefined,tasi,(olay==='buyudu'?'buyudu':'')+(acti?' ipucu':''));
   const sula=s.ekim===0||s.ekim===2,isit=s.ekim===1;
   const buyut=(ses:()=>void)=>()=>{s.ekim++;olay='buyudu';ses();if(s.ekim===3)k.soyle('okul_ek_cam')};
-  k.parca('ibrik',ibrik,[19,72,17,30],undefined,sula?k.eylem('sula','Saksıyı sula',buyut(()=>efekt.sicrama()),'saksi'):undefined,sula?'ipucu arac':'arac bekle');
-  k.parca('gunes',gunes,[30,22,13,27],undefined,isit?k.eylem('gunes-ver','Güneşi saksıya getir',buyut(()=>efekt.yildiz(2)),'saksi'):undefined,isit?'ipucu arac':'arac bekle');
+  k.parca('ibrik',okul('sulama-kabi'),[19,72,17,30],undefined,sula?k.eylem('sula','Saksıyı sula',buyut(()=>efekt.sicrama()),'saksi'):undefined,sula?'ipucu arac':'arac bekle');
+  k.parca('gunes',okul('gunes'),[30,22,13,27],undefined,isit?k.eylem('gunes-ver','Güneşi saksıya getir',buyut(()=>efekt.yildiz(2)),'saksi'):undefined,isit?'ipucu arac':'arac bekle');
 }
 
 const calgiAdlari=['Davul','Marakas','Tef','Çan','Ksilofon','Flüt'];
@@ -86,9 +76,11 @@ function muzik(k:Kit){
   saksi(k);
   arkadas(k,'mino',20,dinletiyor||(serbest&&s.vurus%2===1));arkadas(k,'zipzip',80,serbest&&s.vurus%2===0);
   k.parca('kino',k.kino,[50,46,20,62],undefined,undefined,'karakter'+(s.vurus&&!dinletiyor?' dans d'+s.vurus%2:''));
-  if(!serbest)k.parca('ritim-sirasi','<span class="okul-ritim">'+desen.map((c,n)=>'<i class="'+(n<adim&&!dinletiyor?'tamam':'')+'">'+(n<adim&&!dinletiyor?res('etkinlik/muzik-'+c):'')+'</i>').join('')+'</span>',[50,13,10+desen.length*7,17],undefined,undefined,'pasif'+(olay==='yeniden'?' sallan':''));
+  if(!serbest)k.parca('ritim-sirasi',balon(desen.map((c,n)=>'<i>'+(n<adim&&!dinletiyor?res('etkinlik/muzik-'+c):okul('sekil-daire','okul-vurus-yeri'))+'</i>').join('')),[36,15,17+desen.length*3,27],[50,13,46,16],undefined,'pasif okul-ritim'+(olay==='yeniden'?' sallan':''));
   masa(k);
-  const nota=k.parca('beste-defteri','',[82,18,10,16],[80,24,16,12]);
+  // Beste defteri ritim oyunu bitince açılır; ilk gelen çocuk yalnız çalgıları görür.
+  if(serbest||s.kres.beste.vuruslar.length||s.kres.beste.plak?.length){
+  const nota=k.parca('beste-defteri','',[35.3,43,9,18],[37,46,14,10]);
   nota.removeAttribute('aria-hidden');
   const ac=document.createElement('button');ac.type='button';ac.className='beste-defteri';ac.setAttribute('aria-label','Kendi bandonu kur');ac.innerHTML=besteIkonu;nota.append(ac);
   ac.onclick=()=>{
@@ -100,8 +92,9 @@ function muzik(k:Kit){
       k.kaydet();k.yenile();
     },k.soyle);
   };
+  }
   const calgilar=serbest?[0,1,2,3,4,5]:[0,1,2,3],aralik=serbest?13:18,bas=serbest?17.5:23;
-  calgilar.forEach((i,n)=>k.parca('calgi-'+i,res('etkinlik/muzik-'+i),[bas+n*aralik,serbest?73:82,serbest?11:14,serbest?24:28],
+  calgilar.forEach((i,n)=>k.parca('calgi-'+i,res('etkinlik/muzik-'+i),[bas+n*aralik,serbest?77:82,serbest?11:14,serbest?24:28],
     serbest?[22+(n%3)*28,n<3?62:80,20,14]:undefined,dinletiyor?undefined:
     k.eylem('cal-'+i,calgiAdlari[i]+' çal',()=>{
       if(serbest){
@@ -132,36 +125,37 @@ function muzik(k:Kit){
     },700+n*650));
     window.setTimeout(()=>{if(benim!==nobet||k.s.sahne!=='muzik'||document.hidden)return;dinlenen=tur;k.yenile()},700+desen.length*650+250);
   }else if(!serbest){
-    k.parca('yine-dinle','<span class="disk okul-dinle">'+res('etkinlik/sergi-dinle')+'</span>',[8,84,10,17],undefined,k.eylem('yine-dinle','Ritmi yeniden dinle',()=>{dinlenen=-1;adim=0}),'round');
+    k.parca('yine-dinle','<span class="disk">'+simge('kulak')+'</span>',[92,84,10,17],undefined,k.eylem('yine-dinle','Ritmi yeniden dinle',()=>{dinlenen=-1;adim=0}),'round');
   }
   if(serbest)k.ileri(k.eylem('oyun-odasina','Oyun odasına dön',()=>{tamamla(s.kres,'muzik');k.gir('oyun-odasi')}),'ileri');
 }
 
-const boncukYeri=[[9,36],[25,62],[42,74],[58,74],[75,62],[91,36]];
+const boncukYeri=[[9,37],[25,70],[41.5,84.5],[58.5,84.5],[75,69.5],[91,36.5]];
 function kolye(k:Kit){
   const {s}=k,doldu=s.kolye.length>=6,verildi=!!s.kolyeKimde;
   const ayna=s.kres.kolyeAyna;
-  if(!verildi&&s.kolye.length<4)k.parca('ayna',res(ayna?'kres/kolye-iplik':'kres/kolye-ayna'),[74,18,12,15],[80,23,15,12],k.eylem('ayna',ayna?'Serbestçe diz':'Aynalı kolye diz',()=>{
-    s.kres.kolyeAyna=!ayna;k.soyle(ayna?'okul_kolye':'kres_kolye_ayna');
-  }));
-  if(s.kolye.length&&!verildi)k.parca('kabuk-cikar',res('kres/kolye-iplik'),[27,62,10,13],[17,62,16,10],k.eylem('kabuk-cikar','Son kabuğu ipten çıkar',()=>{s.kolye.pop();efekt.dokunma()}));
   if(verildi)k.parca('yenisini-diz',res('kres/kolye-iplik'),[30,81,15,17],[27,78,20,13],k.eylem('yenisini-diz','Bir kolye daha tasarla',()=>{
     s.kolye=[];s.kolyeKimde=undefined;s.kres.kolyeAyna=false;k.soyle('okul_kolye');
   }));
-  if(s.kres.kolyeAlbumu.length)k.parca('kolye-album',res('kres/kolye-hatirla'),[88,19,12,16],[84,39,17,12],k.eylem('kolye-album','Hediye ettiğin kolyelere bak',()=>kolyeAlbumu(s)));
+  if(s.kres.kolyeAlbumu.length)k.parca('kolye-album',res('kres/kolye-hatirla'),[41,18,11,16],[84,39,17,12],k.eylem('kolye-album','Hediye ettiğin kolyelere bak',()=>kolyeAlbumu(s)));
   saksi(k);
   for(const [kim,x] of [['mino',17],['zipzip',83]] as const){
     arkadas(k,kim,x,s.kolyeKimde===kim,doldu&&!verildi?k.eylem('ver-'+kim,'Kolyeyi '+(kim==='mino'?'Mino’ya':'Zıpzıp’a')+' hediye et',()=>{s.kolyeKimde=kim;s.kres.hediye=kim;s.kres.kolyeHatira=[...s.kolye];s.kres.kolyeAlbumu=[...s.kres.kolyeAlbumu,{kim,boncuklar:[...s.kolye]}].slice(-8);tamamla(s.kres,'kolye');olay='sevin-'+kim;efekt.dogru();k.soyle(kim==='mino'?'mino_dogru':'zip_dogru')}):undefined).classList.toggle('ipucu',doldu&&!verildi);
   }
   masa(k);
+  // Ayaklı ayna masanın arka kenarında durur
+  if(!verildi&&s.kolye.length<4)k.parca('ayna',res(ayna?'kres/kolye-iplik':'kres/kolye-ayna'),[33,64,12,17],[20,66,15,12],k.eylem('ayna',ayna?'Serbestçe diz':'Aynalı kolye diz',()=>{
+    s.kres.kolyeAyna=!ayna;k.soyle(ayna?'okul_kolye':'kres_kolye_ayna');
+  }));
+  if(s.kolye.length&&!verildi)k.parca('kabuk-cikar','<span class="disk">'+simge('geri-al')+'</span>',[94,84,10,17],[17,62,16,10],k.eylem('kabuk-cikar','Son kabuğu ipten çıkar',()=>{s.kolye.pop();efekt.dokunma()}),'round');
   if(ayna&&!verildi&&s.kolye.length>=3&&s.kolye.length<6){
     const ornek=s.kolye.slice(0,3);
-    const tepsi='<span class="ayna-tepsisi">'+res('kres/kolye-ipuclar')+'<span>'+ornek.map((n,i)=>'<i class="'+(i===5-s.kolye.length?'karsisinda':'')+'">'+res('etkinlik/deniz-'+n)+'</i>').join('')+'</span></span>';
+    const tepsi='<span class="ayna-tepsisi">'+res('etkinlik/sergi-tepsi')+'<span>'+ornek.map((n,i)=>'<i class="'+(i===5-s.kolye.length?'karsisinda':'')+'">'+res('etkinlik/deniz-'+n)+'</i>').join('')+'</span></span>';
     k.parca('ayna-ornek',tepsi,[51,63,28,12],[50,62,41,11],k.eylem('ayna-ornek','Kolyenin ilk yarısına bak',()=>k.soyle('kres_kolye_hatirla')));
   }
   if(!verildi){
     const boncuklar=s.kolye.map((b,n)=>'<i style="left:'+boncukYeri[n][0]+'%;top:'+boncukYeri[n][1]+'%" class="'+(n===s.kolye.length-1&&olay==='dizildi'?'yeni':'')+'">'+res('etkinlik/deniz-'+b)+'</i>').join('');
-    k.parca('ip','<span class="okul-ip"><svg viewBox="0 0 100 50" preserveAspectRatio="none"><path d="M2 8Q50 62 98 8" fill="none" stroke="#7a4f3a" stroke-width="3" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>'+boncuklar+'</span>',[50,36,40,44],undefined,undefined,'pasif');
+    k.parca('ip','<span class="okul-ip">'+okul('kolye-ipi','okul-ip-cizim')+''+boncuklar+'</span>',[47.5,36,34,42],undefined,undefined,'pasif');
   }
   for(let i=0;i<6&&!verildi;i++)k.parca('kabuk-'+i,res('etkinlik/deniz-'+i),[16+i*13.6,84,11,22],undefined,doldu?undefined:
     k.eylem('diz-'+i,'Kolyeye diz',()=>{

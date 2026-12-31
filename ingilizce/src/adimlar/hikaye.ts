@@ -1,77 +1,66 @@
 /**
- * Hikâye (Seviye 3): dört resimlik kısa bir hikâye. Ceren Türkçe bir cümleyle neyin anlatılacağını söyler, Polly
- * her resmi bir cümleyle anlatır (sözcükler sırayla yanar), çocuk ileri düğmesiyle sayfayı çevirir.
- * Ardından aynı dersin "Hangisi?" adımı cümleyi sorar (resmini bul) ve "Sıraya Diz" adımı hikâyeyi yeniden kurdurur.
+ * Hikâye (Seviye 3 ve Masal Kitaplığı): dört resimlik kısa bir hikâye. Ceren Türkçe bir cümleyle neyin anlatılacağını
+ * söyler, Polly her resmi bir cümleyle anlatır (sözcükler sırayla yanar).
+ * 14 Aralık 2026 (Barış): masal kesintisiz akar. Cümle bitince sayfa kendiliğinden çevrilir, ileri düğmesi yoktur; resme
+ * dokununca resim sözü kesmeden sıçrar. Anlama soruları hemen ardından Masal Oyunu'nda (masaloyun.ts) gelir.
  */
 import { h, TEST_MODU } from '../../../src/ui/dom';
 import type { Ifade } from '../icerik2';
 import { cumleBandi, gorselCiz } from '../gorsel';
 import { dugme, harfleriYak, hareket, ipucuKur, kutla, noktalar, salla } from '../kit';
 import { tik } from '../ses';
-import { dugmeResmi } from '../varlik';
 import { oyunDuzeni, ovgu, yasam, type AdimKurucu } from './ortak';
+
+/** cümle bittikten sonra resme bakma payı */
+const SAYFA_SONU_MS = 1100;
 
 export const hikayeKur: AdimKurucu<'hikaye'> = (b, a) => {
   const y = yasam();
   const sayfalar = a.hikaye.sayfalar;
-  let no = 0, bekliyor = false;
-  const tekrarSoz = () => { if (bekliyor) anlat(); };
-  const { masa } = oyunDuzeni(b.alan, 'ing-hikaye', tekrarSoz);
+  let no = 0, anlatiyor = false;
+  // yeniden dinle: sayfa baştan anlatılır, hikâye oradan akar
+  const tekrar = () => { if (anlatiyor) void sayfaGoster(); };
+  const { masa } = oyunDuzeni(b.alan, 'ing-hikaye ing-hikaye-akar', tekrar);
   const baslik = h('h2.ing-hikaye-baslik', {}, h('span', { lang: 'en-US' }, a.hikaye.en), h('small', {}, a.hikaye.tr));
   const sayfaYeri = h('div.ing-hikaye-sayfa');
   const bantYeri = h('div.ing-hikaye-bant');
-  const ileriResmi = dugmeResmi('ileri');
-  const ileri = dugme('ing-hikaye-ileri', 'Sonraki resim', () => void sonraki(), ileriResmi ? h('img', { src: ileriResmi, alt: '', draggable: 'false' }) : h('span', { 'aria-hidden': 'true' }, '▶'));
   const sayac = h('div.ing-hikaye-sayac');
-  masa.append(baslik, sayfaYeri, h('div.ing-hikaye-alt', {}, bantYeri, ileri), sayac);
-  // Masal Kitaplığı: masal sahnesi. 22 Kasım 2026 (Barış: "görseller tam oturmamış"): açık kitabın dik sayfası 4:3
-  // masal resmini kırpıyor, Kino'nun yüzü kesiliyordu. Artık resim kırpılmadan büyük durur, altında söz bandı; sayfa
-  // çevrilirken resim kayarak gelir, okunurken yavaşça yaklaşır.
-  const kitapResmi = a.kitap;
-  const kitap = h('div.ing-masal-sahne');
-  if (kitapResmi) {
-    kitap.append(sayfaYeri, bantYeri);
-    masa.insertBefore(kitap, masa.querySelector('.ing-hikaye-alt'));
-    masa.classList.add('ing-masalda');
-  }
-  ileri.hidden = true;
-  let bant: HTMLElement | undefined;
-
-  function anlat() { harfleriYak(bant ?? null, 1600); void y.soyle(sayfalar[no].ses); }
+  // 22 Kasım 2026 (Barış: "görseller tam oturmamış"): resim kırpılmadan büyük durur, altında söz bandı; sayfa çevrilirken
+  // resim kayarak gelir, okunurken yavaşça yaklaşır
+  const kitap = h('div.ing-masal-sahne', {}, sayfaYeri, bantYeri);
+  masa.append(baslik, kitap, sayac);
+  masa.classList.add('ing-masalda');
 
   async function sayfaGoster() {
     const f = sayfalar[no];
-    bekliyor = false;
-    ileri.hidden = true;
+    const surer = y.yeniAkis();
+    anlatiyor = true;
     sayac.replaceChildren(noktalar(sayfalar.length, no));
-    if (kitapResmi && no > 0) { tik.sec(); kitap.classList.remove('ing-cevir'); void kitap.offsetWidth; kitap.classList.add('ing-cevir'); }
-    const resimKutusu = dugme('ing-hikaye-resim', f.tr, () => { if (bekliyor) anlat(); }, gorselCiz(f.g));
+    if (no > 0) { tik.sec(); kitap.classList.remove('ing-cevir'); void kitap.offsetWidth; kitap.classList.add('ing-cevir'); }
+    const gorsel = gorselCiz(f.g);
+    const resimKutusu = dugme('ing-hikaye-resim', f.tr, () => {
+      tik.pop();
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) gorsel.animate([{ transform: 'none' }, { transform: 'translateY(-3%) scale(1.05)' }, { transform: 'scale(.99)' }, { transform: 'none' }], { duration: 420, easing: 'ease-out' });
+    }, gorsel);
     sayfaYeri.replaceChildren(resimKutusu);
-    bant = cumleBandi(f, 'ing-kur-bant');
+    const bant = cumleBandi(f, 'ing-kur-bant');
     bantYeri.replaceChildren(bant);
     harfleriYak(bant, 1600);
-    if (!(await y.soyle(f.ses))) return;
-    bekliyor = true;
-    ileri.hidden = false;
-    ipucuKur(() => ileri, 3500);
-  }
-
-  async function sonraki() {
-    if (!bekliyor) return;
-    bekliyor = false;
-    tik.sec();
-    ipucuKur(undefined);
-    no++;
-    if (no < sayfalar.length) { void sayfaGoster(); return; }
-    no = sayfalar.length - 1;
-    ileri.hidden = true;
+    if (!(await y.soyle(f.ses)) || !surer()) return;
+    // testte beklemeler sıfıra yakın: sayfa gözlenebilsin diye kısa bir an durur
+    if (TEST_MODU) await new Promise((r) => setTimeout(r, 400));
+    if (!(await y.dur(SAYFA_SONU_MS)) || !surer()) return;
+    if (no + 1 < sayfalar.length) { no++; void sayfaGoster(); return; }
+    anlatiyor = false;
     kutla(sayfaYeri);
-    void hareket('polly', 'sevin');
     if (!(await y.soyle('en/g-the-end'))) return;
     b.bitti();
   }
 
-  b.tekrarla(tekrarSoz);
+  b.tekrarla(tekrar);
+  // giriş sözü 11 saniye sürüyor: tahta boş durmasın, ilk resim baştan görünür (14 Aralık)
+  sayac.replaceChildren(noktalar(sayfalar.length, 0));
+  sayfaYeri.replaceChildren(h('div.ing-hikaye-resim', {}, gorselCiz(sayfalar[0].g)));
   void (async () => {
     if (!(await y.soyle('tr/c-hikaye-giris', a.aciklama, 'en/g-story-time'))) return;
     void sayfaGoster();
@@ -113,7 +102,7 @@ export const siralaKur: AdimKurucu<'sirala'> = (b, a) => {
     harfleriYak(bant, 1600);
     siradaki++;
     if (!(await y.soyle(f.ses))) return;
-    if (siradaki < a.sayfalar.length) { kilit = false; ipucuKur(() => (yanlis >= 2 ? dogruResim() : null), 6000); return; }
+    if (siradaki < a.sayfalar.length) { kilit = false; ipucuKur(() => dogruResim(), 5000, () => { yanlis ||= 1; }); return; }
     serit.classList.add('ing-tamam');
     kutla(serit);
     void hareket('polly', 'sevin');
@@ -132,7 +121,7 @@ export const siralaKur: AdimKurucu<'sirala'> = (b, a) => {
   void (async () => {
     if (!(await y.soyle('tr/c-sirala-giris'))) return;
     kilit = false;
-    ipucuKur(() => (yanlis >= 2 ? dogruResim() : null), 6000);
+    ipucuKur(() => dogruResim(), 5000, () => { yanlis ||= 1; });
   })();
   return () => y.kapat();
 };

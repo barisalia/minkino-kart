@@ -388,7 +388,10 @@ export function izgaraSigdir(
   n: number,
   sec: { oran?: number; bosluk?: number; enBuyuk?: number; ekW?: number; kolonlar?: number[]; grup?: ReturnType<typeof kwGrubu> } = {},
 ) {
+  Object.assign(izgara.dataset, { adet: String(n), oran: String(sec.oran ?? 1.12) });
   const hesapla = () => {
+    // gösterge ile seçenekler yan yana: boyu ikisi için birlikte yanYanaSigdir verir
+    if (kutu.parentElement?.classList.contains('yan-yana')) return;
     // clientWidth yuvarlanır (483.6 → 484): 1 px pay yoksa son kart alt sıraya düşüp ekrandan taşabiliyor
     // kenarlarda pay: doğru kart büyüyüp parlarken ekranın kenarından kesilmesin
     const pay = Math.round(Math.min(36, Math.max(16, kutu.clientWidth * 0.035)));
@@ -396,7 +399,7 @@ export function izgaraSigdir(
     const H = kutu.clientHeight - 14; // kart altı gölge payı
     if (W <= 0 || H <= 0) return;
     const bosluk = sec.bosluk ?? Math.round(Math.min(22, Math.max(10, W * 0.035)));
-    const { kolon, kw } = sigdir(W, H, n, sec.oran ?? 1.12, bosluk, sec.enBuyuk ?? 260, sec.kolonlar);
+    const { kolon, kw } = sigdir(W, H, n, sec.oran ?? 1.12, bosluk, (sec.enBuyuk ?? 260) * (innerHeight >= 600 && innerWidth >= 900 ? 1.4 : 1), sec.kolonlar);   // tablette kartlar boş alanı doldurur
     izgara.style.setProperty('--kolon', String(kolon));
     if (sec.grup) sec.grup.bildir(izgara, kw);
     else izgara.style.setProperty('--kw', `${kw}px`);
@@ -405,5 +408,56 @@ export function izgaraSigdir(
   hesapla();
   const ro = new ResizeObserver(hesapla);
   ro.observe(kutu);
+  return () => ro.disconnect();
+}
+
+/**
+ * Yatay ekranda gösterge solda, seçenekler sağda: ikisi aynı boyda, üst ve alt hizaları bir, birlikte ortada durur.
+ * Sütun sayısı kartların toplam alanı en büyük olacak biçimde seçilir. Dik ekranda iki alan alt alta kalır.
+ */
+export function yanYanaSigdir(alan: HTMLElement) {
+  const ara = 28;
+  const hesapla = () => {
+    const gosterge = alan.querySelector<HTMLElement>('.gosterge-alan > .izgara');
+    const secenek = alan.querySelector<HTMLElement>('.secenek-alan > .izgara');
+    const yatay = innerWidth > innerHeight && alan.dataset.tip !== 'SIRADAKI' && !!gosterge && !!secenek && !alan.classList.contains('gostergesiz');
+    alan.classList.toggle('yan-yana', yatay);
+    if (!yatay) return;
+    const W = alan.clientWidth - 40;
+    const H = alan.clientHeight - 30;   // kart altı gölgesi ve doğru kartın büyüme payı
+    if (W <= 0 || H <= 0) return;
+    const b = 14;
+    const m = Number(gosterge.dataset.adet);
+    const oG = Number(gosterge.dataset.oran);
+    const n = Number(secenek.dataset.adet);
+    const oS = Number(secenek.dataset.oran);
+    const isaret = gosterge.querySelector<HTMLElement>('.islem-isaret');
+    const ekG = (m - 1) * b + (isaret ? isaret.offsetWidth + b : 0);
+    let en = { alan: 0, kolon: 1, h: 0, kwS: 0 };
+    for (let kolon = 1; kolon <= n; kolon++) {
+      if (n % kolon || kolon < n / kolon) continue;   // dar uzun sütun olmaz: kartlar pul gibi kalıyordu
+      const satir = n / kolon;
+      // en = m·h/oG + ekG + ara + kolon·(h − (satir−1)·b)/satir/oS + (kolon−1)·b
+      const kat = m / oG + kolon / satir / oS;
+      const sabit = ekG + ara + (kolon - 1) * b - (kolon * (satir - 1) * b) / satir / oS;
+      const h = Math.min(H, (W - sabit) / kat);
+      const kwS = (h - (satir - 1) * b) / satir / oS;
+      const toplam = (m * h * h) / oG + n * kwS * kwS * oS;
+      if (kwS > 40 && toplam > en.alan) en = { alan: toplam, kolon, h, kwS };
+    }
+    if (!en.alan) return void alan.classList.remove('yan-yana');
+    const ver = (e: HTMLElement, kolon: number, kw: number) => {
+      e.style.setProperty('--kolon', String(kolon));
+      e.style.setProperty('--kw', `${kw}px`);
+      e.style.setProperty('--bosluk', `${b}px`);
+      // en elle verilir: tarayıcı ilk karede aralığı saymayıp kartları alt alta düşürüyordu
+      e.style.setProperty('--en', `${kolon * kw + (kolon - 1) * b + 1}px`);
+    };
+    ver(gosterge, m, en.h / oG);
+    ver(secenek, en.kolon, en.kwS);
+  };
+  hesapla();
+  const ro = new ResizeObserver(hesapla);
+  ro.observe(alan);
   return () => ro.disconnect();
 }

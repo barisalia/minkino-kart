@@ -1,5 +1,5 @@
 import {h} from '../../src/ui/dom';
-import {dugme,ikon} from './gorsel';
+import {dugme} from './gorsel';
 import {jest,type Nokta} from './hareket';
 import './makarna-havani.css';
 
@@ -9,7 +9,7 @@ export function havanAc(mask:number,resim:(ad:string,sinif?:string)=>HTMLImageEl
   const kap=h('div.mp-havan-kabi',{},resim('havan','mp-havan'));
   const el=dugme('Havanda fesleğeni ez','mp-havan-dokunus');
   const tokmak=dugme('Tokmağı tut ve fesleğenin üstüne sür','mp-havan-tokmagi',resim('tokmak'));
-  const bitir=dugme('Hazırladığın pestoyu tabağa dök','mp-havan-aktar',resim('pesto'),ikon('ileri'));
+  const bitir=dugme('Hazırladığın fesleğen sosunu tabağa dök','mp-havan-aktar',resim('pesto'));
   const yapraklar=pestoNoktalari.map((n,i)=>{
     const yaprak=h('span.mp-havan-yaprak');yaprak.style.left=n.x+'%';yaprak.style.top=n.y+'%';
     kap.append(yaprak);return {yaprak,i};
@@ -19,7 +19,7 @@ export function havanAc(mask:number,resim:(ad:string,sinif?:string)=>HTMLImageEl
       const ezildi=Boolean(mask&(1<<i));
       yaprak.dataset.ezildi=String(ezildi);yaprak.replaceChildren(resim(ezildi?'pesto-dokum':'feslegen'));
     }
-    el.disabled=mask===7;tokmak.disabled=mask===7;bitir.disabled=mask===0;bitir.dataset.hazir=String(mask===7);
+    el.disabled=mask===7;tokmak.disabled=mask===7;bitir.hidden=mask===0;bitir.dataset.hazir=String(mask===7);
     kasa.dataset.ezilen=String(mask);
   }
   function konum(x:number,y:number){

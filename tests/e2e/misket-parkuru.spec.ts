@@ -132,7 +132,7 @@ test('Serbest parkur hazır düzeni korur; parça iki yönde takılır, sökül�
   await p.getByLabel('Mavi topu al').click();
   await p.getByLabel('Kırmızı kolu çek ve topu gönder').click();
   await p.getByLabel('Oyuncaklara dön').click();
-  await expect(p.locator('.kose')).toHaveCount(4);
+  await expect(p.locator(':is(.tezgah-oyuncak, .tr-istasyon)')).toHaveCount(4);
 });
 
 for (const yas of [2, 3, 4]) {
@@ -144,12 +144,14 @@ for (const yas of [2, 3, 4]) {
     await page.goto('/matematik/?oyun=misket');
     await page.getByLabel(yas + ' yaş', {exact:true}).click();
     await page.reload();
-    await expect(page.locator('.kose')).toHaveCount(4);
+    await expect(page.locator(':is(.tezgah-oyuncak, .tr-istasyon)')).toHaveCount(4);
     await page.getByLabel('Ölçü tezgâhı', {exact:true}).click();
     await expect(page.locator('.mk-makine,.mk-giris')).toHaveCount(0);
-    await expect(page.locator('.taslar .var')).toHaveCount(0);
-    await page.getByLabel('Bir ölçü taşı yerleştir').click();
-    await expect(page.locator('.taslar .var')).toHaveCount(1);
+    // İlk tur Boy Duvarı: tavşanın yanına tahta dizilir; yığın yarım kayıttan değil boştan başlar.
+    const tahtalar = page.locator('.bd-sonraki').locator('xpath=preceding-sibling::*');
+    await expect(tahtalar).toHaveCount(0);
+    await page.getByLabel('Bir tahta koy').click({force:true});
+    await expect(tahtalar).toHaveCount(1);
   });
 }
 test('Başlangıçta yaş sorulur; 6+ seçiminden sonra parkur açılır', async ({page}) => {

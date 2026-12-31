@@ -1,15 +1,25 @@
+import {anaMenuyeDon} from '../src/uygulama';
+import {durum as ilerleme} from '../src/engine/ilerleme';
+import {ingilizce} from '../src/dil/tercih';
 import {odaMeraki} from './oda-meraki.js';
-import {giydir,hayvanIsigi,isikKatmani} from './giyim.js';
+import {giydir,papyonTak,hayvanIsigi,isikKatmani} from './giyim.js';
 import './giyim.css';
-import {oyunTahtasi,oyunuBagla} from './oyunlar.js';
-import {gunIsigi,saatiBaslat} from './ilerleme.js';
-import {uykuCizimi,uykuyaGec} from './uyku.js';
+import {oyunTahtasi,oyunuBagla,ATIS} from './oyunlar.js';
+import {kesifDugmesi,kesfiKur} from './kesif.js';
+import {kalpKoy,kalpleriUcur} from './atis-kalpleri.js';
+import {dostSesi} from './sevme-ses.js';
+import {aksamOl,dostuTani,gunIsigi,islerBitti,saatiBaslat,siradakiBakim} from './ilerleme.js';
+import {yolGosteren} from './yol-gosteren.js';
+import './yol-gosteren.css';
+import {ortuSayisi,ortuleriKoy,sabahOldu,uykuAdresleri,uykuCizimi,uykuyaGec,ustunuOrt} from './uyku.js';
 import './aksam.css';
 import {suruyuGezdir} from './gezinti.js';
-import {urunler,yuvaCizimi} from './urunler.js';
+import {onKenarli,urunler,yuvaCizimi} from './urunler.js';
 import surup from '../assets/pati/esya-surup-kasigi.webp?url';
-import {oksamaBagla} from './oksama.js';
+import {sevmeBagla,uykudaSev,TANIMA} from './sevme.js';
 import {market,raf} from './market.js';
+import {cizili,isaret} from './dugmeler.js';
+import {puanYildizi} from './bahce-oyunlari.js';
 import {baglaDokunus} from './dokunus.js';
 import './market.css';
 import './bakim-rafi.css';
@@ -30,9 +40,14 @@ import {meal} from './ogun.js';
 import {geriDinle} from '../src/kabuk/yon';
 import {erisimVarMi} from '../src/abonelik/kilit';
 import {kopek} from './parcalar.js';
-import {kopekler} from './kopekler.js';
-import palette from '../assets/uygulama/kategoriler/etkinlik.svg?url';
+import {bosAnlar} from './bos-an.js';
+import {dostHareketi} from './huy.js';
+import {bakimAni,bakimVar} from './bakim-ani.js';
+import {kopekler,gorunumSecenekleri} from './kopekler.js';
 import moon from '../assets/film/esya/ay.webp?url';
+import gunes from '../assets/film/esya/gunes.webp?url';
+import aksamGunesi from '../assets/pati-yeni/isik/aksam.webp?url';
+import hali from '../assets/pati-yeni/ortam/hali-kucuk.webp?url';
 
 import './gun.css';
 
@@ -48,13 +63,12 @@ function nextWish(){
  requests[state.id]=(requests[state.id]+1+Math.floor(Math.random()*(menu.length-1)))%menu.length;
 }
 
-const labels = {menu:'Pati',akvaryum:'Akvaryum',baliklar:'Balık seç',bakim:'Bakım',banyo:'Banyo',dostlar:'Yeni dost',magaza:'Mağaza',gorunum:'Görünüm'};
+const labels = {menu:'Minik Dostlarım',akvaryum:'Akvaryum',baliklar:'Balık seç',bakim:'Bakım',banyo:'Banyo',dostlar:'Yeni dost',magaza:'Mağaza',gorunum:'Görünüm'};
 const state = {page:'menu',home:'ev',pet:'kopek',id:'kopek',pose:'bosta',action:'',drawer:false,dog:0,mat:'nane',shop:'nane'};
 const app=document.querySelector('#pati');
 const workshop=import.meta.glob('../assets/pati-yeni/atolye/*.webp',{eager:true,query:'?url',import:'default'});
 const props=import.meta.glob('../assets/pati-yeni/nesneler/*.webp',{eager:true,query:'?url',import:'default'});
-const odaResimleri=import.meta.glob('../assets/pati-yeni/oda/*.svg',{eager:true,query:'?url',import:'default'});
-const asset=(name)=>name==='ilac'?surup:odaResimleri['../assets/pati-yeni/oda/'+name+'.svg']||workshop['../assets/pati-yeni/atolye/'+name+'.webp']||foodUrl(name)||new URL(`../assets/pati-yeni/ortam/${name}.webp`,import.meta.url).href;
+const asset=(name)=>name==='ilac'?surup:workshop['../assets/pati-yeni/atolye/'+name+'.webp']||foodUrl(name)||new URL(`../assets/pati-yeni/ortam/${name}.webp`,import.meta.url).href;
 const skins=import.meta.glob('../assets/pati-yeni/cesitler/*/*.webp',{eager:true,query:'?url',import:'default'});
 const part=(id,name)=>skins['../assets/pati-yeni/cesitler/'+cesitler[id].tabanId+'/'+name+'.webp']||new URL(`../assets/pati-yeni/parcalar/${cesitler[id].tur}/${name}.webp`,import.meta.url).href;
 const carePart=(_species,name)=>part(state.id,name);
@@ -84,7 +98,7 @@ function animal(id,pose='normal'){
  if(model.tur==='kopek')return kopek(kopekler[model.index],model.madalya,sinif,isik);
  return `<div class="kukla tur-${model.tur}" data-model="${model.tabanId}" ${stil} role="img" aria-label="${nameOf(id)}"><div class="kukla-ic"><img class="beden" src="${part(id,'govde')}" alt=""><img class="yuz" src="${part(id,pose)}" alt="">${isik}</div></div>`;
 }
-let feeding;
+let feeding,karsilanacak='';
 
 function toy(){
  if(state.home==='golet')return symbol('kabarcik');
@@ -125,13 +139,19 @@ function enter(id){
  showPage(id,data);
  if(data.hayvanlar[id].acGun>=2&&!asleep(id))efekt.karinGurultusu();
  state.id=id;state.pet=model.tur;state.home=model.ortam;state.dog=model.index;
- state.drawer=true;go('bakim');
+ // Yüz değişince hayvan bir an kaybolmasın: uyku ve sevinç çizimleri odaya girerken iner.
+ if(banyoyaGirer(model.tur))new Image().src=asset('kopuk');
+ if(model.tur!=='kopek')for(const poz of ['uyku','sevin'])new Image().src=part(id,(model.ortam==='golet'?'tam-':'')+poz);
+ if(model.tur==='kopek')for(const src of uykuAdresleri(uykuCizimi(model,kopekler[model.index])))new Image().src=src;
+ karsilanacak=id;state.drawer=true;go('bakim');
 }
-const symbol=name=>`<img class="simge" alt="" src="${props['../assets/pati-yeni/nesneler/'+name+'.webp']||new URL(`../assets/pati-yeni/arayuz/${name}.svg`,import.meta.url).href}">`;
-const views=()=>({data:durum(),animal,coatState,btn,art,symbol,moon,coin});
+const symbol=name=>`<img class="simge" alt="" src="${props['../assets/pati-yeni/nesneler/'+name+'.webp']}">`;
+// Balondaki resim, çekmecede dokunulacak eşyanın aynısıdır.
+const ihtiyac=(pet,is)=>is==='banyo'?symbol('banyo'):is==='uyku'?`<img class="arac" src="${moon}" alt="">`:toolIcon(pet,is);
+const views=()=>({data:durum(),ihtiyac,animal,coatState,btn,art,symbol,moon,coin});
 function menu(){return showroom(views());}
 const banyoyaGirer=pet=>['kopek','kedi','tavsan','hamster'].includes(pet);
-const rug=`<svg viewBox="0 0 360 70" preserveAspectRatio="none" aria-hidden="true"><path d="M22 25Q18 16 43 15Q48 6 77 9Q93 1 117 6Q139 0 162 4Q181 0 203 4Q231 0 253 7Q281 3 295 12Q323 10 328 20Q356 21 351 32Q368 43 344 49Q343 61 314 58Q298 69 269 62Q245 72 217 66Q191 73 165 66Q137 72 116 65Q84 70 72 61Q45 64 37 54Q7 56 11 44Q-7 35 22 25Z" fill="var(--mat)" stroke="#786b55" stroke-width="2.7"/><ellipse cx="180" cy="34" rx="143" ry="21" fill="none" stroke="#fff7df" stroke-width="2"/></svg>`;
+const rug=`<img src="${hali}" alt="">`;
 function careTools(pet){
  const tools=aileler[pet].ortam==='golet'?['mama','oyun','uyku']:['mama','su','oyun','uyku'];
  if(durum().hayvanlar[state.id]?.hastaGun)tools.unshift('ilac');
@@ -140,7 +160,7 @@ function careTools(pet){
  if(['kopek','kedi','tavsan'].includes(pet)&&bag.kurdele)tools.push('kurdele');
  return tools;
 }
-const doneMark='<span class="tamam" aria-hidden="true"></span>';
+const doneMark=`<span class="tamam" aria-hidden="true">${isaret('onay')}</span>`;
 function tepki(mutlu){
  state.action='';
  state.pose=mutlu?'sevin':'bosta';
@@ -162,6 +182,18 @@ function tepki(mutlu){
   pet.querySelector('.bakim-onayi')?.remove();
  },1000);
 }
+/** Top oyunu kendiliğinden biter: hayvan sevinir, dolan kalpler uçar, sonra yalnız sıradaki bakım parlar. */
+function oyunBitti(tur,signal){
+ state.drawer=true;
+ setTimeout(()=>{
+  if(signal.aborted||state.page!=='bakim'||state.action!=='oyun')return;
+  tepki(true);
+  app.dataset.oyunBitti='1';
+  const sahne=app.querySelector('.bakim-sahne');
+  for(let i=0;i<ATIS;i++)kalpKoy(sahne,asset('kalp'),i,ATIS,true);
+  dostSesi(tur,{oran:.8});kalpleriUcur(sahne);
+ },420);
+}
 async function recordCare(id,action,stars=3,coverage,signal){
  const room=state.page;
  const result=await bakimOdulu(id,action,stars,coverage);
@@ -169,6 +201,12 @@ async function recordCare(id,action,stars=3,coverage,signal){
  // A different tool may already be in use while the storage lock is waiting.
  if(state.action&&state.action!==action)return;
  const tamam=result.ok&&result.bakimPuani>0;
+ if(tamam&&action==='temizlik'&&bakimVar(state.pet,action)){
+  state.action=action;state.pose='bosta';render();
+  const controller=new AbortController();session=controller;
+  await bakimAni({sahne:app.querySelector('.bakim-sahne'),model:cesitler[id],is:action,signal:controller.signal});
+  if(controller.signal.aborted)return;
+ }
  if(room==='banyo'){
   enter(id);
   tepki(tamam);
@@ -176,13 +214,13 @@ async function recordCare(id,action,stars=3,coverage,signal){
   if(tamam){
    const mark=document.createElement('span');
    mark.className='bakim-onayi';mark.setAttribute('role','status');
-   mark.innerHTML='<span aria-hidden="true">✓</span><span class="ses-etiketi">Bakım tamamlandı</span>';
+   mark.innerHTML=''+isaret('onay')+'<span class="ses-etiketi">Bakım tamamlandı</span>';
    app.querySelector('.buyuk').append(mark);
   }
   return;
  }
  tepki(tamam);
- if(action==='oyun'&&result.ok)announce('★ '+result.bakimPuani+' / 10');
+ if(action==='oyun'&&result.ok)announce(puanYildizi+' '+result.bakimPuani+' / 10');
 }
 const walletLabel=()=>`Cüzdan, ${durum().para} jeton`;
 const toolNames={ilac:'Tedavi et',temizlik:'Temizle',sampuan:'Yıka',kurdele:'Papyon',mama:'Yemek',su:'Su',oyun:'Oyuncakla oyna',firca:'Tara',uyku:'Uyut'};
@@ -211,14 +249,15 @@ function pantrySlots(){
  bagPage=Math.min(bagPage,pages-1);
  // Divide evenly so a fifth portion does not get stranded on a page of its own.
  const portions=ids.slice(Math.ceil(bagPage*ids.length/pages),Math.ceil((bagPage+1)*ids.length/pages));
- const back=btn('pantry-close','<i class="raf-ok geri-ok" aria-hidden="true"></i>','class="raf-yon" aria-label="Araçlara dön"');
+ const back=btn('pantry-close',cizili('geri'),'class="raf-yon" aria-label="Araçlara dön"');
  const slots=portions.map(id=>btn('food',art(id)+`<b class="porsiyon" aria-hidden="true">×${inventory[id]}</b>`,`class="goz" data-food="${id}" aria-label="${names[id]}, ${inventory[id]} porsiyon" aria-pressed="${armed==='mama'&&chosen===id}"`));
  const pageDots=Array.from({length:pages},(_,index)=>`<i ${index===bagPage?'class="burada"':''}></i>`).join('');
- const next=pages>1?btn('canta-ileri',`<i class="raf-ok" aria-hidden="true"></i><span class="raf-sayfalari" aria-hidden="true">${pageDots}</span>`,`class="raf-yon" aria-label="Sonraki porsiyonlar, sayfa ${bagPage+1} / ${pages}"`):'';
+ const next=pages>1?btn('canta-ileri',`${cizili('ileri')}<span class="raf-sayfalari" aria-hidden="true">${pageDots}</span>`,`class="raf-yon" aria-label="Sonraki porsiyonlar, sayfa ${bagPage+1} / ${pages}"`):'';
  const shop=btn('erzak',symbol('magaza'),`class="goz erzak" aria-label="${ids.length?'Yemek al':'Çanta boş. Mağazadan yemek al'}"`);
  return {contents:back+slots.join('')+next+shop,columns:portions.length+2+(next?1:0),compact:pages===1&&portions.length<3};
 }
 function tray(pet){
+ const sirada=state.page==='bakim'&&!state.action?siradakiBakim(state.id):'';
  const tools=state.page==='banyo'?['firca','sampuan']:careTools(pet);
  const slots=pantryOpen?pantrySlots():{
   contents:tools.map(key=>{
@@ -230,17 +269,17 @@ function tray(pet){
    }
    const done=bakimYapildi(state.id,key);
    const selected=key==='kurdele'?durum().hayvanlar[state.id].kurdele:armed===key||state.action===key;
-   return btn('use',icon+(done?doneMark:''),`class="goz" data-key="${key}" aria-label="${toolNames[key]}" aria-pressed="${!!selected}" ${done?'aria-description="Bugün yapıldı"':''}`);
-  }).join('')+(state.page==='bakim'&&banyoyaGirer(pet)?btn('banyo',symbol('banyo'),'class="goz" aria-label="Banyoya git"'):''),
+   return btn('use',icon+(done?doneMark:''),`class="goz${sirada===key?' sira-bunda':''}" data-key="${key}" aria-label="${toolNames[key]}" aria-pressed="${!!selected}" ${done?'aria-description="Bugün yapıldı"':''}`);
+  }).join('')+(state.page==='bakim'&&banyoyaGirer(pet)?btn('banyo',symbol('banyo'),`class="goz${sirada==='banyo'?' sira-bunda':''}" aria-label="Banyoya git"`):''),
   columns:tools.length+Number(state.page==='bakim'&&banyoyaGirer(pet))
  };
- const busy=state.action==='mama'||state.action==='su';
- const handle=btn('drawer','<i aria-hidden="true"></i>',`class="raf-kulp" aria-label="Çekmeceyi kapat" aria-expanded="true" aria-controls="bakim-araclari" ${busy?'disabled':''}`);
+ const busy=['mama','su','temizlik'].includes(state.action);
+ const handle=btn('drawer',isaret('ileri'),`class="raf-kulp od-yuvarlak-yazi" aria-label="Çekmeceyi kapat" aria-expanded="true" aria-controls="bakim-araclari" ${busy?'disabled':''}`);
  return `<footer class="bakim-rafi ${pantryOpen?'yemek-rafi':''} ${slots.compact?'kisa-raf':''} ${slots.columns>5?'dolu-raf':''}" style="--goz:${slots.columns}" aria-label="${pantryOpen?'Yemek çantası':'Bakım araçları'}">${handle}<fieldset id="bakim-araclari" class="raf-ici" ${busy?'disabled':''}>${slots.contents}</fieldset></footer>`;
 }
 function kapaliRaf(){
  const label=state.action==='oyun'?'Oyunu bitir ve bakım araçlarını aç':'Bakım araçlarını aç';
- return `<footer class="raf-kapali">${btn('drawer','<i aria-hidden="true"></i>',`class="raf-kulp" aria-label="${label}" aria-expanded="false" aria-controls="bakim-araclari"`)}<span id="bakim-araclari" hidden></span></footer>`;
+ return `<footer class="raf-kapali">${btn('drawer',isaret('ileri'),`class="raf-kulp od-yuvarlak-yazi" aria-label="${label}" aria-expanded="false" aria-controls="bakim-araclari"`)}<span id="bakim-araclari" hidden></span></footer>`;
 }
 function asleep(id){return durum().hayvanlar[id]?.bakimlar.includes('uyku');}
 async function yatir(){
@@ -248,6 +287,15 @@ async function yatir(){
  const eskiYatak=app.querySelector('.yatak')?.getBoundingClientRect();
  const sonuc=await bakimOdulu(id,'uyku',3);
  if(!sonuc.ok||state.page!=='bakim'||state.id!==id)return;
+ // Giysiler uyanık pozdayken kalkar. Sabah için kayıtlı seçimi değiştirme.
+ const sahne=app.querySelector('.bakim-sahne');
+ if(sahne&&matchMedia('(prefers-reduced-motion: no-preference)').matches){
+  const giysiler=sahne.querySelectorAll('.buyuk :is(.giyili,.bas-sapkasi,.takili-papyon,.balik-taci)');
+  await Promise.all(Array.from(giysiler,im=>im.animate(
+   [{opacity:1},{opacity:0,translate:im.matches('.bas-sapkasi,.balik-taci')?'0 -12px':'0 8px'}],
+   {duration:210,easing:'ease-in',fill:'forwards'}).finished.catch(()=>{})));
+  if(!sahne.isConnected||state.page!=='bakim'||state.id!==id)return;
+ }
  render();
  await uykuyaGec(app.querySelector('.bakim-sahne'),eskiYatak);
 }
@@ -259,8 +307,8 @@ function coatState(id){
 function geceDugmeleri(){
  const {hayvanlar,sahipler}=durum();
  const siradaki=sahipler.find(id=>id!==state.id&&!hayvanlar[id].bakimlar.includes('uyku'));
- const ileri=siradaki?btn('pet',animal(siradaki)+'<i aria-hidden="true">›</i>',`class="siradaki-pati" data-key="${siradaki}" aria-label="Sıradaki uyanık hayvan, ${cesitler[siradaki].ad}" `):'';
- return '<footer class="uyku-alt">'+ileri+btn('gece','<img src="'+moon+'" alt="">','aria-label="Günü bitir"')+'</footer>';
+ const ileri=siradaki?btn('pet',animal(siradaki)+isaret('ileri'),`class="siradaki-pati od-yuvarlak-yazi" data-key="${siradaki}" aria-label="Sıradaki uyanık hayvan, ${cesitler[siradaki].ad}" `):'';
+ return '<footer class="uyku-alt">'+ileri+btn('gece',cizili('ay'),'aria-label="Günü bitir"')+'</footer>';
 }
 function care(){
  const {pet,home,pose,action,drawer}=state;
@@ -269,20 +317,22 @@ function care(){
  const fish=aileler[pet].ortam==='golet';
  const face=pose==='uyu'?'uyku':pose==='bosta'?'normal':'sevin';
  const resting=action==='uyku';
- const cizili=resting?uykuCizimi(cesitler[state.id],kopekler[state.dog]):'';
- const badge=durum().hayvanlar[state.id].kurdele?`<img class="takili-papyon turu-${pet}" src="${asset('kurdele')}" alt="Papyon">`:'';
+ const uykudaki=resting?uykuCizimi(cesitler[state.id],kopekler[state.dog]):'';
  const kayit=durum().hayvanlar[state.id];
  const bed=yuvaCizimi(pet,home,kayit.yatak);
  const dekor=kayit.dekor&&!action&&!armed&&!pantryOpen?btn('oda-dekor',art(kayit.dekor),`class="oda-dekor" style="left:${kayit.dekorX}%" aria-label="${urunler[kayit.dekor].ad}" data-key="${kayit.dekor}"`):'';
- const yuva=(!action||resting)&&!pantryOpen&&!armed?btn('yatir',art(bed),`class="oda-yuvasi yatak" data-key="uyku" aria-label="Yatağına yatır" ${resting?'disabled':''}`):'';
+ const yatakBos=!action&&!pantryOpen&&!armed;
+ const yuva=action!=='oyun'?btn('yatir',art(bed),`class="oda-yuvasi yatak" data-key="uyku" aria-label="Yatağına yatır" ${yatakBos?'':'disabled'}`):'';
  const wishBubble=pantryOpen?`<div class="istek" data-istek="${wish()}" aria-label="Canı ${names[wish()]} istiyor">${art(wish())}</div>`:'';
 
+ const is=!action&&!armed&&!pantryOpen?siradakiBakim(state.id):'';
+ const isBalonu=is?`<div class="istek" aria-hidden="true">${ihtiyac(pet,is)}</div>`:'';
  const night=resting?`<div class="gece-isigi"></div><i class="uyku-izi">z z Z</i>`:'';
  const target=armed?btn('give',`<span class="sunulan">${art(armed==='su'?'surahi':chosen)}</span>`,`class="hedef" aria-label="${nameOf(pet)} için ${armed==='su'?'su':names[chosen]} ver"`):'';
 
- const arrows=ownedIn(home).length>1&&!action?btn('prev','‹','class="ok onceki" aria-label="Önceki hayvan"')+btn('next','›','class="ok sonraki" aria-label="Sonraki hayvan"'):'';
+ const arrows=ownedIn(home).length>1&&!action?btn('prev',cizili('onceki'),'class="ok onceki" aria-label="Önceki hayvan"')+btn('next',cizili('sonraki'),'class="ok sonraki" aria-label="Sonraki hayvan"'):'';
  const interactive=['firca','sampuan'].includes(action);
- return `<section class="bakim-sahne ortam-${home} hareket-${pose} ${interactive?'etkilesimli':''}">${dekor}${yuva}${resting&&['sepet-yatak','kus-yatagi','cicek','kayik'].includes(bed)?`<div aria-hidden="true" class="yatak-kenari">${art(bed)}</div>`:''}<div class="platform ${state.mat}" ${fish?'hidden':''}>${rug}</div><div class="buyuk${coatState(state.id)}" style="--post:${postFiltresi(cesitler[state.id])}">${cizili||animal(state.id,face)}${badge}${target}</div>${wishBubble}${night}${arrows}${oynuyor?oyunTahtasi(toy()):''}</section>${resting?geceDugmeleri():interactive?'':drawer?tray(pet):kapaliRaf()}`;
+ return `<section class="bakim-sahne ortam-${home} hareket-${pose} ${interactive?'etkilesimli':''}" data-yatak="${bed}">${dekor}${yuva}${resting&&onKenarli.has(bed)?`<div aria-hidden="true" class="yatak-kenari">${art(bed+'-on')}</div>`:''}<div class="platform ${state.mat}" ${home==='ev'?'':'hidden'}>${rug}</div><div class="buyuk${coatState(state.id)}" style="--post:${postFiltresi(cesitler[state.id])}">${uykudaki||animal(state.id,face)}${target}</div>${wishBubble}${isBalonu}${night}${arrows}${oynuyor?oyunTahtasi(toy()):''}</section>${resting?geceDugmeleri():interactive?'':drawer?tray(pet):kapaliRaf()}`;
 }
 function bath(){
  const action=state.action;
@@ -293,17 +343,26 @@ function bath(){
  return `<section class="bakim-sahne banyo-sahne hareket-${state.pose}"><div class="buyuk${coatState(state.id)}">${animal(state.id,face)}</div></section>${shelf}`;
 }
 function gallery(){return dostVitrini(views());}
-function shop(){return market({art,symbol,btn,coin,fromBag:!!bagReturn,vitrinHTML:gallery,animal,istenen:bagReturn?wish():null});}
+function shop(){return market({art,symbol,btn,coin,fromBag:!!bagReturn,vitrinHTML:gallery,animal,tur:state.pet,istenen:bagReturn?wish():null});}
 function editor(){
  const dog=kopekler[state.dog];
- const select=(key,options)=>`<select data-field="${key}">${options.map(([id,text])=>`<option value="${id}" ${dog[key]===id?'selected':''}>${text}</option>`).join('')}</select>`;
- return `<section class="duzen"><div>${animal(state.id)}</div><fieldset><legend>${dog.ad}</legend>${[['tuy','Tüy'],['kulak','Kulak rengi'],['acik','Açık alan']].map(([key,label])=>`<label>${label}<input type="color" data-field="${key}" value="${dog[key]}"></label>`).join('')}<label>Kulak ${select('kulakTip',[['dik','Dik'],['sarkik','Sarkık']])}</label><label>Kuyruk ${select('kuyruk',[['uzun','Uzun'],['kivrik','Kıvrık']])}</label><label>Desen ${select('desen',[['duz','Düz'],['alacali','Alacalı'],['benekli','Benekli']])}</label></fieldset></section>`;
+ return `<section class="duzen"><div class="duzen-dost">${animal(state.id)}</div><div class="duzen-secenek">${gorunumSecenekleri(state.id,dog).map((s,i)=>btn('gorunum-sec',kopek({...dog,...s.degisim}),`data-key="${i}" aria-label="${s.ad}"${s.secili===undefined?'':` aria-pressed="${s.secili}"`}`)).join('')}</div></section>`;
+}
+function gorunumSec(sira){
+ Object.assign(kopekler[state.dog],gorunumSecenekleri(state.id,kopekler[state.dog])[sira].degisim);
+ try{localStorage.setItem('pati-yeni-kopek-v1',JSON.stringify(kopekler));}catch{/* kayıt kapalıysa bu oturumda sürer */}
+ render();focusOn(`[data-act=gorunum-sec][data-key="${sira}"]`);
+ app.querySelector('.duzen-dost')?.classList.add('sevindi');
+}
+function tanimaKalpleri(id){
+ const bilinen=durum().hayvanlar[id].taninan;
+ return `<span class="tanima" role="img" aria-label="${bilinen.length} / ${TANIMA.length} huyunu biliyorsun">${TANIMA.map(ne=>`<img src="${asset('kalp')}" alt="" data-ne="${ne}"${bilinen.includes(ne)?' class="dolu"':''}>`).join('')}</span>`;
 }
 function isigiGoster(){
  const vakit=gunIsigi(durum()),gece=vakit==='gece';
  app.dataset.vakit=vakit;
  const saat=app.querySelector('.vakit');
- if(saat){saat.disabled=!gece;saat.textContent=gece?'☾':vakit==='aksam'?'◒':'☀';saat.setAttribute('aria-label',gece?'Gece, gün sonunu göster':vakit==='aksam'?'Akşam':'Gündüz');}
+ if(saat){saat.disabled=!gece;saat.innerHTML=gece?cizili('ay'):`<img src="${vakit==='aksam'?aksamGunesi:gunes}" alt="">`;saat.setAttribute('aria-label',gece?'Gece, gün sonunu göster':vakit==='aksam'?'Akşam':'Gündüz');}
  for(const b of app.querySelectorAll('[data-act=yatir],[data-act=use][data-key=uyku]')){
   b.disabled=!gece||asleep(state.id);
   b.setAttribute('aria-label',gece?'Yatağına yatır':'Gece uyutabilirsin');
@@ -313,6 +372,7 @@ function isigiGoster(){
 }
 function render(){
  cancelDrag();
+ delete app.dataset.oyunBitti;
  const previousShelf=app.querySelector('.bakim-rafi');
  const shelfWasOpen=!!previousShelf,wasPantry=previousShelf?.classList.contains('yemek-rafi');
  session?.abort();session=undefined;clearTimeout(feeding);
@@ -320,25 +380,38 @@ function render(){
   state.page='bakim';state.action='uyku';state.pose='uyu';state.drawer=false;armed='';pantryOpen=false;
  }
  const page=state.page;
+ if(page==='kesif'){
+  if(!sahipMi(state.id)||asleep(state.id)){go('menu');return;}
+  session=new AbortController();
+  kesfiKur(app,state.id,durum(),session.signal);
+  return;
+ }
  const title=page==='bakim'?cesitler[state.id].ad:labels[page];
  const wallet=['bakim','banyo'].includes(page)?'':`<div class="cuzdan" aria-label="${walletLabel()}">${coin(durum().para)}</div>`;
- app.innerHTML=`${renkTablolari}<article class="cerceve sayfa-${page}"><header>${['bakim','menu','akvaryum','banyo'].includes(page)?btn('vakit','','class="vakit" aria-label="Oyun saati"'):''}${page!=='menu'?btn('back','‹','class="geri" aria-label="Geri"'):btn('exit','‹','class="geri" aria-label="Oyunlara dön"')}${page==='menu'?`<h1 class="gun-etiketi">${durum().gun}. gün</h1>`:`<h1>${title}</h1>`}${wallet}${document.fullscreenEnabled?btn('fullscreen','⛶','class="tam-ekran" aria-label="Tam ekranı aç veya kapat"'): ''}${page==='bakim'&&state.action!=='uyku'&&state.pet==='kopek'?btn('gorunum',`<img src="${palette}" alt="">`,'class="gorunum-dugme" aria-label="Görünüm"'):''}</header>${({menu, bakim:care,banyo:bath, dostlar:gallery, akvaryum:()=>akvaryum(views()), baliklar:()=>dostVitrini(views(),true), magaza:shop, gorunum:editor})[page]()}${vitrin.dialog?showDialog(views()):''}<div class="pati-haber" role="status" ${rewardMessage?'':'hidden'}>${rewardContents()}</div></article>`;
+ app.innerHTML=`${renkTablolari}<article class="cerceve sayfa-${page}"><header>${['bakim','menu','akvaryum','banyo'].includes(page)?btn('vakit','','class="vakit" aria-label="Oyun saati"'):''}${page!=='menu'?btn('back',cizili('geri'),'class="geri" aria-label="Geri"'):btn('exit',cizili('ev'),'class="geri" aria-label="Oyunlara dön"')}${page==='menu'?`<h1 class="gun-etiketi">${durum().gun}. gün</h1>`:`<h1>${title}${page==='bakim'&&state.action!=='uyku'?tanimaKalpleri(state.id):''}</h1>`}${wallet}${document.fullscreenEnabled?btn('fullscreen','⛶','class="tam-ekran" aria-label="Tam ekranı aç veya kapat"'): ''}${page==='bakim'&&state.action!=='uyku'&&state.pet==='kopek'?btn('gorunum',cizili('palet'),'class="gorunum-dugme" aria-label="Görünüm"'):''}</header>${({menu, bakim:care,banyo:bath, dostlar:gallery, akvaryum:()=>akvaryum(views()), baliklar:()=>dostVitrini(views(),true), magaza:shop, gorunum:editor})[page]()}${vitrin.dialog?showDialog(views()):''}<div class="pati-haber" role="status" ${rewardMessage?'':'hidden'}>${rewardContents()}</div></article>`;
  for(const img of app.querySelectorAll('.kirli-tuy .kukla :is(img.beden,img.yuz,img.butun-balik)')){
   const mark=img.cloneNode(false);
   mark.classList.add('camur-katmani');mark.setAttribute('aria-hidden','true');
   mark.style.setProperty('--sil','url("'+img.src+'")');img.after(mark);
  }
  const sahipler=durum().hayvanlar;
+ if(page==='menu'&&!vitrin.dialog){
+  const id=Object.keys(sahipler).find(k=>cesitler[k].tur==='kopek'&&!sahipler[k].bakimlar.includes('uyku'));
+  if(id)app.querySelector('.alan-alt .sergi-araclar')?.insertAdjacentHTML('beforeend',kesifDugmesi(id,durum()));
+ }
  for(const slot of app.querySelectorAll('.alan .hayvana-git,.sayfa-bakim .buyuk,.donanim-portre,.mini-kahraman')){
   const id=slot.dataset.key||(slot.classList.contains('donanim-portre')?raf.hedef:state.id);
   const uyuyan=slot.querySelector('.sergi-hayvan.hareket-uyu');
   if(uyuyan){
    const model=cesitler[id];
    const poz=uykuCizimi(model,kopekler[model.index]);
-   if(poz){uyuyan.insertAdjacentHTML('beforeend',poz);uyuyan.style.setProperty('--post',postFiltresi(model));}
+   if(poz){uyuyan.insertAdjacentHTML('beforeend',poz);uyuyan.style.setProperty('--post',postFiltresi(model));ortuleriKoy(uyuyan.lastElementChild,model);}
   }
   const kiyafet=(slot.classList.contains('donanim-portre')&&raf.prova)||sahipler[id]?.kiyafet;
   if(kiyafet)giydir(slot,kiyafet,cesitler[id]);
+  if(slot.classList.contains('buyuk')&&state.action!=='uyku'&&sahipler[id]?.kurdele){
+   papyonTak(slot,cesitler[id],asset('kurdele'));
+  }
  }
  const sus=app.querySelector('.oda-dekor');
  if(page==='bakim'&&!state.action&&!armed&&!pantryOpen){
@@ -346,7 +419,7 @@ function render(){
   const merak=odaMeraki(app.querySelector('.bakim-sahne'),state.pet,durum().hayvanlar[state.id].yatak,session.signal,()=>efekt.tink(),()=>part(state.id,'uyku'));
   if(sus)odaEsyaBagla(sus,state.id,merak);
  }
- suruyuGezdir(app.querySelector('.alan-surusu'),!!vitrin.dialog);
+ suruyuGezdir(app.querySelector('.alan-surusu'),!!vitrin.dialog,(id,ad)=>part(id,(cesitler[id].ortam==='golet'?'tam-':'')+ad));
  const id=state.pet,action=state.action,ownedId=state.id;
  const shelf=app.querySelector('.bakim-rafi');
  if(shelf&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
@@ -355,11 +428,37 @@ function render(){
  }
  if(page==='bakim'&&action==='oyun'){
   session=new AbortController();
-  oyunuBagla(app.querySelector('.bakim-sahne'),id,()=>{efekt.dogru();void bakimOdulu(ownedId,'oyun',3,100);},session.signal);
+  oyunuBagla(app.querySelector('.bakim-sahne'),id,atis=>{
+   const sahne=app.querySelector('.bakim-sahne');
+   efekt.yildiz(Math.min(2,atis-1));kalpKoy(sahne,asset('kalp'),atis-1,ATIS);
+   if(atis===1)void bakimOdulu(ownedId,'oyun',3,100);
+   if(atis===ATIS)oyunBitti(id,session.signal);
+  },session.signal,cesitler[ownedId]);
+ }
+ if(page==='bakim'&&action==='uyku'){
+  session=new AbortController();
+  const oda=app.querySelector('.bakim-sahne'),yatan=oda.querySelector('.cizili-uyku'),model=cesitler[ownedId];
+  const bekler=()=>oda.classList.toggle('ortu-bekler',!vitrin.dialog&&!!yatan&&ortuSayisi(ownedId)<2);
+  if(yatan)ortuleriKoy(yatan,model);
+  bekler();
+  uykudaSev({sahne:oda,tur:model.tur,kalp:asset('kalp'),signal:session.signal,ort:()=>{
+   if(!yatan||!ustunuOrt(yatan,model))return false;
+   efekt.pof();bekler();return true;
+  }});
  }
  isigiGoster();
  if(page==='bakim'&&!action&&!armed&&!pantryOpen){
-  oksamaBagla(app.querySelector('.bakim-sahne'),id,carePart,()=>{sesMotorunuAc();efekt.dokunma();if(!bakimYapildi(ownedId,'oksama'))void bakimOdulu(ownedId,'oksama',3);},asset('kalp'));
+  const model=cesitler[ownedId],pay=durum().hayvanlar[ownedId].taninan;
+  const kabarcik=props['../assets/pati-yeni/nesneler/kabarcik.webp'],kucukKabarcik=props['../assets/pati-yeni/nesneler/kabarcik-kucuk.webp'];
+  const sevme=sevmeBagla({sahne:app.querySelector('.bakim-sahne'),model,taninan:pay,signal:session.signal,
+   yuzResmi:ad=>part(ownedId,(model.ortam==='golet'?'tam-':'')+ad),yatanCizim:()=>uykuCizimi(model,kopekler[model.index]),
+   resimler:{kalp:asset('kalp'),kabarcik,kucukKabarcik,tane:asset('dari')},
+   sevildi:()=>{sesMotorunuAc();if(!bakimYapildi(ownedId,'oksama'))void bakimOdulu(ownedId,'oksama',3);},
+   tanindi:ne=>void dostuTani(ownedId,ne)});
+  if(karsilanacak===ownedId)void sevme?.karsila();
+  if(model.tur==='kopek')bosAnlar(app.querySelector('.bakim-sahne'),model,kopekler[model.index],session.signal);
+  else dostHareketi(app.querySelector('.bakim-sahne'),model,session.signal);
+  karsilanacak='';
  }
  if(page==='banyo'&&['firca','sampuan'].includes(action)){
   session=new AbortController();
@@ -373,6 +472,7 @@ function render(){
 window.addEventListener('storage',event=>{
  if(event.key!=='pati-yeni-ilerleme-v1')return;
  const data=durum();
+ if(state.page==='kesif'&&(!data.hayvanlar[state.id]||asleep(state.id))){go('menu');return;}
  if((['bakim','banyo','gorunum'].includes(state.page))&&!data.hayvanlar[state.id]){go('menu');return;}
  let before;
  try{before=JSON.parse(event.oldValue);}catch{}
@@ -398,7 +498,7 @@ window.addEventListener('storage',event=>{
 async function give(key,origin){
  const id=state.pet,ownedId=state.id,food=chosen,preferred=wish();
  if(state.action==='mama'||state.action==='su')return;
- if(key==='mama'&&!durum().canta[food]){armed='';render();announce('Önce bir porsiyon al');return;}
+ if(key==='mama'&&!durum().canta[food]){armed='';render();announce('Önce yiyecek al');return;}
  const outcome=key==='mama'?foodOutcome(id,food,preferred):'fresh';
  armed='';pantryOpen=false;
  state.action=key;state.pose='bosta';render();
@@ -411,12 +511,12 @@ async function give(key,origin){
  }
  if(controller.signal.aborted)return;
  if(!result.ok){
-  state.action='';render();if(result.neden==='stok')announce('Çantada porsiyon kalmadı');return;
+  state.action='';render();if(result.neden==='stok')announce('Çantada yiyecek kalmadı');return;
  }
  if(key==='mama'&&food===preferred)nextWish();
  if(state.home==='golet'){feedFish(outcome);return;}
  try{
-  await meal({scene:app.querySelector('.bakim-sahne'),pet:id,key,food,outcome,favorite:outcome==='favorite',url:asset,part:carePart,origin,signal:controller.signal});
+  await meal({scene:app.querySelector('.bakim-sahne'),model:cesitler[ownedId],pet:id,key,food,outcome,favorite:outcome==='favorite',url:asset,part:carePart,origin,signal:controller.signal});
  }catch(error){if(!controller.signal.aborted)throw error;}
  finally{if(!controller.signal.aborted)tepki(!result.hasta);}
 }
@@ -435,7 +535,7 @@ function openShop(page){
 function focusOn(selector){app.querySelector(selector)?.focus({preventScroll:true});}
 function openDialog(tip,id){
  vitrin.dialog={tip,id};
- render();focusOn('.vazgec');
+ render();focusOn(tip==='gece'?'[data-act=uyu]':'.vazgec');
 }
 function closeDialog(){
  const {tip,id}=vitrin.dialog;
@@ -443,6 +543,7 @@ function closeDialog(){
  focusOn(tip==='gece'?'[data-act=gece]':`[data-key="${id}"][data-act=kart],[data-key="${id}"][data-act=incele]`);
 }
 function back(){
+ if(state.page==='kesif'){go('menu');focusOn('[data-act=kesif]');return;}
  if(state.page==='bakim'&&!vitrin.dialog&&asleep(state.id)){go(state.home==='golet'?'akvaryum':'menu');return;}
  if(state.page==='banyo'){
   if(state.action){const tool=state.action;state.action='';state.pose='bosta';render();focusOn(`[data-act=use][data-key="${tool}"]`);}
@@ -550,7 +651,13 @@ app.addEventListener('click',async event=>{
  if(b.matches('.goz,.buyuk-dugme,[data-act=drawer]'))efekt.dokunma();
  else if(!['catch','brush','give'].includes(b.dataset.act))efekt.secim();
  switch(b.dataset.act){
- case 'exit':location.assign('../index.html');break;
+ case 'kesif':
+  if(sahipMi(key)&&cesitler[key].tur==='kopek'&&!asleep(key)){
+   state.id=key;state.pet='kopek';state.home=cesitler[key].ortam;state.dog=cesitler[key].index;
+   go('kesif');
+  }
+  break;
+ case 'exit':anaMenuyeDon();break;
  case 'kart':case 'incele':openDialog(b.dataset.act,key);break;
  case 'vazgec':closeDialog();break;
  case 'aile':vitrin.nadir=false;vitrin.tur=key;vitrin.cesitSayfa=0;render();focusOn(`[data-act=aile][data-key="${key}"]`);break;
@@ -612,7 +719,10 @@ app.addEventListener('click',async event=>{
    turnPage(b.dataset.act,durum(),state.page==='akvaryum'||state.page==='baliklar');render();focusOn(`[data-act="${b.dataset.act}"]`);break;
  case 'vakit':case 'gece':{
   const data=durum();
-  if(gunIsigi(data)==='gece')openDialog('gece');
+  const uyanik=data.sahipler.find(id=>!data.hayvanlar[id].bakimlar.includes('uyku'));
+  if(gunIsigi(data)!=='gece')break;
+  // Önce herkes yatar, sonra gün biter; yatmayan dost yüzünden gün boşa gitmez.
+  if(uyanik)enter(uyanik);else openDialog('gece');
   break;
  }
  case 'uyu':{
@@ -622,10 +732,12 @@ app.addEventListener('click',async event=>{
    const result=await gunuBitir(Number(b.dataset.gun));
    go('menu');
    if(result.ok){
+    sabahOldu();
     for(const id of Object.keys(requests))delete requests[id];
     app.querySelector('.alan')?.classList.add('sabah');
     if(result.ayrilanlar.length)announce('🕊️ '+result.ayrilanlar.map(id=>cesitler[id].ad).join(' · '));
-    else announce(`${result.gun}. gün · +${result.kazanc} jeton`,result.kazanc);
+    else if(result.kazanc>0)announce(`${result.gun}. gün · +${result.kazanc} jeton`,result.kazanc);
+    else announce(`${result.gun}. gün`);
    }
    break;
  }
@@ -645,13 +757,22 @@ app.addEventListener('click',async event=>{
    b.disabled=true;
    const result=await satinAl(key,Number(b.dataset.fiyat));
    if(result.ok){enter(key);efekt.dogru();announce('Yeni dostun geldi!');}
-   else{render();if(result.neden==='fiyat')break;announce(result.neden==='yetersiz'?'Biraz daha jeton biriktir':'Zaten dostunuz');}
+   else{render();if(result.neden==='fiyat')break;announce(result.neden==='yetersiz'?'Biraz daha jeton biriktir':'Zaten dostun');}
    break;
  }
  case 'bakima-don':enter(sahipMi(state.id)?state.id:durum().sahipler[0]);break;
  case 'banyo':if(banyoyaGirer(state.pet)){state.drawer=true;go('banyo');if(event.detail===0)focusOn('[data-key=firca]');}break;
  
  case 'pet':enter(key);break;
+ case 'ev-mama':
+  if(sahipMi(key)){enter(key);if(!asleep(key)){state.drawer=true;pantryOpen=true;render();app.querySelector('[data-act=food],[data-act=erzak]')?.focus({preventScroll:true});}}
+  break;
+ case 'ev-top':
+  if(sahipMi(key)){enter(key);if(!asleep(key)){state.drawer=false;state.action='oyun';render();}}
+  break;
+ case 'ev-battaniye':
+  if(sahipMi(key)){enter(key);if(gunIsigi(durum())==='gece'&&!asleep(key))void yatir();}
+  break;
  case 'back':back();break;
  case 'magaza':case 'dostlar':case 'baliklar':openShop(b.dataset.act);break;
  case 'erzak':openShop('magaza');break;
@@ -670,6 +791,7 @@ app.addEventListener('click',async event=>{
   if(result.ok&&origin&&origin===bagReturn&&tab==='yiyecek')origin.food=key;
   if(state.page==='magaza'&&raf.tab===tab&&origin===bagReturn){render();app.querySelector('.urun-rafi').scrollTop=shelfOffset;
    const kart=app.querySelector(`[data-act="urun-al"][data-key="${key}"]`);
+   if(result.ok&&origin){setTimeout(()=>{if(state.page==='magaza'&&bagReturn===origin)back();},650);}
    if(result.ok && kart){kart.classList.add('cantaya-eklendi');if(event.detail===0&&!kart.disabled)kart.focus({preventScroll:true});}
    else if(result.neden==='yetersiz')announce('Jeton yetmiyor');}
   else if(state.page==='magaza')render();
@@ -709,13 +831,9 @@ app.addEventListener('click',async event=>{
    armed='';state.action=key;state.pose='bosta';render();
    if(event.detail===0&&state.page==='banyo')focusOn('.dok-yuzey');
    break;
+ case 'gorunum-sec':gorunumSec(+key);break;
  default:go(b.dataset.act);
  }
-});
-app.addEventListener('change',event=>{
- const input=event.target;
- if(input.dataset.field){kopekler[state.dog][input.dataset.field]=input.value;try{localStorage.setItem('pati-yeni-kopek-v1',JSON.stringify(kopekler));}catch{}}
- render();
 });
 geriDinle(()=>{
  if(state.page==='menu'&&!vitrin.dialog)return false;
@@ -725,13 +843,102 @@ geriDinle(()=>{
 matchMedia(vitrinTelefon).addEventListener('change',()=>{
  if(state.page==='magaza'&&raf.tab==='hayvan')render();
 });
-void saatiBaslat().then(render);
-function saatiGuncelle(){if(!document.hidden&&app.dataset.vakit!==gunIsigi(durum()))isigiGoster();}
+// İlk oda tek karede açılsın. Köpeğin tüyü ve çizgileri CSS maskeleri,
+// yatağı ve bakım balonu ise ayrı img öğeleri.
+async function ilkOdayiAc(oda){
+ const resimler=new Map();
+ for(const el of oda.querySelectorAll('img,.alan,.boya')){
+  if(!el.getClientRects().length)continue;
+  if(el instanceof HTMLImageElement){
+   if(el.src)resimler.set(el.src,el);
+   continue;
+  }
+  const stil=getComputedStyle(el);
+  for(const kat of [stil.backgroundImage,stil.maskImage]){
+   for(const [,url] of kat.matchAll(/url\("([^"]+)"\)/g)){
+    if(resimler.has(url))continue;
+    const img=new Image();
+    img.src=url;
+    resimler.set(url,img);
+   }
+  }
+ }
+ oda.inert=true;
+ oda.style.visibility='hidden';
+ try{
+  await Promise.allSettled([...resimler.values()].map(img=>img.decode()));
+ }finally{
+  oda.style.removeProperty('visibility');
+  oda.inert=false;
+ }
+}
+
+void saatiBaslat().then(()=>{
+ // Oyun boş odada açılmasın: evde hayvan yoksa ilk dostun yaşadığı oda gelir.
+ const ortamlar=durum().sahipler.map(id=>cesitler[id].ortam);
+ if(ortamlar.length&&!ortamlar.includes('ev')){
+  const kara=ortamlar.find(o=>o!=='golet');
+  if(kara)vitrin.ortam=kara;else state.page='akvaryum';
+ }
+ render();
+ const oda=app.querySelector('.sayfa-menu');
+ if(oda)void ilkOdayiAc(oda).then(()=>{
+  // Ortak Türkçe kayıt “Hayvanlara dokun!” (public/ses/manifest.json).
+  const soz=import.meta.glob('../assets/pati-yeni/ses/merhaba*.mp3',{eager:true,query:'?url',import:'default'})['../assets/pati-yeni/ses/merhaba.mp3']??'../ses/9472d60290caa7.mp3';
+  const ayar=ilerleme.i.ayarlar;
+  if(!soz||!oda.isConnected||document.hidden||ingilizce()||!ayar.konusma||ayar.seviye<=0)return;
+  const ses=new Audio(soz);
+  ses.volume=Math.min(1,ayar.seviye);
+  const dinleyici=new AbortController();
+  const bitir=()=>{dinleyici.abort();ses.pause();};
+  for(const olay of ['pointerdown','keydown','click','pagehide','visibilitychange'])
+   window.addEventListener(olay,bitir,{capture:true,signal:dinleyici.signal});
+  ses.onended=bitir;
+  void ses.play().catch(bitir);
+ });
+});
+function siradakiHedef(){
+ const bul=s=>app.querySelector(s);
+ if(vitrin.dialog)return bul('[data-act=uyu]');
+ const data=durum();
+ if(state.page==='menu'||state.page==='akvaryum'){
+  const id=data.sahipler.find(k=>siradakiBakim(k,data)&&bul(`.hayvana-git[data-key="${k}"]`));
+  if(id)return bul(`.hayvana-git[data-key="${id}"]`);
+  if(gunIsigi(data)==='gece')return bul('.alan-alt [data-act=gece]');
+  // Bu odada iş bitti ama başka odada bekleyen varsa oraya götüren oku göster.
+  const bekleyen=data.sahipler.find(k=>siradakiBakim(k,data));
+  if(!bekleyen)return null;
+  const oda=cesitler[bekleyen].ortam;
+  if(oda===(state.page==='akvaryum'?'golet':vitrin.ortam))return bul('[data-act=sergi-ileri]');
+  return bul(`.harita-ok[data-key="${oda}"]`)||bul('.harita-ok.sag');
+ }
+ if(state.page==='magaza')return bagReturn?bul('.urun-kart:not(:disabled)'):null;
+ if(state.page==='banyo'&&state.action){
+  const durula=bul('.dok-durula');
+  return durula&&!durula.hidden&&!durula.disabled?durula:bul('.sayfa-banyo .buyuk');
+ }
+ if(state.page==='banyo')return bakimYapildi(state.id,'sampuan')||bakimYapildi(state.id,'firca')?bul('[data-act=back]'):bul('[data-key=sampuan]')||bul('[data-act=drawer]');
+ if(state.page!=='bakim')return null;
+ if(asleep(state.id))return bul('.ortu-bekler .buyuk')||bul('.siradaki-pati')||bul('.uyku-alt [data-act=gece]');
+ if(armed)return bul('[data-act=give]');
+ if(pantryOpen)return bul(`[data-food="${wish()}"]`)||bul('[data-act=food]')||bul('[data-act=erzak]');
+ if(state.action==='oyun')return bul('.elde-oyuncak');
+ if(state.action)return null;
+ const is=siradakiBakim(state.id,data);
+ if(!is&&islerBitti())return null;
+ if(!is)return ownedIn(state.home).some(k=>siradakiBakim(k,data))&&bul('[data-act=next]')||bul('[data-act=back]');
+ if(is==='uyku')return bul('[data-act=yatir]');
+ return bul(is==='banyo'?'[data-act=banyo]':is==='ilac'?'[data-act=tedavi]':`[data-act=use][data-key=${is}]`)||bul('[data-act=drawer]');
+}
+yolGosteren(siradakiHedef);
+function saatiGuncelle(){
+ if(!document.hidden&&!app.querySelector('.buyuk.oksaniyor')&&!state.action&&!armed&&!pantryOpen&&state.page!=='magaza'&&islerBitti()){void aksamOl(durum().gun).then(()=>{if(!state.action)render();});return;}
+ if(!document.hidden&&app.dataset.vakit!==gunIsigi(durum()))isigiGoster();}
 setInterval(saatiGuncelle,1000);
 document.addEventListener('visibilitychange',saatiGuncelle);
 
 document.addEventListener('keydown',event=>{
- if(['bakim','banyo'].includes(state.page)&&event.key==='Escape'){
+ if(['bakim','banyo','kesif'].includes(state.page)&&event.key==='Escape'){
   event.preventDefault();back();return;
  }
  if(!vitrin.dialog)return;

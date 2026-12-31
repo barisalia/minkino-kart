@@ -5,7 +5,9 @@
 //   nefes ver) · 7 atkıyı boynunun önünden boydan boya geçir · 8 battaniyeyi aşağıdan yukarı çek (Pamuk esner, mırlar).
 // Çizimler Astra'dan: anahtar kare Paket Doktor-Y5 (CLAUDE-ASTRA-MESAJLAR.md, 22 Kasım 23:55); parça adları, ölçüleri ve kare
 // dizileri ekip/senaryo/DOKTOR-Y5-Y6-PARCALAR.md ile birebirdir. Saf veri ve hesap: DOM yok, birim testleri buradan sınar.
+import type { AletSorusu } from '../vaka-kit/dusunme';
 import { HUB, SAHNE, type Kutu, type Nokta, type Yas } from '../vaka/veri';
+import { aralik, karistir, type Rast } from '../vaka-kit/cesit';
 
 const dizi = (ad: string, n: number, ilk = 0): string[] => Array.from({ length: n }, (_, i) => `${ad}-${i + ilk}`);
 
@@ -14,7 +16,7 @@ export const HAPSU = {
   fon: 'hapsu-fon', mendilKutusu: 'mendil-kutusu', kase: dizi('kase', 4),
   /** yakın plandaki Pamuk: aynı gövde, on altı ifade (burnun pembesi, gözyaşı, atkı ve battaniye ayrı katman) */
   bas: {
-    uzgun: 'pamuk-yakin-uzgun', kirp: 'pamuk-yakin-kirp', hap0: 'pamuk-yakin-hap-0', hap1: 'pamuk-yakin-hap-1', hapsu: 'pamuk-yakin-hapsu', rahat: 'pamuk-yakin-rahat',
+    uzgun: 'pamuk-yakin-uzgun', kirp: 'pamuk-yakin-uzgun-kirp', hap0: 'pamuk-yakin-hap-0', hap1: 'pamuk-yakin-hap-1', hapsu: 'pamuk-yakin-hapsu', rahat: 'pamuk-yakin-rahat',
     sikik: 'pamuk-yakin-sikik', gulen: 'pamuk-yakin-gulen', kasin0: 'pamuk-yakin-kasin-0', kasin1: 'pamuk-yakin-kasin-1', nefesAl: 'pamuk-yakin-nefes-al', nefesVer: 'pamuk-yakin-nefes-ver',
     sisik: 'pamuk-yakin-sisik', esne: 'pamuk-yakin-esne', mirr: 'pamuk-yakin-mirr', kikir: 'pamuk-yakin-kikir',
   },
@@ -54,25 +56,31 @@ export const MASA = {
 } as const;
 
 // ——— yakın plan (anahtar kare: baş ekseni x 860, baş x 500…1220, y 110…760; önünde kâse x 600…1120, y 720…930)
+/** Pamuk'un çizimleri ekseni x 860'a göre hazırlandı; koltuğun ortası 960. Bütün katmanlar ve noktalar birlikte bu kadar kayar;
+ *  patiler de alet çantasının üst kenarının (y 920) üstünde biter. */
+export const PAMUK_KAYMA: Nokta = { x: 100, y: -28 };
+const kx = (v: number): number => v + PAMUK_KAYMA.x, ky = (v: number): number => v + PAMUK_KAYMA.y;
 export const BAS = {
-  yuz: { x: 860, y: 430, yariEn: 360, yariBoy: 330 },
-  burun: { x: 860, y: 470 } as Nokta,
-  agiz: { x: 860, y: 540 } as Nokta,
+  yuz: { x: kx(860), y: ky(430), yariEn: 360, yariBoy: 330 },
+  burun: { x: kx(860), y: ky(470) } as Nokta,
+  agiz: { x: kx(860), y: ky(540) } as Nokta,
   /** boynun önü: atkı buradan boydan boya geçer */
-  boyun: { sol: 640, sag: 1080, ust: 640, alt: 760 },
+  boyun: { sol: kx(640), sag: kx(1080), ust: ky(640), alt: ky(760) },
   /** battaniye aşağıdan buraya kadar çekilir */
-  gogus: { sol: 560, sag: 1160, ust: 760, alt: 1100 },
+  gogus: { sol: kx(560), sag: kx(1160), ust: ky(760), alt: ky(1100) },
 } as const;
-export const MENDIL_KUTUSU = { kutu: { sol: 60, ust: 400, g: 360, y: 360 } as Kutu, agiz: { x: 240, y: 480 } as Nokta } as const;
+/** fondaki sol rafta durur (raf koltuğun arkasından gelir); kutu koltuğun sırtına değmesin diye 336 px */
+export const MENDIL_KUTUSU = { kutu: { sol: 60, ust: 424, g: 336, y: 336 } as Kutu, agiz: { x: 228, y: 499 } as Nokta } as const;
 export const KASE = {
-  kutu: { sol: 600, ust: 660, g: 520, y: 300 } as Kutu,
+  kutu: { sol: kx(600), ust: ky(660), g: 520, y: 300 } as Kutu,
   /** suyun yüzü (kâse çiziminde (260, 100)) */
-  yuz: { x: 860, y: 760 } as Nokta,
+  yuz: { x: kx(860), y: ky(760) } as Nokta,
   /** demliğin ağzı ve kavanozun ağzı bu alandayken dökülür */
-  ust: { sol: 620, ust: 380, g: 480, y: 360 } as Kutu,
+  ust: { sol: kx(620), ust: ky(380), g: 480, y: 360 } as Kutu,
 } as const;
 /** Raf (fonda sağ üstte): demlik ve papatya kavanozu durur */
-export const RAF = { demlik: { x: 1690, y: 330 } as Nokta, kavanoz: { x: 1880, y: 360 } as Nokta, dugme: 240 } as const;
+/** raf: nesnelerin tabanı rafın üst yüzüne (fonda y ≈ 204…294) oturur; düğme 240 × 240, çizimin tabanı tuvalin ~%88'inde */
+export const RAF = { demlik: { x: 1690, y: 195 } as Nokta, kavanoz: { x: 1880, y: 190 } as Nokta, dugme: 240 } as const;
 
 export type Asama = 'giris' | 'canta' | 'mendil' | 'hapsu' | 'sil' | 'dok' | 'papatya' | 'nefes' | 'atki' | 'ort' | 'kutlama' | 'son';
 export const ASAMALAR: readonly Asama[] = ['giris', 'canta', 'mendil', 'hapsu', 'sil', 'dok', 'papatya', 'nefes', 'atki', 'ort', 'kutlama', 'son'];
@@ -92,6 +100,19 @@ export const ZORLUK: Record<Yas, Zorluk> = {
   '4': { hapsu: 2, pencere: 700, sil: 700, dok: 1300, egim: 28, papatya: 4, nefes: 3, nefesMs: 650 },
   '5+': { hapsu: 3, pencere: 550, sil: 850, dok: 1600, egim: 32, papatya: 6, nefes: 3, nefesMs: 750 },
 };
+// ——————————————————————————— her oynayışta değişen ayrıntı (DOKTOR-PLAN madde 11; vaka-kit/cesit.ts)
+export interface HapsuCesit {
+  /** yakalanacak hapşırık sayısı (yaşın sayısı ya da bir fazlası) */ hapsu: number;
+  /** hapşırık döngüsünün temposu (1 = olağan; 0,85…1,2: kimi oynayışta acele, kimi oynayışta ağır hapşırır) */ tempo: number;
+  /** serpiştirilecek papatya tutamı */ papatya: number;
+  /** düşen papatya çizimlerinin sırası */ papatyaSirasi: number[];
+}
+export function hapsuCesitSec(r: Rast, yas: Yas): HapsuCesit {
+  const Z = ZORLUK[yas];
+  return { hapsu: Z.hapsu + aralik(0, 1, r), tempo: aralik(85, 120, r) / 100, papatya: Math.max(2, Z.papatya + aralik(-1, 1, r)), papatyaSirasi: karistir([0, 1, 2], r) };
+}
+/** test kipinde (tohumsuz) sabit seçim */
+export const hapsuCesitSabit = (yas: Yas): HapsuCesit => ({ hapsu: ZORLUK[yas].hapsu, tempo: 1, papatya: ZORLUK[yas].papatya, papatyaSirasi: [0, 1, 2] });
 export const sonrakiAsama = (a: Asama): Asama => ASAMALAR[Math.min(ASAMALAR.length - 1, ASAMALAR.indexOf(a) + 1)];
 
 // ——— aletler: çizimde (600 × 600) tutulan yer ve iş yapan uç, 0–1 oran
@@ -124,6 +145,23 @@ export const SOZLER = {
   'pa-esne': 'Uykum geldi... Mırr...',
   'pa-son': 'Hap... hap... Mırrr!',
 } as const;
+/** Her sözün ikinci söyleyişi (`<ad>-2`; her oynayışta biri seçilir, test kipinde hep ilki). Kayıtlar doktor/araclar/ikinci-ses.mts. */
+export const SOZLER_2: Readonly<Record<keyof typeof SOZLER, string>> = {
+  'pa-hap': 'Hap... hap... hapşuuu! Ay burnum!',
+  'pa-canta': 'Burnum kaşınıyor! Mendil lazım!',
+  'pa-cirt': 'Cırt cırt! Mendilim geldi!',
+  'pa-yakala': 'Hapşu! Yakaladın onu!',
+  'pa-kacti': 'Hi hi! Pamuklar dans ediyor!',
+  'pa-sil': 'Oh, burnum tertemiz.',
+  'pa-papatya': 'Hıh! Papatya mis gibi!',
+  'pa-nefes': 'Oh... Nefesim rahatladı!',
+  'pa-sisik': 'Pöf! Balon gibi oldum!',
+  'pa-atki': 'Boynum ısındı!',
+  'pa-esne': 'Hıh... Gözlerim kapanıyor...',
+  'pa-son': 'Hapşu yok! Mırrr!',
+};
+/** bu oynayıştaki söyleyiş: ilki ya da ikincisi */
+export const soyleyis = (ad: string, rast: () => number): string => (ad in SOZLER_2 && rast() < 0.5 ? ad + '-2' : ad);
 export type SozAdi = keyof typeof SOZLER;
 export const EFEKTLER = ['h-cek', 'h-cirt', 'h-hapsu', 'h-pof', 'h-dok', 'h-papatya', 'h-nefes', 'h-ver', 'h-atki', 'h-mirr'] as const;
 export type EfektAdi = (typeof EFEKTLER)[number];
@@ -238,6 +276,29 @@ export function basPozu(d: BasDurumu): BasPozu {
 export { SAHNE };
 export const KAPANIS = { parlama: 400, kamera: 430, sevinc: 1150 } as const;
 export const BURUN_DUGMESI: readonly [number, number] = [300, 240];
-export const KUTU_DUGMESI = 360;
+export const KUTU_DUGMESI = MENDIL_KUTUSU.kutu.g;
 /** buhar düğmesi: kâse ve üstündeki buhar */
-export const BUHAR_DUGMESI: Kutu = { sol: 600, ust: 560, g: 520, y: 380 };
+export const BUHAR_DUGMESI: Kutu = { sol: kx(600), ust: ky(560), g: 520, y: 380 };
+
+/** Kontrol ziyareti sözleri (DOKTOR-PLAN madde 4; sağlıklı, neşeli): vakanın asıl söz listesinden ayrı. */
+export const KONTROL_SOZLER: Readonly<Record<string, string>> = {
+  'pa-kt-merhaba': 'Merhaba doktor! Kontrole geldim, burnum tertemiz!', 'pa-kt-canta': 'Atkımı da getirdim!', 'pa-kt-tesekkur': 'Atkım için teşekkür ederim doktor!',
+  'pa-kt-son': 'Hiç hapşırmıyorum! Kontrol tamam!',
+};
+export const KONTROL_SOZLER_2: Readonly<Record<string, string>> = {
+  'pa-kt-merhaba': 'Doktor! Bugün kontrol günüm!', 'pa-kt-canta': 'Çantada atkım var mı?', 'pa-kt-tesekkur': 'Teşekkürler! Atkım çok yumuşak!',
+  'pa-kt-son': 'Burnum rahat, kontrol bitti!',
+};
+
+// ——————————————————————————— 5+ düşünme katmanı (vaka-kit/dusunme.ts): "Hangi alet?" — Kino aleti söylemez, derdi anlatır
+export const DUSUNME_SOZLER = {
+  'kd-hapsu-soru': "Pamuk'un boğazı üşüyor. Boynuna ne saralım?",
+  'kd-hapsu-sira-soru': "Pamuk'a buhar banyosu hazırlıyoruz. Önce ne lazım?",
+  'kd-hapsu-sira-ipucu': "Önce kâseye sıcak su dökelim; papatya suda açılır!",
+  'kd-hapsu-ipucu': "Uzun ve yumuşak, boyna dolanan bir şey!",
+} as const;
+export const DUSUNME_5: readonly AletSorusu[] = [
+  { tur: 'alet', asama: 'atki', dogru: 'atki', dogruAdi: 'atkı', yanlislar: ['battaniye'], soru: 'kd-hapsu-soru', ipucu: 'kd-hapsu-ipucu' },
+  // "Önce hangisi?": papatya kuru kâsede açılmaz
+  { tur: 'sira', asama: 'dok', sonra: 'papatya', dogru: 'demlik', dogruAdi: 'demlik', yanlislar: ['kavanoz'], soru: 'kd-hapsu-sira-soru', ipucu: 'kd-hapsu-sira-ipucu' },
+];

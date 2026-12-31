@@ -22,6 +22,7 @@ const KALITE = { quality: 92, alphaQuality: 100, effort: 5, smartSubsample: true
 /** Kaynak klasörü bunlardan biriyle başlayan çizimler yeniden kodlanmaz (rengi koddan okunanlar). */
 const DISARIDA = [
   { onek: 'assets/doktor/', neden: 'Minik Doktor: çamur maskesi, gölge, kenar uzatma, mercek (getImageData)' },
+  { onek: 'assets/resim/', neden: 'Resim dersi: boya bölgeleri renk numarasıyla okunur (resim/src/kagit.ts)' },
   { onek: 'assets/matematik/', enAzEn: 1600, neden: 'Matematik fonları: kenar rengi okunur (fon-tasma.ts)' },
 ];
 
@@ -125,7 +126,12 @@ async function isle(y) {
 
 let sira = 0;
 const isci = async () => { while (sira < dosyalar.length) await isle(dosyalar[sira++]); };
-await Promise.all(Array.from({ length: Math.max(2, Math.min(8, os.cpus().length - 1)) }, isci));
+// Yerel denetimde aynı anda çalışan dönüştürücüleri sınırlayabilirsin.
+// Süreyi etkiler. Kalite, çıktı biçimi ve varsayılan CI ayarı değişmez.
+const isciSiniri = Number(process.env.MINKINO_PAKET_ISCI);
+const ustSinir = Number.isSafeInteger(isciSiniri) && isciSiniri > 0 ? isciSiniri : Infinity;
+const esZaman = Math.min(ustSinir, Math.max(2, Math.min(8, os.cpus().length - 1)));
+await Promise.all(Array.from({ length: esZaman }, isci));
 
 const mb = (b) => (b / 1048576).toFixed(1);
 console.log(

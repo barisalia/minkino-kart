@@ -1,7 +1,7 @@
 /**
  * Kartlar: yarıda kalan işler (Hata avı 2 bulguları).
  * - Tur ortasında albüme bakıp Geri'ye basınca tur baştan başlamaz (Kartlar ve Hafıza Oyunu).
- * - Pakete / yaşa dokunup hemen Ana ekran / Geri / Ebeveyn köşesine basınca oyun kendiliğinden açılmaz.
+ * - Pakete / yaşa dokunup hemen Ana ekran / Geri / Anne Baba’ya basınca oyun kendiliğinden açılmaz.
  * - Kaçırılan "Yeni paket açıldı!" kutlaması bir sonraki tur sonunda gösterilir.
  */
 import { expect, test, type Page } from '@playwright/test';
@@ -111,19 +111,16 @@ test('Pakete ya da yaşa dokunup hemen başka yere basınca oyun kendiliğinden 
   await page.waitForTimeout(800);
   await expect(page.locator('.ekran:not(.cikiyor)')).toHaveAttribute('data-ekran', 'album');
 
-  // paket + Ebeveyn köşesi: oyun kapının altında başlamaz; kapı kapanınca paketler yine çalışır
+  // paket + Anne Baba: Anne Baba sayfası açık kalır, oyun başlamaz
   await page.goto('./kartlar/?test=1&yas=3&ekran=temalar');
   await expect(page.locator('.paket[data-tema="hayvanlar"]')).toBeVisible();
   await page.evaluate(() => {
     document.querySelector<HTMLElement>('.paket[data-tema="hayvanlar"]')!.click();
-    document.querySelector<HTMLElement>('.temalar [aria-label="Ebeveyn köşesi"]')!.click();
+    document.querySelector<HTMLElement>('.temalar .anne-baba')!.click();
   });
   await page.waitForTimeout(800);
-  await expect(page.locator('.ebeveyn-kapisi')).toBeVisible();
+  await expect(page.locator('.ekran:not(.cikiyor)')).toHaveAttribute('data-ekran', 'ebeveyn');
   await expect(page.locator('.oyun')).toHaveCount(0);
-  await page.locator('.ebeveyn-kapisi').getByRole('button', { name: 'Kapat' }).click();
-  await page.locator('.paket[data-tema="hayvanlar"]').click();
-  await expect(page.locator('.oyun-alan')).toBeVisible();
 
   // yaş + Geri: açılışta kalır, paketlere çekilmez
   await page.goto('./kartlar/?test=1');

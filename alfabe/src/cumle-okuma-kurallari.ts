@@ -9,7 +9,8 @@ import { HARF_SIRASI, SES_GRUPLARI } from './harf-sirasi';
 export interface Yaptir { hedef: string; points: string }
 /** zamanlar: Ceren'in cümle kaydında her sözcüğün başladığı an (ms; ElevenLabs zaman damgaları). */
 /** gecici: Astra'nın sahnesi gelene kadar gösterilen resim (eski cümleler). gecici'si olmayan cümle sahnesi gelince açılır. */
-export interface Cumle { id: string; metin: string; gecici?: string; zamanlar?: number[]; yaptir?: Yaptir }
+/** dokun: sözcük sırasıyla resimdeki yeri (% x, % y; null: gösterilemeyen sözcük). Sözcüğe dokununca resim orada tepki verir. */
+export interface Cumle { id: string; metin: string; gecici?: string; zamanlar?: number[]; yaptir?: Yaptir; dokun?: ([number, number] | null)[] }
 export const cumleler = veri as Cumle[];
 /** "Ceren'in Hikâye Defteri": her ses grubu bitince bir öykü uyanır; sayfalar cümle gibi okunur, son sayfa okuduğunu yaptır. */
 export interface Oyku { id: string; grup: number; baslik: string; sayfalar: Cumle[] }
@@ -58,12 +59,20 @@ export function okunacaklar(bitenHarfler: string[], yas: CumleYasi): Cumle[] {
 }
 /** "Okuduğunu yaptır" anı açılır mı: cümlenin yaptır verisi var, çocuk 5+ yaşta ve Astra'nın önce ile sonra karesi
  *  diskte (sahneVar: dosya adı → var mı). Test kipinde yerTutucu ile kareler olmadan da açılır. */
-export function yaptirAcilir(c: Cumle, yas: CumleYasi, sahneVar: (ad: string) => boolean, yerTutucu = false) {
-  return !!c.yaptir && yas === '5+' && ((sahneVar(c.id + '.webp') && sahneVar(c.id + '-sonra.webp')) || yerTutucu);
+/** oykude: Hikâye Defteri'nin son sayfası her yaşta "okuduğunu yaptır" (yönetici, 26 Kasım: masal slayt olmasın). Tek cümlede 5+. */
+export function yaptirAcilir(c: Cumle, yas: CumleYasi, sahneVar: (ad: string) => boolean, yerTutucu = false, oykude = false) {
+  return !!c.yaptir && (oykude || yas === '5+') && ((sahneVar(c.id + '.webp') && sahneVar(c.id + '-sonra.webp')) || yerTutucu);
 }
-/** Öykü hazır mı: dört sayfanın ve son sayfanın sonra karesinin çizimi diskte (test kipinde çizimsiz de). */
+/**
+ * Denetimdeki öyküler: çizimleri diskte olsa da açılmaz (Doktor'daki *_DUZELTMEDE kalıbı). Astra Ö1'i (öykü 7–20)
+ * 25 Kasım 07:16–07:26'da doğrudan assets/ içine koydu; %100 boyda denetlenip onaylanan öykü listeden çıkar.
+ */
+// 25 Kasım denetimi: 7, 12, 13, 17 ilk teslimde; kalan 10 öykünün 26 düzeltmesi (08:24) %100 boyda onaylandı. Liste boş;
+// sonraki teslimlerde denetlenecek öykü buraya yazılır.
+export const OYKU_DENETIMDE: ReadonlySet<string> = new Set<string>([]);
+/** Öykü hazır mı: denetimde değil, dört sayfanın ve son sayfanın sonra karesinin çizimi diskte (test kipinde çizimsiz de). */
 export function oykuHazir(o: Oyku, cizimsiz = false) {
-  return cizimsiz || o.sayfalar.every((s) => cizimVar(s.id) && (!s.yaptir || cizimVar(s.id + '-sonra')));
+  return cizimsiz || (!OYKU_DENETIMDE.has(o.id) && o.sayfalar.every((s) => cizimVar(s.id) && (!s.yaptir || cizimVar(s.id + '-sonra'))));
 }
 /** Açık öyküler (5+ yaş): kendi ses grubuna kadarki bütün harfler bitmiş ve çizimleri gelmiş. Bir ses grubunun ikinci
  *  öyküsü (2. cilt, oyku-6…10) o grubun önceki öyküsü okununca açılır (okunanOykuler: okunmuş öykü kimlikleri). */
@@ -81,7 +90,7 @@ export function sozcukKaydi(sozcuk: string) {
 /** Bölümün durumu (raf kartı ve boş durum için). acik: yaşa uygun, okunabilir cümle sayısı. Hiç açık cümle yoksa
  *  enYakin: öğretim sırasında en erken açılacak yaşa uygun cümle (kalan harflerinin sıradaki en geç yeri en küçük olan;
  *  eşitse kalan harfi az olan, o da eşitse kadro cümlesi), eksikHarfler: onun için kalan harfler, büyük harfle ve öğretim
- *  sırasıyla. Hiç harf bitmemişse 4 yaş "Anne." için ['A', 'N', 'E'], 5+ "Anne nane tat." için ['A', 'N', 'E', 'T'].
+ *  sırasıyla. Hiç harf bitmemişse 4 yaş "Anne." için ['A', 'N', 'E'], 5+ "Anne, nane tat." için ['A', 'N', 'E', 'T'].
  *  2–3 yaşta hep boş. */
 export interface CumleDurumu { acik: number; enYakin?: Cumle; eksikHarfler: string[] }
 /** harfSirasi: rafın öğretim sırası (harf kimlikleri); verilmezse Harf Atölyesi'nin tek kaynağı harf-sirasi.ts → HARF_SIRASI (ses grupları). */

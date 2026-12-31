@@ -1,17 +1,19 @@
 import {en,boy,palet,resimAtolyesi,ucuBirlestir,resminKopyasi,panoyaAs,type Hamle,type Nokta,type Arac} from './pano-resmi';
 import {tamamla,type KresKaydi} from './kres-kaydi';
 import {simge} from './cizim';
-import {sayfalar,sayfaAdlari,sayfayiCiz,type ResimSayfasi} from './boyama-sayfalari';
-import kalem from '../../assets/hazirlik/etkinlik/kalemlik-0.webp';
+import {okul,okulUrl} from './okul-cizim';
+import {sirayaParlat} from './parlat';
+import {sayfalar,sayfaAdlari,sayfayiCiz,sayfalariHazirla,type ResimSayfasi} from './boyama-sayfalari';
+import kalem from '../../assets/hazirlik/okul/kalem-siyah.webp';
 import firca from '../../assets/hazirlik/etkinlik/kalemlik-1.webp';
 import kova from '../../assets/giysin/ikon/kova.webp';
 import {efekt,sesiAc} from '../../src/audio/ses';
 import './kendi-resmim.css';
-export const bosKagit='<svg viewBox="0 0 100 94" aria-hidden="true"><g stroke="#252025" stroke-width="2" stroke-linejoin="round"><path d="m13 15 65-5 6 69-65 5Z" fill="#efb77c"/><path d="m10 10 67-4 6 69-67 6Z" fill="#fff9e4"/><path d="M26 55q7-13 15-4t16-7" fill="none" stroke="#4ca89e" stroke-width="4"/><path d="m51 56 27-40 9 6-28 39-11 6Z" fill="#f4b654"/><path d="m49 65 3-10 8 6Z" fill="#4f5858"/></g></svg>';
-const undo='<svg viewBox="0 0 60 60" aria-hidden="true"><path d="m8 26 18-15v9h9q19 0 18 16-1 13-16 16 11-10 6-16-2-5-11-5h-6v8Z" stroke="#242329" stroke-width="2" stroke-linejoin="round" fill="#efb56a"/></svg>';
+export const bosKagit=okul('kagit-tomari')+okul('kalem-1','oz-kalem');
+const undo=simge('geri-al');
 export function kendiResminiAc(alan:HTMLElement,k:KresKaydi,kaydet:()=>void,asildi:()=>void,soyle:(id:string)=>void){
   const d=k.serbestResim,masa=document.createElement('section');masa.className='oz-resim';alan.append(masa);
-  masa.innerHTML='<div class="oz-cerceve"><canvas aria-label="Serbest resim kâğıdı"></canvas></div><div class="oz-arac"></div><div class="oz-palet"></div>';
+  masa.innerHTML='<div class="oz-cerceve"><div class="oz-kagit"><canvas aria-label="Serbest resim kâğıdı"></canvas></div></div><div class="oz-arac"></div><div class="oz-palet"></div>';
   const c=masa.querySelector('canvas')!,atolye=resimAtolyesi(c,{ciz:ctx=>sayfayiCiz(ctx,d.sayfa),kapali:()=>d.sayfa!=='bos'});
   let ileriAl:Hamle[]=[];
   let aktif:{id:number;iz:Hamle}|undefined;
@@ -30,9 +32,9 @@ export function kendiResminiAc(alan:HTMLElement,k:KresKaydi,kaydet:()=>void,asil
   const as=tus(araclar,'Kendi resmini panoya as',simge('tamam'),()=>{
     if(!d.hamleler.length)return;
     panoyaAs(resminKopyasi(c));d.hamleler=[];tamamla(k,'serbest-resim');kaydet();asildi();
-  });
+  });as.className='oz-as';
   const renkAdlari=['Mercan','Sarı','Yeşil','Mavi','Mor'];
-  const boyalar=palet.map((r,i)=>tus(renkler,renkAdlari[i]+' boya','<i style="--boya:'+r+'"></i>',()=>{
+  const boyalar=palet.map((_,i)=>tus(renkler,renkAdlari[i]+' boya',okul('boya-kutu-'+i),()=>{
     d.renk=i;if(d.arac==='kalem')d.arac='firca';guncelle();kaydet();efekt.dokunma();
   }));
   function guncelle(){
@@ -75,16 +77,13 @@ export function kendiResminiAc(alan:HTMLElement,k:KresKaydi,kaydet:()=>void,asil
   const raf=document.createElement('div');raf.className='oz-sayfalar';masa.append(raf);
   const sekmeler=new Map<ResimSayfasi,HTMLButtonElement>();
   for(const ad of sayfalar){
-    const b=tus(raf,sayfaAdlari[ad]+' sayfası',ad==='bos'?bosKagit:'',()=>{
+    const b=tus(raf,sayfaAdlari[ad]+' sayfası',okul('resim-kagidi')+(ad==='bos'?okul('kalem-1','oz-kalem'):'<img class="oz-kucuk" alt="" draggable="false" src="'+okulUrl(ad)+'">'),()=>{
       if(ad===d.sayfa||aktif)return;
       d.taslaklar[d.sayfa]=d.hamleler;d.sayfa=ad;d.hamleler=d.taslaklar[ad]??[];delete d.taslaklar[ad];
       ileriAl=[];d.arac=ad==='bos'?'kalem':'kova';atolye.yukle(d.hamleler);guncelle();kaydet();efekt.sayfa();
     });
-    if(ad!=='bos'){
-      const onizleme=document.createElement('canvas');onizleme.width=180;onizleme.height=120;
-      const ctx=onizleme.getContext('2d')!;ctx.scale(.3,.3);sayfayiCiz(ctx,ad,true);b.append(onizleme);
-    }
     sekmeler.set(ad,b);
   }
-  atolye.yukle(d.hamleler);guncelle();
+  atolye.yukle(d.hamleler);guncelle();sirayaParlat(masa,'button:not(:disabled)');
+  void sayfalariHazirla().then(()=>{if(masa.isConnected&&!aktif)atolye.yukle(d.hamleler)});
 }

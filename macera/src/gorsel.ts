@@ -3,6 +3,7 @@ import { h } from '../../src/ui/dom';
 
 const RESIMLER = import.meta.glob<string>(
   [
+    '../../assets/macera14/oda*.webp',
     '../../assets/parti/*.webp',
     '../../assets/parti-sahne/*.webp',
     '../../assets/parti-ifade/*/*.webp',

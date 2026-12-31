@@ -9,10 +9,21 @@
     <meta name="apple-mobile-web-app-title" content="Çiz Canlansın" />
     <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
     <title>Çiz Canlansın</title>
-    <style>/* geçiş perdesi: oyun çizilene kadar beyaz değil menünün kremi; ilk ekran gelince açılır (src/ui/gecis.ts) */ html, body { background: #fff4dd; } #gecis-perde { position: fixed; inset: 0; z-index: 9999; background: #fff4dd; pointer-events: none; animation: gecis-emniyet 0.3s 4s forwards; } @keyframes gecis-emniyet { to { opacity: 0; visibility: hidden; } }</style>
+    <style>
+      html, body { background: #fff4dd; }
+      #cc-acilis { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; background: #fff4dd; pointer-events: none; transition: opacity .3s ease-out; }
+      #cc-acilis > img { width: min(72vw, 420px); height: auto; filter: drop-shadow(0 5px 6px rgba(90,54,23,.2)); animation: acilis-nefes 1.6s ease-in-out infinite alternate; }
+      #cc-acilis a { position: absolute; top: max(12px, env(safe-area-inset-top)); left: max(12px, env(safe-area-inset-left)); pointer-events: auto; visibility: hidden; animation: cikisi-goster 0s 5s forwards; }
+      @keyframes cikisi-goster { to { visibility: visible; } }
+      @keyframes acilis-nefes { to { transform: scale(1.04); } }
+      @media (prefers-reduced-motion: reduce) { #cc-acilis > img { animation: none; } #cc-acilis { transition: none; } }
+    </style>
   </head>
   <body>
-    <div id="gecis-perde" aria-hidden="true"></div>
+    <div id="cc-acilis">
+      <img src="../assets/uygulama/logo-minkino-asil.webp" width="1400" height="276" fetchpriority="high" alt="Minkino" />
+      <a href="../"><img src="../assets/ortak/dugme/ev.webp" width="56" height="56" alt="Minkino" /></a>
+    </div>
     <div id="ciz-canlansin"></div>
     <script type="module" src="./src/main.ts"></script>
   </body>

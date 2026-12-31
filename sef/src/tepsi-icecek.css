@@ -13,7 +13,6 @@
 .ps-secili { outline:.55cqh solid #439177;outline-offset:1cqh; }
 .ps-dene { position:absolute; left:27%; top:5%; width:30%; height:26%; min-height:44px; border-radius:45%; display:grid; place-items:center; }
 .ps-dene .ikon,.ps-donme-oku { display:grid; place-items:center; border:.4cqh solid #665139; background:var(--sef-kumanda-fonu, #fff1c8); color:#78512a; border-radius:50%; width:max(39px,8cqh); height:max(39px,8cqh); padding:1.4cqh; }
-.ps-secili-hedef,.ps-yakin { outline:.6cqh dashed #419b88; outline-offset:.5cqh; }
 .ps-cevir { position:absolute; left:14%; top:-4%; width:54%; height:35%; min-height:44px; transform-origin:50% 84%; }
 .ps-donme-oku { position:absolute; right:-14%; bottom:-15%; }
 .ps-sikiyor img { animation:psSik .35s ease; }
@@ -37,9 +36,7 @@
 .ps-sahnesi .ps-meyve-sec {width:28%;min-height:38px;display:grid;place-items:center;border:.35cqh solid #4e4236;border-radius:2cqh;background:var(--sef-kumanda-fonu, #fff2cf);box-shadow:0 .45cqh #a97d59;padding:.5cqh}
 .ps-meyve-sec img{width:85%;height:100%;min-height:0;object-fit:contain}
 .ps-sahnesi .ps-meyve-sec[aria-pressed=true]{background:#bbe4a8;border-color:#386045}
-.ps-sahnesi .ps-istek-fisi {position:absolute;left:50%;top:2.7%;transform:translateX(-50%);height:max(38px,11%);display:flex;align-items:center;gap:1cqh;padding:.65cqh 1.7cqh;background:var(--sef-kumanda-fonu, #fff4d6);border:.3cqh solid #514136;border-radius:1.8cqh}
 .tepsi-sahnesi:has(.ps-sahnesi) .tepsi-ust h2 {visibility:hidden;}
-.ps-istek-fisi img{width:7cqh;height:100%;object-fit:contain}.ps-istek-fisi .ikon{width:2.9cqh;height:2.9cqh}
 
 .sikma-servis-bardagi{position:relative;display:inline-block;aspect-ratio:480/437;isolation:isolate}
 .tepsi-yuva[data-parca=icecek]>.sikma-servis-bardagi{width:auto;height:61%;max-width:74%;margin-top:2%}
@@ -49,3 +46,10 @@
 .sikma-servis-bardagi>.sikma-cam-meyvesi{position:absolute;width:33%;height:30%;right:-4%;top:-5%;object-fit:contain;rotate:15deg}
 .restoran-lokma>.sikma-servis-bardagi{position:absolute;height:72%;width:auto;transform-origin:center bottom}
 @media(prefers-reduced-motion:no-preference){.sikma-suyu{transition:height .22s ease-out}}
+/* 14 Aralık: meyveler doğrudan tezgâhta durur, kutu ve ikinci kopya yok. */
+.ps-sahnesi .ps-meyve-sec{border:0;background:none;box-shadow:none;padding:0}
+.ps-meyve-rafi{left:57%;top:53%;width:41%;height:26%;gap:1cqw;align-items:center}
+.ps-sahnesi .ps-meyve-sec{flex:1;width:auto;height:100%;min-width:64px;min-height:64px}
+.ps-meyve-sec img{width:100%;height:100%}
+.ps-elde{z-index:9;position:relative}.ps-surahi.ps-elde{position:absolute}
+.ps-bardak{width:min(19cqw,34cqh)}.ps-son{width:min(19cqw,34cqh);height:34cqh}.ps-surahi{width:29%;height:46%}

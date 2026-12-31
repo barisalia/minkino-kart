@@ -1,4 +1,9 @@
-import { expect, type Page } from '@playwright/test';
+import { expect, type Page, type Locator } from '@playwright/test';
+
+/** Paylaşılan Vite sunucusunda başka bir bölüm değişirken bu sayfa başa dönmesin. */
+export async function yenilemesiz({ page }: { page: Page }) {
+  await page.routeWebSocket(u => u.port === '5173' && u.pathname === '/' && u.searchParams.has('token'), () => {});
+}
 
 export function hataTopla(page: Page): string[] {
   const hatalar: string[] = [];
@@ -49,4 +54,23 @@ export async function suruklе(page: Page, kaynak: ReturnType<Page['locator']>, 
 
 export async function soruDegisti(page: Page, onceki: number) {
   await expect.poll(async () => page.locator('.ilerleme i.tamam').count(), { timeout: 5000 }).toBeGreaterThan(onceki);
+}
+
+/** Kilitli kart ya da "Anne Baba" tek dokunuşla Premium sayfasını açar: soru ve ara ekran yok */
+export async function premiumSayfasi(page: Page) {
+  const ab = page.locator('.ab-perde');
+  await expect(ab).toBeVisible();
+  await expect(ab).toHaveCount(1);
+  // çift dokunuş koruması bitsin (src/abonelik/koruma.ts)
+  await expect(ab).not.toHaveClass(/yeni/);
+  return ab;
+}
+
+/** Basılı tutma düğmesi (src/ui/basili-tut.ts): iki saniyeden uzun tutup bırakır */
+export async function basiliTut(page: Page, dugme: Locator, ms = 2300) {
+  const k = (await dugme.boundingBox())!;
+  await page.mouse.move(k.x + k.width / 2, k.y + k.height / 2);
+  await page.mouse.down();
+  await page.waitForTimeout(ms);
+  await page.mouse.up();
 }

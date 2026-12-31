@@ -14,7 +14,12 @@
 .dr-yuva[data-i='0'] { left: 41%; } .dr-yuva[data-i='1'] { left: 50%; } .dr-yuva[data-i='2'] { left: 59%; }
 .dr-yuva[data-i='3'] { left: 68%; } .dr-yuva[data-i='4'] { left: 77%; } .dr-yuva[data-i='5'] { left: 86%; }
 /* İpte: bayrak tuvali 220 × 320, üst kenarı y 20'de ipe asılı; ip dünyada y %27,8. */
-.dr-dizi[data-sira='ip'] .dr-yuva { top: 26.5%; height: 21%; aspect-ratio: 220 / 320; }
+.dr-dizi[data-sira='ip'] .dr-yuva { top: 28.2%; height: 18%; width:8%; align-items:start }
+.dr-dizi[data-sira='ip'] .dr-yuva > img {height:auto;max-height:100%;width:100%;object-position:top}
+.dr-istek{position:absolute;bottom:4%;left:34%;right:10%;width:fit-content;max-width:55%;margin-inline:auto;padding:.18em .8em;border:2px solid #313937;border-radius:2em;background:#fff6d6;color:#243d43;font:800 clamp(14px,2.2cqw,36px)/1.2 system-ui;z-index:2;pointer-events:none}
+.dr-istek:empty{display:none}
+.dr-sira .ds-sira-sekil{width:clamp(44px,5.5vw,72px);padding:5px;background:#fff7dc;border:1.5px solid #3d4942;border-radius:.7em}
+.dr-sira .ds-sira-sekil.simdi{scale:1;outline:2px solid #526c43;outline-offset:1px}
 /* Ortada: taş (260 × 260) ve çalgı (400 × 400) duvarın ortasında bir sıra. */
 .dr-dizi[data-sira='orta'] .dr-yuva { top: 33%; height: 15%; aspect-ratio: 1; }
 .dr-yuva > img, .dr-secenek > img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 .4cqw 0 #00000026); }
@@ -25,9 +30,9 @@
 /* Seçenekler masanın kenarında. */
 .dr-secenekler { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
 .dr-secenek { position: absolute; top: 62%; height: 20%; aspect-ratio: 1; translate: -50% 0; pointer-events: auto; transition: scale .3s; }
-.dr-secenekler[data-adet='3'] .dr-secenek[data-i='0'] { left: 50%; }
-.dr-secenekler[data-adet='3'] .dr-secenek[data-i='1'] { left: 64%; }
-.dr-secenekler[data-adet='3'] .dr-secenek[data-i='2'] { left: 78%; }
+.dr-secenekler[data-adet='3'] .dr-secenek[data-i='0'] { left: 46%; }
+.dr-secenekler[data-adet='3'] .dr-secenek[data-i='1'] { left: 60%; }
+.dr-secenekler[data-adet='3'] .dr-secenek[data-i='2'] { left: 74%; }
 .dr-secenekler[data-adet='4'] .dr-secenek[data-i='0'] { left: 46%; }
 .dr-secenekler[data-adet='4'] .dr-secenek[data-i='1'] { left: 58%; }
 .dr-secenekler[data-adet='4'] .dr-secenek[data-i='2'] { left: 70%; }
@@ -51,3 +56,17 @@
 .dr-hatira { position: absolute; left: 63%; top: 18%; height: 48%; aspect-ratio: 3 / 2; translate: -50% 0; z-index: 3; }
 .dr-hatira > img, .dr-hatira > .cd-iskelet { width: 100%; height: 100%; object-fit: contain; }
 .dr-hatira > .cd-iskelet { display: grid; place-items: center; background: #fff8e6; border: 2px dashed #b88a4a; border-radius: 12px; font: 700 1.6cqw/1 system-ui; }
+.dr-kendi-hatirasi{pointer-events:none;width:1px;height:1px}
+@media (orientation:portrait) and (min-width:600px) {
+  #sahne[data-ekran='ceren']:has(.dr-dunya) {
+    --w:120vw; --odak:.62;
+    --zemin-basi:calc((var(--h) - var(--w)*.5625)*var(--odak) + var(--w)*.5625);
+    background:linear-gradient(to bottom,#fdf5e1 var(--zemin-basi),#fdc098 var(--zemin-basi));
+  }
+  .dr-dunya {left:-10vw;}
+  .dr-dunya .cd-ceren {left:8% !important;}
+}
+@media (min-aspect-ratio:2/1) {
+  .dr-dunya .dr-istek {bottom:calc(2dvh + (var(--w) * .5625 - var(--h)) * .82);}
+  .dr-dunya .dr-secenek {top:53%;}
+}

@@ -6,7 +6,9 @@
 // Polly kısa İngilizce sözlerle konuşur (İngilizce uygulamasındaki Polly'nin sesi). Çizimler Astra'dan: anahtar kare Paket
 // Doktor-Y6 (CLAUDE-ASTRA-MESAJLAR.md, 22 Kasım 23:55); parça adları ve ölçüleri ekip/senaryo/DOKTOR-Y5-Y6-PARCALAR.md ile
 // birebirdir. Saf veri ve hesap: DOM yok, birim testleri buradan sınar.
+import type { AletSorusu } from '../vaka-kit/dusunme';
 import { HUB, SAHNE, type Kutu, type Nokta, type Yas } from '../vaka/veri';
+import { aralik, karistir, oynat as kaydir, type Rast } from '../vaka-kit/cesit';
 
 const dizi = (ad: string, n: number, ilk = 0): string[] => Array.from({ length: n }, (_, i) => `${ad}-${i + ilk}`);
 
@@ -75,7 +77,7 @@ export const BANT_YARIYUKSEKLIK = 48;
 /** Eğik tüy: kökü ve yuvasının açısı (derece; 0 sağ, saat yönü artı); başta yuvadan saparak durur */
 export const TUY = { kok: { x: 1180, y: 700 } as Nokta, hedefAci: 18, baslangicAci: -40, boy: 400 } as const;
 /** Tepsi (fonda sağ üstte): pıtrakların bırakıldığı yer, şapka da başta burada durur */
-export const TEPSI = { kutu: { sol: 1580, ust: 300, g: 300, y: 460 } as Kutu, yerler: [{ x: 1660, y: 400 }, { x: 1780, y: 430 }, { x: 1700, y: 500 }] as readonly Nokta[], sapka: { x: 1730, y: 650 } as Nokta } as const;
+export const TEPSI = { kutu: { sol: 1580, ust: 300, g: 300, y: 460 } as Kutu, yerler: [{ x: 1595, y: 436 }, { x: 1730, y: 420 }, { x: 1865, y: 436 }] as readonly Nokta[], sapka: { x: 1730, y: 650 } as Nokta } as const;
 /** Askının iki ucu (kanat altına konunca belirir) */
 export const ASKI = { sol: { x: 560, y: 720 } as Nokta, sag: { x: 1260, y: 800 } as Nokta } as const;
 
@@ -92,6 +94,19 @@ export const ZORLUK: Record<Yas, Zorluk> = {
   '4': { hiz: 1.8, pitrak: 3, bant: 4, tuy: true, cirp: 4, isirik: 3 },
   '5+': { hiz: 1.4, pitrak: 3, bant: 4, tuy: true, cirp: 5, isirik: 3 },
 };
+// ——————————————————————————— her oynayışta değişen ayrıntı (DOKTOR-PLAN madde 11; vaka-kit/cesit.ts)
+export interface KanatCesit {
+  /** pıtrakların yeri (adaylar ±45 px) */ pitrakYerleri: Nokta[];
+  /** her pıtrağın çizimi (üç pıtrak çizimi karışık) */ pitrakResmi: number[];
+  /** kanat kaç kez çırpılır */ cirp: number;
+  /** kraker kaç ısırıkta biter */ isirik: number;
+}
+export function kanatCesitSec(r: Rast, yas: Yas): KanatCesit {
+  const Z = ZORLUK[yas];
+  return { pitrakYerleri: PITRAKLAR.map(p => kaydir(p, 45, r)), pitrakResmi: karistir([0, 1, 2], r), cirp: Z.cirp + aralik(0, 1, r), isirik: Z.isirik + aralik(0, 1, r) };
+}
+/** test kipinde (tohumsuz) akış testlerinin beklediği sabit seçim */
+export const kanatCesitSabit = (yas: Yas): KanatCesit => ({ pitrakYerleri: [...PITRAKLAR], pitrakResmi: [0, 1, 2], cirp: ZORLUK[yas].cirp, isirik: ZORLUK[yas].isirik });
 export const asamalar = (yas: Yas): Asama[] => ASAMALAR.filter(a => a !== 'tuy' || ZORLUK[yas].tuy);
 export const sonrakiAsama = (yas: Yas, a: Asama): Asama => { const l = asamalar(yas); return l[Math.min(l.length - 1, l.indexOf(a) + 1)]; };
 
@@ -125,6 +140,23 @@ export const SOZLER = {
   'po-sapka': 'My hat! Thank you!',
   'po-bless': 'Bless you, Kino!',
 } as const;
+/** Her sözün ikinci söyleyişi (`<ad>-2`; her oynayışta biri seçilir, test kipinde hep ilki). Kayıtlar doktor/araclar/ikinci-ses.mts. */
+export const SOZLER_2: Readonly<Record<keyof typeof SOZLER, string>> = {
+  'po-ouch': 'Oh no! My wing hurts!',
+  'po-canta': 'Look! A doctor bag!',
+  'po-ouch2': 'Oops! Ouch!',
+  'po-pop': 'Pop! It is gone!',
+  'po-hey': 'Hey! That is my head!',
+  'po-gidik': 'Hee hee! Stop, it tickles!',
+  'po-parlak': 'So shiny!',
+  'po-tik': 'Click! All better!',
+  'po-yay': 'Hooray! I can fly!',
+  'po-krak': 'Crunch, crunch! Yummy!',
+  'po-sapka': 'My hat is back!',
+  'po-bless': 'Bless you! Bless you!',
+};
+/** bu oynayıştaki söyleyiş: ilki ya da ikincisi */
+export const soyleyis = (ad: string, rast: () => number): string => (ad in SOZLER_2 && rast() < 0.5 ? ad + '-2' : ad);
 export type SozAdi = keyof typeof SOZLER;
 export const KINO_SOZU = 'k-hapsu'; // "Hap... hapşu!" (Kino'nun sesi)
 export const EFEKTLER = ['k-kanat', 'k-pit', 'k-tara', 'k-kabar', 'k-tik', 'k-cirp', 'k-aski', 'k-dugum', 'k-krak', 'k-sapka'] as const;
@@ -217,7 +249,7 @@ export function basPozu(d: BasDurumu): BasPozu {
   if (d.sasirKalan > 0) return 'sasir';
   if (d.konusuyor) return Math.floor(d.an / 140) % 2 ? 'gaga1' : 'gaga0';
   if (d.bakiyor) return 'bakis';
-  if (d.asama === 'cirp' || d.asama === 'aski' || d.asama === 'dugum' || d.asama === 'kraker' || d.asama === 'sapka') return d.kirp ? 'kirp' : 'huzur';
+  if (d.asama === 'cirp' || d.asama === 'aski' || d.asama === 'dugum' || d.asama === 'kraker' || d.asama === 'sapka') return 'huzur';   // göz kırpma çizimi üzgün: iyileşince döngünün kendi yüzleri yeter
   return d.kirp ? 'kirp' : 'endise';
 }
 
@@ -225,3 +257,16 @@ export { SAHNE };
 export const KAPANIS = { parlama: 400, kamera: 430, sevinc: 1150 } as const;
 export const KANAT_DUGMESI: readonly [number, number] = [340, 260];
 export const UC_DUGMESI = 260, PITRAK_DUGMESI = 200, SAPKA_DUGMESI = 260, TUY_DUGMESI = 260;
+
+// ——————————————————————————— 5+ düşünme katmanı (vaka-kit/dusunme.ts): "Hangi alet?" — Kino aleti söylemez, derdi anlatır
+export const DUSUNME_SOZLER = {
+  'kd-kanat-soru': "Polly'nin tüyleri karmakarışık olmuş. Neyle düzeltelim?",
+  'kd-kanat-sira-soru': "Polly'nin kanadı dinlenmeli. Önce ne yapalım?",
+  'kd-kanat-sira-ipucu': "Önce kanadı askıya alalım; kraker sonra, ödül olarak!",
+  'kd-kanat-ipucu': "Sıra sıra dişleri olan, tüyleri düzelten bir alet!",
+} as const;
+export const DUSUNME_5: readonly AletSorusu[] = [
+  { tur: 'alet', asama: 'tara', dogru: 'tarak', dogruAdi: 'tarak', yanlislar: ['aski', 'kraker'], soru: 'kd-kanat-soru', ipucu: 'kd-kanat-ipucu' },
+  // "Önce hangisi?": ödül tedaviden sonra
+  { tur: 'sira', asama: 'aski', sonra: 'kraker', dogru: 'aski', dogruAdi: 'askı', yanlislar: ['kraker'], soru: 'kd-kanat-sira-soru', ipucu: 'kd-kanat-sira-ipucu' },
+];

@@ -1,0 +1,64 @@
+/* Trenin peronu (abc-peron.ts). Önek ing-peron-. Yolcular dokunulmaz; yerleri ve pozları ekranın hâlinden gelir. */
+/* istasyonun tabanı rayın hemen arkasındadır (rayın üst çizgisi 34cqh + 3u) */
+.ing-peron-istasyon{position:absolute;right:2%;bottom:calc(34cqh + 3*var(--u));height:min(46cqh,38cqw);width:auto;pointer-events:none}
+.ing-peron-kadro{position:absolute;inset:0;pointer-events:none;z-index:2}
+.ing-peron-yolcu{--boy:26cqh;--x:50%;--y:4cqh;position:absolute;left:var(--x);bottom:var(--y);height:var(--boy);aspect-ratio:.68;translate:-50% 0;transition:left .55s cubic-bezier(.3,1.2,.5,1),bottom .55s ease-out,height .55s ease-out}
+.ing-peron-yolcu[data-kim=lokum]{--oran:.78}
+.ing-peron-golge{position:absolute;left:6%;bottom:-3%;width:88%;height:9%;opacity:.28}
+.ing-peron-govde{position:absolute;inset:0;transform-origin:50% 100%}
+.ing-peron-govde img{position:absolute;left:50%;bottom:0;height:calc(100%*var(--oran,1));width:auto;max-width:none;translate:-50% 0;visibility:hidden}
+.ing-peron-yolcu[data-kim=lokum] .ing-peron-govde .ing-peron-sevinir{height:73%}
+
+/* boş peron: dördü yan yana bekler */
+.ing-peron-yolcu[data-kim=kino]{--x:23%}
+.ing-peron-yolcu[data-kim=mino]{--x:41%}
+.ing-peron-yolcu[data-kim=lokum]{--x:58%}
+.ing-peron-yolcu[data-kim=zipzip]{--x:75%}
+/* tabela ve yük gelince ikişer ikişer kenara çekilir: arkadaki okun üstünde, öndekinin kulağının dışında durur */
+.ing-tren-alan:not(.ing-tren-geziyor):has(.ing-tren-istasyon:not([hidden])) .ing-peron-yolcu{--boy:21cqh}
+.ing-tren-alan:not(.ing-tren-geziyor):has(.ing-tren-istasyon:not([hidden])) [data-kim=kino]{--x:17.8%;--y:3.5cqh}
+.ing-tren-alan:not(.ing-tren-geziyor):has(.ing-tren-istasyon:not([hidden])) [data-kim=mino]{--boy:17.4cqh;--x:8%;--y:16.6cqh}
+.ing-tren-alan:not(.ing-tren-geziyor):has(.ing-tren-istasyon:not([hidden])) [data-kim=zipzip]{--boy:17.4cqh;--x:92%;--y:16.6cqh}
+.ing-tren-alan:not(.ing-tren-geziyor):has(.ing-tren-istasyon:not([hidden])) [data-kim=lokum]{--x:85%;--y:3.5cqh}
+.ing-peron-yolcu[data-kim=lokum]{z-index:1}
+/* eksik harf turları ve varış: ortada seçenekler var, oklar yok */
+.ing-tren-alan:has(.ing-tren-secimler,.ing-tren-son) .ing-peron-yolcu{--boy:21cqh}
+.ing-tren-alan .ing-tren-son h2{font-size:3.7cqw;font-weight:900;white-space:nowrap}
+.ing-tren-alan:has(.ing-tren-secimler,.ing-tren-son) [data-kim=kino]{--x:13.7%;--y:3cqh}
+.ing-tren-alan:has(.ing-tren-secimler,.ing-tren-son) [data-kim=mino]{--boy:19cqh;--x:5.7%;--y:11cqh}
+.ing-tren-alan:has(.ing-tren-secimler,.ing-tren-son) [data-kim=zipzip]{--boy:19cqh;--x:94.2%;--y:11cqh}
+.ing-tren-alan:has(.ing-tren-secimler,.ing-tren-son) [data-kim=lokum]{--x:86.2%;--y:3cqh}
+
+/* poz */
+.ing-tren-alan:not(.ing-peron-sevinc,.ing-tren-geziyor,:has(.ing-tren-paket,.ing-tren-secim,.ing-tren-son)) .ing-peron-bekler,
+.ing-tren-alan:not(.ing-peron-sevinc,.ing-tren-geziyor):has(.ing-tren-paket,.ing-tren-secim) .ing-peron-bakar,
+.ing-tren-alan:is(.ing-peron-sevinc,.ing-tren-geziyor,:has(.ing-tren-son)) .ing-peron-sevinir{visibility:visible!important}
+@media (prefers-reduced-motion:no-preference){
+  .ing-peron-govde{animation:ing-peron-nefes 2.6s ease-in-out infinite alternate}
+  .ing-tren-alan:is(.ing-peron-sevinc,.ing-tren-geziyor,:has(.ing-tren-son)) .ing-peron-govde{animation:ing-peron-zipla .46s cubic-bezier(.3,.6,.5,1) infinite alternate}
+  .ing-tren-alan:is(.ing-peron-sevinc,.ing-tren-geziyor,:has(.ing-tren-son)) .ing-peron-golge{animation:ing-peron-golge .46s ease-in-out infinite alternate}
+  .ing-peron-yolcu:nth-child(2) *{animation-delay:-.2s!important}
+  .ing-peron-yolcu:nth-child(3) *{animation-delay:-.34s!important}
+  .ing-peron-yolcu:nth-child(4) *{animation-delay:-.1s!important}
+}
+@media (prefers-reduced-motion:reduce){.ing-peron-yolcu{transition:none}}
+@keyframes ing-peron-nefes{to{transform:scaleY(1.018)}}
+@keyframes ing-peron-zipla{from{transform:translateY(0)}to{transform:translateY(-9%)}}
+@keyframes ing-peron-golge{to{scale:.82 1;opacity:.2}}
+
+@container ing-ekran (min-aspect-ratio: 17/10){
+  /* ağaç başlığın solunda kalır */
+  section.ing-tren-alan{background-size:118% auto;background-position:right bottom -5cqh}
+  .ing-peron-istasyon{right:5%}
+  .ing-peron-yolcu{--boy:28cqh;--y:3cqh}
+  .ing-tren-alan:has(.ing-tren-secimler,.ing-tren-son) .ing-peron-yolcu{--boy:26cqh}
+  .ing-tren-alan:has(.ing-tren-secimler,.ing-tren-son) [data-kim=kino]{--x:14.6%}
+  .ing-tren-alan:has(.ing-tren-secimler,.ing-tren-son) [data-kim=mino]{--boy:26cqh;--x:5.4%;--y:5cqh}
+  .ing-tren-alan:has(.ing-tren-secimler,.ing-tren-son) [data-kim=zipzip]{--boy:26cqh;--x:94.6%;--y:5cqh}
+  .ing-tren-alan:has(.ing-tren-secimler,.ing-tren-son) [data-kim=lokum]{--x:85.6%}
+  .ing-tren-alan:not(.ing-tren-geziyor):has(.ing-tren-istasyon:not([hidden])) .ing-peron-yolcu{--boy:26cqh}
+  .ing-tren-alan:not(.ing-tren-geziyor):has(.ing-tren-istasyon:not([hidden])) [data-kim=kino]{--x:23%}
+  .ing-tren-alan:not(.ing-tren-geziyor):has(.ing-tren-istasyon:not([hidden])) [data-kim=mino]{--boy:26cqh;--x:15.5%;--y:5cqh}
+  .ing-tren-alan:not(.ing-tren-geziyor):has(.ing-tren-istasyon:not([hidden])) [data-kim=zipzip]{--x:77.5%;--y:5cqh}
+  .ing-tren-alan:not(.ing-tren-geziyor):has(.ing-tren-istasyon:not([hidden])) [data-kim=lokum]{--x:84.5%}
+}

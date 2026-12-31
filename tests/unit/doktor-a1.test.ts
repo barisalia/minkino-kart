@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   A1, A1_EK, A1_ASAMA, KINO_GOGUS, kinoUzanmasi, defterKadraji, defterDuzeni, DEFTER_DIK, A1_BASTAN, A1_DOSYALAR, A1_EFEKTLER, A1_SAHNE, A1_SOZLER, A1_TUVAL, CIKARTMA_SAYISI, DEFTER, DINLEME_MS, GIRIS, GOGUS, KURU_ALAN, KURU_SATIR, KURU_SUTUN, LAVABO, LAVABO_ADIMLARI, LAVABO_ZORLUK, PAMUK, PAMUK_HEDEF,
   KOPUK_SEVIYE, KOPUK_YERLERI, kopukDegistir, kopukToplami, BANT_DUZLEME, KOPURME, A1_KIRP_SETLERI, kirpKutusu, kinoMasaKaresi, kinoYakinKaresi, mikropKaresi, yuzKaresi, bekleEki, gerginKaresi, kareAnahtarlari, kinoDansKaresi, DIKEN_KOKU, GERGIN_BOY, KOPMA_KARE_MS, YILDIZ_KUYRUK,
-  asamaAcik, atisArasi, damgaOturur, islananPati, dinlemeAdimi, dizidekiKare, dongudekiKare, kalpYakinligi, kasede, kuruHucre, kuruOrani, pamukHucre, pamukKiri, pamukOrani, patiUstunde, ruloKaresi,
+  asamaAcik, atisArasi, damgaOturur, islananPati, dinlemeAdimi, dizidekiKare, dongudekiKare, kalpYakinligi, kasede, kuruHucre, kuruIlerleme, kuruOrani, pamukHucre, pamukHucreleri, pamukKiri, pamukOrani, patiUstunde, ruloKaresi,
   sargiKati, soyulmaKaresi, suAltinda, vurusAdimi, vurusBaslangici, yuvaBul, zipDuragi,
 } from '../../doktor/src/vaka/a1';
 import { HUB, SAHNE, SECMELI, SECMELI_DOSYALAR, VAKA_DOSYALAR, YAKIN } from '../../doktor/src/vaka/veri';
@@ -127,7 +127,17 @@ describe('lavabo: doktorun el yıkaması', () => {
     for (let i = 0; i < 20; i++) kopukDegistir(s, { x: 450, y: 300 }, 2000, -1);
     expect(kopukToplami(s)).toBe(0);
   });
-  it('kurulama: havlunun geçtiği hücreler kurur; patilerin dışı sayılmaz', () => {
+  it('kurulama: havlu geçişiyle ilerler; yaşa göre 2, 3, 3 tam geçişte biter (14 Aralık: kısaldı)', () => {
+    for (const y of ['2-3', '4', '5+'] as const) {
+      const n = LAVABO_ZORLUK[y].kurula;
+      expect(n).toBeGreaterThanOrEqual(2); expect(n).toBeLessThanOrEqual(3);
+      let k = 0;
+      for (let i = 0; i < n - 1; i++) k = kuruIlerleme(k, KURU_ALAN.g, n);
+      expect(k, `${y}: bir geçiş eksik`).toBeLessThan(1);
+      expect(kuruIlerleme(k, KURU_ALAN.g, n), `${y}: ${n} geçiş`).toBe(1);
+    }
+  });
+  it('kurulama: havlunun geçtiği hücreler patilerin üstünde; patilerin dışı sayılmaz', () => {
     const s = LAVABO.patiYeri.sol, u = LAVABO.patiYeri.ust, kuru = new Set<number>();
     expect(kuruHucre({ x: s + 10, y: u + 10 }, s, u)).toBe(-1);
     for (let x = KURU_ALAN.sol + 5; x < KURU_ALAN.sol + KURU_ALAN.g; x += 20) for (let y = KURU_ALAN.ust + 5; y < KURU_ALAN.ust + KURU_ALAN.y / 2; y += 20) { const h = kuruHucre({ x: s + x, y: u + y }, s, u); if (h >= 0) kuru.add(h); }
@@ -171,6 +181,9 @@ describe('kol: ıslak pamuk ve kat kat sargı', () => {
     for (let x = PAMUK.alan.sol + 5; x < PAMUK.alan.sol + PAMUK.alan.g; x += 30) { const h = pamukHucre({ x, y: PAMUK.alan.ust + 20 }); if (h >= 0) silinen.add(h); }
     expect(pamukOrani(silinen)).toBeCloseTo(1 / 3);
     expect(pamukHucre({ x: PAMUK.alan.sol - 10, y: PAMUK.alan.ust + 20 })).toBe(-1);
+    // pamuğun temizlediği komşu hücreler de sayılır (temiz görünen kenar bitişi bekletmez); kol dışında sayılmaz
+    const orta = pamukHucreleri({ x: 740, y: 545 }); expect(orta).toContain(pamukHucre({ x: 740, y: 545 })); expect(orta.length).toBeGreaterThan(1); expect(orta.length).toBeLessThan(9);
+    expect(pamukHucreleri({ x: PAMUK.alan.sol - 10, y: 545 })).toEqual([]);
     expect(kasede({ x: PAMUK.kaseAgzi.x + 20, y: PAMUK.kaseAgzi.y - 30 })).toBe(true); expect(kasede(PAMUK.yer)).toBe(false);
     // 5+ yaşta hedef, bir daldırışla silinebilecekten fazladır: pamuk en az bir kez çalkalanır
     expect(PAMUK_HEDEF['5+'] * PAMUK.sutun * PAMUK.satir).toBeGreaterThan(PAMUK.kapasite);
@@ -267,8 +280,9 @@ describe('tepki pozları', () => {
     expect(kinoYakinKaresi('sevin', 0, false)).toBe(A1.kinoYakin.basparmak); expect(kinoYakinKaresi('sevin', 0, true)).toBe(A1.kinoYakin.alkisHizli);
     expect(kinoYakinKaresi('sasir', 0, true)).toBe(SECMELI.kino.sasir);
     const k = { asama: 'giris' as const, an: 1000, t: 0, sasirdi: false, ups: false, kahkaha: false, karsiliyor: false, bos: false };
-    expect(kinoMasaKaresi(k)).toBe(SECMELI.kino.goster);
-    expect(kinoMasaKaresi({ ...k, an: 3450 })).toBe(A1.kinoMasa.kirp);
+    // masada bekleyen Kino göstermez (parmağı bant şeridine düşüyordu): patileri önünde, hazır
+    expect(kinoMasaKaresi(k)).toBe(SECMELI.kino.alkis[0]);
+    expect(kinoMasaKaresi({ ...k, an: 3450 })).toBe(SECMELI.kino.alkis[0]);
     expect(kinoMasaKaresi({ ...k, bos: true })).toBe(A1.kinoMasa.dusun);
     expect(kinoMasaKaresi({ ...k, asama: 'gelis', karsiliyor: true })).toBe(A1.kinoMasa.karsila[0]);
     expect(kinoMasaKaresi({ ...k, asama: 'gelis', karsiliyor: true, an: 1220 })).toBe(A1.kinoMasa.karsila[1]);

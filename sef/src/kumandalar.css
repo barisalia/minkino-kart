@@ -1,11 +1,8 @@
 /* The kitchen palette belongs to the button itself. Nested food drawings keep their own fills. */
 button { --sef-kumanda-fonu: #a6e3f5; }
 :where(button *) { --sef-kumanda-fonu: initial; }
-button:has(> .sef-simge-geriAl, > .sef-simge-tekrar, > .sef-simge-geri) { --sef-kumanda-fonu: #c7bbfa; }
-button:has(> .sef-simge-onay, > .sef-simge-servis) { --sef-kumanda-fonu: #9be5bb; }
-button:has(> .sef-simge-ates) { --sef-kumanda-fonu: #ffb194; }
-button:has(> .sef-simge-album), .tatli-giris { --sef-kumanda-fonu: #ffc0db; }
-#sef .dugme > .sef-simge:only-child { width:70%; height:70%; }
+button:has(> .sef-simge-onay) { --sef-kumanda-fonu: #9be5bb; }
+.tatli-giris { --sef-kumanda-fonu: #ffc0db; }
 #sef .tarif-raf-oku { background:#b0ddfa; box-shadow:0 2px #546788; }
 #sef .tarif-raf-oku .ikon { width:24px; height:24px; }
 #sef .sef-tepsi-kapisi { background:#83d9d2; box-shadow:0 .65cqh #417d80; }
@@ -21,11 +18,6 @@ button:has(> .sef-simge-album), .tatli-giris { --sef-kumanda-fonu: #ffc0db; }
   .sef-yildizlar i:nth-child(3) { animation-delay:.24s; }
 }
 @keyframes sef-puan-belir { from {scale:.65; opacity:.4} to {scale:1; opacity:1} }
-#sef .om-malzeme { background:#a9ddf6; border:2px solid #33304a; }
-#sef .om-malzeme[aria-pressed=true] { background:#89e4b4; }
-#sef .om-alan .om-basla { background:#ffae8c; }
-#sef .om-alan .om-geri-al { background:#c6b9fb; }
-#sef .om-alan button:disabled:not(.om-katla) { opacity:.65; }
 .sus-istek-rozeti b>.sef-simge { width:1em; height:1em; }
 #sef { background:#499aab; }
 #sef .siparisler[data-raf="2"] { grid-template:repeat(3,minmax(0,1fr)) / repeat(3,minmax(0,1fr)); gap:1.7cqh 1.6cqw; }
@@ -40,19 +32,214 @@ button:has(> .sef-simge-album), .tatli-giris { --sef-kumanda-fonu: #ffc0db; }
 .salon-cicek{left:32%;top:58%;width:7%;height:13%;z-index:4}
 .salon-saat{right:4%;top:17%;width:9%;height:14%}
 .salon-bayrak{left:30%;top:5%;width:38%;height:12%}
-.dekor-magaza-ac,.dekor-geri{width:max(44px,9cqh);height:max(44px,9cqh);padding:.6cqh;background:#acdfef;border-radius:30%;border:2px solid #303040}
-.dekor-magazasi{width:min(76vw,112dvh);border:2px solid #303040;border-radius:18px;background:#b6eee4;color:#302b37;padding:2%;overflow:auto}
-.dekor-magazasi::backdrop{background:#28213499}
-.dekor-bakiye,.dekor-urun span{display:inline-flex;align-items:center;justify-content:center;gap:5px}
-.dekor-bakiye{float:right}.dekor-bakiye .ikon,.dekor-urun span .ikon{width:24px;height:24px}
-.dekor-raf{display:grid;grid-template-columns:repeat(3,1fr);gap:3%;margin-top:2%}
-.dekor-urun{display:grid;justify-items:center;align-items:center;gap:5px;padding:7%;background:#b9dff7;border:2px solid #343044;border-radius:16px}
-.dekor-urun:nth-child(2){background:#ffd28d}.dekor-urun:nth-child(3){background:#d2bff3}
-.dekor-urun>img{width:100%;height:clamp(45px,17dvh,170px);object-fit:contain}
-.dekor-urun:disabled span{opacity:.75}
 .tatli-vitrin-ust:has(.dekor-magaza-ac){grid-template-columns:1fr auto 1fr auto;gap:1.2cqh}
 .salon-saat{left:3%;right:auto;top:17%}
 .salon-susu.salon-bayrak{top:11%}
 .sef-simge>img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none}
 .sef-yildizlar i[data-dolu=false] .sef-simge img,.sef-simge-yildiz.pz-bos-yildiz img{filter:grayscale(1);opacity:.42}
 #sef .siparis-karti .yemek-fotografi{padding:3%}
+
+/* 14 Aralık: raf oku ve kapı tabelası ortak çizim; on kart beşerden iki sıra. */
+#sef button:has(> .tam-dugme){min-width:56px!important;min-height:56px!important;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;transition:transform .12s cubic-bezier(.3,1.5,.5,1)}
+#sef button:has(> .tam-dugme):not([data-cd]):active{transform:scale(.93)}
+#sef button:has(> .tam-dugme) > .tam-dugme{width:100%!important;height:100%!important}
+#sef .tarif-raf-oku{right:2.2%;bottom:.4%;width:max(64px,9cqh);height:max(64px,9cqh);min-height:0;border:0;background:none;box-shadow:none}
+#sef .tarif-raf-oku .ikon{width:100%;height:100%}
+/* Kısa yatay tablet (1024×600, 1280×720): sayfa oku en az 64 px, %9,5'lik alt paya sığmaz; kartlar ve kapı okun üstünde biter. */
+@media (min-aspect-ratio:3/2) and (min-height:481px){
+  #sef [data-raf-ekrani] :is(.siparisler,.sef-restoran-kapisi){bottom:max(9.5%,84px)}
+}
+@media (max-height:480px){
+  #sef [data-raf-ekrani] .siparisler{inset:15.5% 2.8% 16.5% 33.5%;gap:2.4cqh 1.8cqw}
+  #sef [data-raf-ekrani] .sef-restoran-kapisi{top:15.5%;bottom:16.5%}
+  #sef .tarif-raf-oku{right:2.2%;bottom:3px;width:56px;height:56px}
+  #sef .tarif-bankosu{top:85.5%}
+}
+#sef .kapi-tabela{border:0;border-radius:0;background:url('../../assets/ortak/dugme/tabela.webp') center/100% auto no-repeat;width:88%;aspect-ratio:2.7;padding:.12em 0 0;bottom:2%;font-size:clamp(14px,4cqh,30px)}
+#sef .siparisler[data-raf="2"]{grid-template:repeat(2,minmax(0,1fr)) / repeat(5,minmax(0,1fr));gap:2.6cqh 1.3cqw}
+#sef .siparisler .gz-kart{--kart-fon:#ffe7a3;--kart-etiket:#ffcf70;grid-template-rows:minmax(0,1fr) 26%}
+#sef .siparisler[data-raf="2"] .gz-kart .yemek-fotografi{transform:none;padding:7%}
+#sef .musteri-giris.tatli-giris{border:0;background:none;box-shadow:none}
+#sef .siparisler .gz-kart{position:relative;inset:auto}
+.salon-ileri{width:max(64px,11cqh);height:max(64px,11cqh)}
+#sef .siparisler .gz-kart{translate:none;left:auto;bottom:auto;max-width:none}
+#sef :is(.restoran-siparis,.tepsi-istek){border:0 solid transparent;border-image:url('../../assets/ortak/dugme/konusma.webp') 180 110 190 200 fill/10.8cqh 6.6cqh 11.4cqh 12cqh/4.9cqh .7cqh 4.9cqh .7cqh;background:linear-gradient(#fff,#fff) center/100% 64% no-repeat;box-shadow:none}
+/* Beyaz dolgu, konuşma balonu çiziminin dilimleri arasındaki ince çizgiyi kapatır. */
+#sef .restoran-siparis{background:linear-gradient(#fff,#fff) center/100% 64% no-repeat;height:28%;padding:1.5cqh 2cqw 4cqh}
+#sef .restoran-siparis::before{content:none}
+#sef .masa-gunu>:is(.ikon,b){display:none}
+#sef .restoran-siparis>i{display:none}
+/* Sipariş tepsisi: pişmemiş yemek soluk durur, pişen yerine oturunca renklenir. */
+#sef .tepsi-yuva{border:0;background:none;box-shadow:none}
+#sef .tepsi-yuva[data-hazir=false]>:not(i,.sef-yildizlar){opacity:.38;filter:grayscale(.75)}
+#sef .tepsi-yuva[data-hazir=false]>i{display:none}
+#sef .tepsi-istek{background:none;width:auto;height:22%;bottom:57%;left:47%;padding-inline:2.6cqh 2.2cqh}
+#sef .tepsi-istek::before{content:none}
+#sef .tepsi-istek>span{height:78%;background:none;border:0}
+#sef .tepsi-istek>span{height:66%;margin-bottom:5cqh;width:auto;aspect-ratio:1.15}
+#sef .tepsi-ust h2{border:0;box-shadow:none;background:url('../../assets/ortak/dugme/tabela.webp') center/104.9% 258% no-repeat;padding:.75em 1.6em .5em}
+#sef .masa-gunu{border:0;background:none;box-shadow:none;left:11%;top:calc(2.5% + 0px)}
+#sef .masa-gunu .gun-masalar{display:flex;gap:.6cqh}
+#sef .masa-gunu .gun-masalar i{width:6cqh;height:6cqh;border:0;box-shadow:none;background:url('../../assets/ortak/dugme/ilerleme-bos.webp') center/contain no-repeat}
+#sef .masa-gunu .gun-masalar i[data-dolu=evet]{background-image:url('../../assets/ortak/dugme/ilerleme-dolu.webp')}
+#sef .tepsi-ust{align-items:flex-start}
+#sef .masa-gunu{top:calc(2.7% + .6cqh)}
+#sef .ps-gosterge{display:none}
+#sef .restoran-siparis>.tost-fis-icerik{display:none}
+#sef .restoran-siparis>.tepsi-gida{width:auto;height:88%;max-width:46%;flex:0 1 auto}
+/* Üç yemekli sipariş balonun içine sığar (çorba soldan, bardak ekranın dışına taşıyordu). */
+#sef .restoran-siparis:not(.restoran-ikili-fis):has(>.tepsi-gida~.tepsi-gida~.tepsi-gida)>.tepsi-gida{max-width:29%}
+#sef .restoran-siparis>.pz-menu-tabagi{aspect-ratio:1}
+/* Kekin bütün katları konumlu: oranı yoksa eni sıfıra iner, sipariş balonu boş kalır. */
+#sef .restoran-siparis>.mk-kek{aspect-ratio:.98}
+#sef .tepsi-yuva[data-hazir=false]>.pz-menu-tabagi{filter:grayscale(.2)}
+
+/* Tatlı tezgâhları: her adımda tek iş durur, kutu ve çerçeve yok. */
+#sef .tatli-tezgahi :is(.ta-fis,.ta-sec,.kb-torba,.kb-sec,.mk-kaynak,.tatli-sus-dugmesi,.sl-fis,.sl-kalip-rafi,.sl-kalip-sec,.ta-tart-yuva,.ta-firin-istasyonu),#sef .tatli-tezgahi .ta-fis :is(.ta-istek,.kb-fis,.mk-fis,.tart-fis-rozet,.tart-fis-rozet>span,.sus-istek-rozeti,.sl-desen-fisi){border:0;background:none;box-shadow:none;outline:0}
+#sef .tatli-tezgahi :is(.ta-fis,.sl-fis){position:absolute;left:auto;right:2%;top:2%;transform:none;height:21%;width:auto;gap:1cqw;padding:0;z-index:3;pointer-events:none}
+#sef .tatli-tezgahi :is(.ta-fis,.sl-fis)>*{height:78%;width:auto;flex:none}
+#sef .tatli-tezgahi :is(.ta-fis,.sl-fis)>.misafir{height:100%}
+#sef .tatli-tezgahi .ta-fis>.kb-dizi{width:19cqh}
+#sef .tatli-tezgahi .ta-fis>.mk-kek{width:15cqh;height:15cqh}
+#sef .tatli-tezgahi .ta-fis>:is(.mk-fis,.kb-fis){display:none}
+#sef .tatli-tezgahi .sl-fis>.sl-kase{height:auto;width:19cqh}
+#sef .tatli-tezgahi .ta-fis .tart-fis-rozet img{width:8cqh!important;height:8cqh!important}
+#sef .tatli-tezgahi .ta-fis .tart-fis-rozet b{font-size:4.4cqh}
+#sef .tatli-tezgahi .ta-fis .tart-fis-rozet>span[data-tamam=true]{opacity:.35}
+#sef .tatli-tezgahi .ta-araclar{height:21%;bottom:3%;gap:4cqw}
+#sef .tatli-tezgahi :is(.ta-sec,.kb-torba,.mk-kaynak){width:max(84px,21cqh);height:max(72px,18cqh);min-height:0;padding:0;transform:none;touch-action:none}
+#sef .tatli-tezgahi .ta-araclar :is(.kb-torbalar,.mk-kaynaklar,.tatli-sus-gozleri){display:flex;gap:4cqw;align-items:center}
+#sef .tatli-tezgahi .tatli-sus-dugmesi{width:max(72px,16cqh);height:max(72px,16cqh);padding:0;touch-action:none}
+#sef .tatli-tezgahi .ta-sec>.ikon{display:none}
+#sef .tatli-tezgahi :is(.mk-ucan,.tatli-sus-dugmesi:active,.mk-kaynak:active,.ta-sec:active){z-index:6;position:relative}
+#sef .tatli-tezgahi .ta-tart-kaynak{position:relative}
+#sef .tatli-tezgahi .ta-tart-kaynak[data-bitti=true]{opacity:.35}
+#sef .tatli-tezgahi .ta-tart-ucan{position:absolute;inset:0;width:100%;height:100%;z-index:6}
+#sef .tatli-tezgahi .kb-secimler{flex-direction:column;gap:1cqh}
+#sef .tatli-tezgahi .kb-sec{width:12cqh;height:12cqh;opacity:.4}
+#sef .tatli-tezgahi .kb-sec:is([data-simdi=true],[data-bitti=true]){opacity:1}
+#sef .tatli-tezgahi .kb-sec[data-simdi=true]{visibility:hidden}
+#sef .tatli-tezgahi .kb-bas[data-engel]{background:none;box-shadow:none;border:0}
+#sef .tatli-tezgahi .ta-bas-isareti{display:none}
+#sef .tatli-tezgahi .sl-kalip-rafi{padding:0;gap:4cqw}
+#sef .tatli-tezgahi .sl-kalip-sec{width:max(92px,22cqh);height:max(68px,16cqh);padding:0}
+#sef .tatli-tezgahi .sl-kalip-rafi[hidden]{display:none}
+#sef .tatli-tezgahi [data-el]:disabled{opacity:1}
+#sef .tatli-tezgahi .ta-fis[hidden]{display:none}
+#sef .tatli-tezgahi[data-tatli=kurabiye][data-adim="4"] .kb-secimler{left:-14%;translate:-50% -50%;gap:0}
+#sef .tatli-tezgahi[data-tatli=kurabiye][data-adim="4"] .kb-sec{width:15cqh;height:14cqh;opacity:1}
+#sef .tatli-tezgahi[data-tatli=kurabiye][data-adim="2"] .ta-calisma{top:35%}
+#sef .tatli-tezgahi .sl-fis[hidden]{display:none}
+#sef .tatli-tezgahi .sl-dinle{right:auto;left:calc(2.6% + 10cqh + 14px)}
+/* Minik kek: bütün adımlar aynı tezgâhta, fırın tam ekran. */
+#sef .tatli-tezgahi[data-tatli=minik-kek]{background:#ffe0b1 url('../../assets/sef/kurabiye/tezgah.webp') center/cover}
+#sef .tatli-tezgahi .ta-cirp-kasesi{inset:0;width:100%;height:100%}
+#sef .tatli-tezgahi .ta-iz-alani[data-is=cirp]{width:min(60cqh,100%);height:min(60cqh,100%);max-height:none}
+#sef .tatli-tezgahi .ta-iz-alani[data-is=cirp] :is(.ta-iz-once,.ta-iz-son){border:0;background:none;left:10%;top:6%;width:80%;height:76%;border-radius:50%}
+#sef .tatli-tezgahi[data-tatli=minik-kek][data-adim="2"] .ta-calisma{inset:0;height:100%}
+#sef .tatli-tezgahi[data-tatli=minik-kek][data-adim="2"] .ta-firin-istasyonu{width:100%;height:100%;border-radius:0}
+#sef .tatli-tezgahi[data-tatli=minik-kek] .ta-firin-yemek>.ta-firin-tepsi{left:4%;top:45%;width:92%;height:45%;object-fit:fill}
+#sef .tatli-tezgahi[data-tatli=minik-kek] .ta-firin-yemek>:is(.kek-dolum-kalibi,img:last-child){left:36%;top:8%;width:28%;height:auto}
+#sef .tatli-tezgahi[data-tatli=minik-kek] .ta-firin-yemek>img:last-child{top:-12%}
+#sef .tatli-tezgahi .ta-firin-yemek .kek-kagit{inset:0;width:100%;height:100%}
+#sef .tatli-tezgahi[data-tatli=minik-kek] .ta-firin-istasyonu[data-evre]:not(.ta-cikti) .ta-firin-yemek{top:32%}
+#sef .tatli-tezgahi .kek-kagit{filter:hue-rotate(-76deg) saturate(.62) brightness(1.28)}
+#sef .tatli-tezgahi :is(.ta-geri,.ta-rehber-sesi){z-index:4}
+#sef .tatli-tezgahi .ta-iz-alani[data-is=cirp] .ta-iz-aleti{transform:translate(52%,-78%) rotate(-77deg)}
+#sef .tatli-tezgahi .ta-iz-alani[data-is=cirp] .ta-iz-once{transform:none}
+#sef .tatli-tezgahi .ta-iz-alani[data-is=cirp] :is(.ta-iz-once,.ta-iz-son){object-fit:fill}
+#sef .tatli-tezgahi:is([data-tatli=kurabiye][data-adim="3"],:is([data-tatli=minik-kek],[data-tatli=meyveli-tart])[data-adim="2"]){background:#ffd0df url('../../assets/sef/firin/firin.webp') center/100% 100% no-repeat}
+/* Balondaki tatlı zaten istenen süsüyle çizilir; yanına ayrı rozet koymak ikinci bir istek gibi görünüyordu. */
+#sef :is(.restoran-siparis,.tepsi-istek,.tepsi-istek>span)>:is(.sl-desen-fisi,.mk-fis,.kb-fis,.tart-fis-rozet){display:none}
+#sef .tatli-tezgahi .ta-fis>.tart-tam-gorsel{height:auto;width:20cqh}
+#sef :is(.restoran-siparis,.tepsi-istek>span)>.tart-tam-gorsel{height:auto;width:100%;max-width:24cqh;flex:none}
+#sef .vitrinden-sun{border:0;background:none;box-shadow:none;padding:0;right:17%;top:33%;bottom:auto;width:13%;height:19%;min-width:64px;min-height:64px}
+#sef .vitrinden-sun>.pastane-porsiyonu{width:100%;height:100%}
+/* Ana yemek + tatlı servisi: tepsideki tabak misafirin önündeki soluk yerine gider. */
+#sef .sirali-istek{border:0 solid transparent;background:linear-gradient(#fff,#fff) center/100% 64% no-repeat;border-image:url('../../assets/ortak/dugme/konusma.webp') 180 110 190 200 fill/10.8cqh 6.6cqh 11.4cqh 12cqh/4.9cqh .7cqh 4.9cqh .7cqh;left:63%;top:13%;width:17%;height:27%;padding:1cqh 1cqw 7cqh}
+#sef .sirali-istek::after{content:none}
+#sef .sirali-servis .sirali-yer{border:0;background:none;box-shadow:none;outline:0;border-radius:0;height:20%}
+#sef .sirali-yer[data-bekliyor=true]>*{opacity:.42;filter:grayscale(.6)}
+#sef .sirali-tepsi{border:0;border-radius:0;box-shadow:none;background:url('../../assets/sef/tepsi/tepsi.webp') center/100% 100% no-repeat;padding:0 4%;bottom:3%;height:30%;width:44%}
+#sef .sirali-servis .sirali-geri{border:0;background:none;padding:0;width:max(59px,10cqh);height:max(59px,10cqh)}
+#sef .salona-don{min-height:64px}
+#sef .vitrinden-sun{top:auto;bottom:43.5%;right:20%}
+#sef .tepsi-sahnesi[data-salon] .ustalik-vazo,#sef .tepsi-sahnesi:has(.salon-figur) .ustalik-vazo{display:none}
+#sef .sirali-servis .sirali-yer{top:60%}
+#sef .sirali-servis .sirali-istek>:is(.tart-tam-gorsel,.sl-kase,.mk-kek,.kb-siparis){width:min(80cqw,calc(72cqh * var(--yemek-orani)))}
+/* Dekor seçimi salonun içinde, pul defteri pastanenin tezgâhında: pencere kutusu yok. */
+:is(.dekor-magazasi,.pastane-pul-defteri){position:fixed;inset:0;margin:auto;box-sizing:border-box;width:min(100vw,177.778dvh);height:auto;max-width:none;max-height:none;aspect-ratio:16/9;padding:0;border:0;border-radius:0;box-shadow:none;overflow:hidden;color:#302b37;font-family:inherit;container-type:size}
+.dekor-magazasi{background:#fbd5bb url('../../assets/sef/salon/salon.webp') center/100% 100%}
+.pastane-pul-defteri{background:#80efaf url('../../assets/sef/pul-defteri/sayfa.webp') center/100% 100% no-repeat}
+:is(.dekor-magazasi,.pastane-pul-defteri)::backdrop{background:none}
+#sef .dekor-geri{position:absolute;left:2.5%;top:4%;width:max(64px,11cqh);height:max(64px,11cqh);padding:0;border:0;background:none}
+.dekor-salon{position:absolute;inset:0;pointer-events:none}
+#sef .salon-saat{left:25.5%;top:34.5%;width:9%;height:15.5%}
+.dekor-salon .salon-cicek{left:21%;top:53%;width:9%;height:16%}
+.dekor-bakiye{position:absolute;right:3%;top:3.5%;width:26cqh;height:12cqh;justify-content:center;padding-top:1.2cqh;background:url('../../assets/ortak/dugme/tabela.webp') center/104.9% auto no-repeat;display:flex;align-items:center;gap:.8cqh;font-size:6cqh;font-weight:800}
+.dekor-bakiye .tatli-jeton{width:7.4cqh;height:7.4cqh}
+.dekor-raf{position:absolute;left:12%;right:12%;bottom:2.5%;height:36%;display:flex;align-items:flex-end;justify-content:center;gap:5%}
+#sef .dekor-urun{display:grid;grid-template-rows:minmax(0,1fr) 9.5cqh;place-items:center;gap:.6cqh;width:27%;max-width:26cqw;height:100%;padding:0;border:0;background:none;box-shadow:none;cursor:pointer}
+.dekor-urun>img{width:100%;height:100%;min-height:0;object-fit:contain;object-position:center bottom}
+.dekor-urun>span{display:flex;align-items:center;justify-content:center;gap:.6cqh;width:21cqh;height:9.5cqh;padding-top:.9cqh;background:url('../../assets/ortak/dugme/tabela.webp') center/104.9% auto no-repeat;font-size:4.6cqh;font-weight:800}
+.dekor-urun .tatli-jeton{width:5cqh;height:5cqh}
+.dekor-urun[data-yeter=false]>img{opacity:.45;filter:grayscale(.6)}
+.dekor-raf>.ustalik-rafi{width:auto;height:27cqh;flex:0 0 auto;align-items:flex-end;gap:3cqh;margin-bottom:9.5cqh}
+#sef .dekor-raf .ustalik-parcasi{width:16cqh;height:16cqh;min-width:64px;min-height:64px;padding:0;border:0;background:none;box-shadow:none}
+#sef .dekor-raf .ustalik-parcasi[aria-pressed=false]>img{opacity:.5}
+#sef .dekor-raf .ustalik-parcasi i{border:0;background:none;width:6cqh;height:6cqh;right:-1cqh;top:-1cqh;padding:0}
+.pastane-pul-defteri[open]{display:grid;grid-template-rows:max(64px,15cqh) minmax(0,1fr) max(64px,13cqh);gap:1cqh;padding:3cqh 3cqw 2cqh}
+#sef .pul-ok{width:max(64px,12cqh);height:max(64px,12cqh);padding:0;border:0;background:none;box-shadow:none}
+.pul-sekmeleri{gap:2.2cqh}
+#sef .pul-sekme{width:max(64px,12cqh);height:max(64px,12cqh);padding:0;border:0;background:none;box-shadow:none;opacity:.5;transition:opacity .15s,scale .15s}
+#sef .pul-sekme[aria-pressed=true]{opacity:1;scale:1.18;background:none;box-shadow:none}
+.pul-sayac{display:grid;place-items:center;width:26cqh;height:12cqh;padding-top:1.2cqh;background:url('../../assets/ortak/dugme/tabela.webp') center/104.9% auto no-repeat;font-size:4.8cqh;font-weight:800}
+/* Her sayfada üç pul: üstte iki, altta bir; dikişin üstüne pul gelmez. */
+.pul-sayfa{width:89cqw;justify-self:center;grid-template-columns:repeat(8,minmax(0,1fr));gap:2.4cqh 0}
+.pul-yeri{grid-column:span 2}
+.pul-yeri:nth-child(3){grid-area:2/2/3/4}
+.pul-yeri:nth-child(4){grid-area:1/5/2/7}
+.pul-yeri:nth-child(5){grid-area:1/7/2/9}
+.pul-yeri:nth-child(6){grid-area:2/6/3/8}
+#sef .pul-yeri{width:100%;height:100%;padding:0;border:0;background:none;box-shadow:none;border-radius:0}
+#sef .pul-yeri[data-acik=false]>img{filter:brightness(0) invert(1);opacity:.62}
+#sef .pul-yeri[data-acik=true]>img{filter:drop-shadow(0 .5cqh 0 #00000022)}
+.pul-sayfa-noktasi>img,.pul-sayfa-noktasi>.ikon{width:10cqh;height:10cqh}
+.pul-sayfa-noktasi>.ikon:nth-child(even){width:5cqh;height:5cqh}
+@media(prefers-reduced-motion:no-preference){
+  .dekor-kondu{animation:dekor-kon .55s cubic-bezier(.3,1.5,.5,1) both}
+  @keyframes dekor-kon{from{translate:0 60cqh;scale:1.9;opacity:.2}to{translate:0;scale:1;opacity:1}}
+}
+
+/* Pizzayı dörde kesme: pizza zaten dilimlerini gösterir, sayaç yalnız okuyucuya kalır; ok iş bitince gelir. */
+#sef .pz-paylas-dilimleri{clip-path:inset(50%);opacity:0}
+#sef .pz-kesim-masasi .pz-paylas-tamam{width:17cqh;height:17cqh;min-width:64px;min-height:64px;padding:0;border:0;border-radius:0;background:none;box-shadow:none;opacity:1}
+#sef .pz-paylas-tamam>*{width:100%;height:100%}
+#sef .pz-paylas-tamam[hidden]{display:none}
+
+/* Beyaz yoğurt beyaz tabakta kaybolmasın: küçülünce eriyen dış çizgisi kalın sürer. */
+#sef :is(img[src*='yogurt-sus'],image[href*='yogurt-sus']){filter:drop-shadow(0 0 .5px #221c18) drop-shadow(0 0 .5px #221c18) drop-shadow(0 0 .4px #221c18)}
+
+/* Piknik: eşyalar kutusuz, iri; giriş sepeti parmağa göre. */
+#sef .piknik-esya{padding:0;background:none;border:0;border-radius:0;box-shadow:none;transition:scale .15s}
+#sef .piknik-esya:active{scale:1.06}
+/* Sayacı sepetin kendisi gösterir; noktalar yalnız ekran okuyucuya kalır. */
+#sef .piknik-ilerleme{opacity:0}
+#sef .tepsi-araba-sec{position:absolute;display:flex;justify-content:center;align-items:center;left:4%;bottom:5%;width:max(84px,20cqh);height:max(68px,16cqh);padding:0;background:none;border:0;border-radius:0;box-shadow:none}
+#sef .tepsi-araba-sec img{width:100%;height:100%;object-fit:contain}
+#sef .piknik-yolla{right:3%;bottom:5%;width:max(76px,18cqh);height:max(76px,18cqh);padding:0;background:none;border:0;border-radius:0;box-shadow:none}
+#sef .piknik-yolla[hidden]{display:none}
+#sef .piknik-yolla>*{width:100%;height:100%}
+
+/* Dik tablet: kartlar uzun ince şerit olmasın, adları sığsın → iki sütun; kapı solda aynı kalır. */
+@media (min-width:600px) and (max-aspect-ratio:1/1){
+  #sef .siparisler{grid-template:repeat(4,minmax(0,1fr)) / repeat(2,minmax(0,1fr));gap:1.6cqh 2.4cqw}
+  #sef .siparisler[data-raf="2"]{grid-template:repeat(5,minmax(0,1fr)) / repeat(2,minmax(0,1fr));gap:1.4cqh 2.4cqw}
+  #sef .siparisler[data-raf="2"] .raf-gorseli img{scale:1.25}
+}
+/* İngilizce tarif adları uzun: kenarda pay kalsın, iki satır eşit bölünsün. */
+html[lang="en"] #sef .siparisler .siparis-karti .kart-ad,
+html[lang="en"] #sef .siparisler .be-raf>span:first-of-type{padding-inline:.35em;text-wrap:balance;letter-spacing:-.01em}
+@media (min-width:600px) and (max-aspect-ratio:1/1){
+  html[lang="en"] #sef .kapi-tabela{font-size:3cqw}
+}

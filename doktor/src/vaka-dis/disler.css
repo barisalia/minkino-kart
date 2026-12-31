@@ -10,9 +10,25 @@
 .ds-alan, .ds-firca-yeri { background: none; border: 0; padding: 0; margin: 0; cursor: pointer; touch-action: none; -webkit-tap-highlight-color: transparent; }
 .ds-alan { border-radius: 50%; }
 .ds-alan[hidden], .ds-firca-yeri[hidden] { display: none; }
-.ds-alan.vk-sirada::after { content: ''; position: absolute; inset: 12%; border-radius: 50%; box-shadow: 0 0 0 10px rgba(255, 255, 255, .55), 0 0 46px 18px rgba(255, 236, 150, .55); animation: ds-nabiz 1.1s ease-in-out infinite; pointer-events: none; }
+.ds-alan.vk-sirada::after { content: ''; position: absolute; inset: 12%; border-radius: 50%; box-shadow: 0 0 0 4px #fff, 0 0 0 10px #ff5fa2; animation: ds-nabiz 1.1s ease-in-out infinite; pointer-events: none; }
 .ds-say.vk-sirada::after { inset: 4%; border-radius: 40% / 50%; }
 @keyframes ds-nabiz { 0%, 100% { opacity: .25; scale: .94; } 50% { opacity: .9; scale: 1.04; } }
+/* halka yalnız çocuk 2,5 sn dokunmadan bekleyince (ipucu.ts → BOSTA_MS; Yönetici 26 Kasım: sürekli halka kirli görünüyor) */
+.vk-sahne:not(.vk-bosta) .ds-alan.vk-sirada::after { display: none; }
 .ds-firca-yeri > .ds-dolu { position: absolute; inset: 0; }
 .ds-firca-yeri.vk-sirada { animation: vk-sirada-ince 1s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .ds-alan.vk-sirada::after, .ds-firca-yeri.vk-sirada { animation: none; } }
+
+/* Mino'nun başı ve gövdesi tezgâhın (agiz-fon, üst çizgisi y 1020) arkasında kalır: gövdenin düz alt kenarı tezgâhın üstüne taşmaz */
+#doktor .ds-bas { clip-path: inset(0 0 calc(100% * (1152 - 1020) / 1152) 0); }
+/* fırçayla süpürülen kırıntı (sahne.ts → kirintiSupur): savrulma bitince görünmez kalır */
+.ds-kirinti.ds-gitti { opacity: 0; }
+/* uzatma · Kino'nun dişi: Kino'nun yakın plan kutusunun içinde ağız katmanı; açıkken Kino'nun öbür pozları saklı */
+.vk-kino-yakin > .ds-kino-agiz { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
+.vk-kino-yakin.ds-kino-dis > .ds-kino-agiz { opacity: 1; }
+.vk-kino-yakin.ds-kino-dis > img { opacity: 0 !important; }
+.ds-kino-dis-dugme { position: absolute; pointer-events: auto; background: none; border: 0; padding: 0; border-radius: 50%; cursor: pointer; touch-action: none; -webkit-tap-highlight-color: transparent; }
+.ds-kino-dis-dugme[hidden] { display: none; }
+.ds-kino-dis-dugme.vk-sirada { animation: none; }
+/* gıdıklama adımında tepsi ekranın altında bekler (sahne.ts → agziAc) */
+.vk-dok.ds-bekler { translate: 0 calc(100% + 170px); pointer-events: none; }

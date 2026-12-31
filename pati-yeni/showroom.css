@@ -13,10 +13,10 @@
 .sergi-hayvan .rig {width:min(100cqw,100cqh);height:min(100cqw,100cqh);top:auto;bottom:0}
 .hayvana-git .sergi-hayvan {height:95%;transform-origin:50% 95%;transition:transform .16s}
 @media(hover:hover){.hayvana-git:hover .sergi-hayvan{transform:translateY(-2%) rotate(-1deg)}}
-.fanus::before {content:'';position:absolute;left:0;right:0;bottom:2%;height:68%;background:url('../assets/pati-yeni/arayuz/akvaryum.svg') center bottom / 96% 100% no-repeat}
+
 .fanus .kukla.tur-balik {top:36%;height:50%}
 .fanus .kukla.tur-balik .butun-balik {width:min(63cqw,112cqh)}
-.cerceve .sergi-isim {position:relative;display:flex;align-items:center;justify-content:center;gap:.32em;max-width:100%;min-height:36px;padding:.15em .7em;border:2px solid #956f4d;border-radius:22px;background:#fff3d6;color:#4f3c2f;box-shadow:0 2px #c19062;font-size:clamp(13px,3dvh,27px);line-height:1}
+.cerceve .sergi-isim {position:relative}
 .sergi-isim b {font-weight:600}
 .kart-bilgi {font-style:normal;font-size:.86em;color:#886d4e}
 .gun-tamam {display:inline-grid;place-items:center;border-radius:50%;width:1.2em;height:1.2em;background:#c4e4b9;color:#416c50;font-style:normal}
@@ -36,13 +36,8 @@
     border-image: url('../assets/pati-yeni/ortam/sergi-odasi.webp') 0 27% 0 22% fill stretch;
   }
 }
-.cerceve .sergi-dugme {display:grid;place-items:center;padding:.5dvh 1vw;width:clamp(62px,10.5vw,137px);height:clamp(46px,12dvh,105px);min-height:0;background:#b3dec1;border:2px solid #785f46;border-radius:clamp(14px,3dvh,30px);box-shadow:0 3px #ae8259}
 .sergi-dugme img {width:100%;height:100%;min-height:0;object-fit:contain}
-.cerceve .sergi-dugme.dukkan {background:#ffb798}
-.cerceve .sergi-dugme.gece {width:clamp(49px,8.2vw,114px);background:#d6c9eb}
-.sergi-dugme.gece img {height:85%;width:85%}
 .sergi-sayfa {position:absolute;bottom:76dvh;left:50%;translate:-50% 0;padding:2px 5px;border:1.5px solid #ac825a;border-radius:22px;background:#fff1d1;color:#584331;white-space:nowrap}
-.cerceve .sergi-sayfa button {width:44px;min-height:40px;padding:0;border:0;background:transparent;box-shadow:none;font-size:25px}
 .cerceve .bos-sergi {pointer-events:auto;align-self:end;display:grid;justify-items:center;padding:1em 2em;background:#fff1d8;color:#513e32;border-radius:22px}
 .bos-sergi img {height:14dvh;width:18dvh}
 .cesit-vitrini {position:absolute;inset:17% max(4vw,env(safe-area-inset-right)) 5% max(4vw,env(safe-area-inset-left));display:grid;grid-template-rows:auto minmax(0,1fr);gap:2.5dvh}
@@ -64,9 +59,7 @@
 .sergi-karti h2 {font-size:clamp(19px,4.8dvh,39px)}
 .sergi-karti p,.gelir-listesi {font-size:clamp(13px,3dvh,21px)}
 .kart-getiri {display:flex;gap:.4em;align-items:center}
-.cerceve .karar {display:inline-flex;align-items:center;justify-content:center;gap:.5em;background:#b7dec0;color:#354c3a;border:2px solid #668268;border-radius:18px;min-height:42px;padding:.25em .9em;font-size:clamp(15px,3.3dvh,25px)}
-.cerceve .karar.sat {background:#ffdfb0;color:#6e5030;border-color:#a47e52}
-.cerceve .karar:disabled {opacity:.5;cursor:default}
+.cerceve .karar {gap:.5em;font-size:clamp(16px,3.3dvh,25px)}
 .gece-ay {width:clamp(44px,10dvh,80px);height:clamp(44px,10dvh,80px);object-fit:contain}
 .gelir-listesi {list-style:none;margin:0;padding:.3em .55em;max-height:30dvh;overflow:auto;width:100%;background:#fae9c9;border-radius:12px}
 .gelir-listesi li {display:flex;align-items:center;justify-content:space-between;padding:.15em .4em}
@@ -82,7 +75,7 @@
 }
 .cerceve .su-gecidi {position:absolute;z-index:2;right:max(6%,env(safe-area-inset-right));top:45%;min-height:42px}
 .su-gecidi .simge,.balik-magazasi .simge {width:1.65em;height:1.65em}
-.cerceve.sayfa-akvaryum,.cerceve.sayfa-baliklar {background:#ace8e6 url('../assets/pati-yeni/ortam/golet-cel.webp') center / 100% 100% no-repeat}
+.cerceve.sayfa-akvaryum,.cerceve.sayfa-baliklar {background:#ace8e6 url('../assets/pati-yeni/ortam/golet-cel.webp') center 100% / cover no-repeat}
 .cerceve.sayfa-akvaryum>header,.cerceve.sayfa-baliklar>header {
   display:flex;align-items:center;gap:clamp(6px,1.2vw,18px);position:absolute;inset:0 0 auto;
   z-index:3;min-height:0;border:0;background:transparent;pointer-events:none;
@@ -96,7 +89,6 @@
 .su-sahnesi .sergi-sira.suda {left:6%;right:6%;bottom:19%;height:54%;gap:2vw}
 .su-sahnesi .sergi-yeri {max-width:53dvh}
 .su-sahnesi .hayvana-git::before {content:none}
-.su-sahnesi .sergi-isim {color:#305562;background:#edf7e4;border-color:#568286;box-shadow:0 2px #80a397}
 .sergi-hayvan.yuzucu .kukla {align-items:center;justify-content:center}
 .sergi-hayvan.yuzucu .butun-balik {width:min(86cqw,136cqh);height:auto;object-fit:contain}
 .su-sahnesi .yuzucu {animation:sergide-yuz 4.5s ease-in-out infinite alternate}

@@ -128,7 +128,7 @@ export function adaOyunuCizimleri2(o: AdaOyunu2): string[] {
   switch (o.ad) {
     case 'salata': return ['kelime/bowl', ...o.turlar.flatMap((t) => t.secenekler.map((s) => `kelime/${s}`))];
     case 'canta': return ['kelime/bag', ...o.turlar.flatMap((t) => t.secenekler.map((s) => `kelime/${s}`))];
-    case 'gece': return ['kelime/sun', 'kelime/moon', 'kelime/star', 'kelime/flower', 'kelime/tree'];
+    case 'gece': return ['kelime/sun', 'kelime/moon', 'kelime/star', 'kelime/flower', ...['gunduz', 'gece', 'gunduz-on', 'gece-on', 'gunes', 'ay', 'yildiz', 'cicek', 'cicek-gece', 'agac', 'agac-gece'].map((x) => `gece-gunduz/${x}`)];
     case 'boy': return SEKILLER.map((s) => `kelime/${s}`);
     case 'oyun': return o.yerler.flatMap((y) => [`kelime/${y}`, `eylem/kino-${y === 'sand' ? 'in' : 'on'}-${y}`]);
     case 'dokun': return ['oyun/vucut/kino'];
@@ -147,16 +147,16 @@ const BEDEN_SOZU: Record<string, string> = { hair: 'your hair', shoulders: 'your
 /** Yeni kayıtlar (her biri ayrı ElevenLabs isteği; scripts/ingilizce-ses.ts --id) */
 export function adaOyunuSesMetinleri2(): SesMetni[] {
   return [
-    ceren('salata', 'Polly meyve salatası yapıyor! Polly hangi meyveyi isterse, onu bul ve kâseye koy.'),
+    ceren('salata', 'Polly meyve salatası yapıyor! Polly hangi meyveyi isterse onu bul ve kâseye koy.'),
     polly('fruit-salad', 'Let’s make a fruit salad!'),
     ...MEYVELER.map((m) => polly(`bowl-${m}`, `Put the ${m === 'grapes' ? 'grapes' : m} in the bowl!`)),
     polly('yummy-salad', 'Yummy! A fruit salad!'),
     polly('not-in-salad', 'Hmm, not in a fruit salad!'),
     ceren('gece', 'Bazen gündüz, bazen gece! Gökyüzüne bak, Polly ne arıyor, sen bul.'),
-    polly('its-day', 'It’s day!'),
-    polly('its-night', 'It’s night!'),
+    polly('its-day', 'It’s daytime!'),
+    polly('its-night', 'It’s nighttime!'),
     polly('good-night-moon', 'Good night, moon and stars!'),
-    ceren('canta', 'Okul zamanı! Polly ne derse, onu bul ve çantaya koy.'),
+    ceren('canta', 'Okul zamanı! Polly ne derse onu bul ve çantaya koy.'),
     polly('pack-bag', 'Let’s pack your bag!'),
     ...OKUL_ESYASI.map((e) => polly(`bag-${e}`, `Put the ${e} in your bag!`)),
     polly('ready-school', 'Ready for school!'),
@@ -176,7 +176,7 @@ export function adaOyunuSesMetinleri2(): SesMetni[] {
     polly('count-five', 'Let’s count to five!'),
     polly('great-counting', 'Great counting!'),
     ceren('renkli', 'Kino giyinecek! Polly hem rengi hem giysiyi söyleyecek. İyi dinle, doğru renkteki giysiyi Kino’ya giydir.'),
-    polly('rk-giris', 'Let’s dress Kino in colors!'),
+    polly('rk-giris', 'Let’s get Kino dressed!'),
     ...RENKLI_GIYSILER.flatMap((g) => RENKLER.map((r) => polly(`rk-${renkliKimlik(r, g)}`, `Put on the ${r} ${GIYSI_ADI[g]}!`))),
     ...RENKLER.flatMap((sapka) => RENKLER.map((corap) => polly(`rk-${sapka}-hat-${corap}-socks`, `A ${sapka} hat and ${corap} socks!`))),
   ];

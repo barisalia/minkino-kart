@@ -44,7 +44,9 @@ export function odulKartiSec(s: Soru, tema: string, sahip: Set<string>): string 
 export type TemaDurumu = { acik: true } | { acik: false; sebep: 'kart'; kalan: number } | { acik: false; sebep: 'abonelik' };
 
 export function temaDurumu(t: Tema, albumSayisi: number, premium: boolean, abonelik = ABONELIK_AKTIF): TemaDurumu {
-  if (abonelik && !t.ucretsiz && !premium) return { acik: false, sebep: 'abonelik' };
+  // Premium'da bütün paketler açıktır: parasını ödeyen aile kart biriktirmeyi beklemez, satın alma ekranı da görmez.
+  if (premium) return { acik: true };
+  if (abonelik && !t.ucretsiz) return { acik: false, sebep: 'abonelik' };
   if (albumSayisi < t.acilis_kart) return { acik: false, sebep: 'kart', kalan: t.acilis_kart - albumSayisi };
   return { acik: true };
 }

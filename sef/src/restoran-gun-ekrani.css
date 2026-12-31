@@ -1,11 +1,156 @@
-.restoran-gun-sonu{position:absolute;inset:0;z-index:15;container-type:size;color:#252440;background:#afbdfb url('../../assets/sef/salon/restoran-aksami.webp') center/cover no-repeat}
-.aksam-kazanci{position:absolute;inset:16% 4% 20% 54%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3.5cqh}
-.aksam-kazanci h2{margin:0;font-size:clamp(18px,5.4cqh,49px);line-height:1.15}
-.aksam-jetonu{display:flex;align-items:center;gap:1.6cqh;font-size:clamp(36px,12cqh,98px);line-height:1}
+/* Gün sonu sahnesi bütün ekranı kendi hazır akşam resmiyle kaplar; solda aynalama olmaz. */
+.mutfak-sahnesi:has(.restoran-gun-sonu){overflow:visible}
+body:has(.restoran-gun-sonu)>.uzun-fon{display:none}
+.restoran-gun-sonu{
+  --yan:calc((100vw - 100cqw) / 2);
+  --tepe:calc((100dvh - 100cqh) / 2);
+  position:absolute;
+  inset:calc(-1 * var(--tepe)) calc(-1 * var(--yan));
+  z-index:15;
+  container-type:size;
+  overflow:hidden;
+  color:#252440;
+  background:#e4ba9f;
+}
+.aksam-fon{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.aksam-uzanti{display:none;position:absolute;inset:0;pointer-events:none}
+.aksam-ev{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.aksam-ev-genis{display:none}
+.aksam-ev-uzun{object-fit:cover;object-position:left center}
+
+/* Geniş yatay telefon (16:9 ve üstü): lokanta sola yaslanır, sağdaki boş gökyüzü-zemin şeridi aynalamasız sürer. */
+@media (min-aspect-ratio: 16 / 9) {
+  .restoran-gun-sonu{background:#91a5fc}
+  .aksam-ev-uzun{display:none}
+  .aksam-ev-genis{
+    display:block;
+    left:0;top:0;
+    width:calc(100cqh * 16 / 9);height:100%;
+    object-fit:fill;
+    clip-path:inset(0 23% 0 0);
+  }
+  .aksam-uzanti{
+    display:block;
+    top:0;bottom:0;right:0;
+    left:calc(100cqh * 16 / 9 * 0.768);
+    background:url('../../assets/sef/salon/restoran-aksami.webp') 100% 0 / calc(100% / 0.232) 100% no-repeat;
+  }
+}
+
+/* Dik ekran (4:3 altı, örn. 820x1180): 4:3 akşam resmi üstten tam oturur, altı aynı sıcak zemin rengiyle sürer. */
+@media (max-aspect-ratio: 4 / 3) {
+  .aksam-ev-uzun{
+    inset:0 0 auto 0;
+    width:100%;
+    height:auto;
+    aspect-ratio:4 / 3;
+    object-fit:fill;
+  }
+}
+
+/* Sevinen Kino ve ekip (assets/uygulama/premium) lokantanın önündeki sıcak zeminde zıplar. */
+.aksam-ekip{
+  position:absolute;
+  left:16%;
+  bottom:2%;
+  height:45cqh;
+  aspect-ratio:1200 / 960;
+  z-index:2;
+  pointer-events:none;
+}
+.aksam-ekip .kt-ekip{position:relative;width:100%;height:100%;opacity:0}
+.aksam-ekip .kt-ekip.hazir{opacity:1;animation:aksam-ekip-gel .55s cubic-bezier(.3,1.35,.5,1)}
+.aksam-ekip .kt-kisi{position:absolute;translate:-50% 0;transform-origin:50% 100%}
+.aksam-ekip .kt-kisi img{display:block;width:auto;max-width:none;height:100%}
+.aksam-ekip .kt-kisi .kt-kare-1{position:absolute;inset:0 auto auto 0;opacity:0}
+.aksam-ekip .hazir .kt-kisi{animation:aksam-zipla 1.7s calc(.35s + var(--gec)) infinite}
+.aksam-ekip .hazir .kt-kare-0{animation:aksam-yerde 1.7s calc(.35s + var(--gec)) step-end infinite}
+.aksam-ekip .hazir .kt-kare-1{animation:aksam-havada 1.7s calc(.35s + var(--gec)) step-end infinite}
+@keyframes aksam-ekip-gel{from{opacity:0;transform:translateY(28px) scale(.86)}}
+@keyframes aksam-zipla{
+  0%,12%{transform:none;animation-timing-function:ease-in-out}
+  22%{transform:scale(1.04,.93);animation-timing-function:ease-in}
+  27.9%{transform:scale(.98,1.03);animation-timing-function:step-end}
+  28%{transform:translateY(6%) scale(.98,1.03);animation-timing-function:cubic-bezier(.2,.7,.4,1)}
+  42%{transform:translateY(-9%);animation-timing-function:cubic-bezier(.6,0,.8,.3)}
+  55.9%{transform:translateY(6%);animation-timing-function:step-end}
+  56%{transform:none;animation-timing-function:ease-out}
+  63%{transform:scale(1.05,.92);animation-timing-function:ease-out}
+  74%,100%{transform:none}
+}
+@keyframes aksam-yerde{0%{opacity:1}28%{opacity:0}56%,100%{opacity:1}}
+@keyframes aksam-havada{0%{opacity:0}28%{opacity:1}56%,100%{opacity:0}}
+
+.aksam-kazanci{
+  position:absolute;
+  inset:12% 3% 14% 60%;
+  z-index:3;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:3.2cqh;
+  text-align:center;
+}
+.aksam-kazanci h2{margin:0;font-size:clamp(20px,6cqh,52px);line-height:1.15;color:#252440}
+.aksam-jetonu{display:flex;align-items:center;gap:1.6cqh;font-size:clamp(36px,12.5cqh,98px);line-height:1;font-variant-numeric:tabular-nums}
 .aksam-jetonu .tatli-jeton{width:1em;height:1em}
-.restoran-yeni-sabah{display:flex;align-items:center;justify-content:center;gap:2cqh;min-height:48px;margin-top:2cqh;padding:1.3cqh 3cqw;border:2px solid #292943;border-radius:2.8cqh;background:#a6efd4;box-shadow:0 4px #40415c;color:#24283a;font:inherit;font-size:clamp(17px,4.8cqh,40px);font-weight:700}
-.restoran-yeni-sabah .ikon{width:1.25em;height:1.25em}
-.restoran-yeni-sabah:active{translate:0 2px;box-shadow:0 2px #40415c}
+.aksam-jetonu.sayiyor{animation:jeton-tik .13s ease-out}
+@keyframes jeton-tik{45%{transform:scale(1.09)}}
+
+.restoran-yeni-sabah{
+  display:flex;align-items:center;justify-content:center;
+  border:0;background:none;box-shadow:none;padding:0;
+  margin-top:1.5cqh;
+  width:clamp(76px,19cqh,126px);aspect-ratio:1;min-width:64px;min-height:64px;
+  transition:transform .14s ease-out;
+}
+.restoran-yeni-sabah .ikon{width:100%;height:100%}
+.restoran-yeni-sabah:active{transform:scale(.94)}
+
+/* Jeton sayımı bitince yalnız ileri ok beyaz + pembe hatla parlar. */
+.restoran-yeni-sabah.ok-hazir{
+  filter:drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff) drop-shadow(0 0 6px #ff5fa2) drop-shadow(0 0 12px #ff5fa2);
+  animation:gun-ok-parla 1.45s ease-in-out infinite;
+}
+@keyframes gun-ok-parla{
+  0%,100%{
+    transform:scale(1);
+    filter:drop-shadow(2.5px 0 0 #fff) drop-shadow(-2.5px 0 0 #fff) drop-shadow(0 2.5px 0 #fff) drop-shadow(0 -2.5px 0 #fff) drop-shadow(0 0 4px #ff5fa2) drop-shadow(0 0 8px #ff5fa2);
+  }
+  50%{
+    transform:scale(1.07);
+    filter:drop-shadow(4px 0 0 #fff) drop-shadow(-4px 0 0 #fff) drop-shadow(0 4px 0 #fff) drop-shadow(0 -4px 0 #fff) drop-shadow(0 0 8px #ff5fa2) drop-shadow(0 0 18px #ff5fa2);
+  }
+}
+
+@media (min-aspect-ratio: 16 / 9) {
+  .aksam-ekip{left:26%;bottom:1%;height:47cqh}
+  .aksam-kazanci{inset:10% 3% 10% 58%;gap:2.8cqh}
+}
+
+@media (max-aspect-ratio: 4 / 3) {
+  .aksam-kazanci{inset:5% 4% 58% 49%;gap:2.2cqh}
+  .aksam-kazanci h2{font-size:clamp(24px,4.2cqh,48px)}
+  .aksam-jetonu{font-size:clamp(42px,8.2cqh,92px)}
+  .restoran-yeni-sabah{width:clamp(84px,11cqh,120px)}
+  .aksam-ekip{left:50%;translate:-50% 0;bottom:10%;height:41cqh}
+}
+
+@media (orientation: portrait) {
+  #sef .gun-sonu-ust{
+    --yan:calc((100vw - 100cqw) / 2);
+    --tepe:calc((100dvh - 100cqh) / 2);
+    top:calc(max(env(safe-area-inset-top), 14px) - var(--tepe));
+    left:calc(max(env(safe-area-inset-left), 14px) - var(--yan));
+    right:calc(max(env(safe-area-inset-right), 14px) - var(--yan));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aksam-ekip .kt-ekip.hazir,.aksam-ekip .hazir .kt-kisi,.aksam-ekip .hazir .kt-kisi img,.aksam-jetonu.sayiyor,.restoran-yeni-sabah.ok-hazir{animation:none!important}
+}
+
 .restoran-gun-rozeti {
   display:inline-flex;align-items:center;gap:.8cqh;background:var(--sef-kumanda-fonu, #fff2cd);color:#463b32;
   border:.3cqh solid #49372c;border-radius:100vmax;padding:.65cqh 1cqh;
@@ -15,3 +160,4 @@
 .gun-masalar {display:flex;gap:.55cqh;margin-left:.2cqh}
 .gun-masalar i {height:1.45cqh;aspect-ratio:1;border:1px solid #927a5b;background:var(--sef-kumanda-fonu, #f6e5c4);border-radius:50%}
 .gun-masalar i[data-dolu="evet"] {background:#518d62;border-color:#426e4d}
+#sef .tepsi-ust.gun-sonu-ust{z-index:16}

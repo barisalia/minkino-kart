@@ -1,0 +1,12 @@
+.sahne>.pazar-yolu,.sahne>.pazar-grup{position:absolute;left:0;top:0;width:0;height:0;z-index:20}
+.sahne>.pazar-grup{z-index:1000}
+.pazar-yolu>*,.pazar-grup>*,.pazar-filesi>*,.icindekiler>*{position:absolute}
+.pazar-yolu>img,.pazar-filesi>img{max-width:none}
+.pazar-filesi{width:0;height:0;z-index:1210;transform-origin:0 0}
+.icindekiler{left:0;top:0;width:0;height:0}
+.pazar-filesi.parlak{filter:drop-shadow(4px 0 0 #fff) drop-shadow(-4px 0 0 #fff) drop-shadow(0 4px 0 #fff) drop-shadow(0 -4px 0 #fff) drop-shadow(0 0 12px #ff3f8f)}
+.esya>img{animation:none}
+.esya.filede{scale:.82;transition:top .18s ease-in}
+/* Görünmeyen duruş silinmez, yoksa ilk göründüğünde kare takılır. On iki kare üst üste durur: .005'te izleri görünüyordu. */
+.sahne[data-yuruyus] .kisi>img[style*="opacity: 0;"]{opacity:.0015!important}
+.sahne .esya>img.tutuldu{opacity:0!important}

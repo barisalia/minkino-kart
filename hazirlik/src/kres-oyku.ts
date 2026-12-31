@@ -4,6 +4,7 @@ import {tamamla} from './kres-kaydi';
 import {simge} from './cizim';
 import {efekt} from '../../src/audio/efekt';
 
+/** Rafta ve kartta küçük duran kitapta "-kapak" resmi kullanılır: büyük sayfa o boyda pütürlü görünüyordu. */
 export const oykuKapak=(res:string)=>'<span class="kres-kitap">'+res+'</span>';
 const sayfaAdi=['Kopan tekerlek','Mino tekerleği takıyor','Araba garaja gidiyor'];
 type Oyku={s:Sabah;bolge:Bolge;res:(id:string)=>string;is:KosedekiIsler;yenile:()=>void;ileri:(id:string,ad:string,yap:()=>void)=>void};
@@ -35,23 +36,23 @@ export function oykuAc({s,bolge,res,is,yenile,ileri}:Oyku){
       kapsayici.classList.add('kres-parca');hedefKatmani.append(kapsayici);
       const ic=document.createElement('span');ic.className='liman-resim';kapsayici.append(ic);ic.append(hedef);
       Object.assign(hedef.style,{left:x+'%',top:y+'%',width:'18%',height:'25%',minWidth:'44px',minHeight:'44px'});
-      bolge('liman-ipucu','Resimde aradığın eşya',res('kres/masal-'+(ilk?'zarf':'cark')),[78,84,11,11],()=>{is.soyle('kres_masal_bul');if(!matchMedia('(prefers-reduced-motion: reduce)').matches)hedef.animate([{outline:'2px solid transparent'},{outline:'3px solid #ffce51'},{outline:'2px solid transparent'}],{duration:1100})},'',[76,72,19,10]);
+      bolge('liman-ipucu','Resimde aradığın eşya',res('kres/masal-'+(ilk?'zarf':'cark')),[78,84,11,11],()=>{is.soyle('kres_masal_bul');if(!matchMedia('(prefers-reduced-motion: reduce)').matches)hedef.animate([{outline:'4px solid transparent'},{outline:'5px solid #ff62ab'},{outline:'4px solid transparent'}],{duration:1100})},'',[76,72,19,10]);
     }else if(k.limanSayfa===2){
       (['fener','koy'] as const).forEach((son,i)=>bolge('son-'+son,i?'Kitapçıya götür':'Deniz fenerine götür',oykuKapak(res('kres/masal-'+son)),[35+i*32,81,25,24],()=>{k.limanSon=son;tamamla(k,'oyku');ilerle()},'',[28+i*44,70,38,19]));
     }else{
       bolge('baska-son','Diğer sonu keşfet',simge('yenile'),[31,86,10,12],()=>{k.limanSayfa=2;yenile();is.soyle(limanSozu(k))},'',[31,80,17,10]);
       ileri('kitabi-kaldir','Kitabı rafa kaldır',()=>is.gir('oyun-odasi'));
     }
-    bolge('teker-kitabi','Zıpzıp’ın kitabını aç',kitap(0),[89,18,12,13],()=>{k.limanKitabi=false;yenile();is.soyle('kres_oyku_ac')},'',[79,16,19,10]);
+    bolge('teker-kitabi','Zıpzıp’ın kitabını aç',oykuKapak(res('kres/oyku-0-kapak')),[89,18,12,13],()=>{k.limanKitabi=false;yenile();is.soyle('kres_oyku_ac')},'',[79,16,19,10]);
     return;
   }
-  bolge('liman-kitabi','Yelkenlinin mektubunu oku',oykuKapak(res('kres/masal-liman')),[88,18,14,14],()=>{
+  bolge('liman-kitabi','Yelkenlinin mektubunu oku',oykuKapak(res('kres/masal-liman-kapak')),[88,18,14,14],()=>{
     k.limanKitabi=true;yenile();is.soyle(limanSozu(k));
   },'',[80,16,22,11]);
   function sayfaya(n:number){k.oykuSayfa=n;efekt.sayfa();is.soyle(n<3?'kres_oyku_'+n:'kres_oyku_diz');yenile()}
   if(n<3){
     bolge('kitap-sayfasi',sayfaAdi[n]+', sayfayı dinle',kitap(n),[51,52,69,70],()=>is.soyle('kres_oyku_'+n),'kres-kitap-buyuk',[50,49,92,51]);
-    if(n>0)bolge('onceki-sayfa','Önceki resme dön',simge('ileri'),[20,86,8,11],()=>sayfaya(n-1),'kres-geri',[30,87,15,10]);
+    if(n>0)bolge('onceki-sayfa','Önceki resme dön',simge('geri'),[20,86,8,11],()=>sayfaya(n-1),'kres-geri',[30,87,15,10]);
     ileri('cevir',n===2?'Resimleri arkadaşlarına anlat':'Kitabın sayfasını çevir',()=>{if(n===2)k.oykuIzlendi=true;sayfaya(n+1)});
     return;
   }

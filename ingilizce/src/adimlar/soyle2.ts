@@ -5,7 +5,7 @@
  */
 import { h } from '../../../src/ui/dom';
 import { cumleBandi, gorselCiz } from '../gorsel';
-import { harfleriYak, hareket, kisi, kutla } from '../kit';
+import { hareket, harfleriYak, kutla, pollyKutukte } from '../kit';
 import { tik } from '../ses';
 import { ovgu, sira as soyleSirasi, soylet, yasam, yonerge, yuzYuze, type AdimKurucu } from './ortak';
 
@@ -17,7 +17,7 @@ export const soyle2Kur: AdimKurucu<'soyle2'> = (b, a) => {
   const bantYeri = h('div.ing-bant-yeri');
   const altlik = h('div.ing-tanis-alt');
   const siraYeri = h('div.ing-cikartma-sira.ing-soyle2-sira', { 'aria-hidden': 'true' });
-  tahta.append(h('div.ing-kart-yuva', {}, kart, kisi('polly', 'ing-polly-tunek')), bantYeri, altlik, siraYeri);
+  tahta.append(h('div.ing-kart-yuva', {}, kart, pollyKutukte('ing-polly-tunek')), bantYeri, altlik, siraYeri);
 
   function siraCiz() {
     siraYeri.replaceChildren(...a.ifadeler.map((f, i) => {

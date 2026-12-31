@@ -1,7 +1,7 @@
 .giyim-kalibi{position:absolute;pointer-events:none;mask-position:center;mask-size:100% 100%;mask-repeat:no-repeat}
 .govde>.giyim-kalibi{inset:0;z-index:1}
 .rig>.kafa-grup{z-index:2}
-.giyim-kumasi{position:absolute;translate:-50% 0}
+.giyim-kumasi{position:absolute;inset:0}
 .giyim-kumasi>img.giyili{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none}
 .donanim-kart{position:relative}
 .pati-isigi{position:absolute;inset:0;pointer-events:none;z-index:3;--motif:url('../assets/pati-yeni/isik/gunes.webp');--light:#ffe498;--cycle:6.8s}
@@ -11,17 +11,13 @@
 .isik-kivilcim i{width:8%}.isik-kivilcim i~i,.isik-isildayan i:nth-child(3){display:none}
 .isik-koru{--motif:url('../assets/pati-yeni/isik/yaprak.webp');--light:#c3ef9b;--cycle:6s}
 .isik-ay{--motif:url('../assets/pati-yeni/isik/ay.webp');--light:#c5beff;--cycle:7s}
-.isik-yildiz{--motif:url('../assets/pati-yeni/isik/takimyildiz.webp');--light:#bfcfff}
-:is(.isik-gunes,.isik-yildiz,.isik-ay,.isik-koru)::before{content:'';position:absolute;inset:18% 7% 6%;border-radius:50%;box-shadow:0 0 1em var(--light),inset 0 0 1em var(--light);opacity:.48}
-.giyim-kumasi .pati-isigi::before{display:none}
-.giyim-kumasi .pati-isigi i{top:48%;width:19%}
-.donanim-kart>.pati-isigi{inset:12% 8% 25%}
+:is(.isik-gunes,.isik-ay,.isik-koru)::before{content:'';position:absolute;inset:18% 7% 6%;border-radius:50%;box-shadow:0 0 1em var(--light),inset 0 0 1em var(--light);opacity:.48}
 :is(.portre,.tur-sec,.cizili-uyku) .pati-isigi{display:none}
 @media(prefers-reduced-motion:no-preference){
  .pati-isigi i{animation:pati-parilti var(--cycle) ease-in-out infinite}
  .pati-isigi::before{animation:pati-hale 4.6s ease-in-out infinite alternate}
  .isik-koru i{animation-name:pati-yaprak}
- .isik-ay i,.isik-yildiz i{animation-name:pati-yorunge}
+ .isik-ay i{animation-name:pati-yorunge}
  :is(.cesit-sec,.donanim-portre,.hareket-bosta,.sergi-yeri:not(.adimli) .sergi-hayvan:not(.hareket-uyu)) :is([data-isik="koru"],[data-isik="ay"],[data-isik="gunes"])>:is(.rig,.kukla-ic,.butun-balik){animation:pati-selam 8s ease-in-out infinite;transform-origin:50% 83%}
  .tur-balik{--selam:7deg;--zipla:-4%}
  :is(.tur-kus,.tur-ordek,.tur-tavsan,.tur-civciv){--selam:-4deg;--zipla:-6%}
@@ -33,30 +29,21 @@
  @keyframes pati-yorunge{0%,100%{translate:0 8%;opacity:.24}40%{translate:22% -26%;opacity:1}75%{translate:-8% -18%;opacity:.7}}
 }
 
-.giyimin-onu{position:absolute;inset:0;background-size:100% 100%;background-repeat:no-repeat;filter:var(--post,none);pointer-events:none}
 .cerceve .kisisel-dolap .donanim{inset:16% 5% 6%;grid-template-columns:minmax(0,36%) minmax(0,1fr)}
 .kisisel-dolap .donanim .donanim-raf{grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;grid-auto-rows:calc((100% - 12px)/2)}
 .kisisel-dolap .donanim .donanim-kart>.arac{width:88%;height:95%;min-height:0;object-fit:contain;align-self:center;justify-self:center}
-/* Shine at the edge of the display, with the garment itself in solid cel colours. */
-.donanim-kart>.pati-isigi{inset:4% 1% 25%}
-.donanim-kart>.pati-isigi::before,.giyim-kumasi .pati-isigi i~i{display:none}
-.donanim-kart>.pati-isigi i:first-child{left:3%;top:5%}
-.donanim-kart>.pati-isigi i:nth-child(2){left:85%;top:67%}
-.donanim-kart>.pati-isigi i:nth-child(3){display:none}
-.giyim-kumasi .pati-isigi i{left:84%;top:56%;width:10%}
-.donanim .donanim-hedef .prova-karar{position:static;grid-area:2/1;justify-self:center;display:grid;place-items:center;min-width:70px;min-height:42px;padding:3px 12px;background:#bce7bd;border:2px solid #397449;border-radius:24px;box-shadow:0 3px #548762;font-weight:700}
-.donanim .donanim-hedef .prova-karar:disabled{background:#eee4d4;border-color:#aaa091;box-shadow:none}
-.donanim .donanim-kart[data-act=prova][aria-pressed=true]{background:#fff1be;border-color:#b67b24}
+.donanim .donanim-hedef .prova-karar{position:static;grid-area:2/1;justify-self:center;min-width:104px}
+.donanim .donanim-kart[data-act=prova][aria-pressed=true]{background:#ffe3ef;border-color:#ff5fa2;box-shadow:inset 0 0 0 4px #fff}
+/* dokunulacak ürün: pembe ve beyaz hat; odak hattı kartın içinde kalır, kenarda kesilmez */
+.cerceve :is(.donanim .donanim-kart,.urun-rafi .urun-kart):enabled{border:3px solid #ff5fa2;box-shadow:inset 0 0 0 3px #fff;outline-offset:-3px}
 .donanim .donanim-kart[data-giyili=true] .donanim-fiyat{background:#b6e3b8}
 .adim-giysisi{display:none;position:absolute;pointer-events:none}
 .govde>.adim-giysisi{inset:0;z-index:1}
-.adimli .adim-giysisi{display:block}
-.adimli :is(.tur-kedi,.kopek) .giyim-kalibi{visibility:hidden}
+.adimli:not(.adimsiz) .adim-giysisi{display:block}
+.adimli:not(.adimsiz) :is(.tur-kedi,.kopek) .giyim-kalibi{visibility:hidden}
 .adim-giysisi>img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}
 .adim-giysisi>img+img,.ters-adim .adim-giysisi>img:first-child{display:none}
 .ters-adim .adim-giysisi>img+img{display:block}
-.alan .adimli .giyim-kalibi[style*="--eklem-y"]{clip-path:inset(0 0 calc(100% - var(--eklem-y)) 0)}
-.alan .giysi-kesiti{position:absolute;background-size:100% 100%;background-repeat:no-repeat;pointer-events:none}
 
 .sapka-yeri{position:absolute;pointer-events:none;z-index:5}
 .sapka-yeri .bas-sapkasi{position:absolute;width:72%;height:auto;max-width:none;bottom:79%;transform:translateX(-50%) rotate(-6deg);transform-origin:50% 85%}
@@ -84,6 +71,6 @@
 [data-oyun=izbul] .hasat-sepeti>img{visibility:hidden}[data-oyun=izbul] .siparis{width:65%;top:28%}
 .cerceve .oda-dekor{position:absolute;z-index:3;bottom:24%;width:clamp(62px,19dvh,145px);height:auto;aspect-ratio:128/92;translate:-50% 0;min-height:0;padding:0;background:none;border:0;box-shadow:none;touch-action:none;cursor:grab;transform-origin:50% 88%}
 .oda-dekor .arac{width:100%;height:100%;pointer-events:none}
-.dekor-kopuk{position:absolute;left:35%;top:38%;width:8%;aspect-ratio:1;border-radius:50%;background:#cbf2ed;border:1px solid #659b9c;opacity:0}
+.dekor-kopuk{position:absolute;left:35%;top:38%;width:8%;aspect-ratio:1;background:url('../assets/pati-yeni/nesneler/kabarcik-kucuk.webp') center/contain no-repeat;opacity:0}
 .cerceve .bakim-sahne .oda-dekor{bottom:1%}
-.cerceve .bakim-sahne:not(.hareket-uyu) .oda-yuvasi.yatak{bottom:0}
+.cerceve .bakim-sahne:not(.hareket-uyu) .oda-yuvasi.yatak{bottom:1.6%}

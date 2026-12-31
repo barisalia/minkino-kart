@@ -1,4 +1,4 @@
-/** Hoparlör düğmesi ebeveynin Ebeveyn Köşesi seçimini ezmez (hata avı 2, L4) */
+/** Hoparlör düğmesi Anne Baba sayfasındaki seçimi ezmez (hata avı 2, L4) */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { durum } from '../../src/engine/ilerleme';
 import { ayarDegistir, sessizeAlDegistir, tumSesKapaliMi } from '../../src/audio/ses';

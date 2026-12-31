@@ -3,10 +3,11 @@
  * Çizgiler puanlamada en yakın şablon parçasına bölünür; hareketler şablon koordinatında tanımlıdır ve
  * hizalama dönüşümünün tersiyle çocuğun çizimine taşınır.
  */
-import type { Donusum, Parcali } from './puan';
-import { boyaCozunurlugu, parcaAlanlari } from './boya';
+import { ornekle, type Donusum, type Parcali } from './puan';
+import { boyaCozunurlugu, parcaAlanlari, GOZ_PARCASI } from './boya';
 import type { Hareket, Nokta, Resim, SablonCizgi } from './resimler';
-import { SUS } from './susler';
+import { azHareket } from '../../src/ui/hareket';
+import { SUS, type SusHareketi } from './susler';
 
 const NS = 'http://www.w3.org/2000/svg';
 const el = <K extends keyof SVGElementTagNameMap>(ad: K, a: Record<string, string | number> = {}) => {
@@ -29,13 +30,15 @@ export function yolD(n: Nokta[]): string {
   return `${d}L${f(s[0])} ${f(s[1])}`;
 }
 
+/** Şablonun yolu: sık örneklenir ki evin çatısı, yıldızın ucu gibi köşeler yuvarlanmasın. */
+export const sablonD = (n: Nokta[]) => yolD([...ornekle(n, 0.008), n[n.length - 1]]);
+
 /**
  * Şablonu (örnek resim) çizer.
- * - "sus": liste kartındaki gibi bitmiş, boyalı ve süslü hâli
  * - "acik": bakarak çizmede olduğu gibi çizgiler + hafif boya ipucu
  * - "cizgi": yalnızca çizgiler
  */
-export function sablonSvg(r: Resim, o: { kalinlik?: number; renk?: string; sinif?: string; tur?: 'sus' | 'acik' | 'cizgi' } = {}): SVGSVGElement {
+export function sablonSvg(r: Resim, o: { kalinlik?: number; renk?: string; sinif?: string; tur?: 'acik' | 'cizgi' } = {}): SVGSVGElement {
   const s = el('svg', { viewBox: '0 0 1 1', class: o.sinif ?? 'cc-sablon', 'aria-hidden': 'true' });
   const tur = o.tur ?? 'cizgi';
   const g = SUS[r.id];
@@ -43,34 +46,39 @@ export function sablonSvg(r: Resim, o: { kalinlik?: number; renk?: string; sinif
     for (const p of [...new Set(r.cizgiler.map((c) => c.parca))]) {
       const renk = g.boya[p];
       if (!renk) continue;
-      for (const a of parcaAlanlari(r, p)) s.append(el('path', { d: `M${a.map(([x, y]) => `${x.toFixed(4)} ${y.toFixed(4)}`).join('L')}Z`, fill: renk, opacity: tur === 'acik' ? 0.28 : 1 }));
+      for (const a of parcaAlanlari(r, p)) s.append(el('path', { d: `M${a.map(([x, y]) => `${x.toFixed(4)} ${y.toFixed(4)}`).join('L')}Z`, fill: renk, opacity: 0.28 }));
     }
-  }
-  if (tur === 'sus' && g) {
-    const arka = el('g');
-    arka.innerHTML = g.sus.filter((x) => x.arka).map((x) => x.svg).join('');
-    s.prepend(arka);
   }
   const renkler = r.canlan.renkler ?? {};
   for (const c of r.cizgiler) {
     s.append(
       el('path', {
-        d: yolD(c.n),
+        d: sablonD(c.n),
         fill: 'none',
-        stroke: tur === 'sus' ? renkler[c.parca] ?? '#5a3617' : renkler[c.parca] ?? o.renk ?? r.renk,
+        stroke: renkler[c.parca] ?? o.renk ?? r.renk,
         'stroke-width': o.kalinlik ?? 0.035,
         'stroke-linecap': 'round',
         'stroke-linejoin': 'round',
       }),
     );
   }
-  if (tur === 'sus' && g) {
-    const sus = el('g');
-    sus.innerHTML = g.sus.filter((x) => !x.arka).map((x) => x.svg).join('');
-    s.append(sus);
-  }
   return s;
 }
+
+/** Dokununca süsler de karşılık verir: gözler gülerek kısılır, şapka hoplar, elma düşer. `translate` birimi şablondur (0..1). */
+const SUS_TEPKISI: Partial<Record<SusHareketi, (no: number, dusen: number) => { kareler: Keyframe[]; ms: number; bekle?: number } | null>> = {
+  goz: () => ({ ms: 900, kareler: [{ transform: 'none' }, { transform: 'scaleY(.18)', offset: 0.14 }, { transform: 'scaleY(.18)', offset: 0.72 }, { transform: 'scaleY(1.12)', offset: 0.88 }, { transform: 'none' }] }),
+  agiz: () => ({ ms: 900, kareler: [{ transform: 'none' }, { transform: 'scale(1.35)', offset: 0.18 }, { transform: 'scale(1.3)', offset: 0.75 }, { transform: 'none' }] }),
+  dilcik: () => ({ ms: 900, kareler: [{ transform: 'none' }, { transform: 'scaleY(1.7)', offset: 0.2 }, { transform: 'scaleY(1.6)', offset: 0.75 }, { transform: 'none' }] }),
+  dil: () => ({ ms: 700, kareler: [{ transform: 'none' }, { transform: 'scaleX(1.6)', offset: 0.2 }, { transform: 'scaleX(.2)', offset: 0.5 }, { transform: 'scaleX(1.5)', offset: 0.75 }, { transform: 'none' }] }),
+  sapka: () => ({ ms: 900, kareler: [{ transform: 'none' }, { transform: 'translateY(-.13px) rotate(-16deg)', offset: 0.38, easing: 'ease-in' }, { transform: 'scaleY(.82)', offset: 0.7 }, { transform: 'scaleY(1.05)', offset: 0.86 }, { transform: 'none' }] }),
+  elma: (no, dusen) => no === dusen
+    ? { ms: 2000, kareler: [{ transform: 'none', opacity: 1 }, { transform: 'rotate(18deg)', offset: 0.08 }, { transform: 'translateY(.36px)', opacity: 1, offset: 0.32, easing: 'ease-out' }, { transform: 'translate(.03px,.31px) rotate(40deg)', offset: 0.42, easing: 'ease-in' }, { transform: 'translate(.06px,.36px) rotate(80deg)', opacity: 1, offset: 0.52 }, { transform: 'translate(.07px,.36px) rotate(90deg)', opacity: 0, offset: 0.68 }, { transform: 'scale(0)', opacity: 0, offset: 0.7 }, { transform: 'scale(.2)', opacity: 1, offset: 0.72 }, { transform: 'scale(1.1)', opacity: 1, offset: 0.92 }, { transform: 'none', opacity: 1 }] }
+    : { ms: 800, kareler: [{ transform: 'none' }, { transform: 'rotate(20deg)', offset: 0.25 }, { transform: 'rotate(-16deg)', offset: 0.5 }, { transform: 'rotate(9deg)', offset: 0.75 }, { transform: 'none' }] },
+  pirilti: (no) => ({ ms: 900, bekle: no * 90, kareler: [{ transform: 'none' }, { transform: 'scale(1.7) rotate(90deg)', offset: 0.45 }, { transform: 'rotate(180deg)' }] }),
+  far: () => ({ ms: 800, kareler: [{ transform: 'none' }, { transform: 'scale(1.7)', offset: 0.2 }, { transform: 'none', offset: 0.4 }, { transform: 'scale(1.7)', offset: 0.6 }, { transform: 'none' }] }),
+  bulut: () => ({ ms: 700, kareler: [{ transform: 'none' }, { transform: 'scale(1.14,.82)', offset: 0.25 }, { transform: 'scale(.94,1.12)', offset: 0.6 }, { transform: 'none' }] }),
+};
 
 export interface Canli {
   el: SVGSVGElement;
@@ -83,6 +91,8 @@ export interface Canli {
   boyaKoy(parca: string, url: string | null): void;
   /** Boya resminin bu ekranda net görüneceği çözünürlüğü (px; boya.ts → boyaCozunurlugu) */
   boyaPikseli(): number;
+  /** Çizilen konturun kalınlığı (çizim koordinatında) */
+  kontur: number;
   /** Süsleri (yüz, parlama, pencere…) sırayla belirt. */
   susGoster(): void;
   /** Ekran noktasını çizim koordinatına çevirir. */
@@ -99,6 +109,10 @@ export interface Canli {
 const ters = (p: Nokta, d: Donusum): Nokta => [(p[0] - d.tx) / d.s, (p[1] - d.ty) / d.s];
 const yumusakBasla = (x: number) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
 const TUR = Math.PI * 2;
+function kutuOrtasi(n: Nokta[]): Nokta {
+  const xs = n.map((p) => p[0]), ys = n.map((p) => p[1]);
+  return [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2];
+}
 
 /** Rengi Minkino konturuna (koyu kahve) doğru koyulaştırır: çocuğun rengi seçilir ama kitap gibi durur. */
 function koyu(hex: string, t = 0.6): string {
@@ -125,16 +139,40 @@ export function canliCizim(r: Resim, parcalar: Parcali[], donusum: Donusum, o: {
 
   // parça grupları (şablondaki sırayla)
   const adlar = [...new Set([...r.cizgiler.map((c) => c.parca), ...parcalar.map((p) => p.parca)])];
-  const gruplar = new Map<string, { g: SVGGElement; arka: SVGGElement; boya: SVGGElement; sus: SVGGElement; yollar: { n: Nokta[]; p: SVGPathElement[] }[] }>();
+  // Beyaz kenarlar bütün parçaların altında: üstteki parçanın kenarı komşusunun çizgisini kesmesin
+  const kenarlar = el('g');
+  ic.append(kenarlar);
+  const gruplar = new Map<string, { g: SVGGElement; kenar: SVGGElement; arka: SVGGElement; boya: SVGGElement; sus: SVGGElement; yollar: { n: Nokta[]; p: SVGPathElement[] }[] }>();
   for (const ad of adlar) {
     const g = el('g', { 'data-parca': ad });
     const arka = el('g', { class: 'cc-sus-katman' });
     const boya = el('g', { class: 'cc-boya-katman' });
     const sus = el('g', { class: 'cc-sus-katman' });
     g.append(arka, boya, sus);
+    const kenar = el('g', { class: 'cc-kenar' });
+    kenarlar.append(kenar);
     ic.append(g);
-    gruplar.set(ad, { g, arka, boya, sus, yollar: [] });
+    gruplar.set(ad, { g, kenar, arka, boya, sus, yollar: [] });
   }
+  for (const [ad, ust] of Object.entries(SUS[r.id]?.altinda ?? {})) gruplar.get(ust)?.boya.after(gruplar.get(ad)!.boya);
+  // Göz: halkası bebeğiyle birlikte kırpar. Çizginin en yakın olduğu göz; bebek çizilen halkanın ortasına oturur
+  const gozYeri = (SUS[r.id]?.sus ?? []).filter((s) => s.h === 'goz' && GOZ_PARCASI.test(s.parca)).map((s) => {
+    const m = P([s.kutu[0] + s.kutu[2] / 2, s.kutu[1] + s.kutu[3] / 2]);
+    return { s, m, n: [] as Nokta[], orta: m };
+  });
+  const gozu = (n: Nokta[]) => {
+    const [mx, my] = kutuOrtasi(n);
+    return gozYeri.reduce((a, b) => (Math.hypot(b.m[0] - mx, b.m[1] - my) < Math.hypot(a.m[0] - mx, a.m[1] - my) ? b : a));
+  };
+  if (gozYeri.length) {
+    for (const p of parcalar) if (GOZ_PARCASI.test(p.parca)) gozu(p.n).n.push(...p.n);
+    for (const g of gozYeri) {
+      if (g.n.length < 3) continue;
+      const o = kutuOrtasi(g.n);
+      if (Math.hypot(o[0] - g.m[0], o[1] - g.m[1]) * k < 0.06) g.orta = o;
+    }
+  }
+  const kirpan = (orta: Nokta) => el('g', { class: 'cc-h-goz', style: `transform-box:view-box;transform-origin:${orta[0]}px ${orta[1]}px` });
   // Çizgi: kitaptaki gibi koyu kahve kontur; içi boyanmayan (yalnız çizgi olan) parçalar renkli kalın çizgi
   const kalin = Math.max(0.017, Math.min(0.03, o.kalinlik * k * 0.8));
   const tumNoktalar: Nokta[] = [];
@@ -147,7 +185,10 @@ export function canliCizim(r: Resim, parcalar: Parcali[], donusum: Donusum, o: {
     const yollar: SVGPathElement[] = [el('path', { d, class: 'cc-alt', 'stroke-width': (W + 0.022) / k })];
     yollar.push(el('path', { d, class: 'cc-cizgi', stroke: koyu(renk), 'stroke-width': (cizgiParca ? W + 0.012 : W) / k, pathLength: 1 }));
     if (cizgiParca) yollar.push(el('path', { d, class: 'cc-cizgi cc-renkli', stroke: renk, 'stroke-width': W / k, pathLength: 1 }));
-    for (const y of yollar) grup.g.insertBefore(y, grup.sus);
+    grup.kenar.append(yollar[0]);
+    const kap = gozYeri.length && GOZ_PARCASI.test(p.parca) ? kirpan(gozu(p.n).orta) : null;
+    if (kap) grup.g.insertBefore(kap, grup.sus);
+    for (const y of yollar.slice(1)) if (kap) kap.append(y); else grup.g.insertBefore(y, grup.sus);
     grup.yollar.push({ n: p.n, p: yollar });
     tumNoktalar.push(...p.n);
   }
@@ -217,7 +258,9 @@ export function canliCizim(r: Resim, parcalar: Parcali[], donusum: Donusum, o: {
       case 'yuz': {
         const w = TUR * 0.09;
         const x = 0.14 * Math.sin(w * t) * e;
-        const yon = Math.max(-1, Math.min(1, Math.cos(w * t) * 5));
+        // çabuk döner ve hiç incelmez (yavaş dönüşte balık bir an ince çubuğa benziyordu)
+        const c = Math.cos(w * t);
+        const yon = Math.sign(c || 1) * Math.max(0.5, Math.min(1, Math.abs(c) * 10));
         const y = 0.02 * Math.sin(TUR * 0.5 * t) * e;
         const sx = e < 1 ? 1 : yon;
         return `translate(${x} ${y}) translate(${merkezT[0]} ${merkezT[1]}) scale(${sx.toFixed(3)} 1) translate(${-merkezT[0]} ${-merkezT[1]})`;
@@ -282,6 +325,14 @@ export function canliCizim(r: Resim, parcalar: Parcali[], donusum: Donusum, o: {
     }
   }
 
+  const susler: { el: SVGImageElement; h: SusHareketi; no: number }[] = [];
+  // süslerin resmi önden çözülür: canlanırken boş ya da geç gelen yüz olmasın
+  for (const u of new Set((SUS[r.id]?.sus ?? []).map((s) => s.resim))) {
+    const i = new Image();
+    i.src = u;
+    void i.decode?.().catch(() => undefined);
+  }
+
   let raf = 0;
   let bas = 0;
   const dalgalar = (h: Hareket[] | undefined) => (h ?? []).filter((x): x is Extract<Hareket, { tip: 'dalga' }> => x.tip === 'dalga');
@@ -297,10 +348,14 @@ export function canliCizim(r: Resim, parcalar: Parcali[], donusum: Donusum, o: {
     ic.setAttribute('transform', (r.canlan.tum ?? []).map((h) => donusumYaz(h, tt, e)).join(' '));
     for (const [ad, grup] of gruplar) {
       const hareketler = r.canlan.parca?.[ad] ?? [];
-      grup.g.setAttribute('transform', hareketler.map((h) => donusumYaz(h, tt, e)).join(' '));
+      const donusumu = hareketler.map((h) => donusumYaz(h, tt, e)).join(' ');
+      grup.g.setAttribute('transform', donusumu);
+      grup.kenar.setAttribute('transform', donusumu);
       const d = [...tumDalga, ...dalgalar(hareketler)];
       if (d.length && e > 0) {
-        for (const y of grup.yollar) {
+        // küçük kapalı parça (yılanın başı) dalgada yamulmaz, bütün olarak gider
+        const sert = tumDalga.length > 0 && parcaAlanlari(r, ad).length > 0;
+        if (!sert) for (const y of grup.yollar) {
           const n = d.reduce((pts, h) => pts.map(dalgala(h, tt, e)), y.n);
           const yol = yolD(n);
           y.p.forEach((p) => p.setAttribute('d', yol));
@@ -312,6 +367,7 @@ export function canliCizim(r: Resim, parcalar: Parcali[], donusum: Donusum, o: {
         grup.boya.setAttribute('transform', kay);
         grup.sus.setAttribute('transform', kay);
         grup.arka.setAttribute('transform', kay);
+        if (sert) for (const y of grup.yollar) y.p.forEach((p) => p.setAttribute('transform', kay));
       }
     }
     raf = requestAnimationFrame(kare);
@@ -319,6 +375,7 @@ export function canliCizim(r: Resim, parcalar: Parcali[], donusum: Donusum, o: {
 
   return {
     el: svg,
+    kontur: kalin / k,
     baslat() {
       cancelAnimationFrame(raf);
       svg.classList.add('canlaniyor');
@@ -332,7 +389,12 @@ export function canliCizim(r: Resim, parcalar: Parcali[], donusum: Donusum, o: {
       const g = gruplar.get(parca);
       if (!g) return;
       g.boya.replaceChildren();
-      if (url) g.boya.append(el('image', { href: url, x: 0, y: 0, width: 1, height: 1, preserveAspectRatio: 'none', class: 'cc-boya-resim' }));
+      if (!url) return;
+      const resim = el('image', { href: url, x: 0, y: 0, width: 1, height: 1, preserveAspectRatio: 'none', class: 'cc-boya-resim' });
+      // çocuk gözün içini boyadıysa boya da gözle birlikte kapanır
+      const kap = gozYeri.length && GOZ_PARCASI.test(parca) ? kirpan(gozYeri[0].orta) : null;
+      kap?.append(resim);
+      g.boya.append(kap ?? resim);
     },
     boyaPikseli() {
       // çizimin 1 birimi ekranda: sahnenin eni × k (yer ölçeği). Sahne henüz ekranda değilse ekranın kısa kenarından tahmin
@@ -343,18 +405,37 @@ export function canliCizim(r: Resim, parcalar: Parcali[], donusum: Donusum, o: {
     susGoster() {
       const g = SUS[r.id];
       if (!g) return;
+      const say: Record<string, number> = {};
       g.sus.forEach((x, i) => {
         const grup = gruplar.get(x.parca);
         if (!grup) return;
+        const no = (say[x.h] = (say[x.h] ?? -1) + 1);
+        let [sx, sy] = x.kutu;
+        const [, , w, h] = x.kutu;
+        const goz = gozYeri.find((a) => a.s === x);
+        if (goz) {
+          const [ox, oy] = T(goz.orta);
+          sx = ox - w / 2;
+          sy = oy - h / 2;
+        }
         const dis = el('g', { transform: matris });
-        const icg = el('g', { class: 'cc-sus', style: `--i:${i}` });
-        icg.innerHTML = x.svg;
+        // dıştaki katman süsü belirtir, resmin kendisi hareket eder; gözler en son, birlikte açılır
+        const icg = el('g', { class: x.h === 'goz' ? 'cc-sus cc-sus-goz' : 'cc-sus', style: `--i:${i}` });
+        const resim = el('image', { href: x.resim, x: sx, y: sy, width: w, height: h, preserveAspectRatio: 'none', class: `cc-h cc-h-${x.h}`, style: `--n:${no}` });
+        icg.append(resim);
         dis.append(icg);
         (x.arka ? grup.arka : grup.sus).append(dis);
+        susler.push({ el: resim, h: x.h, no });
       });
     },
     dokun() {
       tepkiBas = performance.now();
+      if (azHareket()) return;
+      const dusen = Math.floor(Math.random() * susler.filter((s) => s.h === 'elma').length);
+      for (const s of susler) {
+        const t = SUS_TEPKISI[s.h]?.(s.no, dusen);
+        if (t) s.el.animate(t.kareler, { duration: t.ms, delay: t.bekle ?? 0, easing: 'ease-in-out' });
+      }
     },
     gercek(url, g = {}) {
       tepkiG.querySelector('.cc-gercek')?.remove();

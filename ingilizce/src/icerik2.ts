@@ -171,7 +171,7 @@ function kur(): Record<string, Ilerisi> {
           sayfa('ciftlik', 1, 'Kino is at the farm.', 'Kino çiftlikte.'),
           sayfa('ciftlik', 2, 'He sees a big cow.', 'Büyük bir inek görüyor.'),
           sayfa('ciftlik', 3, 'He sees a small duck.', 'Küçük bir ördek görüyor.'),
-          sayfa('ciftlik', 4, 'Goodbye, cow! Goodbye, duck!', 'Güle güle inek! Güle güle ördek!'),
+          sayfa('ciftlik', 4, 'Goodbye, cow! Goodbye, duck!', 'Güle güle, inek! Güle güle, ördek!'),
         ],
       },
     };
@@ -208,7 +208,7 @@ function kur(): Record<string, Ilerisi> {
           sayfa('renkler', 1, 'Kino has a red balloon.', "Kino'nun kırmızı bir balonu var."),
           sayfa('renkler', 2, 'Polly has a blue balloon.', "Polly'nin mavi bir balonu var."),
           sayfa('renkler', 3, 'Oh no! The red balloon is gone.', 'Eyvah! Kırmızı balon gitti.'),
-          sayfa('renkler', 4, 'Here you are, Kino. Thank you, Polly!', 'Al bakalım Kino. Teşekkürler Polly!'),
+          sayfa('renkler', 4, 'Here you are, Kino. Thank you, Polly!', 'Al bakalım, Kino. Teşekkürler, Polly!'),
         ],
       },
     };
@@ -297,7 +297,7 @@ function kur(): Record<string, Ilerisi> {
     ]);
     s.oyuncaklar = {
       a, b,
-      sohbet: { aciklama: "Polly Kino'ya, nen var diye soracak. Doğru cevaba dokun.", turlar: ayniSoru('what-do-you-have', 'What do you have?', 'Nen var?', a.ifadeler.map((x): [Gorsel, Ifade] => [x.g, x])) },
+      sohbet: { aciklama: "Polly, Kino'ya elinde ne var diye soracak. Doğru cevaba dokun.", turlar: ayniSoru('what-do-you-have', 'What do you have?', 'Elinde ne var?', a.ifadeler.map((x): [Gorsel, Ifade] => [x.g, x])) },
       kur: [
         f('oyuncaklar-k1', 'I have a big robot.', 'Büyük bir robotum var.', { k: 'robot', boy: 'big', kino: 'tut' }, [['I have', 'p'], ['a big', 'p'], ['robot', 'w:robot']]),
         f('oyuncaklar-k2', 'I have a small ball.', 'Küçük bir topum var.', { k: 'ball', boy: 'small', kino: 'tut' }, [['I have', 'p'], ['a small', 'p'], ['ball', 'w:ball']]),
@@ -310,7 +310,7 @@ function kur(): Record<string, Ilerisi> {
           sayfa('oyuncaklar', 1, 'Kino has a big box.', "Kino'nun büyük bir kutusu var."),
           sayfa('oyuncaklar', 2, 'A ball is in the box.', 'Kutuda bir top var.'),
           sayfa('oyuncaklar', 3, 'A robot is in the box.', 'Kutuda bir robot var.'),
-          sayfa('oyuncaklar', 4, "Let's play, Polly!", 'Hadi oynayalım Polly!'),
+          sayfa('oyuncaklar', 4, "Let's play, Polly!", 'Hadi oynayalım, Polly!'),
         ],
       },
     };
@@ -358,16 +358,17 @@ function kur(): Record<string, Ilerisi> {
       f('yuzum-b1', 'Close your eyes.', 'Gözlerini kapat.', o('eylem/kino-close-eyes'), [['Close', 'p'], ['your eyes', 'w:eyes']]),
       f('yuzum-b2', 'Open your mouth.', 'Ağzını aç.', o('eylem/kino-open-mouth'), [['Open', 'p'], ['your mouth', 'w:mouth']]),
       f('yuzum-b3', 'Wash your hands.', 'Ellerini yıka.', o('eylem/kino-wash-hands'), [['Wash', 'p'], ['your hands', 'w:hands']]),
-      f('yuzum-b4', 'Stamp your feet.', 'Ayaklarını yere vur.', o('eylem/kino-stamp-feet'), [['Stamp', 'p'], ['your feet', 'w:feet']], { ses: 'en/c-feet' }),
+      f('yuzum-b4', 'Stomp your feet.', 'Ayaklarını yere vur.', o('eylem/kino-stamp-feet'), [['Stomp', 'p'], ['your feet', 'w:feet']], { ses: 'en/c-feet' }),
     ]);
     s.yuzum = {
       a, b,
-      sohbet: { aciklama: 'Polly, bu ne diye soracak. Doğru cevaba dokun.', turlar: ayniSoru('what-is-it', 'What is it?', 'Bu ne?', [
+      sohbet: { aciklama: 'Polly, bu ne diye soracak. Doğru cevaba dokun.', turlar: [...ayniSoru('what-is-it', 'What is it?', 'Bu ne?', [
         [{ k: 'nose' }, f('yuzum-s1', "It's my nose.", 'Bu benim burnum.', { k: 'nose' })],
         [{ k: 'mouth' }, f('yuzum-s2', "It's my mouth.", 'Bu benim ağzım.', { k: 'mouth' })],
+      ]), ...ayniSoru('what-are-these', 'What are these?', 'Bunlar ne?', [
         [{ k: 'eyes' }, f('yuzum-s3', 'They are my eyes.', 'Bunlar benim gözlerim.', { k: 'eyes' })],
         [{ k: 'ears' }, f('yuzum-s4', 'They are my ears.', 'Bunlar benim kulaklarım.', { k: 'ears' })],
-      ]) },
+      ])] },
       kur: [a.ifadeler[0], a.ifadeler[2], b.ifadeler[0], b.ifadeler[2]],
       hikaye: {
         en: 'Good Morning, Kino', tr: 'Günaydın Kino', giris: 'Sabah olmuş, Kino uyanıyor. Bakalım neler yapacak?',
@@ -397,9 +398,12 @@ function kur(): Record<string, Ilerisi> {
     ]);
     s.kiyafetler = {
       a, b,
-      sohbet: { aciklama: 'Polly, ne renk diye soracak. Doğru cevaba dokun.', turlar: ayniSoru('what-color', 'What color is it?', 'Ne renk?', [
-        [o('renkli/hat-red'), kc('red')], [o('renkli/hat-blue'), kc('blue')], [o('renkli/socks-yellow'), kc('yellow')], [o('renkli/socks-green'), kc('green')],
-      ]) },
+      sohbet: { aciklama: 'Polly, ne renk diye soracak. Doğru cevaba dokun.', turlar: [...ayniSoru('what-color', 'What color is it?', 'Ne renk?', [
+        [o('renkli/hat-red'), kc('red')], [o('renkli/hat-blue'), kc('blue')],
+      ]), ...ayniSoru('what-color-are-they', 'What color are they?', 'Ne renk?', [
+        [o('renkli/socks-yellow'), f('kiyafetler-s3', 'They are yellow.', 'Sarı.', o('renkli/socks-yellow'))],
+        [o('renkli/socks-green'), f('kiyafetler-s4', 'They are green.', 'Yeşil.', o('renkli/socks-green'))],
+      ])] },
       kur: [
         f('kiyafetler-k1', 'I have a red hat.', 'Kırmızı bir şapkam var.', { ozel: 'renkli/hat-red', kino: 'tut' }, [['I have', 'p'], ['a red', 'w:red'], ['hat', 'w:hat']]),
         f('kiyafetler-k2', 'I have green socks.', 'Yeşil çoraplarım var.', { ozel: 'renkli/socks-green', kino: 'tut' }, [['I have', 'p'], ['green', 'w:green'], ['socks', 'w:socks']]),
@@ -411,7 +415,7 @@ function kur(): Record<string, Ilerisi> {
         sayfalar: [
           sayfa('kiyafetler', 1, "It's cold today.", 'Bugün hava soğuk.'),
           sayfa('kiyafetler', 2, 'Put on your jacket, Kino.', 'Ceketini giy Kino.'),
-          sayfa('kiyafetler', 3, 'Put on your hat, Kino.', 'Şapkanı giy Kino.'),
+          sayfa('kiyafetler', 3, 'Put on your hat, Kino.', 'Şapkanı tak Kino.'),
           sayfa('kiyafetler', 4, "Now Kino is warm. Let's play!", 'Şimdi Kino üşümüyor. Hadi oynayalım!'),
         ],
       },
@@ -512,7 +516,7 @@ function kur(): Record<string, Ilerisi> {
         sayfalar: [
           sayfa('hareketler', 1, 'Kino is running.', 'Kino koşuyor.', { ses: 'en/i-hareketler-a2' }),
           sayfa('hareketler', 2, 'Kino is eating.', 'Kino yemek yiyor.', { ses: 'en/i-hareketler-a4' }),
-          sayfa('hareketler', 3, 'Kino is drinking.', 'Kino su içiyor.'),
+          sayfa('hareketler', 3, 'Kino is drinking water.', 'Kino su içiyor.'),
           sayfa('hareketler', 4, 'Kino is sleeping. Good night, Kino!', 'Kino uyuyor. İyi geceler Kino!'),
         ],
       },
@@ -573,9 +577,9 @@ export const ilerisi = (u: Unite): Ilerisi => ILERISI[u.id];
 export const DERS_ADI: Record<DersNo, string> = {
   0: '1. ders', 1: '2. ders', 2: 'Şenlik', 3: 'Yeni cümleler', 4: 'Yeni cümleler', 5: 'Cümle şenliği', 6: 'Soru – cevap', 7: 'Cümle kur', 8: 'Hikâye',
 };
-/** Dersin adı; Çiftlik adasının ilk üç dersi hayvan dersleridir ve hayvan sayısıyla anılır (12 · 30 · 100) */
+/** Dersin adı; Çiftlik adasının ilk üç dersi hayvan dersleridir ve hayvan sayısıyla anılır (12 · 30 · 99) */
 export const dersAdi = (uniteId: string, no: number): string =>
-  uniteId === 'ciftlik' && no <= 2 ? ['12 hayvan', '30 hayvan', '100 hayvan'][no] : DERS_ADI[no as keyof typeof DERS_ADI];
+  uniteId === 'ciftlik' && no <= 2 ? ['12 hayvan', '30 hayvan', '99 hayvan'][no] : DERS_ADI[no as keyof typeof DERS_ADI];
 export const SEVIYE_ADI: Record<1 | 2 | 3, string> = { 1: 'Kelimeler', 2: 'Cümleler', 3: 'Konuşma' };
 
 // ---------------------------------------------------------------- ortak sözler (Seviye 2 ve 3)
@@ -583,6 +587,9 @@ export const SEVIYE_ADI: Record<1 | 2 | 3, string> = { 1: 'Kelimeler', 2: 'Cüml
 /** Polly'nin Seviye 2 ve 3'te kullandığı ortak sorular ve cevaplar (en/g-<ad>) */
 export const POLLY_SOZLERI2: Record<string, [metin: string, hece: number]> = {
   'what-color': ['What color is it?', 5],
+  'what-color-are-they': ['What color are they?', 5],
+  'what-are-these': ['What are these?', 3],
+  'where-is-kino': ['Where is Kino?', 4],
   'what-do-you-have': ['What do you have?', 4],
   'what-do-you-see': ['What do you see?', 4],
   'what-is-kino-doing': ['What is Kino doing?', 6],

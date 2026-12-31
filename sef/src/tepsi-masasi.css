@@ -31,14 +31,14 @@
 .tepsi-istek{position:absolute;bottom:55%;left:45%;width:39%;height:20%;display:flex;gap:.5cqw;justify-content:center;align-items:center;background:var(--sef-kumanda-fonu, #fffae8);border:.36cqh solid #423337;border-radius:3.2cqh}
 .tepsi-istek:before{content:'';position:absolute;left:-1cqw;width:1.6cqw;height:1.6cqw;background:var(--sef-kumanda-fonu, #fffae8);border-left:.36cqh solid #423337;border-bottom:.36cqh solid #423337;transform:rotate(45deg)}
 .tepsi-istek>span{height:86%;width:28%;position:relative}.tepsi-istek>.tepsi-fis-lokmasi>img,.tepsi-istek>span>img:only-child{width:100%;height:100%;object-fit:contain}.tepsi-istek i{right:0;bottom:0;width:3.4cqh;height:3.4cqh;padding:.65cqh}
-.tepsi-istek>.mk-fis{width:22%;height:54%;gap:2%;padding-left:1%;border-left:2px dashed #bd956d}
+.tepsi-istek>.mk-fis{width:22%;height:54%;gap:2%}
 .tepsi-istek>.tart-fis-rozet{width:auto;max-width:28%;height:64%}
 .tepsi-istek>.sl-desen-fisi{width:14%;height:60%}
 .tepsi-fis-lokmasi>.tart-tam-gorsel{width:94%;height:auto;aspect-ratio:1.5}
 .tepsi-tabla{position:absolute;inset:55% 6% 3%}.tepsi-altlik{width:100%;height:100%;object-fit:fill}
 .tepsi-yerler{position:absolute;inset:13% 10%;display:flex;align-items:center;justify-content:space-evenly;gap:1.5cqw}
-.tepsi-yuva{height:100%;width:32%;position:relative;display:grid;place-items:center;border-radius:3.5cqh;border:.35cqh dashed #226c5f;background:#d6f8db}
-.tepsi-yuva[data-hazir=true]{background:none;border-color:transparent;cursor:default}.tepsi-yuva>img,.tepsi-yuva>.yemek-cizimi,.tepsi-yuva>.pizza-tabak-resmi{position:relative;display:block;width:92%;height:92%;object-fit:contain}.tepsi-yuva>.yemek-cizimi>img:first-child{width:100%;height:100%}
+.tepsi-yuva{height:100%;width:32%;position:relative;display:grid;place-items:center;border-radius:3.5cqh}
+.tepsi-yuva[data-hazir=true]{cursor:default}.tepsi-yuva>img,.tepsi-yuva>.yemek-cizimi,.tepsi-yuva>.pizza-tabak-resmi{position:relative;display:block;width:92%;height:92%;object-fit:contain}.tepsi-yuva>.yemek-cizimi>img:first-child{width:100%;height:100%}
 .tepsi-yuva{grid-template:minmax(0,1fr)/minmax(0,1fr);min-width:0;min-height:0}
 .tepsi-yuva>.simit-halkasi{width:84%;height:82%;object-fit:contain}
 .tepsi-yuva[data-parca=icecek]>.tepsi-gida{width:68%;height:66%}
@@ -77,4 +77,8 @@
   @keyframes pul-oturuyor{0%{opacity:0;scale:.65}72%{opacity:1;scale:1.12}100%{opacity:1;scale:1}}
   @keyframes tepsi-uzat{0%,100%{transform:none}46%,58%{transform:translateY(-9%) scale(.95)}}
 }
+
+
+.tepsi-istek>.tepsi-fis-lokmasi.kr-kendi-fisim:only-child{width:94%;display:flex;gap:3%;align-items:center;justify-content:center;border-radius:2.2cqh;min-height:44px}
+.tepsi-istek>.tepsi-fis-lokmasi.kr-kendi-fisim>img{width:26%;height:88%;object-fit:contain;pointer-events:none}
 

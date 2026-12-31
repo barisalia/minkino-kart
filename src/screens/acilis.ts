@@ -1,46 +1,49 @@
+import { metin } from '../audio/metin';
 import { efekt, konus } from '../audio/ses';
 import { kart } from '../engine/katalog';
 import { durum } from '../engine/ilerleme';
+import { menuYasiniSec, menuYasiOku } from '../engine/menu-yas';
 import { h, svg } from '../ui/dom';
-import { IKON } from '../ui/ikonlar';
-import { minkinoLogo } from '../ui/logo';
-import { gorselUrl, kartArkasi, kartEl } from '../ui/kart';
-import { sesDugmesi, yuvarlakDugme } from '../ui/ortak';
-import { ebeveynKapisi } from './ebeveyn';
+import { CIZIM } from '../ui/ortak-dugme';
+import { kartResmi, resim } from './bil-bakalim';
+import { ingilizce } from '../dil/tercih';
+import baslikEn from '../../assets/kartlar/baslik-en.webp?url';
+import hafizaResmi from '../../assets/kartlar/hafiza.webp?url';
+import { kartCanlandir, kartEl } from '../ui/kart';
+import { anneBabaDugmesi, sesDugmesi, yuvarlakDugme } from '../ui/ortak';
+import { cevir } from '../dil';
 import type { Ekran, Uygulama } from '../uygulama';
 
 export function acilisEkrani(app: Uygulama): Ekran {
-  // asıl MINKINO logosu: Kartlar açılışının krem zemininde kenarsız temiz sürüm
-  const logo = minkinoLogo('sade');
+  // Ana menüde seçilen yaş varsa tekrar yaş sorma
+  const menuYas = menuYasiOku();
+  if (!durum.i.yas && menuYas) menuYasiniSec(menuYas);
 
-  const oyna = h('button.dugme.oyna-dugme', { 'aria-label': 'Oyna', type: 'button' }, svg(IKON.oyna));
+  const oyna = h('button.dugme.oyna-dugme', { 'aria-label': 'Oyna', type: 'button' }, svg(CIZIM.oynat));
   oyna.addEventListener('click', () => {
     efekt.secim();
     app.git(durum.i.yas ? 'temalar' : 'yas');
   });
 
-  const ebeveyn = yuvarlakDugme(IKON.ebeveyn, 'Ebeveyn köşesi', async () => {
-    if (await ebeveynKapisi(app)) app.git('ebeveyn');
-  }, 'kucuk');
+  const ebeveyn = anneBabaDugmesi(() => app.git('ebeveyn'));
 
   const sol = app.secenekler.cikis
-    ? yuvarlakDugme(IKON.geri, 'Minkino’ya dön', () => app.secenekler.cikis?.(), 'kucuk')
+    ? yuvarlakDugme(CIZIM.ev, 'Minkino’ya dön', () => app.secenekler.cikis?.(), 'kucuk')
     : ebeveyn;
 
-  // Mino'ya giriş: köşeden bakan kedi
-  const minoUrl = gorselUrl({ id: 'mino', ad: 'Mino', tema: '', tur: 'resim', gorsel: 'karakter/mino.webp' });
-  const minoGiris = h('button.mino-giris', { type: 'button', 'aria-label': 'Mino ile oyna' }, minoUrl ? h('img', { src: minoUrl, alt: '' }) : null, h('span', {}, 'Mino'));
+  const minoGiris = h('button.mino-giris.bil-yan', { type: 'button', 'aria-label': 'Mino ile oyna' },
+    h('img', { src: resim('mino'), alt: '', draggable: 'false' }));
   minoGiris.addEventListener('click', () => {
     efekt.secim();
     app.git('mino');
   });
 
-  // Yan dal: Hafıza Oyunu (sağ alt köşe; biri kapalı biri açık iki küçük kart)
+  // Türkçe sürümde ad düğmeye dahil. İngilizce sürümün kendi etiketini koru.
   const hafizaGiris = h(
-    'button.hafiza-giris',
+    ingilizce() ? 'button.hafiza-giris' : 'button.hafiza-giris.bil-yan',
     { type: 'button', 'aria-label': 'Hafıza Oyunu' },
-    h('span.hg-kartlar', {}, h('span.hg-kart.hg-arka', {}, kartArkasi()), kartEl('kedi', { sinif: 'hg-kart hg-on' })),
-    h('span.hg-ad', {}, 'Hafıza'),
+    h('img', { src: cevir(resim('hafiza'), hafizaResmi), alt: '', draggable: 'false' }),
+    ingilizce() && h('span.hg-ad', {}, 'Hafıza'),
   );
   hafizaGiris.addEventListener('click', () => {
     efekt.secim();
@@ -50,8 +53,10 @@ export function acilisEkrani(app: Uygulama): Ekran {
   // Yelpazedeki kartlar canlı: dokununca zıplar ve adı söylenir
   const yelpaze = h('div.kart-yelpaze', {}, ...(['kedi', 'elma', 'araba'] as const).map((id) => {
     const k = kartEl(id);
+    kartResmi(k);
     k.addEventListener('pointerdown', () => {
       efekt.dokunma();
+      kartCanlandir(k, 1);
       k.classList.remove('hop');
       void k.offsetWidth;
       k.classList.add('hop');
@@ -65,15 +70,17 @@ export function acilisEkrani(app: Uygulama): Ekran {
   }));
 
   const el = h(
-    'div.acilis',
+    'div.acilis.bil-ekran',
     {},
     h('div.kose-sol', {}, sol),
     h('div.kose-sag', {}, h('div.ust-grup', {}, app.secenekler.cikis ? ebeveyn : null, sesDugmesi())),
     yelpaze,
-    h('div.logo', {}, logo, h('div.logo-serit', {}, 'KARTLAR')),
+    h('div.logo', {}, h('img.logo-serit', { src: cevir(resim('baslik'), baslikEn), alt: cevir('Bil Bakalım', 'Guess It!'), draggable: 'false' })),
     h('div.acilis-alt', {}, oyna),
     minoGiris,
     hafizaGiris,
   );
+  // Yalnız menüden ilk girişte söyle. Paketlerden geri gelince yeniden başlamasın.
+  if (!app.kok.dataset.acik) void konus(metin('acilis'), { cihazSesi: false });
   return { el };
 }

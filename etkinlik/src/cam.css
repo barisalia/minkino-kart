@@ -1,0 +1,6 @@
+.cam-tuval{position:absolute;pointer-events:none}
+.cam-duvar{position:absolute;left:0;width:2720px;height:401px;background:#ffcfb9;z-index:699;pointer-events:none}
+/* Dokunulacak yer bütün camdır: kenarı beyaz ve pembe parlar. */
+.cam-cagri{position:absolute;pointer-events:none;opacity:0;z-index:690;border-radius:14px;box-shadow:inset 0 0 0 calc(var(--nokta)*4) #ff2f86,inset 0 0 0 calc(var(--nokta)*8) #fff}
+.cam-cagri.parla{animation:cam-cagri 1.1s ease-in-out}
+@keyframes cam-cagri{25%,70%{opacity:1}}

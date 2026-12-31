@@ -1,3 +1,4 @@
+import {sepet} from './sofra/siparis';
 import type { ServisKaydi } from './kayit';
 import {krepMeyveAdlari,type KrepMeyvesi,type KrepPorsiyonu,krepPorsiyonunuOku} from './krep-fisi';
 
@@ -37,15 +38,18 @@ export const mucverGarniturleri=['yogurt','dereotu','limon'] as const;
 export type AtolyeTercihi=
   |{tarifId:'sis';yuzler?:IzgaraPismesi;tur:number;tabak?:'tabak'|'tabak-sari'|'tabak-nane';lokmalar:SisSebzesi[];sos:typeof sisSoslari[number]}
   |{tarifId:'mucver';tur:number;garnitur:typeof mucverGarniturleri[number];kizarma:number;sikma?:number}
-  |{tarifId:'krep';tur:number;meyveler:KrepMeyvesi[];porsiyon?:KrepPorsiyonu};
+  |{tarifId:'krep';tur:number;sepet?:import('./sofra/tarif').Meyve[];meyveler:KrepMeyvesi[];porsiyon?:KrepPorsiyonu};
 export function tercihOku(k:AtolyeTercihi|undefined,id:YeniTarif):AtolyeTercihi|undefined{
   if(!k||typeof k!=='object'||k.tarifId!==id||!Number.isInteger(k.tur)||k.tur<0)return;
   if(k.tarifId==='sis'&&k.tur<sisFisleri.length&&Array.isArray(k.lokmalar)&&k.lokmalar.length>=1&&k.lokmalar.length<=4&&k.lokmalar.every(s=>Object.hasOwn(sisSebzeleri,s))&&sisSoslari.includes(k.sos))return {...k,yuzler:izgaraYuzleri(k.yuzler),tabak:k.tabak==='tabak-sari'||k.tabak==='tabak-nane'||k.tabak==='tabak'?k.tabak:undefined};
   if(k.tarifId==='mucver'&&k.tur<6&&mucverGarniturleri.includes(k.garnitur)&&Number.isInteger(k.kizarma)&&k.kizarma>=0&&k.kizarma<=2)return k;
-  if(k.tarifId==='krep'&&k.tur<3&&Array.isArray(k.meyveler)&&k.meyveler.length===3&&k.meyveler.every(s=>typeof s==='string'&&Object.hasOwn(krepMeyveAdlari,s)))return {...k,porsiyon:krepPorsiyonunuOku(k.porsiyon)};
+  if(k.tarifId==='krep'&&k.tur<3&&Array.isArray(k.meyveler)&&k.meyveler.length===3&&k.meyveler.every(s=>typeof s==='string'&&Object.hasOwn(krepMeyveAdlari,s)))return {...k,sepet:sepet(k.sepet),porsiyon:krepPorsiyonunuOku(k.porsiyon)};
 }
 export interface AtolyeAyar {
+  sofraMeyveleri?:import('./sofra/tarif').Meyve[];
   masa?: string;
+  /** Yemeği isteyen müşteri; üst şeritte onun yüzü durur. */
+  misafir?: Parameters<typeof import('./misafir').misafirResmi>[0];
   oncekiServis?: number;
   tekrarMakarnaSosu?:MakarnaSosu;
   tekrarTercihi?:AtolyeTercihi;

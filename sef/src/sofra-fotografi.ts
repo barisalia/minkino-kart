@@ -9,6 +9,7 @@ import type {ServisKaydi} from './kayit';
 import type {Masa,Parca,SofraAni} from './tepsi-fisleri';
 import {menuBul,tadimSonucu} from './tepsi-fisleri';
 import {misafirResmi} from './misafir';
+import {sofraYuzu} from './pisme-hatasi';
 import {tatliSunumu} from './tatli-sunumu';
 import {tatliMi} from './tatli-ekonomi';
 import {smoothieBardagi} from './smoothie/gorsel';
@@ -40,7 +41,7 @@ export function aniFotografi(ani:SofraAni,cizim:(k:ServisKaydi)=>HTMLElement){
   const menu=menuBul(ani.menuId)!;
   const resim=h('span.ani-fotografi',{'data-menu':menu.id});
   const puan=tadimSonucu(ani.masa,menu.parcalar).yildiz;
-  const portre=misafirResmi(ani.masa.teslimAlan??menu.misafir,puan===3?'tesekkur':'tadim');
+  const portre=misafirResmi(menu.misafir,sofraYuzu(ani.masa,menu.parcalar,menu.id,puan));
   const masa=h('span.ani-tepsisi');
   if(ani.masa.piknik?.esya.includes('pecete'))masa.classList.add('ani-piknik');
   for(const p of menu.parcalar){

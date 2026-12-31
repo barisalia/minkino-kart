@@ -1,3 +1,4 @@
+import dersSozleri from './ders-sekiller-sozler.json';
 // Matematik · Ceren Öğretmen dersi 2: Şekiller (yol haritası adım 4). Ders iskeletinin (ders-iskelet.ts) üstünde,
 // Sayılar dersinin kalıbıyla: her şekilde Ceren şekli tanıtır, çocuk TEK bir etkinlik yapar, alkış ve övgü; sonunda hatıra.
 // Etkinlik şekilden şekle değişir: daire ve üçgen parmakla çizilir (şeklin kenarındaki kesik izden), kare ve dikdörtgen
@@ -41,7 +42,7 @@ function kaydiOku(): SekilKaydi {
 }
 export const sekillerDersiBitti = () => kaydiOku().bitti;
 
-const ses = new DersSesi(sesAdresi, { hizli: HIZLI, okundu: (id) => window.__sekilSesleri?.push(id) });
+const ses = new DersSesi(sesAdresi, { metinler: dersSozleri, hizli: HIZLI, okundu: (id) => window.__sekilSesleri?.push(id) });
 
 export type SekillerBaglami = {
   kok: HTMLElement;
@@ -73,7 +74,7 @@ export function sekillerDersi(b: SekillerBaglami): () => void {
   if (cizim(MASALI_FON)) dunya.dataset.masa = '1';
   dunya.innerHTML =
     resimHTML(cizim(MASALI_FON) ?? cizim('sinif-sekiller'), 'cd-sinif', 'sinif-sekiller') +
-    cerenFiguru({ pozlar: POZLAR, pozResmi, agizKareleri, x: 0.005, ust: 0.4, h: 0.6 }) +
+    cerenFiguru({ pozlar: POZLAR, pozResmi, agizKareleri, x: 0.005, ust: 0.435, h: 0.6 }) +
     '<div class="ds-alan" role="group" aria-label="Şekiller"></div>';
   const ceren = dunya.querySelector<HTMLButtonElement>('.cd-ceren')!;
   const alanEl = dunya.querySelector<HTMLElement>('.ds-alan')!;
@@ -87,6 +88,7 @@ export function sekillerDersi(b: SekillerBaglami): () => void {
   b.kok.append(dunya, sira);
 
   const akis = new DersAkisi(ses, b.sesiAc, HIZLI);
+  akis.bosluk(b.kok, dunya);
   const { cerenPoz: poz, birak: cereniBirak } = cerenBagla(ceren, ses, { pozVar: (p) => !!pozResmi(p), sakin, hizli: HIZLI, kapandi: () => akis.kapandi });
   const cerenPoz = (p: Poz) => poz(p);
   const { zipla, salla, ucur } = hareketler(sakin, HIZLI);
@@ -106,8 +108,8 @@ export function sekillerDersi(b: SekillerBaglami): () => void {
     const s = d.dataset.sekil as Sekil;
     if (s === simdiki) { zipla(d); zipla(alanEl.querySelector('.ds-sekil')); return; }
     if (!kayit.biten.includes(s)) { salla(d); return; }
+    // Bitmiş şekle dokunmak süren işi bozmaz.
     zipla(d);
-    void sekilDersi(s);
   }));
 
   /** Şekil duvarda: sıradaki küçük şeklinden büyüyerek gelir. */
@@ -149,6 +151,8 @@ export function sekillerDersi(b: SekillerBaglami): () => void {
     const uc = yeni('g', 'cd-uc');
     const nabiz = yeni('g', 'cd-uc-nabiz', uc);
     for (const [r, k] of [[50, 'cd-uc-kontur'], [42, 'cd-uc-halka'], [31, 'cd-uc-ic']] as const) yeni('circle', k, nabiz).setAttribute('r', String(r));
+    // Kısa dokunuş şeklin düğmesine geçip tanıtımı baştan başlatmasın.
+    svg.addEventListener('click', (e) => e.stopPropagation());
     el.append(svg);
     el.classList.add('ciziliyor');
 
@@ -210,7 +214,8 @@ export function sekillerDersi(b: SekillerBaglami): () => void {
         const p = svgNoktasi(e), q = yol[nokta];
         if (!p || Math.hypot(p.x - q[0], p.y - q[1]) > baslamaTol) {
           // Yanlış yer yok: yeşil nokta "buradan başla" diye kıpırdar.
-          if (!sakin) nabiz.animate([{ opacity: 1 }, { opacity: 0.35 }, { opacity: 1 }], { duration: 320 });
+          if (!sakin) nabiz.animate([{ opacity: 1, scale: '1' }, { opacity: 0.6, scale: '1.35' }, { opacity: 1, scale: '1' }], { duration: 380 });
+          ornekGoster();
           return;
         }
         parmak = e.pointerId;
@@ -269,7 +274,7 @@ export function sekillerDersi(b: SekillerBaglami): () => void {
     let yanlis = 0;
     return akis.adim((bitir) => {
       const dogruEl = dugmeler[secenekler.indexOf(dogru)];
-      const bos = akis.bostaIzle(() => zipla(dogruEl, 0.3), () => 'bul_' + s);
+      const bos = akis.bostaIzle(() => zipla(dogruEl, 0.3), () => 'bul_' + s, () => ({ nereden: dogruEl }));
       let bitti = false;
       dugmeler.forEach((d) => akis.dokununca(d, () => {
         if (bitti) return;
@@ -277,13 +282,15 @@ export function sekillerDersi(b: SekillerBaglami): () => void {
         if (d !== dogruEl) {
           if (++yanlis === 1) b.zorlandi?.(s);
           salla(d);
+          bos.goster();
+          dogruEl.classList.add('ipucu');
           // Ceren önce sessizce düşünür (poz görünsün), sonra ipucunu söyler, yeniden büyüteçle arar.
           ses.sus();
           cerenPoz('dusun');
           simdikiSoz = 'ipucu_' + s;
           void akis.bekle(800, a)
             .then((devam) => (devam && !bitti ? ses.cal(simdikiSoz) : false))
-            .then(() => { if (!bitti && akis.canli(a)) { cerenPoz('buyutec'); if (yanlis >= 2) dogruEl.classList.add('ipucu'); } });
+            .then(() => { if (!bitti && akis.canli(a)) { cerenPoz('buyutec'); } });
           return;
         }
         bitti = true;
@@ -334,6 +341,8 @@ export function sekillerDersi(b: SekillerBaglami): () => void {
     simdiki = sekiller[sekiller.length - 1];
     isaretle('hatira');
     cerenPoz('alkis');
+    kayit.bitti = true;
+    sakla();
     const h = document.createElement('div');
     h.className = 'ds-hatira';
     h.innerHTML = resimHTML(cizim('hatira-sekil-kutusu'), 'ds-hatira-resim', 'hatira-sekil-kutusu');
@@ -344,10 +353,6 @@ export function sekillerDersi(b: SekillerBaglami): () => void {
     simdikiSoz = bitisSesi(sekiller);
     if (!(await akis.bekle(700, a))) return;
     if (!(await akis.konus(simdikiSoz, a))) return;
-    simdikiSoz = 'hatira';
-    if (!(await akis.konus('hatira', a))) return;
-    kayit.bitti = true;
-    sakla();
     if (!(await akis.bekle(600, a))) return;
     b.bitir();
   }

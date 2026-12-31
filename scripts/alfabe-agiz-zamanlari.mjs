@@ -18,7 +18,7 @@ const dudakKaynak = await readFile(path.join(kok, 'src/audio/dudak-mantik.ts'), 
 const { outputText } = ts.transpileModule(dudakKaynak, {
   compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
 });
-const tarayici = await chromium.launch({channel:'chrome'});
+const tarayici = await chromium.launch({channel:'chrome',args:['--mute-audio']});
 try {
   const sayfa = await tarayici.newPage();
   // Üretim çalışan bir Vite sunucusuna veya ses çıkış aygıtına bağlı değil.

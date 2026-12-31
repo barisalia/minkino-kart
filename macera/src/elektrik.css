@@ -48,11 +48,6 @@
   width: 46%;
   rotate: -18deg;
 }
-.mc-kok .el-bk-fener svg {
-  display: block;
-  width: 100%;
-  height: auto;
-}
 .mc-kok .el-bk-yazi {
   display: flex;
   flex-direction: column;
@@ -79,12 +74,6 @@
   height: auto;
   pointer-events: none;
   user-select: none;
-}
-.mc-kok .el-resim svg {
-  display: block;
-  width: 100%;
-  height: auto;
-  overflow: visible;
 }
 .mc-kok .el-sahne .mc-oge > .el-resim,
 .mc-kok .el-sahne .mc-oge > div > .el-resim {
@@ -130,13 +119,13 @@
   pointer-events: none;
   opacity: 0;
   transition-property: opacity;
-  --koyu: rgba(18, 24, 70, 0.8);
+  --koyu: rgba(24, 32, 88, 0.6);
 }
 .mc-kok .el-gece.acik {
   opacity: 1;
 }
 .mc-kok .el-gece[data-seviye='fener'] {
-  --koyu: rgba(20, 26, 74, 0.72);
+  --koyu: rgba(24, 32, 88, 0.54);
 }
 .mc-kok .el-gece[data-seviye='los'] {
   --koyu: rgba(40, 30, 80, 0.5);
@@ -159,6 +148,8 @@
   position: absolute;
   background: linear-gradient(180deg, rgba(190, 210, 255, 0.28), rgba(190, 210, 255, 0.06));
   clip-path: polygon(20% 0, 80% 0, 100% 100%, 0 100%);
+  -webkit-mask: linear-gradient(180deg, transparent, #000 45%);
+  mask: linear-gradient(180deg, transparent, #000 45%);
   mix-blend-mode: screen;
   opacity: 0.8;
 }
@@ -175,7 +166,7 @@
   margin: -100px 0 0 -120px;
   transform-origin: 50% 100%;
   clip-path: polygon(0 0, 100% 0, 58% 100%, 42% 100%);
-  background: linear-gradient(0deg, rgba(255, 240, 190, 0) 0%, rgba(255, 240, 190, 0.1) 60%, rgba(255, 240, 190, 0.02) 100%);
+  background: linear-gradient(0deg, rgba(255, 240, 190, 0) 0%, rgba(255, 240, 190, 0.1) 55%, rgba(255, 240, 190, 0) 100%);
   opacity: 0;
   transition: opacity 0.5s;
 }
@@ -183,25 +174,27 @@
   opacity: 1;
 }
 
-/* ---------------------------------------------------------------- pencere: gece göğü, karşı apartman, Can */
+/* ---------------------------------------------------------------- pencere: gece göğü, karşı apartman, Zıpzıp */
 .mc-kok .el-pencere {
   position: absolute;
   z-index: 1;
   pointer-events: none;
 }
-.mc-kok .el-pencere > svg {
+/* gece yalnız camlarda: biçimi oda çiziminden kesilmiş maske (GecePencere.camBicimi) */
+.mc-kok .el-cam {
   position: absolute;
+  overflow: hidden;
+  -webkit-mask: var(--cam) 0 0 / 100% 100% no-repeat;
+  mask: var(--cam) 0 0 / 100% 100% no-repeat;
+}
+.mc-kok .el-cam > img {
+  position: absolute;
+  display: block;
+  height: auto;
+}
+.mc-kok .el-cam > .el-gok {
   inset: 0;
   width: 100%;
-  height: 100%;
-}
-.mc-kok .el-pencere .el-yildiz {
-  animation: el-parilda 2.4s ease-in-out calc(var(--i) * -0.37s) infinite;
-  transform-box: fill-box;
-  transform-origin: center;
-}
-@keyframes el-parilda {
-  50% { opacity: 0.35; scale: 0.7; }
 }
 .mc-kok .el-pencere .el-komsu {
   opacity: 0;
@@ -210,52 +203,72 @@
 .mc-kok .el-pencere.komsular .el-komsu {
   opacity: 1;
 }
-.mc-kok .el-can-pencere {
+.mc-kok .el-dost-pencere {
   position: absolute;
-  left: var(--cx);
-  top: var(--cy);
-  width: 5.2%;
-  aspect-ratio: 0.8;
-  translate: -50% -50%;
-  border-radius: 4px;
   overflow: hidden;
-  background: #232a64;
+  border-radius: 10%;
   opacity: 0;
   transition: opacity 0.6s;
 }
-.mc-kok .el-pencere.can-var .el-can-pencere {
+.mc-kok .el-pencere.dost-var .el-dost-pencere {
   opacity: 1;
 }
-.mc-kok .el-can-isik {
+.mc-kok .el-dost-isik {
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle at 50% 40%, #ffe7a0, #f0a850);
+  /* yanan pencere çiziminin bu camı */
+  background: 61.63% 21.19% / 653.6% auto no-repeat;
 }
-/* Can uzak binada: pencerenin ardında duran bir çocuk (baş pencerenin ~1/3'ü, omuzlar ve göğsü görünür; eskiden yüzü
-   pencereyi dolduruyordu). Yakındaki Mino / Kino ile aynı düzlemde değil: boy tablosu burada uzaklıkla küçülür. */
-.mc-kok .el-can {
+/* Zıpzıp uzak binada, pencerenin ardında: baş ve göğüs görünür. Üç poz aynı ölçekte, başları aynı yerde (hepsi 624 piksellik pencereye göre). */
+.mc-kok .el-dost {
   position: absolute;
-  left: 16%;
-  width: 68%;
-  top: 27%;
+  inset: 25% 0 auto;
+  aspect-ratio: 624 / 780;
   transition: translate 0.35s cubic-bezier(0.3, 1.4, 0.5, 1), rotate 0.35s;
   transform-origin: 50% 90%;
 }
-.mc-kok .el-can-pencere.hi .el-can {
+.mc-kok .el-dost img {
+  position: absolute;
+  top: 0;
+  visibility: hidden;
+}
+.mc-kok .el-dost-dur {
+  left: 9.1%;
+  width: 72.3%;
+}
+.mc-kok .el-dost-saskin {
+  left: 9.5%;
+  width: 72.1%;
+}
+.mc-kok .el-dost-sevin {
+  left: 3.4%;
+  width: 93.4%;
+}
+.mc-kok .el-dost-pencere:not(.hi, .selam, .dustu) .el-dost-dur,
+.mc-kok .el-dost-pencere.hi .el-dost-saskin,
+.mc-kok .el-dost-pencere:is(.selam, .dustu):not(.hi) .el-dost-sevin {
+  visibility: visible;
+}
+.mc-kok .el-dost-pencere.hi .el-dost {
   rotate: -14deg;
 }
-.mc-kok .el-can-pencere.selam .el-can {
+.mc-kok .el-dost-pencere.cizili .el-dost-sevin {
+  width: 116%;
+  left: -12%;
+  top: -4%;
+}
+.mc-kok .el-dost-pencere.selam:not(.cizili) .el-dost {
   animation: el-selam 0.5s ease-in-out 3;
 }
 @keyframes el-selam {
   50% { rotate: 9deg; translate: 0 -6%; }
 }
-.mc-kok .el-can-pencere.dustu .el-can {
+.mc-kok .el-dost-pencere.dustu .el-dost {
   translate: 0 110%;
   rotate: 25deg;
   transition: translate 0.6s cubic-bezier(0.5, -0.4, 0.8, 0.6), rotate 0.6s;
 }
-.mc-kok .el-can-fener {
+.mc-kok .el-dost-fener {
   position: absolute;
   left: 50%;
   top: 40%;
@@ -267,14 +280,8 @@
   opacity: 0;
   transition: opacity 0.12s;
 }
-.mc-kok .el-can-fener.yanik {
+.mc-kok .el-dost-fener.yanik {
   opacity: 1;
-}
-.mc-kok .el-can-cerceve {
-  position: absolute;
-  inset: 0;
-  border: 2px solid #3a1210;
-  border-radius: 4px;
 }
 .mc-kok .el-bizim-isik {
   position: absolute;
@@ -312,51 +319,15 @@
 .mc-kok .el-lamba.yanik .el-lamba-hale {
   opacity: 1;
 }
-.mc-kok .el-lamba .el-lamba-sapka {
-  transition: filter 0.4s;
-  filter: brightness(0.7);
-}
-.mc-kok .el-lamba.yanik .el-lamba-sapka {
-  filter: brightness(1.08);
-}
-.mc-kok .el-lamba .el-lamba-ip {
-  transform-box: view-box;
-}
 .mc-kok .el-cekmece {
   position: absolute;
   pointer-events: none;
-}
-.mc-kok .el-cekmece-ic,
-.mc-kok .el-cekmece-on {
-  position: absolute;
-  inset: 0;
-  transition: translate 0.45s cubic-bezier(0.3, 1.3, 0.5, 1), scale 0.45s cubic-bezier(0.3, 1.3, 0.5, 1);
-}
-.mc-kok .el-cekmece svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-.mc-kok .el-cekmece-ic {
-  opacity: 0;
-  transition: opacity 0.25s;
-}
-.mc-kok .el-cekmece.acik .el-cekmece-ic {
-  opacity: 1;
-}
-.mc-kok .el-cekmece.acik .el-cekmece-on {
-  translate: 0 38%;
-  scale: 1.1;
 }
 .mc-kok .el-saksi .el-damla {
   position: absolute;
   left: 30%;
   bottom: 2%;
-  width: 7%;
-  aspect-ratio: 0.7;
-  border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%;
-  background: #8fd1ff;
-  border: 2px solid #3a1210;
+  width: 16%;
   opacity: 0;
 }
 .mc-kok .el-saksi.damliyor .el-damla {
@@ -372,30 +343,6 @@
   90% { opacity: 1; translate: 0 260%; }
   100% { opacity: 0; translate: 0 300%; }
 }
-.mc-kok .el-saat .el-sarkac {
-  transform-origin: 60px 96px;
-  transform-box: view-box;
-}
-.mc-kok .el-saat.canli .el-sarkac {
-  animation: el-sarkac 0.96s ease-in-out infinite alternate;
-}
-.mc-kok .el-saat .el-sarkac {
-  rotate: -12deg;
-}
-@keyframes el-sarkac {
-  to { rotate: 12deg; }
-}
-.mc-kok .el-saat .el-yelkovan,
-.mc-kok .el-saat .el-akrep {
-  transform-box: view-box;
-  transform-origin: 60px 58px;
-}
-.mc-kok .el-saat.canli .el-yelkovan {
-  animation: el-don 8s linear infinite;
-}
-@keyframes el-don {
-  to { rotate: 360deg; }
-}
 /* masa: okşanırken örtü dalgalanır */
 .mc-kok .el-masa > .el-resim {
   transform-origin: 50% 20%;
@@ -405,12 +352,6 @@
 .mc-kok .el-masa.el-oksanir {
   cursor: grab;
   touch-action: none;
-}
-.mc-kok .el-kup > div,
-.mc-kok .el-kup svg {
-  display: block;
-  width: 100%;
-  height: auto;
 }
 /* boyalı küp (assets/film/esya/kup-*.webp, kırpılmış): eski kod küpün 100'lük kutudaki yeri (x 5.75-94.25,
    altı 96.25); kutu, kule adımı ve gölge aynı kalır */
@@ -436,9 +377,8 @@
   width: clamp(36px, 60%, 90px);
   aspect-ratio: 1;
   translate: -50% -50%;
-  background: #ffe36e;
-  clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
-  filter: drop-shadow(0 0 8px #fff3b0);
+  background: url('../../assets/doktor/vaka/yildiz.webp') center / 100% auto no-repeat;
+  filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #fff) drop-shadow(0 0 5px #ff6fae);
   animation: el-hedef-nabiz 1s ease-in-out infinite alternate;
 }
 .mc-kok .el-hedef.bitti::after {
@@ -456,9 +396,21 @@
 .mc-kok .el-sahne .bn-kisi-gov {
   transition: scale 0.35s cubic-bezier(0.3, 1.3, 0.5, 1);
 }
-/* büzülmüş Kino (masanın altında): gövde toplanır */
-.mc-kok .el-sahne .bn-kisi.el-buzuk .bn-kisi-gov {
-  scale: 1.08 0.82;
+/* ürken Kino titrer; avlanan Mino kıçını sallar */
+.mc-kok .bn-kisi.el-korkak .bn-poz-ic,
+.mc-kok .bn-kisi.el-buzuk .bn-poz-ic {
+  animation: el-urperme 0.16s linear infinite;
+}
+@keyframes el-urperme {
+  25% { translate: 0.7% 0; }
+  75% { translate: -0.7% 0; }
+}
+.mc-kok .bn-kisi.el-pusu .bn-poz-ic {
+  animation: el-pusu 0.4s ease-in-out infinite;
+}
+@keyframes el-pusu {
+  25% { rotate: 2.5deg; translate: 1.2% 0; }
+  75% { rotate: -2.5deg; translate: -1.2% 0; }
 }
 /* çadırın içinde: görünmez (çadır onu örter) */
 .mc-kok .el-sahne .bn-kisi.el-icerde {
@@ -468,10 +420,6 @@
 .mc-kok .el-kino-ek {
   pointer-events: none;
 }
-.mc-kok .el-kino-ek.yanik .el-fener-cam {
-  fill: #fffbe0;
-}
-
 /* ---------------------------------------------------------------- balonlar (ekran katmanı) */
 .mc-kok .el-balonlar {
   position: absolute;
@@ -563,7 +511,7 @@
   left: 50%;
   top: 54%;
   width: min(92cqw, 560px, 118cqh);
-  aspect-ratio: 1.5;
+  aspect-ratio: 1400 / 900;
   translate: -50% -50%;
   scale: 0.2;
   opacity: 0;
@@ -581,14 +529,9 @@
   inset: 0;
   filter: drop-shadow(0 10px 10px rgba(0, 0, 0, 0.35));
 }
-.mc-kok .el-yakin-ic svg {
-  width: 100%;
-  height: 100%;
-  display: block;
-}
 .mc-kok .el-yakin-karanlik {
   position: absolute;
-  inset: 3% 3% 16%;
+  inset: 9% 3.5% 20%;
   border-radius: 8px;
   pointer-events: none;
   background: radial-gradient(circle at var(--hx) var(--hy), rgba(20, 20, 50, 0) 0, rgba(20, 20, 50, 0) 12%, rgba(16, 18, 52, 0.78) 26%);
@@ -605,7 +548,7 @@
   aspect-ratio: 1;
   translate: -50% -50%;
   border-radius: 50%;
-  border: 3px dashed rgba(255, 236, 160, 0.7);
+  background: radial-gradient(closest-side, rgba(255, 240, 180, 0.28), rgba(255, 240, 180, 0));
   pointer-events: none;
   transition: left 0.15s, top 0.15s, opacity 0.3s;
 }
@@ -632,9 +575,6 @@
 .mc-kok .el-yesya.bulundu {
   z-index: 3;
 }
-.mc-kok .el-yesya.yanik .el-fener-cam {
-  fill: #fffbe0;
-}
 .mc-kok .el-yesya.yanik::after {
   content: '';
   position: absolute;
@@ -646,9 +586,6 @@
   border-radius: 50%;
   background: radial-gradient(closest-side, rgba(255, 250, 210, 0.95), rgba(255, 240, 170, 0));
   animation: el-nabiz 1.4s ease-in-out infinite;
-}
-.mc-kok .el-yesya.basildi .el-fener-dugme {
-  translate: 0 3px;
 }
 @keyframes el-nabiz {
   50% { scale: 1.15; }
@@ -662,35 +599,18 @@
   bottom: 84px;
   width: 84px;
   aspect-ratio: 1;
-  border-radius: 50%;
-  border: var(--cizgi, 4px) solid var(--kontur, #3a1210);
-  background: #fff;
-  color: var(--kontur, #3a1210);
-  box-shadow: 0 6px 0 var(--kontur, #3a1210);
   display: grid;
-  place-items: center;
   touch-action: none;
   --p: 0;
   animation: el-gel 0.4s cubic-bezier(0.3, 1.5, 0.5, 1);
 }
-.mc-kok .el-kulak-dugme span {
-  width: 52%;
-  z-index: 1;
-}
-.mc-kok .el-kulak-dugme svg {
-  display: block;
-  width: 100%;
-}
 .mc-kok .el-kulak-halka {
   position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background: conic-gradient(#8ee07a calc(var(--p) * 360deg), transparent 0);
-  opacity: 0.8;
-}
-.mc-kok .el-kulak-dugme.basili {
-  translate: 0 4px;
-  box-shadow: 0 2px 0 var(--kontur, #3a1210);
+  /* halka çizimi bekledikçe tepeden başlayıp açılır */
+  inset: -10%;
+  background: url('../../assets/elektrik/kulak-halka.webp') center / contain no-repeat;
+  -webkit-mask: conic-gradient(#000 calc(var(--p) * 360deg), transparent 0);
+  mask: conic-gradient(#000 calc(var(--p) * 360deg), transparent 0);
 }
 .mc-kok .el-kulak-dugme.bitti {
   opacity: 0;
@@ -700,31 +620,33 @@
 @keyframes el-gel {
   from { scale: 0.3; opacity: 0; }
 }
-.mc-kok .el-fener-dugme {
+/* button.od-genis: ortak düğme kuralı (ortak-dugme.css) "position: relative" verir; burada ondan güçlü olmalı */
+.mc-kok button.od-genis.el-fener-dugme {
   position: absolute;
   z-index: 16;
   left: 50%;
   bottom: 70px;
   width: min(44cqw, 200px);
-  padding: 14px 18px;
   translate: -50% 0;
-  border-radius: 26px;
-  border: var(--cizgi, 4px) solid var(--kontur, #3a1210);
-  background: #2c3470;
-  box-shadow: 0 6px 0 var(--kontur, #3a1210);
   touch-action: none;
   animation: el-gel 0.4s cubic-bezier(0.3, 1.5, 0.5, 1);
 }
-.mc-kok .el-fener-dugme svg {
-  display: block;
-  width: 100%;
-  height: auto;
+/* yatay ekranda ortada durursa Kino'nun gövdesini kapatır: başparmağın yanında, sağ köşede durur */
+@media (orientation: landscape) {
+  .mc-kok button.od-genis.el-fener-dugme {
+    left: auto;
+    right: calc(max(18px, env(safe-area-inset-right)) - var(--yan-en, 0px));
+    bottom: clamp(22px, 9vh, 80px);
+    width: clamp(150px, 17vw, 210px);
+    translate: none;
+  }
+  .mc-kok .el-kulak-dugme {
+    right: calc(max(24px, env(safe-area-inset-right)) - var(--yan-en, 0px));
+    bottom: 40px;
+  }
 }
 .mc-kok .el-fener-dugme.bas {
   animation: el-bas 0.3s ease-out;
-}
-.mc-kok .el-fener-dugme.bas .el-fener-cam {
-  fill: #fffbe0;
 }
 @keyframes el-bas {
   40% { scale: 0.92; }
@@ -732,15 +654,16 @@
 
 /* ---------------------------------------------------------------- çadır */
 .mc-kok .el-yer {
-  aspect-ratio: 2.4;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(255, 238, 170, 0.75), rgba(255, 238, 170, 0.15) 70%, transparent);
-  border: 3px dashed rgba(255, 236, 160, 0.9);
   pointer-events: none;
-  animation: el-nabiz 1.4s ease-in-out infinite;
 }
-.mc-kok .el-yer.genis {
-  aspect-ratio: 3;
+.mc-kok .el-yer > img.el-resim {
+  opacity: 0.6;
+  filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #fff) drop-shadow(0 0 5px #ff6fae);
+  transform-origin: 50% 100%;
+  animation: el-yer-nabiz 1.2s ease-in-out infinite;
+}
+@keyframes el-yer-nabiz {
+  50% { opacity: 0.85; scale: 1.05; }
 }
 .mc-kok .el-yer.dolu {
   opacity: 0;
@@ -767,11 +690,6 @@
   transform-origin: 50% 100%;
   cursor: pointer;
 }
-.mc-kok .el-cadir-cizim svg {
-  display: block;
-  width: 100%;
-  height: auto;
-}
 .mc-kok .el-cadir.coktu > .el-cadir-cizim,
 .mc-kok .el-cadir.coktu > .el-isiklar,
 .mc-kok .el-cadir.coktu > .el-cadir-lamba {
@@ -787,15 +705,6 @@
   transition: opacity 0.4s;
 }
 .mc-kok .el-cadir.lamba .el-cadir-lamba {
-  opacity: 1;
-}
-.mc-kok .el-cadir .el-cadir-ic {
-  transition: opacity 0.6s;
-}
-.mc-kok .el-cadir.lamba .el-cadir-ic {
-  opacity: 0.9;
-}
-.mc-kok .el-cadir.dolu .el-cadir-ic {
   opacity: 1;
 }
 .mc-kok .el-cadir.lamba::after {
@@ -826,12 +735,12 @@
   width: 7%;
   aspect-ratio: 1;
   translate: -50% 0;
-  clip-path: polygon(50% 0, 62% 36%, 100% 38%, 70% 60%, 80% 100%, 50% 76%, 20% 100%, 30% 60%, 0 38%, 38% 36%);
-  background: #6b5a7a;
-  transition: background 0.2s, scale 0.3s cubic-bezier(0.3, 1.6, 0.5, 1);
+  background: url('../../assets/doktor/vaka/yildiz.webp') center / 130% auto no-repeat;
+  /* sönük yıldız */
+  filter: saturate(0.2) brightness(0.62);
+  transition: filter 0.2s, scale 0.3s cubic-bezier(0.3, 1.6, 0.5, 1);
 }
 .mc-kok .el-isiklar i.yanik {
-  background: #ffe36e;
   scale: 1.4;
   filter: drop-shadow(0 0 4px #fff3b0);
 }
@@ -839,46 +748,31 @@
   cursor: pointer;
   transition: rotate 0.3s, opacity 0.2s;
 }
-.mc-kok .el-mandal svg {
-  display: block;
-  width: 100%;
-  height: auto;
-}
 .mc-kok .el-mandal::after {
   content: '';
   position: absolute;
   inset: -40% -120%;
 }
-.mc-kok .el-cokuk svg {
-  display: block;
-  width: 100%;
-  height: auto;
-}
+/* battaniyenin altında dolaşan Kino'nun kabarttığı tümsek: aynı kumaş, battaniyenin arkasından yükselir */
 .mc-kok .el-tumsek {
   position: absolute;
-  left: 40%;
-  bottom: 20%;
-  width: 22%;
-  aspect-ratio: 1.6;
-  border-radius: 50% 50% 20% 20%;
-  background: radial-gradient(circle at 40% 30%, #fbd3dc, #e5859c);
-  border: 4px solid #3a1210;
-  border-bottom: 0;
+  left: 33%;
+  bottom: 70%;
+  width: 34%;
+  height: auto;
+  pointer-events: none;
 }
 .mc-kok .el-cokuk.dolasiyor .el-tumsek {
   animation: el-tumsek 1.6s ease-in-out infinite;
 }
 @keyframes el-tumsek {
-  0%, 100% { translate: -60% 0; }
-  25% { translate: 0 -12%; }
-  50% { translate: 70% 0; }
-  75% { translate: 0 -12%; }
+  0%, 100% { translate: -45% 14%; }
+  25% { translate: 0 0; }
+  50% { translate: 45% 14%; }
+  75% { translate: 0 0; }
 }
 
 /* ---------------------------------------------------------------- final: fener, ödül */
-.mc-kok .el-fener.yanik .el-fener-cam {
-  fill: #fffbe0;
-}
 .mc-kok .el-fener.yanik::after {
   content: '';
   position: absolute;
@@ -945,18 +839,12 @@
   width: 40%;
   rotate: -20deg;
 }
-.mc-kok .el-odul-fener svg {
-  display: block;
-  width: 100%;
-}
-.mc-kok .el-odul-fener .el-fener-cam {
-  fill: #fffbe0;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .mc-kok .el-bk-kino,
-  .mc-kok .el-pencere .el-yildiz,
-  .mc-kok .el-yer,
+  .mc-kok .el-yer > img.el-resim,
+  .mc-kok .bn-kisi.el-korkak .bn-poz-ic,
+  .mc-kok .bn-kisi.el-buzuk .bn-poz-ic,
+  .mc-kok .bn-kisi.el-pusu .bn-poz-ic,
   .mc-kok .el-cokuk.dolasiyor .el-tumsek {
     animation: none;
   }
@@ -967,7 +855,7 @@
 }
 @keyframes el-yildiz-goster {
   0% {
-    background: #fff6c2;
+    filter: drop-shadow(0 0 4px #fff3b0);
     scale: 1.7;
   }
   100% {
@@ -980,7 +868,7 @@
 }
 /* yatay ekranın yan dolgusu (macera.css → .mc-yan-dolgu): elektrik kesikken gece, loşta biraz açık */
 .mc-kok .mc-sahne-kok:has(.el-sahne.el-karanlik) .mc-yan-dolgu {
-  filter: blur(var(--yan-bulanik, 7px)) brightness(0.32) saturate(0.6) hue-rotate(200deg);
+  filter: blur(var(--yan-bulanik, 7px)) brightness(0.46) saturate(0.6) hue-rotate(200deg);
 }
 .mc-kok .mc-sahne-kok:has(.el-sahne.el-los) .mc-yan-dolgu {
   filter: blur(var(--yan-bulanik, 7px)) brightness(0.5) saturate(0.7) sepia(0.2);
@@ -998,11 +886,10 @@
 .mc-kok .el-kalp {
   position: absolute;
   z-index: 60;
-  width: 34px;
-  height: 30px;
-  margin: -15px 0 0 -17px;
+  width: 76px;
+  height: 76px;
+  margin: -38px 0 0 -38px;
   pointer-events: none;
-  background: no-repeat center / contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 36'%3E%3Cpath d='M20 34C8 25 2 18 2 11a9 9 0 0 1 18-3 9 9 0 0 1 18 3c0 7-6 14-18 23z' fill='%23ff6f91' stroke='%233a1210' stroke-width='3' stroke-linejoin='round'/%3E%3Cellipse cx='11' cy='10' rx='3.5' ry='2.4' fill='%23fff' opacity='.8' transform='rotate(-30 11 10)'/%3E%3C/svg%3E");
   animation: el-kalp 1.2s cubic-bezier(0.25, 0.6, 0.4, 1) forwards;
 }
 @keyframes el-kalp {
@@ -1016,31 +903,40 @@
   pointer-events: none;
   transform-origin: 50% 100%;
 }
-/* canavar silueti: koyu lacivert, yumuşak kenarlı (düz siyah leke değil); kulakları / kuyruğu kıpırdar, gözleri kırpar */
-.mc-kok .el-golge-canavar svg {
-  display: block;
-  width: 100%;
-  height: auto;
-  overflow: visible;
+/* canavar silueti (assets/elektrik/golge-*.webp): koyu lacivert, yumuşak kenarlı; gövdesi / kuyruğu kıpırdar, gözleri kırpar */
+.mc-kok .el-golge-canavar {
+  position: relative;
   transform-origin: 50% 100%;
   animation: el-golge-kipir 1.3s ease-in-out infinite;
   transition: opacity 0.45s ease, scale 0.5s cubic-bezier(0.5, 0, 0.3, 1);
 }
+.mc-kok .el-golge-canavar img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
 .mc-kok .el-golge-govde {
-  fill: #191636;
-  opacity: 0.74;
-  filter: blur(2.2px);
+  opacity: 0.86;
+  filter: blur(1.2px);
+}
+.mc-kok .el-golge-canavar .el-golge-kuyruk,
+.mc-kok .el-golge-canavar .el-golge-goz {
+  position: absolute;
+  inset: 0;
 }
 .mc-kok .el-golge-goz {
-  fill: #ffe98a;
-  transform-box: fill-box;
-  transform-origin: 50% 50%;
+  transform-origin: 50% 40.1%;
   animation: el-golge-kirp 3.2s ease-in-out infinite;
   filter: drop-shadow(0 0 3px rgba(255, 233, 138, 0.9));
 }
+.mc-kok .el-golge-goz.saat {
+  transform-origin: 50% 33.3%;
+}
+.mc-kok .el-golge-goz.kemik {
+  transform-origin: 50% 43.3%;
+}
 .mc-kok .el-golge-kuyruk {
-  transform-box: fill-box;
-  transform-origin: 50% 0;
+  transform-origin: 50% 78%;
   animation: el-golge-kuyruk 0.9s ease-in-out infinite alternate;
 }
 /* asıl eşyanın silueti: ışık sesin sahibini bulunca canavarın yerine gelir */
@@ -1054,14 +950,7 @@
   transform-origin: 50% 100%;
   transition: opacity 0.45s ease 0.1s, scale 0.5s cubic-bezier(0.3, 1.3, 0.5, 1) 0.1s;
 }
-.mc-kok .el-golge-asil svg {
-  display: block;
-  width: 100%;
-  height: auto;
-  filter: brightness(0) blur(1.2px);
-  opacity: 0.7;
-}
-.mc-kok .el-golge.donusuyor .el-golge-canavar svg {
+.mc-kok .el-golge.donusuyor .el-golge-canavar {
   opacity: 0;
   scale: 0.55 0.4;
   animation-play-state: paused;
@@ -1083,12 +972,11 @@
   to { transform: rotate(14deg); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .mc-kok .el-golge-canavar svg,
+  .mc-kok .el-golge-canavar,
   .mc-kok .el-golge-goz,
   .mc-kok .el-golge-kuyruk { animation: none; }
 }
 
-/* ---------------------------------------------------------------- Gemini eşya çizimleri (assets/elektrik; yoksa kod çizimi) */
 /* iki pozlu eşya (komodin / açık komodin, fener / pil kapağı açık fener): iki çizim aynı tuvalde üst üste; kapsayıcıdaki
    .acik açık pozu gösterir. Geçiş yok (poz anında değişir; hareketi kapsayıcının ezilme-esnemesi verir) */
 .mc-kok .el-poz-acik {
@@ -1113,11 +1001,7 @@
 .mc-kok .el-lamba {
   transform-origin: 50% 100%;
 }
-/* Gemini komodininde çekmece çizimin içinde: kod çekmecesi yalnız ipucu / bırakma kutusu olarak kalır */
-.mc-kok .el-komodin.resimli .el-cekmece > * {
-  display: none;
-}
-/* çalar saat (Gemini): ses bulununca bütün gövdesiyle tik tak zıplar (çanlar çalar gibi) */
+/* çalar saat: ses bulununca bütün gövdesiyle tik tak zıplar (çanlar çalar gibi) */
 .mc-kok .el-saat.canli > img.el-resim {
   transform-origin: 50% 100%;
   animation: el-zil 0.5s ease-in-out infinite;
@@ -1129,7 +1013,7 @@
   62% { translate: 3% -4%; scale: 1.04 0.96; }
   75% { translate: 0 0; scale: 0.97 1.04; }
 }
-/* ayaklı lamba (Gemini): sönükken çizim kararır */
+/* ayaklı lamba: sönükken çizim kararır */
 .mc-kok .el-sahne .mc-oge.el-lamba > img.el-resim {
   transition: filter 0.4s;
   filter: brightness(0.72) drop-shadow(0 5px 4px rgba(40, 25, 15, 0.2));
@@ -1154,7 +1038,7 @@
   filter: brightness(0) blur(1.2px);
   opacity: 0.7;
 }
-/* Gemini çadırı: kapısının içi gece lambasıyla sıcak sarı parlar */
+/* çadırın kapısı gece lambasıyla sıcak sarı parlar */
 .mc-kok .el-cadir-cizim {
   position: relative;
 }
@@ -1183,21 +1067,12 @@
   width: 100%;
   height: auto;
 }
-/* battaniyenin altında dolaşan Kino: tümsek battaniyenin kendi kumaşından */
-/* geniş, alçak tümsek (2K çizimde dar ve yüksek kalınca battaniyenin üstünde sap gibi duruyordu) */
-.mc-kok .el-cokuk.resimli .el-tumsek {
-  left: 32%;
-  bottom: 76%;
-  width: 36%;
-  aspect-ratio: 2.5;
-  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
-  /* ayrı özellikler: resim adresi okunamazsa bile tümsek battaniye yeşili kalır (kısa yazımda bütün arka plan düşüyordu) */
-  background: #9cc59a;
-  background-image: var(--resim);
-  background-position: 50% 40%;
-  background-size: 300% auto;
-  border: 4px solid #4a2a14;
-  border-bottom: 0;
-  /* tabanı battaniyeye kaynaşır (alt kenar çizgisiz, yumuşak) */
-  mask-image: linear-gradient(to bottom, #000 72%, transparent);
+/* Örtünün önündeki oyuncaklar çağırma sırasında dokunuşu kesmesin. */
+.mc-kok .el-sahne[data-el-gorev="cagir"] .el-kup {pointer-events:none}
+
+/* dik ekran: fener düğmesi, sayılan fenerler ve "Geldiii!" düğmesi çocukların üstünde değil, eşyaların üstündeki boş duvarda */
+@media (orientation: portrait) {
+  .mc-kok button.od-genis.el-fener-dugme { bottom: 40%; }
+  .mc-kok .el-sahne > .mc-isik-izi[role] { bottom: 53%; }
+  .mc-kok .mc-bolum[data-bolum='elektrik'] button.od-genis.mc-buyuk-dugme { margin-bottom: 36vh; }
 }

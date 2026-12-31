@@ -97,6 +97,8 @@ export class Uygulama {
     }
     yeni.el.classList.add('ekran');
     yeni.el.dataset.ekran = ad;
+    // zemin ekrana göre değişebilsin (kartlar.css: eşyalı oda / boş duvar)
+    this.kok.dataset.acik = ad;
     this.kok.append(yeni.el);
     // ilk ekran çizilince sayfanın krem geçiş perdesi açılır (src/ui/gecis.ts)
     if (!eski) sayfaAcildi(yeni.el);

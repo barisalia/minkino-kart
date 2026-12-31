@@ -1,0 +1,32 @@
+/* Meyveden Hayvan: her şey çizim; yerler meyve-hayvan.ts içinde ekrana göre hesaplanır. */
+.kres[data-alan=meyve-hayvan] .kres-sahne{width:100%;height:100%;aspect-ratio:auto}
+.kres.kres-genis-fon.kres-cift-dekor[data-alan=meyve-hayvan][data-alan] .kres-sahne{--yanpay:0px;--altpay:0px}
+.kres.kres-cift-dekor[data-alan=meyve-hayvan]::before,.kres.kres-cift-dekor[data-alan=meyve-hayvan]::after{display:none}
+.meyve-hayvan{position:absolute;inset:0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;isolation:isolate}
+.meyve-hayvan *{pointer-events:none}
+.meyve-hayvan :is([role=button],[tabindex]){outline:none}
+.mh-ortu{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+/* Eşyalar yerleri hesaplanınca görünür. */
+.meyve-hayvan:not([data-hazir])>:not(.mh-ortu){visibility:hidden}
+.mh-esya{position:absolute;left:0;top:0;transform-origin:0 0}
+.mh-katman{position:absolute;inset:0;z-index:4}.mh-katman.altta{z-index:2}
+.mh-tabak{z-index:3}.mh-tahta,.mh-tepsi{z-index:1}
+/* Arkadaş tabağın arkasında durur: tabağa konan parça onun altında kalmaz. */
+.mh-arkadas{z-index:2;transform-origin:50% 100%}.mh-arkadas img{position:absolute;inset:0;width:100%;height:100%;visibility:hidden}.mh-arkadas img.acik{visibility:visible}
+.mh-balon{z-index:5;transform-origin:78% 100%}.mh-balon img{position:absolute;inset:0;width:100%;height:100%;transform:scaleX(-1)}
+.mh-balon canvas{position:absolute;left:9%;top:6%;width:82%;height:71%;object-fit:contain}
+.mh-ust{position:absolute;inset:0;z-index:6}
+.mh-parca,.mh-golge,.mh-hat,.mh-damla{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+.mh-parca>canvas,.mh-parca>img{position:absolute;display:block}
+.mh-golge{opacity:.24}.mh-hat{opacity:0}
+.mh-golge>canvas,.mh-hat>canvas{position:absolute;display:block}
+.mh-hat.yanik{opacity:1}
+.mh-bicak{z-index:7;opacity:0}.mh-kesen-el{z-index:8}
+@media(prefers-reduced-motion:no-preference){.mh-hat.sira{animation:mh-hat 2.8s ease-in-out infinite;animation-delay:calc(var(--n)*.7s)}@keyframes mh-hat{0%,52%,100%{opacity:0}18%,34%{opacity:1}}}
+@media(prefers-reduced-motion:reduce){.mh-hat.sira{opacity:.8}}
+/* Sınıftaki köşe: tabaktaki armut çocuğa bakar. */
+.kres-tepsi.mh-sinif .mh-sinif-goz{inset:auto;width:14%;height:auto;left:29%;bottom:42%}.kres-tepsi.mh-sinif .mh-sinif-goz+.mh-sinif-goz{left:44%}
+/* Dik ekranda arkadaş tepsinin arkasında durur. */
+.mh-dik .mh-arkadas{z-index:1}.mh-dik .mh-tepsi{z-index:2}
+/* Panodaki resimde hayvan kâğıdın içinde kalır, raptiyenin altına girmez. */
+.ev-hatira.ev-ani-fotografi>.mh-hatira{position:absolute;inset:16% 8% 7%;width:84%;height:77%;max-width:none;max-height:none;object-fit:contain}

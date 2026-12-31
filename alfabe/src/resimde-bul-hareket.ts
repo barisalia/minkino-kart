@@ -31,11 +31,10 @@ export function resimHareketiniKur(stage: SVGSVGElement, raw: string, _scene: nu
   let animasyonlar: Animation[] = [];
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  return function play(index: number, bounds: DOMRect, screen: DOMRect) {
+  return function play(hedef: boolean, bounds: DOMRect, screen: DOMRect) {
     animasyonlar.forEach((a) => a.cancel()); animasyonlar = [];
     effects.replaceChildren();
     art?.querySelectorAll('.rb-parilti').forEach((el) => el.remove());
-    const hedef = index < 2;
     const sx = 960 / screen.width, sy = 540 / screen.height;
     const cx = (bounds.x + bounds.width / 2 - screen.x) * sx;
     const cy = (bounds.y + bounds.height / 2 - screen.y) * sy;

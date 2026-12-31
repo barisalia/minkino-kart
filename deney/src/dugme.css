@@ -1,0 +1,5 @@
+/* Boş canlı gövdenin üstünde kendi çizimi olan düğme (dugme.ts → govdeSinifi); basınca çizim kapakla iner.
+   Düğmenin kendisi konumlu olmalı (fixed / absolute / relative): çizim gövdenin ortasına mutlak oturur. */
+button.od-yuvarlak-yazi.dn-govdeli:not(#_) { display: block; box-sizing: border-box; padding: 0; aspect-ratio: 1; }
+button.od-yuvarlak-yazi.dn-govdeli:not(#_) > img { position: absolute; inset: 0 0 8%; margin: auto; width: 56%; height: 56%; padding: 0; object-fit: contain; pointer-events: none; }
+button.od-yuvarlak-yazi.dn-govdeli:not(#_):active > img { inset: 2% 0 0; }

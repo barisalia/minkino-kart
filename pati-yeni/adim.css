@@ -14,3 +14,5 @@
 :is(.sergi-yeri,.mini-adim).ters-adim[data-aile=kedi] .adim-kulak{--maske:url('../assets/pati-yeni/adim/kedi-1-kulak.png')}
 :is(.sergi-yeri,.mini-adim).ters-adim[data-aile=kedi] .adim-acik{--maske:url('../assets/pati-yeni/adim/kedi-1-acik.png')}
 :is(.sergi-yeri,.mini-adim).ters-adim[data-aile=kedi] .adim-cizgi{--maske:url('../assets/pati-yeni/adim/kedi-1-cizgi.png')}
+:is(.sergi-yeri,.mini-adim)[data-aile=kedi] .adim-desen{--maske:url('../assets/pati-yeni/adim/kedi-0-desen.png')}
+:is(.sergi-yeri,.mini-adim).ters-adim[data-aile=kedi] .adim-desen{--maske:url('../assets/pati-yeni/adim/kedi-1-desen.png')}

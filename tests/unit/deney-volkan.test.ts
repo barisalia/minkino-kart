@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Tezgah, bilesenleri, karisim, karisimAdlar, tur, tuttu } from '../../deney/src/volkan/karisim';
+import { Tezgah, bilesenleri, hedefSirasi, karisim, karisimAdlar, renkEkle, tahminSecenekleri, tur, tuttu, volkanKaydiTemiz, volkanSayfaGirdileri } from '../../deney/src/volkan/karisim';
 
 // Deneyler · Köpüren Renk Volkanı (Paket Deney-Y3): renk karışımı ve sirke-karbonat tepkimesinin kuralları.
 describe('renk karışımı', () => {
@@ -59,11 +59,23 @@ describe('tepkime', () => {
 });
 
 describe('yaşa göre tur', () => {
-  it('2–3 yaş serbest, karbonat hazır; 4 yaş iki ara renk; 5+ ikincisi kocaman; bir dahada hedefler değişir', () => {
+  it('2–3 yaş serbest, karbonat hazır; 4 ve 5+ iki ara renk; her oynayışta sıra döner', () => {
     expect(tur('minik')).toEqual({ hedefler: [null, null, null], karbonatHazir: true });
-    expect(tur('dort')).toEqual({ hedefler: [{ renk: 'mor' }, { renk: 'yesil' }], karbonatHazir: false });
-    expect(tur('dort', 1).hedefler).toEqual([{ renk: 'yesil' }, { renk: 'turuncu' }]);
-    expect(tur('bes')).toEqual({ hedefler: [{ renk: 'yesil' }, { renk: 'mor', boy: 3 }], karbonatHazir: false });
+    expect(tur('dort')).toEqual({ hedefler: [{ renk: 'mor' }, { renk: 'yesil' }, { renk: 'turuncu' }], karbonatHazir: false });
+    expect(tur('dort', 1).hedefler).toEqual([{ renk: 'yesil' }, { renk: 'turuncu' }, { renk: 'mor' }]);
+    expect(tur('bes')).toEqual({ hedefler: [{ renk: 'mor' }, { renk: 'yesil' }, { renk: 'turuncu' }], karbonatHazir: false });
+    // Ardışık üç oynayışta ilk hedef hep başka renk.
+    expect([0, 1, 2].map((n) => tur('bes', n).hedefler[0]!.renk)).toEqual(['mor', 'yesil', 'turuncu']);
+  });
+  it('yapılmamış renkler öne: defterde yeni sayfa açılsın', () => {
+    expect(hedefSirasi([], 0)).toEqual(['mor', 'yesil', 'turuncu']);
+    expect(hedefSirasi(['mor'], 0)).toEqual(['yesil', 'turuncu', 'mor']);
+    expect(hedefSirasi(['mor', 'yesil', 'turuncu'], 1)).toEqual(['yesil', 'turuncu', 'mor']);
+    expect(tur('bes', 0, ['mor', 'kahve']).hedefler).toEqual([{ renk: 'yesil' }, { renk: 'turuncu' }, { renk: 'mor' }]);
+  });
+  it('5+ tahmin: üç ara renk, karışık sırada, hep aynı üçü', () => {
+    for (let i = 0; i < 20; i++) expect([...tahminSecenekleri()].sort()).toEqual(['mor', 'turuncu', 'yesil']);
+    expect(tahminSecenekleri(() => 0)).not.toEqual(['mor', 'yesil', 'turuncu']);
   });
   it('hedef: renk tutmalı; kocaman hedefte üç ölçek', () => {
     expect(tuttu(null, { renk: 'kahve', boy: 1 })).toBe(true);
@@ -86,20 +98,20 @@ describe('senaryo (altı aşama)', () => {
     expect(s.hazirla('ortu')).toEqual({ tur: 'oldu', adim: 'ortu', bitti: true });
     expect(s.asama).toBe('malzeme');
   });
-  it('malzemeler: 2–3 yaşta iki, büyüklerde dört; hepsi konunca deney', () => {
-    expect(CEKMECEDE.minik).toEqual(['volkan', 'sepet']);
-    const s = new Senaryo('minik');
-    for (const a of ['onluk', 'gozluk', 'ortu'] as const) s.hazirla(a);
-    expect(s.asama).toBe('malzeme');
-    expect(s.koy('volkan')).toBe(true);
-    expect(s.koy('volkan')).toBe(false);
-    expect(s.koy('sepet')).toBe(true);
-    expect(s.asama).toBe('deney');
-  });
-  it('turlar: 1. tur hedef tutunca seçim; "kocaman" ikinci rengi üç ölçekle ister; 2. tur tutunca temizlik, sonra ödül', () => {
+  it('malzemeler: her yaşta çocuk yalnız volkanı koyar (aynı iş dört kez olmaz); gerisi kendiliğinden; volkan konunca deney', () => {
+    for (const y of ['minik', 'dort', 'bes'] as const) expect(CEKMECEDE[y]).toEqual(['volkan']);
     const s = new Senaryo('dort');
     for (const a of ['onluk', 'gozluk', 'ortu'] as const) s.hazirla(a);
-    for (const m of ['volkan', 'kolba', 'kavanoz', 'sepet'] as const) s.koy(m);
+    expect(s.asama).toBe('malzeme');
+    expect(s.koy('kolba')).toBe(false);
+    expect(s.koy('volkan')).toBe(true);
+    expect(s.koy('volkan')).toBe(false);
+    expect(s.asama).toBe('deney');
+  });
+  it('turlar: 1. tur hedef tutunca seçim; "kocaman" ikinci rengi üç ölçekle ister; 3. turda öbür seçenek gelir; sonra baloncuk şenliği, temizlik, ödül', () => {
+    const s = new Senaryo('dort');
+    for (const a of ['onluk', 'gozluk', 'ortu'] as const) s.hazirla(a);
+    s.koy('volkan');
     expect(s.hedef()).toEqual({ renk: 'mor' });
     expect(s.kopurdu(false)).toBe(false);
     expect(s.kopurdu(true)).toBe(true);
@@ -107,8 +119,14 @@ describe('senaryo (altı aşama)', () => {
     s.sec('dev');
     expect(s.hedef()).toEqual({ renk: 'yesil', boy: 3 });
     s.kopurdu(true);
+    expect(s.asama).toBe('deney');
+    expect([s.tur, s.secim]).toEqual([3, 'renk']);
+    expect(s.hedef()).toEqual({ renk: 'turuncu' });
+    s.kopurdu(true);
+    expect(s.asama).toBe('senlik');
+    expect(s.senlikBitti()).toBe(true);
     expect(s.asama).toBe('temizlik');
-    expect(s.birikinti).toHaveLength(birikintiSayisi('dort', true));
+    expect(s.birikinti).toHaveLength(birikintiSayisi('dort', false));
     for (let k = 0; k < 3; k++) for (let i = 0; i < s.birikinti.length; i++) s.sil(i);
     expect(s.asama).toBe('odul');
     s.odulAlindi();
@@ -120,9 +138,31 @@ describe('senaryo (altı aşama)', () => {
     for (const m of ['volkan', 'kolba', 'kavanoz', 'sepet'] as const) s.koy(m);
     s.kopurdu(true);
     s.sec('renk');
-    expect(s.hedef()).toEqual({ renk: 'mor', boy: 3 });
+    // Başka renk gerçekten başka renk: kocaman değil (önceden 5+ yaşta ikisi de kocaman volkandı).
+    expect(s.hedef()).toEqual({ renk: 'yesil' });
+    const d = new Senaryo('bes', 2);
+    d.tur = 2; d.secim = 'dev';
+    expect(d.hedef()).toEqual({ renk: 'mor', boy: 3 });
     const m = new Senaryo('minik');
     m.tur = 2; m.secim = 'dev';
     expect(m.hedef()).toBeNull();
+  });
+});
+
+describe('Deney Defteri: her karışım kendi sayfası', () => {
+  it('kayıt temizlenir; renk bir kez eklenir', () => {
+    expect(volkanKaydiTemiz(null)).toEqual({ oyun: 0, renkler: [] });
+    expect(volkanKaydiTemiz({ oyun: 3.7, renkler: ['mor', 'yok', 5, 'mor', 'kahve'] })).toEqual({ oyun: 3, renkler: ['mor', 'kahve'] });
+    const k = renkEkle(renkEkle({ oyun: 0, renkler: [] }, 'yesil'), 'yesil');
+    expect(k.renkler).toEqual(['yesil']);
+  });
+  it('yapılan karışımlar ilk yapılış sırasıyla dolu; ardından sıradaki ara renk boş; ana renkler sayfa açmaz', () => {
+    expect(volkanSayfaGirdileri({ oyun: 0, renkler: [] })).toEqual([]);
+    expect(volkanSayfaGirdileri({ oyun: 0, renkler: ['kirmizi', 'mavi'] })).toEqual([]);
+    const l = volkanSayfaGirdileri({ oyun: 2, renkler: ['yesil', 'kirmizi', 'kahve'] }, ['mor']);
+    expect(l.map((x) => [x.id, x.dolu])).toEqual([['volkan-mor', true], ['volkan-yesil', true], ['volkan-kahve', true], ['volkan-turuncu', false]]);
+    expect(l[0]).toMatchObject({ ad: 'Mor köpük', bilim: 'Kırmızıyla mavi karışınca mor oldu!', ses: 'df-c-volkan-mor' });
+    const hepsi = volkanSayfaGirdileri({ oyun: 5, renkler: ['turuncu', 'yesil', 'mor'] });
+    expect(hepsi.every((x) => x.dolu)).toBe(true);
   });
 });

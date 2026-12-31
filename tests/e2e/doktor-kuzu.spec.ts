@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { suruklemeyiKes, vakaAc } from './doktor-vaka';
 
 // Minik Doktor · sekizinci vaka "Kuzu'nun Sökük Dikişi" (doktor/src/vaka-kuzu/): oyuncak tamiri, iğne yok. Asıl çizimler (Paket
 // Doktor-Y8) gelene kadar geliştirme sunucusunda geçici çizimlerle (?taslak) koşar: pamuk tıkıştır, yama seç-koy-köşelerine bas,
@@ -10,7 +11,7 @@ test.beforeEach(async ({ page }, bilgi) => {
 });
 
 type Nokta = { x: number; y: number };
-type Sayim = { itilen: number; hedefPamuk: number; sepettenAlindi: boolean; yamaKondu: boolean; yapisik: number; cirt: number; kivrik: boolean; dugmeTakili: boolean; cevir: number; hedefDugme: number; dugmeBitti: boolean; solTamam: boolean; sagTamam: boolean; bagli: boolean; yun: number; hedefYun: number; geriCikti: boolean; firladi: boolean; kaydi: boolean; kivrildi: boolean };
+type Sayim = { sikilan: number; sikBekle: boolean; itilen: number; hedefPamuk: number; sepettenAlindi: boolean; yamaKondu: boolean; yapisik: number; cirt: number; kivrik: boolean; dugmeTakili: boolean; cevir: number; hedefDugme: number; dugmeBitti: boolean; solTamam: boolean; sagTamam: boolean; bagli: boolean; yun: number; hedefYun: number; geriCikti: boolean; firladi: boolean; kaydi: boolean; kivrildi: boolean };
 const H = <T>(page: Page, ad: string, ...arg: unknown[]) =>
   page.evaluate(([a, g]) => (window as unknown as { __kuzu: Record<string, (...x: unknown[]) => unknown> }).__kuzu[a](...g), [ad, arg] as [string, unknown[]]) as Promise<T>;
 const enKucukKenar = async (page: Page, sec: string) => {
@@ -28,7 +29,7 @@ test('kuzu vakası: çizimler eksikken açılmaz, ekranda hiçbir görüntü yok
   await expect(kok).toHaveAttribute('data-oyun', 'kuzu', { timeout: 30_000 });
   await expect(kok).toHaveAttribute('data-durum', /eksik|hazir/, { timeout: 30_000 });
   test.skip((await kok.getAttribute('data-durum')) === 'hazir', 'çizimler gelmiş');
-  await expect(kok.locator('img')).toHaveCount(0);
+  await expect(kok.locator('img:not(.dr-dugme)')).toHaveCount(0);
 });
 
 for (const yas of ['2-3', '4', '5+']) {
@@ -36,14 +37,7 @@ for (const yas of ['2-3', '4', '5+']) {
     test.setTimeout(180_000);
     const hatalar: string[] = [];
     page.on('pageerror', e => hatalar.push(e.message));
-    const kok = page.locator('#doktor');
-    await page.goto('./doktor/index.html?oyun=kuzu&test&yas=' + encodeURIComponent(yas));
-    await expect(kok).toHaveAttribute('data-durum', /eksik|hazir/, { timeout: 30_000 });
-    if ((await kok.getAttribute('data-durum')) === 'eksik') {
-      await page.goto('./doktor/index.html?oyun=kuzu&test&taslak&yas=' + encodeURIComponent(yas));
-      await expect(kok).toHaveAttribute('data-durum', /eksik|hazir/, { timeout: 30_000 });
-    }
-    test.skip((await kok.getAttribute('data-durum')) === 'eksik', 'çizim yok');
+    const kok = await vakaAc(page, 'kuzu', yas);
     const asamaNe = () => kok.getAttribute('data-asama');
     const asama = (a: string | RegExp, timeout = 15_000) => expect(kok).toHaveAttribute('data-asama', a, { timeout });
     const nokta = async (ad: string) => (await H<Nokta | null>(page, 'nokta', ad))!;
@@ -64,6 +58,7 @@ for (const yas of ['2-3', '4', '5+']) {
     await kok.locator('.vk-canta').click({ force: true });
     await expect(kok.locator('.vk-hub .vk-kol-dugmesi')).toBeVisible();
     expect(await enKucukKenar(page, '#doktor .vk-hub .vk-kol-dugmesi')).toBeGreaterThanOrEqual(64);
+    await expect(kok.locator('.vk-hub .vk-kol-dugmesi')).toBeVisible({ timeout: 10_000 });
     await kok.locator('.vk-hub .vk-kol-dugmesi').click({ force: true });
     await asama('tikistir');
     for (const sec of ['.kz-pamuk', '.kz-yama', '.vk-dok-aleti']) expect(await enKucukKenar(page, '#doktor ' + sec), sec).toBeGreaterThanOrEqual(64);
@@ -93,8 +88,16 @@ for (const yas of ['2-3', '4', '5+']) {
     await tut(kalp); await git(kay(sokuk, 210, 0)); await page.mouse.up();
     await expect.poll(async () => (await sayim()).kaydi, { timeout: 3000 }).toBe(true);
     await page.waitForTimeout(300);
-    await tut(kalp); await git(sokuk); await page.mouse.up();
+    if (yas === '4') {
+      await tut(kalp); await git(sokuk); await suruklemeyiKes(page);
+      expect(await asamaNe()).toBe('yama');
+    }
+    // Yanlış yere bırakmak veya vazgeçmek ilk seçimi kilitlememeli.
+    const yama = yas === '4' ? 'yildiz' : yas === '5+' ? 'pati' : 'kalp';
+    await tut(await nokta('yama-' + yama)); await git(sokuk); await page.mouse.up();
     await asama('kose');
+    expect(await sayim()).toMatchObject({ secilen: yama, yamaKondu: true });
+    await expect(kok.locator('.kz-yama-yer .vk-gorunur')).toHaveAttribute('src', new RegExp('yama-' + yama + '-yerinde'));
 
     // 4 · köşeler
     for (let i = 0; i < 4; i++) { const k = await nokta('kose' + i); await page.mouse.click(k.x, k.y); await expect.poll(async () => (await sayim()).yapisik, { timeout: 3000 }).toBe(i + 1); }
@@ -110,7 +113,7 @@ for (const yas of ['2-3', '4', '5+']) {
     await git(kb); await yavas(kb, ks, 30, 30);
     await asama('dugme', 8000); await page.mouse.up();
 
-    // 6 · düğme: yuvaya koy; önce ters çevir (fırlar), yeniden koy, saat yönünde çevir
+    // 6 · düğme: yuvaya koy; önce ters çevir (yaylanır, yuvasında kalır), saat yönünde çevir
     const goz = await nokta('goz');
     const daire = async (yon: 1 | -1, tur: number) => {
       await page.mouse.move(goz.x + 90 * olcek, goz.y); await page.mouse.down();
@@ -122,8 +125,7 @@ for (const yas of ['2-3', '4', '5+']) {
     await daire(-1, 0.6);
     await expect.poll(async () => (await sayim()).firladi, { timeout: 3000 }).toBe(true);
     await page.waitForTimeout(600);
-    await tut(await dok('Düğme göz')); await git(goz); await page.mouse.up();
-    await expect.poll(async () => (await sayim()).dugmeTakili, { timeout: 3000 }).toBe(true);
+    expect((await sayim()).dugmeTakili, 'düğme tepsiye düşmez').toBe(true);
     await daire(1, Math.ceil(S.hedefDugme / (Math.PI * 2)) + 0.3);
     await asama('kurdele', 8000);
 
@@ -144,7 +146,17 @@ for (const yas of ['2-3', '4', '5+']) {
       await expect.poll(async () => (await sayim()).yun, { timeout: 3000 }).toBe(i + 1);
     }
     await page.mouse.up();
+
+    // uzatma · Kuzu'yu karnından sık (2 / 3 / 4 kez; yüz gizli sürprizin tetiği, sıkma yeri karın)
+    await expect.poll(async () => (await sayim()).sikBekle, { timeout: 4000 }).toBe(true);
+    const sikma = { '2-3': 2, '4': 3, '5+': 4 }[yas]!;
+    const karin = await nokta('karin');
+    for (let i = 0; i < sikma; i++) { await page.mouse.move(karin.x, karin.y); await page.mouse.down(); await page.mouse.up(); await page.waitForTimeout(250); }
+    await expect.poll(async () => (await sayim()).sikilan).toBe(sikma);
     await asama('son', 20_000);
+    await expect(kok.locator('.vk-gorunur + .kz-masa-yamasi')).toHaveAttribute('src', new RegExp('yama-' + yama + '-yapisik'));
+    await expect(kok.locator('.vk-hub-serit img[src*="yama-' + yama + '.webp"]')).toBeVisible();
+    if (process.env.ADIM_FOTO) await page.screenshot({ path: process.env.ADIM_FOTO + '/' + test.info().project.name + '-kuzu-' + yama + '.png' });
     expect(hatalar).toEqual([]);
   });
 }

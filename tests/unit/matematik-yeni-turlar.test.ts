@@ -27,11 +27,11 @@ describe('Matematik · yeni turlar (Lokum, Zıpzıp, Baba)', () => {
         // Kapalı ek tur sırada görünmez (eski tur onun yerine oynamaz).
         expect(etkinSira(yol, k, (n) => n < 100)).toEqual(k === 'sekil' ? [...eski] : [...eski]);
       }
-    // Yönetici kararı: Sayı 12 / 17 / 18, Şekil 11 / 14 / 14, Ölçü 9 / 10 / 12, Fener 10 / 10 / 11 (5+ ritim ve paylaşım; 4 ve 5+ roket,
+    // 14 Aralık: 2–4 yaşta taşlı ve nedeni görünmeyen turlar kalktı (tur-sirasi.ts → KALKAN_YERLER). Önceki karar: Sayı 12 / 17 / 18, Şekil 11 / 14 / 14, Ölçü 9 / 10 / 12, Fener 10 / 10 / 11 (5+ ritim ve paylaşım; 4 ve 5+ roket,
     // kelebek; 5+ meyve grafiği; 21 Kasım; her yaşta Saklambaç ve Kaydırak Sırası, 22 Kasım). Çizimi gelmeyen tur sırada görünmez
     // (ek-turlar.ts). Kino Ailesinin Sofrası her yaşta Ölçü'de, Eş Kartları Fener'de sonda (22 Kasım sabahı).
     expect((['minik', 'dort', 'bes'] as Yol[]).map((y) => (['sayi', 'sekil', 'olcu', 'fener'] as Kose[]).map((k) => etkinSira(y, k).length)))
-      .toEqual([[12, 12, 10, 11], [17, 15, 11, 11], [18, 15, 13, 12]]);
+      .toEqual([[11, 12, 8, 9], [15, 14, 9, 9], [18, 15, 13, 12]]);
     // 2–3 yaşta parça-bütün ve gizli miktar yok; sınıflama her yaşta var. Zıpzıp ve Tahterevalli ek tur (yerinden ettikleri döndü).
     expect(Object.values(YENI_TUR.minik.sayi ?? {})).toEqual([]);
     for (const yol of YOLLAR) expect(Object.values(YENI_TUR[yol].sekil ?? {})).toContain('baba');

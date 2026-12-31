@@ -30,6 +30,9 @@ export const sayKoyKur: AdimKurucu<'saykoy'> = (b, a) => {
   const balon = soruBalonu(masa);
   const sayiSesi = (n: number) => `en/w-${SAYI_KELIMELERI[n - 1]}`;
 
+  /** Ne yapacağını bulamayan çocuğa: eksikse kaynak, tamamsa yeşil düğme, fazlaysa geri alınacak parça */
+  const goster = () => ipucuKur(() => (kilit ? null : adet < tur.adet ? kaynak : adet === tur.adet ? tamam : yuvalar[adet - 1].firstElementChild as HTMLElement), 5000, () => { yanlis ||= 1; });
+
   function turGoster() {
     tur = a.turlar[no];
     kilit = true; yanlis = 0; adet = 0;
@@ -42,8 +45,7 @@ export const sayKoyKur: AdimKurucu<'saykoy'> = (b, a) => {
     void (async () => {
       if (!(await y.soyle(tur.ifade.ses))) return;
       kilit = false;
-      // ne yapacağını bulamayan çocuğa önce kaynak, tepsi dolunca yeşil düğme gösterilir
-      ipucuKur(() => (adet === 0 ? kaynak : adet === tur.adet ? tamam : null), 5000);
+      goster();
     })();
   }
 

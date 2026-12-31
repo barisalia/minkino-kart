@@ -39,7 +39,7 @@
   display: inline-grid; place-items: center; padding: 0; flex: none;
   color: var(--hp-ink); border: 1.7px solid var(--hp-ink); border-radius: 50%; background: #e7f2d8;
 }
-.hp-pano .hp-dinle { width: 2.8rem; height: 2.8rem; background: #ffda89; box-shadow: 0 .15rem 0 #1c4d40; }
+.hp-pano .hp-dinle { width: 2.8rem; height: 2.8rem; background: #ffc5dc; box-shadow: 0 .15rem 0 #1c4d40; }
 .hp-sayac {
   margin-inline-start: auto; display: inline-flex; align-items: center; white-space: nowrap;
   font-size: clamp(.88rem, 1.7vw, 1.12rem); padding: .36rem .8rem; color: #fffbed;
@@ -64,10 +64,10 @@
 .hp-resim span { position: absolute; right: 0; bottom: 0; width: 2rem; height: 2rem; background: #fffaed; border-color: #6b796b; }
 .hp-resim span svg { width: 1.1rem; height: 1.1rem; }
 .hp-yuvalar { display: flex; justify-content: center; align-items: center; min-width: 0; gap: clamp(.2rem, .6vw, .45rem); padding-top: .6rem; }
-.hp-pano .hp-yuva { min-width: 0; flex: 1 1 0; max-width: 4.5rem; height: clamp(2.85rem, 5.7vw, 3.75rem); color: var(--hp-ink); font-size: clamp(1.12rem, 2.4vw, 1.6rem); font-weight: 600; line-height: 1; border-radius: .65rem; border: 2px dashed #849a85; background: #edf2e5; padding: 0; transition: background-color .14s, border-color .14s, transform .14s; }
-.hp-pano .hp-yuva:disabled { opacity: 1; background: #d9edc9; color: #254b3f; border: 2px solid #5e8666; }
-.hp-pano .hp-yuva.hp-hedef, .hp-pano .hp-yuva.hp-yakinda { background: #ffe0a3; border: 2px solid #94612b; transform: translateY(-2px); }
-.hp-pano .hp-yuva.hp-heceliyor { background: #ffd177; border-color: #905c28; color: var(--hp-ink); transform: translateY(-.22rem); }
+.hp-pano .hp-yuva { min-width: 0; flex: 1 1 0; max-width: 4.5rem; height: clamp(2.85rem, 5.7vw, 3.75rem); color: var(--hp-ink); font-size: clamp(1.12rem, 2.4vw, 1.6rem); font-weight: 600; line-height: 1; --yuva: clamp(16px, 4.2svh, 34px); border-radius: calc(var(--yuva) * .8); border: 3px solid transparent; border-image: url('../../assets/alfabe/yuva/harf-yuvasi.webp') 80 fill / var(--yuva) stretch; background: #fdeedb padding-box; padding: 0; transition: transform .14s; }
+.hp-pano .hp-yuva:disabled { opacity: 1; border-radius: .65rem; background: #d9edc9; color: #254b3f; border: 2px solid #5e8666; }
+.hp-pano .hp-yuva.hp-hedef, .hp-pano .hp-yuva.hp-yakinda { filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #ff5fa2) drop-shadow(0 0 4px #ff5fa2); transform: scale(1.08); }
+.hp-pano .hp-yuva.hp-heceliyor { background: #ffbfda; border-color: #843451; color: var(--hp-ink); transform: translateY(-.22rem); }
 .hp-tamam { background: #f6f7e9; }
 .hp-muhur { display: grid; place-items: center; position: absolute; right: .55rem; top: .5rem; padding: .18rem .45rem; border: 1.5px solid #406a53; border-radius: 1rem; color: #335b46; background: #e0f0d5; font-size: .82rem; line-height: 1.2; pointer-events: none; }
 .hp-muhur[hidden] { display: none; }
@@ -77,31 +77,28 @@
   background: #d8ead7; color: var(--hp-ink); border: 2px solid var(--hp-ink); border-radius: 1rem;
   box-shadow: inset 0 -.28rem 0 #a7c5a7, 0 .2rem 0 #244c40;
 }
-.hp-tas, .hp-elde {
-  --hp-tas-rengi: #ffdb82; --hp-tas-kenari: #d1a957;
+.hp-pano .hp-tas, .hp-elde {
+  --hp-tas-rengi: #ffc5dc; --hp-tas-kenari: #c8809c;
   color: #263c32; background: var(--hp-tas-rengi); border: 2px solid #344738; border-radius: .68rem;
   box-shadow: inset 0 -.2rem 0 var(--hp-tas-kenari), 0 .14rem 0 #758c74;
   touch-action: none; user-select: none; -webkit-user-select: none;
 }
 .hp-miknatislar .hp-tas, .hp-elde { min-width: clamp(3rem, 6.2vw, 4.35rem); min-height: clamp(2.9rem, 5.2vw, 3.55rem); padding: .32rem .57rem .48rem; font-size: clamp(1.35rem, 2.8vw, 2rem); font-weight: 600; line-height: 1; letter-spacing: -.015em; }
-.hp-renk-1 { --hp-tas-rengi: #a8dfcd; --hp-tas-kenari: #75b89e; }
-.hp-renk-2 { --hp-tas-rengi: #ffbf9e; --hp-tas-kenari: #d89071; }
-.hp-renk-3 { --hp-tas-rengi: #c9d9f1; --hp-tas-kenari: #96afd0; }
+.hp-tas.hp-renk-1 { --hp-tas-rengi: #a8dfcd; --hp-tas-kenari: #75b89e; }
+.hp-tas.hp-renk-2 { --hp-tas-rengi: #f8b9d1; --hp-tas-kenari: #c57697; }
+.hp-tas.hp-renk-3 { --hp-tas-rengi: #c9d9f1; --hp-tas-kenari: #96afd0; }
 .hp-tas[aria-pressed=true], .hp-tas.hp-ipucu { outline: 3px solid #216854; outline-offset: 2px; }
 .hp-tas[aria-pressed=true] { transform: translateY(-.13rem); }
 .hp-tas:disabled { visibility: hidden; }
 .hp-elde { position: fixed; pointer-events: none; z-index: 9999; transform: translate(-50%,-65%) rotate(-3deg); }
 .hp-son { display: flex; justify-content: center; gap: .6rem; margin-top: .68rem; }
 .hp-son[hidden] { display: none; }
-.hp-son button { min-height: 2.8rem; padding: .45rem 1rem; color: var(--hp-ink); font-weight: 600; background: #fff2c8; border: 2px solid var(--hp-ink); border-radius: .8rem; box-shadow: 0 .15rem 0 #244c40; }
-.hp-son button:last-child { background: #d8ead7; }
 .hp-takildi { animation: hp-oturma .29s ease-out; }
 .hp-sasirdi { animation: hp-sallan .32s ease-in-out; }
 @keyframes hp-oturma { 0%{transform:translateY(-.25rem)} 55%{transform:translateY(.1rem)} 100%{transform:translateY(0)} }
 @keyframes hp-sallan { 25%{transform:translateX(-3px)} 65%{transform:translateX(3px)} }
 @media (hover:hover) {
-  .hp-resim:hover span, .hp-dinle:hover { background: #fbe1a0; }
-  .hp-yuva:enabled:hover { border-color: #966f39; background: #fff1c6; }
+  .hp-resim:hover span, .hp-pano .hp-dinle:hover { background: #ffb4d3; }
   .hp-tas:enabled:hover { translate: 0 -2px; }
 }
 @media(max-width:660px) and (orientation:portrait) {
@@ -144,9 +141,9 @@
 .hp-baslik { min-width: 0; flex: 1; text-align: left; }
 .hp-baslik .hp-sayac { margin-top: .18rem; padding: 0; border-radius: 0; background: none; color: #e0efcc; }
 .hp-ogretmen.alf-ceren { flex: none; width: clamp(3.35rem, 7.3vw, 5.3rem); align-self: end; overflow: hidden; border-radius: 44% 44% 28% 28%; background: #d9eee0; border: 1.7px solid var(--hp-ink); }
-.hp-ogretmen.alf-ceren > img { height: 118%; top: 1%; }
+.hp-ogretmen.alf-ceren > img, .hp-ogretmen.alf-ceren .alf-ceren-ek > img { height: 118%; top: 1%; }
 .hp-yardim, .hp-kulak-ac { display: inline-flex; flex: none; align-items: center; justify-content: center; gap: .38rem; min-height: 2.8rem; padding: .35rem .8rem; max-width: 100%; color: var(--hp-ink) !important; background: #e2efca; border: 2px solid var(--hp-ink); border-radius: 1rem; font-weight: 600 !important; line-height: 1.1; }
-.hp-kulak-ac { background: #fff3d0; }
+.hp-kulak-ac { background: #c4edce; }
 .hp-sira:not(:disabled) { box-shadow: inset 0 -.2rem 0 #b2c7a9; }
 .hp-ornek { outline: 3px solid #966326; outline-offset: 3px; translate: 0 -.18rem; }
 .hp-raf { min-width: 0; }
@@ -191,7 +188,7 @@
 }
 
 .hp-tas.hp-tasiniyor { opacity: .35; }
-.hp-resim.hp-heceliyor span { background: #ffd177; border-color: #905c28; }
+.hp-resim.hp-heceliyor span { background: #ffbfda; border-color: #843451; }
 .hp-yardim:disabled { opacity: .72; }
 .hp-nesne.hp-tamam:not(:has(.hp-muhur))::after {
   content: ''; position: absolute; top: .56rem; right: .58rem; width: .62rem; height: .32rem;
@@ -202,7 +199,9 @@
   overflow: visible; margin: .35rem auto 1rem; background: none; border: 0;
 }
 .hp-ek-tur { border: 2px solid #263c32; border-radius: 1.25rem; background: #386b5c; padding: clamp(.85rem, 2.5vw, 1.8rem); box-shadow: inset 0 0 0 .35rem #d7a46b, 0 .18rem 0 #ad8558; }
-.hp-panoya-don { min-height: 2.8rem; margin: 0 0 .65rem; padding: .4rem .85rem; color: #263c32; background: #ffdb89; border: 2px solid #263c32; border-radius: .78rem; }
+.hp-panoya-don { min-height: 2.8rem; margin: 0 0 .65rem; padding: .4rem .85rem; color: #263c32; background: #a8e6bc; border: 2px solid #263c32; border-radius: .78rem; }
+.hp-panoya-don:active { background: #79d69c; }
+.hp-pano .hp-dinle:active, .hp-resim:active span { background: #ffa8c9; }
 .hp-ek-tur .hk-oyun { width: 100%; background: #fffaf0; }
 @media(max-height:510px) and (orientation:landscape) {
   .hp-miknatislar .hp-tas { min-height: 44px; }
@@ -212,10 +211,65 @@
 }
 
 .hp-pano .hp-son{gap:clamp(6px,1.2vw,16px);align-items:stretch;flex-wrap:wrap;margin:.55rem auto .15rem}
-.hp-pano .hp-son button:not([hidden]){display:flex;align-items:center;justify-content:center;gap:clamp(5px,.9vw,12px);min-height:56px;min-width:98px;padding:4px clamp(10px,1.25vw,21px);border:2px solid #21382e;border-radius:20px;box-shadow:0 3px 0 #21382e;color:#193d32;font-family:inherit;font-size:clamp(15px,1.7vw,21px);font-weight:600;line-height:1.05;touch-action:manipulation}
-.hp-pano .hp-son .hp-tekrar{background:#ffd77b}.hp-pano .hp-son .hp-bitir{background:#cdece6}.hp-pano .hp-son .hp-kulak-ac{background:#dbe9ff}.hp-pano .hp-son .hp-ileri{background:#fce4ac}
-.hp-pano .hp-son img,.hp-pano .hp-son svg{width:clamp(36px,4.8vw,56px);height:clamp(38px,6.2vh,58px);object-fit:contain;flex:none}
-.hp-pano .hp-son button:active{translate:0 2px;box-shadow:0 1px 0 #21382e}
-.hp-pano .hp-son button:focus-visible,.tr-alt .tr-ileri:focus-visible{outline:3px solid white;outline-offset:3px}
-@media(max-height:510px){.hp-pano .hp-son button:not([hidden]){min-height:47px;font-size:15px;border-radius:15px}.hp-pano .hp-son img,.hp-pano .hp-son svg{height:35px;width:37px}}
-@media(prefers-reduced-motion:no-preference) and (hover:hover){.hp-son button:hover img{transform:rotate(-5deg)}.hp-son button img{transition:transform .16s ease-out}}
+.hp-pano .hp-son .hp-tekrar{font-family:inherit;font-weight:700}
+
+/* iPad'de dokunma hedefleri (26 Kasım): telefondaki 64 px kuralları (kalite.css) iPad'e de. Taşlar 63 × 53, yuvalar 72 × 58,
+   dinle 45, "Ceren göstersin" 56 px'ti. Dar dikey telefonda (≤ 660 px) kendi küçük düzeni kalır. */
+@media (min-width: 661px) and (min-height: 511px) {
+  .hp-pano .hp-miknatislar .hp-tas { min-width: 64px; min-height: 64px; }
+  .hp-pano .hp-yuva { height: 64px; min-width: 64px; max-width: 4.6rem; }
+  .hp-pano .hp-yonerge .hp-dinle { width: 64px; height: 64px; }
+  .hp-pano .hp-yonerge .hp-dinle svg { width: 1.6rem; height: 1.6rem; }
+  .hp-pano .hp-yardim { min-height: 64px; }
+}
+
+/* 14 Aralık 2026 (düzeltme turu): sıra tek yerdedir. Sıradaki resim öne çıkar, boşluğu parlar; ötekiler bekler. Resimlerin
+   rengi kaçmıştır, her doğru heceyle geri gelir. Ceren ve dinle sağda; yazılar yerine resim konuşur. */
+.hp-resim img { filter: grayscale(calc(1 - var(--hp-renk-orani, 0))) opacity(calc(.5 + .5 * var(--hp-renk-orani, 0))); transition: filter .6s ease-out; }
+.hp-nesne { transition: opacity .3s, transform .3s; }
+.hp-nesne:not(.hp-siradaki):not(.hp-tamam) { opacity: .55; }
+.hp-nesne.hp-siradaki { box-shadow: 0 0 0 4px #fff, 0 0 0 9px #ff5fa2; transform: scale(1.02); z-index: 1; }
+.hp-pano .hp-yuva.hp-sira:not(:disabled) { filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #ff5fa2) drop-shadow(0 0 4px #ff5fa2); animation: hp-cagir 1.1s ease-in-out infinite; }
+@keyframes hp-cagir { 50% { transform: scale(1.08); } }
+.hp-pano .hp-tas.hp-ipucu { outline: 5px solid #ff5fa2; outline-offset: 3px; }
+.hp-pano .hp-baslik { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.hp-pano .hp-durum { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (orientation: landscape) and (min-height: 451px) {
+  .at-hece-oyun-alani:has(> .hp-pano) { width: calc(100% - 24px); max-width: 1240px; margin: 0 auto; }
+  .hp-pano { height: min(860px, calc(100svh - 84px)); box-sizing: border-box; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr) clamp(110px, 13vw, 160px); gap: 18px; padding: 30px; }
+  .hp-pano > .hp-yonerge { grid-area: 1 / 2 / 3 / 3; display: flex !important; flex-direction: column; justify-content: space-between; align-items: center; }
+  .hp-pano > .hp-nesneler { grid-area: 1 / 1; min-height: 0; gap: 18px; }
+  .hp-pano > .hp-raf, .hp-pano > .hp-son { grid-area: 2 / 1; margin: 0; }
+  .hp-pano .hp-nesne { min-height: 0; padding: 18px 12px 16px; }
+  .hp-pano .hp-resim { height: 100%; min-height: 0; }
+  .hp-pano .hp-resim span { display: none; }
+  .hp-pano .hp-yuvalar { gap: 8px; padding-top: 12px; }
+  .hp-pano .hp-yuva { height: clamp(68px, 11svh, 96px); max-width: 100px; font-size: clamp(26px, 3.3vw, 42px); }
+  .hp-pano .hp-miknatislar { margin: 0; min-height: clamp(110px, 19svh, 160px); gap: clamp(8px, 1.2vw, 16px); box-sizing: border-box; }
+  .hp-pano .hp-miknatislar .hp-tas, .hp-elde { min-width: clamp(70px, 8vw, 104px); min-height: clamp(72px, 12svh, 100px); font-size: clamp(28px, 3.5vw, 44px); }
+  .hp-pano .hp-yardim { order: 2; width: 100%; padding: 0; border: 0; background: none; box-shadow: none; }
+  .hp-pano .hp-yardim .hp-ogretmen.alf-ceren { width: 100%; aspect-ratio: 1; overflow: visible; }
+  .hp-pano .hp-yonerge .hp-dinle { width: 72px; height: 72px; }
+  .hp-pano .hp-son { min-height: clamp(110px, 19svh, 160px); align-items: center; }
+  .hp-pano .hp-son .hp-tekrar { min-height: 92px; }
+}
+@media (prefers-reduced-motion: reduce) { .hp-pano .hp-yuva.hp-sira:not(:disabled) { animation: none; } }
+
+/* Pano bitince Ceren solgun kalmaz; tek düğme iri durur. Telefonda da resimler yerinde kalır (bitişte taşıp düğmeyi örtüyordu). */
+.hp-pano .hp-yardim:disabled { opacity: 1; }
+.hp-pano .hp-son .hp-tekrar { font-size: clamp(20px, 2.8vw, 32px); }
+@media (orientation: landscape) and (max-height: 450px) {
+  body .hp-pano:has(.hp-son:not([hidden])) { display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr) 84px; column-gap: 10px; }
+  body .hp-pano:has(.hp-son:not([hidden])) > .hp-yonerge { grid-area: 1 / 2 / 3 / 3; display: flex !important; flex-direction: column; align-items: center; justify-content: space-between; }
+  body .hp-pano:has(.hp-son:not([hidden])) > .hp-nesneler { grid-area: 1 / 1; min-height: 0; align-items: stretch; }
+  body .hp-pano:has(.hp-son:not([hidden])) > .hp-son { grid-area: 2 / 1; margin: 6px auto 0; }
+  body .hp-pano .hp-son .hp-tekrar { min-height: 68px; }
+  body .hp-pano .hp-resim span { display: none; }
+  body .hp-pano .hp-yonerge .hp-yardim { border: 0; background: none; box-shadow: none; }
+  body .hp-pano .hp-yonerge .hp-yardim .hp-ogretmen { width: 82px; overflow: visible; }
+}
+@media (orientation: landscape) and (max-height: 450px) {
+  /* On taş tek sırada kalır; ikinci sıra resimleri eziyordu. */
+  body .hp-pano .hp-miknatislar { flex-wrap: nowrap; gap: clamp(2px, .7vw, 8px); padding-inline: 3px; }
+  body .hp-pano .hp-miknatislar .hp-tas { padding-inline: 2px; }
+}

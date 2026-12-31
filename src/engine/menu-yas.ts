@@ -14,7 +14,10 @@ export function menuYasiOku(): MenuYasi | null {
   if (YASLAR.includes(durum.i.yas as Yas)) return durum.i.yas;
   try {
     const eski = globalThis.localStorage?.getItem(ANAHTAR);
-    return eski ? ESKI_YASLAR[eski] ?? null : null;
+    if (!eski) return null;
+    // Tek yaş da ("4" ya da "4 yaş") geçerli kayıttır; bölümler yaşı bir daha sormaz.
+    const tek = /^([2-6])(?: yaş)?$/.exec(eski);
+    return ESKI_YASLAR[eski] ?? (tek ? (Number(tek[1]) as MenuYasi) : null);
   } catch {
     return null;
   }

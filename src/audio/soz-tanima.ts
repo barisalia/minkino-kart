@@ -112,7 +112,7 @@ export async function sozTanimaHazirla(dil: SozDili, o: { izinIste?: boolean } =
 export function sozDinle(o: DinleSecenek): SozDinleme {
   const sureMs = o.sureMs ?? 6000;
   if (SAHTE !== null) return sahteDinle(sureMs);
-  let durduruldu = false;
+  let durduruldu = typeof document !== 'undefined' && document.hidden;
   let durdurucu: () => void = () => {
     durduruldu = true;
   };
@@ -123,6 +123,7 @@ export function sozDinle(o: DinleSecenek): SozDinleme {
       let dinleyici: Dinleyici | undefined;
       try {
         if (o.seviye) dinleyici = await e.addListener('seviye', (v) => o.seviye?.(v.deger));
+        if (durduruldu) return { durum: 'iptal', metinler: [] };
         durdurucu = () => void e.durdur().catch(() => undefined);
         const r = await e.dinle({ dil: o.dil, ipuclari: o.ipuclari ?? [], sureMs });
         if (r.durum === 'yok') {
@@ -182,7 +183,22 @@ export function sozDinle(o: DinleSecenek): SozDinleme {
       }
     });
   })();
-  return { sonuc, durdur: () => durdurucu() };
+  const durdur = () => {
+    if (durduruldu) return;
+    durduruldu = true;
+    durdurucu();
+  };
+  const gizlendi = () => { if (document.hidden) durdur(); };
+  if (typeof window !== 'undefined') {
+    window.addEventListener('pagehide', durdur);
+    document.addEventListener('visibilitychange', gizlendi);
+    const temizle = () => {
+      window.removeEventListener('pagehide', durdur);
+      document.removeEventListener('visibilitychange', gizlendi);
+    };
+    void sonuc.then(temizle, temizle);
+  }
+  return { sonuc, durdur };
 }
 
 /** Test (`?test=1&soz=…`): kısa bir beklemeden sonra verilen sözü duyar; `soz=` boşsa sessiz */

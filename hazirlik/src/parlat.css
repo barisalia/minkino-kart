@@ -1,0 +1,14 @@
+/* Sırası gelen resmin kendi kenarından beyaz ve pembe hat çıkar, resim hafifçe büyür (parlat.ts → dokunDaveti).
+   --asil: resmin kendi süzgeci varsa (gölge gibi) korunur. */
+.parlak-davet .hat-parla{animation:hat-isik 1.5s ease-in-out}
+@keyframes hat-isik{
+  0%,100%{scale:1;filter:var(--asil,brightness(1)) drop-shadow(0 0 0 #fff0)}
+  22%,68%{scale:1.05;filter:var(--asil,brightness(1)) drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff) drop-shadow(0 0 5px #ff5fa2) drop-shadow(0 0 10px #ff5fa2)}
+}
+/* Dokuz parçalı geniş düğme büyürken parça sınırları seçiliyor: yalnız hattı parlar. Az harekette de büyüme yok. */
+.parlak-davet .od-genis.hat-parla{animation-name:hat-isik-duz}
+@media(prefers-reduced-motion:reduce){.parlak-davet .hat-parla{animation-name:hat-isik-duz}}
+@keyframes hat-isik-duz{
+  0%,100%{filter:var(--asil,brightness(1)) drop-shadow(0 0 0 #fff0)}
+  22%,68%{filter:var(--asil,brightness(1)) drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff) drop-shadow(0 0 5px #ff5fa2) drop-shadow(0 0 10px #ff5fa2)}
+}

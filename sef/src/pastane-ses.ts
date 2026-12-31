@@ -19,7 +19,6 @@ export function pastaneSesleri(sahne:HTMLElement,sesli:()=>boolean){
     if(dugme.matches('.kek-kase')){efekt.dalga();return;}
     if(dugme.matches('.tart-krema-yay')){efekt.ovala();return;}
     if(dugme.matches('.dk-yuzey')){karistirmaSesi(false);return;}
-    if(dugme.matches('.mk-hedef')&&dugme.closest('[data-adim="3"]')){efekt.vicik();return;}
     if(dugme.matches('.ta-baski,.kb-bas')){if(dugme.dataset.is==='dok')efekt.dalga();else efekt.pof();return;}
     if(dugme.matches('.kb-editor')){efekt.vicik();return;}
     if(dugme.matches('.ta-iz-alani')){

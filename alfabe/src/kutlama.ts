@@ -54,7 +54,7 @@ export function kutlamaKur(kap: HTMLElement, ayar: KutlamaAyari): () => void {
     '<img class="ku-kupa" src="' + kupa + '" alt="" draggable="false"></div>' +
     '<div class="ku-belge" hidden><div class="ku-kagit"><img src="' + sertifika + '" alt="" draggable="false">' +
     '<div class="ku-yazi"><small>Ceren Öğretmen’le Türkçe</small><strong>' + (harfler ? '29 harfi öğrendim!' : 'Bütün hece anahtarlarını topladım!') +
-    '</strong><span>' + tarih + '</span></div></div><button type="button" class="at-basla ku-don">' + ayar.donusYazisi + '</button></div>';
+    '</strong><span>' + tarih + '</span></div></div><button type="button" class="at-basla od-genis ku-don">' + ayar.donusYazisi + '</button></div>';
   kap.append(sahne);
   const pano = sahne.querySelector<HTMLElement>('.ku-pano')!, oda = sahne.querySelector<HTMLElement>('.ku-oda')!;
   pano.style.setProperty('--sutun', String(harfler ? 6 : 5));
@@ -91,7 +91,7 @@ export function kutlamaKur(kap: HTMLElement, ayar: KutlamaAyari): () => void {
       konfetiKareleri.forEach((src, n) => an.sonra(n * 150, () => { k.src = src; }));
       an.hareket(k, [{ transform: 'translate(-50%,-50%) scale(.3)', opacity: 1 }, { transform: 'translate(-50%,-50%) scale(1)', opacity: 1, offset: .55 },
         { transform: 'translate(-50%,-40%) scale(1.08)', opacity: 0 }], { duration: 900, easing: 'ease-out', fill: 'forwards' }).finished.then(() => an.kaldir(k), () => {});
-      isikSac(an, oda, x * r.width, y * r.height, { adet: 7, uzaklik: r.height * .14, boy: Math.max(18, r.height * .045) });
+      isikSac(an, oda, x * r.width, y * r.height, { uzaklik: r.height * .14, boy: Math.max(18, r.height * .045) });
     });
     an.hareket(sahne.querySelector('.ku-kupa')!, [{ transform: 'translateY(60%) scale(.6)', opacity: 0 }, { transform: 'translateY(-8%) scale(1.06)', opacity: 1, offset: .65 },
       { transform: 'none', opacity: 1 }], { duration: 640, delay: 200, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'both' });

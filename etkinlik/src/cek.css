@@ -1,0 +1,9 @@
+/* Görünmeyen duruş silinmez, yoksa ilk göründüğünde takılır. */
+.sahne[data-cek] .kisi>img[style*="opacity: 0;"]{opacity:.0015!important}
+/* Topraktan çıkan her şey: toprağın düz tabanından aşağısı görünmez. */
+.cek-yer{position:absolute;width:0;height:0;clip-path:inset(-2400px -2400px 5px -2400px)}
+.cek-yer.cikti{clip-path:none}
+.cek-yer>div,.cek-yer>div>img,.cek-yer>img{position:absolute}
+.cek-yer>div{left:0;top:0;width:0;height:0}
+/* Kino'nun kolu gövdesiyle birlikte oynar, tek parça görünsün. */
+.cek-kol>img{animation:none!important}

@@ -62,15 +62,6 @@ const PIPET = `<svg class="ms-bd-pipet" viewBox="0 0 40 110" aria-hidden="true">
 </svg>`;
 
 /** Düğme ikonu: pipetli portakal suyu bardağı */
-export const BARDAK_IKON = `<svg viewBox="0 0 48 48" aria-hidden="true">
-  <path d="M30 14 L34 3 L40 5" fill="none" stroke="${K}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M30 14 L34 3 L40 5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M9 12 L13 42 Q13.5 45 17 45 H31 Q34.5 45 35 42 L39 12 Z" fill="#fff" stroke="${K}" stroke-width="4" stroke-linejoin="round"/>
-  <path d="M11.4 22 L13.6 41.5 Q14 43 16.6 43 H31.4 Q34 43 34.4 41.5 L36.6 22 Z" fill="#ff8a2b"/>
-  <path d="M15 17 L17 38" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"/>
-  <circle cx="36" cy="12" r="6" fill="#ffc72c" stroke="${K}" stroke-width="3.5"/>
-</svg>`;
-
 let tanimlarEklendi = false;
 function tanimlariEkle() {
   if (tanimlarEklendi || typeof document === 'undefined') return;

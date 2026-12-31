@@ -1,0 +1,12 @@
+/* Poz baştan görünmeden bekler; ilk takılışında dost bir an bile kaybolmaz. */
+.kukla .kukla-ic>.saka-pozu{opacity:0;aspect-ratio:1;height:auto;max-width:none;pointer-events:none}
+.kukla-ic>.ucan-kus{position:absolute;width:106%;left:-4.6%;top:7%;filter:var(--post,none)}
+.kukla-ic>.ucan-kus>img{position:absolute;inset:0;width:100%;height:100%;z-index:1}
+.ucan-kus::before,.ucan-kus::after{content:"";position:absolute;top:12.5%;width:41.666667%;height:70.833333%;background:var(--kanat) var(--sutun) var(--satir)/400% 300% no-repeat}
+.ucan-kus::before{left:0}
+.ucan-kus::after{right:0;transform:scaleX(-1)}
+/* Tepesiz kuşların başı oturan hâliyle aynı yerde kalsın. */
+[data-model=kus-2] .ucan-kus{left:-10.6%;top:-1%}[data-model=kus-5] .ucan-kus{left:-7.6%;top:-1%}[data-model=kus-6] .ucan-kus{left:-7.6%;top:2%}
+.kukla-ic>.top-kirpi{width:72%;left:14%;top:25.2%}
+.sakada .kukla .kukla-ic>.saka-pozu{opacity:1}
+.sakada .kukla .kukla-ic>:not(.saka-pozu),.sakada :is(.giyili,.takili-papyon,.sapka-yeri){visibility:hidden!important}

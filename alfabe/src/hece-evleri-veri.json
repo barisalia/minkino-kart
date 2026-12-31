@@ -34,9 +34,9 @@
   ],
   "sozler": {
     "ev-kart": "Hece evleri! Harfi kapıya götür, heceyi birlikte okuyalım.",
-    "ev-giris": "[warmly] Hece evlerine hoş geldin! Bu evlerde sesli harfler oturuyor. Bir harf seç, kapıları birlikte çalalım.",
+    "ev-giris": "[warmly] Hece evlerine hoş geldin! Kapıları çalalım, anahtarı kazanalım. Parlayan harfe dokun.",
     "ev-goster": "Önce ben göstereyim. Harf kapıyı çalınca iki harf birlikte okunur. Dinle!",
-    "ev-birlikte": "Şimdi sıra sende. Harfi bir kapıya götür.",
+    "ev-birlikte": "Şimdi sıra sende. Parlayan kapıya dokun!",
     "ev-devam-1": "Bir kapı daha çal!",
     "ev-devam-2": "Hadi, başka bir kapıyı çal!",
     "ev-sen": "Kapılar kapandı. Ben bir hece söyleyeceğim, sen kapısını bul.",
@@ -46,7 +46,7 @@
     "ev-dogru-1": "[happy] Buldun!",
     "ev-dogru-2": "[happy] Aferin, tam o kapı!",
     "ev-dogru-3": "[excited] Harika! Doğru kapıyı çaldın.",
-    "ev-baska": "Bu kapıda başka bir hece var. Bir daha dinle.",
+    "ev-baska": "Bu kapı değil. Sallanan kapıyı çal!",
     "ev-ipucu": "Sallanan kapıyı dene.",
     "ev-bitis": "[excited] Bütün heceleri okudun! Bu anahtar artık senin.",
     "ev-hepsi": "[happy] Bütün anahtarları topladın! Artık heceleri okuyabiliyorsun."

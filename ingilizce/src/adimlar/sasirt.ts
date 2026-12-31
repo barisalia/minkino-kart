@@ -40,9 +40,9 @@ export const sasirtKur: AdimKurucu<'sasirt'> = (b, a) => {
     if (TEST_MODU) oylar.dataset.hedef = saka() ? 'hayir' : 'evet';
     // Polly gösterip söyler (şakada kıkırdar gibi göz kırpan "selam" hareketiyle)
     void hareket('polly', 'selam');
-    if (!(await y.soyle(`en/y-${t.soylenen.id}`))) return;
     kilit = false;
-    ipucuKur(() => (yanlis >= 1 ? dogruDugme() : null), 5000);
+    if (!(await y.soyle(`en/y-${t.soylenen.id}`)) || kilit || tur() !== t) return;
+    ipucuKur(() => dogruDugme(), 5000, () => { yanlis ||= 1; });
   }
 
   async function oyVer(evetDedi: boolean) {

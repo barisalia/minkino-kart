@@ -1,0 +1,36 @@
+/* Minik Doktor · serbest muayene (dev doktor çantası). Görüntünün kendisi Astra'nın çizimleri; burada yalnız yerleşim ve CSS
+   etkileri (seçili portrenin halkası, boşalan bölme, elde tutulan aletin gölgesi). */
+#doktor[data-oyun="serbest"] { position: fixed; inset: 0; overflow: hidden; overflow: clip; background: #e9dcff; touch-action: none; user-select: none; -webkit-user-select: none; }
+@media (orientation: portrait) and (max-width: 600px) { #doktor[data-oyun="serbest"] { visibility: hidden; } }
+
+.sb-hasta { z-index: 10; transform-origin: 50% 100%; pointer-events: none; }
+.sb-ufaklar { z-index: 11; pointer-events: none; }
+.sb-carsaf { z-index: 12; pointer-events: none; }
+.sb-kino { z-index: 13; pointer-events: none; transform-origin: 50% 100%; }
+.sb-canta { z-index: 20; }
+.sb-hasta-dugme { z-index: 21; border-radius: 40%; }
+.sb-bolme { z-index: 22; border-radius: 24px; transition: opacity .12s ease-out; }
+.sb-bolme img { object-fit: contain; }
+.sb-bolme.sb-bos { opacity: 0; }
+.sb-portre { z-index: 22; border-radius: 50%; transition: scale .18s ease-out; }
+.sb-portre.sb-secili { scale: 1.12; filter: drop-shadow(3px 0 0 #ff5fa2) drop-shadow(-3px 0 0 #ff5fa2) drop-shadow(0 3px 0 #ff5fa2) drop-shadow(0 -3px 0 #ff5fa2); }
+.sb-tutulan { z-index: 40; pointer-events: none; filter: drop-shadow(0 18px 14px rgba(70, 40, 90, .28)); }
+.sb-etki { z-index: 50; pointer-events: none; }
+.sb-ufak, .sb-kabarcik, .sb-bant, .sb-kalp { pointer-events: none; }
+
+@media (prefers-reduced-motion: reduce) { .sb-portre { transition: none; } }
+
+/* Telefon kipi (sahne.ts portreYerlestir): sol üstte şimdiki hastanın iri portresi; dokununca yedi arkadaş iri portrelerle açılır */
+.sb-secici-dugme { position: absolute; z-index: 40; left: calc(env(safe-area-inset-left, 0px) + 14px); top: calc(env(safe-area-inset-top, 0px) + 92px);
+  width: 88px; height: 88px; padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  filter: drop-shadow(3px 0 0 #ff5fa2) drop-shadow(-3px 0 0 #ff5fa2) drop-shadow(0 3px 0 #ff5fa2) drop-shadow(0 -3px 0 #ff5fa2) drop-shadow(0 3px 0 rgba(60, 30, 80, .25)); animation: sb-nabiz 2.6s ease-in-out infinite; }
+.sb-secici-dugme img { width: 100%; height: 100%; pointer-events: none; }
+.sb-secici-dugme[hidden], .sb-secici[hidden], .sb-portre[hidden] { display: none; }
+@keyframes sb-nabiz { 0%, 100% { scale: 1; } 50% { scale: 1.06; } }
+.sb-secici { position: absolute; inset: 0; z-index: 60; display: flex; flex-direction: column; justify-content: center; gap: 16px; background: rgba(60, 30, 80, .42); }
+.sb-secici-sira { display: flex; justify-content: center; gap: 20px; }
+.sb-secici-portre { width: 96px; height: 96px; padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  filter: drop-shadow(0 4px 0 rgba(40, 20, 60, .3)); transition: scale .15s ease-out; }
+.sb-secici-portre img { width: 100%; height: 100%; pointer-events: none; }
+.sb-secici-portre.sb-secili { scale: 1.08; filter: drop-shadow(3px 0 0 #ff5fa2) drop-shadow(-3px 0 0 #ff5fa2) drop-shadow(0 3px 0 #ff5fa2) drop-shadow(0 -3px 0 #ff5fa2); }
+@media (prefers-reduced-motion: reduce) { .sb-secici-dugme { animation: none; } .sb-secici-portre { transition: none; } }

@@ -1,3 +1,4 @@
+import { cevir } from '../../src/dil/tercih';
 import type { Nokta } from './defter';
 import { yazilar, yolNoktalari } from './yazi-yollari';
 
@@ -11,7 +12,7 @@ export interface LimonKarti {
 export const bosLimon=():LimonKarti=>({meyve:'armut',asama:'kapali',yardim:false,izler:{'2':[],L:[],A:[]}});
 export const meyveKarti=(k:LimonKarti)=>k.meyve==='limon'
   ?{isim:'Limon',sanat:'meyve-5',harf:'L',ses:'limon',harfSesi:'le'} as const
-  :{isim:'Armut',sanat:'sergi-armut',harf:'A',ses:'armut_karti',harfSesi:'a'} as const;
+  :{isim:cevir('Armut','Apple'),sanat:cevir('sergi-armut','sergi-elma'),harf:'A',ses:'armut_karti',harfSesi:'a'} as const;
 export function limonuOku(a?:Partial<LimonKarti>){
   const k=bosLimon();if(!a)return k;
   if(a.asama==='sayi'||a.asama==='harf'||a.asama==='bitti')k.asama=a.asama;

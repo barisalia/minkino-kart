@@ -1,0 +1,119 @@
+/* Pazar'ın düğmeleri Astra'nın ortak takımından (assets/ortak/dugme): gövde, kontur ve gölge çizimdedir; kodla çizilen hap,
+   parlama ve gölge kalkar. Yuvarlak düğmelerin zeminini src/ui/ortak-dugme.css kaldırır. */
+.pz-kok .ust-cubuk > button.yuvarlak { width: 76px; height: 76px; }
+.pz-kok .pz-baslik > button.yuvarlak { width: 60px; height: 60px; flex: 0 0 auto; }
+
+/* tek işli düğme: yazısız yuvarlak (Oyna, Ver, Bir daha, Çıkış) */
+.pz-kok button.pz-yuvarlak {
+  width: 92px; height: 92px; min-width: 0; min-height: 0 !important; max-width: none; padding: 0;
+  background: none; border: 0; box-shadow: none; font-size: 1rem;
+}
+.pz-kok button.pz-yuvarlak::before, .pz-kok button.pz-yuvarlak::after,
+.pz-kok button.pz-genis::before, .pz-kok button.pz-genis::after { display: none; }
+.pz-kok button.pz-yuvarlak > .ikon { width: 100%; height: 100%; font-size: 1rem; }
+.pz-kok button.pz-yuvarlak:active, .pz-kok button.pz-genis:active { transform: scale(.94); box-shadow: none; }
+.pz-kok .pz-acilis button.pz-oyna { width: clamp(134px, 20vw, 192px); height: clamp(134px, 20vw, 192px); animation: pz-oyna-cagir 2.4s ease-in-out infinite; }
+@keyframes pz-oyna-cagir { 0%, 62%, 100% { scale: 1; } 76% { scale: 1.07; } 88% { scale: .985; } }
+/* Açılışta yan oyunlar (Meyve Suyu, Tart): Oynat'ın altında iki sade çizimli yuvarlak simge (İSTEK 18) */
+.pz-kok .pz-acilis-yan-ikonlar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(14px, 2.2vw, 24px);
+}
+.pz-kok button.pz-yan-ikon {
+  width: clamp(72px, 9.5vw, 94px);
+  height: clamp(72px, 9.5vw, 94px);
+  min-width: 64px;
+  min-height: 64px !important;
+  padding: 12px;
+  border-radius: 50%;
+  border: 3.5px solid #111;
+  background: #fff4f8;
+  box-shadow: inset 0 0 0 4px #ff7eb6, 0 5px 0 #111;
+  display: inline-grid;
+  place-items: center;
+  transition: transform 0.12s ease;
+}
+.pz-kok button.pz-yan-ikon::before,
+.pz-kok button.pz-yan-ikon::after { display: none; }
+.pz-kok button.pz-yan-ikon:active { transform: translateY(3px) scale(0.94); box-shadow: inset 0 0 0 4px #ff7eb6, 0 2px 0 #111; }
+.pz-kok button.pz-yan-ikon > .pz-resim { width: 88%; height: 88%; object-fit: contain; }
+/* Açılışta Mino tezgâhta büyür (yüzü ve patileri sahnenin yıldızı olur); tentenin hemen altında temiz hizalanır */
+.pz-kok .pz-acilis .pz-stand .pz-mino {
+  left: 27%;
+  bottom: 31%;
+  width: 46%;
+}
+.pz-kok button.pz-yuvarlak.pz-ver-hazir, .pz-kok button.pz-yuvarlak.tb-hazir, .pz-kok button.pz-genis.pz-ver-hazir { box-shadow: none; }
+
+/* yazılı seçim: çizilmiş geniş gövde (512'lik karede dolu şerit %95 × %31) + oyunun kendi çizimi */
+.pz-kok button.pz-genis {
+  width: clamp(204px, 25vw, 268px); height: auto; aspect-ratio: 3.05; min-height: 64px !important; padding: 0 1em 0 .6em;
+  display: inline-flex; align-items: center; justify-content: center; gap: .35em;
+  border: 0; box-shadow: none; color: #3a1c14; text-shadow: none; -webkit-text-stroke: 0; font-size: clamp(1.15rem, 2.1vw, 1.5rem); white-space: nowrap;
+  background: url('../../assets/ortak/dugme/genis.webp') center / 105% auto no-repeat;
+}
+.pz-kok button.pz-genis:active {
+  background-image: url('../../assets/ortak/dugme/genis-basili.webp');
+}
+.pz-kok button.pz-genis > .pz-resim { width: 1.9em; height: 1.9em; object-fit: contain; flex: 0 0 auto; }
+.pz-kok button.pz-yas-dugme {
+  min-width: 104px;
+  min-height: 56px !important;
+  font-size: 1.05rem;
+  white-space: nowrap;
+}
+
+/* iPad yatay: telefondaki zengin pazar resmi burada da kullanılır (oyunda arka boş gökyüzüydü). Açılışta tezgâh solda büyük
+   ve bacaklarıyla yerde durur, düğmeler sağda (ortada küçük bir sütun kalıyordu). */
+@media (min-aspect-ratio: 5/4) and (min-height: 541px) {
+  .pz-kok .pz-bulutlar { display: none; }
+  .pz-kok .pz-acilis, .pz-kok .pz-senlik { background: var(--resim-genis) center 100% / cover no-repeat, #8fcdf0; }
+  .pz-kok .pz-pazar > .pz-zemin { background: var(--resim-genis) center top -5vh / max(104%, 130vh) auto no-repeat, #8fcdf0; }
+  .pz-kok .pz-acilis-ic {
+    display: grid; grid-template-columns: 1.25fr 1fr; grid-template-rows: auto 1fr; grid-template-areas: 'logo dugme' 'sahne dugme';
+    align-items: center; justify-items: center; width: min(94vw, 1180px); margin: 0 auto; gap: 0 12px; padding-top: 0;
+  }
+  .pz-kok .pz-acilis-ic > .pz-logo { grid-area: logo; align-self: end; }
+  .pz-kok .pz-acilis-ic > .pz-acilis-sahne { grid-area: sahne; align-self: end; width: 100%; padding-bottom: 5vh; }
+  .pz-kok .pz-acilis-ic > .pz-acilis-dugmeler { grid-area: dugme; align-self: center; gap: 22px; }
+  .pz-kok .pz-acilis-sahne .pz-stand { --sw: min(55vw, 66vh, 650px); margin-bottom: 0; }
+  .pz-kok .pz-acilis-sahne .pz-stand-arka { clip-path: none; }
+  .pz-kok .pz-acilis-sahne .pz-stand::after { top: 95%; }
+  .pz-kok .pz-acilis .pz-logo-ust { font-size: clamp(2.2rem, 6vh, 3.4rem); }
+  .pz-kok .pz-acilis .pz-logo-alt { font-size: clamp(4rem, 13vh, 7rem); }
+}
+/* iPad yatay: yedi sekiz ürün iki sıraya düşünce ön tezgâh yükselip Mino'yu ve müşteriyi küçültüyordu; hepsi tek sırada */
+@media (min-aspect-ratio: 5/4) and (min-height: 541px) {
+  .pz-kok .pz-pazar:not(.pz-terazili) .pz-urunler { max-width: 94vw; }
+  .pz-kok .pz-pazar:not(.pz-terazili) .pz-urunler:is([data-adet='6'], [data-adet='7'], [data-adet='8'], [data-adet='9'], [data-adet='10']) {
+    flex-wrap: nowrap; gap: clamp(6px, 1.2vw, 16px);
+    --pz-urun: clamp(72px, 10vw, 118px);
+  }
+  .pz-kok .pz-pazar:not(.pz-terazili) .pz-urunler:is([data-adet='9'], [data-adet='10']) { --pz-urun: clamp(68px, 8vw, 100px); }
+}
+@media (prefers-reduced-motion: reduce) { .pz-kok .pz-acilis button.pz-oyna { animation: none; } }
+
+/* Şenlik, yatay ekran: Mino ortada, müşteriler iki yanında tek sırada taş zemine basar (iPad'de havada duruyorlardı) */
+@media (min-aspect-ratio: 5/4) {
+  .pz-kok .pz-senlik-sahne { flex-direction: row; align-items: flex-end; justify-content: center; gap: clamp(6px, 1.8vw, 26px); min-height: 0; }
+  .pz-kok .pz-senlik-hayvanlar { display: contents; }
+  .pz-kok .pz-senlik-mino { order: 2; flex: 0 0 auto; }
+  .pz-kok .pz-senlik-hayvan { order: 3; flex: 0 0 auto; }
+  .pz-kok .pz-senlik-hayvan:nth-child(-n + 2) { order: 1; }
+}
+@media (min-aspect-ratio: 5/4) and (min-height: 541px) {
+  .pz-kok .pz-senlik-sahne { margin-bottom: -14px; }
+  .pz-kok .pz-senlik-mino { width: min(23vw, 34vh, 320px); }
+  .pz-kok .pz-senlik-hayvan { width: min(16.5vw, 24vh, 220px); margin-inline: -2vw; }
+}
+/* alçak telefon: düğmeler biraz ufalır, yer yükselir; ayaklar taşa değer */
+@media (min-aspect-ratio: 5/4) and (max-height: 540px) {
+  .pz-kok .pz-senlik { background-size: 120% auto, 100% 100%; }
+  .pz-kok .pz-senlik-sahne { margin-bottom: -10px; gap: 10px; }
+  .pz-kok .pz-senlik-mino { width: min(32vh, 18vw, 200px); }
+  .pz-kok .pz-senlik-hayvan { margin-inline: -4px; }
+  .pz-kok .pz-senlik-alt button.pz-yuvarlak { width: 68px; height: 68px; }
+  .pz-kok .pz-senlik-alt button.pz-genis { width: 200px; }
+}

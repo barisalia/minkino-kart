@@ -16,10 +16,11 @@ import { IKON } from '../../src/ui/ikonlar';
 import { konfetiPatlat } from '../../src/ui/konfeti';
 import { MERDIVEN } from '../../src/ui/ipucu-merdiveni';
 import { sesDugmesi, yuvarlakDugme } from '../../src/ui/ortak';
+import { CIZIM } from '../../src/ui/ortak-dugme';
 import type { Ekran, Uygulama } from '../../src/uygulama';
 import { AZ, Bardak, Blender } from './blender';
 import { canliSahne } from './canli';
-import { gorselStil, musteriKutusu, odulAni, onTezgah, oran, oyunKamerasi, sirali, sozKaydet, stand } from './ekranlar';
+import { bekleyeneGoster, gorselStil, hedefGoster, musteriKutusu, odulAni, onTezgah, oran, oyunKamerasi, sirali, sozKaydet, stand } from './ekranlar';
 import { Kamera } from './kamera';
 import { boing, flamaYerlestir, parilti, resim } from './gorsel';
 import { kaydet, kayit } from './ilerleme';
@@ -71,7 +72,7 @@ export function meyveSuyuEkrani(app: Uygulama): Ekran {
 
   const yazi = h('span', {}, M.giris);
   let sonSoz: string[] = [M.giris];
-  const balon = h('div.baslik-balon.pz-baslik', {}, yuvarlakDugme(IKON.hoparlor, 'Tekrar dinle', () => void konus(sonSoz), 'kucuk'), yazi);
+  const balon = h('div.baslik-balon.pz-baslik', {}, yuvarlakDugme(CIZIM.dinle, 'Tekrar dinle', () => void konus(sonSoz), 'kucuk'), yazi);
   const yildizlar = h('div.pz-yildizlar', { 'aria-label': 'Yıldızlar' }, ...Array.from({ length: N }, () => h('i.pz-yildiz', {}, svg(IKON.yildiz))));
   const musteriKap = h('div.pz-musteri-kap');
   const mino = new Mino();
@@ -81,7 +82,7 @@ export function meyveSuyuEkrani(app: Uygulama): Ekran {
   let aktif = false;
   const minoCanli = new MinoCanli(mino, { urunVar: () => true, musteriVar: () => aktif });
   const karYazi = h('span', {}, A.karistir);
-  const karDugme = h('button.dugme.pz-ver.ms-karistir', { type: 'button', hidden: true }, svg(IKON.tekrar), karYazi);
+  const karDugme = h('button.dugme.pz-ver.ms-karistir.pz-genis', { type: 'button', hidden: true }, resim('pazar/blender-surahi'), karYazi);
 
   const canli = canliSahne();
   canli.gun(0);
@@ -94,7 +95,7 @@ export function meyveSuyuEkrani(app: Uygulama): Ekran {
     { style: gorselStil('pazar/arkaplan'), 'data-yas': y },
     zemin,
     canli.arka,
-    h('div.ust-cubuk', {}, yuvarlakDugme(IKON.geri, 'Geri', () => app.git('acilis')), h('div.orta', {}, balon), sesDugmesi()),
+    h('div.ust-cubuk', {}, yuvarlakDugme(CIZIM.geri, 'Geri', () => app.git('acilis')), h('div.orta', {}, balon), sesDugmesi()),
     yildizlar,
     sahne,
     tezgah,
@@ -135,7 +136,15 @@ export function meyveSuyuEkrani(app: Uygulama): Ekran {
   /** Karıştır düğmesi ve motor düğmesi: blender'da meyve varken */
   const dugmeGuncelle = () => {
     const var_ = blender.icindekiler.length > 0 && aktif && !blender.calisiyor;
-    karDugme.hidden = !var_;
+    // oyunda yeri ayrık durur: düğme gelince meyveler kaymasın (14 Aralık)
+    if (TEST_MODU) karDugme.hidden = !var_;
+    else {
+      karDugme.hidden = false;
+      // iki renkli karışımda düğme ikinci meyveden sonra gelir: ekranda tek iş
+      karDugme.style.visibility = var_ && blender.icindekiler.length >= (ist.karisik ? 2 : 1) ? '' : 'hidden';
+    }
+    // karışım tamam: düğme atar, çocuk aramasın
+    karDugme.classList.toggle('pz-ver-hazir', var_ && !TEST_MODU && blender.icindekiler.length >= (ist.karisik ? 2 : 1));
     blender.hazir(var_);
   };
 
@@ -145,8 +154,20 @@ export function meyveSuyuEkrani(app: Uygulama): Ekran {
     for (const e of urunler.querySelectorAll<HTMLElement>('.pz-urun')) e.classList.toggle('pz-parla', dogru.includes(e.dataset.urun ?? ''));
   }
 
+  /** Sıradaki tek hedef: eksik doğru meyve; hepsi içerideyse düğme */
+  function siradakiniGoster() {
+    const icerik = blender.icindekiler;
+    const eksik = (dogruSecim(ist) ?? []).filter((id) => !icerik.includes(id));
+    const dolu = icerik.length >= (ist.karisik ? 2 : 1);
+    hedefGoster(urunler, dolu || !eksik.length ? null : urunler.querySelector<HTMLElement>(`.pz-urun[data-urun="${eksik[0]}"]`));
+    if (dolu || !eksik.length) karDugme.classList.add('pz-ver-hazir');
+  }
+  const bekleyen = bekleyeneGoster(el, () => aktif && !blender.calisiyor, siradakiniGoster);
+
   function koy(e: HTMLElement, id: string) {
     sonHareket = performance.now();
+    bekleyen.dokunuldu();
+    urunler.querySelectorAll('.pz-parla').forEach((x) => x.classList.remove('pz-parla'));
     if (!aktif || blender.calisiyor) {
       geriGonder(e);
       return;
@@ -188,7 +209,8 @@ export function meyveSuyuEkrani(app: Uygulama): Ekran {
         birak: (hedefte, dokunus) => {
           sonBirakma = performance.now();
           minoCanli.izleBitti();
-          if (hedefte) koy(e, id);
+          // dokunmak da yeter: meyve blendere uçar. Eskiden yalnız zıplıyordu; sürüklemeyi bilmeyen çocuk hiç ilerleyemiyordu (14 Aralık)
+          if (hedefte || (dokunus && aktif && !TEST_MODU)) koy(e, id);
           else {
             geriGonder(e);
             // dokununca meyve canlanır ve kendi notasını söyler
@@ -239,6 +261,8 @@ export function meyveSuyuEkrani(app: Uygulama): Ekran {
   let parladi = false;
   const ipucuSayaci = setInterval(() => {
     if (!aktif || TEST_MODU) return;
+    // parlamayı bekleyeneGoster yapar; burada yalnız söz
+    parladi = true;
     const bos = performance.now() - sonHareket;
     if (!ipucu && bos >= MERDIVEN.bak) {
       ipucu = true;
@@ -298,7 +322,8 @@ export function meyveSuyuEkrani(app: Uygulama): Ekran {
 
     const ad = musteriler[i];
     musteri?.kapat();
-    istekBalon = h('div.pz-istek-balon', {}, istekGorseli(ist, false));
+    // oyunda karışım formülü baştan görünür: "turuncu nasıl olur?" hata yapmadan anlaşılsın (14 Aralık)
+    istekBalon = h('div.pz-istek-balon', {}, istekGorseli(ist, !TEST_MODU));
     const mu = new Musteri(ad, resim(`hayvanlar/${ad}`, 'pz-musteri-resim', ad), istekBalon);
     const m = mu.el;
     musteri = mu;
@@ -316,7 +341,8 @@ export function meyveSuyuEkrani(app: Uygulama): Ekran {
     if (kapandi) return;
     mu.bekle(true);
     yazi.textContent = ist.yazi;
-    kam.odakla(() => musteriKutusu(kam, musteriKap, true), { doluluk: 0.9, enCok: 2, sure: 900, dikey: 0.4, tamEkran: true });
+    if (TEST_MODU) kam.odakla(() => musteriKutusu(kam, musteriKap, true), { doluluk: 0.9, enCok: 2, sure: 900, dikey: 0.4, tamEkran: true });
+    else kam.genis(900);   // meyveler ekranda kalsın (14 Aralık)
     mu.konus(true);
 
     // doğru renk gelene kadar: meyve at → karıştır → dök → iç
@@ -330,7 +356,7 @@ export function meyveSuyuEkrani(app: Uygulama): Ekran {
       dugmeGuncelle();
       if (ilk) {
         ilk = false;
-        await Promise.all([soyle(ist.soz).then(() => mu.konus(false)), bekle(sure(kam.acik ? 1800 : 0))]);
+        await Promise.all([soyle(ist.soz).then(() => mu.konus(false)), bekle(sure(kam.acik && TEST_MODU ? 1800 : 0))]);
         mu.konus(false);
         if (aktif) kam.genis(1000);
       }
@@ -441,6 +467,7 @@ export function meyveSuyuEkrani(app: Uygulama): Ekran {
       aktif = false;
       basildi();
       clearInterval(ipucuSayaci);
+      bekleyen.dur();
       sokuler.splice(0).forEach((f) => f());
       minoCanli.kapat();
       mino.kapat();

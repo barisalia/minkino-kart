@@ -1,0 +1,54 @@
+/*
+ * 14 Aralık 2026, ikinci tur: tanışma, söyleme ve Hayvanat Bahçesi sorusu. Resim sahneyi doldurur, hayvan nefes alır,
+ * doğru cevapta ötekiler de sevinir. Yeni çizim yok; az hareket isteyenler için stil.css'teki genel kural geçerlidir.
+ */
+
+/* ---- Tanışma: kapak kapalıyken ortada ve büyük durur; açılınca yerine oturur, altına kelime gelir */
+.ing-tanis .ing-tahta .ing-kart-yuva{transition:translate .45s cubic-bezier(.3,1.3,.6,1),scale .45s cubic-bezier(.3,1.3,.6,1)}
+.ing-tanis .ing-tahta:has(.ing-kapak:not(.ing-acik)) .ing-kart-yuva>:not(.ing-polly-tunek){translate:0 34%;scale:1.3}
+.ing-tanis .ing-kart-yuva>.ing-kapak{transition:translate .45s cubic-bezier(.3,1.3,.6,1),scale .45s cubic-bezier(.3,1.3,.6,1)}
+/* söyleme satırı olmayan kelimede resim ve ad birlikte ortalanır */
+.ing-tanis .ing-tahta:has(.ing-kapak.ing-acik):not(:has(.ing-soylet)) :is(.ing-kapak,.ing-kumanda,.ing-cumle){translate:0 calc(5*var(--u))}
+.ing-tanis .ing-kumanda,.ing-tanis .ing-cumle{transition:translate .35s ease-out}
+.ing-tanis .ing-acik .ing-kapak-resim{transform-origin:50% 92%;animation:ing-nefes-canli 2.6s ease-in-out .9s infinite}
+@keyframes ing-nefes-canli{50%{scale:1.025 1.045}}
+
+/* ---- Söyle: resim kartı solda ve büyük, adı ve mikrofon sağda; kazanılanlar altta sırada */
+@container ing-ekran (max-aspect-ratio: 17/10) and (min-aspect-ratio: 1/1){
+  .ing-soyle .ing-tahta{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto auto minmax(0,1fr) auto;column-gap:calc(2*var(--u));row-gap:calc(1.6*var(--u));align-items:center;justify-items:center}
+  .ing-soyle .ing-kart-yuva{grid-column:1;grid-row:1/5;width:100%;height:100%}
+  .ing-soyle .ing-bant-yeri{grid-column:2;grid-row:2}
+  .ing-soyle .ing-tanis-alt{grid-column:2;grid-row:3}
+  .ing-soyle .ing-cikartma-sira{grid-column:1/3;grid-row:5;height:calc(9*var(--u));gap:calc(2*var(--u));padding-bottom:calc(1*var(--u))}
+  .ing-soyle .ing-mini-cikartma{width:calc(8.4*var(--u));height:calc(8.4*var(--u))}
+}
+.ing-soyle .ing-cikartma{transform-origin:50% 92%}
+.ing-soyle .ing-cikartma:not(.ing-kazanildi){animation:ing-nefes-canli 2.6s ease-in-out infinite}
+.ing-soyle .ing-mini-cikartma.ing-simdi-sira{filter:grayscale(1) opacity(.75);animation:ing-kart-hayvan 1.8s ease-in-out infinite}
+.ing-soyle .ing-mini-cikartma.ing-yeni-geldi{animation:ing-zip .55s ease-out 2}
+
+/* telefonda mikrofon satırı tahtanın alt kenarından taşıyordu: boşluk üstte kalır, satır kendi boyunu alır */
+@container ing-ekran (min-aspect-ratio: 17/10){
+  .ing-tanis .ing-tahta:has(.ing-soylet){grid-template-rows:minmax(0,1fr) auto auto auto;row-gap:calc(.6*var(--u))}
+  .ing-tanis .ing-tahta:has(.ing-kapak:not(.ing-acik)) .ing-kart-yuva>:not(.ing-polly-tunek){translate:calc(22cqw + 12*var(--u)) 0;scale:1}
+  .ing-tanis .ing-tahta:has(.ing-kapak.ing-acik):not(:has(.ing-soylet)) :is(.ing-kapak,.ing-kumanda,.ing-cumle){translate:none}
+}
+
+/* ---- Hayvanat Bahçesi: tamam işareti sonraki adı örtmez */
+.ing-bahce-cip.ing-tamam::after{right:auto;left:calc(-.7*var(--u));top:calc(-.7*var(--u));width:calc(2.4*var(--u));font-size:calc(1.5*var(--u))}
+
+/* Soru: hayvanlar sahneye serpilir (biri yukarıda, biri aşağıda), böylece her biri çok daha büyük durur */
+.ing-bahce .ing-bahce-alan.ing-fonlu:has(.ing-bahce-izgara.ing-serpme){padding:calc(8.6*var(--u)) 4% 2%}
+.ing-bahce .ing-bahce-izgara.ing-serpme .ing-bahce-hayvan{width:min(124cqw / var(--sutun),64cqh)}
+.ing-bahce .ing-bahce-izgara.ing-serpme[data-adet="2"] .ing-bahce-hayvan{width:min(46cqw,88cqh)}
+.ing-bahce .ing-serpme:not([data-adet="2"])>:nth-child(odd){align-self:start}
+.ing-bahce .ing-serpme:not([data-adet="2"])>:nth-child(even){align-self:end}
+@container ing-ekran (min-aspect-ratio: 17/10){.ing-bahce .ing-bahce-alan.ing-fonlu:has(.ing-bahce-izgara.ing-serpme){padding:calc(5*var(--u)) 5% 1%}.ing-bahce .ing-bahce-izgara.ing-serpme .ing-bahce-hayvan{width:min(124cqw / var(--sutun),74cqh)}}
+
+/* hepsi ayrı anlarda nefes alır; doğru cevapta ötekiler de zıplar */
+.ing-bahce-hayvan>.ing-resim{transform-origin:50% 88%;animation:ing-nefes-canli 2.8s ease-in-out infinite;animation-delay:calc(var(--n,0)*-.7s)}
+.ing-bahce-hayvan.ing-bulundu{z-index:2}
+.ing-bahce-izgara.ing-sevinc>.ing-bahce-hayvan:not(.ing-bulundu)>.ing-resim{animation:ing-sevinc .5s ease-out calc(.18s + var(--n,0)*.09s) 2}
+@keyframes ing-sevinc{0%,100%{translate:0 0;scale:1}20%{scale:1.07 .92}55%{translate:0 -13%;scale:.96 1.05}}
+/* tanıtım sayfası: üstteki geniş boşluk ad balonunun boyuna iner, sekiz hayvan büyür */
+@container ing-ekran (max-aspect-ratio: 17/10){.ing-bahce .ing-bahce-alan.ing-fonlu:has(.ing-bahce-gezin:not([hidden])){padding:calc(8.2*var(--u)) 4% 1%}}

@@ -1,0 +1,8 @@
+.kukla-el.sag>img,.kukla-mino.sagda>img{scale:-1 1}
+.asili{transform-origin:50% 3%;animation:kk-sallan 2.8s ease-in-out infinite alternate}
+@keyframes kk-sallan{from{transform:rotate(-2.5deg)}to{transform:rotate(2.5deg)}}
+.lastik{position:absolute;height:74px;display:flex;transform-origin:39px 37px;pointer-events:none}
+.lastik>img{display:block;height:74px;flex:none}
+.lastik>img:first-child{width:78px}
+.lastik>img:nth-child(2){flex:1 1 0;min-width:0;width:0}
+.lastik>img:last-child{width:63px}

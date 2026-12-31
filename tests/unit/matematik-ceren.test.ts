@@ -21,7 +21,7 @@ it('Ceren dersi Astra’nın 16 çizimini ve Ceren’in 33 kaydını ister; kay�
 it('sayılacak nesneler mevcut çizimlerden ve çilek yok; aferin üç kayıt arasında döner', () => {
   const turler = SAYILAR.map(nesneTuru);
   expect(turler).not.toContain('cilek');
-  for (const t of new Set(turler)) expect(existsSync('assets/matematik/' + t + '.webp'), t).toBe(true);
+  for (const t of new Set(turler)) expect(existsSync('assets/matematik/' + (t === 'mandalina' ? 'iki-kase/' : '') + t + '.webp'), t).toBe(true);
   expect(SAYILAR.map(aferinSesi).slice(0, 4)).toEqual(['aferin_1', 'aferin_2', 'aferin_3', 'aferin_1']);
 });
 

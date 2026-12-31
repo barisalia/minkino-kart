@@ -32,7 +32,7 @@ test('boya vakası: çizimler eksikken açılmaz, ekranda hiçbir görüntü yok
   await expect(kok).toHaveAttribute('data-durum', /eksik|hazir/, { timeout: 30_000 });
   test.skip((await kok.getAttribute('data-durum')) === 'hazir', 'çizimler gelmiş: oyun açık');
   expect(Number(await kok.getAttribute('data-eksik'))).toBeGreaterThan(0);
-  await expect(kok.locator('img')).toHaveCount(0);
+  await expect(kok.locator('img:not(.dr-dugme)')).toHaveCount(0);
   await expect(kok.locator('canvas')).toHaveCount(0);
   await expect(kok.locator('.vk-sahne')).toHaveCount(0);
   expect(hatalar).toEqual([]);
@@ -59,7 +59,12 @@ for (const yas of ['2-3', '4', '5+']) {
     test.skip(kirik.length > 0, 'geçici çizimler bu makinede yok');
 
     const asamaNe = () => kok.getAttribute('data-asama');
-    const asama = (a: string | RegExp) => expect(kok).toHaveAttribute('data-asama', a, { timeout: 15_000 });
+    // ADIM_FOTO=<klasör>: her aşamada görüntü (telefon denetimi; node_modules/.doktor/pw.telefon.config.mjs)
+    const asama = async (a: string | RegExp) => {
+      await expect(kok).toHaveAttribute('data-asama', a, { timeout: 15_000 });
+      const foto = process.env.ADIM_FOTO;
+      if (foto) await page.screenshot({ path: `${foto}/${test.info().project.name}-${yas.replace('+', 'p')}-${String(await kok.getAttribute('data-asama'))}.png` });
+    };
     const nokta = async (ad: string, i = 0) => (await boya<Nokta | null>(page, 'nokta', ad, i))!;
     const sayim = () => boya<Sayim>(page, 'sayim');
     const olcek = await boya<number>(page, 'olcek');
@@ -90,6 +95,25 @@ for (const yas of ['2-3', '4', '5+']) {
     expect(await enKucukKenar(page, '#doktor .vk-hub .vk-kol-dugmesi')).toBeGreaterThanOrEqual(64);
     await kok.locator('.vk-hub .vk-kol-dugmesi').click({ force: true });
     await asama('kopurt');
+    // 5+ sayma (vaka-kit/sayma.ts): halkalı lekeler tek tek sayılır; sayılmış olana yeniden dokunmak sayıyı artırmaz; bitince aşama sürer
+    if (yas === '5+') {
+      const sy = () => boya<{ acik: boolean; bitti: boolean; sayilan: number[]; adet: number } | null>(page, 'sayma');
+      await expect.poll(async () => (await sy())?.acik, { timeout: 5000 }).toBe(true);
+      expect((await sy())!.adet).toBe(4);   // 5+ dört leke (ZORLUK)
+      const noktalar = await boya<Nokta[]>(page, 'saymaNoktalari');
+      await page.mouse.click(noktalar[0].x, noktalar[0].y); await page.mouse.click(noktalar[0].x, noktalar[0].y);
+      expect((await sy())!.sayilan, 'birebir: aynı nesne iki kez sayılmaz').toEqual([0]);
+      for (const q of noktalar.slice(1)) await page.mouse.click(q.x, q.y);
+      await expect.poll(async () => (await sy())?.bitti, { timeout: 5000 }).toBe(true);
+    } else expect(await boya<unknown>(page, 'sayma')).toBeNull();
+    // 5+ "Hangi alet?" (vaka-kit/dusunme.ts): soru açık; yanlış alet (havlu) hastaya uçar, işe yaramaz, yerine döner; aşama değişmez
+    if (yas === '5+') {
+      const soru = () => boya<{ asama: string; acik: boolean; cozuldu: boolean; yanlis: number }[]>(page, 'soru');
+      await expect.poll(async () => (await soru())[0]?.acik, { timeout: 5000 }).toBe(true);
+      const y = await nokta('havlu'); await page.mouse.click(y.x, y.y);
+      await expect.poll(async () => (await soru())[0]?.yanlis, { timeout: 5000 }).toBe(1);
+      expect(await asamaNe()).toBe('kopurt');
+    } else expect(await boya<unknown[]>(page, 'soru')).toEqual([]);
     expect(await enKucukKenar(page, '#doktor .vk-dok-aleti')).toBeGreaterThanOrEqual(64);
     expect(await enKucukKenar(page, '#doktor .by-sunger-yeri')).toBeGreaterThanOrEqual(64);
 
@@ -100,7 +124,7 @@ for (const yas of ['2-3', '4', '5+']) {
     for (let k = 0; k < S.hedefKopurt * 3 && (await asamaNe()) === 'kopurt'; k++) await git(kay(sy, k % 2 ? -90 : 90, 0), 4);
     await asama('ov'); await page.mouse.up();
     expect((await sayim()).kopurt).toBeGreaterThanOrEqual(S.hedefKopurt);
-    await expect(kok.locator('.vk-dok-aleti[aria-label="Sabun"]')).toBeHidden();
+    await expect(kok.locator('.vk-dok-aleti[aria-label="Sabun"]')).toBeVisible();   // kullanılan alet yuvasında kalır (Dikenli Pati'nin yolu)
 
     // sünger: lekeleri ov; kirlenince kovada çalkala. 4 ve 5+'ta önce kirli süngerle yüzü ov (yanlış hamle: mor burun)
     await tut(await nokta('sunger'));
@@ -137,7 +161,16 @@ for (const yas of ['2-3', '4', '5+']) {
 
     // çubuk: benekleri nokta nokta al
     if (yas !== '2-3') {
+      // 5+ "Hangi alet?" (vaka-kit/dusunme.ts): soru açık; yanlış alet (sprey) hastaya uçar, işe yaramaz, yerine döner; aşama değişmez
+          if (yas === '5+') {
+            const soru = () => boya<{ asama: string; acik: boolean; cozuldu: boolean; yanlis: number }[]>(page, 'soru');
+            await expect.poll(async () => (await soru())[1]?.acik, { timeout: 5000 }).toBe(true);
+            const y = await nokta('sprey'); await page.mouse.click(y.x, y.y);
+            await expect.poll(async () => (await soru())[1]?.yanlis, { timeout: 5000 }).toBe(1);
+            expect(await asamaNe()).toBe('cubuk');
+          } else expect(await boya<unknown[]>(page, 'soru')).toEqual([]);
       await tut(await nokta('cubuk'));
+      if (yas === '5+') expect((await boya<{ cozuldu: boolean }[]>(page, 'soru')).slice(0, 2).every(q => q.cozuldu), 'iki "Hangi alet?" sorusu da çözüldü').toBe(true);
       for (let i = 0; i < S.hedefBenek; i++) {
         await git(await nokta('benek', i), 6);
         await expect.poll(async () => (await sayim()).benek, { timeout: 3000 }).toBe(i + 1);
@@ -145,6 +178,14 @@ for (const yas of ['2-3', '4', '5+']) {
       await asama('pisk'); await page.mouse.up();
     }
 
+    // 5+ "Önce hangisi?" (sira): köpüklü yüz önce durulanır; havlu önce seçilirse uçar, işe yaramaz, Kino sırayı söyler
+    if (yas === '5+') {
+      const soru = () => boya<{ asama: string; acik: boolean; cozuldu: boolean; yanlis: number }[]>(page, 'soru');
+      await expect.poll(async () => (await soru()).find(q => q.asama === 'pisk')?.acik, { timeout: 5000 }).toBe(true);
+      const y = await nokta('havlu'); await page.mouse.click(y.x, y.y);
+      await expect.poll(async () => (await soru()).find(q => q.asama === 'pisk')?.yanlis, { timeout: 5000 }).toBe(1);
+      expect(await asamaNe()).toBe('pisk');
+    }
     // sprey: köpüklü yerlere püskürt (sis memenin solunda)
     await tut(await nokta('sprey'));
     for (let tur = 0; tur < 30 && (await asamaNe()) === 'pisk'; tur++) {

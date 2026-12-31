@@ -53,3 +53,16 @@
 @media (orientation: portrait) and (width < 600px) {
   #doktor[data-oyun="ates"] { visibility: hidden; }
 }
+
+.at-uzun-fon { pointer-events: none; }
+
+/* eldeki aletin yuvasında soluk silueti kalır (yuva boş görünmesin) */
+#doktor[data-oyun="ates"] .vk-dok-aleti.vk-kalkti img { opacity: .28; filter: grayscale(.4); }
+
+.at-iz { z-index:7; pointer-events:none; }
+.at-son-okuma { pointer-events:none; }
+.at-son-okuma[hidden],.vk-kalkti .at-son-okuma { display:none; }
+.vk-sahne .vk-serit .vk-dok-aleti.vk-sirada > .at-son-okuma { animation: dr-kaldir 1.65s ease-in-out infinite; }
+@media (prefers-reduced-motion:reduce) {
+  .vk-sahne .vk-serit .vk-dok-aleti.vk-sirada > .at-son-okuma { animation:none; }
+}

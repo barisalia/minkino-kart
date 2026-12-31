@@ -24,8 +24,10 @@ span.ing-ma{cursor:default}
 @media (prefers-reduced-motion:reduce){.ing-ma-govde{animation:none!important}}
 
 /* ders sonu kutlaması: tahtanın sağ üst köşesinde, dokununca bir tur daha */
-.ing-sonuc .ing-ma-kutlama{position:absolute;right:0;top:0;width:calc(19*var(--u));height:calc(19*var(--u));z-index:3}
+.ing-sonuc .ing-ma-kutlama{position:absolute;right:0;top:0;width:calc(15*var(--u));height:calc(15*var(--u));z-index:3}
 @media (max-height:600px){.ing-sonuc .ing-ma-kutlama{width:calc(14*var(--u));height:calc(14*var(--u))}}
+/* kısa geniş tablet (1280×720, 1024×600): yıldızlar başlıkla aynı sırada; kapanış dostu üçüncü yıldıza ve son karta binmez, kartların sağında durur */
+@container ing-ekran (min-aspect-ratio:17/10) and (min-height:500.1px){.ing-sonuc .ing-ma-kutlama{right:calc(-4.7*var(--u));top:calc(5*var(--u))}}
 /* kelime resminin yerinde (tanışma kapağı, Kelimelerim kartı) resimle aynı kutu */
 .ing-resim>.ing-ma{position:absolute;inset:0;width:100%;height:100%}
 

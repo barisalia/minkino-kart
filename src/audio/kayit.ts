@@ -1,8 +1,10 @@
 /**
  * Gerçek seslendirme kayıtları (ElevenLabs ile üretilir, public/ses/ altında).
- * Bir cümlenin kaydı varsa Web Audio ile çalınır; yoksa cihazın Türkçe sesi devreye girer.
+ * Bir cümlenin kaydı varsa Web Audio ile çalınır, yoksa seçilen dildeki cihaz sesi devreye girer.
  * Karakter cümlesinde (ör. Kino) önce karakterin kendi kaydı aranır (src/audio/karakter-ses.ts → kayitSec).
  */
+import { ingilizce } from '../dil/tercih';
+import { metin as ortakMetin } from './metin';
 import { kayitSec, type KayitSecenegi, type SesManifest } from './karakter-ses';
 import { baglam, konusmaCikisi } from './motor';
 import { durum } from '../engine/ilerleme';
@@ -12,17 +14,28 @@ type Kayit = string | { p: number; b: number; u: number };
 
 interface Manifest extends SesManifest<Kayit> {
   paketler?: string[];
+  oyunlar?: Record<string, SesManifest<Kayit>>;
 }
 
 let manifest: Manifest | null = null;
+// Ana ve yedek yollar aynı dilde olmalı. İngilizce eksikse Türkçe manifest yüklenmez.
+function sesKlasoru(yol: string) {
+  const kok = yol.endsWith('/') ? yol : yol + '/';
+  return ingilizce() ? kok + 'en/' : kok;
+}
 /** Kayıtların bulunduğu klasör (alt klasördeki uygulamalar için, ör. Çiz Canlansın: '../ses/') */
-let kok = './ses/';
+let kok = sesKlasoru('./ses/');
 /** Asıl klasörde kayıt bulunamazsa sırayla denenecek yedek klasörler (ör. tek dosyalık önizlemede './ses/') */
 let yedekler: string[] = [];
-const bolu = (y: string) => (y.endsWith('/') ? y : `${y}/`);
 export function sesKokuAyarla(yol: string, ...yedek: string[]) {
-  kok = bolu(yol);
-  yedekler = yedek.map(bolu);
+  kok = sesKlasoru(yol);
+  yedekler = yedek.map(sesKlasoru);
+}
+// Bu oyunların Türkçe klipleri kendi varlık paketlerinde. İngilizce sesler
+// ana menüyle ortak kitaplıkta, sayfanın bir üst dizininde tutuluyor.
+if (ingilizce() && typeof location !== 'undefined' &&
+    /\/(?:matematik|deney|hazirlik|muzik-odasi|doktor|kitap)\/(?:index\.html)?$/.test(location.pathname)) {
+  sesKokuAyarla('../ses/', './ses/');
 }
 let manifestYukleniyor: Promise<void> | null = null;
 /** Manifest yüklendi (ya da hiçbir klasörde bulunamadı): kayitVar'ın "yok" demesi artık kesin. */
@@ -112,7 +125,27 @@ export function kayitlariBekle(ms: number): Promise<void> {
 
 /** Cümle için çalınacak kayıt: karakterin kendi kaydı (hız 1) ya da anlatıcı kaydı (hız = ton). */
 function dosya(metin: string, secenek: KayitSecenegi = {}) {
+  if (ingilizce() && manifest?.oyunlar && typeof location !== 'undefined') {
+    // Kilitli kartın sözü bütün oyunlarda aynı ses dosyasını kullanır.
+    const ortak = !secenek.karakter && metin === ortakMetin('kilit_cocuk');
+    const oyun = ortak ? 'kartlar' : /\/([^/]+)\/(?:index\.html)?$/.exec(location.pathname)?.[1];
+    if (oyun) {
+      const grup = oyun + (secenek.karakter ? '/' + secenek.karakter : '');
+      const kayit = kayitSec(manifest.oyunlar[grup], metin);
+      if (kayit) return { ...kayit, karakter: secenek.karakter ?? null };
+      // Başka bir karakterin veya menünün aynı sözcüğü söylemesi bu repliği karşılamaz.
+      if (secenek.karakter) return null;
+    }
+  }
   return kayitSec(manifest, metin, secenek);
+}
+
+/** Kendi ses bağlamını kullanan oyunlara, tekil dosya veya paketteki özgün kayıt.
+ * decodeAudioData bu kopyayı tüketebilir; ortak önbellek korunur. */
+export async function hamKayit(metin: string, secenek: KayitSecenegi = {}): Promise<ArrayBuffer | null> {
+  await kayitlariHazirla();
+  const f = dosya(metin, secenek)?.kayit;
+  return f ? veri(f) : null;
 }
 
 export function kayitVar(metin: string, secenek: KayitSecenegi = {}): boolean {
@@ -171,28 +204,56 @@ function elemanCal(yol: string, hiz: number, iptalMi: () => boolean, basladi?: K
   return new Promise((coz) => {
     const a = new Audio(yol);
     let bitti = false;
+    let emniyet: ReturnType<typeof setTimeout>;
+    let sure = 0;
     const son = (ok: boolean) => {
       if (bitti) return;
       bitti = true;
       clearInterval(bak);
+      clearTimeout(emniyet);
       if (calanEleman === a) calanEleman = null;
       if (calanBitti === tamam) calanBitti = null;
-      a.onended = a.onerror = null;
+      a.onended = a.onerror = a.onloadedmetadata = a.ondurationchange = null;
       a.pause();
       coz(ok);
     };
     const tamam = () => son(true);
+    // iOS kesintiden sonra ended/error göndermeyebilir. Geç gelen süreyi
+    // kalan kayıt üzerinden hesapla. Aynı bildirim süreyi uzatmasın.
+    function emniyetKur() {
+      if (bitti) return;
+      clearTimeout(emniyet);
+      const konum = a.currentTime;
+      sure = a.duration;
+      if (Number.isFinite(sure) && sure > 0) {
+        const kalan = Math.max(0, sure - konum) / (a.playbackRate || 1);
+        emniyet = setTimeout(tamam, Math.ceil(kalan * 1000) + 2000);
+      } else {
+        // Süresiz görünen uzun bir klibi çalarken kesme. Askıda kalan play de çözülür.
+        emniyet = setTimeout(() => a.currentTime > konum ? emniyetKur() : tamam(), 5000);
+      }
+    }
     const bak = setInterval(() => iptalMi() && son(true), 120);
     a.volume = Math.max(0, Math.min(1, durum.i.ayarlar.seviye));
     a.muted = durum.i.ayarlar.seviye === 0;
     a.playbackRate = hiz;
     a.onended = tamam;
     a.onerror = () => son(false);
+    a.onloadedmetadata = a.ondurationchange = () => {
+      if (!Object.is(sure, a.duration)) emniyetKur();
+    };
     calanEleman = a;
     calanBitti = tamam;
-    a.play().then(() => {
-      if (!bitti && !iptalMi()) basladi?.(baglam()?.currentTime ?? 0, () => a.currentTime);
-    }, () => son(false));
+    emniyetKur();
+    try {
+      a.play().then(() => {
+        if (bitti || iptalMi()) return;
+        emniyetKur();
+        basladi?.(baglam()?.currentTime ?? 0, () => a.currentTime);
+      }, () => son(false));
+    } catch {
+      son(false);
+    }
   });
 }
 

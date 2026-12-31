@@ -1,3 +1,4 @@
+import {bakimAni,bakimVar} from './bakim-ani.js';
 const foods = {
  kopek:['biskuvi','Bisküvi'], kedi:['kedi-lokmasi','Balık bisküvisi'], tavsan:['havuc','Havuç'],
  hamster:['dari','Darı'], kus:['dari','Darı'], civciv:['dari','Yem'], kirpi:['cekirge','Çekirge'],
@@ -9,13 +10,16 @@ export function item(pet,key){
 
 // Coordinates inside each registered head sprite (ears and beaks have different bounds).
 const mouths={kopek:[.5,.8],kedi:[.65,.8],tavsan:[.63,.87],hamster:[.67,.8],kus:[.7,.69],civciv:[.61,.77],kirpi:[.55,.84],geko:[.67,.76],kaplumbaga:[.74,.81],ordek:[.72,.75]};
-export async function meal({scene,pet,key,food,favorite=false,outcome=favorite?'favorite':'fresh',url,part,origin,signal}){
+export async function meal({scene,model,pet,key,food,favorite=false,outcome=favorite?'favorite':'fresh',url,part,origin,signal}){
  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
  const scale=reduce ? 0.22 : 1;
  const wait=async ms=>{await new Promise(r=>setTimeout(r,ms*scale));signal.throwIfAborted();};
  const animate=(node,frames,ms,extras={})=>node.animate(frames,{duration:ms*scale,easing:'ease-in-out',fill:'forwards',...extras});
  const dog=pet==='kopek';
  const head=scene.querySelector(dog?'.buyuk .kafa-grup':'.buyuk .yuz');
+ // Şapka ve çamur da başın katmanları: baş eğilince hepsi birlikte eğilir, şapka havada kalmaz.
+ const heads=dog?[head]:[...scene.querySelectorAll('.buyuk .yuz')];
+ const pose=scene.querySelector('.buyuk');
  const faceSprite=scene.querySelector(dog?'.buyuk .kafa.normal':'.buyuk .yuz');
  const face=faceSprite.getBoundingClientRect(),rect=scene.getBoundingClientRect();
  const style=getComputedStyle(faceSprite);
@@ -31,10 +35,12 @@ export async function meal({scene,pet,key,food,favorite=false,outcome=favorite?'
   if(dog)scene.classList.toggle('agzi-acik',open);
   else head.src=part(pet,open?'sevin':'normal');
  }
- function nod(amount,ms){animate(head,[{transform:'translateY(0)'},{transform:'translateY('+amount+'px) rotate(3deg)'},{transform:'translateY(0)'}],ms);}
+ function nod(amount,ms){for(const h of heads)animate(h,[{transform:'translateY(0)'},{transform:'translateY('+amount+'px) rotate(3deg)'},{transform:'translateY(0)'}],ms);}
  scene.classList.add('ogun');
- if(key==='mama'){
-  const treat=prop(food,mouth.x,mouth.y+size*.06,size);
+ const yedi=model&&bakimVar(pet,key)&&await bakimAni({sahne:scene,model,is:key,signal,yem:url(food)});
+ if(signal.aborted)return;
+ if(key==='mama'&&!yedi){
+  const treat=prop(food,mouth.x,mouth.y+size*.2,size*.72);
   const dx=origin?origin.x-rect.left-mouth.x:size*1.7;
   const dy=origin?origin.y-rect.top-mouth.y:size*.8;
   smile(true);
@@ -55,17 +61,25 @@ export async function meal({scene,pet,key,food,favorite=false,outcome=favorite?'
    await wait(290);smile(true);await wait(200);
   }
   treat.remove();
- }else{
-  const dip=Math.min(face.height*.31,rect.height*.14);
-  const bowl=prop('bos-kase',mouth.x,mouth.y+dip+size*.15,size*1.25);
+ }else if(key!=='mama'){
+  // Kap yerde, patilerin önünde durur; hayvan ona doğru eğilir. Eskiden kap göğüs hizasında havada kalıyordu.
+  const bodyPart=scene.querySelector(dog?'.buyuk .govde':'.buyuk .beden').getBoundingClientRect();
+  const floor=Math.min(rect.height*.985,bodyPart.bottom-rect.top+size*.12);
+  const bowl=prop('bos-kase',mouth.x,floor-size*.42,size*1.25);
   const water=document.createElement('i');water.className='su-yuzeyi';bowl.append(water);
   const jug=prop('surahi',0,0,size*.96);
   try{await Promise.all([jug,bowl].map(object=>object.firstElementChild.decode()));}
   catch{return;}
   signal.throwIfAborted();
+  bowl.style.top=floor-bowl.offsetHeight*.5+'px';
   const rim=bowl.getBoundingClientRect(),pitcher=jug.getBoundingClientRect();
   const surface=rim.top-rect.top+rim.height*.22;
-  const lip={x:mouth.x+size*.13,y:surface-size*.57};
+  // Ağız suya değecek kadar: önce gövde çöker, kalanını baş tamamlar.
+  const reach=Math.max(0,surface-mouth.y-size*.04);
+  const petBox=pose.getBoundingClientRect();
+  const squash=Math.min(.16,reach/Math.max(1,petBox.bottom-rect.top-mouth.y)*.55);
+  const dip=Math.min(face.height*.5,Math.max(0,reach-squash*(petBox.bottom-rect.top-mouth.y)));
+  const lip={x:mouth.x+size*.13,y:surface-size*.5};
   const x=lip.x+pitcher.width*.44,y=lip.y+pitcher.height*.43;
   Object.assign(jug.style,{left:x+'px',top:y+'px',transformOrigin:'6% 7%'});
   const dx=origin?origin.x-rect.left-x:size*.34;
@@ -83,7 +97,8 @@ export async function meal({scene,pet,key,food,favorite=false,outcome=favorite?'
   animate(jug,[{transform:'rotate(-52deg)',opacity:1},{transform:`translate(${size*.3}px,0) rotate(-4deg)`,opacity:0}],250);
   for(let sip=0;sip<3;sip++){
    smile(true);
-   animate(head,[{transform:'translateY(0)'},{transform:`translateY(${dip}px) rotate(2deg)`,offset:.46},{transform:`translateY(${dip}px) rotate(2deg)`,offset:.73},{transform:'translateY(0)'}],680);
+   for(const h of heads)animate(h,[{transform:'translateY(0)'},{transform:`translateY(${dip}px) rotate(2deg)`,offset:.46},{transform:`translateY(${dip}px) rotate(2deg)`,offset:.73},{transform:'translateY(0)'}],680);
+   animate(pose.firstElementChild,[{transform:'none'},{transform:`scale(${1+squash*.35},${1-squash})`,offset:.46},{transform:`scale(${1+squash*.35},${1-squash})`,offset:.73},{transform:'none'}],680);
    await wait(325);smile(false);
    const before=1-sip*.3,after=before-.3;
    animate(water,[{transform:`scale(${before})`},{transform:`scale(${after})`}],290);

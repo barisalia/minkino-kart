@@ -34,3 +34,46 @@
 /* Hece Oyunu menüsünde dört durak: yatayda tek sıra, dikeyde iki sütun. */
 .hm-menu:has(>:nth-child(4)){grid-template-columns:repeat(4,minmax(0,1fr))}
 @media(orientation:portrait){.hm-menu:has(>:nth-child(4)){grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Düzeltme turu (14 Aralık 2026): sıradaki pulun yeri parlar; bitişte sahne solmaz, tek iri düğme durur. */
+.pk-yuva.pk-siradaki{filter:drop-shadow(0 0 4px #fff) drop-shadow(0 0 3px #fff) drop-shadow(0 0 7px #ff5fa2) drop-shadow(0 0 3px #ff5fa2);animation:pk-cagir 1.2s ease-in-out infinite}
+@keyframes pk-cagir{50%{transform:translate(-50%,-50%) scale(1.14)}}
+.pk-son{background:none;align-content:space-between;padding:2.4% 0 3%;pointer-events:none}
+.pk-son p{padding:.35em .9em;border:2px solid #33483c;border-radius:20px;background:#fff8e8}
+.pk-son .at-basla.at-basla{pointer-events:auto;min-height:72px;padding:8px 32px;font-size:26px;border-radius:24px}
+@media(prefers-reduced-motion:reduce){.pk-yuva.pk-siradaki{animation:none}}
+/* Hece Oyunu menüsü: iPad'de ve telefonda dört kart 2 × 2 ve iri; boş krem bant kalmaz. */
+#atolye[data-ekran="hece"] {
+  background: radial-gradient(circle, rgba(212, 186, 140, .28) 1.5px, transparent 1.5px) 0 0 / 26px 26px, #fbf0d9;
+}
+@media(orientation:landscape) and (min-height:451px){.hm-menu.hm-menu:has(>:nth-child(4)){grid-template-columns:repeat(2,minmax(0,1fr));width:min(94%,calc((100svh - 130px) * 1.42));gap:24px}}
+@media(orientation:landscape) and (max-height:450px){
+  body .hm-menu.hm-menu:has(>:nth-child(4)) {
+    grid-template-columns: repeat(2, auto);
+    justify-content: center;
+    width: min(720px, calc(100% - 24px));
+    max-height: calc(100svh - 62px);
+    gap: 10px 18px;
+    padding: 10px 0 4px;
+    align-content: center;
+  }
+  body .hm-menu.hm-menu > button {
+    height: clamp(124px, calc((100svh - 84px) / 2), 152px);
+    width: auto;
+    aspect-ratio: 16 / 10;
+    border-radius: 20px;
+    box-shadow: 0 5px 0 rgba(62, 46, 26, .18);
+  }
+  body .hm-menu.hm-menu > button img { width: 100%; height: 100%; object-fit: contain; }
+}
+.hk-sahne:has(.hk-son) .hk-durum,.pk-sahne:has(.pk-son) :is(.pk-durum,.pk-kartlik),.hk-kopru:has(.hk-son) .hk-kenarda{visibility:hidden}
+@media(orientation:landscape) and (max-height:450px){.hk-son .at-basla.at-basla,.pk-son .at-basla.at-basla{min-height:64px;padding:4px 26px;font-size:23px}.hk-son{padding-bottom:1.2%}}
+
+/* Telefon: taşınacak pullar 64 piksel (46 idi, 14 Aralık). */
+@container (min-aspect-ratio:205/100){.pk-pul:not(.pk-yapisti){width:11.5%}.pk-pul:not(.pk-yapisti) span{font-size:5.4cqi}}
+/* Telefonda pullar üst kenarda durur; durum yazısı altlarında kalıp yarım görünmesin (23 Aralık). Zarf gidince görünür. */
+@container (min-aspect-ratio: 205 / 100) { .pk-sahne[data-evre=diz] .pk-durum { opacity: 0; } }
+/* Pullar sırayla beyaz ve pembe parlar: dokunulacak yer bakınca belli olur. */
+.pk-sahne[data-evre=diz] .pk-pul:not(.pk-yapisti){animation:pk-parla 4s ease-in-out infinite;animation-delay:calc(var(--sira,0) * .8s + .6s)}
+@keyframes pk-parla{0%,22%,100%{filter:none}6%,16%{filter:drop-shadow(0 0 4px #fff) drop-shadow(0 0 3px #fff) drop-shadow(0 0 8px #ff5fa2) drop-shadow(0 0 4px #ff5fa2)}}
+@media(prefers-reduced-motion:reduce){.pk-sahne[data-evre=diz] .pk-pul:not(.pk-yapisti){animation:none;filter:drop-shadow(0 0 4px #ff5fa2)}}

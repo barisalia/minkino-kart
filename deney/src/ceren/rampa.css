@@ -1,0 +1,24 @@
+.cm-rp-dikme { z-index:3; pointer-events:none }
+.cm-rp-rampa { transform-origin: 0 50% }
+.cm-rp-rampa > img { object-fit: fill }
+.cm-rp-oyuncak { overflow:visible;transform-origin:50% 50% }
+.cm-rp-yuk,.cm-rp-oyuncak:disabled { pointer-events:none }
+.cm-rp-hedef {
+ position:absolute;z-index:5;pointer-events:none;box-sizing:border-box;border-radius:50%;
+ background:#fdffdc99;outline:clamp(2px,.32cqw,5px) dashed #197565;
+}
+.cm-rp-hedef.cm-rp-yakin { background:#54fa8a;outline-style:solid }
+.cm-rp-pati {position:absolute;pointer-events:none;z-index:13;object-fit:contain}
+#sahne .cm-rp-tutamak { animation:none;transform-origin:50% 50% }
+#sahne .cm-rp-oyuncak::before { width:100%;height:100% }
+#sahne .cm-rp-oyuncak.cm-surukle:not(:disabled) {cursor:grab}
+#sahne .cm-rp-tutamak:disabled { pointer-events:none }
+#sahne[data-rampa=serbest] .cm-rp-dikme { pointer-events:none }
+#sahne[data-rampa=serbest] .cm-rp-oyuncak:enabled { animation:cm-bos-salin 3s ease-in-out infinite }
+@media(prefers-reduced-motion: reduce){ #sahne[data-rampa=serbest] .cm-rp-oyuncak:enabled {animation:none} }
+.cm-rp-yay{position:absolute;pointer-events:none;object-fit:contain;z-index:4}
+#sahne .cm-rp-oyuncak.cm-tutuluyor{animation:none}
+#sahne .cm-rp-yuk::after{display:none}
+#sahne .cm-rp-oyuncak:has(.cm-rp-yuk){overflow:visible}
+#sahne[data-rampa=serbest] .cm-rp-oyuncak[hidden]{display:none}
+#sahne[data-rampa=serbest] .cm-rp-oyuncak:disabled{animation:none}

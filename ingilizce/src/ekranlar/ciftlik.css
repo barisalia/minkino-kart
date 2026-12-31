@@ -1,0 +1,184 @@
+/* Kino'nun Çiftliği (ciftlik.ts). Önek: ing-cf-. Fon ekranı kaplar; hayvanlar 16:9 alanın yüzdesiyle (ciftlik-veri.ts → yer). */
+.ing-cf{position:absolute;inset:0;overflow:hidden;container-type:size;background:#8fe056;touch-action:none;user-select:none;-webkit-user-select:none}
+.ing-cf-fonkutu{position:absolute;left:50%;top:50%;translate:-50% -50%;width:max(100cqw,100cqh*1672/941);aspect-ratio:1672/941;pointer-events:none}
+.ing-cf-fon{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none;transition:filter .8s}
+/* geçici çiftlik parçaları (onaylı çizimler): ahır ve iki ağaç fonun ufkunda (fon yüksekliğinin %59'u), tabanları çimende */
+.ing-cf-ahir,.ing-cf-agac{position:absolute;height:auto;object-fit:contain}
+.ing-cf-ahir{left:15%;width:17.5%;bottom:39.5%}
+.ing-cf-agac{left:72%;width:12%;bottom:40%}
+.ing-cf-agac-2{left:84%;width:8.5%;bottom:40.5%}
+.ing-cf-zemin-golge{position:absolute;bottom:39.6%;aspect-ratio:6;translate:0 50%;border-radius:50%;background:#2e5a14;opacity:.25;filter:blur(1px)}
+.ing-cf-alan{position:absolute;left:50%;bottom:0;translate:-50% 0;width:min(100cqw,100cqh*16/9);aspect-ratio:16/9;z-index:2}
+
+/* ---------------------------------------------------------------- hayvanlar */
+.ing-cf-hayvan{position:absolute;bottom:calc(var(--alt) + var(--yuksel,0%));translate:-50% 0;aspect-ratio:1;min-height:64px;padding:0!important;border:0!important;background:none!important;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ing-cf-hayvan::before{content:'';position:absolute;left:50%;top:50%;width:max(100%,64px);height:max(100%,64px);translate:-50% -50%}
+.ing-cf .ing-cf-hayvan:active:not(:disabled){scale:1}
+.ing-cf-resim{transform-origin:50% 100%;animation:ing-cf-nefes var(--nefes,2.6s) ease-in-out var(--gecik,0s) infinite}
+.ing-cf-resim>img{transition:filter .5s}
+/* temas gölgesi (sahne-ekran.ts → temasGolgesi): ayakların altında, gölge hayvanda da; gece koyulaşır */
+.ing-cf-golge{z-index:0;opacity:.3!important;background:#2e5a14!important}
+.ing-cf-resim{position:relative;z-index:1}
+.ing-cf[data-gece="true"] .ing-sh-golge{opacity:.32}
+.ing-cf-hayvan.golge .ing-sh-golge{opacity:.12!important}
+@keyframes ing-cf-nefes{0%,100%{scale:1 1}50%{scale:1.025 .975}}
+/* gölgedeki hayvan: kara siluet, "?" rozeti */
+.ing-cf-hayvan.golge .ing-cf-resim>img{filter:brightness(0) opacity(.3)}
+.ing-cf-hayvan.golge::after{content:'';position:absolute;left:50%;top:6%;translate:-50% 0;width:max(26px,6.4cqh);height:max(26px,6.4cqh);background:url('../../../assets/ortak/dugme/ipucu.webp') center/contain no-repeat;animation:ing-cf-soru 2.2s ease-in-out infinite}
+@keyframes ing-cf-soru{0%,100%{translate:-50% 0;rotate:-6deg}50%{translate:-50% -18%;rotate:6deg}}
+.ing-cf-merak{animation:ing-cf-merak .5s ease-out}
+@keyframes ing-cf-merak{30%{translate:-56% 0}60%{translate:-44% 0}100%{translate:-50% 0}}
+
+/* dokununca hop; boşta kıpırtılar (0,45–0,9 sn arayla biri) */
+.ing-cf-hop{animation:ing-cf-hop .5s cubic-bezier(.3,1.5,.5,1)}
+@keyframes ing-cf-hop{0%{scale:1.06 .92}40%{translate:-50% -10%;scale:.95 1.06}75%{translate:-50% 0;scale:1.04 .96}100%{translate:-50% 0;scale:1}}
+.ing-cf-b-kipir{animation:ing-cf-kipir .6s ease-in-out}
+@keyframes ing-cf-kipir{25%{rotate:-3deg}75%{rotate:3deg}}
+.ing-cf-b-hopla{animation:ing-cf-hopla .55s cubic-bezier(.3,1.4,.5,1)}
+@keyframes ing-cf-hopla{40%{translate:-50% -6%}100%{translate:-50% 0}}
+.ing-cf-b-salla{animation:ing-cf-salla .7s ease-in-out;transform-origin:50% 100%}
+@keyframes ing-cf-salla{20%{rotate:5deg}50%{rotate:-4deg}80%{rotate:2deg}}
+.ing-cf-b-don .ing-cf-resim>img{animation:ing-cf-don .8s ease-in-out}
+/* dönüş: çöker, hafif zıplarken yüzü tek karede çevrilir; kâğıt gibi incelen ara kare yok */
+@keyframes ing-cf-don{0%,100%{scale:1 1}22%{scale:1.05 .92}29.9%{scale:1 1.05}30%{scale:-1 1.05}40%{scale:-1 1}62%{scale:-1.05 .92}69.9%{scale:-1 1.05}70%{scale:1 1.05}}
+.ing-cf-b-horla .ing-cf-resim{animation:ing-cf-horla 1.2s ease-in-out}
+@keyframes ing-cf-horla{50%{scale:1.05 .95}}
+
+/* istek balonu: başının üstünde yem, su ya da top; nabız gibi atar */
+.ing-cf-istek{position:absolute;left:var(--bas-x,50%);bottom:calc(var(--bas-y,90%) + max(6px,1.4cqh));width:max(52px,8.5cqh);aspect-ratio:1;translate:-50% 0;display:grid;place-items:center;border-radius:50% 50% 50% 12%;background:#fff;border:var(--cizgi) solid var(--murekkep);box-shadow:0 .5cqh 0 #0002;pointer-events:none;animation:ing-cf-istek 1.3s ease-in-out infinite;transform-origin:30% 100%}
+.ing-cf-istek img{width:76%;height:76%;object-fit:contain}
+@keyframes ing-cf-istek{0%,100%{scale:1;rotate:-4deg}50%{scale:1.12;rotate:4deg}}
+.ing-cf-istek-bitti{animation:ing-cf-pat .4s ease-in forwards}
+@keyframes ing-cf-pat{40%{scale:1.35}100%{scale:0;opacity:0}}
+.ing-cf-secili .ing-cf-resim>img,.ing-cf-hedefte .ing-cf-resim>img{filter:drop-shadow(0 0 .8cqh #ffd75e) drop-shadow(0 0 1.6cqh #ffd75e)}
+.ing-cf-hedefte{scale:1.08;transition:scale .15s}
+
+/* besleme: yer (çiğner), içer (eğilir), oynar (hoplar); yanlış yemde başını çevirir */
+.ing-cf-yiyor .ing-cf-resim{animation:ing-cf-cigne .24s ease-in-out 5}
+@keyframes ing-cf-cigne{50%{scale:1.06 .93}}
+.ing-cf-iciyor .ing-cf-resim{animation:ing-cf-ic .5s ease-in-out 3;transform-origin:50% 100%}
+@keyframes ing-cf-ic{50%{rotate:7deg;scale:1 .95}}
+.ing-cf-oynuyor{animation:ing-cf-hop .5s cubic-bezier(.3,1.5,.5,1) 2}
+.ing-cf-ret .ing-cf-resim>img{animation:ing-cf-ret .9s ease-in-out}
+@keyframes ing-cf-ret{15%{scale:-1 1}30%{scale:-1 1;rotate:-8deg}45%{scale:-1 1;rotate:8deg}60%{scale:-1 1;rotate:-5deg}85%{scale:-1 1;rotate:0deg}100%{scale:1 1}}
+.ing-cf-top{position:absolute;left:58%;bottom:0;width:30%;aspect-ratio:1;object-fit:contain;pointer-events:none;animation:ing-cf-top 1.5s ease-out forwards}
+@keyframes ing-cf-top{0%{translate:0 0}20%{translate:30% -90%}40%{translate:60% 0}60%{translate:80% -45%}80%{translate:100% 0}100%{translate:110% 0;opacity:0}}
+
+/* ---------------------------------------------------------------- Kino ve sözü */
+.ing-cf-kino-yeri{position:absolute;left:.5%;bottom:3%;width:15%;height:52%;z-index:120}
+.ing-cf-kino{position:absolute;inset:0;padding:0!important;border:0!important;background:none!important;cursor:pointer}
+.ing-cf-kino .ing-kisi{width:100%;height:100%}
+.ing-cf-kino .ing-kisi img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%}
+.ing-cf-soz{position:absolute;left:50%;top:max(70px,13cqh);translate:-50% 0;z-index:130;width:max-content;max-width:min(72cqw,40em);margin:0;padding:1.1cqh 2.4cqh;background:var(--krem);border:var(--cizgi) solid var(--murekkep);border-radius:2.4cqh;font-size:max(15px,3.1cqh);font-weight:800;line-height:1.25;color:var(--murekkep);text-align:center;box-shadow:0 .6cqh 0 #0002;pointer-events:none;transition:opacity .5s,translate .5s}
+/* Kino'nun adı balonun solunda küçük rozet: söz onun */
+.ing-cf-soz::before{content:'Kino';position:absolute;left:-1.2cqh;top:-1.8cqh;padding:.2cqh 1cqh;border-radius:1cqh;background:#e0533d;color:#fff;font-size:max(11px,1.9cqh);font-weight:900;rotate:-6deg}
+.ing-cf-soz:empty,.ing-cf:has(.ing-cf-tepsi:not([hidden])) .ing-cf-soz{display:none}
+.ing-cf-soz-git{opacity:0;translate:-50% -30%}
+.ing-cf-soz-gel{animation:ing-cf-soz .35s cubic-bezier(.3,1.5,.5,1)}
+@keyframes ing-cf-soz{0%{scale:.6;opacity:0}100%{scale:1;opacity:1}}
+/* Ufkun üstünde, hayvanların ve ampullerin dokunma alanı dışında. */
+.ing-cf-ders-yeri{position:absolute;left:50%;bottom:65%;translate:-50% 0;width:max-content;z-index:120}
+.ing-cf-ders{gap:1.4cqh;min-height:76px;height:14cqh;text-align:left;white-space:nowrap;animation:ing-cf-ders 1.6s ease-in-out infinite}
+.ing-cf-ders-resim{width:max(44px,8cqh)!important;height:max(44px,8cqh)!important;flex:none}
+.ing-cf-ders span{white-space:nowrap;line-height:1.15}
+.ing-cf-ders strong{display:block;font-size:max(16px,3.4cqh);font-weight:900}
+.ing-cf-ders small{display:block;font-size:max(12px,2.3cqh);font-weight:700;opacity:.8}
+@keyframes ing-cf-ders{0%,100%{translate:0 0}50%{translate:0 -6%}}
+
+/* ---------------------------------------------------------------- tepsi (gökyüzünde: yemler aşağıya, hayvanlara sürüklenir) */
+.ing-cf-tepsi{position:absolute;left:50%;top:max(68px,13cqh);translate:-50% 0;z-index:150;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:1.4cqh;max-width:min(96cqw,120cqh);padding:1.4cqh 2cqh;background:#fff8e9ee;border:var(--cizgi) solid var(--murekkep);border-radius:3cqh;box-shadow:0 .8cqh 0 #0002;animation:ing-cf-tepsi .3s cubic-bezier(.3,1.4,.5,1)}
+.ing-cf-tepsi[hidden]{display:none}
+@keyframes ing-cf-tepsi{0%{translate:-50% -40%;opacity:0}100%{translate:-50% 0;opacity:1}}
+.ing-cf-yem{position:relative;width:max(64px,13cqh);height:max(72px,15cqh);display:grid;grid-template-rows:1fr auto;place-items:center;padding:.6cqh!important;background:#fff!important;border:var(--cizgi) solid #d8c9a6!important;border-radius:2cqh!important;cursor:grab;touch-action:none}
+.ing-cf-hedefli .ing-cf-yem{width:max(76px,17cqh);height:max(86px,19cqh)}
+.ing-cf-yem img{width:100%;height:100%;min-height:0;object-fit:contain;pointer-events:none}
+.ing-cf-yem small{font-size:max(12px,2.2cqh);font-weight:800;color:#5a4a30}
+.ing-cf-tasiniyor{opacity:.35}
+.ing-cf-sek{animation:ing-cf-sek .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes ing-cf-sek{0%{scale:.8}50%{scale:1.15;rotate:-8deg}100%{scale:1}}
+/* kapat düğmesi satırın sonunda kendi yerinde: hiçbir yem kartına değmez (26 Kasım; telefonda üçüncü kartın üstüne biniyordu) */
+.ing-cf-tepsi-kapat{position:static;flex:none;align-self:center;width:max(48px,5.5cqh);height:max(48px,5.5cqh);margin-left:.6cqh}
+.ing-cf-hayalet{position:fixed;left:0;top:0;z-index:300;transform:translate(-50%,-50%);pointer-events:none}
+.ing-cf-hayalet:not(.ing-cf-ucan){filter:drop-shadow(0 1.2cqh .4cqh #0003)}
+.ing-cf-hayalet img{width:100%;height:100%;object-fit:contain}
+
+/* sepet: gökyüzünün solunda */
+.ing-cf-sepet{position:absolute;left:max(12px,2cqw);top:max(68px,13cqh);z-index:140;width:max(72px,15cqh);height:max(72px,15cqh);display:grid;grid-template-rows:1fr auto;place-items:center;padding:.6cqh!important;background:#e9b872!important;border:var(--cizgi) solid var(--murekkep)!important;border-radius:2cqh 2cqh 3.4cqh 3.4cqh!important;box-shadow:0 .7cqh 0 #9a6a2c;cursor:pointer;animation:ing-cf-sepet 3s ease-in-out infinite}
+.ing-cf-sepet-resim{position:relative;width:100%;height:100%}
+.ing-cf-sepet-resim img{position:absolute;width:62%;height:62%;object-fit:contain}
+.ing-cf-sepet-resim img:nth-child(1){left:2%;top:10%;rotate:-14deg}
+.ing-cf-sepet-resim img:nth-child(2){left:36%;top:0;rotate:8deg}
+.ing-cf-sepet-resim img:nth-child(3){left:20%;top:32%;rotate:-4deg}
+.ing-cf-sepet small{font-size:max(12px,2.3cqh);font-weight:900;color:var(--murekkep)}
+@keyframes ing-cf-sepet{0%,100%{rotate:-2deg}50%{rotate:2deg}}
+.ing-cf[data-gece="true"] .ing-cf-sepet{display:none}
+
+/* ---------------------------------------------------------------- gece */
+.ing-cf-gece-dugme{flex:none;position:relative;width:max(64px,8cqh);height:max(64px,8cqh);padding:0!important;background:none!important;border:0!important;box-shadow:none!important;cursor:pointer}
+.ing-cf-gece-dugme span{display:block;width:100%;height:100%}
+/* Sabah: güneşin düğme işareti yok, kelime kartındaki güneş aynı pembe gövdeye oturur */
+.ing-cf-gece-dugme .ing-cf-gunes{display:none;place-items:center;background:url('../../../assets/ortak/dugme/yuvarlak-pembe.webp') center/contain no-repeat}
+.ing-cf-gece-dugme:active .ing-cf-gunes{background-image:url('../../../assets/ortak/dugme/yuvarlak-pembe-basili.webp')}
+.ing-cf-gunes img{width:60%;height:60%;object-fit:contain;translate:0 -6%}
+.ing-cf-gece-dugme:active .ing-cf-gunes img{translate:0 0}
+.ing:has(.ing-cf[data-gece="true"]) .ing-cf-ay{display:none}
+.ing:has(.ing-cf[data-gece="true"]) .ing-cf-gece-dugme .ing-cf-gunes{display:grid}
+.ing-cf-perde{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;background:linear-gradient(#0b1a4ae6 0 40%,#1a2a5e99 62%,#1a2a5e66);transition:opacity .8s}
+.ing-cf[data-gece="true"] .ing-cf-perde{opacity:1}
+.ing-cf-yildizcik{position:absolute;width:1.2cqh;height:1.2cqh;background:#fff7c2;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);animation:ing-cf-isilti 1.8s ease-in-out var(--g,0s) infinite}
+@keyframes ing-cf-isilti{0%,100%{opacity:.3;scale:.7}50%{opacity:1;scale:1.2}}
+.ing-cf[data-gece="true"] .ing-cf-hayvan .ing-cf-resim>img{filter:brightness(.78) saturate(.8)}
+.ing-cf[data-gece="true"] .ing-cf-hayvan.golge .ing-cf-resim>img{filter:brightness(0) opacity(.25)}
+.ing-cf-zzz{position:absolute;right:4%;top:6%;width:30%;height:40%;pointer-events:none;display:none}
+.ing-cf-zzz i{position:absolute;left:0;bottom:0;font-style:normal;font-weight:900;color:#fff;-webkit-text-stroke:.25cqh #2f3e7a;font-size:3.4cqh;opacity:0;animation:ing-cf-zzz 2.4s ease-out infinite}
+.ing-cf-zzz i:nth-child(2){animation-delay:.8s;font-size:4cqh}
+.ing-cf-zzz i:nth-child(3){animation-delay:1.6s;font-size:4.8cqh}
+@keyframes ing-cf-zzz{0%{translate:0 0;opacity:0}20%{opacity:1}100%{translate:120% -160%;opacity:0}}
+.ing-cf-uyudu .ing-cf-zzz{display:block}
+.ing-cf-uyudu .ing-cf-resim{animation:ing-cf-uyku 3.2s ease-in-out infinite}
+@keyframes ing-cf-uyku{0%,100%{scale:1 .94}50%{scale:1.03 .9}}
+.ing-cf-horla{animation:ing-cf-kipir .5s ease-in-out}
+.ing-cf[data-gece="true"] .ing-cf-soz{background:#e7ecff}
+
+@media (prefers-reduced-motion:reduce){
+  .ing-cf *,.ing-cf{animation-duration:.01ms!important;animation-iteration-count:1!important}
+}
+
+/* ---------------------------------------------------------------- ana ekran: bahçe kapısı (ana-sahne.ts → ciftlikPenceresi)
+   Büyük pencerenin camı; hayvanlar sırayla alttan başını uzatıp içeri bakar. Tabela ve ünlem balonu kodla. */
+.ing-sh-pencere{position:absolute;z-index:3;padding:0!important;border:0!important;background:none!important;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ing-sh-pencere-cam{position:absolute;inset:0;overflow:hidden;border-radius:12% 12% 0 0}
+.ing-sh-pencere-bahce{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+/* cam: dokununca hafif ışık geçer (yalnız arayüz) */
+.ing-sh-pencere-cam::after{content:'';position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,#ffffff55 50%,transparent 65%) -100% 0/200% 100% no-repeat;opacity:0}
+.ing-sh-pencere-acil .ing-sh-pencere-cam::after{opacity:1;animation:ing-sh-isik .5s ease-out}
+@keyframes ing-sh-isik{to{background-position:100% 0}}
+.ing-sh-pencere-ad{left:50%;bottom:auto!important;top:-2%;translate:-50% 0;rotate:-3deg;background:#e9b872!important;animation:ing-sh-tabela 2.6s ease-in-out infinite}
+@keyframes ing-sh-tabela{0%,100%{rotate:-3deg}50%{rotate:3deg}}
+.ing-sh-pencere-istek{position:absolute;right:4%;top:14%;width:22%;aspect-ratio:1;display:grid;place-items:center;border-radius:50%;background:#e0533d;color:#fff;font-weight:900;font-size:max(14px,2.6cqh);border:var(--cizgi) solid var(--murekkep);animation:ing-sh-konus 1.4s ease-in-out infinite}
+.ing-sh-pencere-acil{animation:ing-cf-hop .3s ease-out}
+
+/* ana ekranın yedek (sahnesiz) hâli: beş bölüm */
+.ing-bolumler-bes{grid-template:minmax(0,1.25fr) minmax(0,1fr)/repeat(4,minmax(0,1fr))}
+.ing-bolumler-bes .ing-bolum-dersler{grid-column:1/5}
+.ing:has(.ing-cf[data-gece="true"]) .ing-baslik{color:#fff7d6;text-shadow:0 .3cqh 0 #0b1a4a}
+.ing-cf-uyudu .ing-cf-resim>img{filter:brightness(.62) saturate(.7)!important}
+.ing-cf-cit{position:absolute;left:0;right:0;bottom:38.5%;height:7%;background:repeat-x left bottom/auto 100%;z-index:2}
+/* balon başın üstü doluysa (başka hayvanın yüzü) başın yanına geçer; kuyruğu hayvana bakar */
+.ing-cf-istek[data-yan="sag"]{left:calc(var(--bas-x,50%) + 42%);bottom:calc(var(--bas-y,90%) - 22%);border-radius:50% 50% 50% 12%}
+.ing-cf-istek[data-yan="sol"]{left:calc(var(--bas-x,50%) - 42%);bottom:calc(var(--bas-y,90%) - 22%);border-radius:50% 50% 12% 50%}
+
+.ing-cf-istek[data-yan="sag-alt"]{left:calc(var(--bas-x,50%) + 55%);bottom:calc(var(--bas-y,90%) - 55%);border-radius:50% 50% 50% 12%}
+.ing-cf-istek[data-yan="sol-alt"]{left:calc(var(--bas-x,50%) - 55%);bottom:calc(var(--bas-y,90%) - 55%);border-radius:50% 50% 12% 50%}
+/* dik telefon: sahne küçük, hayvanlar sık; balon da küçülür ki komşunun yüzüne binmesin */
+@container ing-ekran (max-width: 480px){
+  .ing-cf-istek{width:36px}
+  /* sıralar arası açılır: öndeki hayvan arkadakine dokunmayı kapatmaz */
+  .ing-cf-hayvan[data-sira=orta]{--yuksel:8%}.ing-cf-hayvan[data-sira=arka]{--yuksel:11%}
+}
+/* 14 Aralık: bütün yemler açıkken tepsi üç sıra olup hayvanları kapatıyordu; tek sıra, hayvanlar altta açık kalır */
+.ing-cf-tepsi[data-hedef=""]{flex-wrap:nowrap;max-width:98cqw;gap:clamp(3px,.6cqw,1.4cqh);padding:.8cqh .8cqw}
+.ing-cf-tepsi[data-hedef=""] .ing-cf-yem{flex:none;width:clamp(64px,7cqw,13cqh)}
+.ing-cf-tepsi[data-hedef=""] .ing-cf-tepsi-kapat{margin-left:0}
+.ing-cf-sesli-kutu{min-height:64px}
+.ing[data-ekran="ciftlik"] .ing-el{z-index:200} /* yem tepsisinin arkasında kalıyordu */

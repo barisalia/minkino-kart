@@ -1,52 +1,58 @@
 .et-masa.pano-atolye{display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1fr);gap:1%;padding:7% 5% 4%;place-content:stretch;background-size:100% 100%;background-position:center}
 .pano-calisma{min-height:0;min-width:0;position:relative;container-type:size;display:grid;place-items:center}
-.pano-kagit{position:relative;width:min(97cqw,143cqh);aspect-ratio:3/2;background:#fffaf0;box-shadow:0 3px #8aab95;border:1px solid #55584e;border-radius:3px}
-.pano-tuval,.pano-kilavuz{position:absolute;inset:0;width:100%;height:100%;border-radius:2px}
+/* Kâğıt çizimi 1320×900; beyaz alanı 1240×826 (x 40, y 36). Kutu beyaz alandır, kontur dışarı taşar. */
+.pano-kagit,.pano-duvar .pano-asili,.oz-kagit{position:relative;aspect-ratio:1240/826}
+.pano-kagit::before,.pano-duvar .pano-asili::before,.oz-kagit::before{content:"";position:absolute;inset:-4.36% -3.23% -4.6%;background:url("../../assets/hazirlik/okul/resim-kagidi.webp") center/100% 100% no-repeat;pointer-events:none}
+.pano-kagit{width:min(93cqw,138cqh)}
+.pano-tuval,.pano-kilavuz,.pano-ogretmen{position:absolute;inset:.6%;width:98.8%;height:98.8%;border-radius:2%}
 .pano-tuval{touch-action:none;cursor:crosshair}
-.pano-kilavuz{display:none;pointer-events:none}
+.pano-kilavuz,.pano-ogretmen{pointer-events:none;object-fit:contain}
+.pano-kilavuz{display:none;opacity:.2}
 .pano-atolye[data-rehber=true] .pano-kilavuz{display:block}
-.pano-araclar,.pano-son{align-self:center;background:#fff0cc;border:1.5px solid #463a30;border-radius:18px;box-shadow:0 3px #c79054}
-.pano-araclar{padding:2px 3% 4px}
-.pano-araclar>div,.pano-son{display:flex;align-items:center;justify-content:center;gap:clamp(2px,1.2vmin,10px)}
-.pano-araclar button,.pano-son button{display:grid;place-items:center;position:relative;width:clamp(42px,8vmin,60px);height:clamp(42px,8vmin,60px);border:2px solid transparent;border-radius:14px;padding:4px;background:transparent;color:#41403b}
-.pano-araclar button[aria-pressed=true]{background:#ffe0a0;border-color:#765639}
-.pano-araclar button:disabled{opacity:.3}
-.pano-araclar svg{width:75%;height:75%}
-.pano-araclar button.pano-renk{width:clamp(36px,7.5vmin,56px);padding:5px}
-.pano-renk i{width:100%;aspect-ratio:1;border:1.5px solid #332e31;border-radius:48% 55% 45% 49%}
-.pano-araclar{display:grid;grid-template-columns:minmax(0,1fr) clamp(62px,19cqw,110px);align-items:center;column-gap:2%;padding-inline:2%}
-.pano-araclar>div{grid-column:1;gap:clamp(1px,1cqw,8px)}
-.pano-araclar .pano-teslim{grid-column:2;grid-row:1/3;justify-self:center;width:100%;height:auto;aspect-ratio:1.32;border:0;padding:0}
-@media(prefers-reduced-motion:no-preference){.pano-teslim img{animation:pano-ok-selam 820ms ease-in-out 2}@keyframes pano-ok-selam{45%{transform:translateX(4%) scale(1.06)}}.pano-araclar .pano-teslim:active img{animation:none;transform:translateY(2px) scale(.92)}}
-.pano-son{justify-self:center;padding:3px 12px;min-height:48px}
-.pano-panel{display:grid;justify-content:center;gap:5px}
-.pano-inceleme{display:flex;justify-content:center;gap:8px}
-.pano-inceleme span{background:#ebf5df;border:1px solid #a2b7a5;border-radius:10px;width:clamp(30px,6vmin,44px);aspect-ratio:1;color:#33303b;opacity:.6}
-.pano-inceleme .bak{background:#ffe2a0;border:2px dashed #865830;opacity:1}
-.pano-inceleme .tam{opacity:1}
+/* Alet tepsisi: assets/hazirlik/okul/arac-tepsisi, dokuz parça */
+.pano-araclar,.pano-alet,.pano-son,.oz-arac,.oz-palet{border:14px solid transparent;border-image:url("../../assets/hazirlik/okul/arac-tepsisi.webp") 60 72 fill/20px 24px stretch;background:none}
+.pano-atolye[data-durum=cizim]:not([data-duvar=true]){grid-template-columns:auto minmax(0,1fr);column-gap:1.5%}
+.pano-atolye[data-durum=cizim]:not([data-duvar=true])>.pano-calisma{grid-column:2}
+.pano-alet{grid-column:1;grid-row:1;align-self:end;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(2px,.8vmin,10px);margin-bottom:2%}
+@media(max-aspect-ratio:1/1){.pano-atolye[data-durum=cizim]:not([data-duvar=true]){grid-template:minmax(0,1fr) auto auto/minmax(0,1fr)}.pano-atolye[data-durum=cizim]:not([data-duvar=true])>.pano-calisma{grid-column:1}.pano-alet{grid-row:2;flex-direction:row;justify-self:center;gap:14px;margin:0}}
+.pano-araclar{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) clamp(56px,15cqw,92px);align-items:center;column-gap:2%;align-self:center;padding:0}
+.pano-araclar>div,.pano-son{display:flex;align-items:center;justify-content:center}
+.pano-araclar>div{grid-column:1;gap:clamp(1px,.8cqw,8px)}
+.pano-araclar button,.pano-alet button,.pano-son button{display:grid;place-items:center;position:relative;width:clamp(44px,8.6vmin,72px);height:clamp(44px,8.6vmin,72px);padding:0;filter:var(--hat);transition:scale .16s}
+.pano-araclar button>img,.pano-alet button>img,.pano-son button>img{width:88%;height:88%;object-fit:contain;pointer-events:none}
+:is(.pano-alet button,.pano-renk)[aria-pressed=false]{scale:.86}
+:is(.pano-alet button,.pano-renk)[aria-pressed=true]{scale:1.12;z-index:1}
+.pano-araclar button:disabled{visibility:hidden}
+.pano-araclar [data-pano=rehber][aria-pressed=false]{opacity:.72}
+.pano-araclar .pano-teslim{grid-column:2;grid-row:1;justify-self:center;width:100%;height:auto;aspect-ratio:1}
+.pano-son{justify-self:center;gap:clamp(8px,1.6cqw,20px);padding:0 6px}
+.pano-son button{width:clamp(48px,9.6vmin,80px);height:clamp(48px,9.6vmin,80px)}
+.pano-panel{display:flex;align-items:center;justify-content:center;gap:12px}
+.pano-inceleme{display:flex;justify-content:center;gap:10px}
+.pano-inceleme span{width:clamp(48px,11vmin,92px);aspect-ratio:1;display:grid;place-items:center;opacity:.35}
+.pano-inceleme img{width:100%;height:100%;object-fit:contain}
+.pano-inceleme .bak{opacity:1;animation:pano-bak 1.4s ease-in-out infinite}.pano-inceleme .tam{opacity:1}
+@keyframes pano-bak{50%{scale:1.12}}
 .pano-atolye:is([data-durum=kazandi],[data-durum=diger]){padding:12% 11% 9%}
-.pano-atolye:is([data-durum=kazandi],[data-durum=diger]) .pano-kagit{transform:rotate(-2deg);width:min(90cqw,127cqh)}
-.pano-raptiye{position:absolute;top:-7px;left:49%;height:15px;width:15px;border:1.5px solid #422c27;background:#fa815c;border-radius:50%;box-shadow:0 2px #9b6244}
+.pano-atolye:is([data-durum=kazandi],[data-durum=diger]) .pano-kagit{transform:rotate(-2deg);width:min(86cqw,122cqh)}
+.pano-raptiye{position:absolute;top:-9%;left:46%;width:8%!important;height:14%!important;object-fit:contain;pointer-events:none}
 .pano-atolye:not([data-durum=cizim]) canvas{cursor:default}
 @media(prefers-reduced-motion:no-preference){.pano-atolye[data-durum=kazandi] .pano-kagit{transform-origin:50% 0;animation:pano-as .45s ease-out}@keyframes pano-as{0%{transform:translateY(12%) rotate(3deg);opacity:.2}65%{transform:rotate(-4deg)}100%{transform:rotate(-2deg)}}}
-/* 2026-11-10 (Claude) kalıcı sınıf panosu: asılan resimler birikir (en çok 6), dokununca büyür */
+/* Kalıcı sınıf panosu: asılan resimler birikir (en çok 6), dokununca büyür */
 .pano-atolye[data-duvar=true]{padding:11% 9% 8%}
 .pano-duvar{display:grid;grid-template-columns:repeat(var(--s),auto);place-content:center;place-items:center;gap:3cqh 2cqw;width:100%;height:100%}
-.pano-duvar .pano-asili{position:relative;width:min(calc(96cqw / var(--s) - 2cqw),calc((96cqh / var(--r) - 3cqh) * 1.5));aspect-ratio:3/2;padding:0;border:1px solid #55584e;border-radius:3px;background:#fffaf0;box-shadow:0 3px #8aab95;transform:rotate(-2deg)}
+.pano-duvar .pano-asili{width:min(calc(90cqw / var(--s) - 2cqw),calc((90cqh / var(--r) - 3cqh) * 1.5));padding:0;transform:rotate(-2deg);filter:var(--hat)}
 .pano-duvar .pano-asili:nth-child(2n){transform:rotate(1.6deg)}
 .pano-duvar .pano-asili:nth-child(3n){transform:rotate(-.8deg)}
 .pano-duvar .pano-asili.tek{transform:rotate(-1deg)}
-.pano-asili img{width:100%;height:100%;display:block;border-radius:2px;pointer-events:none}
-.pano-asili .pano-raptiye{top:-6px;left:calc(50% - 7px);pointer-events:none}
-.pano-alet button[data-pano=pano]{position:relative}
-.pano-sayi{position:absolute;right:-2px;top:-2px;min-width:20px;height:20px;padding:0 4px;border-radius:10px;background:#f46350;color:#fff;font:700 13px/20px system-ui,sans-serif;border:1.5px solid #463a30}
+.pano-asili img:not(.pano-raptiye){position:absolute;inset:.6%;width:98.8%;height:98.8%;border-radius:2%;pointer-events:none}
 @media(prefers-reduced-motion:no-preference){.pano-asili.yeni{transform-origin:50% 0;animation:pano-as .55s ease-out}}
 .et-tahta:has(.pano-ornek){container-type:size}
-.et-tahta .pano-ornek{box-sizing:border-box;width:min(97cqw,174cqh);height:auto;aspect-ratio:16/9;flex:none;margin:0;position:relative;background:#fffaf0;border:1px solid #342e2b;box-shadow:2px 3px #244b45;border-radius:3px}
-.pano-ornek:before,.pano-ornek:after{content:"";position:absolute;top:-2%;left:4%;width:12%;height:9%;transform:rotate(-12deg);background:#ffd471;border:1px solid #514737}
-.pano-ornek:after{left:auto;right:4%;transform:rotate(12deg)}
-.pano-ornek-ac{position:absolute;inset:0;width:100%;height:100%;pointer-events:auto;cursor:zoom-in;background:transparent;border:0}
-.pano-gosterim{position:absolute;inset:0;z-index:3;background:#547d71;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:3%;padding:5%;border:3px solid #303729}
+.et-tahta .pano-ornek{width:min(96cqw,140cqh);height:auto;aspect-ratio:1320/900;flex:none;margin:0;position:relative;filter:var(--hat)}
+.pano-ornek>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.pano-ornek>.pano-ornek-resim{inset:9% 8%;width:84%;height:82%}
+.pano-ornek-ac{position:absolute;inset:0;width:100%;height:100%;pointer-events:auto;cursor:zoom-in}
+.pano-gosterim{position:absolute;inset:0;z-index:3;background:url("../../assets/hazirlik/ders-ekranlari/senlik-masa.webp") center/100% 100%;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:3%;padding:7% 5% 4%}
 .pano-gosterim .pano-tuval{cursor:default}
-.pano-gosterim .pano-ornek-kalem{position:absolute;width:14%;height:auto;transform:translate(-8%,-60%) rotate(-35deg);transform-origin:10% 60%;pointer-events:none}
+.pano-gosterim .pano-ornek-kalem{position:absolute;width:8%;height:auto;transform:translate(-50%,-3%) rotate(-28deg);transform-origin:50% 3%;pointer-events:none}
 .pano-gosterim .pano-ornek-kalem[hidden]{display:none}

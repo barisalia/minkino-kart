@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
-// Akıllı tekrar (matematik/src/akilli-tekrar.ts) ve tezgâhtaki "Büyükler için" (veli.ts): Hızlı Gözler'deki yanlış
+// Akıllı tekrar (matematik/src/akilli-tekrar.ts) ve tezgâhtaki "Anne Baba" (veli.ts): Hızlı Gözler'deki yanlış
 // yaşın defterine yazılır; sonraki turda o sayı ısınma sorusunun ardından gelir, Ceren "Bu sayıyla bir daha oynayalım!"
 // der; veli sayfası zorlandığı sayıları gösterir.
 test.use({ reducedMotion: 'reduce' });
@@ -30,7 +30,7 @@ const soruyaGel = (p: Page, q: number) =>
 test('Hızlı Gözler: yanlış deftere yazılır; sonraki turda o sayı ısınmadan sonra gelir, Ceren karşılar; iki doğruyla düşer', async ({ page: p }) => {
   // 5 yaş Sayı sırasının 3. adımı (tur 16: 4, 7, 3, 6). Defterde 9 var (son zorlandığı).
   await ac(p, { 'minkino-matematik-1-sayi': { kuleTamam: true, adim: 2, yer: 0, secimler: [], surum: 2 }, [DEFTER]: { 9: { y: 1, d: 0, s: 1 } } });
-  await p.locator('.k0').click({ force: true });
+  await p.locator(':is(.tezgah-oyuncak.k0, .tr-istasyon[data-kose="sayi"])').click({ force: true });
   // Isınma: turun kendi ilk sayısı.
   await soruyaGel(p, 0);
   expect(await p.locator('.hg-nesne').count()).toBe(4);
@@ -62,7 +62,7 @@ test('Hızlı Gözler: yanlış deftere yazılır; sonraki turda o sayı ısınm
   // Sonraki Hızlı Gözler turu (5 yaşta 7. adım, tur 17: 8, 5, 10, 9): ısınma 8, sonra en son zorlanan 7, sonra 9.
   await p.evaluate(() => localStorage.setItem('minkino-matematik-1-sayi', JSON.stringify({ kuleTamam: true, adim: 6, yer: 0, secimler: [], surum: 2 })));
   await p.reload();
-  await p.locator('.k0').click({ force: true });
+  await p.locator(':is(.tezgah-oyuncak.k0, .tr-istasyon[data-kose="sayi"])').click({ force: true });
   await soruyaGel(p, 0);
   expect(await p.locator('.hg-nesne').count()).toBe(8);
   await p.getByRole('button', { name: '8', exact: true }).click();
@@ -76,18 +76,13 @@ test('Hızlı Gözler: yanlış deftere yazılır; sonraki turda o sayı ısınm
   await expect.poll(async () => defter(p)).toEqual({ 7: expect.objectContaining({ d: 1 }) });
 });
 
-test('Tezgâhta "Büyükler için": ebeveyn kapısından veli sayfası açılır, zorlandığı sayıları gösterir, tezgâha döner', async ({ page: p }) => {
-  // Test kipi: kapının sorusu sayfada okunur (data-toplam).
+test('Tezgâhta "Anne Baba": tek dokunuşla veli sayfası açılır, zorlandığı sayıları gösterir, tezgâha döner', async ({ page: p }) => {
   await ac(p, { [DEFTER]: { 6: { y: 2, d: 0, s: 2 }, 3: { y: 1, d: 1, s: 1 } } }, '/matematik/?test=1');
-  const dugme = p.getByRole('button', { name: 'Büyükler için', exact: true });
+  const dugme = p.getByRole('button', { name: 'Anne Baba', exact: true });
   await expect(dugme).toBeVisible();
   const kutu = (await dugme.boundingBox())!;
   expect(Math.min(kutu.width, kutu.height)).toBeGreaterThanOrEqual(44);
   await dugme.click();
-  const soru = p.locator('.kapi-soru[data-toplam]');
-  await expect(soru).toBeVisible();
-  for (const r of (await soru.getAttribute('data-toplam'))!) await p.locator(`.kapi-perde .tus[aria-label="${r}"]`).click();
-  await p.locator('.kapi-perde .tus.tamam').click();
   const v = p.locator('.mv-veli');
   await expect(v).toBeVisible();
   await expect(v.locator('.mv-zor-sayilar li')).toHaveText(['3', '6']);

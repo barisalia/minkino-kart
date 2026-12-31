@@ -121,25 +121,13 @@ body:has(#sahne[data-ekran='misket']) {
   gap: clamp(6px, .75cqw, 12px);
 }
 .mk-modlar button {
-  box-sizing: border-box;
-  display: grid;
-  place-items: center;
-  width: clamp(55px, 7.1cqw, 94px);
-  height: clamp(44px, 5.1cqw, 67px);
-  padding: 0 3px 2px;
-  border: 2px solid #2e252a;
-  border-radius: 31% / 44%;
-  background: #fff2d3;
-  box-shadow: 0 3px 0 #93664c, 0 4px 0 #2e252a;
+  width: clamp(56px, 6.4cqw, 88px);
+  height: clamp(56px, 6.4cqw, 88px);
   cursor: pointer;
 }
-.mk-modlar button[aria-pressed='true'] {
-  background: #ffda85;
-  box-shadow: inset 0 0 0 2px #fff0b4, 0 1px 0 #634a3c;
-  transform: translateY(2px);
-}
-.mk-modlar button:focus-visible {outline: 3px solid #23758b; outline-offset: 3px}
-.mk-modlar svg {width: 100%; height: 100%; display: block}
+/* Açık olan parkur yeşil, öteki pembe (misket.ts) */
+.mk-modlar img {width: 62%; height: 62%; object-fit: contain; pointer-events: none}
+.mk-geri:active:not([aria-disabled='true']) image {transform: translateY(4px)}
 .mk-devam img,
 .mk-giris img {
   width: 100%;
@@ -149,16 +137,22 @@ body:has(#sahne[data-ekran='misket']) {
 .mk-devam,
 .mk-giris {
   position: absolute;
-  right: max(55px, 8%);
+  right: calc(1% + max(56px, 6%) + 12px); /* yanındaki Dinle düğmesine değmesin */
   top: 2%;
-  padding: 3px;
+  padding: 0;
   /* Kalite kuralı 8: telefonda da en az 64 px (23 Kasım denetimi; 44 idi). */
   width: max(64px, 6%);
   aspect-ratio: 1;
+  background: none;
+  border: 0;
+  border-radius: 50%;
+  z-index: 4;
+}
+.mk-giris {
+  padding: 3px;
   background: #fff1cb;
   border: 1.8px solid #493335;
   border-radius: 32%;
-  z-index: 4;
 }
 /* Zil çaldıktan sonra ölçü oyunlarına geçiş oku belirginleşir. */
 .mk-devam.mk-devam-cagir {

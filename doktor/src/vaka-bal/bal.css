@@ -1,0 +1,24 @@
+/* Minik Doktor · Y15 "Bulut'un Boynuzunda Bal" (sahne.ts) */
+#doktor .bl-yok { opacity: .001 !important; pointer-events: none !important; }
+#doktor .bl-yer { padding: 0; border: 0; background: none; touch-action: none; }
+#doktor .bl-rulo, #doktor .bl-kapak-alani { touch-action: none; }
+#doktor .bl-serit { pointer-events: none; }
+#doktor .bl-kino { position: absolute; inset: 0; pointer-events: none; }
+/* Sağ boynuzdan (1061,135) işaret eden patiye (1290,524). */
+#doktor .vk-kino-yakin.bl-yapisti {
+  animation: none;
+  margin-top: 0;
+  left: 1230px !important;
+  top: 200px !important;
+  width: 640px !important;
+  height: 620px !important;
+  translate: none !important;
+  transform: none !important;
+  z-index: 3;
+}
+#doktor .bl-yapisti .bl-kino > .vk-gorunur {
+  transform-origin: 300px 415px;
+  transform: translate(-240px, -91px) rotate(25.4deg) scale(2.074);
+}
+#doktor .bl-yapisti > img { opacity: .001; }
+#doktor .bl-yapisti > img[src*="kino-goster"] { opacity: 1; }

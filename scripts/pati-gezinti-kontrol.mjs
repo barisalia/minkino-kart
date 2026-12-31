@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {chromium} from '@playwright/test';
 import {aileler} from '../pati-yeni/cesitler.js';
-const browser=await chromium.launch({channel:'msedge'});
+const browser=await chromium.launch({channel:'msedge',args:['--mute-audio']});
 try{
  const page=await browser.newPage({viewport:{width:844,height:390}});
  const errors=[];

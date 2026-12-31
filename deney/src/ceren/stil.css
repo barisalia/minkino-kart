@@ -1,0 +1,122 @@
+/* Deneyler · Ceren'in Deney Masası. Sahne 16:9 (Laboratuvar gibi), yerleşim fon pikseliyle (1672 × 941) yüzde olarak.
+   Kodla çizilmiş yedek şekil yoktur. */
+* { box-sizing: border-box; }
+html, body { margin: 0; width: 100%; height: 100%; height: 100dvh; overflow: hidden; background: #dcecf7; overscroll-behavior: none; }
+/* İlk kare: çizimler çözülene kadar sahne ve düğmeler gizli, zemin geçiş rengi (sahne.ts ilkKareyiBekle). */
+body.cm-yukleniyor #sahne, body.cm-yukleniyor .fon-tasma, body.cm-yukleniyor .cm-geri, body.cm-yukleniyor .cm-masaya { visibility: hidden; }
+body { display: grid; place-items: center; font-family: "Atolye Nunito", "Trebuchet MS", system-ui, sans-serif; }
+/* Mobilde alta yakın bir tabağa odaklanırken tarayıcı taşan sahneyi
+   kaydırıp masanın kenarlarını ayırmasın. */
+body { overflow: clip; }
+.cm-sahne button { -webkit-tap-highlight-color: transparent; }
+/* Kamera (yönetici, 26 Kasım: boş masa şeridi kalmasın): 4:3'e yakın ekranda (iPad) sahne %12 yakın; iki yanda fonun boş
+   kenarı (fon x 0–90 ve 1582–1672) dışarıda kalır, Ceren, Kino ve bütün dokunma hedefleri içeride. Bantlar daralır. */
+:root { --sw: min(100vw, 177.78dvh); }
+@media (max-aspect-ratio: 3/2) { :root { --sw: min(112vw, 177.78dvh); } }
+/* Telefon yatay (16:9 ve daha geniş): sahne %8,5 yakın (yönetici, 26 Kasım: nesneler ekranın en az %60'ında; 26 Aralık: %12'de raftaki üst kartlar kenara yapışıyordu). Fazla boy
+   üstten kırpılır (üstte duvar ve pencere; boşluğun 3/4'ü), alttaki zemin çizgisi (fon y 895) ve gölgeler ekranda kalır. */
+@media (min-aspect-ratio: 16/9) {
+  :root { --sw: min(100vw, 177.78dvh * 1.085); }
+  #sahne { align-self: start; margin-top: min(0px, calc((100dvh - var(--sw) * 0.5625) * 0.75)); }
+}
+#sahne { position: relative; justify-self: start; margin-left: calc((100vw - var(--sw)) / 2); width: var(--sw); aspect-ratio: 16 / 9; background-size: 100% 100%; overflow: hidden; isolation: isolate; user-select: none; -webkit-user-select: none; touch-action: none; container-type: inline-size; }
+.cm-parca { position: absolute; padding: 0; border: 0; background: none; }
+.cm-parca > img { display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; -webkit-user-drag: none; }
+button.cm-parca { cursor: pointer; touch-action: none; }
+button.cm-parca:disabled { cursor: default; }
+.cm-fon { z-index: 0; pointer-events: none; }
+.cm-fon > img { object-fit: fill; }
+.cm-karakter { z-index: 2; pointer-events: none; transform-origin: 50% 100%; }
+
+/* Katlar: leğenin arkası < su < nesneler < leğenin önü (batan nesne suyun içinde görünür). */
+.cm-legen-arka { z-index: 3; } .cm-su { z-index: 4; pointer-events: none; opacity: .9; } .cm-nesne { z-index: 6; }
+.cm-legen-on { z-index: 7; pointer-events: none; } .cm-sepet, .cm-ayir-sepet, .cm-buzluk { z-index: 4; }
+.cm-tahmin { z-index: 8; } .cm-sicrama { z-index: 9; pointer-events: none; } .cm-kabuk { z-index: 9; pointer-events: none; }
+.cm-buz-yeri { z-index: 4; } .cm-buz { z-index: 6; } .cm-isik { z-index: 1; pointer-events: none; opacity: .85; } .cm-semsiye { z-index: 5; pointer-events: none; }
+/* Kum saati ortasından döner (tabanından dönüp masanın içine giriyor, sonunda yerine ışınlanıyordu). */
+.cm-kum { z-index: 6; transform-origin: 50% 50%; } .cm-balik { z-index: 7; } .cm-cikartma, .cm-defter { z-index: 20; pointer-events: none; }
+.cm-kutu { z-index: 4; transform-origin: 50% 100%; border-radius: 12px; transition: transform .15s ease-out, filter .15s ease-out; }
+.cm-kutu[data-acik="true"]:is(:hover, :focus-visible) { animation: none; transform: scale(1.06); z-index: 9; filter: drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff) drop-shadow(0 0 6px #ff5fa2) drop-shadow(0 0 12px #ff5fa2); }
+.cm-kutu[data-acik="true"]:active { animation: none; transform: scale(.96); }
+.cm-kutu-isaret { inset: 5%; pointer-events: none; position: absolute; }
+.cm-kutu[data-acik="false"] .cm-kutu-isaret { opacity: .35; filter: grayscale(.8); }
+.cm-kutu-yildiz { position: absolute; right: 4%; top: 2%; width: 26%; aspect-ratio: 1; background: #f6c445; clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); }
+
+/* Durumlar */
+.cm-tutuluyor { z-index: 30 !important; scale: 1.12; filter: drop-shadow(0 10px 6px rgba(0, 0, 0, .18)); transition: scale .12s; }
+.cm-sira { z-index: 8; filter: drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff) drop-shadow(0 0 8px #ff5fa2); }
+.cm-isaret { animation: cm-isaret 1s ease-in-out infinite; }
+@keyframes cm-isaret { 50% { filter: drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff) drop-shadow(0 0 10px #ff5fa2) brightness(1.04); scale: 1.05; } }
+.cm-yuzuyor { animation: cm-yuz 2.4s ease-in-out infinite; }
+@keyframes cm-yuz { 0%, 100% { translate: 0 0; rotate: -3deg; } 50% { translate: 0 -5%; rotate: 3deg; } }
+.cm-secildi { outline: 4px solid #ff5fa2; box-shadow: 0 0 0 3px #fff; outline-offset: 4px; border-radius: 50%; }
+.cm-secilir { animation: cm-isaret 1.4s ease-in-out infinite; }
+.cm-eridi { opacity: 0; transition: opacity .6s; }
+.cm-sonuk { opacity: .55; }
+.cm-kabarcik { position: absolute; z-index: 5; background: url('../../../assets/canlan/sahne-sus/kabarcik.webp') center / contain no-repeat; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .cm-masaya, .cm-isaret, .cm-yuzuyor, .cm-secilir, .cm-kutu[data-acik="true"] { animation: none; } }
+
+/* Düğmeler */
+.cm-geri { position: fixed; left: max(10px, env(safe-area-inset-left)); top: 6px; z-index: 40; width: clamp(72px, 12vmin, 104px); height: clamp(64px, 10vmin, 84px); padding: 0; border: 0; background: none; cursor: pointer; }
+.cm-geri.cm-dinle { left: auto; right: max(12px, env(safe-area-inset-right)); }
+body[data-son] .cm-dinle, body:has(.cm-masaya:not([hidden])) .cm-dinle { display: none; }
+.cm-geri img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.cm-masaya { position: fixed; right: max(10px, env(safe-area-inset-right)); top: 10px; z-index: 40; width: 84px; height: 84px; padding: 0; border: 0; background: none; cursor: pointer; animation: cm-masaya 1.6s ease-in-out 1s infinite; }
+.cm-masaya img { width: 100%; height: 100%; object-fit: contain; display: block; }
+@keyframes cm-masaya { 50% { scale: 1.08; } }
+
+/* ----- Geçici şekiller (çizim gelene kadar; sade, düz renk, mürekkep kontur) ----- */
+/* Dikey telefon: deney yatay oynanır (Volkan ile aynı uyarı). */
+/* Dikey (telefon ve iPad): deney yatay oynanır; sahne gizlenir, "yan çevir" görünür (Doktor ölçümünün iPad dikey dersi). */
+@media (orientation: portrait) {
+  #sahne, .cm-geri, .fon-tasma { display: none; }
+}
+
+/* Fon taşması (matematik/src/fon-tasma.ts): 16:9 sahnenin dışında kalan bantları fonun kendi kenarı doldurur (iPad 4:3). */
+.fon-tasma { position: fixed; pointer-events: none; background-repeat: no-repeat; }
+.fon-tasma.ust, .fon-tasma.alt { left: 50%; translate: -50% 0; width: var(--sw); height: max(0px, calc((100dvh - var(--sw) * 0.5625) / 2 + 6px)); background-size: 100% 100%; }
+.fon-tasma.ust { top: 0; } .fon-tasma.alt { bottom: 0; }
+.fon-tasma.sol, .fon-tasma.sag { top: 50%; translate: 0 -50%; height: calc(var(--sw) * 0.5625); width: max(0px, calc((100vw - var(--sw)) / 2 + 1px)); background-size: var(--sw) calc(var(--sw) * 0.5625); }
+.fon-tasma.sol { left: 0; background-position: left top; } .fon-tasma.sag { right: 0; background-position: right top; }
+
+/* Dokunma alanı: çizim küçük olsa da (telefonda sahne 0,41 ölçekte) parmak alanı en az 64 px, çizimin ortasında. */
+button.cm-parca::before { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 64px); height: max(100%, 64px); translate: -50% -50%; }
+
+/* Boşta canlılık: karakterler nefes alır, açık deney kutuları sırayla hafifçe kıpırdar (1 sn kuralı: hareketsiz an yok). */
+.cm-karakter { animation: cm-nefes 3.4s ease-in-out infinite; }
+.cm-kino { animation-delay: -1.7s; }
+@keyframes cm-nefes { 0%, 100% { scale: 1 1; } 50% { scale: 1.012 1.022; } }
+.cm-kutu[data-acik="true"] { animation: cm-kutu-bekle 4s ease-in-out infinite; }
+.cm-kutu[data-acik="true"]:nth-of-type(odd) { animation-delay: -2s; }
+@keyframes cm-kutu-bekle { 0%, 82%, 100% { rotate: 0deg; } 88% { rotate: -2.5deg; } 94% { rotate: 2deg; } }
+@media (prefers-reduced-motion: reduce) { .cm-karakter, .cm-kutu[data-acik="true"] { animation: none; } }
+/* Sekiz masanın pencere çerçevesini, duvar çıtasını ve masa çizgisini
+   kendi kenar pikselleriyle sürdür. Yeni masada eski fon görünmez. */
+body:has(#sahne.cm-sahne) .fon-tasma:not(.alt)::before {
+  content:"";position:absolute;inset:0;background:var(--cm-fon,none) no-repeat top left / 167200% 100%;
+}
+body:has(#sahne.cm-sahne) .fon-tasma.sag::before{background-position:top right}
+body:has(#sahne.cm-sahne) .fon-tasma.ust::before{background-size:100% 94100%}
+/* Yatay telefonda merkez sahnenin fazlalığının %75'i yukarı kırpılıyor.
+   Yanlardaki duvar ve masa çizgileri de aynı hizaya oturmalı. */
+@media (min-aspect-ratio:16/9) {
+  .fon-tasma.sol, .fon-tasma.sag {
+    top: min(0px, calc((100dvh - var(--sw) * .5625) * .75));
+    translate: none;
+  }
+}
+.cm-kendi-defteri{z-index:12;transform-origin:center bottom}
+.cm-kendi-defteri:active{scale:.94}
+@media (prefers-reduced-motion:no-preference) {
+  .cm-kendi-defteri{animation:cm-defteri-ac .43s ease-out}
+  @keyframes cm-defteri-ac{0%{translate:0 -18%;opacity:0}70%{translate:0 3%;opacity:1}100%{translate:0 0}}
+}
+
+/* Poz değişiminde beden bel hizasından toplanıp açılır (sahne.ts → poz). */
+.cm-karakter > img { transform-origin: 50% 95%; }
+
+/* Raftaki deneyler (14 Aralık): kavanoz yok, gözü dolduran resim var. */
+.cm-kutu > img, .cm-raf-kutu > img { opacity: 0; }
+.cm-kutu-isaret > img { object-fit: contain; }
+.cm-kutu-yildiz { z-index: 2; right: -2%; top: -2%; width: 34%; background: url('../../../assets/deney/ceren/by-yildiz.webp') center / contain no-repeat !important; clip-path: none !important; }
+.cm-kutu > .cm-kutu-isaret { background: #fff4dc; border: 3px solid #2b2118; border-radius: 14%; padding: 5%; box-sizing: border-box; }

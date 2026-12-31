@@ -1,0 +1,96 @@
+@import '../kalip.css';
+@import '../kose.css';
+
+#sahne {width:100vw;height:100dvh;inset:0;transform:none;overflow:clip;
+
+ --x:33.4%;--y:41.4%;--w:14.85%;--h:29.4%;
+ --p:29.4%;--u:18.6%;--pw:38.3%;--ph:15%;
+ --zx:59.5%;--zy:72%;--zh:36%;--kx:69%;--ky:48%;--kw:29%;--kh:35%;
+ --boy:min(13.4vw,21dvh);--kose:min(14dvh,8vw)}
+#fon,#sira,#cim,#saka,#kanat,#kapi {inset:0;width:100%;height:100%;pointer-events:none}
+#fon,#kapi {object-fit:fill}
+#sahne #pencere {left:var(--p);top:var(--u);width:var(--pw);height:var(--ph);display:flex;align-items:flex-end;justify-content:space-evenly}
+#pencere .yer {position:relative;flex:1;height:100%;min-width:0}
+.yer img {width:95%;height:95%;left:2.5%;bottom:0;object-position:50% 100%}
+.yer .bos {filter:brightness(0);opacity:.24;width:82%;height:62%;left:9%;object-fit:fill}
+#esik {left:var(--x);top:var(--y);width:var(--w);height:var(--h);perspective:800px}
+#kanat {transform-origin:left;transition:transform .32s ease}
+#esik.acik #kanat {transform:rotateY(-97deg)}
+#esik {z-index:1}
+#zip {z-index:4}
+#pencere .kino-cam {overflow:hidden;flex:1.65;order:3}
+.ucan,#saka {z-index:3}
+#zip {left:var(--zx);top:var(--zy);height:var(--zh);width:26%;translate:-50% -100%;object-position:bottom}
+#el {width:clamp(38px,7vw,86px)}
+#geri,#dinle {width:clamp(52px,8vmin,74px);height:clamp(52px,8vmin,74px);z-index:15;top:max(8px,env(safe-area-inset-top))}
+#son {inset:auto auto 2% 4%;translate:0 0}
+#oynat {display:none;left:50%;top:80%;width:clamp(70px,14vmin,110px);aspect-ratio:1;translate:-50% -50%}
+#sahne[data-dokun] ~ #oynat {display:block}
+#son button {width:clamp(64px,12vmin,104px)}
+@media(min-aspect-ratio: 17/10){
+ #sahne {--x:38%;--y:41.4%;--w:11%;--h:30.8%;--p:29.4%;--u:16%;--pw:40.2%;--ph:17.9%;
+ --zx:58%;--zy:74%;--zh:37.8%;--kx:65%;--ky:45%;--kw:33%;--kh:39%;--boy:min(13vw,24dvh)}
+}
+@media(orientation:portrait){
+ #sahne {--x:29.7%;--y:42%;--w:20.7%;--h:25.2%;--p:24%;--u:24.2%;--pw:51.8%;--ph:12.2%;
+ --zx:59%;--zy:69%;--zh:24%;--kx:64%;--ky:46%;--kw:36%;--kh:35%;--boy:15.4vw;--kose:10vw}
+ #zip {width:23%}
+
+}
+#panel,#saka,#cim,#sira {position:absolute;inset:0;pointer-events:none}
+#cim,#pencere,#panel {z-index:4}
+#sira {z-index:5}
+#panel {z-index:6}
+#saka {z-index:7}
+#sahne button:enabled {pointer-events:auto}
+#sahne button {min-width:44px;min-height:44px}
+#sahne button:enabled img:not(.sade),#ileri img {
+ filter:drop-shadow(1.5px 0 white) drop-shadow(-1.5px 0 white) drop-shadow(0 1.5px white) drop-shadow(0 -1.5px white) drop-shadow(1px 1px #ff3186) drop-shadow(-1px -1px #ff3186) drop-shadow(0 0 2px #ff3186)
+}
+#sahne button.sira:enabled img:not(.sade),#sahne button:focus-visible img:not(.sade) {scale:1.04}
+#sahne .parla {filter:drop-shadow(0 0 3px white) drop-shadow(0 0 6px gold);z-index:8}
+#sahne .tut {z-index:9;cursor:grabbing}
+#sahne .tut img {scale:1.08}
+#sira:has(.tut){z-index:8}
+#tokmak {width:43%;right:6%;top:48%;transform-origin:80% 50%;transition:rotate .14s}
+#esik.cek #tokmak{rotate:-32deg}
+#delik {width:60%;aspect-ratio:1;left:20%;top:12%}
+#delik img {width:100%;height:100%}
+#delik img+img {inset:13%;width:74%;height:74%}
+#sahne #lambalar {left:2%;width:96%;top:-22%;height:26%;display:flex;justify-content:space-evenly}
+#lambalar img {position:relative;width:43%;height:100%}
+#sahne #pencere {pointer-events:none}
+#pencere .yer {display:flex;align-items:end;justify-content:center}
+#pencere .yer>* {position:relative;width:100%;height:100%;left:auto;object-position:bottom}
+#pencere .yer button img {left:0;width:100%;height:100%}
+#pencere .yer.iri {flex:1.32}
+#pencere .yer.orta {height:76%}
+#pencere .yer.perde img {object-fit:fill;inset:0}
+#pencere .yer.perde{flex:1.25;height:85%}
+#sahne[data-phase=bosalt] #el {animation-delay:-.65s}
+#sahne .besli {display:flex}
+#sahne .besli>div {position:relative;overflow:hidden}
+#sahne .besli img {height:100%;object-fit:fill}
+#pencere .yer.bosyer {flex:1}
+#sahne[data-phase=ended] #cim {visibility:hidden}
+#sahne .parca {position:absolute;translate:-50% -100%;object-position:bottom;transform-origin:center bottom}
+#sahne .parca>img {object-position:bottom}
+#sahne .parca.omuz>img:first-child {inset:0;width:100%;height:100%;object-position:bottom}
+#sahne .parca.omuz>img.binici {left:0;right:auto;top:auto;bottom:56%;width:100%;height:100%}
+#sahne .parca.omuz>img.kova {inset:auto;left:29.5%;width:41.25%;height:auto;bottom:145%;rotate:180deg}
+#sahne[data-duzen="sira"] #sira {z-index:7}
+#sahne[data-duzen="sira"] #saka {z-index:8}
+#sahne .raf {object-fit:fill}
+#sahne .parca.omuz {min-height:0;min-width:0}
+#sahne .parca.omuz::before {content:"";position:absolute;inset:-60% 0 0}
+#sahne .parca.omuz>img {pointer-events:none}
+#sahne[data-phase=kur] .parca[aria-pressed=true] img {scale:1.075;filter:drop-shadow(0 0 3px white) drop-shadow(0 0 5px #ffbc00)}
+#sahne .parca.yuva {object-fit:fill}
+#sahne .sandik {object-fit:fill}
+#sahne #kol {transform-origin:50% 86%;transition:rotate .25s}
+#sahne #kol.cek {rotate:36deg}
+#el{z-index:12;--hedef:0 -6px}
+#sahne .buyuk-el {animation:none;opacity:1}
+#son{inset:auto max(12px,env(safe-area-inset-right)) 2% auto}
+#son #ileri {height:clamp(64px,14vmin,105px);width:clamp(64px,14vmin,105px)}
+#oynat {z-index:21}

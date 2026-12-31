@@ -1,0 +1,31 @@
+#doktor[data-oyun="pompa"] {
+  position: fixed; inset: 0; overflow: clip; touch-action: none;
+  user-select: none; -webkit-user-select: none;
+  --en: min(177.68dvh, 100vw);
+  --ust: max(0px, (100dvh - 56.28vw) * .6);
+  background: url('../../../assets/doktor/pompa/duvar.webp') center var(--ust) / calc(var(--en)*84/1672) auto repeat;
+}
+.pm-sahne {
+  position: absolute; top: var(--ust); left: 50%; translate: -50% 0;
+  width: var(--en); aspect-ratio: 1672/941;
+}
+.pm-sahne > *, .pm-ordek img { position: absolute; }
+.pm-sahne img { pointer-events: none; }
+.pm-masa {
+  top: 79.91%; left: 50%; translate: -50% 0; width: 100vw; height: 100vh;
+  background: #ffbe7b url('../../../assets/doktor/pompa/masa.webp') top center / calc(var(--en)*120/1672) auto repeat-x;
+}
+.pm-ordek,.pm-tekrar {
+  position: absolute; border: 0; padding: 0; background: none;
+  cursor: pointer; touch-action: none; -webkit-tap-highlight-color: transparent;
+}
+.pm-ordek { left: 26%; top: 67%; width: 20%; height: 29%; }
+.pm-ordek img { bottom: 8%; right: 7%; width: 70%; }
+.pm-ordek img.pm-sik { width: 86%; }
+.pm-ordek img.pm-gaga { width: 67.3%; right: 9.7%; }
+.pm-takip { opacity: 0; width: 8%; translate: -42% -14%; }
+.pm-ibre { transform-origin: 50% 85%; rotate: -90deg; transition: rotate .13s ease-out; }
+.pm-basili .pm-ibre { rotate: 0deg; }
+.pm-tekrar { right: calc(16px + env(safe-area-inset-right)); top: calc(16px + env(safe-area-inset-top)); }
+#doktor[data-oyun="pompa"] .bekleyen-el { width: min(13dvh, 88px); }
+@media (orientation: portrait) { #doktor[data-oyun="pompa"] { visibility: hidden; } }

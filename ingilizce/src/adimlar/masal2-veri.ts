@@ -72,6 +72,8 @@ export interface Soyle { kelime: string; hedef: string }
 export interface Surukle { nesne: string; hedef: Kutu; sonra: string }
 
 /**
+ * 14 Aralık 2026: masal kesintisiz akar; aşağıdaki işler çocuktan beklenmez, kendiliğinden oynar (sayfaOlaylari).
+ *
  * Sayfanın sırayla oynanan etkileşimleri (Masal 2.0 v2, 22 Kasım gecesi; göl masalının güçlü hâli). Verilirse sayfa bu
  * listeyi baştan sona oynatır, sonra ileri çıkar; verilmezse eski tek etkileşim (sec / soyle / surukle / ana yer).
  *   - dokun: o yer parlar, çocuk dokununca yer canlanır (geçişi varsa resim değişir).
@@ -147,7 +149,7 @@ const P = {
   d6: polly('en/g-gol-6-kino', 'Bye-bye, friends!'),
 } as const;
 
-const giris = ceren('tr/c-gol-giris', 'Şimdi Kino göle gidiyor. Masalı dinle, parlayan yerlere dokun; bak neler olacak!');
+const giris = ceren('tr/c-gol-giris', 'Şimdi Kino göle gidiyor. Masalı güzelce dinle, bak neler olacak! Sonunda Polly sana soracak.');
 
 export const GOL_MASALI: Masal2 = {
   ad: 'gol',
@@ -232,7 +234,7 @@ const K = {
   d6: polly('en/g-kumsal-6-saka', 'Peekaboo! Where is Lokum?'),
 } as const;
 
-const kumsalGiris = ceren('tr/c-kumsal-giris', 'Şimdi Lokum kumsala gidiyor. Masalı dinle, parlayan yerlere dokun!');
+const kumsalGiris = ceren('tr/c-kumsal-giris', 'Şimdi Lokum kumsala gidiyor. Masalı güzelce dinle! Sonunda Polly sana soracak.');
 
 export const KUMSAL_MASALI: Masal2 = {
   ad: 'kumsal',
@@ -395,6 +397,36 @@ export const MASALLAR2: readonly Masal2[] = [GOL2_MASALI, GOL_MASALI, KUMSAL_MAS
 export const masal2Bul = (ad: string) => MASALLAR2.find((m) => m.ad === ad);
 export const masal2Adadan = (uniteId: string) => MASALLAR2.find((m) => m.uniteId === uniteId);
 
+/** Sayfanın kendiliğinden oynayan olayı: bir yerin canlanması, bir katmanın süzülmesi ya da karakterin sözü */
+export type SayfaOlayi =
+  | { tip: 'canlan'; yer: string }
+  | { tip: 'suzul'; nesne: string; noktalar: readonly (readonly [number, number])[]; duser?: true }
+  | { tip: 'soz'; sesler: readonly string[] };
+
+/**
+ * Masal kesintisiz akar (14 Aralık 2026): sayfada eskiden çocuktan beklenen iş (dokun, söyle, yakala, seç, sürükle) cümle
+ * okununca sırayla kendiliğinden olur. Seç sorusu sorulmaz: anlama soruları masaldan sonra Masal Oyunu'ndadır.
+ */
+export function sayfaOlaylari(s: Masal2Sayfa): SayfaOlayi[] {
+  const orta = (k: Kutu) => [k[0] + k[2] / 2, k[1] + k[3] / 2] as const;
+  const canlan = (yer: string): SayfaOlayi => ({ tip: 'canlan', yer });
+  if (s.etkilesimler?.length) return s.etkilesimler.flatMap((e): SayfaOlayi[] => {
+    switch (e.tip) {
+      case 'dokun': return [canlan(e.yer)];
+      case 'hepsi': return e.yerler.map(canlan);
+      case 'yakala': return [{ tip: 'suzul', nesne: e.nesne, noktalar: [...e.kacis, e.dusme], duser: true }, canlan(e.sonra)];
+      case 'evethayir': return [{ tip: 'soz', sesler: [e.soru] }, canlan(e.sonra)];
+      case 'soyle': return [...(e.onceki ? [{ tip: 'soz', sesler: [e.onceki] } as const] : []), canlan(e.hedef)];
+      case 'surukle': return [{ tip: 'suzul', nesne: e.nesne, noktalar: [orta(e.hedef)] }, canlan(e.sonra)];
+    }
+  });
+  const olaylar: SayfaOlayi[] = s.surukle ? [{ tip: 'suzul', nesne: s.surukle.nesne, noktalar: [orta(s.surukle.hedef)] }, canlan(s.surukle.sonra)] : [];
+  if (s.soyle) olaylar.push(canlan(s.soyle.hedef));
+  const ana = s.dokunuslar.find((d) => d.oto) ?? s.dokunuslar.find((d) => d.ana);
+  if (ana && !olaylar.some((o) => o.tip === 'canlan' && o.yer === ana.id)) olaylar.push(canlan(ana.id));
+  return olaylar;
+}
+
 /** Masalın bütün çizimleri (geçişle gelenler dahil) */
 export const masal2Cizimleri = (m: Masal2): string[] => [...new Set(m.sayfalar.flatMap((s) => [
   s.resim, ...Object.keys(s.sonraki ?? {}), ...(s.katmanlar ?? []).flatMap((k) => [k.resim, ...(k.goz ? [k.goz] : [])]),
@@ -407,9 +439,7 @@ export const masal2Sesleri = (m: Masal2): string[] => [...new Set([
     const hepsi = [...s.dokunuslar, ...Object.values(s.sonraki ?? {}).flat()];
     return [
       s.ses, ...hepsi.flatMap((d) => [...d.sesler, ...(d.kelime ? [`en/w-${d.kelime}`] : [])]),
-      ...(s.sec ? [s.sec.soru] : []),
-      ...(s.soyle ? ['en/g-say-it', `en/w-${s.soyle.kelime}`, `en/w-${s.soyle.kelime}-yavas`, 'en/g-yes'] : []),
-      ...(s.etkilesimler ?? []).flatMap(etkilesimSesleri),
+            ...(s.etkilesimler ?? []).flatMap(etkilesimSesleri),
     ];
   }),
 ])];

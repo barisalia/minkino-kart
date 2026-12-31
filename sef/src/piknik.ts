@@ -18,7 +18,7 @@ export function piknigeHazirla(k: PiknikKaydi,tabaklar:Esya[],yaz:()=>void,geri:
   ust.append(ilerleme);
   const sepet=dugme('Piknik sepeti','piknik-sepet',cizim('sepet'));
   const raf=h('div.piknik-raf');
-  const servis=dugme('Pikniği servis et','piknik-yolla',ikon('servis'),ikon('ileri'));
+  const servis=dugme('Pikniği servis et','piknik-yolla',ikon('ileri'));
   const cepler=h('div.piknik-cepler');
   sepet.append(cepler);
   yer.append(ortu,ust,sepet,raf,servis);
@@ -27,7 +27,7 @@ export function piknigeHazirla(k: PiknikKaydi,tabaklar:Esya[],yaz:()=>void,geri:
     ilerleme.replaceChildren(...esyalar.map(e=>h('i',{'data-dolu':String(k.esya.includes(e.id))})));
     ilerleme.setAttribute('aria-label',k.esya.length+' / '+esyalar.length+' eşya sepette');
     cepler.replaceChildren(...esyalar.map(e=>h('span.piknik-cep',{},k.esya.includes(e.id)?e.ciz():null)));
-    servis.hidden=!tamam;
+    servis.hidden=!tamam;sepet.toggleAttribute('data-hedef',!tamam);
     sepet.setAttribute('aria-label',tamam?'Hazır piknik sepeti':'Piknik sepeti');
   }
   for(const esya of esyalar){
@@ -45,6 +45,8 @@ export function piknigeHazirla(k: PiknikKaydi,tabaklar:Esya[],yaz:()=>void,geri:
     function tasi(n:Nokta){
       if(!elde){
         elde=h('div.piknik-elde',{'aria-hidden':true},esya.ciz());
+        // Eldeki eşya, alındığı yerdeki boyundadır; büyüyüp küçülmez.
+        const b=tus.getBoundingClientRect();elde.style.width=b.width+'px';elde.style.height=b.height+'px';
         yer.append(elde);
       }
       const r=yer.getBoundingClientRect();elde.style.left=(n.x-r.left)+'px';elde.style.top=(n.y-r.top)+'px';

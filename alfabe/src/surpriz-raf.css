@@ -1,0 +1,41 @@
+/* Sürpriz rafı (surpriz-raf.ts), tam ekran. raf-zemin.webp 1672 × 941: dolap x 155–1518, y 15–928. --s: çizimin bir pikselinin
+   ekrandaki boyu; dolap hep bütün görünür. Geri düğmesi ya dolabın üstündeki duvarda (iPad) ya solundaki duvarda (telefon) kalır:
+   iki yerleşimden dolabı büyük göstereni seçilir. */
+#atolye[data-ekran=surpriz-raf] .at-ust { position: fixed; z-index: 3; inset: 0 auto auto 0; width: auto; min-height: 0; display: block; background: none; padding: max(6px, env(safe-area-inset-top)) 0 0 max(12px, env(safe-area-inset-left)); }
+#atolye[data-ekran=surpriz-raf] .at-ust-baslik { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+#atolye[data-ekran=surpriz-raf] .at-ilerleme { display: none; }
+/* Dolabın üstünde ve altında çizimin kendi düz duvar ve zemin rengi sürer. */
+.sr-kap { position: fixed; inset: 0; z-index: 2; overflow: hidden; container-type: size; background: linear-gradient(#a6e6cb 50%, #ffbf79 50%); }
+.sr-kap > :is(.sr-sahne, .sr-yan) {
+  --s: max(min(100cqw / 1480, (100cqh - 70px) / 941), min(100cqh / 941, (100cqw - 190px) / 1363));
+  --bos: calc(100cqh - var(--s) * 941);
+  position: absolute; height: calc(var(--s) * 941); top: min(var(--bos), 45px + var(--bos) / 2);
+}
+.sr-sahne { width: calc(var(--s) * 1672); left: 50%; translate: -50% 0; }
+/* Yanlarda duvar, süpürgelik ve zemin: çizimin dolapsız sol şeridi (ilk 139 piksel) ekran boyunca uzar. */
+.sr-yan { left: 0; right: 0; background: no-repeat 0 0 / 1200% 100%; }
+.sr-zemin { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+/* Dokunma alanı gözün tamamıdır (240 × 180); eşya 150 piksellik karesinde, tabanı (472/480) raf çizgisinde. */
+.sr-esya { position: absolute; width: 14.354%; height: 19.129%; translate: -50% -100%; padding: 0; border: 0; background: none; cursor: pointer; z-index: 1; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.sr-esya > img { position: absolute; left: 18.75%; bottom: -1.389%; width: 62.5%; height: 83.333%; transform-origin: 50% 98.3%; pointer-events: none; }
+.sr-esya:focus { outline: none; }
+.sr-esya:focus-visible > img { filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 4px #ff5fa2); }
+.sr-esya:active > img { scale: 1.05 .94; }
+.sr-esya.sr-bekle { visibility: hidden; }
+.sr-ucan { position: fixed; z-index: 4; pointer-events: none; transform-origin: 0 0; }
+.sr-esya.sr-oyna[data-hareket=zipla] > img { animation: sr-zipla .72s both; }
+.sr-esya.sr-oyna[data-hareket=sallan] > img { animation: sr-sallan 1s ease-in-out both; }
+.sr-esya.sr-oyna[data-hareket=titre] > img { animation: sr-titre .7s ease-in-out both; }
+.sr-esya.sr-otur > img { animation: sr-otur .62s both; }
+@keyframes sr-zipla {
+  0%, 100% { transform: none; } 14% { transform: scale(1.1, .86); animation-timing-function: cubic-bezier(.2, .7, .4, 1); }
+  42% { transform: translateY(-13%) scale(.96, 1.05); animation-timing-function: cubic-bezier(.6, 0, .8, .4); }
+  68% { transform: scale(1.08, .9); } 84% { transform: scale(.98, 1.03); }
+}
+@keyframes sr-sallan { 0%, 100% { transform: none; } 18% { transform: rotate(-9deg); } 42% { transform: rotate(8deg); } 64% { transform: rotate(-5deg); } 82% { transform: rotate(2.5deg); } }
+@keyframes sr-titre { 0%, 100% { transform: none; } 12% { transform: translateX(-3%) rotate(-3deg); } 26% { transform: translateX(3%) rotate(3deg); } 40% { transform: translateX(-3%) rotate(-3deg); } 54% { transform: translateX(3%) rotate(3deg); } 70% { transform: scale(1.06, .95); } 86% { transform: scale(.98, 1.03); } }
+@keyframes sr-otur {
+  0% { transform: scale(1.14, .82); animation-timing-function: cubic-bezier(.2, .7, .4, 1); } 34% { transform: translateY(-9%) scale(.97, 1.04); animation-timing-function: cubic-bezier(.6, 0, .8, .4); }
+  62% { transform: scale(1.07, .92); } 82% { transform: scale(.98, 1.03); } 100% { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) { .sr-esya > img { animation: none !important; } }

@@ -1,4 +1,5 @@
 import Foundation
+import UIKit
 import AVFoundation
 import Speech
 import Capacitor
@@ -31,6 +32,20 @@ public class SozTanimaPlugin: CAPPlugin, CAPBridgedPlugin {
     /// Mikrofon dinleyicisi (tap) takılı mı: takılı değilken removeTap / ikinci kez installTap çağrılmaz (ikinci tap çöker)
     private var tapTakili = false
     private var oncekiOturum: (kategori: AVAudioSession.Category, mod: AVAudioSession.Mode, secenek: AVAudioSession.CategoryOptions)?
+
+    /// Uygulama arka plana geçerken (telefon görüşmesi dahil) dinleme biter: mikrofon ve ses motoru açık kalmaz
+    public override func load() {
+        NotificationCenter.default.addObserver(self, selector: #selector(arkaPlan), name: UIApplication.willResignActiveNotification, object: nil)
+    }
+
+    @objc private func arkaPlan() {
+        guard bekleyen != nil || motor.isRunning else { return }
+        bitir("iptal")
+    }
+
+    deinit {
+        NotificationCenter.default.removeObserver(self)
+    }
 
     /// Yalnız cihazda tanıyabilen tanıyıcı; yoksa nil
     private func cihazdaTanici(_ dil: String) -> SFSpeechRecognizer? {
@@ -92,7 +107,7 @@ public class SozTanimaPlugin: CAPPlugin, CAPBridgedPlugin {
         oncekiOturum = (oturum.category, oturum.mode, oturum.categoryOptions)
         do {
             // hoparlör açık kalsın (kulaklığa düşmesin), oyunun öbür sesleri kesilmesin
-            try oturum.setCategory(.playAndRecord, mode: .default, options: [.defaultToSpeaker, .mixWithOthers])
+            try oturum.setCategory(.playAndRecord, mode: .default, options: [.defaultToSpeaker, .allowBluetoothA2DP, .mixWithOthers])
             try oturum.setActive(true)
         } catch {
             oturumuGeriAl()

@@ -1,31 +1,42 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { HAYVAN_BOLUMLERI, HAYVAN_DERSI_1, HAYVAN_DERSI_2, kelimeBul } from '../../ingilizce/src/icerik';
 
-// Hayvanların çizilmiş zıplama kareleri (Astra Paket 38, 23 Kasım 2026): kelime/<ad>-z0…z3.
-// Bir hayvanın kareleri ya hiç yoktur ya dördü birden vardır: yarım gelen set oyunda yarım hareket oynatır.
+// Hayvanların çizilmiş zıplama kareleri (Astra Paket 38, 23 Kasım 2026): ilki duran çizimin kendisi (kelime/<ad>), öbürleri -z1…z3.
+// P38 teslim edildi. Duran görsel, dört hareket karesi ve sesler her hayvanda zorunlu.
+import { abcBul, ornekKaydi, sesKaydi, sozKaydi } from '../../ingilizce/src/ekranlar/abc-veri';
 const HAYVANLAR = [...HAYVAN_DERSI_1, ...HAYVAN_DERSI_2, ...HAYVAN_BOLUMLERI.flatMap((b) => b.hayvanlar)];
-const kare = (id: string, n: number) => `assets/ingilizce/kelime/${id}-z${n}.webp`;
+const kare = (id: string, n: number) => (n ? `assets/ingilizce/kelime/${id}-z${n}.webp` : `assets/ingilizce/kelime/${id}.webp`);
 
 describe('hayvanların zıplama kareleri', () => {
-  it('yüz hayvan, hepsi tanımlı ve tekrarsız', () => {
-    expect(HAYVANLAR).toHaveLength(100);
-    expect(new Set(HAYVANLAR).size).toBe(100);
+  it('99 hayvan tanımlı ve tekrarsız', () => {
+    expect(HAYVANLAR).toHaveLength(99);
+    expect(new Set(HAYVANLAR).size).toBe(99);
     for (const id of HAYVANLAR) expect(kelimeBul(id), id).toBeTruthy();
   });
 
-  it('kare seti ya tam (dört kare) ya da hiç yok', () => {
-    const yarim = HAYVANLAR.filter((id) => { const n = [0, 1, 2, 3].filter((i) => existsSync(kare(id, i))).length; return n !== 0 && n !== 4; });
+  it('her hayvanın dört hareket karesi var', () => {
+    const yarim = HAYVANLAR.filter((id) => { const n = [0, 1, 2, 3].filter((i) => existsSync(kare(id, i))).length; return n !== 4; });
     expect(yarim).toEqual([]);
   });
 
-  it('yüz hayvanın her birinin kendi sesi var (pig hariç: derslerde yok)', () => {
-    const eksik = HAYVANLAR.filter((id) => id !== 'pig' && !existsSync(`assets/ingilizce/ses/efekt/${id}.mp3`));
-    expect(eksik).toEqual([]);
+  it('her hayvanın efekti, İngilizce adı ve yavaş okunuşu var', () => {
+    for (const id of HAYVANLAR) {
+      for (const dosya of ['efekt/' + id, 'en/w-' + id, 'en/w-' + id + '-yavas']) {
+        expect(existsSync('assets/ingilizce/ses/' + dosya + '.mp3'), dosya).toBe(true);
+      }
+    }
   });
 
-  it('karesi olan hayvanın duran çizimi de var', () => {
-    const eksik = HAYVANLAR.filter((id) => existsSync(kare(id, 0)) && !existsSync(`assets/ingilizce/kelime/${id}.webp`));
-    expect(eksik).toEqual([]);
+  it('P harfi pengueni gösterir, eski örnek cümleyi oynatmaz', () => {
+    const p = abcBul('p')!;
+    expect(p).toMatchObject({ soz: 'penguin', resim: 'kelime/penguin', tr: 'penguen' });
+    expect(sesKaydi(p)).toBe('en/abc-ses-p');
+    expect(sozKaydi(p)).toBe('en/w-penguin');
+    expect(ornekKaydi(p)).toBe(sozKaydi(p));
+  });
+
+  it('duran çizimin -z0 kopyası pakete geri girmez', () => {
+    expect(readdirSync('assets/ingilizce/kelime').filter((f) => f.endsWith('-z0.webp'))).toEqual([]);
   });
 });

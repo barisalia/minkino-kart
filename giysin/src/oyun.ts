@@ -10,12 +10,15 @@
  */
 import { kilitli } from '../../src/engine/erisim';
 import { ekranKaydet, Uygulama, type BaslatSecenekleri } from '../../src/uygulama';
+import { karEkrani } from './kar-arkadas';
 import { albumEkrani } from './album';
 import { disariEkrani } from './dis';
 import { gecisEkrani } from './gecis';
 import { guvenliTaklit } from './guvenli';
 import { kaydet, kayit, sifirla } from './kayit';
 import { MEVSIMLER, type Mevsim } from './model';
+import { ortakEl } from '../../src/ui/yol-eli';
+import { konusuyorMu } from '../../src/audio/konusma';
 import { odaEkrani } from './oda';
 
 export type { BaslatSecenekleri };
@@ -25,10 +28,29 @@ export function acilisMevsimi(): Mevsim {
   return MEVSIMLER.find((m) => !kayit.album.includes(m) && !kilitli(`giysin/${m}`)) ?? 'kis';
 }
 
+/** El nereyi gösterir: ekranda o an beklenen tek iş (işaretli eşya, sıradaki giysi, sonraki düğme) */
+const YOL = [
+  '.isaretli',
+  '.gy-giysi[data-sirada]',
+  '.gy-krem-halka',
+  '.gy-semsiye-isaret',
+  '.gy-son-dugme',
+  '.ka-foto',
+  '.ka-calgi[data-sirada]',
+  '.ka-parca[data-sirada]',
+  '.ka-sonraki:not([data-kilitli])',
+  '[data-duet=bitti] .ka-geri',
+  '.ka-tekrar',
+  '.gy-dis .ka-giris',
+  '.gy-album-sayfa:not(.dolu):not([data-kilitli])',
+  '.gy-album .ka-giris',
+];
+
 export function oyunuBaslat(kok: HTMLElement, secenekler: BaslatSecenekleri = {}): () => void {
   ekranKaydet('oda', odaEkrani);
   ekranKaydet('disari', disariEkrani);
   ekranKaydet('album', albumEkrani);
+  ekranKaydet('kar', karEkrani);
   ekranKaydet('gecis', gecisEkrani);
   const app = new Uygulama(kok, secenekler);
   kok.classList.add('gy-kok');
@@ -41,6 +63,12 @@ export function oyunuBaslat(kok: HTMLElement, secenekler: BaslatSecenekleri = {}
     },
     true,
   );
+  const elBirak = ortakEl(kok, {
+    // Premium sayfası açıkken el çıkmaz
+    sira: () => (kok.querySelector('[role=dialog]') ? null : YOL),
+    tepkili: '.gy-pencere,.gy-dolap,.gy-kapi,.gy-kino-kutu,.ka-oyun',
+    mesgul: konusuyorMu,
+  });
   const q = new URLSearchParams(location.search);
   let ekran = 'oda';
   if ((q.has('test') || q.has('onizleme')) && q.has('sifirla')) sifirla();
@@ -61,6 +89,7 @@ export function oyunuBaslat(kok: HTMLElement, secenekler: BaslatSecenekleri = {}
   }
   app.git(ekran, ekran === 'gecis' ? { den: q.get('den') ?? 'kis', ye: mevsim } : { mevsim });
   return () => {
+    elBirak();
     app.kapat();
     kok.classList.remove('gy-kok', 'mk-kok', 'test-modu');
   };

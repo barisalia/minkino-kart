@@ -1,0 +1,6 @@
+.mk-ses-yazisi {
+  position: fixed; z-index: 2100; pointer-events: none; bottom: max(8px, env(safe-area-inset-bottom));
+  left: 50%; transform: translateX(-50%); width: max-content; max-width: 85vw; text-align: center;
+  background: #fff8e9; color: #30233f; border: 2px solid #30233f; border-radius: 16px; padding: 6px 18px;
+  font: 600 clamp(14px, 3.7vh, 24px)/1.25 Fredoka, sans-serif;
+}

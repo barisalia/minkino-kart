@@ -1,5 +1,5 @@
 import { h } from '../../src/ui/dom';
-import { resim, dugme, ikon } from './gorsel';
+import { resim, dugme } from './gorsel';
 import { boy, parcalariKur } from './kesim-geometri';
 import { kesikResmi, parcaCiz, svgOge } from './kesim-resmi';
 import { jest, hareket, icinde, merkez } from './hareket';
@@ -25,9 +25,7 @@ export function tahtayiTopla(s: Siparis, id: MalzemeId, tabak: HTMLElement, bitt
   resimler.style.width='min(89cqw, '+(98*800/(h+160))+'cqh)';
   const parcalar=parcalariKur(id,s.kesimler[id],s.kesitler[id]);
   resimler.append(...parcalar.map(p=>parcaCiz(id,p)));
-  const yon=ikon('ileri');
-  yon.classList.add('siyirma-yonu');
-  b.append(resimler,yon);
+  b.append(resimler);
   tabak.classList.add('tabak-bekliyor');
   let alindi=false, dx=0, dy=0;
   function surukle(x: number,y: number) {
@@ -37,7 +35,6 @@ export function tahtayiTopla(s: Siparis, id: MalzemeId, tabak: HTMLElement, bitt
   async function yerlestir() {
     if(alindi || !b.isConnected) return;
     alindi=true;
-    yon.hidden=true;
     const hedef=merkez(tabak), sahan=merkez(b);
     await hareket(resimler,[
       {transform:`translate(${dx}px,${dy}px) scale(1)`},

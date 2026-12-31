@@ -29,8 +29,11 @@ describe('ingilizce · mini animasyonlar', () => {
       expect(id).not.toBe(son);
       gorulen.push(id); son = id;
     }
-    expect(new Set(gorulen).size).toBe(MINI_ANIMASYONLAR.length);
-    expect(kutlamaAnimasyonu(hepsi, new Set(['elma']), 'semsiye')?.id).toBe('soguk');
+    // üzgün ya da üşüyen karakter kutlamada çıkmaz (14 Aralık)
+    expect(gorulen).not.toContain('semsiye');
+    expect(gorulen).not.toContain('soguk');
+    expect(new Set(gorulen).size).toBe(MINI_ANIMASYONLAR.length - 2);
+    expect(kutlamaAnimasyonu(hepsi, new Set(['elma']), 'semsiye')?.id).toBe('balon');
     expect(kutlamaAnimasyonu((a) => a.id === 'uyku', new Set(), 'uyku')?.id).toBe('uyku');
     expect(kutlamaAnimasyonu((a) => a.id === 'uyku', new Set(['uyku']), null)).toBeUndefined();
     expect(kutlamaAnimasyonu(() => false, new Set(), null)).toBeUndefined();

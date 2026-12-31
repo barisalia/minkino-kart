@@ -9,6 +9,8 @@ import { sesKokuAyarla } from '../../src/audio/kayit';
 import { sesMotorunuAc } from '../../src/audio/motor';
 import { anaMenuyeDon } from '../../src/uygulama';
 import { oyunuBaslat } from './oyun';
+import { konusuyorMu } from '../../src/audio/konusma';
+import { canliDugmeleriBagla, canliDugmeSus } from '../../src/ui/canli-dugme';
 
 // Seslendirme kayıtları diğer uygulamalarla ortak (site kökündeki ses/ klasörü)
 sesKokuAyarla('../ses/', './ses/');
@@ -19,4 +21,8 @@ sesMotorunuAc();
 
 const kok = document.getElementById('kino-giysin');
 // geri düğmesi ana menüye (site kökü) döner
-if (kok) oyunuBaslat(kok, { cikis: anaMenuyeDon });
+if (kok) {
+  canliDugmeSus(konusuyorMu);
+  canliDugmeleriBagla();
+  oyunuBaslat(kok, { cikis: anaMenuyeDon });
+}

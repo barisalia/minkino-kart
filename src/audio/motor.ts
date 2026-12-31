@@ -54,6 +54,9 @@ export function sesMotorunuAc(): AudioContext | null {
       if (!AC) return null;
       ctx = new AC({ latencyHint: 'interactive' });
       ana = ctx.createGain();
+      // İlk anda varsayılan 1'den kısılırken kapalı kanallar kısa bir ses vermesin.
+      const ayar = durum.i.ayarlar;
+      ana.gain.value = ayar.seviye;
       const comp = ctx.createDynamicsCompressor();
       comp.threshold.value = -12;
       comp.knee.value = 12;
@@ -61,6 +64,8 @@ export function sesMotorunuAc(): AudioContext | null {
       ana.connect(comp).connect(ctx.destination);
       efektKanal = ctx.createGain();
       muzikKanal = ctx.createGain();
+      muzikKanal.gain.value = ayar.muzik ? 1 : 0;
+      efektKanal.gain.value = ayar.efekt ? 0.9 : 0;
       konusmaKanal = ctx.createGain();
       konusmaKanal.gain.value = 1.15;
       efektKanal.connect(ana);
@@ -151,7 +156,7 @@ if (typeof document !== 'undefined')
  * oyunların sesi bu yüzden gelmiyordu; `new Audio()` ile çalan oyunların sesi geliyordu). Bir <audio> öğesi çalarken
  * oturum "oynatma"ya geçer ve Web Audio da sessiz modda duyulur: ilk dokunuşta sessiz, döngülü bir kayıt başlatılır.
  */
-const IOS = typeof navigator !== 'undefined' && (/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
+export const IOS = typeof navigator !== 'undefined' && (/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
 let sessizDongu: HTMLAudioElement | null = null;
 function sessizKayit(): string {
   const n = 4000;
@@ -165,7 +170,7 @@ function sessizKayit(): string {
   for (const x of b) ikili += String.fromCharCode(x);
   return 'data:audio/wav;base64,' + btoa(ikili);
 }
-function sessizModuAs() {
+export function sessizModuAs() {
   if (!IOS || typeof document === 'undefined' || document.hidden) return;
   try {
     if (!sessizDongu) {

@@ -1,7 +1,7 @@
 
 @font-face{font-family:"Atolye Nunito";src:url("../../assets/alfabe/yazi/Nunito.ttf") format("truetype");font-weight:200 1000;font-style:normal;font-display:swap}
 .at-hece-oyun-alani,.hm-menu{font-family:"Atolye Nunito",sans-serif}
-:root{font-family:"Atolye Nunito","Trebuchet MS",system-ui,sans-serif;color:#203e35;background:#fff6e6;font-synthesis:none;--murekkep:#292c24;--yesil:#176858}
+:root{font-family:"Atolye Nunito","Trebuchet MS",system-ui,sans-serif;color:#203e35;background:#fff6e6;font-synthesis:none;overscroll-behavior-x:none;--murekkep:#292c24;--yesil:#176858}
 *{box-sizing:border-box}
 body{margin:0;min-width:270px}
 button,a{font:inherit;-webkit-tap-highlight-color:transparent}
@@ -154,6 +154,16 @@ button:focus-visible,a:focus-visible{outline:4px solid #05695e;outline-offset:4p
   .hm-menu{width:min(1240px,94%);min-height:calc(100svh - 110px)}
 }
 
+/* Kısa yatay tablet (iPad mini 1133×744, 1280×720): üstteki kural 760 px'ten, alttaki 550 px'e kadar başlıyordu; arada kalan
+   boylarda "Yaz ve hayvanı çağır" ekrandan taşıyor, aile buluşunca sahne iki piksele iniyordu (26 Aralık). */
+@media (orientation:landscape) and (min-height:551px) and (max-height:759px),(orientation:landscape) and (min-height:551px) and (max-width:999px){
+  .at-sahne-7 .hy-oyun{height:calc(100svh - 86px);align-items:stretch}
+  .at-sahne-7 .hy-sahne,.at-sahne-7 .hy-kagit{min-height:0;height:100%;overflow:hidden}
+  .at-sahne-7 .hy-man{aspect-ratio:auto;flex:1 1 0;min-height:0}
+  .at-sahne-7 .hy-kagit{display:flex;flex-direction:column}
+  .at-sahne-7 .hy-defter{flex:1 1 0;height:auto;min-height:0}
+}
+
 /* Yatay telefon: yazma defterleri ve "Yaz ve hayvanı çağır" kaydırmadan ekrana sığar (17 Kasım denetimi). */
 @media (orientation:landscape) and (max-height:550px){
   .at-sahne .yz-masalar .yz-kagit{height:calc(100svh - 176px)}
@@ -217,3 +227,33 @@ button:focus-visible,a:focus-visible{outline:4px solid #05695e;outline-offset:4p
   .at-raf .at-harfler{gap:5px}
   .at-raf .at-harf{height:64px;font-size:28px;align-items:center}
 }
+
+/* Yazma (iPad ve büyük ekran): Ceren kendi kâğıdının arkasında durur; büstünün kavisli alt kenarı kâğıdın üst kenarının arkasında
+   kalır (yönetici, 26 Kasım: havada, belden kesik olmasın). Kâğıtlar Ceren'in önünde. */
+@media not ((orientation: landscape) and (max-height: 450px)) {
+  /* Denetçi 3. tur: kâğıdın üstünden bakan baş "belden kesik" okunuyordu. Ceren sahnenin sağ alt köşesinde (renk düğmelerinin
+     sağında boş köşe), büstünün kavisli kesiği sahnenin alt kenarında kırpılır; kâğıtlara değmez. */
+  .at-sahne:has(.yz-atolye){position:relative;overflow:clip}
+  /* Ceren sahnenin (çerçevenin) dibine yaslansın: ara kapsayıcı konumlanmış olmasın. */
+  .at-sahne .yz-atolye{position:static}
+  .yz-atolye .yz-ogretmen{position:absolute;top:auto;right:clamp(10px,2vw,28px);bottom:0;height:clamp(110px,19svh,150px);z-index:2;pointer-events:none}
+  .yz-atolye .yz-ogretmen .yz-maskot,.yz-atolye .yz-ogretmen h1{display:none}
+  /* Ceren masasının arkasında (kursulu: masa ayakları sahnenin dibinde, kesik masanın arkasında). */
+  .yz-atolye .yz-hoca{height:100%}
+}
+/* Mıknatıs panosu: çizimin en alt satırı (1100 × 348'de y 347) yarı saydam, kesik bir saçak; iPad'de panonun altında kirli bir
+   şerit olarak görünüyordu (denetçi 3. tur). Astra'dan temiz çizim istendi (Türkçe-O2); gelene kadar o satır kırpılır. */
+.at-sahne-4 .mik-levha{clip-path:inset(0 0 .6% 0 round 0 0 3% 3%)}
+/* Mıknatıslar: Ceren ve masası sol alt köşede, masa ayakları sahnenin altında yere basar (yalnız geniş ekran; telefonda yer yok). */
+.at-sahne-4{position:relative}
+.mik-ceren{position:absolute;left:clamp(8px,1.5vw,20px);bottom:0;width:clamp(120px,17vw,190px);aspect-ratio:1;pointer-events:none;z-index:0}
+.mik-ceren .alf-ceren{width:100%;height:100%}
+.at-sahne-4 .mik-ders{position:relative;z-index:1}
+@media(orientation:landscape) and (max-height:550px){.mik-ceren{display:none}}
+@media(orientation:portrait){.mik-ceren{display:none}}
+
+/* Ders sonu: kart yapıştırılmayı beklerken nabız gibi atar; yapışınca "X harfine geç" düğmesi atar (Ceren sıradakini söyler). */
+.ka-cikartma.ka-dokun{animation:ka-nabiz 1.3s ease-in-out infinite}
+.ka-kumanda .at-basla.ka-siradaki{animation:ka-nabiz 1.3s ease-in-out infinite}
+@keyframes ka-nabiz{50%{scale:1.06}}
+@media(prefers-reduced-motion:reduce){.ka-cikartma.ka-dokun,.ka-kumanda .at-basla.ka-siradaki{animation:none}}

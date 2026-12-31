@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
-  ADIMLAR, ALETLER, ASAMALAR, ATKI_TAMAM, BAS, BUHAR_DUGMESI, BURUN_DUGMESI, CEK_ESIGI, EFEKTLER, HAPSU, HAPSU_DONGU, HAPSU_DOSYALAR, KAPANIS, KARE_MS, KASE, KUTU_DUGMESI, MASA, MENDIL_KUTUSU, NEFES_UZUN, OPAK, ORTU_TAMAM, RAF, SOZLER, TUVAL, ZORLUK,
+  ADIMLAR, ALETLER, ASAMALAR, ATKI_TAMAM, BAS, BUHAR_DUGMESI, BURUN_DUGMESI, CEK_ESIGI, EFEKTLER, HAPSU, HAPSU_DONGU, HAPSU_DOSYALAR, KAPANIS, KARE_MS, KASE, KUTU_DUGMESI, MASA, MENDIL_KUTUSU, NEFES_UZUN, OPAK, ORTU_TAMAM, PAMUK_KAYMA, RAF, SOZLER, TUVAL, ZORLUK,
   asamaAleti, atkiAdimi, atkiBaslangici, atkiOrani, basPozu, burundaMi, cekmeKaresi, cekmeUzunlugu, dokAdimi, egimAdimi, hapsuEvresi, kaseKademesi, kaseUstundeMi, nefesBitti, ortuAdimi, papatyaKademesi, sallaAdimi, sallaBaslangici, silAdimi, sonrakiAsama, yakaladiMi, yuzdeMi,
   type BasDurumu,
 } from '../../doktor/src/vaka-hapsu/veri';
@@ -49,14 +49,17 @@ describe('Paket Doktor-Y5: çizim adları, ölçüler ve kare dizileri brief\'le
     for (const ad of ORTAK_DOSYALAR) { expect(VAKA_DOSYALAR).toContain(ad); expect(ortak, ad).toContain('`' + ad + '`'); }
     for (const ad of HAPSU_DOSYALAR) expect(VAKA_DOSYALAR, ad).not.toContain(ad);
   });
+  // Pamuk koltuğun ortasına oturduğu için (23 Aralık) ona bağlı her yer çizim yerinden aynı kadar kayar: PAMUK_KAYMA
+  const kay = (x: number, y: number) => ({ x: x + PAMUK_KAYMA.x, y: y + PAMUK_KAYMA.y });
   it('yerleşim sayıları brief\'te yazanlarla aynı', () => {
-    expect(brief).toContain('Burun ucu (860, 470); ağız (860, 540)'); expect(BAS.burun).toEqual({ x: 860, y: 470 }); expect(BAS.agiz).toEqual({ x: 860, y: 540 });
-    expect(brief).toContain('Boynun önü x 640…1080, y 640…760'); expect(BAS.boyun).toEqual({ sol: 640, sag: 1080, ust: 640, alt: 760 });
-    expect(brief).toContain('x 60…420, y 400…760'); expect(MENDIL_KUTUSU.kutu).toEqual({ sol: 60, ust: 400, g: 360, y: 360 });
-    expect(brief).toContain('ağzı (180, 80)'); expect(MENDIL_KUTUSU.agiz).toEqual({ x: MENDIL_KUTUSU.kutu.sol + 180, y: MENDIL_KUTUSU.kutu.ust + 80 });
-    expect(brief).toContain('x 600…1120, y 660…960'); expect(KASE.kutu).toEqual({ sol: 600, ust: 660, g: 520, y: 300 });
+    expect(brief).toContain('Burun ucu (860, 470); ağız (860, 540)'); expect(BAS.burun).toEqual(kay(860, 470)); expect(BAS.agiz).toEqual(kay(860, 540));
+    expect(brief).toContain('Boynun önü x 640…1080, y 640…760'); expect(BAS.boyun).toEqual({ sol: kay(640, 0).x, sag: kay(1080, 0).x, ust: kay(0, 640).y, alt: kay(0, 760).y });
+    expect(brief).toContain('x 60…420, y 400…760'); // kutu rafın üstünde: tabanı ve sol kenarı aynı, boyu 336
+    expect(MENDIL_KUTUSU.kutu.sol).toBe(60); expect(MENDIL_KUTUSU.kutu.ust + MENDIL_KUTUSU.kutu.y).toBe(760); expect(MENDIL_KUTUSU.kutu.g).toBe(MENDIL_KUTUSU.kutu.y);
+    expect(brief).toContain('ağzı (180, 80)'); const ko = MENDIL_KUTUSU.kutu.g / 360; expect(MENDIL_KUTUSU.agiz).toEqual({ x: Math.round(MENDIL_KUTUSU.kutu.sol + 180 * ko), y: Math.round(MENDIL_KUTUSU.kutu.ust + 80 * ko) });
+    expect(brief).toContain('x 600…1120, y 660…960'); expect(KASE.kutu).toEqual({ sol: kay(600, 0).x, ust: kay(0, 660).y, g: 520, y: 300 });
     expect(brief).toContain('kâse çiziminde (260, 100)'); expect(KASE.yuz).toEqual({ x: KASE.kutu.sol + 260, y: KASE.kutu.ust + 100 });
-    expect(brief).toContain('(1690, 330)'); expect(RAF.demlik).toEqual({ x: 1690, y: 330 }); expect(brief).toContain('(1880, 360)'); expect(RAF.kavanoz).toEqual({ x: 1880, y: 360 });
+    expect(brief).toContain('(1690, 195)'); expect(RAF.demlik).toEqual({ x: 1690, y: 195 }); expect(brief).toContain('(1880, 190)'); expect(RAF.kavanoz).toEqual({ x: 1880, y: 190 });
     expect(brief).toContain('baş merkezi (560, 300), burun (560, 340), göğüs (560, 540)');
     expect(MASA.burun).toEqual({ x: HUB.zipzip.sol + 560, y: HUB.zipzip.ust + 340 });
   });
@@ -138,10 +141,11 @@ describe('el hareketleri', () => {
   });
   it('atkı boynun önünde boydan boya; battaniye aşağıdan yukarı', () => {
     let d = atkiBaslangici();
-    for (let x = 600; x <= 1120; x += 20) d = atkiAdimi(d, { x, y: 700 });
+    const orta = (BAS.boyun.sol + BAS.boyun.sag) / 2, boyunY = (BAS.boyun.ust + BAS.boyun.alt) / 2;
+    for (let x = BAS.boyun.sol - 40; x <= BAS.boyun.sag + 40; x += 20) d = atkiAdimi(d, { x, y: boyunY });
     expect(atkiOrani(d)).toBe(1); expect(ATKI_TAMAM).toBeLessThan(1);
-    expect(atkiOrani(atkiAdimi(atkiBaslangici(), { x: 860, y: 300 }))).toBe(0);
-    let o = 0; for (let y = BAS.gogus.alt; y >= BAS.gogus.ust; y -= 20) o = ortuAdimi(o, { x: 860, y });
+    expect(atkiOrani(atkiAdimi(atkiBaslangici(), { x: orta, y: 300 }))).toBe(0);
+    let o = 0; for (let y = BAS.gogus.alt; y >= BAS.gogus.ust; y -= 20) o = ortuAdimi(o, { x: orta, y });
     expect(o).toBe(1); expect(ortuAdimi(0.5, { x: 200, y: 700 })).toBe(0.5); expect(ORTU_TAMAM).toBeLessThan(1);
   });
 });

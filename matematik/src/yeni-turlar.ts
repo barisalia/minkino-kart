@@ -182,7 +182,7 @@ export const YENI_CIZIMLER: Record<YeniTur, readonly string[]> = {
   roket: ['roket-alani', 'roket', 'alev', 'duman', 'mino-kask-0', 'mino-kask-1'],
   // Sağ kanat ayrı çizim değil: brief'teki "kanat-sol'un tam ayna görüntüsü", kod aynalar (simetri birebir).
   kelebek: ['cicek-cayiri', 'kelebek-govde', 'kanat-sol', 'benek-mavi', 'benek-turuncu', 'lokum-kelebek-0', 'lokum-kelebek-1'],
-  grafik: ['meyve-bahcesi', 'grafik-panosu', 'meyve-sepeti', 'elma-grafik', 'armut-grafik', 'muz-grafik', 'dede-sepet-0', 'dede-sepet-1'],
+  grafik: ['meyve-bahcesi', 'grafik-panosu', 'meyve-sepeti', 'elma-grafik', 'armut-grafik', 'muz-grafik', 'dede-sepet-0', 'dede-sepet-1','dede-sepet-2','dede-sepet-3'],
   // Astra M33–M34 (CLAUDE-ASTRA-MESAJLAR.md 22 Kasım).
   saklambac: SAKLAMBAC_CIZIMLERI,
   kaydirak: KAYDIRAK_CIZIMLERI,

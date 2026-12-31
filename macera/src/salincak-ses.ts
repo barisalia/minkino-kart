@@ -1,3 +1,4 @@
+import { ingilizce } from '../../src/dil';
 /**
  * "Salıncak Kimin?" sesleri: hepsi Web Audio sentezi (kredi harcamaz); fon müziği ve tekerleme dosyadan.
  *
@@ -259,8 +260,9 @@ export const fonAdresi = (): string | null => FON['../../assets/muzik/film-fon-p
 export function tekerlemeKaydi(): { sozlu: string; sozsuz: string; kayit: SarkiJson } | null {
   const kayit = JSON_['../../assets/muzik/salincak.json'];
   const sozlu = SES['../../assets/muzik/salincak-sozlu.mp3'];
-  const sozsuz = SES['../../assets/muzik/salincak-sozsuz.mp3'] ?? sozlu;
-  return kayit && sozlu ? { sozlu, sozsuz, kayit } : null;
+  const sozsuz = SES['../../assets/muzik/salincak-sozsuz.mp3'];
+  const ana = ingilizce() ? sozsuz : sozlu;
+  return kayit && ana ? { sozlu: ana, sozsuz: sozsuz ?? ana, kayit } : null;
 }
 
 /** Kaydın bir parçasını çalar (başı–sonu ms); bitince çözülür. Mikrofon parça boyunca (ve biraz sonrasında) susar. */

@@ -1,0 +1,168 @@
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:none;user-select:none;-webkit-user-select:none}
+html,body,#oda{overflow:hidden;width:100%;height:100%;padding:0;margin:0;overscroll-behavior:none;background:#fff4dd}
+#oda,canvas,#hedefler,#kontrol,#gecis{position:absolute;inset:0}
+/* Alt kenardan taşan dokunma alanı odaklanınca sahne yukarı kaymasın. */
+#oda{overflow:clip}
+body:has(#oda) .yan-cevir>button.yan-cevir-ev{top:max(18px,env(safe-area-inset-top));left:max(18px,env(safe-area-inset-left))}
+canvas{width:100%;height:100%;display:block}
+#gecis{pointer-events:none;opacity:0;transition:opacity .26s}
+#kontrol,#hedefler{pointer-events:none}
+#kontrol>*{pointer-events:auto}
+#durum{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+button{appearance:none;cursor:pointer;position:relative;display:grid;place-items:center;padding:0;color:#482a27;
+ border:clamp(1.7px,.42vh,3px) solid #522f27;border-radius:50%;background:#fff9df;
+ width:var(--t);height:var(--t);box-shadow:0 .47vh 0 #754934;outline:none}
+#oda{--nota:clamp(27px,max(5.21vw,min(9.5vh,5.7vw)),65px);--t:clamp(56px,min(14vh,8.3vw),72px);--gap:clamp(8px,1.4vh,15px);--kenar:max(1.9vh,18px)}
+button:active{transform:scale(0.93);box-shadow:none}
+button:focus-visible{outline:4px solid #1676f4;outline-offset:2px}
+
+button img{width:78%;height:78%;display:block;object-fit:contain;position:absolute;pointer-events:none}
+#hedefler button{position:absolute;background:transparent;border:0;border-radius:12%;box-shadow:none;pointer-events:auto}
+#hedefler button:active{translate:0}
+#hedefler .makara[hidden]{display:none}
+#hedefler .makara{cursor:grab}
+#hedefler .makara:active{cursor:grabbing}
+.kume{display:flex;align-items:center;gap:var(--gap);position:absolute}
+.sol,.sag,.yazi{top:max(var(--kenar),env(safe-area-inset-top))}
+.sol{left:max(var(--kenar),env(safe-area-inset-left))}
+.sag{right:max(var(--kenar),env(safe-area-inset-right))}
+.orta{bottom:max(5vh,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);gap:3vh}
+.orta button{width:calc(1.2 * var(--t));height:calc(1.2 * var(--t))}
+.yazi{display:flex;position:absolute;left:50%;transform:translateX(-50%);align-items:center;gap:1vh}
+/* Notalar tavandan sarkan tabelanın üstünde durur; beste yaparken aynı yerde çerçeveli nota tahtası vardır (dokuz parça, --u: çizimin bir pikseli). */
+.yazi{--u:clamp(.2px,.0366vh,.3px);--iz:0px;top:calc(max(var(--kenar),env(safe-area-inset-top)) + .8vh)}
+.yazi:has(.adimlar){--iz:calc(.5vh + clamp(15px,3.6vh,26px))}
+.yazi::before{content:"";position:absolute;z-index:-1;pointer-events:none;inset:calc(-70*var(--u) - 1vh) calc(-60*var(--u) - 1vh) calc(-1*var(--iz) - 1vh - 16*var(--u));
+ border:0 solid transparent;border-image:url('../../assets/muzik-odasi/oda/tabela.webp') 120 130 50 fill / calc(120*var(--u)) calc(130*var(--u)) calc(50*var(--u)) stretch}
+/* Telefonda tur noktaları notaların yanına geçer: alçak ve tavana yakın tabela arkadaşların yüzünü örtmez. */
+@media(max-height:500px){.yazi:has(.adimlar){--iz:0px;gap:1.6vh;top:max(var(--kenar),env(safe-area-inset-top))}.yazi>.adimlar{position:static;margin:0;flex-wrap:wrap;max-width:calc(3*clamp(15px,3.6vh,26px) + 1.2vh)}}
+#oda[data-durum=defter] .yazi::before{inset:calc(-34*var(--u) - .6vh) calc(-34*var(--u) - 1vh);
+ border-image:url('../../assets/muzik-odasi/oda/tahta.webp') 70 fill / calc(70*var(--u)) stretch}
+.ritim{display:flex;position:relative;align-items:center;justify-content:center;gap:clamp(3px,.95vw,8px);
+ --nota:clamp(34px,max(5.6vw,min(10.5vh,6.2vw)),72px);padding:.5vh 0}
+.ritim button{width:var(--nota);height:var(--nota);box-shadow:none;border:0;border-radius:0;background:url('../../assets/muzik-odasi/oda/nota-karesi.webp') center/contain no-repeat}
+.ritim button img{width:83%;height:83%}
+.ritim button.ikili img{width:63%;height:58%;position:absolute}
+.ritim button.ikili img:first-child{top:0;left:4%}
+.ritim button.ikili img+img{right:3%;bottom:0}
+.ritim button.ikili{position:relative}
+.ritim button>.od-isaret{width:72%;height:72%}
+.ritim button:disabled{cursor:default;opacity:1}
+.ritim button[data-hali=sira],.ritim button[data-hali=sec]{filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 2.5px #ff5fa2) drop-shadow(0 0 1px #ff5fa2)}
+/* Çalınan notanın köşesine çizilmiş yıldız konur. */
+.ritim button[data-hali=tam]::after{content:"";position:absolute;right:-9%;top:-7%;width:46%;aspect-ratio:1;background:url('../../assets/ortak/dugme/ilerleme-dolu.webp') center/contain no-repeat}
+.ritim button[data-hali=duy]{transform:scale(1.14);filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 2.5px #ff5fa2) drop-shadow(0 0 1px #ff5fa2)}
+.ritim button.es{width:clamp(12px,3.4vh,32px);background:none}
+/* Bir vuruş bekle: çizilmiş kısa çizgi, sırası gelince duraklat işareti. */
+.ritim button.es:before{content:"";width:100%;aspect-ratio:90/28;background:url('../../assets/sef/isaret/kat-cizgisi.webp') 13.24% 50%/1333.3% auto no-repeat}
+.renk{display:block;transform:rotate(8deg);background-image:url('../../assets/muzik-odasi/prova1/cubuk.webp');background-repeat:no-repeat}
+/* Taklit sırasında ilerlemeyi doğrudan çalınan resimlerde göster. */
+#oda:is([data-durum=dinle],[data-durum=sende],[data-durum=bravo]) .ritim button[data-hali=tam]{opacity:.62}
+#oda:is([data-durum=dinle],[data-durum=sende],[data-durum=bravo]) .ritim button[data-hali=tam]::after{content:none}
+@media (max-height:500px){
+  #oda:is([data-durum=dinle],[data-durum=sende],[data-durum=bravo]) .yazi{--u:.17px;top:max(var(--kenar),env(safe-area-inset-top))}
+  #oda:is([data-durum=dinle],[data-durum=sende],[data-durum=bravo]) .ritim{--nota:min(4.6vw,9vh);gap:.62vw}
+}
+@media (min-aspect-ratio:2/1) and (max-height:450px){
+  #oda[data-calgi=ksilofon]:is([data-durum=dinle],[data-durum=sende],[data-durum=bravo],[data-durum=sarki]) .yazi{left:73%}
+  #oda[data-calgi=ksilofon] .yazi:has(.adimlar) .ritim{--nota:min(4.6vw,39px);gap:.62vw}
+  #oda[data-calgi=ksilofon]:is([data-durum=dinle],[data-durum=sende],[data-durum=bravo],[data-durum=sarki]) .yazi .ritim:has(:nth-child(6)){--nota:min(3.3vw,30px)}
+}
+.adimlar{display:flex;justify-content:center;gap:.5vh;position:absolute;top:calc(100% + .5vh);margin:auto;left:0;right:0}
+.adimlar i{height:clamp(15px,3.6vh,26px);aspect-ratio:1;background:url('../../assets/ortak/dugme/ilerleme-bos.webp') center/contain no-repeat}
+.adimlar i.bitti{background-image:url('../../assets/ortak/dugme/ilerleme-dolu.webp')}.adimlar i.simdi{filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 1.5px #ff5fa2) drop-shadow(0 0 1.5px #ff5fa2)}
+.yenile{display:flex;align-items:center;justify-content:center;gap:2rem}
+.vurgu{animation:ipucu 1.55s ease-in-out infinite}
+@keyframes ipucu{0%,45%,100%{transform:none}18%{transform:translateY(-6%) scale(1.08)}}
+#oda[data-durum=hazirlik] #gecis{opacity:1;background:#fff4dd}
+@media(prefers-reduced-motion:reduce){.vurgu{animation:none}}
+@media(max-aspect-ratio: 6/5){#oda{height:75vw;top:50%;transform:translateY(-50%);--t:max(56px,8vw)}}
+
+
+/* Ne yapılacağını sahnedeki parmak gösterir. Panoda yalnız notalar kalır. */
+#oda[aria-busy=true] #gecis{opacity:0;background:transparent}
+
+.ritim button.es.beklet:before{width:120%;aspect-ratio:206/220;background:url('../../assets/ortak/dugme/isaret/duraklat.webp') center/contain no-repeat}
+
+.flut img{transform:rotate(-46deg);width:91%}
+
+
+#hedefler .yuva img{width:44%;height:44%;margin-top:4%}
+#hedefler .yuva.flut img{width:51%;height:51%;margin:0}
+#hedefler .yuva.genis img{width:56%;height:56%;margin:0}
+/* Yıldızı takılı çalgı sıradaysa kendi yıldızı parlar */
+#hedefler .yuva.yildizli img{width:101%;height:101%;margin:0;transform:none}
+
+
+#hedefler .parti img{display:none}
+#hedefler .sef span{
+ position:absolute;display:flex;justify-content:center;align-items:center;
+ right:0;bottom:-21%;width:56%;aspect-ratio:1.52;pointer-events:auto
+}
+#hedefler .sef span img{position:static;width:38%;height:auto;margin:0 -3%}
+#hedefler .sef:active span{translate:0 2px}
+/* Susan arkadaşın ayağında oynat rozeti: dokununca yeniden katılır */
+#hedefler .parti[aria-pressed=false] img{
+ display:block;position:absolute;bottom:1%;left:50%;transform:translateX(-50%);
+ width:calc(.86*var(--t));height:calc(.86*var(--t))
+}
+#oda[data-solo] #hedefler .parti img{display:none}
+
+
+/* Sekiz notanın ve borazanın arasında parmak payı bırak. */
+#oda[data-durum=defter] .ritim{--nota:clamp(48px,min(9.5vh,5.7vw),65px)}
+#oda[data-durum=defter] .ritim button:not(:disabled)::before{content:"";position:absolute;inset:-9px calc(clamp(3px,.95vw,8px)/-2 - 1px)}
+#oda[data-durum=defter] :is(.sol,.sag){--t:clamp(40px,min(11.5vh,6.2vw),68px);--gap:clamp(5px,1vw,10px)}
+.od-yuvarlak-yazi>img{width:62%;height:62%}
+.ritim button.ara-var::after{content:"";position:absolute;left:-15%;bottom:-19%;width:43%;aspect-ratio:206/220;background:url('../../assets/ortak/dugme/isaret/duraklat.webp') center/contain no-repeat;pointer-events:none}
+.ritim button.ara-var.dur:after{transform:scale(1.42);filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 2.5px #ff5fa2) drop-shadow(0 0 1px #ff5fa2)}
+@media(max-width:720px){
+ #oda[data-durum=defter] .ritim{gap:3px;padding-inline:4px}
+ #oda[data-durum=defter] .ritim button{width:clamp(26px,5.3vw,38px);height:clamp(26px,5.3vw,38px)}
+}
+
+
+/* Sırası çocuğa gelecek vuruşta el işareti durur. */
+#oda[data-durum=paslas] .ritim{gap:clamp(5px,1.1vh,10px)}
+.ritim button.bende .el{width:58%;height:58%;bottom:-24%;right:-14%}
+.ritim button.bende[data-hali=sira]{transform:scale(1.12)}
+.ritim button.bende[data-hali=tam]::after{right:auto;left:-9%}
+.ritim button.sakli img{display:none}
+.ritim button.sakli .el{display:block;inset:15%;width:70%;height:70%}
+@media(max-aspect-ratio:3/2){
+ #oda[data-durum=paslas] .ritim button{width:5.45vw;height:5.45vw}
+ #oda[data-durum=paslas] .ritim button.es{width:3vw}
+}
+
+
+.ezgi-seridi[hidden]{display:none}
+.ezgi-seridi{
+  position:absolute;top:max(var(--kenar),env(safe-area-inset-top));left:48%;transform:translateX(-50%);
+  display:flex;align-items:center;gap:0;width:max-content;height:calc(var(--t)*1.18);
+  border:0;background:transparent;box-shadow:none;border-radius:12px;
+  filter:drop-shadow(0 .55vh 0 #68361b40)
+}
+.ezgi-seridi>img{position:relative;width:min(13vw,calc(var(--t)*2));height:auto;z-index:1}
+.ezgi-seridi span{display:flex;align-items:center;gap:.35vw;background:#fff7d3;
+  margin-left:-.85vw;padding:.72vh .76vw .72vh 1.64vw;height:75%;
+  border:clamp(1.5px,.34vh,3px) solid #512813;border-radius:0 1.6vw 1.6vw 0}
+.ezgi-seridi i{position:relative;display:grid;place-items:center;width:min(2.55vw,4vh);
+  height:100%;border:clamp(1px,.24vh,2px) solid #291b13;border-radius:.7vh}
+.ezgi-seridi i:has(img){border:0}
+.ezgi-seridi i img{width:110%;height:110%}
+.ezgi-seridi.dinliyor i:not(.duyuldu){opacity:.45}
+.ezgi-seridi.dinliyor span{background:#fff}
+@media(prefers-reduced-motion:no-preference){
+  .ezgi-seridi.dinliyor>img{animation:teyp-ritmi .48s ease-in-out infinite alternate}
+  .ezgi-seridi:not(.dinliyor) i:last-child{animation:yeni-nota .28s ease-out}
+}
+@keyframes teyp-ritmi{from{rotate:-4deg}to{rotate:4deg}}
+@keyframes yeni-nota{from{translate:0 25%;scale:.65}60%{translate:0 -14%;scale:1.14}}
+
+
+
+.oda-aleti{border:0;background:none;box-shadow:none;filter:drop-shadow(0 .44vh 0 #60321632)}
+.oda-aleti img{width:100%;height:100%}
+.oda-aleti.rozetler{width:calc(1.39 * var(--t))}
+.oda-aleti.rozetler img{width:66%;height:90%;left:1%;bottom:0;rotate:-14deg}
+.oda-aleti.rozetler img+img{left:33%;bottom:12%;rotate:12deg}

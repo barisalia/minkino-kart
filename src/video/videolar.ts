@@ -19,10 +19,12 @@ export interface Video {
   /** YouTube video kimliği */
   youtube: string;
   kapak: string;
+  /** Oynat düğmesinin kapaktaki yatay yeri (0..1); kapak yazısı ortaya kadar uzanıyorsa düğme harfi örtmesin diye sağa kayar. Yoksa orta. */
+  oynatX?: number;
 }
 
 export const VIDEOLAR: Video[] = [
-  { id: 'kino-bisiklet', baslik: 'Kino Bisiklet Sürmeyi Öğreniyor', youtube: 'f--HMjt1HbY', kapak: bisiklet },
+  { id: 'kino-bisiklet', baslik: 'Kino Bisiklet Sürmeyi Öğreniyor', youtube: 'f--HMjt1HbY', kapak: bisiklet, oynatX: 0.57 },
   { id: 'babanin-piknik-paketi', baslik: 'Babanın Piknik Paketi', youtube: 'KQpnWAcQlxQ', kapak: piknik },
   { id: 'kopukler-bembeyaz', baslik: 'Köpükler Bembeyaz', youtube: 'l64w_33K-cc', kapak: kopukler },
   { id: 'ilk-ses-cikaran-yanar', baslik: 'İlk Ses Çıkaran Yanar!', youtube: 'YgFr32-mNog', kapak: ilkSes },

@@ -11,6 +11,7 @@ import { muzikKis } from '../../src/audio/motor';
 import { TEST_MODU } from '../../src/ui/dom';
 import { kitapOnYukle, satirSoyle } from './kitap-ses';
 import type { MetinSayfasi } from './metin';
+import type { Kim } from './tipler';
 
 const bekle = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
@@ -66,6 +67,13 @@ export class Okuyucu {
         muzikKis(false);
       }
     }
+  }
+
+  /** Dokunma sözü anlatıcıyı kesmez. Sayfa çevrilirse yüklemesi geciken replik de iptal edilir. */
+  anSozu(kim: Kim, metin: string) {
+    if (this.aktif) return;
+    const benim = ++this.tur;
+    void satirSoyle(kim, metin, { iptal: () => benim !== this.tur });
   }
 
   dur() {

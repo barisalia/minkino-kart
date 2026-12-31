@@ -4,7 +4,7 @@
  * - Yine de taşarsa (bölge kenara değerse) o noktadaki şablon parçasının şekli boyanır.
  * - Her boya bir parçaya bağlanır; canlanınca o parçayla birlikte oynar.
  */
-import type { Donusum } from './puan';
+import type { Donusum, Parcali } from './puan';
 import type { Nokta, Resim } from './resimler';
 import { SUS } from './susler';
 
@@ -64,6 +64,20 @@ export interface Bolge {
   kenaraDegdi: boolean;
 }
 
+/** Çizgi maskesi ve çizginin dışında kalan yer; aynı çizgi dizisi için bir kez hesaplanır. */
+const hazirCizgi = new WeakMap<Cizgi[], Map<string, { cizgi: Uint8Array; dis: Uint8Array | null }>>();
+function cizgiVeDis(cizgiler: Cizgi[], ek: number, N: number) {
+  let kayit = hazirCizgi.get(cizgiler);
+  if (!kayit) hazirCizgi.set(cizgiler, (kayit = new Map()));
+  const ad = `${ek}|${N}`;
+  let v = kayit.get(ad);
+  if (!v) {
+    const cizgi = cizgiMaskesi(cizgiler, ek, N);
+    kayit.set(ad, (v = { cizgi, dis: cizgi[0] ? null : tasir(cizgi, 0.5 / N, 0.5 / N, N)?.maske ?? null }));
+  }
+  return v;
+}
+
 /** Kova ile doldurma (4 komşu). */
 export function tasir(engel: Uint8Array, x: number, y: number, N = BOYUT): Bolge | null {
   const i0 = Math.floor(x * N);
@@ -81,12 +95,11 @@ export function tasir(engel: Uint8Array, x: number, y: number, N = BOYUT): Bolge
     const i = k % N;
     const j = (k - i) / N;
     if (i === 0 || j === 0 || i === N - 1 || j === N - 1) kenaraDegdi = true;
-    const komsu = [i > 0 ? k - 1 : -1, i < N - 1 ? k + 1 : -1, j > 0 ? k - N : -1, j < N - 1 ? k + N : -1];
-    for (const q of komsu)
-      if (q >= 0 && !maske[q] && !engel[q]) {
-        maske[q] = 1;
-        kuyruk[son++] = q;
-      }
+    // dört komşu; hücre başına dizi açılmaz (Canlandır anında takılma olmasın)
+    if (i > 0 && !maske[k - 1] && !engel[k - 1]) { maske[k - 1] = 1; kuyruk[son++] = k - 1; }
+    if (i < N - 1 && !maske[k + 1] && !engel[k + 1]) { maske[k + 1] = 1; kuyruk[son++] = k + 1; }
+    if (j > 0 && !maske[k - N] && !engel[k - N]) { maske[k - N] = 1; kuyruk[son++] = k - N; }
+    if (j < N - 1 && !maske[k + N] && !engel[k + N]) { maske[k + N] = 1; kuyruk[son++] = k + N; }
   }
   return { maske, alan: son / (N * N), kenaraDegdi };
 }
@@ -200,10 +213,31 @@ export function boyalariSadelestir(boyalar: Boya[]): Boya[] {
 }
 
 /**
- * Dokunulan noktadaki bölgeyi bulur. Taşan bölgede şablon parçasına düşer; boşlukta (dışarıda) null.
- * p: çocuğun çizim koordinatında (0..1).
+ * Arkadaki parçanın çizgisi öndeki parçayı bölmesin (gövdenin alt çizgisi tekerleği, yüzün çizgisi kulağı): parçanın
+ * bütün içini yalnız kendi ve önündeki parçaların çizgileriyle bulur. Arkadan geçen çizgi yoksa ya da şekil kapanmıyorsa null.
  */
-export function boyaBolgesi(r: Resim, cizgiler: Cizgi[], d: Donusum, p: Nokta, N = BOYUT): { parca: string; maske: Uint8Array } | null {
+function onParcaIci(r: Resim, parca: string, alan: Nokta[], kalinlik: number, parcalar: Parcali[], d: Donusum, ek: number, N: number): Uint8Array | null {
+  const sira = [...new Set(r.cizgiler.map((c) => c.parca))];
+  const no = sira.indexOf(parca);
+  const arkadan = r.cizgiler.some((c) => sira.indexOf(c.parca) < no && c.n.some((a, k) => {
+    const b = c.n[k + 1] ?? a;
+    for (let t = 0; t < 1; t += 0.05) if (noktaIcinde([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], alan)) return true;
+    return false;
+  }));
+  if (!arkadan) return null;
+  const engel = cizgiMaskesi(parcalar.filter((c) => sira.indexOf(c.parca) >= no).map((c) => ({ n: c.n, kalinlik })), ek, N);
+  const [x, y] = ters(icNokta(alan), d);
+  const b = tasir(engel, x, y, N);
+  // kapanmayan şekil komşuya taşar: şablondaki alanından çok büyükse sayılmaz
+  if (!b || b.kenaraDegdi || b.alan > (alanBuyuklugu(alan) / (d.s * d.s)) * 1.4) return null;
+  return genislet(b.maske, Math.round((ek / 2) * N + 1), N);
+}
+
+/**
+ * Dokunulan noktadaki bölgeyi bulur. Taşan bölgede şablon parçasına düşer; boşlukta (dışarıda) null.
+ * p: çocuğun çizim koordinatında (0..1). parcalar: çizginin parçalara bölünmüş hâli; verilirse öndeki parça bütün boyanır.
+ */
+export function boyaBolgesi(r: Resim, cizgiler: Cizgi[], d: Donusum, p: Nokta, N = BOYUT, parcalar?: Parcali[]): { parca: string; maske: Uint8Array } | null {
   const ek = 0.03;
   const engel = cizgiMaskesi(cizgiler, ek, N);
   // çizginin tam üstüne dokunduysa yakındaki boş noktayı ara
@@ -232,7 +266,10 @@ export function boyaBolgesi(r: Resim, cizgiler: Cizgi[], d: Donusum, p: Nokta, N
   const genislik = Math.round((ek / 2) * N + 1);
   if (b && !b.kenaraDegdi && b.alan < 0.6) {
     const parca = icindeki[0]?.[0] ?? enYakinParca(alanlar, b.maske, d, N) ?? r.cizgiler[0].parca;
-    return { parca, maske: genislet(b.maske, genislik, N) };
+    const maske = genislet(b.maske, genislik, N);
+    const tam = parcalar && icindeki.length ? onParcaIci(r, parca, icindeki[0][1], cizgiler[0]?.kalinlik ?? 0.025, parcalar, d, ek, N) : null;
+    if (tam) for (let i = 0; i < maske.length; i++) if (tam[i]) maske[i] = 1;
+    return { parca, maske };
   }
   // taştı: şablon şeklini boya (en küçük içeren alan)
   if (!icindeki.length) return null;
@@ -270,16 +307,17 @@ function enYakinParca(alanlar: [string, Nokta[]][], m: Uint8Array, d: Donusum, N
 }
 
 /** Sihirli boya: her parçayı önerilen renge boyar (çizgilerle bölünmüş alanın bütün parçalarını). */
-export function sihirliBoya(r: Resim, cizgiler: Cizgi[], d: Donusum, N = BOYUT): Boya[] {
+export function sihirliBoya(r: Resim, cizgiler: Cizgi[], d: Donusum, N = BOYUT, parcalar?: Parcali[]): Boya[] {
   const renkler = SUS[r.id]?.boya ?? {};
   const out: Boya[] = [];
   const engel = cizgiMaskesi(cizgiler, 0.03, N);
   for (const [parca, alan] of tumAlanlar(r)) {
     const renk = renkler[parca];
     if (!renk) continue;
-    const ilk = boyaBolgesi(r, cizgiler, d, ters(icNokta(alan), d), N);
-    if (!ilk) continue;
-    const maske = ilk.maske;
+    const ilk = boyaBolgesi(r, cizgiler, d, ters(icNokta(alan), d), N, parcalar);
+    if (!ilk && !parcalar?.some((c) => c.parca === parca)) continue;
+    // kalın çizgiyle içi kapanan ufak parçada (roketin kanadı) arama komşuya kaçar: o zaman parçanın kendi şekli boyanır
+    const maske = ilk?.parca === parca ? ilk.maske : poligonMaskesi(alan.map((n) => ters(n, d)), N);
     // alanın içinde kalan ama boyanmamış başka bölmeler (topun şeridin altı gibi) varsa onları da doldur
     let x0 = 1, y0 = 1, x1 = 0, y1 = 0;
     for (const [x, y] of alan) {
@@ -299,7 +337,23 @@ export function sihirliBoya(r: Resim, cizgiler: Cizgi[], d: Donusum, N = BOYUT):
       }
     out.push({ parca, renk, maske });
   }
+  kirintilariDoldur(r, cizgiler, d, out, N);
   return out;
+}
+
+/** Kapalı şeklin içinde boyasız kalan dar yerler (iki bıyığın arası, sivri uç) üstündeki parçanın rengini alır; göz ve cam beyaz kalır. */
+function kirintilariDoldur(r: Resim, cizgiler: Cizgi[], d: Donusum, boyalar: Boya[], N: number) {
+  const cizgi = cizgiMaskesi(cizgiler, 0, N);
+  const dis = cizgi[0] ? null : tasir(cizgi, 0.5 / N, 0.5 / N, N)?.maske;
+  if (!dis) return;
+  const alanlar = tumAlanlar(r).sort((a, b) => alanBuyuklugu(a[1]) - alanBuyuklugu(b[1]));
+  for (let i = 0; i < dis.length; i++) {
+    if (dis[i] || cizgi[i] || boyalar.some((b) => b.maske[i])) continue;
+    const sp: Nokta = [(((i % N) + 0.5) / N) * d.s + d.tx, ((Math.floor(i / N) + 0.5) / N) * d.s + d.ty];
+    const parca = alanlar.find(([, a]) => noktaIcinde(sp, a))?.[0];
+    const b = boyalar.find((x) => x.parca === parca);
+    if (b) b.maske[i] = 1;
+  }
 }
 
 /** Çokgenin içinde kalan, kenarlardan uzak bir nokta (ağırlık merkezi dışarıdaysa en iyi aday). */
@@ -326,7 +380,76 @@ export function icNokta(a: Nokta[]): Nokta {
 }
 
 /**
- * Boyaları parlak, yumuşak gölgeli bir resme çevirir (tarayıcıda). N: maskenin ızgarası, R: resmin boyu (px;
+ * Canlanınca öndeki parça oynar (kulak sallanır): arkadaki boya, öndeki boyanın altına kendi konturuna kadar uzanır; arada
+ * gökyüzü görünmez. kendi: arkadaki parçanın çizgileri, onde: öndeki boyaların maskeleri. Şekil kapanmıyorsa olduğu gibi döner.
+ */
+export function altinaUzat(maske: Uint8Array, kendi: Cizgi[], onde: Uint8Array[], N = BOYUT): Uint8Array {
+  if (!onde.length) return maske;
+  // öndeki çizginin böldüğü kontur küçük boşluklar bırakır; kalın çizgiyle kapanır
+  const { cizgi: engel, dis } = cizgiVeDis(kendi, 0.03, N);
+  if (!dis) return maske;
+  const ic = maske.slice();
+  const hepsi = new Uint8Array(N * N);
+  for (const m of onde) for (let i = 0; i < hepsi.length; i++) if (m[i]) hepsi[i] = 1;
+  const onu = genislet(hepsi, 6, N);
+  for (let i = 0; i < ic.length; i++) if (onu[i] && !dis[i] && !engel[i]) ic[i] = 1;
+  return ic;
+}
+
+/**
+ * Boyayı çizilmiş konturla buluşturur (yalnız gösterim; bölge hesabı değişmez):
+ * - kenarda kalan ince boşlukları (dar köşeler) kapalı şeklin içinde doldurur,
+ * - bölgeyi sınırlayan çizginin üstüne binen boyayı siler: komşu parçanın konturu tam kalınlıkta kalır.
+ * - kapalı şeklin dışına saçılan boyayı siler.
+ * kesen: parçanın kendi ve önündeki parçaların çizgileri; arkadan geçen çizgi (tekerleğin arkasındaki gövde) boyada iz bırakmaz.
+ */
+export function boyaKenari(maske: Uint8Array, cizgiler: Cizgi[], N = BOYUT, kesen = cizgiler): Uint8Array {
+  const { dis } = cizgiVeDis(cizgiler, 0, N);
+  const dolu = maske.slice();
+  if (dis) {
+    const genis = genislet(maske, 4, N);
+    for (let i = 0; i < dolu.length; i++) if (genis[i] && !dis[i]) dolu[i] = 1;
+  }
+  const { cizgi: kes, dis: kesDis } = cizgiVeDis(kesen, 0, N);
+  if (kesDis) {
+    // açık şekilde (kedinin kulağı) dışarısı içeri akar: boyanın çoğu dışarıda görünüyorsa kırpma
+    let say = 0, tum = 0;
+    for (let i = 0; i < dolu.length; i++) if (dolu[i]) { tum++; if (kesDis[i]) say++; }
+    if (say < tum * 0.2) for (let i = 0; i < dolu.length; i++) if (kesDis[i]) dolu[i] = 0;
+  }
+  const bos = dolu.map((v) => (v ? 0 : 1));
+  const yari = Math.max(...cizgiler.map((c) => c.kalinlik), 0) / 2;
+  // iç dolgu çizgiye taştığı kadar geri çekilir
+  const kenar = genislet(bos, Math.ceil((yari + 0.003) * N) + (dis ? 4 : 0), N);
+  for (let i = 0; i < dolu.length; i++) if (kes[i] && kenar[i]) dolu[i] = 0;
+  return dolu;
+}
+
+/** Çocuğun halka çizdiği gözün parçası */
+export const GOZ_PARCASI = /^goz(ler)?$/;
+
+/**
+ * Gözün altı yüzün renginde olsun: kapanınca halka da incelir, altından beyaz değil yüz görünür. Yalnız gözü çevreleyen
+ * boyada doldurur; o boya gözün çevresinde yoksa (çocuk yüzü boyamadı) maske aynen döner.
+ */
+export function gozAltiniDoldur(maske: Uint8Array, gozler: Cizgi[], N = BOYUT): Uint8Array {
+  let son = maske;
+  for (const g of gozler) {
+    const goz = cizgiMaskesi([g], 0.006, N);
+    const ic = poligonMaskesi(g.n, N);
+    for (let i = 0; i < goz.length; i++) if (ic[i]) goz[i] = 1;
+    const cevre = genislet(goz, 4, N);
+    let tum = 0, boyali = 0;
+    for (let i = 0; i < cevre.length; i++) if (cevre[i] && !goz[i]) { tum++; if (maske[i]) boyali++; }
+    if (!tum || boyali < tum * 0.6) continue;
+    if (son === maske) son = maske.slice();
+    for (let i = 0; i < cevre.length; i++) if (cevre[i]) son[i] = 1;
+  }
+  return son;
+}
+
+/**
+ * Boyaları düz renkli bir resme çevirir (tarayıcıda). N: maskenin ızgarası, R: resmin boyu (px;
  * boyaCozunurlugu). R > N ise maske yumuşak büyütülüp kenarı keskinleştirilir (merdiven ya da bulanık kenar yok); işler
  * yalnız boyanın kutusunda yapılır (telefonda hızlı).
  */
@@ -380,51 +503,9 @@ export function boyaResmi(boyalar: Boya[], N = BOYUT, R = N): HTMLCanvasElement 
       d[i + 3] = Math.round(a * 255);
     }
     kx.putImageData(img, 0, 0);
-    // parlak çizgi film görünümü: sol üstte ışık, alt kenarda gölge (kutu koordinatında)
-    kx.globalCompositeOperation = 'source-atop';
-    const bx0 = x0 * o - X0, by0 = y0 * o - Y0, by1 = (y1 + 1) * o - Y0;
-    const w = Math.max(4 * o, (x1 + 1 - x0) * o);
-    const hh = Math.max(4 * o, (y1 + 1 - y0) * o);
-    const isik = kx.createRadialGradient(bx0 + w * 0.32, by0 + hh * 0.28, 0, bx0 + w * 0.32, by0 + hh * 0.28, Math.max(w, hh) * 0.6);
-    isik.addColorStop(0, 'rgba(255,255,255,0.45)');
-    isik.addColorStop(1, 'rgba(255,255,255,0)');
-    kx.fillStyle = isik;
-    kx.fillRect(0, 0, W, H);
-    const golge = kx.createLinearGradient(0, by0 + hh * 0.55, 0, by1);
-    golge.addColorStop(0, 'rgba(60,20,0,0)');
-    golge.addColorStop(1, 'rgba(60,20,0,0.18)');
-    kx.fillStyle = golge;
-    kx.fillRect(0, 0, W, H);
-    pastelDokusu(kx, W, H, X0, Y0, o);
     x.drawImage(k, X0, Y0);
   }
   return c;
-}
-
-/**
- * Pastel boya görünümü: çapraz tarama + tane (her piksel için sabit, titremesin). Tarama çizgilerinin aralığı ızgara
- * biriminde (o: büyütme) olduğu için resmin çözünürlüğü değişse de aynı görünür.
- */
-function pastelDokusu(kx: CanvasRenderingContext2D, W: number, H: number, X0: number, Y0: number, o: number) {
-  const img = kx.getImageData(0, 0, W, H);
-  const d = img.data;
-  for (let j = 0; j < H; j++)
-    for (let i = 0; i < W; i++) {
-      const q = (j * W + i) * 4;
-      if (!d[q + 3]) continue;
-      const x = X0 + i;
-      const y = Y0 + j;
-      // sabit sözde rastgele tane
-      let h = (x * 374761393 + y * 668265263) >>> 0;
-      h = ((h ^ (h >>> 13)) * 1274126177) >>> 0;
-      const tane = ((h & 255) / 255 - 0.5) * 0.16;
-      const tarama = Math.sin(((x + y) / o) * 0.95) * 0.045 + Math.sin(((x - y) / o) * 0.37) * 0.02;
-      const f = 1 + tane + tarama;
-      d[q] = Math.min(255, d[q] * f);
-      d[q + 1] = Math.min(255, d[q + 1] * f);
-      d[q + 2] = Math.min(255, d[q + 2] * f);
-    }
-  kx.putImageData(img, 0, 0);
 }
 
 function hex(h: string): [number, number, number] {

@@ -1,3 +1,4 @@
+import dersSozleri from './ders-yolu-sozler.json';
 // Matematik · Ders yolu: "Minkino Bahçe Şenliği Hazırlığı" (yol haritası adım 9; yönetici kararı 20 Kasım).
 // Bahçede altı parça (meyve tezgâhı, sahne, oyun parkuru, fenerler ve bayraklar, şenlik otobüsü, bilet gişesi) Ceren'in altı
 // dersidir; patika sırayla geçer. Parlayan parçaya dokunmak dersi açar; ders bitince yola dönülür, parça canlanır ve dersin
@@ -36,7 +37,7 @@ export const dersYoluGorunur = TEST ? adres.has('dersyolu') : dersYoluHazir;
 /** Tezgâhtaki giriş tabelası (çizim yoksa test kipinde adı yazılı kutu). */
 export const senlikTabelasi = () => resimHTML(cizim('senlik-tabelasi'), 'senlik-tabela-resim', 'senlik-tabelasi', '', 'Şenlik');
 
-const ses = new DersSesi(sesAdresi, { hizli: HIZLI, okundu: (id) => window.__dersYoluSesleri?.push(id) });
+const ses = new DersSesi(sesAdresi, { metinler: dersSozleri, hizli: HIZLI, okundu: (id) => window.__dersYoluSesleri?.push(id) });
 
 export type DersYoluBaglami = {
   kok: HTMLElement;

@@ -7,6 +7,7 @@
  *
  * Fiyatlar uygulamaya yazılmaz: mağazanın yerel fiyatı (priceString) RevenueCat paketinden gelir.
  */
+import { cevir } from '../dil/tercih';
 import { premiumAyarla } from '../engine/erisim';
 import { SAHTE_UYGULAMA, satinAlmaAnahtari, UYGULAMA_DERLEMESI, uygulamaPlatformu, type Platform } from '../kabuk/ortam';
 
@@ -24,6 +25,12 @@ export interface Plan {
   normal?: string;
 }
 
+/** Mağazadaki abonelik: açık mı, ilk ne zaman başladı (ms; mağaza söylüyorsa) */
+export interface MagazaDurumu {
+  premium: boolean;
+  baslangic?: number;
+}
+
 export type SatinSonuc = 'tamam' | 'iptal' | 'hata';
 
 export interface Saglayici {
@@ -33,7 +40,7 @@ export interface Saglayici {
   /** Geri yükleme sonrası abonelik var mı */
   geriYukle(): Promise<boolean>;
   /** Mağazadan güncel durumu sorar (çevrimdışıysa hata atar; son bilinen durum geçerli kalır) */
-  durumSor(): Promise<boolean>;
+  durumSor(): Promise<MagazaDurumu>;
   /**
    * Yalnız iOS: Apple'ın hediye/teklif kodu penceresini açar. Kod kullanılınca abonelik mağazadan gelir
    * (müşteri bilgisi dinleyicisi premiumAyarla'yı çağırır). Android'de kod Google Play'in kendi sayfasında girilir.
@@ -70,7 +77,8 @@ export async function durumuTazele(): Promise<void> {
   const s = await saglayici();
   if (!s) return;
   try {
-    premiumAyarla(await s.durumSor());
+    const d = await s.durumSor();
+    premiumAyarla(d.premium, 'magaza', d.baslangic);
   } catch {
     /* çevrimdışı: son bilinen durum geçerli */
   }
@@ -102,7 +110,7 @@ export function gosterilecekDeneme(gun: number | null, ios: boolean, uygun: bool
 export function ayaBol(fiyat: number, paraBirimi: string): string | null {
   if (!(fiyat > 0) || !paraBirimi) return null;
   try {
-    return new Intl.NumberFormat('tr-TR', { style: 'currency', currency: paraBirimi, maximumFractionDigits: 2 }).format(Math.floor((fiyat / 12) * 100) / 100);
+    return new Intl.NumberFormat(cevir('tr-TR', 'en-US'), { style: 'currency', currency: paraBirimi, maximumFractionDigits: 2 }).format(Math.floor((fiyat / 12) * 100) / 100);
   } catch {
     return null;
   }

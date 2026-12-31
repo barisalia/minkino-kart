@@ -32,7 +32,7 @@ export const POLLY_YERI = [940, 140, 280, 420] as const;
 export const ESYALAR: readonly Esya[] = [
   { id: 'ahir', ada: 'ciftlik', tr: 'oyuncak ahır', yer: [40, 780, 260, 230], durum: ['kapıları kapalı', 'kapıları açık, içinden küçük bir oyuncak inek bakıyor'], soz: ['Open the barn! Hello, cow!', 'Close the barn. Bye, cow!'] },
   { id: 'renk-lambasi', ada: 'renkler', tr: 'renk lambası', yer: [1500, 440, 120, 180], durum: ['sönük, şeffaf küre', 'yanıyor: küre kırmızı, mavi ve sarı ışık saçıyor'], soz: ['Look! Red, blue and yellow!', 'Good night, red and blue!'] },
-  { id: 'kup-kule', ada: 'sayilar', tr: 'sayı küpleri', yer: [1640, 420, 120, 200], durum: ['beş küp tabanda dağınık yığın', 'beş küp üst üste kule, üzerlerinde 1–5 rakamları'], soz: ['One, two, three, four, five! A tower!', 'Oops! Five blocks fall down.'] },
+  { id: 'kup-kule', ada: 'sayilar', tr: 'sayı küpleri', yer: [1640, 420, 120, 200], durum: ['beş küp tabanda dağınık yığın', 'beş küp üst üste kule, üzerlerinde 1–5 rakamları'], soz: ['One, two, three, four, five! A tower!', 'Oops! All five blocks fell down!'] },
   { id: 'meyve-kasesi', ada: 'yiyecekler', tr: 'meyve kâsesi', yer: [1180, 910, 140, 100], durum: ['boş kâse', 'kâsede bir elma, bir muz, bir armut'], soz: ['Yummy! An apple and a banana!', 'No more bananas!'] },
   { id: 'davul', ada: 'oyuncaklar', tr: 'davul', yer: [500, 500, 110, 120], durum: ['iki baget davulun üstünde çapraz duruyor', 'bir baget davula vuruyor, üstünde iki nota uçuyor'], soz: ['Play the drum! Boom!', 'Shh! Quiet, drum.'] },
   { id: 'kart', ada: 'ailem', tr: 'anneye kart', yer: [1380, 500, 100, 120], durum: ['kapalı kart, önünde küçük kalp', 'açık kart, içinde büyük kırmızı kalp'], soz: ['Open the card! I love you, Mom!', 'Close the card for Mom.'] },

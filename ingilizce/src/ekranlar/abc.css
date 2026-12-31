@@ -1,44 +1,98 @@
-/* Polly's ABC (abc.ts). Ölçüler İngilizce uygulamasının birimiyle (--u); sınıflar ing-abc- önekli. */
-.ing-abc{position:absolute;inset:calc(11*var(--u)) 0 0;display:grid;grid-template-columns:24% minmax(0,1fr);align-items:center;padding:0 calc(3*var(--u)) calc(3*var(--u)) calc(1*var(--u));
-  background:#fff6e6 center/cover no-repeat}
-.ing-abc-polly{align-self:end;justify-self:center;width:100%;max-height:100%;padding:0!important;border:0!important;background:none!important;box-shadow:none!important}
-.ing-abc-polly img,.ing-abc-polly .ing-kisi{width:100%;height:auto;max-height:calc(60*var(--u));object-fit:contain}
-.ing-abc-pano{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(2*var(--u));height:100%;min-height:0;padding:calc(2*var(--u));
-  border:var(--cizgi,3px) solid var(--murekkep,#2c2433);border-radius:calc(4*var(--u));background:#fffdf6ee}
-.ing-abc-pano[data-evre=tanit]{flex-direction:row;gap:calc(4*var(--u))}
-.ing-abc-harf-dugme{display:grid;justify-items:center;gap:calc(1*var(--u));padding:0!important;border:0!important;background:none!important;box-shadow:none!important}
-.ing-abc-harf{display:grid;place-items:center;width:calc(36*var(--u));aspect-ratio:1}
-.ing-abc-harf-resim{width:100%;height:100%;object-fit:contain}
-.ing-abc-harf-yazi{font-weight:900;font-size:calc(30*var(--u));line-height:1;color:#e8573f;-webkit-text-stroke:calc(.5*var(--u)) var(--murekkep,#2c2433)}
-.ing-abc-ikili{display:flex;gap:calc(2*var(--u));font-size:calc(9*var(--u));font-weight:900;color:var(--murekkep,#2c2433)}
-.ing-abc-ikili b:last-child{color:#2f7fd1}
-.ing-abc-soz,.ing-abc-secenek{display:grid;justify-items:center;gap:calc(.6*var(--u));width:calc(30*var(--u));padding:calc(1.2*var(--u))!important;border-radius:calc(3*var(--u))!important;background:#fff!important}
-.ing-abc-soz{animation:ing-abc-gel .5s cubic-bezier(.3,1.6,.5,1)}
-.ing-abc-soz-resim{width:100%;aspect-ratio:1;object-fit:contain}
-.ing-abc-soz-yazi{font-weight:800;font-size:calc(4.4*var(--u));color:var(--murekkep,#2c2433)}
-.ing-abc-yer{display:grid;place-items:center;border:calc(.4*var(--u)) dashed #c2a77d;border-radius:calc(2*var(--u));font-weight:800;color:#8a6d4a}
-.ing-abc-ses-tasi .ing-abc-kucuk-harf{display:grid;place-items:center;width:calc(16*var(--u));aspect-ratio:1}
-.ing-abc-ses-tasi .ing-abc-harf-yazi{font-size:calc(14*var(--u))}
-.ing-abc-secenekler{display:flex;gap:calc(2.4*var(--u));justify-content:center;max-width:100%}
-.ing-abc-secenek{width:calc(19*var(--u))}
-.ing-abc-secenek .ing-abc-soz-yazi{font-size:calc(3.6*var(--u))}
-.ing-abc-pano[data-evre=bul]{gap:calc(1.2*var(--u))}
-/* giriş: panoda büyük ABC */
-.ing-abc-acilis{display:flex;gap:calc(3*var(--u))}
-.ing-abc-acilis b{font-weight:900;font-size:calc(18*var(--u));line-height:1;-webkit-text-stroke:calc(.4*var(--u)) var(--murekkep,#2c2433)}
-.ing-abc-acilis b:nth-child(1){color:#e8573f}.ing-abc-acilis b:nth-child(2){color:#f2a516}.ing-abc-acilis b:nth-child(3){color:#2f7fd1}
-.ing-abc-buyuk b{font-weight:900;font-size:calc(20*var(--u));line-height:1;color:#e8573f;-webkit-text-stroke:calc(.4*var(--u)) var(--murekkep,#2c2433)}
-.ing-abc-kucuk{display:grid;place-items:center;width:calc(18*var(--u));aspect-ratio:1;border-radius:calc(3*var(--u))!important;background:#fff!important}
-.ing-abc-kucuk b{font-size:calc(12*var(--u));font-weight:900;color:#2f7fd1}
-.ing-abc-dogru{background:#e6f6d6!important;box-shadow:0 0 0 calc(.8*var(--u)) #7cc45a!important}
-.ing-abc-bitti{margin:0;font-size:calc(4.6*var(--u));text-align:center;color:var(--murekkep,#2c2433)}
-.ing-abc-ozet{display:flex;gap:calc(3*var(--u))}
-.ing-abc-ozet-harf{display:grid;justify-items:center;padding:calc(1*var(--u))!important;background:#fff!important}
-.ing-abc-mini{display:grid;place-items:center;width:calc(16*var(--u));aspect-ratio:1}
-.ing-abc-mini .ing-abc-harf-yazi{font-size:calc(12*var(--u))}
-.ing-abc-dugmeler{display:flex;gap:calc(2*var(--u))}
-@keyframes ing-abc-gel{0%{transform:scale(.3);opacity:0}100%{transform:scale(1);opacity:1}}
 /* Ana ekran başlığındaki giriş düğmesi */
-.ing-abc-giris{display:flex;align-items:center;gap:calc(.6*var(--u));padding:calc(.3*var(--u)) calc(1.4*var(--u)) calc(.3*var(--u)) calc(.3*var(--u))!important;background:#d8ecff!important;border:var(--cizgi) solid var(--murekkep)!important;border-radius:calc(4*var(--u))!important;font-size:calc(1.7*var(--u));font-weight:800;min-height:44px;color:var(--murekkep)}
-.ing-abc-giris-simge{display:flex;align-items:center;justify-content:center;width:calc(5.4*var(--u));height:calc(5.4*var(--u));min-width:36px;min-height:36px;border-radius:50%;background:#fff;font-weight:900;font-size:calc(2.2*var(--u));line-height:1;letter-spacing:-.02em}
-.ing-abc-giris-simge b:nth-child(1){color:#e8573f}.ing-abc-giris-simge b:nth-child(2){color:#f2a516}.ing-abc-giris-simge b:nth-child(3){color:#2f7fd1}
+.ing-abc-giris{width:max(64px,calc(7*var(--u)));aspect-ratio:1;font-weight:900;font-size:max(20px,calc(2.2*var(--u)));letter-spacing:-.02em}
+/* Alfabe Treni: kutusuz, yalnız trenin kendi resmi; dokunulur olduğunu beyaz ve pembe hattı söyler */
+.ing-abc-tren-kisayol{position:absolute;right:2%;top:50%;transform:translateY(-50%);display:grid;place-items:center;min-width:64px;min-height:52px;width:calc(9*var(--u));height:88%;padding:4px;background:none;border:0;filter:drop-shadow(2.5px 0 0 #fff) drop-shadow(-2.5px 0 0 #fff) drop-shadow(0 2.5px 0 #fff) drop-shadow(0 -2.5px 0 #fff);animation:ing-abc-tren-hat 4.8s ease-in-out infinite;transition:scale .15s}
+.ing-abc-tren-kisayol:is(:active,:focus-visible){scale:1.08}
+@keyframes ing-abc-tren-hat{0%,40%,100%{filter:drop-shadow(2.5px 0 0 #fff) drop-shadow(-2.5px 0 0 #fff) drop-shadow(0 2.5px 0 #fff) drop-shadow(0 -2.5px 0 #fff)}12%,28%{filter:drop-shadow(2.5px 0 0 #fff) drop-shadow(-2.5px 0 0 #fff) drop-shadow(0 2.5px 0 #fff) drop-shadow(0 -2.5px 0 #fff) drop-shadow(0 0 2px #ff5fa2) drop-shadow(0 0 5px #ff5fa2)}}
+@media (prefers-reduced-motion:reduce){.ing-abc-tren-kisayol{animation:none}}
+.ing-abc-tren-kisayol img{width:100%;height:100%;object-fit:contain;min-height:0}
+.ing-ust:has(.ing-abc-tren-kisayol) .ing-ust-sag{margin-right:max(76px,calc(11*var(--u)))}
+.ing-abc-dinle .ing-abc-ad b{font-size:1.5em}
+.ing .ing-abc-dinle .ing-abc-cal.od-genis{border-radius:999px!important}
+/* Polly'nin açık hava istasyonu. Harf ve örnekler, aşağıdaki gerçek oyuncak trene bakar. */
+.ing-abc{position:absolute;inset:0;display:grid;grid-template-columns:23% minmax(0,1fr);align-items:center;
+  padding:max(60px,calc(10*var(--u))) 3% 4cqh 1%;background:#8bdfff center bottom/cover no-repeat}
+.ing-abc-ust{height:max(58px,calc(9.5*var(--u)));min-height:0;pointer-events:none}
+.ing-abc-ust button{pointer-events:auto}
+.ing-abc-ust .ing-baslik{font-size:clamp(20px,5cqh,43px);font-weight:1000;line-height:1.15;color:#fff9d2;
+  paint-order:stroke fill;-webkit-text-stroke:clamp(3px,.65cqh,6px) #142d36;letter-spacing:.02em}
+.ing-abc-ust .ing-geri.ing-simge{min-width:64px;min-height:64px;width:clamp(64px,12.4cqh,88px);height:clamp(64px,12.4cqh,88px)}
+.ing-abc-ust .ing-ust-sag{justify-self:end}
+.ing-abc-ust  .ing-tren-sayac{display:grid;place-items:center;width:clamp(96px,23cqh,190px);aspect-ratio:487/197;padding-top:.8cqh;background:url('../../../assets/ortak/dugme/tabela.webp') 48% 49.8%/105.1% 259.9% no-repeat;font-size:clamp(15px,3.8cqh,32px);line-height:1;font-weight:950}
+.ing-abc-polly{align-self:end;width:114%;max-height:100%;justify-self:center;position:relative;bottom:1%;padding:0;z-index:1}
+.ing-abc-polly img,.ing-abc-polly .ing-kisi{display:block;width:100%;max-height:63cqh;object-fit:contain}
+.ing-abc-pano{container-type:size;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;height:100%;min-height:0;padding:0 1% 2cqh}
+.ing-abc-pano[data-evre=tanit]{display:grid;grid-template-columns:38% 62%;grid-template-rows:65% 35%;justify-items:center;align-items:center}
+.ing-abc-pano[data-evre=tanit]::before{content:"";position:absolute;inset:1% 0 34%;background:#fff9e5;border:var(--cizgi) solid #251e1c;border-radius:3.5vw;box-shadow:0 .75cqh #dd9336,0 1.06cqh #251e1c;pointer-events:none}
+.ing-abc-model,.ing-abc-ornek{position:relative;display:grid;justify-items:center;align-content:center;width:100%;height:100%;gap:1.3cqh}
+.ing-abc-model{padding-left:4%;gap:3.4cqh}
+.ing-abc-harf-dugme{display:grid;place-items:center}
+.ing-abc-ikili{display:flex;align-items:baseline;justify-content:center;gap:1.4cqw;font-size:min(23cqw,33cqh);font-weight:950;color:#ff785c;line-height:1;paint-order:stroke fill;-webkit-text-stroke:max(3px,.85cqh) #202d30}
+.ing-abc-ikili b:last-child{font-size:.84em;color:#5ecdf5}
+.ing-abc-dinle{display:flex;align-items:center;justify-content:center;gap:1.5cqw}
+.ing-abc-dinle button{gap:.28em;
+  font-size:clamp(15px,min(3cqw,4.5cqh),24px);font-weight:950;min-height:64px;min-width:64px}
+.ing-abc-soz-alani{display:flex;align-items:center;justify-content:center;gap:1.8cqw}
+.ing-abc-ornek-sec{position:relative;display:grid;place-items:center;width:min(20cqw,34cqh);height:min(23cqw,35cqh);min-height:44px;min-width:44px;border-radius:30%;padding:1.2cqh}
+.ing-abc-ornek-sec:first-child:nth-last-child(2){width:min(32cqw,48cqh)}
+.ing-abc-ornek-sec:is([data-soz=igloo],[data-soz=quilt],[data-soz=van]) .ing-abc-soz-resim{scale:1.37}
+.ing-abc-ornek-sec .ing-abc-soz-resim{width:100%;height:100%;min-height:0;object-fit:contain;position:relative}
+/* seçili resim kendi kenarından beyaz ve pembe hatla çevrilir */
+.ing-abc-ornek-sec[aria-pressed=true] .ing-abc-soz-resim{filter:drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff) drop-shadow(0 0 3px #ff5fa2) drop-shadow(0 0 6px #ff5fa2)}
+.ing-abc-yavas{width:max(64px,8.5cqw);height:max(64px,8.5cqw)}
+.ing-abc-cal{outline:3px solid #007577;outline-offset:2px}
+.ing-abc-soz-yazi{font-weight:900;color:#1e2d34}
+.ing-abc-soz-harfi{color:#ac3022}
+.ing-abc-iz .ing-abc-soz-yazi{display:flex;align-items:baseline;font-size:min(7.7cqw,13cqh);line-height:1.24}
+.ing-abc-iz b{display:inline-grid;place-items:center;min-width:.86em;background:#ffe27d;border-radius:.25em}
+.ing-abc-iz .ing-abc-bos{min-width:1.05em;color:#d62f74;border-radius:0;background:url('../../../assets/resim/boya-karistir/kagit-bos.webp') 44.5% 94%/106% 113% no-repeat;animation:ing-hat 1.7s ease-in-out infinite}
+.ing-abc-bos:empty::after{content:'?'}
+.ing-abc-taslar{grid-column:1/-1;width:98%;align-self:end}
+.ing-abc-taslar:empty{visibility:hidden}
+.ing-abc-taslar .ing-abc-tas{width:min(23cqw,47cqh);aspect-ratio:5/3;font-size:min(8.1cqw,15cqh)}
+.ing-abc-pano .ing-abc-vagon>b{padding-bottom:18%}
+.ing-abc-pano :is(.ing-abc-tas,.ing-abc-kucuk):is([data-parca=i],[data-parca=j],[data-harf=i],[data-harf=j])>b{font-size:.84em;padding-bottom:16%}
+.ing-abc-istek{align-self:center;margin-right:1.1cqw;width:25cqw;font-size:min(3.1cqw,6.7cqh);line-height:1.06;white-space:nowrap;font-weight:950;color:#282015;display:grid;place-items:center;aspect-ratio:420/170;padding:2.4cqh 1cqw 0;background:url('../../../assets/ingilizce/kitap/gol/etiket-sozcuk.webp') center/100% 100% no-repeat;text-align:center}
+.ing-abc-tamam{position:relative;align-items:center;height:84%;gap:2cqw;font-size:min(9cqh,6.8cqw);font-weight:900;color:#134837;paint-order:stroke fill;-webkit-text-stroke:4px #fffbea}
+.ing-abc-tamam::before{display:none}
+.ing-abc-tamam img{width:1.2em;height:1.2em;display:block;object-fit:contain}
+.ing-abc-tamam .ing-abc-tas{position:absolute;opacity:0}
+@media(prefers-reduced-motion:no-preference){
+ .ing-abc-tamam .ing-abc-tas{opacity:1}
+ .ing-abc-tamam strong,.ing-abc-tamam span:not(.ing-abc-sasi){animation:ing-abc-gel .32s .24s both}
+ @keyframes ing-abc-gel{0%{transform:translateY(20%);opacity:0}}
+}
+.ing-abc-ses-tasi,.ing-abc-bitti{position:relative;display:flex;align-items:center;justify-content:center;gap:2cqw;margin:0 0 2cqh;
+  font-weight:950;font-size:min(6cqw,9cqh);line-height:1.14;color:#142933;min-height:48px;
+  background:#fff5cf;border:var(--cizgi) solid #202621;box-shadow:0 .85cqh #d98e39,0 1.3cqh #202621;
+  border-radius:5cqh 4cqh 5cqh 4cqh;padding:1.2cqh 4cqw}
+.ing-abc-ses-tasi b{color:#17597c;font-size:1.37em}
+.ing-abc-ses-tasi i{display:grid;place-items:center;background:#ffda41;border:var(--cizgi) solid #202621;border-radius:50%;width:1.3em;height:1.3em}
+.ing-abc-ses-tasi svg{width:72%;height:auto}
+.ing-abc-sessiz-ornek{width:min(13cqw,19cqh);height:min(13cqw,19cqh);object-fit:contain}
+.ing-abc-buyuk b{font-size:min(25cqw,32cqh);color:#ff8059;line-height:1;-webkit-text-stroke:3px #202621;paint-order:stroke fill}
+.ing-abc-buyuk .ing-abc-sessiz-ornek{width:min(23cqw,32cqh);height:min(23cqw,32cqh)}
+.ing-abc-secenekler,.ing-abc-ozet{width:100%}
+.ing-abc-secenekler .ing-abc-vagon,.ing-abc-ozet .ing-abc-vagon{width:min(33cqw,46cqh);aspect-ratio:1/1.39;font-size:min(5cqw,7.1cqh)}
+.ing-abc-secenekler .ing-abc-kucuk{aspect-ratio:5/3;font-size:min(13cqw,18cqh);color:#195f91}
+.ing-abc-secenekler .ing-abc-vagon:not(.ing-abc-dene,.ing-abc-dogru) .ing-abc-soz-harfi{color:inherit}
+.ing-abc-vagon:has([lang=en]):has(.ing-abc-soz-yazi){font-size:min(4.4cqw,6.1cqh)}
+.ing-abc-secenek:where([data-harf=e],[data-harf=u],[data-harf=j]) .ing-abc-soz-yazi{font-size:min(4cqw,5.5cqh)}
+.ing-abc-pano[data-evre=bitti]{justify-content:space-between}
+.ing-abc-bitti{font-size:min(5.6cqw,7cqh)}
+.ing-abc-ozet .ing-abc-vagon{width:min(30cqw,36cqh);font-size:min(4cqw,5cqh)}
+.ing-abc-dugmeler{display:flex;gap:6cqw;align-items:center;justify-content:center;width:100%}
+.ing-abc-dugmeler button{min-width:44px;min-height:44px;display:flex;justify-content:center;align-items:center}
+/* bitiş: tek belli adım sonraki üç harf; köşedeki tren sakin durur, sayaç çekilir */
+.ing-abc-dugmeler .ing-abc-devam{font-size:clamp(30px,min(7cqw,10cqh),60px);min-height:max(72px,17cqh);padding-inline:.9em!important;gap:.3em}
+.ing-abc-bitiste .ing-abc-ust .ing-ust-sag{visibility:hidden}
+.ing-abc-bitiste .ing-abc-ust .ing-abc-tren-kisayol{animation:none;filter:none}
+.ing-abc-ust .ing-abc-tren-kisayol{display:flex;justify-content:center;gap:3%}
+.ing-abc-ust .ing-abc-tren-kisayol[data-soz]{width:calc(15*var(--u))}
+.ing-abc-ust .ing-abc-tren-kisayol[data-soz] img{width:54%}
+.ing-abc-ust .ing-abc-tren-kisayol[data-soz] .ing-abc-bagaj{width:41%}
+.ing-abc-ust:has(.ing-abc-tren-kisayol[data-soz]) .ing-ust-sag{margin-right:calc(16*var(--u))}
+/* 14 Aralık: çizilmiş ortak düğmeler */
+.ing-abc-ses-tasi i:has(.ing-cizim){background:none;border:0;width:1.6em;height:1.6em}
+
+.ing-abc-bitiste .ing-abc-ust .ing-abc-bagaj{display:none}

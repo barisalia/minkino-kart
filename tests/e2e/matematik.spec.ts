@@ -31,6 +31,11 @@ test.beforeEach(async ({ page }) => {
   });
 });
 const alanlar = ['sayi', 'sekil', 'olcu', 'fener'] as const;
+/** Matematik ana ekranındaki oyuncak (Sayı Treni'nin istasyonu; eski tezgâh da eşleşir). Tren istasyonu nefes alır: force. */
+const ISTASYON = [":is(.tezgah-oyuncak.k0, .tr-istasyon[data-kose=\"sayi\"])",":is(.tezgah-oyuncak.k1, .tr-istasyon[data-kose=\"sekil\"])",":is(.tezgah-oyuncak.k2, .tr-istasyon[data-kose=\"olcu\"])",":is(.tezgah-oyuncak.k3, .tr-istasyon[data-kose=\"fener\"])"];
+async function istasyon(p: Page, i = 0) {
+  await p.locator(ISTASYON[i]).first().click({ force: true });
+}
 async function tik(p: Page, s: string, i = 0) {
   await p.locator(s).nth(i).click();
 }
@@ -205,7 +210,7 @@ async function yeniTuruOyna(p: Page, yt: YeniTur) {
       await expect.poll(async () => (await p.locator('.basari').count()) > 0 || (await oz(p, '.kk-sahne', 'data-kelebek')) !== ki, { timeout: 40000 }).toBe(true);
     }
   } else if (yt === 'grafik') {
-    const ad = { elma: 'Elma sütunu', armut: 'Armut sütunu', muz: 'Muz sütunu' } as const;
+    const ad = { elma: 'Elma sırası', armut: 'Armut sırası', muz: 'Muz sırası' } as const;
     await expect(p.locator('.mg-sahne')).toHaveAttribute('data-durum', /diz|cok|az|fazla/, { timeout: 40000 });
     while ((await p.locator('.mg-sepetteki').count()) > 0) await tik(p, '.mg-sepetteki');
     await expect(p.locator('.mg-sahne')).toHaveAttribute('data-durum', /cok|az|fazla/, { timeout: 40000 });
@@ -296,6 +301,23 @@ for (const [k, id] of alanlar.entries())
   test('Matematik · ' + yas + ' yaş · ' + id + ' yolunun tamamı', async ({ page: p }) => {
     // Uzayan sıralar (ek turlar, gerçek sesle): en uzun yol 5+ Sayı masası, 17 tur.
     test.setTimeout(900000);
+    // Bellek izi (BELLEK=1): uzun oyunda DOM düğümü, dinleyici ve JS yığını her 10 sn'de (çöp toplamadan sonra) yazılır.
+    const bellek: string[] = [];
+    let bellekSaati: ReturnType<typeof setInterval> | undefined;
+    if (process.env.BELLEK) {
+      const cdp = await p.context().newCDPSession(p);
+      const olc = async () => {
+        try {
+          await cdp.send('HeapProfiler.collectGarbage');
+          const d = await cdp.send('Memory.getDOMCounters') as { nodes: number; jsEventListeners: number };
+          const h = await p.evaluate(() => (performance as unknown as { memory?: { usedJSHeapSize: number } }).memory?.usedJSHeapSize ?? 0);
+          bellek.push(Math.round(h / 1e6) + 'MB ' + d.nodes + 'n ' + d.jsEventListeners + 'l');
+        } catch { /* sayfa geçişi */ }
+      };
+      bellekSaati = setInterval(() => void olc(), 10000);
+      test.info().annotations.push({ type: 'bellek', description: 'açık' });
+    }
+    p.on('close', () => { if (bellekSaati) clearInterval(bellekSaati); if (bellek.length) console.log('BELLEK', bellek.join(' | ')); });
     const hatalar: string[] = [];
     p.on('pageerror', (e) => hatalar.push(e.message));
     p.on('response', (r) => {
@@ -307,7 +329,7 @@ for (const [k, id] of alanlar.entries())
         localStorage.setItem('minkino-matematik-1-' + o + 'sayi', JSON.stringify({ adim: 0, yer: 0, secimler: [], kuleTamam: true, surum: 2 }));
     }, [yas, onek] as const);
     await p.goto('/matematik/');
-    await tik(p, '.kose', k);
+    await istasyon(p, k);
     // Yaşın yolu (tur-sirasi.ts): her adımın tur numarası işi ve zorluğu seçer.
     // 3 ve 4 yaşta çeşit adımla kayar (main.ts → cesit; Fener örüntüsünün ilk sembolü).
     // Uygulamada bütün ek turların çizimleri ve sesleri tamam: sıra uzundur (tur-sirasi.ts → etkinSira).
@@ -435,7 +457,7 @@ for (const [k, id] of alanlar.entries())
       if (s < sira.length - 1 && (await p.locator('.mola').count())) await p.getByRole('button', { name: 'Devam', exact: true }).click();
       if (n === 4) {
         await p.reload();
-        await tik(p, '.kose', k);
+        await istasyon(p, k);
       }
     }
     // Son turun kapanış sözü (ör. "Kino'nun günü tamam!") bitince hatıra gelir; söz çalmazsa 6 sn sonra.
@@ -451,7 +473,7 @@ test('Paylaşma turunda dokunma, gerçek sürükleme, yön değişimi ve yeniden
   );
   await p.reload();
   // 5 yaş Sayı masasının 2. adımı (tur 5): iki tabağa ikişer meyve.
-  await tik(p, '.kose');
+  await istasyon(p, 0);
   const sol = p.locator('.sofra .tabak').first();
   await p.locator('.pay-meyvesi').first().dragTo(sol);
   await expect(sol.locator('img')).toHaveCount(1);
@@ -460,7 +482,7 @@ test('Paylaşma turunda dokunma, gerçek sürükleme, yön değişimi ve yeniden
   await expect(p.locator('#sahne')).toBeHidden();
   await p.setViewportSize({ width: 844, height: 390 });
   await p.reload();
-  await tik(p, '.kose');
+  await istasyon(p, 0);
   await expect(sol.locator('img')).toHaveCount(1);
   await tik(p, '.sofra .tabak');
   await expect(sol.locator('img')).toHaveCount(2);
@@ -482,7 +504,7 @@ test('Fenerin ses düğmesi sırayı çalar, erken dokunma veya yanlış sıra p
   // 5 yaş Fener sırasının 2. adımı (tur 5): üç fenerli gösteri, sıra 1 · 2 · 0.
   await p.evaluate(() => localStorage.setItem('minkino-matematik-1-fener', JSON.stringify({adim: 1, yer: 0, secimler: [], surum: 2})));
   await p.reload();
-  await tik(p, '.kose', 3);
+  await istasyon(p, 3);
   await expect(p.locator('.tezgah')).toHaveAttribute('inert', '');
   await expect(p.locator('.tezgah')).not.toHaveAttribute('inert', '', { timeout: 10000 });
   await tik(p, '.parca', 0);
@@ -491,7 +513,7 @@ test('Fenerin ses düğmesi sırayı çalar, erken dokunma veya yanlış sıra p
   await expect(p.locator('.tezgah')).not.toHaveAttribute('inert', '', { timeout: 10000 });
   await tik(p, '.parca', 1);
   await p.reload();
-  await tik(p, '.kose', 3);
+  await istasyon(p, 3);
   await expect(p.locator('.fener-sira img')).toHaveCount(1);
   await expect(p.locator('.tezgah')).not.toHaveAttribute('inert', '', { timeout: 10000 });
   await tik(p, '.parca', 2);
@@ -502,11 +524,11 @@ test('Fenerin ses düğmesi sırayı çalar, erken dokunma veya yanlış sıra p
 test('Boncuklar birlikte kayar, geriye itilebilir ve yerinde kalır', async ({ page: p }) => {
   await p.goto('/matematik/');
   // 5 yaşta ilk boncuk turu beş meyve ister.
-  await tik(p, '.k0');
+  await istasyon(p, 0);
   await tik(p, '.boncuk', 3);
   await expect(p.getByRole('button', { name: 'Bir boncuk geri al', exact: true })).toHaveCount(4);
   await p.reload();
-  await tik(p, '.k0');
+  await istasyon(p, 0);
   await expect(p.getByRole('button', { name: 'Bir boncuk geri al', exact: true })).toHaveCount(4);
   // Kaymış üçüncü boncuğa dokunmak onu ve arkasındakileri geri iter; ilk ikisi kalır.
   await tik(p, '.boncuk', 2);
@@ -526,7 +548,7 @@ test('Rakamın yarım kalan kalem izi geri gelir, hatalı başlangıç iz bırak
     localStorage.setItem('minkino-matematik-1-sayi', JSON.stringify({ kuleTamam:true, adim: 3, yer: 0, secimler: [1], surum: 2 })),
   );
   await p.reload();
-  await tik(p, '.k0');
+  await istasyon(p, 0);
   const yol = p.locator('.yazi-iz').first();
   const noktalar = await yol.evaluate((el) => {
     const path = el as SVGPathElement,
@@ -547,7 +569,7 @@ test('Rakamın yarım kalan kalem izi geri gelir, hatalı başlangıç iz bırak
   expect(Number(iz)).toBeLessThan(1);
   expect(Number(iz)).toBeGreaterThan(0);
   await p.reload();
-  await tik(p, '.k0');
+  await istasyon(p, 0);
   await expect(p.locator('.yazi-murekkep').first()).toHaveCSS('stroke-dashoffset', iz + 'px');
 });
 
@@ -557,17 +579,17 @@ test('Bitmiş masaya dönüşte sıra değişir ve hatıra korunur', async ({ pa
   // (sürüm 2 gibi; kayit.ts → tasi).
   const son = etkinSira('bes', 'fener', ekAcikNode).length;
   await p.evaluate((n) =>
-    localStorage.setItem('minkino-matematik-1-fener', JSON.stringify({ adim: n, yer: 0, secimler: [], hatira: true, surum: 3 })), son);
+    localStorage.setItem('minkino-matematik-1-fener', JSON.stringify({ adim: n, yer: 0, secimler: [], hatira: true, surum: 4 })), son);
   await p.reload();
   // Kazanılan fener hatırası tezgâhta görünür: oyuncağın yıldızı.
-  await expect(p.locator('.k3 .kart-yildiz')).toBeVisible();
-  await tik(p, '.k3');
+  await expect(p.locator(':is(.tezgah-oyuncak.k3 .kart-yildiz, .tr-istasyon[data-kose="fener"].tamam)')).toBeVisible();
+  await istasyon(p, 3);
   // İlk oyunda örüntünün boşluğu Ay'dı; ikinci kez oynayışta dizi kayar, boşluk Yıldız olur.
   await p.getByRole('button', {name: 'Ay', exact: true}).click();
   await expect(p.locator('.basari')).toHaveCount(0);
   await p.getByRole('button', {name: 'Yıldız', exact: true}).click();
   await expect(p.locator('.basari')).toBeVisible();
-  expect(await p.evaluate(() => JSON.parse(localStorage['minkino-matematik-1-fener']))).toMatchObject({ adim: 1, hatira: true, surum: 3 });
+  expect(await p.evaluate(() => JSON.parse(localStorage['minkino-matematik-1-fener']))).toMatchObject({ adim: 1, hatira: true, surum: 4 });
 });
 test('Terazideki birimler kefeye basar ve denge ancak iki taraf eşitken onaylanır', async ({ page: p }) => {
   // 5+ yaşta son ölçü turu uygulamada Bulut'un Tahterevalli Dengesi; altı taşlı terazi test kipinde (tahterevalli kapalı) sınanır.
@@ -577,7 +599,7 @@ test('Terazideki birimler kefeye basar ve denge ancak iki taraf eşitken onaylan
   );
   await p.reload();
   // 5 yaş Ölçü sırasının son turu (tur 14): sol kefede altı taş.
-  await tik(p, '.k2');
+  await istasyon(p, 2);
   await p.setViewportSize({ width: 844, height: 390 });
   const resimler = p.locator('.kefe.sol span img');
   const aralik = await resimler.evaluateAll((els) => {
@@ -601,7 +623,7 @@ test('Manavda çocuk meyveleri doğru raflara dağıttıktan sonra en az olanı 
     localStorage.setItem('minkino-matematik-1-olcu', JSON.stringify({ adim: 4, yer: 0, secimler: [], surum: 2 })),
   );
   await p.reload();
-  await tik(p, '.k2');
+  await istasyon(p, 2);
   await tik(p, '.sutun', 0);
   await expect(p.locator('.basari')).toHaveCount(0);
   const tasinacak = p.getByRole('button', {name: 'Armut meyvesini rafa taşı', exact: true});
@@ -610,7 +632,7 @@ test('Manavda çocuk meyveleri doğru raflara dağıttıktan sonra en az olanı 
     .poll(() => p.evaluate(() => JSON.parse(localStorage['minkino-matematik-1-olcu']).secimler))
     .toEqual([1]);
   await p.reload();
-  await tik(p, '.k2');
+  await istasyon(p, 2);
   await tik(p, '.sutun', 2);
   await tik(p, '.sutun', 0);
   await expect(p.locator('.manav-meyvesi')).toHaveCount(0);
@@ -622,14 +644,14 @@ test('Manavda çocuk meyveleri doğru raflara dağıttıktan sonra en az olanı 
 
 test('Telefonun geri düğmesi tezgâha döner ve park edilen turu korur', async ({ page: p }) => {
   await p.goto('/matematik/');
-  await tik(p, '.k0');
+  await istasyon(p, 0);
   await tik(p, '.boncuk', 1);
   const islendi = await p.evaluate(
     () => !window.dispatchEvent(new CustomEvent('minkino:geri', { cancelable: true })),
   );
   expect(islendi).toBe(true);
-  await expect(p.locator('.kose')).toHaveCount(4);
-  await tik(p, '.k0');
+  await expect(p.locator(':is(.tezgah-oyuncak, .tr-istasyon)')).toHaveCount(4);
+  await istasyon(p, 0);
   await expect(p.getByRole('button', { name: 'Bir boncuk geri al', exact: true })).toHaveCount(2);
 });
 
@@ -642,7 +664,7 @@ test('Son şekilden sonra uygulamaya dönüş kazanılan hatırayı açar', asyn
   await page.evaluate((adim) => {
     localStorage.setItem('minkino-kartlar-v1', JSON.stringify({ yas: 5, ayarlar: { muzik: false } }));
     localStorage.setItem('minkino-abonelik-v1', JSON.stringify({ premium: true, zaman: Date.now() }));
-    localStorage.setItem('minkino-matematik-1-sekil', JSON.stringify({ adim, yer: 0, secimler: [], gezginBulunan: [0, 1, 2, 3, 4, 5], kuleTamam: true, misketiGecti: true, surum: 3 }));
+    localStorage.setItem('minkino-matematik-1-sekil', JSON.stringify({ adim, yer: 0, secimler: [], gezginBulunan: [0, 1, 2, 3, 4, 5], kuleTamam: true, misketiGecti: true, surum: 4 }));
   }, son);
   await page.reload();
   await page.getByRole('button', { name: 'Şekil evi', exact: true }).click();
@@ -664,7 +686,7 @@ test('İpucu doğru şekilden hedef gölgeye başlar', async ({ page: p }) => {
     localStorage.setItem('minkino-matematik-1-sekil', JSON.stringify({ adim: 2, yer: 0, secimler: [], surum: 2 })),
   );
   await p.reload();
-  await tik(p, '.k1');
+  await istasyon(p, 1);
   await p.emulateMedia({ reducedMotion: 'no-preference' });
   const ok = p.locator('.dokunma-izi');
   await expect(ok).toBeAttached({ timeout: 12000 });
@@ -692,23 +714,23 @@ test('Eski kayıtta yarım kalan oyun yeni kısa sıranın aynı yerinden sürer
   const oku = (k: string) => p.evaluate((a) => JSON.parse(localStorage['minkino-matematik-1-' + a]), k);
   // Sayı masası 16'nın 8'inde kalmıştı: oran eski turların kısa sırasından (10 turun 5'i, "4 + 3"; 5+ yaşta Lokum'un İki
   // Kâsesi). Ek turlar orana girmez, çizim geldikçe kayıt kaymaz. Yarım hareketler silinir.
-  await tik(p, '.k0');
+  await istasyon(p, 0);
   await expect(p.locator('.ik-sahne')).toBeVisible();
-  expect(await oku('sayi')).toMatchObject({ adim: 5, yer: 0, secimler: [], kuleTamam: true, surum: 3 });
+  expect(await oku('sayi')).toMatchObject({ adim: 5, yer: 0, secimler: [], kuleTamam: true, surum: 4 });
   expect(await oku('sayi')).not.toHaveProperty('tarif');
   expect(await oku('sayi')).not.toHaveProperty('siparis');
   // Şekil evi son turdaydı: Ay gezgini bulunan parçalarla açılır.
   await tik(p, '.ev');
-  await tik(p, '.k1');
+  await istasyon(p, 1);
   await expect(p.locator('.tg-arac')).toBeVisible();
   await expect(p.locator('.tg-bulundu')).toHaveCount(2);
   // Ay gezgini sıranın en sonunda (açık ek turlardan sonra).
-  expect(await oku('sekil')).toMatchObject({ adim: etkinSira('bes', 'sekil', ekAcikNode).length - 1, surum: 3 });
+  expect(await oku('sekil')).toMatchObject({ adim: etkinSira('bes', 'sekil', ekAcikNode).length - 1, surum: 4 });
   // Hatırası olan ve yeniden oynayan çocuğun yıldızı kalır.
   await tik(p, '.ev');
-  await expect(p.locator('.k2 .kart-yildiz')).toBeVisible();
+  await expect(p.locator(':is(.tezgah-oyuncak.k2 .kart-yildiz, .tr-istasyon[data-kose="olcu"].tamam)')).toBeVisible();
   // 16'nın 12'si → eski altı turun 4'ü; hatıra kalır.
-  expect(await oku('olcu')).toMatchObject({ adim: 4, hatira: true, surum: 3 });
+  expect(await oku('olcu')).toMatchObject({ adim: 4, hatira: true, surum: 4 });
 });
 
 // Uzun açıklayan övgü türün ilk turunda bir kez; sonra kısa sonuç. Misket parkuru 5+ yaşta ilk kurdele turunun yerine geçer,
@@ -724,7 +746,7 @@ test('Misket ilk ölçü turunun yerine geçse de kurdele açıklaması bir kez 
   const kurdele = async (anlatilan?: string[]) => {
     await p.evaluate((a) => localStorage.setItem('minkino-matematik-1-olcu', JSON.stringify({ adim: 3, yer: 0, secimler: [], misketiGecti: true, surum: 2, ...(a ? { anlatilan: a } : {}) })), anlatilan);
     await p.reload();
-    await tik(p, '.k2');
+    await istasyon(p, 2);
     // 5 yaş Ölçü sırasının 4. adımı (tur 12): iki kurdele uç uca, beş taş.
     const adet = await p.locator('.taslar i').count();
     expect(adet).toBe(5);
@@ -755,7 +777,7 @@ test('Hızlı Gözler: göster-sakla-seç, yanlışta yeniden gösterir, doğrud
   // 5 yaş Sayı sırasının 3. adımı (tur 16).
   await p.evaluate(() => localStorage.setItem('minkino-matematik-1-sayi', JSON.stringify({ kuleTamam: true, adim: 2, yer: 0, secimler: [], surum: 2 })));
   await p.reload();
-  await tik(p, '.k0');
+  await istasyon(p, 0);
   const pano = p.locator('.pano.hizli-gozler');
   await expect(pano).toHaveAttribute('data-durum', 'goster', { timeout: 15000 });
   // Görünürken rakamlar kapalı (çocuk tek tek saymaz, bakışta görür).

@@ -1,6 +1,8 @@
+import {SULU_SINIRI} from './pisme-hatasi';
 import { atolyeKaydi } from './atolye-kaydi';
 import { h } from '../../src/ui/dom';
 import suzmeSesi from '../../assets/sef/mucver/kabak-sik.mp3?url';
+import {cevir} from '../../src/dil';
 import { konus, sus } from '../../src/audio/konusma';
 import { efekt } from '../../src/audio/efekt';
 import { baglam, efektCikisi } from '../../src/audio/motor';
@@ -12,11 +14,12 @@ import type { AtolyeAyar } from './yemekler';
 import { yildizlar } from './salata-sosu';
 import './mucver.css';
 import {mucverIstegi} from './firin-izgara-fisi';
-import {misafirCumlesi} from './misafir';
+import {misafirCumlesi,misafirResmi} from './misafir';
+import {hareketRehberi} from './rehber';
 
 const dosyalar = import.meta.glob<string>('../../assets/sef/mucver/*.webp', { eager: true, query: '?url', import: 'default' });
 const adres = (id: string) => dosyalar[`../../assets/sef/mucver/${id}.webp`];
-const resim = (id: string, sinif = '') => h('img', { class: sinif, src: adres(id), alt: '', draggable: 'false' });
+const resim = (id: string, sinif = '') => h('img', { class: sinif, src: adres(id), alt: '', draggable: 'false', decoding: 'sync' });
 const ANAHTAR = 'minkino-sef-mucver-v1';
 const GARNITUR = ['yogurt', 'dereotu', 'limon'] as const;
 const GARNITUR_AD = { yogurt: 'Yoğurt', dereotu: 'Dereotu', limon: 'Limon' };
@@ -50,7 +53,7 @@ const yeni = (servis = 0): Tarif => ({
 });
 const sinir = (n: number, enAz: number, enCok: number) => Math.min(enCok, Math.max(enAz, n));
 const say = (n: unknown, max: number) => typeof n === 'number' && Number.isFinite(n) ? sinir(Math.floor(n), 0, max) : 0;
-const tepsiNoktasi = (yer: Nokta): Nokta => ({ x: sinir(yer.x, 19, 81), y: sinir(yer.y, 22, 71) });
+const tepsiNoktasi = (yer: Nokta): Nokta => ({ x: sinir(yer.x, 27, 73), y: sinir(yer.y, 34, 64) });
 const gecerli = (ham: unknown): ham is Nokta => {
   if (!ham || typeof ham !== 'object') return false;
   const n = ham as Partial<Nokta>;
@@ -98,7 +101,7 @@ export function mucverDurumu(masa = '') {
   return { suruyor: !!p && asama(p) !== 'son', servis: p?.servis ?? 0 };
 }
 
-const hedefler: Nokta[] = [{ x: 27, y: 48 }, { x: 50, y: 45 }, { x: 73, y: 49 }];
+const hedefler: Nokta[] = [{ x: 29, y: 48 }, { x: 50, y: 48 }, { x: 71, y: 48 }];
 const tabakYerleri: Nokta[] = [{ x: 34, y: 51 }, { x: 51, y: 34 }, { x: 68, y: 55 }];
 const harcGorseli = ['', 'kase-kabak', 'kase-havuc', 'kase-havuc', 'kase-yumurta', 'kase-un', 'karisim-ilk'];
 const turGorseli = ['karisim-ilk', 'karisim-orta', 'karisim-dalga', 'karisim-son'];
@@ -115,7 +118,7 @@ function bilgi(p: Tarif) {
     case 'pisiyor': return 'Mücverler fırında pişiyor.';
     case 'cikar': return 'Eldiveni tak, tepsiyi dışarı al.';
     case 'servis': return 'Mücverleri spatulayla tabağa al.';
-    case 'susle': return 'Mücverin yanına bir eşlikçi seç.';
+    case 'susle': return 'Mücverin yanına ne koyalım? Birini seç.';
     case 'son': return 'Afiyet olsun!';
   }
 }
@@ -139,7 +142,7 @@ function tepsi(p: Tarif, durum: Pisiklik, kap = 'tepsi', sec?: (i: number, el: H
     if (p.sunulan.includes(i)) return;
     const nesne = resim(durum==='pismis'?firinRenkleri[kizarma]:'mucver-'+durum, 'mv-koftesi');
     if (!sec) { yerlestir(nesne, yer); el.append(nesne); return; }
-    const b = dugme('Mücver ' + (i + 1) + ' al', 'mv-parca', nesne);
+    const b = dugme((i + 1) + '. mücveri al', 'mv-parca', nesne);
     b.dataset.parca = String(i);
     yerlestir(b, yer); el.append(b); sec(i,b);
   });
@@ -196,7 +199,7 @@ export function mucverAc(kok: HTMLElement, ayar: AtolyeAyar) {
   const istekCumlesi=mucverIstegi(siparisNo);
   const hedefKizarma=siparisNo%2;
   const garniturPuani=():2|3=>p.sus===istenen?3:2;
-  const firinPuani=():1|2|3=>p.kizarma===2?1:p.kizarma!==hedefKizarma||hedefKizarma===1&&p.sikma<55?2:3;
+  const firinPuani=():1|2|3=>p.kizarma===2?1:p.kizarma!==hedefKizarma||p.sikma<SULU_SINIRI?2:3;
   const tadim=()=>Math.min(garniturPuani(),firinPuani()) as 1|2|3;
   p.aktif = true; yaz(p);
   const onceki = Array.from(kok.children).filter((el): el is HTMLElement => el instanceof HTMLElement)
@@ -210,16 +213,36 @@ export function mucverAc(kok: HTMLElement, ayar: AtolyeAyar) {
   let saat: number | undefined, kapandi = false, mesgul = false;
   let arac: HTMLElement | undefined;
   let sonAsama = '';
+  function parmakYolu():Nokta[]{
+    const yol=(...s:string[])=>s.map(x=>oyun.querySelector<HTMLElement>(x)).filter((e):e is HTMLElement=>!!e).map(e=>merkez(e));
+    switch(asama(p)){
+      case 'rende':{const m=yol('.mv-rendelenen')[0];return m?[m,{x:m.x,y:m.y+oyun.clientHeight*.17}]:[];}
+      case 'harc':return p.harc===0?yol('.mv-sik'):yol('.mv-harc-malzeme','.mv-harc-kase');
+      case 'harman':{
+        const b=oyun.querySelector<HTMLElement>('.mv-harman-alani');if(!b)return [];
+        const m=merkez(b),r=b.getBoundingClientRect();
+        return Array.from({length:17},(_,i)=>({x:m.x+r.width*.24*Math.cos(i*Math.PI/8),y:m.y-r.height*.16+r.height*.14*Math.sin(i*Math.PI/8)}));
+      }
+      case 'tepsi':return yol('.mv-harc-kaynak','.mv-tepsi-hedef');
+      case 'firina':return yol('.mv-firin-tepsi','.mv-raf');
+      case 'cikar':return p.kizarma<hedefKizarma?[]:yol('.mv-eldiven','.mv-firindaki');
+      case 'servis':return yol('.mv-parca','.mv-servis-tabagi');
+      case 'susle':return p.sus?[]:yol('[data-sus="'+istenen+'"]','.mv-son-tabak');
+      case 'son':return yol('.mv-ileri');
+      default:return [];
+    }
+  }
+  const rehber=hareketRehberi(alan,parmakYolu,()=>!mesgul&&!kapandi);
   const ses = (fn:()=>void) => { if (ayar.sesli() && !document.hidden) fn(); };
   function soyle(s: string) {
     duyuru.textContent=s;if(!ayar.sesli()||document.hidden)return;
-    if(s===harcSes[0])void konus(suzmeSesi,{cihazSesi:false});
+    if(s===harcSes[0])void konus(cevir(suzmeSesi,s),{cihazSesi:false});
     else if(s===istekCumlesi)void misafirCumlesi('corba',s);else ayar.soyle(s);
   }
   function kaydet() { yaz(p); }
   function kapat() {
     if (kapandi) return;
-    kapandi=true; window.clearTimeout(saat); arac?.remove(); sus();
+    kapandi=true; window.clearTimeout(saat); arac?.remove(); rehber.kapat(); sus();
     p.aktif=false; kaydet(); geriBirak(); window.removeEventListener('keydown', esc, true);
     document.removeEventListener('visibilitychange', gorunur);
     alan.remove(); for(const {el,gizli,inert} of onceki){ el.hidden=gizli; el.inert=inert; }
@@ -236,20 +259,21 @@ export function mucverAc(kok: HTMLElement, ayar: AtolyeAyar) {
     const b=dugme(ad,'dugme '+sinif,ikon(simge)); tik(b,fn); return b;
   }
   function ustCiz() {
-    const fis=dugme('Fırın mücver siparişini dinle','mv-fis',resim('mucver-fis'));
-    const ist = asama(p);
-    const id = ist === 'rende' ? p.sebze : ist === 'harc' ? eklenen[p.harc] : ist === 'harman' ? 'kasik' : ist === 'tepsi' ? 'kasik-dolu' : ist === 'cikar' || ist === 'firina' || ist === 'pisiyor' ? 'eldiven' : 'spatula-dolu';
-    fis.append(h('i'),resim(istenen),resim(firinRenkleri[hedefKizarma],'mv-istenen-renk'));
-    if(ist!=='susle'&&ist!=='son')fis.append(h('i'),resim(id));
+    // Üst şerit: isteyen müşteri, istediği kızarıklıkta mücver ve eşlikçisi.
+    const fis=dugme('Fırın mücver siparişini dinle','mv-fis',misafirResmi(ayar.misafir??'corba','istek'),resim(firinRenkleri[hedefKizarma],'mv-istenen-renk'),resim(istenen));
     tik(fis,()=>soyle(istekCumlesi));
     const sesDugme=dug(ayar.sesli()?'Sesi kapat':'Sesi aç',ayar.sesli()?'hoparlor':'sessiz',()=>{ayar.sesDegistir();ustCiz()});
     ust.replaceChildren(dug('Siparişlere dön','geri',kapat),fis,sesDugme);
   }
-  function hareketliArac(id: string, yer: Nokta, genislik: number) {
-    if (!arac) { arac=id==='spatula-dolu'?spatula(true,'mv-tasinan'):resim(id,'mv-tasinan'); document.body.append(arac); }
+  /** `yerinden`: ele alınan eşya tezgâhta ikinci kez görünmesin. */
+  let kalkan: Element[] = [];
+  function gizle(...el: (Element|null)[]) { kalkan=el.filter(e=>!!e);for(const e of kalkan)(e as HTMLElement).style.opacity='0'; }
+  function goster() { for(const e of kalkan)(e as HTMLElement).style.opacity='';kalkan=[]; }
+  function hareketliArac(id: string, yer: Nokta, genislik: number, ...yerinden: (Element|null)[]) {
+    if (!arac) { gizle(...yerinden); arac=id==='spatula-dolu'?spatula(true,'mv-tasinan'):resim(id,'mv-tasinan'); document.body.append(arac); }
     arac.style.width=genislik+'px'; arac.style.left=yer.x+'px'; arac.style.top=yer.y+'px';
   }
-  function araciBirak() { arac?.remove(); arac=undefined; }
+  function araciBirak() { arac?.remove(); arac=undefined; goster(); }
   function spatula(dolu:boolean,sinif=''){
     const el=h('span.mv-spatula-cizimi',{class:'mv-spatula-cizimi '+sinif},resim('spatula','mv-spatula-metal'));
     if(dolu)el.append(resim(firinRenkleri[p.kizarma],'mv-spatula-lokma'));
@@ -262,16 +286,7 @@ export function mucverAc(kok: HTMLElement, ayar: AtolyeAyar) {
     const grater=resim('rende','mv-rende');
     const sebze=resim(id,'mv-rendelenen');
     const yigin=resim(id+'-rende','mv-rende-yigin');
-    const yon=h('i.mv-yon',{},ikon('asagi')); b.append(grater,yigin,sebze,yon); oyun.append(b);
-    const secenek=h('div.mv-sebzeler');
-    for (const sebzeId of ['kabak','havuc'] as const) {
-      const tab=dugme(sebzeId==='kabak'?'Kabak seç':'Havuç seç','mv-sebze',resim(sebzeId));
-      tab.dataset.sec=sebzeId; tab.setAttribute('aria-pressed',String(id===sebzeId));
-      if(p[sebzeId]===3) { tab.disabled=true;tab.append(h('i.mv-tik',{},ikon('onay'))); }
-      tik(tab,()=>{p.sebze=sebzeId;kaydet();ciz();soyle(bilgi(p));});
-      secenek.append(tab);
-    }
-    oyun.append(secenek);
+    b.append(grater,yigin,sebze); oyun.append(b);
     function guncelle() {
       const n = p[id];
       sebze.src=adres(n===0?id:id+(n===1?'-yarim':'-uc'));
@@ -302,8 +317,8 @@ export function mucverAc(kok: HTMLElement, ayar: AtolyeAyar) {
       iptal:bek,klavye:izBirak,
     });
   }
-  function suzgec() {
-    const bez = dugme('Kabağın suyunu sık', 'mv-sik', resim('kabak-bezi'), h('i.mv-sik-sol',{},ikon('ileri')), h('i.mv-sik-sag',{},ikon('geri')));
+  function suzgec(kaseEl:HTMLElement,bitti:()=>void) {
+    const bez = dugme('Kabağın suyunu sık', 'mv-sik', resim('kabak-bezi'));
     const su = h('span.mv-suzulen-su');
     const kap = h('div.mv-suzme-kabi', {}, kase(), su, resim('kase','mv-kap mv-on'), h('i.mv-damla'), h('i.mv-damla'));
     oyun.append(kap,bez);
@@ -321,36 +336,40 @@ export function mucverAc(kok: HTMLElement, ayar: AtolyeAyar) {
       kaydet();
     }
     function basla() {
-      if (p.sikma >= 100 || mesgul) return;
+      if (p.sikma >= 100 || mesgul || kare) return;
       const bas = performance.now(), once = p.sikma;
       bez.classList.add('mv-sikiliyor'); kap.classList.add('mv-akiyor');
       function akit(an: number) {
         if (!bez.isConnected) return;
         if (mesgul || document.hidden) { dur(); return; }
-        p.sikma = Math.min(100, once + Math.floor((an - bas) / 12));
+        p.sikma = Math.min(100, once + Math.max(0,Math.floor((an - bas) / 12)));
         goster();
         if (p.sikma >= kayitli + 10) { kayitli = p.sikma; kaydet(); }
         if (p.sikma < 100) kare = requestAnimationFrame(akit);
-        else { dur(); ses(efekt.tink); }
+        else { dur(); ses(efekt.tink); saat=window.setTimeout(bitti,zaman(260)); }
       }
       kare = requestAnimationFrame(akit);
     }
-    jest(bez,{basla,birak:()=>dur(),iptal:dur,klavye:()=>{
-      if(mesgul)return;
-      p.sikma=Math.min(100,p.sikma+25);goster();kaydet();ses(efekt.tink);
-    }});
+    // Tek dokunuş yeter: bez sonuna kadar sıkılır, kabak kendi kâsesine geçer.
+    // Bez sıkılırken kâseye taşınırsa ya da kâseye dokunulursa kabak sulu gider: mücver çıtırlaşmaz, müşteri söyler.
+    const erkenKoy=()=>{if(mesgul||!bez.isConnected)return;window.clearTimeout(saat);dur();bitti();};
+    const yerine=()=>{bez.style.translate='';};
+    jest(bez,{basla,tasi:(yer,ilk)=>{if(!mesgul)bez.style.translate=`${yer.x-ilk.x}px ${yer.y-ilk.y}px`;},
+      birak:(yer,_ilk,kisa)=>{yerine();if(!kisa&&icinde(kaseEl,yer))erkenKoy();},iptal:yerine,klavye:basla});
+    kaseEl.addEventListener('click',erkenKoy);
     goster();
+    if(p.sikma===100)saat=window.setTimeout(bitti,zaman(260));
   }
   function harc() {
     const n=p.harc, kaseEl=h('div.mv-harc-kase',{},kase(harcGorseli[n]));
     oyun.append(kaseEl);
     const malzeme=dugme(harcAd[n],'mv-harc-malzeme',resim(eklenen[n]));malzeme.dataset.ekle=String(n);
     if(n===0){
-      suzgec();
+      suzgec(kaseEl,()=>void ekle());
       malzeme.classList.add('mv-kabak-aktar');
     }
     if(n===1)malzeme.append(resim('kazinti','mv-kazinti'));
-    const ok=h('i.mv-malzeme-ok',{},ikon('ileri'));malzeme.append(ok);oyun.append(malzeme);
+    oyun.append(malzeme);
     async function ekle() {
       if(mesgul||!malzeme.isConnected)return;
       mesgul=true; const r=merkez(kaseEl);
@@ -383,9 +402,9 @@ export function mucverAc(kok: HTMLElement, ayar: AtolyeAyar) {
   }
   function harman() {
     const b=dugme('Mücver harcını karıştır','mv-harman-alani',kase(turGorseli[p.tur]));b.dataset.karistir='';
-    const kasik=resim('kasik','mv-karistirici');b.append(kasik,h('i.mv-harman-ok',{},ikon('karistir')));oyun.append(b);
+    const kasik=resim('kasik','mv-karistirici');b.append(kasik);oyun.append(b);
     let once:number|undefined, toplam=0, turYapildi=false;
-    const aci=(yer:Nokta)=>{const m=merkez(b);return Math.atan2((yer.y-m.y)/b.clientHeight,(yer.x-m.x)/b.clientWidth)};
+    const aci=(yer:Nokta)=>{const m=merkez(b);m.y-=b.clientHeight*.16;return Math.atan2((yer.y-m.y)/b.clientHeight,(yer.x-m.x)/b.clientWidth)};
     function birTur(){
       if(!b.isConnected||p.tur>=3)return;
       p.tur++;kaydet();ses(()=>karistirmaSesi(false));
@@ -398,33 +417,31 @@ export function mucverAc(kok: HTMLElement, ayar: AtolyeAyar) {
       const yeni=aci(yer);if(once!==undefined)toplam+=Math.atan2(Math.sin(yeni-once),Math.cos(yeni-once));once=yeni;
       kasik.style.translate=`${Math.cos(yeni)*25}% ${Math.sin(yeni)*10}%`;kasik.style.rotate=`${Math.sin(yeni)*13}deg`;
       if(Math.abs(toplam)>Math.PI*1.4){toplam=0;turYapildi=true;birTur();}
-    },birak:(_son,_ilk,kisa)=>{kasik.style.translate='';kasik.style.rotate='';if(!turYapildi&&(kisa||Math.abs(toplam)>.5*Math.PI))birTur();},
+    },birak:()=>{kasik.style.translate='';kasik.style.rotate='';if(!turYapildi)birTur();},
     iptal:()=>{kasik.style.translate='';kasik.style.rotate='';},klavye:birTur});
   }
   function bosYer(yer?:Nokta) {
     const hedef = yer ? tepsiNoktasi(yer) : undefined;
     const aralik = (n:Nokta)=>p.yerler.every(y=>Math.hypot(y.x-n.x,(y.y-n.y)*.7)>22);
     if(hedef&&aralik(hedef))return hedef;
-    const adaylar=[...hedefler,...[26,54,69].flatMap(y=>[19,39,60,81].map(x=>({x,y})))];
+    const adaylar=[...hedefler,...[36,50,62].flatMap(y=>[27,50,73].map(x=>({x,y})))];
     return adaylar.filter(aralik).sort((a,b)=>hedef?Math.hypot(a.x-hedef.x,a.y-hedef.y)-Math.hypot(b.x-hedef.x,b.y-hedef.y):0)[0]??hedefler[p.yerler.length];
   }
   function paylastir(){
     const hedef=dugme('Tepsiye bir mücver bırak','mv-tepsi-hedef',tepsi(p,'cig'));hedef.dataset.pay='tepsi';
-    const kap=dugme('Kaşıkla bir porsiyon al','mv-harc-kaynak',kase('karisim-son'),resim(p.kasikDolu?'kasik-dolu':'kasik','mv-pay-kasik'));kap.dataset.pay='harc';
+    const kap=dugme('Kaşıkla karışımdan al','mv-harc-kaynak',kase('karisim-son'),resim(p.kasikDolu?'kasik-dolu':'kasik','mv-pay-kasik'));kap.dataset.pay='harc';
     kap.style.setProperty('--mc-doluluk',String(1 - (p.yerler.length + Number(p.kasikDolu))*.17));
-    hedef.classList.toggle('mv-bekliyor', p.kasikDolu);
     oyun.append(hedef,kap);
-    const isaret=h('i.mv-bos-yer',{},ikon('asagi'));yerlestir(isaret,bosYer());hedef.firstElementChild!.append(isaret);
-    function al(){
-      if (p.kasikDolu || mesgul) return;
-      p.kasikDolu=true; kaydet();
+    // Kâseye ya da tepsiye tek dokunuş: kaşık dolar, porsiyon tepsiye düşer.
+    async function al(yer?:Nokta){
+      if(mesgul||p.yerler.length>=3)return;
+      p.kasikDolu=true;kaydet();ses(efekt.secim);
       kap.querySelector<HTMLImageElement>('.mv-pay-kasik')!.src=adres('kasik-dolu');
       kap.style.setProperty('--mc-doluluk',String(1 - (p.yerler.length+1)*.17));
-      hedef.classList.add('mv-bekliyor'); ses(efekt.secim);
+      await koy(yer);
     }
     async function koy(yer?:Nokta){
       if(mesgul||!hedef.isConnected||p.yerler.length>=3)return;
-      if(!p.kasikDolu){void hareket(kap,[{scale:'1'},{scale:'1.07'},{scale:'1'}],300);return;}
       mesgul=true;
       const nokta=bosYer(yer?yuzde(hedef,yer):undefined);
       const dok=resim('kasik-bosalt','mv-dok');yerlestir(dok,nokta);hedef.firstElementChild!.append(dok);
@@ -432,13 +449,13 @@ export function mucverAc(kok: HTMLElement, ayar: AtolyeAyar) {
       if(kapandi||!hedef.isConnected)return;
       p.yerler.push(nokta); p.kasikDolu=false;mesgul=false;kaydet();ses(efekt.yapis);ciz();
     }
-    jest(kap,{tasi:(yer,ilk)=>{if(Math.hypot(yer.x-ilk.x,yer.y-ilk.y)>7)hareketliArac('kasik-dolu',yer,kap.clientWidth*.74);},
-      birak:(yer,_ilk,kisa)=>{araciBirak();if(kisa)al();else if(icinde(hedef,yer,12)){p.kasikDolu=true;void koy(yer);}},
-      iptal:araciBirak,klavye:al});
-    jest(hedef,{birak:(yer,_ilk,kisa)=>{if(kisa)void koy(yer);},klavye:()=>void koy()});
+    jest(kap,{tasi:(yer,ilk)=>{if(Math.hypot(yer.x-ilk.x,yer.y-ilk.y)>7)hareketliArac('kasik-dolu',yer,kap.clientWidth*.74,kap.querySelector('.mv-pay-kasik'));},
+      birak:(yer,_ilk,kisa)=>{araciBirak();if(kisa)void al();else if(icinde(hedef,yer,12))void al(yer);},
+      iptal:araciBirak,klavye:()=>void al()});
+    jest(hedef,{birak:(yer,_ilk,kisa)=>{if(kisa)void al(yer);},klavye:()=>void al()});
   }
   function firina(){
-    const giris=dugme('Fırının rafına yerleştir','mv-raf',h('i.mv-firin-oku',{},ikon('asagi')));giris.dataset.raf='';
+    const giris=dugme('Fırının rafına yerleştir','mv-raf');giris.dataset.raf='';
     const tasiyici=dugme('Tepsiyi fırına sür','mv-firin-tepsi',tepsi(p,'cig','tepsi-firin'));tasiyici.dataset.firina='';
     oyun.append(giris,tasiyici);
     async function pisir(){
@@ -447,7 +464,7 @@ export function mucverAc(kok: HTMLElement, ayar: AtolyeAyar) {
       const hareketMiktari={x:son.x-bas.x,y:son.y-bas.y};
       await hareket(tasiyici,[{transform:'translate(0,0) scale(1)'},{transform:'translate('+hareketMiktari.x+'px,'+hareketMiktari.y+'px) scale(.77)'}],370);
       if(kapandi)return;
-      p.bitis=Date.now()+zaman(FIRIN_SURESI);kaydet();ses(efekt.tink);mesgul=false;ciz();
+      p.kizarma=0;p.bitis=Date.now()+zaman(FIRIN_SURESI);kaydet();ses(efekt.tink);mesgul=false;ciz();
     }
     tik(giris,()=>void pisir());
     const sifirla=()=>{tasiyici.style.translate='';};
@@ -456,25 +473,30 @@ export function mucverAc(kok: HTMLElement, ayar: AtolyeAyar) {
   }
   function firin(al: boolean){
     const kalan=Math.max(0,p.bitis-Date.now());
-    const asamalar:[number,Pisiklik][]=[[3250,'cig'],[2100,'isinan'],[950,'yari'],[0,'kizaran']];
+    const asamalar:[number,Pisiklik][]=[[3250,'cig'],[2100,'isinan'],[950,'kizaran'],[0,'yari']];
     const [sinir,poz]=asamalar.find(([esik])=>kalan>esik)??[0,'pismis'];
-    const goruntu=tepsi(p,al||p.kizarma>0?'pismis':poz,'tepsi-firin',undefined,!al&&p.kizarma>0?p.kizarma-1:p.kizarma);
+    const goruntu=tepsi(p,al?'pismis':poz,'tepsi-firin');
     const firindaki=h('div.mv-firindaki',{},goruntu);oyun.append(firindaki);
+    const sicak=resim('buhar','mv-buhar');firindaki.append(sicak);
     if(!al){
       saat=window.setTimeout(ciz,Math.max(20,kalan-sinir+15));
       return;
     }
     const mitt=dugme('Eldivenle pişmiş tepsiyi çıkar','mv-eldiven',resim('eldiven'));mitt.dataset.cikar='';
     oyun.append(mitt);
-    if(p.kizarma<2){
-      const kizart=dugme('Mücverleri biraz daha kızart','mv-kizart',resim(firinRenkleri[p.kizarma+1]),h('i',{},ikon('ileri')));
-      tik(kizart,()=>{
-        if(mesgul||asama(p)!=='cikar')return;
-        p.kizarma++;p.bitis=Date.now()+zaman(1500);kaydet();ses(efekt.secim);ciz();
-      });
-      oyun.append(kizart);
-    }
-    const sicak=resim('buhar','mv-buhar');firindaki.append(sicak);
+    // Mücver fırında durdukça kızarır; çocuk istediği an çıkarır, soluk da kalabilir fazla da kızarabilir.
+    const kizar=()=>{
+      if(p.kizarma>=2)return;
+      saat=window.setTimeout(()=>{
+        if(kapandi||p.cikti||mesgul)return;
+        if(document.hidden){kizar();return;}
+        p.kizarma++;kaydet();
+        for(const el of firindaki.querySelectorAll<HTMLImageElement>('.mv-koftesi'))el.src=adres(firinRenkleri[p.kizarma])!;
+        if(p.kizarma===hedefKizarma){ses(efekt.tink);rehber.planla();}
+        kizar();
+      },p.kizarma<hedefKizarma?3000:9000);
+    };
+    kizar();
     async function cikar(){
       if(p.cikti||mesgul)return;
       mesgul=true;mitt.hidden=true;
@@ -483,7 +505,7 @@ export function mucverAc(kok: HTMLElement, ayar: AtolyeAyar) {
       if(kapandi)return;
       p.cikti=true;mesgul=false;kaydet();ses(efekt.tink);ciz();
     }
-    jest(mitt,{tasi:(yer,ilk)=>{if(Math.hypot(yer.x-ilk.x,yer.y-ilk.y)>7)hareketliArac('eldiven',yer,mitt.clientWidth);},
+    jest(mitt,{tasi:(yer,ilk)=>{if(Math.hypot(yer.x-ilk.x,yer.y-ilk.y)>7)hareketliArac('eldiven',yer,mitt.clientWidth,mitt.firstElementChild);},
       birak:(yer,_ilk,kisa)=>{araciBirak();if(kisa||icinde(firindaki,yer,28))void cikar();},iptal:araciBirak,klavye:()=>void cikar()});
     const cek=dugme('Pişmiş tepsiyi al','mv-rafa-dokun');tik(cek,()=>void cikar());firindaki.append(cek);
   }
@@ -491,9 +513,11 @@ export function mucverAc(kok: HTMLElement, ayar: AtolyeAyar) {
     const hedef=dugme('Mücveri servis tabağına bırak','mv-servis-tabagi',tabak(p));hedef.dataset.tabaga='';
     const kaynak=h('div.mv-servis-tepsisi');
     const arac=spatula(p.spatulada!==undefined,'mv-servis-spatula');
-    async function birak(i:number){
+    const spatulaEl=arac;
+    async function birak(i:number,elden=false){
       if(mesgul||p.sunulan.includes(i)||!hedef.isConnected)return;
-      mesgul=true;
+      if(elden){p.sunulan.push(i);p.spatulada=undefined;kaydet();ses(efekt.yapis);ciz();return;}
+      mesgul=true;gizle(kaynak.querySelector(`[data-parca="${i}"]`),spatulaEl);
       const tas=spatula(true,'mv-tasinan');const bas=merkez(kaynak),son=merkez(hedef);
       Object.assign(tas.style,{width:kaynak.clientWidth*.45+'px',left:bas.x+'px',top:bas.y+'px'});document.body.append(tas);
       await hareket(tas,[{translate:'0 0'},{translate:`${son.x-bas.x}px ${son.y-bas.y}px`}],260);tas.remove();
@@ -501,40 +525,44 @@ export function mucverAc(kok: HTMLElement, ayar: AtolyeAyar) {
       p.sunulan.push(i);p.spatulada=undefined;mesgul=false;kaydet();ses(efekt.yapis);ciz();
     }
     const tepsiCizim=tepsi(p,'pismis','tepsi-sunum',(i,b)=>{
-      b.classList.toggle('mv-elde',p.spatulada===i);
-      const sec=()=>{p.spatulada=i;kaydet();if(!arac.querySelector('.mv-spatula-lokma'))arac.append(resim(firinRenkleri[p.kizarma],'mv-spatula-lokma'));kaynak.querySelectorAll('.mv-parca').forEach(el=>el.classList.toggle('mv-elde',el===b));hedef.classList.add('mv-bekliyor');};
-      jest(b,{tasi:(yer,ilk)=>{if(Math.hypot(yer.x-ilk.x,yer.y-ilk.y)>7)hareketliArac('spatula-dolu',yer,kaynak.clientWidth*.5);},
-        birak:(yer,_ilk,kisa)=>{araciBirak();if(kisa)sec();else if(icinde(hedef,yer,14))void birak(i);},
+      const sec=()=>void birak(i);
+      jest(b,{tasi:(yer,ilk)=>{if(Math.hypot(yer.x-ilk.x,yer.y-ilk.y)>7)hareketliArac('spatula-dolu',yer,kaynak.clientWidth*.5,b,spatulaEl);},
+        birak:(yer,_ilk,kisa)=>{araciBirak();if(kisa)sec();else if(icinde(hedef,yer,14))void birak(i,true);},
         iptal:araciBirak,klavye:sec});
     });
     kaynak.append(tepsiCizim,arac);oyun.append(kaynak,hedef);
-    tik(hedef,()=>{if(p.spatulada!==undefined)void birak(p.spatulada);else void hareket(kaynak,[{scale:'1'},{scale:'1.045'},{scale:'1'}],280);});
+    tik(hedef,()=>{const i=[0,1,2].find(n=>!p.sunulan.includes(n));if(i!==undefined)void birak(i);});
   }
   function sunum(son: boolean){
     const masa=h('div.mv-son-tabak',{},resim('bez','mv-bez'),tabak(p));oyun.append(masa);
-    if(son){const b=dug('Siparişlere dön','tekrar',kapat,'mv-ileri');oyun.append(b,yildizlar(tadim()));return;}
+    if(son){const b=dug('Siparişlere dön','onay',kapat,'mv-ileri');oyun.append(b,yildizlar(tadim()));return;}
     const secimler=h('div.mv-susler');
     for(const id of GARNITUR){
       const b=dugme(GARNITUR_AD[id]+' ile sun','mv-sus',resim(id==='yogurt'?'yogurt-kasik':id));
-      b.dataset.sus=id;b.setAttribute('aria-pressed',String(p.sus===id));
+      b.dataset.sus=id;b.disabled=!!p.sus;
       if(id==='yogurt')b.prepend(resim('yogurt','mv-yogurt-kabi'));
-      const sec=()=>{p.sus=id;kaydet();ses(efekt.yapis);ciz();};
+      const sec=()=>{
+        if(mesgul||p.sus)return;
+        p.sus=id;kaydet();ses(efekt.yapis);ciz();
+        // Başka eşlikçi de tabağa gider; müşterinin fişi yalnız öne çıkar.
+        const fis=ust.querySelector('.mv-fis');
+        if(id!==istenen&&fis)void hareket(fis,[{scale:'1'},{scale:'1.16'},{scale:'1'}],420);
+      };
       jest(b,{tasi:(yer,ilk)=>{if(Math.hypot(yer.x-ilk.x,yer.y-ilk.y)>7)hareketliArac(id+'-sus',yer,b.clientWidth*.68);},
         birak:(yer,_ilk,kisa)=>{araciBirak();if(kisa||icinde(masa,yer,12))sec();},iptal:araciBirak,klavye:sec});
       secimler.append(b);
     }
     oyun.append(secimler);
     if(p.sus){
-      const onay=dug('Fırın mücveri servis et','onay',async()=>{
-        if(mesgul||p.damga)return;
+      saat=window.setTimeout(async()=>{
+        if(mesgul||p.damga||kapandi)return;
         mesgul=true;
         const damga=await tabakDamgasi(p);
         if(kapandi)return;
         p.servis++;p.damga=damga;kaydet();
         ayar.teslim(damga,tadim(),garniturPuani(),firinPuani(),undefined,{tarifId:'mucver',tur:siparisNo,garnitur:p.sus!,kizarma:p.kizarma,sikma:p.sikma});
         ses(tadim()===3?efekt.dogru:efekt.tink);mesgul=false;kapat();
-      },'mv-ileri');
-      onay.dataset.teslim='';oyun.append(onay);
+      },zaman(900));
     }
   }
   function ciz(){
@@ -545,7 +573,7 @@ export function mucverAc(kok: HTMLElement, ayar: AtolyeAyar) {
     alan.style.setProperty('--mv-genislik', String(1+(100-p.sikma)*.0018));
     alan.style.setProperty('--mv-yukseklik', String(1-(100-p.sikma)*.002));
     alan.dataset.asama=a;oyun.replaceChildren();ustCiz();
-    dekor.src=adres(a==='firina'||a==='cikar'?'firin':a==='pisiyor'?'firin-kapali':a==='servis'||a==='susle'||a==='son'?'servis':'tezgah');
+    dekor.src=adres(a==='firina'||a==='cikar'?'firin':a==='pisiyor'?'firin-kapali':'tezgah');
     switch(a){
       case 'rende':rendeleme();break;
       case 'harc':harc();break;
@@ -557,10 +585,14 @@ export function mucverAc(kok: HTMLElement, ayar: AtolyeAyar) {
       case 'susle':case 'son':sunum(a==='son');break;
     }
     if(klavye){const ayni=odak?alan.querySelector<HTMLButtonElement>(`button[aria-label="${CSS.escape(odak)}"]`):null;(ayni??oyun.querySelector<HTMLButtonElement>('button:not([disabled])'))?.focus({preventScroll:true});}
-    sonAsama=a;
+    sonAsama=a;rehber.planla();
     if(degisti)soyle(a==='susle'?istekCumlesi:a==='son'&&garniturPuani()<3?'Müşteri mücverin yanında başka bir şey istemişti.':bilgi(p));
   }
   ciz();
+  for (const id of ['un', 'dereotu', 'un-serp', 'kase-un', 'karisim-ilk', 'yumurta', 'yumurta-catlak', 'firin', 'firin-kapali']) {
+    const src = adres(id);
+    if (src) { const im = new Image(); im.src = src; }
+  }
 }
 
 async function tabakDamgasi(p: Tarif): Promise<string> {

@@ -1,0 +1,30 @@
+{
+  "gok": [
+    1
+  ],
+  "cimen": [
+    12
+  ],
+  "solSap": [
+    10
+  ],
+  "solSapka": [
+    2
+  ],
+  "solBenek": [
+    3,
+    5,
+    6
+  ],
+  "sagSap": [
+    11
+  ],
+  "sagSapka": [
+    4
+  ],
+  "sagBenek": [
+    7,
+    8,
+    9
+  ]
+}

@@ -50,7 +50,7 @@ export function vucutDokunKur(b: AdimBaglami, o: Extract<AdaOyunu2, { ad: 'dokun
     if (no === Math.ceil(o.turlar.length / 2) && !(await y.soyle('en/g-faster'))) return;
     if (!(await y.dur(hizli ? 150 : 400)) || !(await y.soyle(komut()))) return;
     bekle(true);
-    ipucuKur(() => (yanlis >= 2 ? bolgeler.find((d) => d.dataset.bolge === hedef()) : null), 5000);
+    ipucuKur(() => bolgeler.find((d) => d.dataset.bolge === hedef()), 5000, () => { yanlis ||= 1; });
   }
 
   async function dokun(ad: string, d: HTMLButtonElement) {

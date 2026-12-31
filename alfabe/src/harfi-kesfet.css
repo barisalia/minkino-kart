@@ -1,6 +1,6 @@
 .hf-kesif{width:100%;height:100%;min-height:0;display:grid;grid-template-columns:minmax(140px,27%) minmax(0,1fr);align-items:stretch;isolation:isolate;background:#ffdab7;color:#253f35;box-sizing:border-box;overflow:hidden}
 .hf-hoca{position:relative;min-width:0;align-self:stretch;overflow:hidden}
-.hf-hoca .alf-ceren{position:absolute;bottom:-3%;left:0;width:103%;height:79%;max-height:500px}
+.hf-hoca .alf-ceren{position:absolute;bottom:0;left:0;width:100%;height:auto;aspect-ratio:1;max-height:100%}
 .hf-pano{background:#fff7e6;border:2px solid #343b31;border-radius:21px;margin:clamp(8px,2.5svh,24px) clamp(8px,2vw,25px) clamp(8px,2.5svh,24px) 0;padding:clamp(6px,1.3vw,18px);display:flex;flex-direction:column;min-width:0;min-height:0}
 .hf-ust{position:relative;display:flex;align-items:center;justify-content:center;width:100%;flex:none;min-height:44px}
 .hf-harf{color:#135950;background:#d8eee1;border:2px solid #2d4c40;border-radius:.34em;padding:0 .29em;font-size:clamp(28px,5.6vmin,56px);font-weight:600;line-height:1.24}
@@ -9,22 +9,21 @@
 .hf-ses svg{width:24px;height:24px}
 .hf-kartlar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(6px,1.5vw,19px);min-height:0;flex:1;padding-top:clamp(5px,1svh,14px)}
 .hf-kart{background:#fffcf4;border-radius:15px;border:2px solid #a39273;display:grid;grid-template-rows:minmax(0,1fr) auto;align-items:center;justify-items:center;min-width:0;min-height:0;padding:clamp(4px,1.2vmin,12px)}
-.hf-resim{border:0;background:transparent;display:grid;place-items:center;width:100%;height:100%;min-height:30px;padding:3px}
-.hf-resim img{width:90%;height:100%;max-height:clamp(80px,34vmin,270px);object-fit:contain;min-height:0}
-.hf-yazi{display:flex;align-items:center;justify-content:center;align-content:center;flex-wrap:wrap;column-gap:.7em;row-gap:2px;max-width:100%;min-height:50px}
+.hf-resim{position:relative;overflow:visible;isolation:isolate;border:0;background:transparent;display:grid;place-items:center;width:100%;height:100%;min-height:30px;padding:3px}
+.hf-resim > img:not(.hf-dalga-efekt){position:relative;z-index:1;width:90%;height:100%;max-height:clamp(80px,34vmin,270px);object-fit:contain;min-height:0}
+.hf-resim > img.hf-dalga-efekt{position:absolute;inset:0;width:100%;height:100%;max-height:none;object-fit:contain;pointer-events:none;z-index:0;opacity:.6;animation:none!important}
+/* Sözcük resmin üstündedir: resim canlanırken (sallanan muz) harfi örtmesin. */
+.hf-yazi{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;align-content:center;flex-wrap:wrap;column-gap:.7em;row-gap:2px;max-width:100%;min-height:50px}
 .hf-sozcuk{display:flex;align-items:center;justify-content:center;max-width:100%}
 .hf-hucre{border:0;color:#263e35;background:transparent;border-radius:7px;font-size:clamp(23px,4.6vmin,40px);font-weight:600;padding:1px .13em;min-width:0;line-height:1.4}
 .hf-kesif button:disabled{color:inherit;opacity:1}.hf-kesif .hf-bulundu{background:#c1e8cc;color:#075749;box-shadow:inset 0 -3px #468269}
-.hf-kesif[data-adim=bul] .hf-kart:nth-child(2){border-color:#457e67}
 .hf-kesif[data-adim=bul] .hf-kart:nth-child(2) .hf-hucre{min-width:clamp(25px,3.5vw,43px);min-height:44px;padding:0 .1em;border-bottom:2px solid #b7c8b8}
-.hf-kesif[data-adim=bulundu] .hf-kart:nth-child(2){background:#f0fae9;border-color:#457e67}
 .hf-kesif button:focus-visible{outline:3px solid #14695b;outline-offset:1px}
 @media(orientation:portrait){.hf-kesif{grid-template-columns:1fr;grid-template-rows:1fr}.hf-hoca{position:absolute;z-index:1;left:20px;top:8px;width:60px;height:58px;pointer-events:none}.hf-hoca .alf-ceren{width:100%;height:100%;bottom:0;left:0}.hf-pano{margin:8px;padding:7px}.hf-kartlar{grid-template-columns:1fr;grid-template-rows:repeat(2,minmax(0,1fr))}.hf-kart{grid-template-rows:minmax(0,1fr) auto}.hf-resim img{max-height:21svh}.hf-ust{min-height:54px}.hf-hucre{font-size:clamp(22px,6.7vw,32px)}.hf-kesif[data-adim=bul] .hf-kart:nth-child(2) .hf-hucre{min-width:clamp(26px,8vw,43px)}}
-@media(orientation:landscape) and (max-height:485px){.hf-kesif{grid-template-columns:minmax(85px,20%) minmax(0,1fr)}.hf-kartlar{padding-top:4px}.hf-pano{padding:5px 8px;margin:5px 8px 5px 0}.hf-hoca .alf-ceren{width:105%;height:85%}.hf-ust{min-height:42px}.hf-resim img{max-height:32svh}}
+@media(orientation:landscape) and (max-height:485px){.hf-kesif{grid-template-columns:minmax(85px,20%) minmax(0,1fr)}.hf-kartlar{padding-top:4px}.hf-pano{padding:5px 8px;margin:5px 8px 5px 0}.hf-hoca .alf-ceren{width:100%;height:auto;aspect-ratio:1;max-height:100%}.hf-ust{min-height:42px}.hf-resim img{max-height:32svh}}
 @media(prefers-reduced-motion:reduce){.hf-kesif *{scroll-behavior:auto}}
 .hf-yon{flex:none;text-align:center;font-size:clamp(14px,2.1vmin,21px);font-weight:500;line-height:1.18;margin:3px 0 0;color:#365b48}
 /* Sözcüğün seslendirildiği kartı iki düz çizgiyle göster. Harf hücreleri sıra değişince sıçramaz. */
-.hf-kart.hf-okunuyor{border-color:#376f59;box-shadow:inset 0 0 0 2px #83b99c}
 .hf-kesif .hf-kart:nth-child(2) .hf-hucre{display:grid;place-items:center;min-width:clamp(25px,3.5vw,43px);min-height:44px;padding:0 .1em;border-bottom:2px solid transparent}
 .hf-kesif[data-adim=bul] .hf-kart:nth-child(2) .hf-hucre{border-bottom-color:#b7c8b8}
 @media(orientation:portrait){.hf-kesif .hf-kart:nth-child(2) .hf-hucre,.hf-kesif[data-adim=bul] .hf-kart:nth-child(2) .hf-hucre{min-width:clamp(32px,11vw,44px)}}
@@ -32,19 +31,19 @@
 .hf-yardim .hf-kart:nth-child(2) button[data-hedef=evet]{box-shadow:inset 0 0 0 3px #276852;background-color:#e4f2d9}
 /* Bulma anı (H7): büyüteç, harf yıldızı, rozete uçan harf (harfi-kesfet.ts → bulunduAni) */
 .hf-kesif{position:relative}
-.hf-mercek{position:absolute;z-index:5;pointer-events:none;border-radius:50%;display:grid;place-items:center;box-sizing:border-box;border:clamp(4px,.7vmin,7px) solid #3d5a4c;background:radial-gradient(circle at 34% 30%,rgba(255,255,255,.95) 0 12%,rgba(236,250,242,.9) 13% 60%,rgba(206,236,222,.86));box-shadow:0 6px 14px rgba(40,60,45,.25),inset 0 0 0 3px rgba(255,255,255,.7)}
+.hf-mercek{position:absolute;z-index:5;pointer-events:none;border-radius:50%;display:grid;place-items:center;box-sizing:border-box;border:clamp(4px,.7vmin,7px) solid #3d5a4c;background:rgba(236,250,242,.9);box-shadow:0 4px 0 rgba(40,60,45,.22),inset 0 0 0 3px #fff}
 .hf-mercek-astra{border:0;background:rgba(240,252,246,.82);box-shadow:none}
 .hf-mercek-cizim{position:absolute;pointer-events:none;object-fit:contain;max-width:none}
 .hf-mercek-harf{position:relative;z-index:1;font-weight:700;line-height:1;color:#075749}
 .hf-yildizli{position:relative;isolation:isolate}
 .hf-kesif .hf-yildizli.hf-bulundu{background:transparent;box-shadow:none}
 .hf-yildiz{position:absolute;z-index:-1;left:50%;top:50%;width:190%;height:auto;aspect-ratio:1;transform:translate(-50%,-50%);pointer-events:none;object-fit:contain}
-.hf-ucan-harf{position:absolute;z-index:6;pointer-events:none;font-weight:800;line-height:1;color:#075749;-webkit-text-stroke:.06em #fff7e6;paint-order:stroke fill;filter:drop-shadow(0 3px 3px rgba(30,60,45,.3))}
+.hf-ucan-harf{position:absolute;z-index:6;pointer-events:none;font-weight:800;line-height:1;color:#075749;-webkit-text-stroke:.06em #fff7e6;paint-order:stroke fill;filter:drop-shadow(0 3px 0 rgba(30,60,45,.3))}
 .hf-harf.hf-rozet-parla{background:#fbe7a6;border-color:#8a6420;box-shadow:0 0 0 4px rgba(247,199,80,.35);transition:background .3s,box-shadow .3s}
 
 /* ---------- Kalite denetimi 22 Kasım gecesi (ekip/KALITE-KURALLARI.md 7, 8) ----------
    Dokunulan sözcüğün harfleri 64 px: yükseklik 64, genişlik 64'e kadar (uzun sözcükte kartın içine sığacak kadar daralır). */
-.hf-kesif .hf-kart:nth-child(2) .hf-yazi { width: 100%; }
+.hf-kesif .hf-kart:nth-child(2) .hf-yazi { width: 100%; min-height: 64px; margin-top: 12px; }
 .hf-kesif .hf-kart:nth-child(2) .hf-sozcuk { width: 100%; }
 .hf-kesif .hf-kart:nth-child(2) .hf-hucre, .hf-kesif[data-adim=bul] .hf-kart:nth-child(2) .hf-hucre { flex: 0 1 64px; min-width: 0; min-height: 64px; }
 @media (orientation: portrait) { .hf-kesif .hf-kart:nth-child(2) .hf-hucre, .hf-kesif[data-adim=bul] .hf-kart:nth-child(2) .hf-hucre { min-width: 0; } }
@@ -60,7 +59,7 @@
    alt kenar incelir. Bulunan harf yeşil tuşa döner. Hedef sözcüğün harfleri (ikinci kart) için. */
 .hf-kesif .hf-kart:nth-child(2) button.hf-hucre,
 .hf-kesif[data-adim=bul] .hf-kart:nth-child(2) button.hf-hucre {
-  margin: 0 2px; background: #fffaf0; border: 2px solid #4f6b5e; border-bottom-width: 7px; border-radius: 14px;
+  margin: 0 4px; background: #fffaf0; border: 2px solid #4f6b5e; border-bottom-width: 7px; border-radius: 14px;
   box-shadow: 0 4px 0 rgba(40, 60, 50, .14); transition: transform .07s ease-out, border-bottom-width .07s ease-out, box-shadow .07s ease-out, background-color .2s;
 }
 .hf-kesif[data-adim=bul] .hf-kart:nth-child(2) button.hf-hucre:not(:disabled) { cursor: pointer; }
@@ -69,17 +68,46 @@
 .hf-yardim .hf-kart:nth-child(2) button.hf-hucre[data-hedef=evet] { background-color: #e4f2d9; border-color: #276852; }
 /* Astra'nın harf tuşları (Paket Harf-A1, 192 px, kenarlardan 48 px sabit dokuz parça): gelince düz CSS tuşunun yerine. */
 .hf-kesif.hf-tuslu .hf-kart:nth-child(2) button.hf-hucre {
-  background: none; box-shadow: none; border-style: solid; border-color: transparent; border-width: 12px 12px 16px; border-radius: 0;
-  border-image: var(--tus) 48 fill / 12px 12px 16px stretch;
+  background: none; box-shadow: none; border-style: solid; border-color: transparent; border-width: 4px 1px 8px; border-radius: 14px;
+  border-image: var(--tus) 48 fill / 36px stretch;
 }
-.hf-kesif.hf-tuslu[data-adim=bul] .hf-kart:nth-child(2) button.hf-hucre:not(:disabled):active { border-image-source: var(--tus-basili); border-width: 12px; transform: translateY(4px); }
+.hf-kesif.hf-tuslu[data-adim=bul] .hf-kart:nth-child(2) button.hf-hucre:not(:disabled):active { border-image-source: var(--tus-basili); border-width: 6px 1px; transform: translateY(4px); }
 .hf-kesif.hf-tuslu .hf-kart:nth-child(2) button.hf-hucre.hf-bulundu { border-image-source: var(--tus-bulundu); background: none; box-shadow: none; }
 .hf-kesif.hf-tuslu.hf-yardim .hf-kart:nth-child(2) button.hf-hucre[data-hedef=evet] { border-image-source: var(--tus-ipucu); background: none; box-shadow: none; }
+/* Nereye bakılacağı ve dokunulacağı ilk andan belli (25 Aralık): adı söylenen resim kendi kenarından beyaz ve pembe parlar;
+   sıra çocuğa gelince harf tuşları soldan sağa sırayla yanar ve birkaç saniyede bir yineler (hangisi doğru, söylemez). Sessizdir. */
+.hf-kesif .hf-kart.hf-parlar .hf-resim > img:not(.hf-dalga-efekt) { filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #fff) drop-shadow(0 0 3px #ff5fa2) drop-shadow(0 0 5px #ff5fa2); }
+@keyframes hf-sira-parla { 0%, 14%, 100% { box-shadow: 0 0 0 0 #fff, 0 0 0 0 #ff5fa2; scale: 1; } 4%, 9% { box-shadow: 0 0 0 3px #fff, 0 0 0 6px #ff5fa2; scale: 1.06; } }
+.hf-kesif[data-adim=bul] .hf-kart:nth-child(2) button.hf-hucre { animation: hf-sira-parla 4.4s ease-out calc(.35s + var(--sira, 0) * .24s) infinite; }
+@media (prefers-reduced-motion: reduce) { .hf-kesif[data-adim=bul] .hf-kart:nth-child(2) button.hf-hucre { animation: none; } }
 /* İpucu anı: doğru harf halkayla nabız gibi atar, hafifçe zıplar (2,6 sn). */
-@keyframes hf-ipucu-halka { 0% { box-shadow: 0 0 0 0 rgba(255, 196, 61, .85), 0 4px 0 rgba(40, 60, 50, .14); } 70% { box-shadow: 0 0 0 16px rgba(255, 196, 61, 0), 0 4px 0 rgba(40, 60, 50, .14); } 100% { box-shadow: 0 0 0 0 rgba(255, 196, 61, 0), 0 4px 0 rgba(40, 60, 50, .14); } }
+@keyframes hf-ipucu-halka { 0%, 100% { box-shadow: 0 0 0 3px #fff, 0 0 0 7px #ff5fa2; } 60% { box-shadow: 0 0 0 3px #fff, 0 0 0 7px #ff5fa2, 0 0 14px 10px rgba(255, 95, 162, .45); } }
 @keyframes hf-ipucu-zipla { 0%, 100% { translate: 0 0; } 40% { translate: 0 -8px; } 60% { translate: 0 0; } 75% { translate: 0 -3px; } }
-.hf-kesif .hf-kart:nth-child(2) button.hf-hucre.hf-ipucu-ani { animation: hf-ipucu-halka .86s ease-out 3, hf-ipucu-zipla .86s ease-in-out 3; background-color: #fff1c4; border-color: #b8860b; }
+.hf-kesif .hf-kart:nth-child(2) button.hf-hucre.hf-ipucu-ani { animation: hf-ipucu-halka .86s ease-out 3, hf-ipucu-zipla .86s ease-in-out 3; background-color: #ffe3ef; border-color: #ff5fa2; }
 /* Yanlış harf: "pof" — tuş bir an griye döner, ezilip yaylanır. */
 @keyframes hf-pof { 0% { scale: 1 1; filter: grayscale(0); } 25% { scale: 1.12 .82; filter: grayscale(1) brightness(1.08); } 55% { scale: .94 1.08; } 80% { scale: 1.03 .97; } 100% { scale: 1 1; filter: grayscale(0); } }
 .hf-kesif .hf-kart:nth-child(2) button.hf-hucre.hf-pof { animation: hf-pof .6s ease-out; }
 @media (prefers-reduced-motion: reduce) { .hf-kesif button.hf-hucre.hf-ipucu-ani, .hf-kesif button.hf-hucre.hf-pof { animation: none; } }
+
+/* 5+ için okunacak sözcük ve seçilecek harfler ayrı. Kartın resmi kendi satırında kalır. */
+.hf-kesif.hf-secim .hf-kart:nth-child(2) .hf-yazi {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  margin-top: 2px;
+  row-gap: 5px;
+}
+.hf-secim .hf-ad {
+  max-width: 100%;
+  color: #263e35;
+  font-size: clamp(22px, 5vmin, 38px);
+  font-weight: 600;
+  line-height: 1.12;
+  text-align: center;
+}
+.hf-kesif.hf-secim .hf-kart:nth-child(2) .hf-sozcuk { gap: 5px; }
+.hf-kesif.hf-secim .hf-kart:nth-child(2) .hf-resim img { max-height: 100%; }
+@media (orientation: landscape) and (max-height: 500px) {
+  .hf-kesif.hf-secim .hf-kart:nth-child(2) .hf-hucre.hf-hucre { min-height: 54px; }
+  .hf-kesif.hf-secim .hf-kart:nth-child(2) .hf-sozcuk { gap: 1px; }
+}

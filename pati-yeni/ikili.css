@@ -1,0 +1,11 @@
+/* Parmak dostu götürürken tarayıcı kaydırma sanıp hareketi kesmesin. */
+.alan .alan-surusu .hayvana-git{touch-action:none}
+.alan-surusu .oyunda :is(.ihtiyac,.sergi-isim){visibility:hidden}
+.alan-surusu .oyunda .hayvana-git{outline:none}
+.alan-surusu [data-yuz=sevin]:not(.yoneldi) .kafa.normal{visibility:hidden}
+.alan-surusu [data-yuz=sevin]:not(.yoneldi) .kafa.neseli{visibility:visible}
+.ikili-top{position:absolute;left:0;top:0;height:auto;pointer-events:none;will-change:transform}
+/* Götürülebilecek dostlar beyaz ve pembe hatla parlar; en yakını belirginleşir. */
+.alan-surusu .oyun-adayi .sergi-hayvan{filter:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(0 0 3px #ff5fa2)}
+.alan-surusu .yakin-aday .sergi-hayvan{filter:drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff) drop-shadow(0 0 4px #ff5fa2) drop-shadow(0 0 7px #ff5fa2)}
+body:has(.alan-surusu .oyunda) .yol-eli{visibility:hidden}

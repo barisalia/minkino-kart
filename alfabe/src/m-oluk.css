@@ -1,0 +1,20 @@
+.mol {
+  width:100%; height:100%; position:relative; overflow:hidden;
+  touch-action:none; user-select:none; -webkit-user-select:none; isolation:isolate;
+}
+.mol-plan {
+  position:absolute; width:1672px; height:941px; left:0; top:0; transform-origin:0 0;
+}
+.mol-plan img,.mol-plan button {
+  position:absolute; display:block; pointer-events:none; touch-action:none;
+  object-fit:fill; max-width:none; max-height:none;
+}
+.mol-plan button,.mol-plan button:disabled {
+  background:none; padding:0; margin:0; opacity:1; border:0; box-shadow:none;
+  min-width:0; min-height:0; filter:none;
+}
+.mol-plan button:enabled{pointer-events:auto;cursor:grab}
+.mol-plan button:active{cursor:grabbing}
+.mol-plan button:focus-visible{outline:6px solid white;outline-offset:6px}
+.mol [hidden]{display:none!important}
+

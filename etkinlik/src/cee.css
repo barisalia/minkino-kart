@@ -1,0 +1,3 @@
+.carsaf{transform-origin:50% 4%}
+.carsaf.salin{animation:ce-salin 2.6s ease-in-out infinite alternate}
+@keyframes ce-salin{from{transform:rotate(-.7deg) skewX(-.8deg)}to{transform:rotate(.7deg) skewX(.8deg)}}

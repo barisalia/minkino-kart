@@ -1,8 +1,13 @@
 // Canlı sahne ve aile albümü AYNI resim sırasını oynatır. Puanlama bu
 // alkış/adım dizilerinin dışında kalır.
 import type {Dal,Dokunus} from './gosteri-kaydi';
-import siirAgiz from './siir-agiz.json';
-import vokalRitmi from './sahne-vokal-ritmi.json';
+import {ingilizce} from '../../src/dil/tercih';
+import siirTr from './siir-agiz.json';
+import siirEn from './siir-agiz-en.json';
+import vokalTr from './sahne-vokal-ritmi.json';
+import vokalEn from './sahne-vokal-ritmi-en.json';
+const siirAgiz=ingilizce()?siirEn:siirTr;
+const vokalRitmi=ingilizce()?vokalEn:vokalTr;
 export const dansAdlari=['Alkış','Yana adım','Patiler yukarı','Eğilerek selam','Kurdele yayı'];
 export const dansKartlari=['zip-dans-2','zip-dans-4','zip-patiler-4','zip-selam-3','zip-kurdele-3'];
 export function kendiDansKesiti(dizi:readonly number[]){

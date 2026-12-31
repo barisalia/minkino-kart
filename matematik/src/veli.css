@@ -1,4 +1,4 @@
-/* Matematik · Büyükler için (veli sayfası, veli.ts). Tezgâhın üstünde düz, sakin, yazılı bir sayfa:
+/* Matematik · Anne Baba (veli sayfası, veli.ts). Tezgâhın üstünde düz, sakin, yazılı bir sayfa:
    Matematik'in krem zemini, koyu kahve çizgisi, nane yeşili ve sarı yıldızı (stil.css). Çizim yok.
    iPad yatayda iki sütun, dikey iPad'de tek sütun; yatay telefonda iki sütun ve kısa başlık. Dokunma hedefi en az 44 px. */
 .mv-veli {
@@ -56,24 +56,10 @@
 .mv-geri {
   grid-column: 1;
   justify-self: start;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  min-width: 44px;
-  min-height: 44px;
-  padding: 0 16px 0 8px;
-  border: 2px solid var(--mv-murekkep);
-  border-radius: 99px;
-  background: var(--mv-kart);
-  box-shadow: 0 3px 0 var(--mv-golge);
-  color: var(--mv-murekkep);
-  font: 800 15px/1 var(--mv-yazi);
-  white-space: nowrap;
+  width: 60px;
+  height: 60px;
   cursor: pointer;
 }
-.mv-geri .ikon { display: inline-flex; width: 24px; height: 24px; }
-.mv-geri .ikon svg { width: 100%; height: 100%; }
-.mv-geri:active { translate: 0 2px; box-shadow: 0 1px 0 var(--mv-golge); }
 .mv-geri:focus-visible { outline: 4px solid #185aa9; outline-offset: 2px; }
 
 /* ---------- içerik ---------- */
@@ -261,9 +247,6 @@
   .mv-oneri-resim { width: 72px; height: 48px; }
   .mv-oneriler li:has(.mv-oneri-resim) { grid-template-columns: 72px minmax(0, 1fr); }
 }
-/* Dar ekranda geri düğmesi yalnız ok (adı yine okunur: aria-label). */
 @media (max-width: 520px) {
-  .mv-geri { width: 44px; padding: 0; justify-content: center; }
-  .mv-geri > span:not(.ikon) { display: none; }
   .mv-ozet { gap: 8px; }
 }

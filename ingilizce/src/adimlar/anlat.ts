@@ -10,16 +10,17 @@
  */
 import { h } from '../../../src/ui/dom';
 import { cumleBandi, gorselCiz } from '../gorsel';
-import { cizim, dugme, harfleriYak, hareket, ipucuKur, kisi, kutla, simgeDugme } from '../kit';
+import { dugme, hareket, harfleriYak, ipucuKur, kutla, pollyKutukte, simgeDugme, DUGME } from '../kit';
 import { mikrofonAc } from '../mikrofon';
 import { tik } from '../ses';
-import { ovgu, sira as soyleSirasi, soylet, yasam, yuzYuze, type AdimKurucu } from './ortak';
+import { elleTekrar, ovgu, sira as soyleSirasi, soylet, yasam, yuzYuze, type AdimKurucu } from './ortak';
 
 type Acilis = 'hazir' | 'golge' | 'parca' | 'polly';
 const ACILIS: readonly Acilis[] = ['hazir', 'golge', 'parca', 'polly'];
 
 export const anlatKur: AdimKurucu<'anlat'> = (b, a) => {
   const y = yasam();
+  const tekrar = elleTekrar(y);
   const f = a.ifade;
   const acilis = ACILIS[a.sira % ACILIS.length];
   const { tahta } = yuzYuze(b.alan, 'ing-tanis ing-anlat');
@@ -39,20 +40,20 @@ export const anlatKur: AdimKurucu<'anlat'> = (b, a) => {
   } else {
     kart = dugme('ing-kapak ing-kutu ing-anlat-gizli', 'Polly’ye dokun, resmi göstersin', () => void kartaDokun(), h('span.ing-kutu-arka', { 'aria-hidden': 'true' }, '?'), resimEl);
   }
-  const polly = kisi('polly', 'ing-polly-tunek');
+  const polly = pollyKutukte('ing-polly-tunek');
   if (acilis === 'polly') {
     polly.classList.add('ing-polly-cagir');
     polly.addEventListener('click', () => void ac());
   }
 
   const bant = cumleBandi(f);
-  const yavas = dugme('ing-yavas', 'Yavaş söyle', () => { tik.dokun(); harfleriYak(bant, 1800); void y.soyle(f.yavas ?? f.ses); }, cizim('ui/kaplumbaga'));
+  const yavas = dugme('ing-yavas', 'Yavaş söyle', () => { tik.dokun(); harfleriYak(bant, 1800); tekrar.dinle(f.yavas ?? f.ses); }, h('span', { html: DUGME.yavas }));
   const dinle = simgeDugme('hoparlor', 'Cümleyi yeniden dinle', () => soyle(), 'ing-dinle');
   const altlik = h('div.ing-tanis-alt');
   tahta.append(h('div.ing-kart-yuva', {}, kart, polly), bant, h('div.ing-kumanda', {}, yavas, dinle), altlik);
   yavas.hidden = true; dinle.hidden = true; bant.hidden = true;
 
-  function soyle() { harfleriYak(bant, 1100); void y.soyle(f.ses); }
+  function soyle() { harfleriYak(bant, 1100); tekrar.dinle(f.ses); }
 
   function kartaDokun() {
     if (asama === 'soyle') { soyle(); return; }
@@ -93,11 +94,11 @@ export const anlatKur: AdimKurucu<'anlat'> = (b, a) => {
     yavas.hidden = !f.yavas; dinle.hidden = false;
     if (!(await y.soyle(soyleSirasi()))) return;
     await soylet(altlik, y, { beklenen: f.en, ornek: f.yavas });
-    if (!y.acik) return;
+    if (!(await tekrar.bekle())) return;
     asama = 'bitti';
     kutla(kart);
     void hareket('polly', 'sevin');
-    if (!(await y.soyle(ovgu()))) return;
+    if (!(await y.soyle(ovgu())) || !(await tekrar.bekle())) return;
     b.bitti();
   }
 

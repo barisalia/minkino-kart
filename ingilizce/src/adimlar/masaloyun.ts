@@ -1,6 +1,7 @@
 /**
  * Masal Oyunu: masal bitince Polly hikâyeyle ilgili kısa sorular sorar ("What does Kino eat?"), çocuk resimlerden doğru
- * olana dokunur. Doğruda kart parlar, Polly "Yes!" ve cevabın adını söyler. Yanlışta dokunulan resmin adı duyulur ve
+ * olana dokunur. Doğruda öbür kartlar çekilir, seçilen ortaya gelip büyür ve canlanır (hayvan zıplar, kendi sesini çıkarır),
+ * Polly "Yes!" ve cevabın adını söyler. Yanlışta dokunulan resmin adı duyulur ve
  * masalın ilgili sayfası küçük bir ipucu olarak belirir ("Look!"); ikinci yanlışta doğru kart parlar. Mikrofon yok.
  * Sorular `masal-oyun.ts`'te; çizimi ya da sesi eksik soru girmez, eksik kalan yer masalın sayfalarından "Find the
  * picture!" sorusuyla dolar (Polly sayfanın cümlesini söyler, çocuk o sahneyi bulur).
@@ -9,16 +10,17 @@ import { h, TEST_MODU } from '../../../src/ui/dom';
 import { kelimeBul, type Kelime } from '../icerik';
 import type { Ifade } from '../icerik2';
 import { gorselCiz } from '../gorsel';
-import { cizim, dugme, hareket, ipucuKur, kelimeResmi, kutla, salla } from '../kit';
+import { cizim, dugme, hayvanSesi, ipucuKur, kareleriHazirla, kelimeResmi, kutla, salla, ziplat } from '../kit';
 import { MASAL_SORULARI, masalSorusuSesi } from '../masal-oyun';
+import { efektCal } from '../ses';
 import { karistir, type Yas } from '../plan';
 import { TASLAK, kelimeResmiAdresi, resim, sesAdresi } from '../varlik';
 import { balonYaz, oyunDuzeni, ovgu, soruBalonu, yasam, type AdimKurucu } from './ortak';
 
-type Secenek = { id: string; ad: string; resim: () => HTMLElement; ses: string };
+type Secenek = { id: string; ad: string; resim: () => HTMLElement; ses: string; kelime?: Kelime };
 interface Soru { yazi: string; ses: string[]; cevap: Secenek; secenekler: Secenek[]; ipucu?: Ifade }
 
-const kelimeSecenegi = (w: Kelime): Secenek => ({ id: w.id, ad: w.en, resim: () => kelimeResmi(w), ses: `en/w-${w.id}` });
+const kelimeSecenegi = (w: Kelime): Secenek => ({ id: w.id, ad: w.en, resim: () => kelimeResmi(w), ses: `en/w-${w.id}`, kelime: w });
 const sayfaSecenegi = (f: Ifade): Secenek => ({ id: f.id, ad: f.en, resim: () => gorselCiz(f.g), ses: f.ses });
 const var_ = (id: string) => TASLAK || TEST_MODU || !!sesAdresi(id);
 
@@ -83,7 +85,18 @@ export const masalOyunKur: AdimKurucu<'masaloyun'> = (b, a) => {
     }));
     if (!(await y.soyle(...s.ses))) return;
     kilit = false;
-    ipucuKur(() => (yanlis >= 2 ? dogruKart() : null), 5000);
+    ipucuKur(() => dogruKart(), 5000, () => { yanlis ||= 1; });
+  }
+
+  /** Seçilen doğru kart ortaya gelir, büyür, resmi canlanır; cevabın adı altında yazılır */
+  function ortayaGetir(d: HTMLElement, x: Secenek) {
+    const yer = secenekler.getBoundingClientRect(), k = d.getBoundingClientRect();
+    const boy = Math.min(1.35, (yer.height * 0.96) / d.offsetHeight);
+    d.style.setProperty('--orta-x', `${yer.left + yer.width / 2 - (k.left + k.width / 2)}px`);
+    d.style.setProperty('--orta-boy', boy.toFixed(3));
+    d.classList.add('ing-masaloyun-orta');
+    if (x.kelime) d.append(h('b.ing-masaloyun-ad', { lang: 'en-US', 'aria-hidden': 'true' }, x.ad));
+    void ziplat(d.querySelector<HTMLElement>('.ing-resim'), x.kelime);
   }
 
   async function sec(x: Secenek, d: HTMLButtonElement) {
@@ -108,18 +121,21 @@ export const masalOyunKur: AdimKurucu<'masaloyun'> = (b, a) => {
     ipucuKur(undefined);
     d.classList.remove('ing-parla');
     d.classList.add('ing-dogru');
+    ipucuYeri.classList.remove('ing-gorunur');
     secenekler.classList.add('ing-bitti');
     kutla(d);
-    if (no % 2 === 0) void hareket('polly', 'sevin');
+    ortayaGetir(d, s.cevap);
+    const ses = s.cevap.kelime ? hayvanSesi(s.cevap.kelime) : null;
+    if (ses) { await efektCal(ses); if (!y.acik) return; }
     if (!(await y.soyle('en/g-yes', s.cevap.ses))) return;
     secenekler.classList.remove('ing-bitti');
     no++;
     if (no < sorular.length) { void soruGoster(); return; }
-    void hareket('polly', 'sevin');
     if (!(await y.soyle(ovgu()))) return;
     b.bitti();
   }
 
+  kareleriHazirla(sorular.flatMap((s) => (s.cevap.kelime ? [s.cevap.kelime] : [])));
   b.tekrarla(sor);
   void (async () => {
     if (!sorular.length) { b.bitti(); return; }

@@ -64,12 +64,14 @@ export interface SecimDongusu {
   bitis?(): Promise<boolean>;
   /** yanlış kart söner ve bir daha seçilemez (Polly's Riddles) */
   yanlisSoner?: boolean;
+  /** soru söylenirken de kart seçilebilir (soru ekranda da yazılı, aceleci çocuk bekletilmez) */
+  sabirsiz?: boolean;
 }
 
 /** Döngüyü başlatır; kutudaki kartlar her turda yeniden dizilir */
 export function secimBaslat(o: SecimDongusu): void {
   const { b, y, kutu } = o;
-  let no = 0, yanlis = 0, kilit = true, t: SecimTuru;
+  let no = 0, yanlis = 0, kilit = true, akis = 0, t: SecimTuru;
   const sor = () => { if (!kilit) void y.soyle(...t.soru); };
   b.tekrarla(sor);
 
@@ -87,21 +89,35 @@ export function secimBaslat(o: SecimDongusu): void {
       d.style.setProperty('--n', String(i));
       return d;
     }));
-    if (!(await y.dur(300)) || !(await y.soyle(...t.soru))) return;
+    const buTur = no, sesNo = ++akis;
+    if (!(await y.dur(300))) return;
+    if (o.sabirsiz) { kilit = false; kutu.dataset.bekliyor = 'true'; }
+    if (!(await y.soyle(...t.soru)) || no !== buTur || sesNo !== akis) return;
     kilit = false;
     kutu.dataset.bekliyor = 'true';
-    ipucuKur(() => (yanlis >= 2 ? kutu.querySelector(`[data-kart="${t.hedef}"]`) : null), 6000);
+    ipucuKur(() => kutu.querySelector(`[data-kart="${t.hedef}"]`), 5000, () => { yanlis ||= 1; });
   }
 
   async function sec(id: string, d: HTMLButtonElement) {
     if (kilit) return;
     kilit = true;
+    const sesNo = ++akis;
     kutu.dataset.bekliyor = 'false';
     if (id !== t.hedef) {
       if (yanlis === 0) b.hata();
       yanlis++;
       salla(d);
       if (o.yanlisSoner) { d.classList.add('ing-ao-sondu'); d.disabled = true; }
+      if (o.sabirsiz) {
+        // yanlışın adı söylenince kartlar açılır; soru yinelenirken de seçilebilir
+        if (!(await y.soyle(...o.yanlis(id, t)))) return;
+        if (yanlis >= 2) kutu.querySelector(`[data-kart="${t.hedef}"]`)?.classList.add('ing-parla');
+        kilit = false;
+        kutu.dataset.bekliyor = 'true';
+        ipucuKur(() => kutu.querySelector(`[data-kart="${t.hedef}"]`), 5000, () => { yanlis ||= 1; });
+        if (sesNo === akis) void y.soyle(...t.soru);
+        return;
+      }
       if (!(await y.soyle(...o.yanlis(id, t), ...t.soru))) return;
       if (yanlis >= 2) kutu.querySelector(`[data-kart="${t.hedef}"]`)?.classList.add('ing-parla');
       kilit = false;

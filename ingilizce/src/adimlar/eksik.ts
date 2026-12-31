@@ -2,11 +2,19 @@
  * Ne Eksik?: rafta resimler durur, Polly hepsini sayar, perde kapanır, biri kaybolur. "What's missing?"
  * Çocuk kelimeyi resim önünde yokken hatırlamak zorunda kalır (geri çağırmanın en güçlü biçimi).
  */
-import { h } from '../../../src/ui/dom';
-import { cizim, dugme, ipucuKur, kelimeResmi, kutla, salla, ziplat } from '../kit';
+import { h, TEST_MODU } from '../../../src/ui/dom';
+import { cizim, dugme, ipucuKur, kelimeResmi, kutla, salla, tabanaKoy, ziplat } from '../kit';
 import type { EksikTuru } from '../plan';
 import { tik } from '../ses';
+import type { Kelime } from '../icerik';
 import { oyunDuzeni, yasam, type AdimKurucu } from './ortak';
+
+/** Raftaki göz: resmin dibi rafın tahtasına değer (havada durmaz) */
+function rafGozu(w: Kelime): HTMLElement {
+  const r = kelimeResmi(w);
+  tabanaKoy(r);
+  return h('span.ing-raf-yuva', { 'data-kelime': w.id }, r);
+}
 
 export const eksikKur: AdimKurucu<'eksik'> = (b, a) => {
   const y = yasam();
@@ -20,13 +28,11 @@ export const eksikKur: AdimKurucu<'eksik'> = (b, a) => {
 
   async function turGoster() {
     tur = a.turlar[no];
+    if (TEST_MODU) secenekler.dataset.hedef = tur.eksik.id;
     yanlis = 0; kilit = true;
     secenekler.replaceChildren();
     perde.classList.remove('ing-kapali');
-    const yuvalar = tur.gosterilen.map((w) => {
-      const yuva = h('span.ing-raf-yuva', { 'data-kelime': w.id }, kelimeResmi(w));
-      return yuva;
-    });
+    const yuvalar = tur.gosterilen.map(rafGozu);
     raf.replaceChildren(...yuvalar);
     if (!(await y.dur(350))) return;
     // Polly raftakileri tek tek sayar
@@ -53,7 +59,7 @@ export const eksikKur: AdimKurucu<'eksik'> = (b, a) => {
       return d;
     }));
     kilit = false;
-    ipucuKur(() => (yanlis >= 2 ? secenekler.querySelector(`[data-kelime="${tur.eksik.id}"]`) : null), 5000);
+    ipucuKur(() => secenekler.querySelector(`[data-kelime="${tur.eksik.id}"]`), 5000, () => { yanlis ||= 1; });
   }
 
   async function sec(id: string, d: HTMLButtonElement) {
@@ -67,8 +73,11 @@ export const eksikKur: AdimKurucu<'eksik'> = (b, a) => {
       const rafta = raf.querySelector<HTMLElement>(`[data-kelime="${id}"] .ing-resim`);
       const w = tur.gosterilen.find((x) => x.id === id);
       void ziplat(rafta, w);
-      if (!(await y.soyle(`en/w-${id}`, 'en/g-whats-missing'))) return;
+      if (!(await y.soyle(`en/w-${id}`))) return;
+      if (yanlis >= 2) secenekler.querySelector(`[data-kelime="${tur.eksik.id}"]`)?.classList.add('ing-parla');
       kilit = false;
+      // soru yinelenirken kart açık: çocuk doğruyu hemen seçebilir (23 Aralık)
+      void y.soyle('en/g-whats-missing');
       return;
     }
     kilit = true;
@@ -86,6 +95,8 @@ export const eksikKur: AdimKurucu<'eksik'> = (b, a) => {
 
   b.tekrarla(() => { if (!kilit) void y.soyle('en/g-whats-missing'); });
   void (async () => {
+    // giriş sözü boş rafın değil, dolu rafın önünde söylenir
+    raf.replaceChildren(...a.turlar[0].gosterilen.map(rafGozu));
     if (b.ilkKez('eksik') && !(await y.soyle('tr/c-eksik-giris'))) return;
     void turGoster();
   })();

@@ -3,16 +3,15 @@
  * - Gece: dünyanın üstünde sıcak lacivert karanlık (hiç tam siyah değil). Ortasında yumuşak kenarlı bir ışık deliği
  *   (fener). Delik yalnız transform ile kayar (her karede yerleşim okunmaz); yarıçapı nadiren değişir.
  * - Huzme: fenerin ışığı (ekranın altından ışık lekesine uzanan soluk koni); yalnız transform.
- * - GecePencere: arka plan resmindeki yuvarlak pencerenin camına gece göğü, ay, yıldızlar ve karşı apartman
- *   (Can'ın ışıklı penceresi) çizer; karanlığın üstündedir (kendisi zaten gece renginde).
+ * - GecePencere: arka plan resmindeki yuvarlak pencerenin camına gece göğünü ve karşı apartmanı (Zıpzıp'ın ışıklı
+ *   penceresi) koyar; karanlığın üstündedir (kendisi zaten gece renginde).
  * - Balonlar: karakterlerin konuşma balonları ekran katmanında (karanlığın altında kalmasın).
  */
 import { h, sure } from '../../src/ui/dom';
-import { adres } from './gorsel';
-import { APARTMAN_SVG } from './elektrik-cizim';
+import { elAdres } from './elektrik-cizim';
 
 /** Arka plan resmi (1024×1024) içindeki pencere: camın merkezi ve yarıçapı, perdelerin iç kenarları */
-export const PENCERE = { x: 264, y: 244, r: 158 };
+export const PENCERE = { x: 264, y: 244, r: 168 };
 
 export class Gece {
   readonly el: HTMLElement;
@@ -37,12 +36,21 @@ export class Gece {
     this.el = h('div.el-gece', { 'aria-hidden': 'true' }, this.maske, this.ayEl, this.huzmeEl);
   }
 
-  /** Dünyanın ölçüsü (kurulumda bir kez) */
+  /** Dünyanın ölçüsü (kurulumda ve ekran boyutu değişince) */
   olcu(W: number, H: number) {
+    if (this.W > 1 && this.H > 1) {
+      const rx = W / this.W;
+      const ry = H / this.H;
+      this.x *= rx;
+      this.y *= ry;
+      this.hx *= rx;
+      this.hy *= ry;
+    } else {
+      this.x = this.hx = W / 2;
+      this.y = this.hy = H / 2;
+    }
     this.W = W;
     this.H = H;
-    this.x = this.hx = W / 2;
-    this.y = this.hy = H / 2;
     this.uygula();
   }
 
@@ -130,60 +138,55 @@ export class Gece {
   }
 }
 
+/** Karşı apartman (1000x900 tuval) camın kutusunda: genişliği ve sol, üst payı (camın eni 1) */
+const BINA = { w: 1.25, sol: -0.1, ust: 0.36 };
+const DOST_POZ = import.meta.glob<string>('../../assets/macera/dogumgunu/zipzip-{dur,saskin,sevin}.webp', { eager: true, query: '?url', import: 'default' });
+const CAM = import.meta.glob<string>('../../assets/macera14/oda*-cam.webp', { eager: true, query: '?url', import: 'default' });
+/** Zıpzıp'ın penceresi: sağ bloğun üst sırasındaki soldaki pencere (apartman tuvalinde) */
+const DOST_CAM = { x: 522, y: 153, w: 153, h: 178 };
+
 /**
- * Pencerenin camındaki gece (arka plan resminin koordinatlarında çizilir; kutusu resmin sahnedeki yerine oturur):
- * gök, ay, yıldızlar, karşı apartman ve Can'ın ışıklı penceresi (Can: parti/can küçük). Komşuların pencereleri
- * ışıklar gelince yanar (.komsu).
+ * Pencerenin camındaki gece (kutusu arka plan resminin sahnedeki yerine oturur): gök, karşı apartman, Zıpzıp'ın ışıklı
+ * penceresi ve camın çıtası. Komşuların pencereleri ışıklar gelince yanar (.el-komsu).
  */
 export class GecePencere {
   readonly el: HTMLElement;
-  readonly can: HTMLElement;
-  readonly canFener: HTMLElement;
+  readonly dost: HTMLElement;
+  readonly dostFener: HTMLElement;
   readonly bizimIsik: HTMLElement;
   constructor() {
     const { x, y, r } = PENCERE;
-    const canUrl = adres('parti/can');
-    // cam: yuvarlak; soldaki ve sağdaki toplanmış perdelerin iç kenarları camı biraz örter (kırpılır)
-    const kirp = `<clipPath id="el-cam-kirp"><path d="M${x} ${y - r}A${r} ${r} 0 1 1 ${x - 0.01} ${y - r}Z"/></clipPath>
-<clipPath id="el-cam-perde"><path d="M196 60Q150 150 108 232Q100 300 120 420H420Q432 300 424 232Q384 150 334 60Z"/></clipPath>`;
-    const bina = `<g transform="translate(${x - r} ${y - r + 40}) scale(${(2 * r) / 300})">${APARTMAN_SVG.replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '')}</g>`;
-    const yildizlar = [
-      [180, 150], [236, 120], [330, 140], [372, 196], [210, 206], [300, 104], [160, 236],
-    ]
-      .map(([sx, sy], i) => `<g class="el-yildiz" style="--i:${i}"><path d="M${sx} ${sy - 7}L${sx + 2} ${sy - 2}L${sx + 7} ${sy}L${sx + 2} ${sy + 2}L${sx} ${sy + 7}L${sx - 2} ${sy + 2}L${sx - 7} ${sy}L${sx - 2} ${sy - 2}Z" fill="#fff6c8"/></g>`)
-      .join('');
-    // Can'ın penceresi: sağdaki binada (resim koordinatı)
-    const cx = x + r * 0.42;
-    const cy = y + r * 0.2;
-    this.el = h('div.el-pencere', {
-      'data-el': 'pencere',
-      html: `<svg viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" preserveAspectRatio="none">
-<defs>${kirp}<linearGradient id="el-gok" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b2260"/><stop offset="1" stop-color="#3a3f8f"/></linearGradient>
-<radialGradient id="el-ay-g" cx=".5" cy=".5" r=".5"><stop offset=".55" stop-color="#fff7d6" stop-opacity=".55"/><stop offset="1" stop-color="#fff7d6" stop-opacity="0"/></radialGradient></defs>
-<g clip-path="url(#el-cam-kirp)"><g clip-path="url(#el-cam-perde)">
-<rect x="${x - r}" y="${y - r}" width="${2 * r}" height="${2 * r}" fill="url(#el-gok)"/>
-${yildizlar}
-<circle cx="${x - r * 0.42}" cy="${y - r * 0.45}" r="46" fill="url(#el-ay-g)"/>
-<path d="M${x - r * 0.42 + 6} ${y - r * 0.45 - 26}A26 26 0 1 0 ${x - r * 0.42 + 22} ${y - r * 0.45 + 14}A20 20 0 1 1 ${x - r * 0.42 + 6} ${y - r * 0.45 - 26}Z" fill="#ffe9a0" stroke="#3a1210" stroke-width="4"/>
-${bina}
-<g class="el-komsu"><rect x="${x - r * 0.72}" y="${y + r * 0.18}" width="22" height="26" rx="3" fill="#ffd97a"/><rect x="${x + r * 0.02}" y="${y + r * 0.52}" width="22" height="26" rx="3" fill="#ffd97a"/><rect x="${x + r * 0.7}" y="${y + r * 0.1}" width="22" height="26" rx="3" fill="#ffd97a"/></g>
-</g></g>
-<g stroke="#3a1210" stroke-width="5"><rect x="${x - 9}" y="${y - r}" width="18" height="${2 * r}" fill="#6b2c24"/><rect x="${x - r}" y="${y - 12}" width="${2 * r}" height="18" fill="#6b2c24"/></g>
-</svg>`,
-    });
-    // Can'ın penceresi (ayrı eleman: yanıp söner, Can içinde)
-    this.canFener = h('i.el-can-fener');
-    this.can = h(
-      'div.el-can-pencere',
-      { style: `--cx:${((cx / 1024) * 100).toFixed(2)}%;--cy:${((cy / 1024) * 100).toFixed(2)}%`, 'data-el': 'can' },
-      h('i.el-can-isik'),
-      canUrl ? h('img.el-can', { src: canUrl, alt: 'Can', draggable: 'false' }) : h('i.el-can'),
-      this.canFener,
-      h('i.el-can-cerceve'),
+    const yuzde = (n: number) => `${((n / 1024) * 100).toFixed(2)}%`;
+    const pay = (n: number) => `${(n * 100).toFixed(2)}%`;
+    const resim = (ad: string, sinif: string) => h(`img.${sinif}` as 'img', { src: elAdres(ad), alt: '', draggable: 'false' });
+    const binaKutu = `left:${pay(BINA.sol)};top:${pay(BINA.ust)};width:${pay(BINA.w)}`;
+    const bina = resim('apartman', 'el-bina');
+    const komsu = resim('apartman-isik', 'el-bina.el-komsu');
+    bina.style.cssText = komsu.style.cssText = binaKutu;
+    const cam = h('div.el-cam', { style: `left:${yuzde(x - r)};top:${yuzde(y - r)};width:${yuzde(2 * r)};height:${yuzde(2 * r)}` }, resim('gece-gok', 'el-gok'), bina, komsu);
+    // Zıpzıp'ın penceresi (ayrı eleman: yanıp söner, Zıpzıp içinde)
+    this.dostFener = h('i.el-dost-fener');
+    const k = BINA.w / 1000;
+    this.dost = h(
+      'div.el-dost-pencere',
+      { style: `left:${pay(BINA.sol + DOST_CAM.x * k)};top:${pay(BINA.ust + DOST_CAM.y * k)};width:${pay(DOST_CAM.w * k)};height:${pay(DOST_CAM.h * k)}`, 'data-el': 'dost' },
+      h('i.el-dost-isik', { style: `background-image:url('${elAdres('apartman-isik')}')` }),
+      h(
+        'div.el-dost',
+        { role: 'img', 'aria-label': 'Zıpzıp' },
+        ...(['dur', 'saskin', 'sevin'] as const).map((poz) => h(`img.el-dost-${poz}` as 'img', { src: DOST_POZ[`../../assets/macera/dogumgunu/zipzip-${poz}.webp`] ?? '', alt: '', draggable: 'false' })),
+      ),
+      this.dostFener,
     );
+    cam.append(this.dost);
+    this.el = h('div.el-pencere', { 'data-el': 'pencere' }, cam);
     // bizim fenerin cama düşen ışığı (alkışla yanıp söner)
     this.bizimIsik = h('i.el-bizim-isik', { style: `--cx:${((x / 1024) * 100).toFixed(2)}%;--cy:${((y / 1024) * 100).toFixed(2)}%` });
-    this.el.append(this.can, this.bizimIsik);
+    this.el.append(this.bizimIsik);
+  }
+  /** Camların biçimi oda çiziminden kesildi: gece yalnız camlarda görünür; perde, çerçeve ve çıta odanın kendi çizimidir */
+  camBicimi(oda: 'oda' | 'oda-genis' | 'oda-dikey') {
+    this.el.style.setProperty('--cam', `url("${CAM[`../../assets/macera14/${oda}-cam.webp`]}")`);
   }
   /** Resmin sahnedeki kutusu (dünya %: sol, üst, genişlik, yükseklik) */
   yerlestir(sol: number, ust: number, w: number, hh: number) {

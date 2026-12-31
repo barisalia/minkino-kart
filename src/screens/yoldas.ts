@@ -39,7 +39,20 @@ export function minoYoldas(): Yoldas {
   let bakZaman = 0;
   let bosZaman = 0;
   let sonDokunma = 0;
+  let tepkiZaman = 0;
   let kapandi = false;
+
+  function tepkiVurgu(sinif: 'yoldas-sevinc' | 'yoldas-komik', ms = 950) {
+    clearTimeout(tepkiZaman);
+    el.classList.remove('yoldas-sevinc', 'yoldas-komik');
+    void el.offsetWidth;
+    el.classList.add(sinif);
+    el.dataset.tepki = sinif === 'yoldas-sevinc' ? 'sevinc' : 'komik';
+    tepkiZaman = window.setTimeout(() => {
+      el.classList.remove('yoldas-sevinc', 'yoldas-komik');
+      delete el.dataset.tepki;
+    }, ms);
+  }
 
   function bakNokta(x: number, ms = 1400) {
     const r = mino.el.getBoundingClientRect();
@@ -94,6 +107,7 @@ export function minoYoldas(): Yoldas {
     el,
     mino,
     sevin(buyuk = false) {
+      tepkiVurgu('yoldas-sevinc', buyuk ? 1800 : 1000);
       if (buyuk && !az) {
         mino.tepki('dans', 2.2);
         return;
@@ -115,7 +129,8 @@ export function minoYoldas(): Yoldas {
     komikTepki(yanlisKart, tur) {
       const r = yanlisKart.getBoundingClientRect();
       bakNokta(r.left + r.width / 2, 1600);
-      const t: Tepki = az ? 'hayir' : (['hapsu', 'sersem', 'sasir'] as const)[tur % 3];
+      tepkiVurgu('yoldas-komik', 900);
+      const t: Tepki = az ? 'hayir' : (['hapsu', 'hayir', 'sasir'] as const)[tur % 3];
       mino.tepki(t);
       bosta();
       // hapşırık anında kart savrulur; ötekilerde hemen
@@ -133,6 +148,7 @@ export function minoYoldas(): Yoldas {
       kapandi = true;
       clearTimeout(bakZaman);
       clearTimeout(bosZaman);
+      clearTimeout(tepkiZaman);
       mino.kapat();
     },
   };

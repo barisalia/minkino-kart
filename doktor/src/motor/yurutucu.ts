@@ -5,7 +5,7 @@ import '../stil.css';
 import '../once-kuzu/once-kuzu.css';
 import type { HazirDizi } from '../../../src/audio/dudak-mantik';
 import { TEST_MODU } from '../../../src/ui/dom';
-import { IKON } from '../../../src/ui/ikonlar';
+import { GERI_DUGMESI, YENIDEN_DUGMESI } from '../vaka-kit/dugme';
 import { anaMenuyeDon } from '../../../src/uygulama';
 import { agizDizisi, agizKaresi, sesVarMi } from '../once-kuzu/agiz';
 import { kareSec, kirpiyorMu, type Dizi } from '../once-kuzu/diziler';
@@ -96,7 +96,7 @@ export interface Secenek {
 /** Çizimler gelmeden sahne açılmaz ve ekrana hiçbir şey çizilmez: yalnız geri düğmesi. */
 export function eksikGoster(kok: HTMLElement, ad: string, eksik: readonly string[]) {
   const geri = dugme('dk-geri', 'Geri');
-  geri.innerHTML = IKON.geri;
+  geri.innerHTML = GERI_DUGMESI;
   geri.addEventListener('click', () => anaMenuyeDon());
   kok.dataset.sahne = ad;
   kok.dataset.durum = 'eksik';
@@ -109,7 +109,7 @@ export function sahneyiBaslat<O extends string>(kok: HTMLElement, t: SahneTanimi
   const eksik = eksikCizimler(t);
   if (eksik.length) { eksikGoster(kok, t.ad, eksik); secenek.hazir?.(); return; }
   const geri = dugme('dk-geri', 'Geri');
-  geri.innerHTML = IKON.geri;
+  geri.innerHTML = GERI_DUGMESI;
   geri.addEventListener('click', () => anaMenuyeDon());
   kok.dataset.sahne = t.ad;
   kok.dataset.durum = 'yukleniyor';
@@ -154,7 +154,7 @@ function calistir<O extends string>(kok: HTMLElement, geri: HTMLElement, t: Sahn
     (k.yakin ? yakinIc : kamera).append(r);
   }
   const tekrar = dugme('dk-tekrar', 'Yeniden oyna');
-  tekrar.innerHTML = IKON.tekrar; tekrar.hidden = true;
+  tekrar.innerHTML = YENIDEN_DUGMESI; tekrar.hidden = true;
   tekrar.addEventListener('click', () => location.reload());
   sahne.append(kamera, yakin, ust);
   kok.append(sahne, geri, tekrar);

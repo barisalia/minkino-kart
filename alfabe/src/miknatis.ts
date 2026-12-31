@@ -1,16 +1,21 @@
 import { dersKaydiniOku, dersKaydiniYaz } from './ders-kaydi';
 import type dersler from './harfler.json';
 import { oyunSesi } from './oyun-sesi';
-import { cerenSustur } from './konusma-dersi';
+import { cerenKaydiVar, cerenSustur } from './konusma-dersi';
+import { heceKaydi } from './sozcuk-kaynagi';
 import { kelimeResmi } from './kelime-resmi';
+import { ISARET } from '../../src/ui/ortak-dugme';
 import { bosBekleyici } from './bos-bekle';
 import { gunlukYanlis } from './gunluk';
 import { An, canlanmaCizimi, canlanmaKareleri, isikSac, kabaGore } from './canlanma';
 import { oltaAcik, oltaCizimi } from './h14-cizimler';
 import { resmiCanlandir } from './kesfet-canlanma';
 import { bitisKutla, cerenSevinsin } from './cila';
-import { sozcukKareleri } from './a1-kareler';
+import { efektKareleri, sozcukKareleri } from './a1-kareler';
+import { tamDers } from './yas-grubu';
+import { golEkleri, karistir, yerDegistir } from './miknatis-ikinci';
 import './miknatis.css';
+import './miknatis-olta.css';
 
 type Ders = typeof dersler[number];
 type Oku = (id:string, bitti?:()=>void, oynarken?:(saniye:number)=>void) => void;
@@ -22,47 +27,46 @@ function nesne<K extends keyof HTMLElementTagNameMap>(tur: K, sinif: string, met
   return oge;
 }
 
-function karistir(parcalar: string[]) {
-  const sonuc = [...parcalar];
-  for (let i = sonuc.length - 1; i > 0; i--) {
-    const n = Math.floor(Math.random() * (i + 1));
-    [sonuc[i], sonuc[n]] = [sonuc[n], sonuc[i]];
-  }
-  return sonuc;
-}
-
 function oltaAnlatildi() {
   try { if (sessionStorage.getItem('minkino-olta-anlatildi')) return true; sessionStorage.setItem('minkino-olta-anlatildi', '1'); } catch { /* depolama kapalı */ }
   return false;
 }
 
-export function miknatisKur(container: HTMLElement, ders: Ders, play: Oku, next: () => void, sonDugme='Albüm kartımı gör'): () => void {
+/**
+ * ikinci: yeni turun sözcüğü (miknatis-ikinci.ts; harf Mıknatıslar'ı bir kez bitirince). Harf harf kurulur; Ceren'in
+ * kayıtları mik-hedef-2-<harf>, mik-birlesti-2-<harf>.
+ */
+export function miknatisKur(container: HTMLElement, ders: Ders, play: Oku, next: () => void, sonDugme='Haritaya dön', ikinci?: string): () => void {
   const sakin = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const heceli = (ders.word.match(/[aeıioöuü]/g) ?? []).length > 1;
-  const parcalar = heceli ? ders.units : [...ders.word];
+  const sozcuk = ikinci ?? ders.word, sesEki = ikinci ? '2-' : '';
+  const heceli = !ikinci && (ders.word.match(/[aeıioöuü]/g) ?? []).length > 1;
+  const parcalar = heceli ? ders.units : [...sozcuk];
   const kayitAnahtari = 'minkino-miknatis-' + ders.id;
   function parcaSesi(parca: string) {
     const kod = [...parca].map(h => h.codePointAt(0)!.toString(16)).join('-');
     if (heceli && (parca === 'ör' || parca === 'dek')) return 'tren-parca-' + kod;
-    // Tek ünlü, “ılık”ta kendi başına hece; “kış”ta bir harftir.
-    return (heceli && parca.length === 1 ? 'mik-hece-' : 'mik-parca-') + kod;
+    const kendi = 'mik-parca-' + kod;
+    // Kendi kaydı olmayan hece (yıl, dız, ro, bot…) Hece Panosu'nun kaydıyla okunur.
+    return heceli && !cerenKaydiVar(kendi) ? heceKaydi(parca) ?? kendi : kendi;
   }
   const ekran = nesne('section', 'mik-ders');
   // Paket Harf-H14 (h14-cizimler.ts): çizimler gelince Mıknatıslı Olta. Parçalar gölette yüzen balıkların üstündedir;
   // doğru balığa dokununca olta iner, balığı tutar, parça yerine uçar. Ders, sesler ve kayıt aynı; yalnız görünüş ve an.
   const olta = oltaAcik();
-  if (olta) ekran.classList.add('mik-olta');
+  const ileri = tamDers && olta;
+  if (ileri) ekran.classList.add('mik-secim');
+  if (olta) ekran.classList.add('mik-olta', ...(heceli ? ['mik-hece'] : []));
   const resimOge = (sinif: string, src: string) => { const r = nesne('img', sinif) as HTMLImageElement; r.src = src; r.alt = ''; r.draggable = false; r.setAttribute('aria-hidden', 'true'); return r; };
   const baslik = nesne('h1', 'mik-baslik', 'Mıknatısları birleştir');
   const ornek = nesne('div', 'mik-ornek');
-  const tekrar = nesne('button', 'mik-sozcuk', ders.word);
+  const tekrar = nesne('button', 'mik-sozcuk', sozcuk);
   tekrar.type = 'button';
-  tekrar.setAttribute('aria-label', ders.word + ' kelimesini ve yönergeyi dinle');
+  tekrar.setAttribute('aria-label', sozcuk + ' kelimesini ve ne yapacağını dinle');
   const simge = nesne('span','mik-ses');
   simge.setAttribute('aria-hidden','true');
-  simge.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4zM17 9q3 3 0 6M20 6q6 6 0 12"/></svg>';
+  simge.innerHTML=ISARET.dinle;
   tekrar.prepend(simge);
-  const cizim = kelimeResmi(ders.word);
+  const cizim = kelimeResmi(sozcuk);
   if (cizim) {
     const kucukResim = document.createElement('img');
     kucukResim.className = 'mik-ipucu-resim';
@@ -81,7 +85,7 @@ export function miknatisKur(container: HTMLElement, ders: Ders, play: Oku, next:
     yuva.setAttribute('aria-label', (i + 1) + '. yer: ' + parca);
     return yuva;
   });
-  const kelime = nesne('strong', 'mik-kelime', ders.word);
+  const kelime = nesne('strong', 'mik-kelime', sozcuk);
   kelime.hidden = true;
   const odul = nesne('div', 'mik-odul');
   odul.hidden = true;
@@ -90,14 +94,13 @@ export function miknatisKur(container: HTMLElement, ders: Ders, play: Oku, next:
   levha.append(...yuvalar, odul, kelime);
   const tepsi = nesne('div', 'mik-tepsi');
   const oltaResmi = olta ? resimOge('mik-olta-resmi', oltaCizimi('olta')) : undefined;
-  if (olta) tepsi.append(resimOge('mik-gol-resmi', oltaCizimi('gol')));
   const durum = nesne('p', 'mik-yon');
   durum.setAttribute('role', 'status');
-  const bitir = nesne('button', 'mik-bitir', sonDugme);
+  const bitir = nesne('button', 'mik-bitir od-genis', sonDugme);
   bitir.type = 'button';
   bitir.hidden = true;
   ekran.append(baslik, ornek, levha, tepsi, durum, bitir);
-  if (oltaResmi) ekran.append(oltaResmi);
+  if (oltaResmi) { ekran.prepend(resimOge('mik-gol-resmi', oltaCizimi('gol'))); ekran.append(oltaResmi); }
   container.replaceChildren(ekran);
 
   let sira = 0;
@@ -112,27 +115,25 @@ export function miknatisKur(container: HTMLElement, ders: Ders, play: Oku, next:
   function kenetlen(yuva: HTMLElement, i: number) {
     if (sakin || kapali) return;
     const r = kabaGore(levha, yuva);
-    isikSac(an, levha, i ? r.x - 2 : r.cx, r.cy, { adet: 5, uzaklik: r.h * .62, boy: r.h * .34, renk: '#ffd257',
+    isikSac(an, levha, i ? r.x - 2 : r.cx, r.cy, { uzaklik: r.h * .62, boy: r.h * .34,
       kareler: canlanmaKareleri('miknatis/kivilcim', 3), sure: 480 });
     an.hareket(yuva, [{ transform: 'scale(1)' }, { transform: 'scale(1.1,.92)', offset: .35 }, { transform: 'scale(1)' }], { duration: 220, easing: 'ease-out' });
   }
   // Birleşme anı (H7): sözcük tamamlanınca harflerin etrafında ışık halkası açılır, ışıklar saçılır.
   function birlesmeHalkasi() {
     if (sakin || kapali) return;
-    const r = kabaGore(levha, kelime), w = Math.max(r.w * 1.7, r.h * 3.2), h = w / 2;
-    const cizim = canlanmaCizimi('miknatis/birlesme-halkasi');
-    const halkalar = cizim ? [0] : [0, 150];
-    for (const gecikme of halkalar) {
-      const halka = an.ekle(levha, document.createElement(cizim ? 'img' : 'i'));
-      halka.className = 'mik-halka' + (cizim ? ' mik-halka-astra' : '');
-      halka.setAttribute('aria-hidden', 'true');
-      if (halka instanceof HTMLImageElement) { halka.src = cizim!; halka.alt = ''; halka.draggable = false; }
+    // Halka: varsa kendi çizimi, yoksa Keşfet'in çizilmiş ses halkası. Levhanın içinde, sözcüğün arkasında açılır.
+    const r = kabaGore(levha, kelime), cizim = canlanmaCizimi('miknatis/birlesme-halkasi') ?? efektKareleri('dalga')?.[1];
+    if (cizim) {
+      const w = Math.min(Math.max(r.w * 1.7, r.h * 3.2), levha.clientWidth), h = Math.min(w, levha.clientHeight);
+      const halka = an.ekle(levha, document.createElement('img'));
+      halka.className = 'mik-halka'; halka.setAttribute('aria-hidden', 'true'); halka.src = cizim; halka.alt = ''; halka.draggable = false;
       Object.assign(halka.style, { left: r.cx - w / 2 + 'px', top: r.cy - h / 2 + 'px', width: w + 'px', height: h + 'px' });
       an.hareket(halka, [{ transform: 'scale(.45)', opacity: 0 }, { transform: 'scale(.95)', opacity: 1, offset: .3 },
-        { transform: 'scale(1.04)', opacity: 1, offset: cizim ? .7 : .45 }, { transform: 'scale(1.18)', opacity: 0 }],
-        { duration: cizim ? 1100 : 820, delay: gecikme, easing: 'ease-out', fill: 'forwards' }).finished.then(() => an.kaldir(halka), () => {});
+        { transform: 'scale(1)', opacity: 1, offset: .7 }, { transform: 'scale(1)', opacity: 0 }],
+        { duration: 1100, easing: 'ease-out', fill: 'forwards' }).finished.then(() => an.kaldir(halka), () => {});
     }
-    isikSac(an, levha, r.cx, r.cy, { adet: 9, uzaklik: r.w * .78, boy: r.h * .36, renk: '#ffd257' });
+    isikSac(an, levha, r.cx, r.cy, { uzaklik: r.w * .78, boy: r.h * .36 });
     an.sonra(170, () => oyunSesi('parilti'));
   }
   /** Olta balığın üstüne iner. Tutarsa balık oltayla kalkar; tutmazsa (yanlış balık) balık silkinip suya kaçar. */
@@ -140,7 +141,7 @@ export function miknatisKur(container: HTMLElement, ders: Ders, play: Oku, next:
     if (!oltaResmi || kapali) return;
     const e = ekran.getBoundingClientRect(), b = balik.getBoundingClientRect(), o = oltaResmi.getBoundingClientRect();
     // olta resmi 400 × 700; mıknatıs ucunun ortası (200, 640)
-    const x = b.left + b.width * .42 - e.left - o.width * .5, y = b.top + b.height * .2 - e.top - o.height * (640 / 700);
+    const x = b.left + b.width * (balik.style.getPropertyValue('--yuz-yon') === '-1' ? .57 : .43) - e.left - o.width * .5, y = b.top + b.height * .24 - e.top - o.height * (640 / 700);
     oltaResmi.getAnimations().forEach(a => a.cancel());
     oltaResmi.style.left = x + 'px';
     if (sakin) return;
@@ -154,16 +155,27 @@ export function miknatisKur(container: HTMLElement, ders: Ders, play: Oku, next:
     ], { duration: tutar ? 900 : 760, easing: 'ease-in-out' });
     hareketler.add(h);
     void h.finished.then(() => hareketler.delete(h), () => hareketler.delete(h));
-    if (tutar) balik.classList.add('mik-tutuldu');
+    if (tutar) {
+      balik.classList.add('mik-tutuldu');
+      const t = tepsi.getBoundingClientRect();
+      an.sonra(330, () => sicrat(b.left + b.width / 2 - t.left, b.top + b.height * .72 - t.top));
+    }
   }
-  /** Sözcük kurulunca gölde su sıçrar (iki kare) ve resim sudan çıkar. */
-  function suSicrat() {
-    if (!olta || sakin || kapali) return;
+  /** Suyun bir noktasında iki karelik sıçrama. */
+  function sicrat(x: number, y: number) {
+    if (sakin || kapali) return;
     const s = an.ekle(tepsi, resimOge('mik-sicrama', oltaCizimi('sicrama-0'))) as HTMLImageElement;
-    an.sonra(140, () => { s.src = oltaCizimi('sicrama-1'); });
-    an.sonra(520, () => an.kaldir(s));
+    Object.assign(s.style, { left: x + 'px', top: y + 'px' });
+    an.sonra(130, () => { s.src = oltaCizimi('sicrama-1'); });
+    an.sonra(420, () => { s.src = oltaCizimi('sicrama-0'); });
+    an.sonra(560, () => an.kaldir(s));
+  }
+  /** Sözcük kurulunca gölde su sıçrar ve resim sudan çıkar, kendi hareketiyle canlanır. */
+  function suSicrat() {
+    if (!olta || kapali) return;
+    sicrat(tepsi.clientWidth / 2, tepsi.clientHeight * .86);
     // sözcüğün resmi sudan yükselir ve gölün üstünde kalır (levhadaki küçük ödül resmi yerine)
-    if (cizim) { const r = an.ekle(tepsi, resimOge('mik-gol-odul', cizim)); r.getBoundingClientRect(); r.classList.add('mik-cikti'); }
+    if (cizim) { const r = an.ekle(tepsi, resimOge('mik-gol-odul', cizim)); r.getBoundingClientRect(); r.classList.add('mik-cikti'); an.sonra(950, () => resmiCanlandir(r, sozcuk, true, ikinci ? undefined : sozcukKareleri(ders.id))); }
   }
   let zaman = 0;
   let hayalet: HTMLElement | undefined;
@@ -174,14 +186,28 @@ export function miknatisKur(container: HTMLElement, ders: Ders, play: Oku, next:
   const vazgec=()=>tutusuBirak?.();
   window.addEventListener('resize',vazgec,iptal);
   document.addEventListener('pointerdown',e=>{if(!e.isPrimary)vazgec();},{...iptal,capture:true});
-  const serbest = () => !kapali && sira < parcalar.length;
+  const serbest = () => !tepsi.inert && !kapali && sira < parcalar.length;
   // Çocuk bir süre hiçbir parçaya dokunmazsa Ceren sıradakini yeniden söyler; ikincisinde doğru taş ışır.
-  const bos = bosBekleyici(kacinci => {
+  const bos = bosBekleyici(() => {
     if (!serbest() || aktifParmak !== undefined) return;
-    if (kacinci === 2) for (const tas of dugmeler) tas.classList.toggle('mik-ipucu', !tas.disabled && tas.dataset.parca === parcalar[sira]);
     sesiKes();
-    play(sira ? parcaSesi(parcalar[sira]) : 'mik-hedef-' + ders.id, bosKur);
+    play(sira ? parcaSesi(parcalar[sira]) : 'mik-hedef-' + sesEki + ders.id, bosKur);
+  }, undefined, () => {
+    // 5 sn sessizlik: sıradaki taş zıplayarak kendini gösterir.
+    if (!serbest() || aktifParmak !== undefined) return;
+    ipucuGoster();
+    const tas = dugmeler.find(t => !t.disabled && t.dataset.parca === parcalar[sira]);
+    if (tas) return { nereden: tas, nereye: yuvalar[sira] };
   });
+  function ipucuGoster() {
+    for (const tas of dugmeler) {
+      const bu = !tas.disabled && tas.dataset.parca === parcalar[sira];
+      tas.classList.toggle('mik-ipucu', bu);
+      if (bu && !sakin) an.hareket(tas, [{ translate: '0 0' }, { translate: '0 -14px', offset: .3 }, { translate: '0 0', offset: .5 }, { translate: '0 -9px', offset: .72 }, { translate: '0 0' }], { duration: 900, easing: 'ease-in-out' });
+    }
+  }
+  // İşin nedeni görünür: resmin rengi kaçmıştır, her doğru parçayla biraz geri gelir, sözcük bitince tam renklenir.
+  function rengiGetir() { ekran.style.setProperty('--mik-renk-orani', (sira / parcalar.length).toFixed(3)); }
   const bosKur = () => { if (serbest() && aktifParmak === undefined) bos.kur(); };
   const bekleyenSesler:{ses:string;yuva:HTMLElement}[]=[];
   let sesSirasi=0, parcaOkunuyor=false;
@@ -218,6 +244,7 @@ export function miknatisKur(container: HTMLElement, ders: Ders, play: Oku, next:
   }
 
   function yuvayiGoster() {
+    rengiGetir();
     yuvalar.forEach((y, i) => {
       y.classList.toggle('mik-sirada', i === sira);
       if (i === sira) y.setAttribute('aria-current', 'step');
@@ -235,8 +262,6 @@ export function miknatisKur(container: HTMLElement, ders: Ders, play: Oku, next:
   function tamamla() {
     if (kapali) return;
     levha.classList.add('mik-birlesik');
-    // Sözcük birleşince resmi canlanır: Keşfet'in hareket kareleri (Paket Harf-A1/A1-ek) varsa onlarla, yoksa sözcüğün hareketiyle.
-    resmiCanlandir(ekran.querySelector('.mik-ipucu-resim'), ders.word, true, sozcukKareleri(ders.id));
     // Ceren sevinir (cila mıknatıs sesinde Ceren'i atlar: her taşta değil, sözcük bitince), levhada kutlama.
     cerenSevinsin();
     if (!sakin) window.setTimeout(() => { if (!kapali) bitisKutla(levha); }, 520);
@@ -260,17 +285,23 @@ export function miknatisKur(container: HTMLElement, ders: Ders, play: Oku, next:
         }
       }
       levha.classList.add('mik-okundu');
-      odul.hidden = !cizim;
-      ornek.style.visibility = 'hidden';
+      // Sonuç çocuğun uğraştığı resmin kendisidir (14 Aralık: ayrı küçük ödül resmi levhanın üstünde kesiliyordu): rengi
+      // gelen resim yerinde büyür ve kendi hareketiyle canlanır.
+      if (olta) { odul.hidden = !cizim; ornek.style.visibility = 'hidden'; }
+      else {
+        const resim = ekran.querySelector<HTMLElement>('.mik-ipucu-resim');
+        resmiCanlandir(resim, sozcuk, true, (ikinci ? undefined : sozcukKareleri(ders.id)));
+        if (resim && !sakin) { const r = kabaGore(ornek, resim); isikSac(an, ornek, r.cx, r.cy, { uzaklik: r.w * .7, boy: Math.max(22, r.h * .2) }); }
+      }
       oyunSesi('birles');
       birlesmeHalkasi();
       suSicrat();
       // Söylenen sözcük, panoda artık tek bir sözcük olarak duruyor.
       zaman = window.setTimeout(() => {
         for (const yuva of yuvalar) yuva.hidden = true;
-        bitir.hidden = false;
+        bitir.hidden = true; // sözcük okununca ders kendiliğinden ilerler; ikinci bir yazılı düğme yok
         durum.textContent = 'Kelime tamamlandı.';
-        play('mik-birlesti-' + ders.id, () => {
+        play('mik-birlesti-' + sesEki + ders.id, () => {
           if (!kapali && !gecildi) zaman = window.setTimeout(ilerle, 550);
         });
       }, sakin ? 180 : 330);
@@ -278,12 +309,16 @@ export function miknatisKur(container: HTMLElement, ders: Ders, play: Oku, next:
   }
 
   function tasi(dugme: HTMLButtonElement, hedef: HTMLElement, bas?: {x:number; y:number}, gecikme = 0) {
-    const b = dugme.getBoundingClientRect(), h = hedef.getBoundingClientRect();
+    const h = hedef.getBoundingClientRect();
+    // Olta'da parça balığın karnından çıkar: uçan kutu yuvanın boyundadır, balığın değil.
+    const k = dugme.getBoundingClientRect(), karin = dugme.querySelector('.mik-balik-harf')?.getBoundingClientRect();
+    const b = karin ? new DOMRect(karin.left + karin.width / 2 - h.width / 2, karin.top + karin.height / 2 - h.height / 2, h.width, h.height) : k;
     const x = bas ? bas.x - b.width / 2 : b.left;
     const y = bas ? bas.y - b.height / 2 : b.top;
     if (sakin) return;
     const tas = nesne('div', 'mik-ucan', dugme.textContent ?? '');
     tas.style.setProperty('--mik-renk', dugme.style.getPropertyValue('--mik-renk'));
+    if (karin) tas.style.fontSize = getComputedStyle(hedef).fontSize;
     Object.assign(tas.style, {width:b.width+'px',height:b.height+'px',left:x+'px',top:y+'px'});
     tas.setAttribute('aria-hidden','true');
     document.body.append(tas); ucuslar.add(tas);
@@ -307,9 +342,19 @@ export function miknatisKur(container: HTMLElement, ders: Ders, play: Oku, next:
     const beklenen = parcalar[sira];
     if (dugme.dataset.parca !== beklenen) {
       yanlisSayisi++;gunlukYanlis(ders.id);
-      if(yanlisSayisi===2){
-        for(const tas of dugmeler)tas.classList.toggle('mik-ipucu',!tas.disabled && tas.dataset.parca===beklenen);
-      }
+      if (ileri) {
+        const acik = yuzenler();
+        const odak = document.activeElement === dugme;
+        tepsi.inert = true;
+        an.sonra(sakin ? 250 : 460, () => {
+          if (kapali) return;
+          tepsi.append(...yerDegistir(acik, t => t.dataset.parca === beklenen, acik.indexOf(dugme)));
+          tepsi.inert = false;
+          if (odak && document.activeElement === document.body) dugme.focus({preventScroll:true});
+          if (yanlisSayisi >= 2) ipucuGoster();
+          bosKur();
+        });
+      } else if (yanlisSayisi === 2) ipucuGoster();
       const tur = heceli ? 'hecesini' : 'harfini';
       durum.textContent = 'Şimdi ' + beklenen + ' ' + tur + ' bulalım.';
       yuvalar[sira].classList.add('mik-bak');
@@ -329,13 +374,9 @@ export function miknatisKur(container: HTMLElement, ders: Ders, play: Oku, next:
       play(parcaSesi(beklenen), bosKur);
       return;
     }
-    if (yuva !== undefined && yuva !== yuvalar[sira]) {
-      durum.textContent = 'Parçayı ışıklı yere götür.';
-      oyunSesi('geri');
-      sesiKes();
-      play('mik-yer', bosKur);
-      return;
-    }
+    // Doğru parça yanlış yuvaya bırakılırsa geri çevrilmez: parça doğru (ışıklı) yuvaya uçar (denetçi, 26 Kasım: sürükleme
+    // tepkisiz görünüyordu; çocuk parçayı sözcüğün yanına bıraktı, sıra kuralı onu sessizce geri yolluyordu).
+    if (yuva !== undefined && yuva !== yuvalar[sira]) bas = undefined;
     yanlisSayisi=0;
     bos.sifirla();
     for(const tas of dugmeler)tas.classList.remove('mik-ipucu');
@@ -349,10 +390,24 @@ export function miknatisKur(container: HTMLElement, ders: Ders, play: Oku, next:
     an.sonra(sakin ? 0 : bas ? 120 : oltayla ? 600 : 220, () => kenetlen(dolan, yerlesen));
     dolan.classList.add('mik-dolu');
     dolan.classList.remove('mik-bak');
+    const odak = document.activeElement === dugme;
     dugme.disabled = true;
     dugme.classList.add('mik-alindi');
     sira++;
-    dersKaydiniYaz(kayitAnahtari,JSON.stringify({kelime:ders.word,sira}));
+    if (ileri) {
+      tepsi.inert = true;
+      an.sonra(oltayla ? 930 : 300, () => {
+        if (kapali) return;
+        dugme.remove();
+        goluDoldur();
+        if (sira < parcalar.length) {
+          tepsi.inert = false;
+          if (odak && document.activeElement === document.body) yuzenler()[0]?.focus({preventScroll:true});
+          bosKur();
+        }
+      });
+    }
+    dersKaydiniYaz(kayitAnahtari,JSON.stringify({kelime:sozcuk,sira}));
     yuvayiGoster();
     oyunSesi('miknatis');
     if (sira === parcalar.length) {
@@ -364,7 +419,7 @@ export function miknatisKur(container: HTMLElement, ders: Ders, play: Oku, next:
     parcayiDinlet(parcaSesi(beklenen),dolan);
   }
 
-  const dugmeler = karistir(parcalar).map((parca, i) => {
+  function tasKur(parca:string, i:number) {
     const dugme = nesne('button', 'mik-tas', parca);
     dugme.type = 'button';
     dugme.dataset.parca = parca;
@@ -374,6 +429,7 @@ export function miknatisKur(container: HTMLElement, ders: Ders, play: Oku, next:
       dugme.replaceChildren(resimOge('mik-balik', oltaCizimi((['balik-0', 'balik-1', 'balik-2'] as const)[i % 3])), harf);
       dugme.style.setProperty('--yuz-gecikme', (-i * 1.3).toFixed(1) + 's');
       dugme.style.setProperty('--yuz-yon', i % 2 ? '-1' : '1');
+      dugme.style.setProperty('--harf-boy', ['.22', '.22', '.165', '.12', '.095'][Math.min(4, parca.length)]);
     }
     dugme.setAttribute('aria-label', parca + (heceli ? ' hecesini' : ' harfini') + ' yerleştir');
     let bas: {x: number, y: number} | undefined;
@@ -428,14 +484,43 @@ export function miknatisKur(container: HTMLElement, ders: Ders, play: Oku, next:
       suruklendi = false;
     }, iptal);
     return dugme;
-  });
-  tepsi.append(...dugmeler);
+  }
+  const dugmeler = karistir(parcalar).map(tasKur);
+  const ekler = ileri ? golEkleri(parcalar, heceli) : [];
+  const yuzenler = () => [...tepsi.querySelectorAll<HTMLButtonElement>('.mik-tas:not(:disabled)')];
+  function goluDoldur() {
+    if (sira === parcalar.length) {
+      for (const t of yuzenler()) t.remove();
+      return;
+    }
+    const kalan = dugmeler.filter(t => !t.disabled);
+    const tekrarli = parcalar.indexOf(parcalar[sira],sira+1) !== -1;
+    const sayi = sira || tekrarli || parcalar.length === 4 ? 5 : 4;
+    while (kalan.length < sayi && ekler.length) {
+      const ek = tasKur(ekler.pop()!, dugmeler.length);
+      dugmeler.push(ek);
+      kalan.push(ek);
+    }
+    tepsi.append(...karistir(kalan));
+  }
+  if (!ileri) tepsi.append(...dugmeler);
   const ustTekrar = container.closest('main')?.querySelector<HTMLButtonElement>('[data-is="tekrar"]');
+  // İlk sözcük duyulmadan yapılan seri dokunuşlar yönergeyi kesmesin.
+  let ilkSoz = ileri;
+  if (ilkSoz) tepsi.inert = true;
+  function soyleninceAc() {
+    if (!ilkSoz || kapali) return;
+    ilkSoz = false;
+    tepsi.inert = false;
+  }
   function dinlet() {
     if (kapali || sira === parcalar.length) return;
     bos.dur();
     sesiKes();
-    play(sira ? parcaSesi(parcalar[sira]) : 'mik-hedef-' + ders.id, bosKur);
+    const kayit = sira ? parcaSesi(parcalar[sira]) : 'mik-hedef-' + sesEki + ders.id;
+    play(kayit, () => { soyleninceAc(); bosKur(); }, saniye => {
+      if (saniye >= .85) soyleninceAc();
+    });
   }
   tekrar.addEventListener('click', dinlet, iptal);
   ustTekrar?.addEventListener('click', dinlet, iptal);
@@ -443,7 +528,7 @@ export function miknatisKur(container: HTMLElement, ders: Ders, play: Oku, next:
   durum.textContent = 'Parçaya dokun ya da onu ışıklı yere götür.';
   try {
     const kayit = JSON.parse(dersKaydiniOku(kayitAnahtari) || 'null');
-    if (kayit?.kelime === ders.word && Number.isInteger(kayit.sira) && kayit.sira>0 && kayit.sira<=parcalar.length) {
+    if (kayit?.kelime === sozcuk && Number.isInteger(kayit.sira) && kayit.sira>0 && kayit.sira<=parcalar.length) {
       for (; sira<kayit.sira; sira++) {
         const tas = dugmeler.find(b => !b.disabled && b.dataset.parca===parcalar[sira])!;
         tas.disabled = true; tas.classList.add('mik-alindi');
@@ -452,10 +537,12 @@ export function miknatisKur(container: HTMLElement, ders: Ders, play: Oku, next:
       }
     }
   } catch {}
+  if (ileri) goluDoldur();
   yuvayiGoster();
   if (sira===parcalar.length) { tekrar.disabled=true; tamamla(); }
   // Olta ilk kez açıldığında (oturumda bir kez) Ceren oyunu tek cümleyle anlatır, sonra sözcüğü söyler.
   else if (olta && !oltaAnlatildi()) play('olta-yonerge', dinlet);
+  else if (cizim && !olta && sira === 0) play('mik-renk', dinlet);
   else dinlet();
   return () => {
     kapali = true;

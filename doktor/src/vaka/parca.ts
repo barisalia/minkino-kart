@@ -2,6 +2,9 @@
 // (KareDizisi, Pozlar) ve parmağı izleyen parça (Surukle: kalkar, gölgesi düşer, gittiği yöne yatar).
 // Hepsi yalnız transform ve saydamlıkla çalışır; kareler baştan boyalıdır, değişim anında çözme beklenmez.
 import { ELDE_OLCEK, type Kutu, type Nokta, type Yas } from './veri';
+import { tutmaKaldir } from '../vaka-kit/yerlesim';
+import { aletiYurut } from '../vaka-kit/ornek';
+import { TEST_MODU } from '../../../src/ui/dom';
 
 export const el = <K extends keyof HTMLElementTagNameMap>(etiket: K, sinif: string): HTMLElementTagNameMap[K] => { const e = document.createElement(etiket); e.className = sinif; return e; };
 export const koy = (e: HTMLElement, k: Kutu) => { Object.assign(e.style, { left: k.sol + 'px', top: k.ust + 'px', width: k.g + 'px', height: k.y + 'px' }); };
@@ -22,6 +25,7 @@ export interface Ortam {
   kutu(ad: string): Kutu;
   ses(ad: string, kazanc?: number, hiz?: number): void;
   soyle(ad: string): void;
+  /** biri konuşuyor mu (söz, öncekinin bitmesini bekleyebilsin) */ konusuyor?(): boolean;
   /** test kipinde kısalan süre ve bekleme */
   sure(ms: number): number;
   bekle(ms: number): Promise<void>;
@@ -46,7 +50,8 @@ export interface AltSahne {
 }
 
 /** Görünümü olan bir sahne: üst etki katmanı ve "sıra bende" ipucu da var. */
-export type GorunumSahnesi = AltSahne & { ust: HTMLElement; ipucu(): void };
+export type GorunumSahnesi = AltSahne & { ust: HTMLElement; /** sıradaki parçanın yapacağı hareket (sahne pikseli); ipucu bunu gösterir */ ornek?(): Nokta[]; ipucu(): void; /** sıradaki dokunulacak şeyler (ipucu merdiveni) */ siradakiler(): HTMLElement[];
+  /** ipucu merdiveninin 8 sn basamağı: Kino'nun bu sahnedeki teşvik sözü (yoksa yalnız zıplama) */ tesvik?(): void };
 
 /** Aynı yerde duran kareler: hepsi baştan boyalı, yalnız biri görünür. */
 export class KareDizisi {
@@ -100,6 +105,10 @@ export interface SurukleSecenek {
   golge?: HTMLCanvasElement;
   /** gittiği yöne yatsın mı (varsayılan evet) */
   egim?: boolean;
+  /** dokunup bırakınca parçanın kendi başına dolaşacağı yol (parça merkezi); yoksa yerine döner */
+  ornek?: () => Nokta[];
+  /** sürükleyip bırakan çocuğun parçası da yarım kalmaz: kalan işi kendisi bitirir (14 Aralık: havlu 12 kez sürükleniyordu) */
+  surer?: boolean;
 }
 
 /**
@@ -118,6 +127,7 @@ export class Surukle {
   private id = -1;
   private egim = 0;
   private olcek = 1;
+  private bas = { an: 0, yer: { x: 0, y: 0 } as Nokta, en: 0 };
   constructor(private readonly o: Ortam, readonly parca: HTMLElement, readonly ev: Kutu, private readonly s: SurukleSecenek = {}) {
     this.sol = ev.sol; this.ust = ev.ust;
     koy(parca, ev);
@@ -130,7 +140,10 @@ export class Surukle {
       e.preventDefault(); e.stopPropagation();
       this.tutuluyor = true; this.id = e.pointerId;
       this.parmak = o.noktaya(e); this.once = this.parmak;
-      this.fark = { x: this.parmak.x - this.sol, y: this.parmak.y - this.ust + (s.kaldir ?? 0) };
+      this.bas = { an: performance.now(), yer: this.parmak, en: 0 };
+      const olcek = parca.offsetWidth ? parca.getBoundingClientRect().width / parca.offsetWidth : 1;      // telefonda tek tutma payı (yerlesim.ts)
+      const kaldir = s.kaldir ? tutmaKaldir(olcek, { g: ev.g, y: ev.y, tut: [0.5, 0.5], uc: [0.5, 0.5] }, s.kaldir) : 0;
+      this.fark = { x: this.parmak.x - this.sol, y: this.parmak.y - this.ust + kaldir };
       try { parca.setPointerCapture(e.pointerId); } catch { /* yakalanamazsa pencere olayları yeter */ }
       parca.getAnimations().forEach(a => { if (a.id === 'eve') a.cancel(); });
       this.olcek = ELDE_OLCEK;
@@ -141,9 +154,20 @@ export class Surukle {
       this.ciz();
       s.basladi?.();
     });
-    addEventListener('pointermove', e => { if (this.tutuluyor && e.pointerId === this.id) { this.parmak = o.noktaya(e); this.yerles(); this.ciz(); } }, { signal: o.sinyal });
+    addEventListener('pointermove', e => { if (this.tutuluyor && e.pointerId === this.id) { this.parmak = o.noktaya(e); this.bas.en = Math.max(this.bas.en, uzak(this.parmak, this.bas.yer)); this.yerles(); this.ciz(); } }, { signal: o.sinyal });
     const kalk = (e: PointerEvent) => {
       if (!this.tutuluyor || e.pointerId !== this.id) return;
+      // dokunup bırakan çocuk: parça yerine dönmez, yolunu bir kez kendisi dolaşır ve gerçek işini yapar (14 Aralık)
+      const yol = !TEST_MODU && e.type === 'pointerup' && (s.surer || (performance.now() - this.bas.an < 450 && this.bas.en < 30)) ? s.ornek?.() ?? [] : [];
+      if (yol.length) {
+        this.id = -2;
+        aletiYurut([this.merkez, ...yol], o.sure, p => {
+          if (!this.tutuluyor || this.id !== -2 || !o.calisiyor()) return false;
+          this.parmak = { x: p.x - ev.g / 2 + this.fark.x, y: p.y - ev.y / 2 + this.fark.y }; this.yerles(); this.ciz();
+          return true;
+        }, () => { if (this.tutuluyor && this.id === -2) this.birak(); }, 300);
+        return;
+      }
       this.birak();
     };
     addEventListener('pointerup', kalk, { signal: o.sinyal });
@@ -188,12 +212,14 @@ export class Surukle {
   konumla(sol: number, ust: number, olcek = 1): void { this.sol = sol; this.ust = ust; this.egim = 0; this.olcek = olcek; this.ciz(); }
   /** yerine süzülür */
   eve(ani = false): void {
-    const bas = this.parca.style.transform || 'translate3d(0px, 0px, 0) rotate(0deg) scale(1)';
+    const bas = this.parca.style.transform || 'translate3d(0px, 0px, 0) rotate(0deg) scale(1)', golgeBasi = this.s.golge?.style.transform;
     this.sol = this.ev.sol; this.ust = this.ev.ust; this.egim = 0; this.olcek = 1;
     this.ciz();
     if (ani) return;
     const a = this.parca.animate([{ transform: bas }, { transform: this.parca.style.transform }], { duration: this.o.sure(190), easing: 'cubic-bezier(.3,.7,.3,1)' });
     a.id = 'eve';
+    // gölge parçayla birlikte döner; yoksa bırakılan yerde asılı kalıyordu
+    if (this.s.golge && golgeBasi) this.s.golge.animate([{ transform: golgeBasi }, { transform: this.s.golge.style.transform }], { duration: this.o.sure(190), easing: 'cubic-bezier(.3,.7,.3,1)' });
   }
 }
 

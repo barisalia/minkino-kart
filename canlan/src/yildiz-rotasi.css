@@ -1,0 +1,309 @@
+/* Yıldız Rotası. Gök sahnesi çizim yüzeyinden bağımsız, ayaklar yerde. */
+.cc-kok .yr-kart {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: center;
+  align-self: stretch;
+  padding: 8px 6px;
+  color: #fff;
+  font: inherit;
+  background: #43388a;
+  border: var(--cizgi) solid var(--kontur);
+  border-radius: 24px;
+  box-shadow: 0 5px 0 var(--kontur-yumusak);
+  animation: cc-kart-gir .62s .04s cubic-bezier(.25,1.35,.45,1) backwards;
+}
+.cc-kok .yr-kart img { width: 100%; aspect-ratio: 1; border-radius: 16px; }
+.cc-kok .yr-kart .cc-resim-ad { color: inherit; font-weight: 700; }
+.cc-kok .yr-kart.basili { translate: 0 4px; }
+.cc-kok .cc-sonuc-kutu .yr-git {
+  position: absolute;
+  z-index: 6;
+  top: 8%;
+  right: 3%;
+  display: grid;
+  place-items: center;
+  width: clamp(70px, 30cqh, 130px);
+  padding: 0;
+  border: 0;
+  border-radius: 20%;
+  background: none;
+  box-shadow: 0 0 0 4px #fff, 0 0 0 8px #ff7eb6;
+}
+.cc-kok .yr-git > img { width: 100%; border-radius: inherit; }
+/* Köşedeki yeşil oynat düğmesi ortak canlı takımdan (kapak resminin üstünde rozet). */
+.cc-kok .yr-git .ikon { position: absolute; right: -12%; bottom: -14%; font-size: clamp(20px, 9cqh, 38px); }
+.cc-kok .yr-git[hidden], .yr-ekran [hidden] { display: none !important; }
+.cc-kok .yr-ekran {
+  --lacivert: #181447;
+  --sut: #fff8e4;
+  --altin: #ffcd42;
+  --tus: clamp(56px, min(8vw, 14.5dvh), 82px);
+  --aralik: clamp(5px, .95vw, 13px);
+  --kumanda: calc(var(--tus) * 3 + var(--aralik) * 2 + 24px);
+  padding: max(8px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(9px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));
+  background: #201865 url('../../assets/canlan/yildiz-rotasi/gece.webp') -2dvh bottom / cover no-repeat;
+  color: white;
+  overflow: hidden;
+  isolation: isolate;
+}
+@media (min-aspect-ratio: 9/5) {
+  .cc-kok .yr-ekran {
+    background-image: url('../../assets/canlan/yildiz-rotasi/genis.webp');
+    background-size: auto max(115%, 44.45vw);
+  }
+}
+.yr-ekran button:focus-visible { outline: 3px solid #ffdb37; outline-offset: 4px; }
+.yr-ekran button { font: inherit; touch-action: manipulation; }
+.yr-ekran .ikon, .yr-ekran .ikon svg { display: block; width: 100%; height: 100%; }
+.yr-ekran button:active:not(:disabled) { translate: 0 3px; }
+.yr-ekran img { pointer-events: none; }
+.yr-ekran .yr-ust {
+  position: relative;
+  display: flex;
+  z-index: 6;
+  align-items: center;
+  gap: clamp(8px, 1.25vw, 16px);
+}
+.yr-ekran :is(.yr-yuvarlak, .yr-baslik, .ses-dugme, .yr-devam, .yr-ezgi, .yr-yine, .yr-yon, .yr-sil, .yr-firla) {
+  display: grid;
+  place-items: center;
+  width: var(--tus);
+  height: var(--tus);
+  background: var(--sut);
+  color: var(--lacivert);
+  border: 2.5px solid var(--lacivert);
+  border-radius: 50%;
+  box-shadow: 0 4px 0 var(--lacivert);
+  padding: 0;
+}
+.yr-ekran :is(.yr-ust, .yr-defter) { --tus: clamp(56px, 11dvh, 65px); }
+.yr-ekran .yr-yuvarlak .ikon, .yr-ekran .ses-dugme .ikon { width: 63%; height: 63%; }
+.yr-ekran .yr-ust .ses-dugme { padding: 0; min-width: 56px; min-height: 56px; }
+.yr-ekran .yr-baslik {
+  display: inline-flex;
+  margin: 0 auto;
+  width: auto;
+  height: auto;
+  min-height: 56px;
+  gap: .45em;
+  font-weight: 700;
+  font-size: clamp(15px, min(2.6vw, 4.2dvh), 24px);
+  white-space: nowrap;
+}
+.yr-ekran .yr-baslik .ikon { width: 1.5em; height: 1.5em; }
+.yr-ekran .yr-yon.yr-oneri { filter: drop-shadow(0 0 8px rgba(255, 224, 96, 0.95)); }
+.yr-sayi { font-size: .88em; letter-spacing: -.025em; }
+.yr-oyun {
+  flex: 1;
+  display: grid;
+  grid-template-columns: min(17vw, 38dvh) minmax(0,1fr) var(--kumanda);
+  grid-template-rows: minmax(0,1fr);
+  gap: var(--aralik);
+  min-height: 0;
+}
+.yr-ekran[data-tur=dokun] .yr-oyun { grid-template-columns: min(21vw,40dvh) minmax(0,1fr) min(14vw,24dvh); }
+.yr-ekran .yr-mino {
+  align-self: end;
+  justify-self: center;
+  position: relative;
+  height: auto;
+  width: 100%;
+  aspect-ratio: 400 / 490;
+  margin-bottom: 10%;
+  background: transparent;
+  padding: 0;
+  isolation: isolate;
+  border: none;
+}
+.yr-mino img { width: 100%; height: 100%; display: block; }
+.yr-mino::before {
+  content: '';
+  position: absolute;
+  left: 28%;
+  width: 46%;
+  height: 6%;
+  bottom: .6%;
+  border-radius: 50%;
+  z-index: -1;
+  background: #7465bd;
+}
+.yr-alan {
+  position: relative;
+  display: grid;
+  align-items: center;
+  justify-items: center;
+  min-width: 0;
+  min-height: 0;
+  grid-template-rows: minmax(0,1fr) clamp(24px,6vh,42px);
+  touch-action: none;
+}
+.yr-gok { position: relative; }
+.yr-gok .yr-iz { position: absolute; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.yr-iz > * { fill: none; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.yr-iz > polyline, .yr-iz > line { stroke: var(--altin); stroke-width: clamp(4px, .8vh, 7px); }
+/* Gidilecek yol: kat-cizgisi resminin tek çizgisi (90 × 28), yıldızların arasına eşit dizilir */
+.yr-yol { position: absolute; inset: 0; pointer-events: none; }
+.yr-yol > span { position: absolute; width: calc(var(--boy) * var(--kare)); height: 0; padding-inline: calc(var(--kare) * .25); display: flex; align-items: center; justify-content: space-evenly; transform-origin: 0 0; }
+.yr-yol > .yr-gecti { visibility: hidden; }
+.yr-yol i { flex: none; width: clamp(12px, calc(var(--kare) * .14), 20px); aspect-ratio: 90 / 28; background: url('../../assets/sef/isaret/kat-cizgisi.webp') 13.24% 50% / 1333.3% auto no-repeat; }
+.yr-iz > polygon { fill: var(--resim); opacity: 0; transition: opacity .45s; }
+.yr-bitti .yr-iz > polygon { opacity: 1; }
+.yr-ekran .yr-yildiz {
+  position: absolute;
+  translate: -50% -50%;
+  width: max(34px, var(--yildiz));
+  height: max(34px, var(--yildiz));
+  display: grid;
+  place-items: center;
+  padding: 0;
+  background: none;
+  border: none;
+  border-radius: 50%;
+  color: #acdeff;
+}
+.yr-ekran .yr-yildiz:active:not(:disabled) { translate: -50% -50%; }
+.yr-yildiz .ikon { width: 64%; height: 64%; }
+.yr-yildiz.yr-hedef .ikon { width: 78%; height: 78%; }
+.yr-yildiz.yr-hedef::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url('../../assets/sef/isaret/bas.webp') center / contain no-repeat;
+  scale: 1.05;
+  animation: yr-halka 1.4s ease-in-out infinite;
+}
+@keyframes yr-halka { 50% { scale: 1.16; } }
+@keyframes yr-cagir { 0% { scale:.72; } 92%,100% { scale:1.34; opacity:0; } }
+.yr-bitti .yr-gecildi .ikon { animation: yr-parla .58s ease-in-out; }
+@keyframes yr-parla { 50% { scale:1.35; rotate:18deg; } }
+.yr-mesaj {
+  position: relative;
+  z-index: 1;
+  /* Çizilmiş krem hap: uçları oranıyla durur, yalnız düz ortası uzar */
+  --hap: clamp(27px, 7dvh, 46px);
+  max-width: 100%;
+  height: var(--hap);
+  line-height: calc(var(--hap) * .84);
+  font-size: clamp(13px, min(2.25vw,4dvh), 23px);
+  color: var(--lacivert);
+  border: 0 solid transparent;
+  border-width: 0 calc(var(--hap) * .49);
+  border-image: url('../../assets/ortak/dugme/isaret/eksi.webp') 0 50 fill / 0 calc(var(--hap) * .49) stretch;
+  text-align: center;
+  white-space: nowrap;
+}
+.yr-roket {
+  position: absolute;
+  height: var(--roket);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  rotate: 0deg;
+  pointer-events: none;
+  transition: rotate .16s ease;
+  z-index: 2;
+}
+.yr-roket .yr-govde { position: absolute; top: 0; left: 26%; width: 48%; height: 96%; }
+.yr-roket .yr-alev { position: absolute; width: 24%; top: 91%; left: 38%; opacity: 0; }
+.yr-ucuyor .yr-alev { opacity: 1; animation: yr-alev .15s ease-in-out infinite alternate; transform-origin: center top; }
+@keyframes yr-alev { to { scale: 1.05 .8; } }
+.yr-benim .cc-canli { scale: 1.22; }
+.yr-benim .cc-canli path.cc-alt { opacity: .96; }
+.yr-bitti .yr-roket { opacity: 0; transition: opacity .32s; }
+.yr-ekran :is(.yr-kumanda, .yr-son) {
+  grid-column: 3;
+  grid-row: 1;
+  align-self: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--aralik);
+}
+.yr-kumanda {
+  padding: 10px 8px 13px;
+}
+.yr-yonler {
+  display: grid;
+  grid-template: repeat(3,var(--tus)) / repeat(3,var(--tus));
+  gap: var(--aralik);
+}
+.yr-ekran :is(.yr-yon,.yr-firla,.yr-son button) .ikon { width: 65%; height: 65%; }
+.yr-ekran .yr-firla { grid-area: 2/2; }
+.yr-ekran :is(.yr-firla, .yr-sil):disabled { filter: grayscale(.9) contrast(.62) brightness(1.22); }
+.yr-plan { width: 100%; display: flex; align-items: center; gap: 5px; }
+.yr-kutular { flex: 1; min-width: 0; display: flex; align-items: center; gap: 3px; justify-content: center; }
+.yr-kutu, .yr-ekran .yr-plan .yr-sil {
+  width: calc(var(--tus) * .72);
+  max-width: calc(25% - 2px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  font-size: clamp(14px,4vh,26px);
+  color: #1a4083;
+}
+.yr-kutu { background: url('../../assets/ortak/dugme/ilerleme-bos.webp') center / contain no-repeat; }
+.yr-kutu .ikon { width: 74%; height: 74%; }
+.yr-ekran .yr-plan .yr-sil { height: auto; min-width: min(42px, var(--tus)); }
+.yr-ekran .yr-sil .ikon { width: 78%; height: 78%; }
+.yr-ekran .yr-kutu.yr-duzelt, .yr-hata .yr-kutu:first-child { filter: drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 2px #ff5fa2) drop-shadow(0 0 3px #ff5fa2); }
+.yr-bitti.yr-dinliyor .yr-roket { opacity: 1; transition: rotate .14s ease; height: calc(var(--roket) * .79); }
+.yr-dinliyor .yr-alev { opacity: 1; }
+.yr-gecildi.yr-nota { color: #fffbce; }
+.yr-nota::after {
+  content: ''; position: absolute; inset: 0; background: url('../../assets/sef/isaret/bas.webp') center / contain no-repeat;
+  animation: yr-cagir .6s ease-out both;
+}
+.yr-bekliyor .ikon, .yr-yardim .yr-oneri .ikon { animation: yr-tus .65s ease-in-out infinite alternate; }
+@keyframes yr-tus { to { scale: 1.18; } }
+.yr-defter { position: absolute; inset: 0; z-index: 8; background: #171345bb; display: grid; place-items: center; padding: max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left)); }
+.yr-sayfa {
+  display: flex;
+  flex-direction: column;
+  background: var(--sut);
+  border: 3px solid var(--lacivert);
+  border-radius: 24px;
+  padding: 10px;
+  width: min(92vw,900px);
+  max-height: min(90dvh,720px);
+  color: var(--lacivert);
+}
+.yr-defter-ust { display: flex; align-items: center; justify-content: space-between; font-size: clamp(17px,4.5vh,28px); padding-bottom: 10px; }
+.yr-defter-ust > .ikon { width: var(--tus); height: var(--tus); }
+.yr-ornekler { overflow: auto; display: grid; grid-template-columns: repeat(4,1fr); gap: 7px; }
+.yr-ornekler .yr-ornek {
+  color: white;
+  background: #272376;
+  display: grid;
+  place-items: center;
+  position: relative;
+  border-radius: 12px;
+  border: 3px solid var(--lacivert);
+  padding: 5px;
+  font-size: clamp(14px, 3.7vh, 21px);
+}
+.yr-ornek[aria-current=true] { border-color: #ffac19; }
+.yr-ornek > svg { height: clamp(42px, 14dvh, 132px); max-width: 100%; }
+.yr-ornek polyline { stroke: #ffd45a; stroke-width: 3px; stroke-linejoin: round; stroke-linecap: round; }
+.yr-ornek .ikon { position: absolute; right: 3%; top: 5%; width: 18%; height: auto; }
+@media (orientation: portrait) {
+  .cc-kok .yr-ekran { --tus: clamp(46px,min(14vw,8dvh),80px); background-position: center bottom; }
+  .yr-ekran .yr-ust { --tus: clamp(40px,10vw,62px); gap: 6px; }
+  .yr-ekran .yr-baslik { font-size: clamp(12px, 3.55vw,24px); gap: .25em; }
+  .yr-oyun { grid-template: minmax(0,1fr) auto / minmax(0,1fr) var(--kumanda); padding-bottom: 8px; }
+  .yr-ekran[data-tur=dokun] .yr-oyun { grid-template: minmax(0,1fr) 25% / 1fr 1fr; }
+  .yr-alan { grid-area: 1/1/2/3; }
+  .yr-ekran .yr-mino { grid-area: 2/1; max-width: min(29vw,23dvh); }
+  .yr-ekran :is(.yr-kumanda,.yr-son) { grid-area: 2/2; }
+  .yr-ekran .yr-son { flex-direction: row; justify-content: center; }
+  .yr-ekran:not([data-tur=dokun]) .yr-son { min-height: var(--kumanda); }
+  .yr-ornekler { grid-template-columns: repeat(3, 1fr); }
+  .yr-ornek > svg { height: 9dvh; }
+  .yr-mesaj { font-size: clamp(15px, 4vw,23px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .yr-ekran .yr-yildiz .ikon, .yr-ekran .yr-yildiz::before, .yr-ekran .yr-alev, .yr-ekran .yr-nota::after,
+  .yr-ekran .yr-bekliyor .ikon, .yr-ekran .yr-oneri .ikon { animation: none; }
+  .yr-ekran .yr-roket, .yr-iz > polygon { transition: none; }
+}

@@ -23,16 +23,16 @@ const ortak = tum.slice(0, bas);
 const nokta = (p: { x: number; y: number }) => `(${p.x}, ${p.y})`;
 
 describe('Paket Doktor-Y8: çizim adları, ölçüler ve kare dizileri brief\'le birebir', () => {
-  it('84 çizim, hepsi bir kez; her ad brief\'te geçer; tuvaller tam', () => {
+  it('85 çizim, hepsi bir kez; her ad brief\'te geçer; tuvaller tam', () => {
     expect(bas).toBeGreaterThan(0);
-    expect(KUZU_DOSYALAR).toHaveLength(84);
-    expect(new Set(KUZU_DOSYALAR).size).toBe(84);
+    expect(KUZU_DOSYALAR).toHaveLength(85);
+    expect(new Set(KUZU_DOSYALAR).size).toBe(85);
     for (const ad of KUZU_DOSYALAR) expect(brief, ad).toContain('`' + ad + '`');
     expect(Object.keys(TUVAL).sort()).toEqual([...KUZU_DOSYALAR].sort());
-    expect(brief).toContain('84 çizim');
+    expect(brief).toContain('85 çizim');
     expect(OPAK).toEqual(['kuzu-fon']);
   });
-  it('sayfa başına en çok 8; on dört sayfa; toplam 84; her sayfanın adları başlığında', () => {
+  it('sayfa başına en çok 8; on dört sayfa; toplam 85; her sayfanın adları başlığında', () => {
     const sayfalar = [...brief.matchAll(/^### Sayfa \d+ · [^\n]*?\((\d+)[,)][^\n]*→ ([^\n]+)$/gm)];
     expect(sayfalar).toHaveLength(14);
     for (const m of sayfalar) { const n = Number(m[1]); expect(n).toBeLessThanOrEqual(8); expect((m[2].match(/`[^`]+`/g) ?? []).length, m[0]).toBe(n); }

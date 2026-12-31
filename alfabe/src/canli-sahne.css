@@ -1,0 +1,44 @@
+/* Canlı Resimde Bul (canli-sahne.ts): sahne bütün ekranı kaplar, geri düğmesi ve soru çubuğu üstünde durur. */
+.at-sahne:has(.rb-canli){position:fixed!important;inset:0;width:auto!important;height:auto!important;max-width:none;margin:0!important;border:0;border-radius:0;box-shadow:none;z-index:0;background:none}
+#atolye:has(.rb-canli) .at-ust{position:relative;z-index:2;pointer-events:none;background:none}
+#atolye:has(.rb-canli) .at-ust .at-geri{pointer-events:auto}
+#atolye:has(.rb-canli) .at-ust-baslik{clip-path:inset(50%)}
+#atolye:has(.rb-canli) .at-ilerleme{visibility:hidden}
+.at-sahne-8 .at-oyun:has(.rb-canli),.at-sahne-8 .rb-canli{position:absolute;inset:0;display:block;height:auto;padding:0;background:none}
+.cs-pencere{position:absolute;inset:0;overflow:hidden}
+.cs-sahne{position:absolute;left:0;top:0;width:2720px;height:1530px;transform-origin:0 0;opacity:0;transition:opacity .25s}
+.rb-canli[data-hazir] .cs-sahne{opacity:1}
+.cs-fon{position:absolute;inset:0;width:100%;height:100%}
+.cs-parca{position:absolute;width:0;height:0}
+.cs-govde{position:absolute;width:0;height:0;will-change:transform}
+.cs-resim,.cs-golge{position:absolute;max-width:none;pointer-events:none;user-select:none}
+.cs-golge{opacity:.2}
+.cs-yok{visibility:hidden}
+.cs-dokun{position:absolute;padding:0;border:0;background:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;border-radius:80px}
+.cs-dokun:focus{outline:none}
+.cs-dokun:focus-visible{outline:12px solid #ff5fa2;outline-offset:6px}
+/* Dokunulabilen eşya: beyaz ve pembe hat, sırayla parlar. */
+.cs-parla{animation:cs-parla .85s ease-in-out}
+@keyframes cs-parla{0%,100%{filter:none}25%,70%{filter:drop-shadow(0 0 5px #fff) drop-shadow(0 0 5px #fff) drop-shadow(0 0 9px #ff5fa2) drop-shadow(0 0 5px #ff5fa2)}}
+.cs-cubuk{position:absolute;z-index:3;top:max(6px,env(safe-area-inset-top));left:50%;translate:-50% 0;display:flex;align-items:center;gap:clamp(8px,1.4vw,18px);padding:4px clamp(12px,1.8vw,22px) 4px 6px;background:#fffaf0;border:3px solid #2b2620;border-radius:999px}
+.cs-cubuk .rb-listen{width:clamp(48px,8.2vh,68px);height:clamp(48px,8.2vh,68px);padding:0;border:0;background:none;cursor:pointer}
+.cs-cubuk .rb-listen img{width:100%;height:100%;display:block}
+.cs-harf{font-size:clamp(38px,7vh,60px);line-height:1;font-weight:800;color:#e0245e}
+.cs-cubuk .rb-stars{display:flex;gap:4px}
+.cs-cubuk .rb-stars i{position:relative;width:clamp(36px,6.4vh,54px);aspect-ratio:1;display:block}
+.cs-cubuk .rb-stars img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.cs-cubuk .cs-dolu{opacity:0}
+.cs-cubuk .rb-filled .cs-dolu{opacity:1;animation:cs-hop .4s ease-out}
+@keyframes cs-hop{0%{scale:1.6}60%{scale:.9}100%{scale:1}}
+.cs-yildiz{position:fixed;z-index:6;height:auto;pointer-events:none}
+.rb-canli .cs-soz{position:absolute;z-index:4;translate:-50% -100%;padding:4px 20px 6px;background:#fff;border:3px solid #2b2620;border-radius:22px;font-size:clamp(26px,5.4vh,46px);line-height:1.1;font-weight:700;color:#2b2620;white-space:nowrap;pointer-events:none}
+.rb-canli .cs-soz[hidden]{display:none}
+.rb-canli .cs-soz b{font-weight:800;color:#6b6459}
+.rb-canli .cs-soz.cs-dogru b{color:#e0245e}
+.rb-canli .rb-next{position:absolute;z-index:5;right:max(18px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));width:clamp(84px,17vh,132px);height:clamp(84px,17vh,132px);padding:0;border:0;background:none;box-shadow:none;cursor:pointer}
+.rb-canli .rb-next[hidden]{display:none}
+/* A · telefonda çubuk, arabanın tepesindeki Lokum'un başını örtmesin diye sağa, albüm düğmesinin yanına kayar. */
+@media(max-height:500px) and (orientation:landscape){.rb-canli[data-harf="01"] .cs-cubuk{left:auto;translate:none;right:calc(max(18px,env(safe-area-inset-right)) + 104px)}}
+.rb-canli .rb-next img{width:100%;height:100%;object-fit:contain;display:block;animation:cs-davet 1.5s ease-in-out infinite}
+@keyframes cs-davet{0%,100%{scale:1}50%{scale:1.1}}
+@media(prefers-reduced-motion:reduce){.cs-parla{animation:none;filter:drop-shadow(0 0 6px #ff5fa2)}.rb-canli .rb-next img,.cs-cubuk .rb-filled .cs-dolu{animation:none}.cs-sahne{transition:none}}

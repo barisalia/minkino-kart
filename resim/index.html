@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#e0d7ef">
+  <title>Minkino · Boya Karıştır</title>
+  <!-- Kâğıt ve boyama kalıbı: oyun kodu inerken iner, oda onları beklemez -->
+  <link rel="preload" as="image" href="../assets/resim/boya-karistir/bahce/yaprak.webp">
+  <link rel="stylesheet" href="./src/stil.css">
+</head>
+<body>
+  <div id="gecis-perde" aria-hidden="true" style="position:fixed;inset:0;z-index:9999;background:#fff4dd;pointer-events:none"></div>
+  <main id="oda" aria-label="Boya Karıştır">
+    <div id="duvar"></div><div id="masa"></div>
+    <div id="sahne"></div>
+  </main>
+  <script type="module">
+    import { ingilizce } from '../src/dil/tercih.ts';
+    if (ingilizce()) {
+      document.title = 'Minkino · Mix Paint';
+      document.getElementById('oda').setAttribute('aria-label', 'Mix Paint');
+    }
+  </script>
+  <script type="module" src="./src/ana.ts" onerror="var k=+(sessionStorage['resim-deneme']||0);if(k<2){sessionStorage['resim-deneme']=k+1;setTimeout(function(){location.reload()},500+k*1200)}else{delete sessionStorage['resim-deneme'];history.back()}"></script>
+</body>
+</html>

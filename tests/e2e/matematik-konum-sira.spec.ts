@@ -15,7 +15,7 @@ async function ac(p: Page, yas: number, kose: string, adres: string, tekrar = 0)
     localStorage.setItem('minkino-kartlar-v1', JSON.stringify({ yas: y, ayarlar: { muzik: false } }));
     localStorage.setItem('minkino-matematik-ceren-sayilar-v1', JSON.stringify({ biten: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], simdi: 10, tanitildi: true, bitti: true }));
     const onek = y < 4 ? 'minik-' : y === 4 ? 'dort-' : '';
-    localStorage.setItem('minkino-matematik-1-' + onek + kk, JSON.stringify({ adim: 1, yer: 0, secimler: [], kuleTamam: true, misketiGecti: true, surum: 3, tekrar: t }));
+    localStorage.setItem('minkino-matematik-1-' + onek + kk, JSON.stringify({ adim: 1, yer: 0, secimler: [], kuleTamam: true, misketiGecti: true, surum: 4, tekrar: t }));
   }, [yas, kose, tekrar] as const);
   await p.goto(adres);
 }
@@ -43,7 +43,7 @@ const bekle = (p: Page, durum: string, sure = 40000) => expect(sk(p)).toHaveAttr
 
 test("4 yaş · Saklambaç: Lokum'u Ceren'in sözüyle bulur (yanlış yer konu defterine yazılır), sonra odayı toplar", async ({ page: p }) => {
   await ac(p, 4, 'sekil', '/matematik/?test=1&yenitur=saklambac');
-  await p.locator('.tezgah-oyuncak.k1').click({ force: true });
+  await p.locator(':is(.tezgah-oyuncak.k1, .tr-istasyon[data-kose="sekil"])').click({ force: true });
   await expect(sk(p)).toHaveAttribute('data-bul', 'arkasinda,altinda');
   await expect(sk(p)).toHaveAttribute('data-koy', 'icinde,yaninda');
   // Göz kapalıyken Ceren'le sayılır; açılınca "Lokum koltuğun arkasında!"
@@ -100,7 +100,7 @@ test("4 yaş · Saklambaç: Lokum'u Ceren'in sözüyle bulur (yanlış yer konu 
 
 test('2–3 yaş · Saklambaç: içinde ve altında; toplamada yalnız ayıcık, masanın altı değil üstü', async ({ page: p }) => {
   await ac(p, 3, 'sekil', '/matematik/?test=1&yenitur=saklambac');
-  await p.locator('.tezgah-oyuncak.k1').click({ force: true });
+  await p.locator(':is(.tezgah-oyuncak.k1, .tr-istasyon[data-kose="sekil"])').click({ force: true });
   await expect(sk(p)).toHaveAttribute('data-bul', 'icinde,altinda');
   await bekle(p, 'bul');
   await dugme(p, 'Sandık').click();
@@ -125,7 +125,7 @@ const kdBekle = (p: Page, durum: string, sure = 40000) => expect(kd(p)).toHaveAt
 
 test('5+ yaş · Kaydırak Sırası: üçüncüye dokun (yanlışta birlikte sayılır), "Bulut kaçıncı?" kartla, sıra ilerler, herkes kayar', async ({ page: p }) => {
   await ac(p, 5, 'fener', '/matematik/?test=1&yenitur=kaydirak');
-  await p.locator('.tezgah-oyuncak.k3').click({ force: true });
+  await p.locator(':is(.tezgah-oyuncak.k3, .tr-istasyon[data-kose="fener"])').click({ force: true });
   await kdBekle(p, 'kim');
   await expect(kd(p)).toHaveAttribute('data-dizi', 'kino,lokum,mino,zipzip,bulut');
   await expect(kd(p)).toHaveAttribute('data-cevap', '3');
@@ -159,7 +159,7 @@ test('5+ yaş · Kaydırak Sırası: üçüncüye dokun (yanlışta birlikte say
 
 test('2–3 yaş · Kaydırak Sırası: üç arkadaş; birinci, sonra (sıra ilerleyince) sonuncu; kart yok', async ({ page: p }) => {
   await ac(p, 3, 'fener', '/matematik/?test=1&yenitur=kaydirak');
-  await p.locator('.tezgah-oyuncak.k3').click({ force: true });
+  await p.locator(':is(.tezgah-oyuncak.k3, .tr-istasyon[data-kose="fener"])').click({ force: true });
   await kdBekle(p, 'kim');
   await expect(kd(p)).toHaveAttribute('data-dizi', 'kino,lokum,mino');
   await expect(p.locator('.kd-dost')).toHaveCount(3);

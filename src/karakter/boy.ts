@@ -24,7 +24,7 @@ const K = (tepe: number, taban: number): Cizim => ({ kutu: [2048, 2048], tepe, t
 
 /**
  * Ölçüler: ham çizim, varsayılan duruş (gizli ekler kapalı), opak piksellerin sınırı (2026-10-01; ölçüm betiği
- * tuvale çizip alfa > 60 satırlarını bulur). Mino: src/mino/mino-svg.ts (viewBox 1360×1790; kulak uçları kutunun
+ * tuvale çizip alfa > 60 satırlarını bulur). Mino: src/mino/mino.ts kareleri (yer tutucu 1360×1790; kulak uçları kutunun
  * hemen altında, ayaklar kutunun dibinde).
  */
 export const CIZIM: Record<string, Cizim> = {

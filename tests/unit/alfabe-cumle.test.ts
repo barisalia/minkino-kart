@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { existsSync } from 'node:fs';
-import { isaretleri, acikOykuler, cizimVar, cumleDurumu, cumleler, gorunur, kadrodan, oykuler, yaptirAcilir, harfleri, okunabilir, bilinenHarfler, okunacaklar, sozcukKaydi, sozcukleri, yasaUygun } from '../../alfabe/src/cumle-okuma-kurallari';
+import { OYKU_DENETIMDE, oykuHazir, isaretleri, acikOykuler, cizimVar, cumleDurumu, cumleler, gorunur, kadrodan, oykuler, yaptirAcilir, harfleri, okunabilir, bilinenHarfler, okunacaklar, sozcukKaydi, sozcukleri, yasaUygun } from '../../alfabe/src/cumle-okuma-kurallari';
 import { SES_GRUPLARI } from '../../alfabe/src/harf-sirasi';
 import harfListesi from '../../alfabe/src/harfler.json';
 
@@ -69,11 +69,11 @@ describe("Ceren'le oku · okunabilirlik ve yaş kuralları", () => {
   it('144 cümle (H17 ile cumle-100…144 eklendi), kimlikleri tekil; ücretsiz A, N, E, T cümleleri başta; çilek yok', () => {
     expect(cumleler).toHaveLength(144);
     expect(cumleler.map((c) => c.id).sort()).toEqual(Array.from({ length: 144 }, (_, i) => 'cumle-' + String(i + 1).padStart(2, '0')).sort());
-    expect(cumleler.slice(0, 5).map((c) => c.metin)).toEqual(['Anne.', 'At.', 'Nane tat.', 'Anne nane tat.', 'Anne, tat!']);
+    expect(cumleler.slice(0, 5).map((c) => c.metin)).toEqual(['Anne.', 'At.', 'Nane tat.', 'Anne, nane tat.', 'Anne, tat!']);
     expect(cumleler.some((c) => /çilek/i.test(c.metin))).toBe(false);
   });
   it('cümle yalnız bitirilen harflerden kuruluysa gösterilir', () => {
-    const anne = cumleler.find((c) => c.metin === 'Anne bal al.')!;
+    const anne = cumleler.find((c) => c.metin === 'Anne, bal al.')!;
     expect(harfleri(anne.metin).sort()).toEqual(['a', 'b', 'e', 'l', 'n']);
     // A (01), B (02), E (06), L (15), N (17)
     expect(okunabilir(anne, bilinenHarfler(['01', '02', '06', '15', '17']))).toBe(true);
@@ -101,13 +101,13 @@ describe("Ceren'le oku · okunabilirlik ve yaş kuralları", () => {
       expect(c.zamanlar![0]).toBe(0);
       for (let i = 1; i < c.zamanlar!.length; i++) expect(c.zamanlar![i]).toBeGreaterThan(c.zamanlar![i - 1] + 150);
     }
-    for (const y of ['ben', 'sen', 'tumu', 'bitti']) expect(kayit('cumle-yonerge-' + y)).toBe(true);
+    for (const y of ['ben', 'sen', 'bitti']) expect(kayit('cumle-yonerge-' + y)).toBe(true);
     for (const k of ['cumle-kart', 'cumle-kart-bos', 'cumle-yaptir', 'cumle-yaptir-tekrar']) expect(kayit(k), k).toBe(true);
   });
   it('ücretsiz dört harf (A, N, E, T) bölümü açar: her yaşta en az üç cümle; kadro cümlesi önde', () => {
     const ucretsiz = ['01', '17', '06', '24'];
     expect(okunacaklar(ucretsiz, '4').map((c) => c.metin)).toEqual(['Anne.', 'Anne, tat!', 'At.', 'Nane tat.']);
-    expect(okunacaklar(ucretsiz, '5+').map((c) => c.metin)).toEqual(['Anne nane tat.', 'Anne, tat!', 'Nane tat.']);
+    expect(okunacaklar(ucretsiz, '5+').map((c) => c.metin)).toEqual(['Anne, nane tat.', 'Anne, tat!', 'Nane tat.']);
     expect(cumleDurumu(ucretsiz, '4')).toEqual({ acik: 4, eksikHarfler: [] });
     // Eski ücretsiz harflerle (A, B, C, Ç) bitirmiş çocuk da "Baba." ve "Baba aç."ı okur.
     expect(okunacaklar(['01', '02', '03', '04'], '4').map((c) => c.metin)).toEqual(['Baba.', 'Baba aç.']);
@@ -116,9 +116,9 @@ describe("Ceren'le oku · okunabilirlik ve yaş kuralları", () => {
     expect(cumleDurumu([], '4')).toMatchObject({ acik: 0, eksikHarfler: ['A', 'N', 'E'] });
     expect(cumleDurumu([], '4').enYakin?.metin).toBe('Anne.');
     // Az harfli ama sırada geride kalan cümle ("Bal al.": B 4. grupta) en yakın sayılmaz.
-    expect(cumleDurumu(['01', '17'], '5+').enYakin?.metin).toBe('Anne nane tat.');
+    expect(cumleDurumu(['01', '17'], '5+').enYakin?.metin).toBe('Anne, nane tat.');
     expect(cumleDurumu([], '5+')).toMatchObject({ acik: 0, eksikHarfler: ['A', 'N', 'E', 'T'] });
-    expect(cumleDurumu([], '5+').enYakin?.metin).toBe('Anne nane tat.');
+    expect(cumleDurumu([], '5+').enYakin?.metin).toBe('Anne, nane tat.');
     expect(cumleDurumu(['01'], '5+').eksikHarfler).toEqual(['N', 'E', 'T']);
     // Sıra dışarıdan verilirse kalan harfler o sırayla gelir.
     expect(cumleDurumu(['01'], '5+', ['24', '06', '17', '01']).eksikHarfler).toEqual(['T', 'E', 'N']);
@@ -131,14 +131,14 @@ describe("Ceren'le oku · okunabilirlik ve yaş kuralları", () => {
     const ilkYabanci = liste.findIndex((c) => !kadrodan(c));
     expect(ilkYabanci).toBeGreaterThan(0);
     expect(liste.slice(ilkYabanci).some(kadrodan)).toBe(false);
-    expect(liste[0].metin).toBe('Anne nane tat.');
-    // 1. ses grubu A, N, E, T, İ, L (01, 17, 06, 24, 12, 15): "Anne bal al." için B de gerekir.
+    expect(liste[0].metin).toBe('Anne, nane tat.');
+    // 1. ses grubu A, N, E, T, İ, L (01, 17, 06, 24, 12, 15): "Anne, bal al." için B de gerekir.
     const anetil = ['01', '17', '06', '24', '12', '15'];
-    expect(okunacaklar(anetil, '5+').map((c) => c.metin)).toContain('Anne nane tat.');
-    expect(okunacaklar(anetil, '5+').map((c) => c.metin)).not.toContain('Anne bal al.');
-    expect(okunacaklar([...anetil, '02'], '5+').map((c) => c.metin)).toContain('Anne bal al.');
+    expect(okunacaklar(anetil, '5+').map((c) => c.metin)).toContain('Anne, nane tat.');
+    expect(okunacaklar(anetil, '5+').map((c) => c.metin)).not.toContain('Anne, bal al.');
+    expect(okunacaklar([...anetil, '02'], '5+').map((c) => c.metin)).toContain('Anne, bal al.');
   });
-  it('Okuduğunu yaptır: pilot dört cümle ve "Anne nane tat.", dokunma bölgesi kartın içinde ve yeterince iri', () => {
+  it('Okuduğunu yaptır: pilot dört cümle ve "Anne, nane tat.", dokunma bölgesi kartın içinde ve yeterince iri', () => {
     const pilot = cumleler.filter((c) => c.yaptir);
     expect(pilot.map((c) => c.id)).toEqual(['cumle-38', 'cumle-01', 'cumle-05', 'cumle-10', 'cumle-12']);
     for (const c of pilot) {
@@ -192,5 +192,38 @@ describe('Paket Harf-H17: 4 yaşın cümleleri ikiye katlandı', () => {
       expect(c.zamanlar, c.id).toHaveLength(sozcukleri(c.metin).length);
       expect(/çilek/i.test(c.metin), c.id).toBe(false);
     }
+  });
+});
+
+describe('Denetimdeki öyküler (OYKU_DENETIMDE)', () => {
+  it('listedeki öykü çizimleri diskte olsa da görünmez; listeden çıkan çizimi tamsa görünür', () => {
+    const hepsi = SES_GRUPLARI.flat() as string[], okunan = oykuler.map((o) => o.id);
+    const acik = acikOykuler(hepsi, '5+', false, okunan).map((o) => o.id);
+    for (const id of OYKU_DENETIMDE) expect(acik, id).not.toContain(id);
+    for (const o of oykuler.filter((o) => OYKU_DENETIMDE.has(o.id))) expect(oykuHazir(o), o.id).toBe(false);
+    for (const o of oykuler.filter((o) => !OYKU_DENETIMDE.has(o.id) && o.sayfalar.every((s) => cizimVar(s.id)))) expect(acik, o.id).toContain(o.id);
+  });
+});
+
+describe('Hikâye Defteri katılımı (26 Kasım: masal slayt olmasın)', () => {
+  it('sözcük → resim yeri: her sayfada sözcük sayısı kadar, yerler resmin içinde; ilk beş öykünün her sayfasında en az bir yer', () => {
+    for (const o of oykuler) for (const s of o.sayfalar) {
+      if (!s.dokun) continue;
+      expect(s.dokun.length, s.id).toBe(sozcukleri(s.metin).length);
+      for (const y of s.dokun) if (y) { expect(y[0], s.id).toBeGreaterThanOrEqual(0); expect(y[0], s.id).toBeLessThanOrEqual(100); expect(y[1], s.id).toBeGreaterThanOrEqual(0); expect(y[1], s.id).toBeLessThanOrEqual(100); }
+    }
+    // 20 öykünün 80 sayfasının hepsinde en az bir sözcük resimde bir yere bağlı (yalnız okunan sayfa kalmadı).
+    for (const o of oykuler) for (const s of o.sayfalar) expect(s.dokun?.some(Boolean), s.id).toBe(true);
+  });
+  it('öykünün son sayfası her yaşta okuduğunu yaptırır (tek cümlede yine 5+)', () => {
+    const son = oykuler[0].sayfalar[3], ikisi = () => true;
+    for (const yas of ['2-3', '4', '5+'] as const) expect(yaptirAcilir(son, yas, ikisi, false, true), yas).toBe(true);
+    expect(yaptirAcilir(cumleler.find((x) => x.id === 'cumle-01')!, '4', ikisi)).toBe(false);
+  });
+});
+describe('Sözcük halkası yüzlere binmez', () => {
+  it('karakter adlarının yeri gövdede (resmin üst %45’i yüz bölgesi değil; ölçü: halka ortası y ≥ %45)', () => {
+    const adlar = new Set(['Anne', 'Kino', 'Mino', 'Lokum', 'Dede', 'Baba', 'Babaanne', 'Zıpzıp', 'Bulut', 'Ceren', 'kedi', 'Kedi', 'Kuzu', 'Tırtıl', 'baykuş', 'Horoz', 'ördek']);
+    for (const o of oykuler) for (const s of o.sayfalar) sozcukleri(s.metin).forEach((w, i) => { const y = s.dokun?.[i]; if (y && adlar.has(w)) expect(y[1], s.id + ' ' + w).toBeGreaterThanOrEqual(45); });
   });
 });

@@ -1,0 +1,30 @@
+/* Canlı düğme (canli-dugme.ts). Şekil, renk, kontur ve gölge çizimdedir; burada yalnız yerleşim var. */
+.cd {
+  position: relative; display: inline-grid; place-items: center; flex: none; box-sizing: border-box;
+  width: var(--cd, 72px); height: var(--cd, 72px); min-width: 56px; min-height: 56px; padding: 0; border: 0;
+  background: none; cursor: pointer;
+}
+.cd > .cd-resim { display: block; width: var(--cd, 72px); height: var(--cd, 72px); object-fit: contain; }
+[data-cd][hidden] { display: none !important; }
+/* Kullanılamayan düğme dolu kalır, yalnız rengi solar: desenli fon içinden görünmez */
+.cd:disabled { cursor: default; }
+.cd:disabled > :is(.cd-resim, .cd-sahne) { filter: grayscale(.9) contrast(.62) brightness(1.22); }
+.cd:focus-visible { outline: none; }
+.cd:focus-visible > :is(.cd-resim, .cd-sahne) { filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 3px #2d160b); }
+
+[data-cd] { touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+[data-cd] img { -webkit-user-drag: none; }
+.cd-gizli { opacity: 0 !important; transition: none !important; }
+.cd-fonsuz { background-image: none !important; }
+.cd-dokun { position: absolute !important; display: block !important; background: none !important; border: 0 !important; margin: 0 !important; padding: 0 !important; }
+
+/* Hareket sırasında kurulan katmanlar: bölümlerin "button img", "button span" kuralları karışmasın diye all:unset */
+.cd-sahne.cd-sahne.cd-sahne, .cd-sahne.cd-sahne.cd-sahne span, .cd-sahne.cd-sahne.cd-sahne img { all: unset; position: absolute !important; display: block !important; box-sizing: border-box; max-width: none !important; max-height: none !important; pointer-events: none !important; user-select: none; -webkit-user-drag: none; }
+.cd-sahne.cd-sahne.cd-sahne { z-index: 1; }
+/* Bütün katmanlar durgun resimle aynı karedir (canli-dugme.ts, cizim) */
+.cd-sahne.cd-sahne.cd-sahne :is(.cd-govde, .cd-kapak, .cd-yuz, .cd-ucan) { inset: 0; }
+.cd-sahne.cd-sahne.cd-sahne .cd-kapak { will-change: transform; }
+.cd-sahne.cd-sahne.cd-sahne .cd-yuz { clip-path: circle(37.78% at 50% 46.2%); }
+.cd-sahne.cd-sahne.cd-sahne .cd-isaret { transform-origin: 50% 50%; }
+.cd-sahne.cd-sahne.cd-sahne .cd-mentese { transform-origin: 0 50%; }
+.cd-sahne.cd-sahne.cd-sahne .cd-kino { transform-origin: 56% 92%; opacity: 0; clip-path: inset(0 0 10.5% 0); }

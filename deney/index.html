@@ -2,14 +2,158 @@
 <html lang="tr">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover, user-scalable=no" />
     <meta name="theme-color" content="#c4f2d0" />
     <title>Minkino · Deneyler</title>
-  </head>
+    <!-- Geçişte beyaz ekran olmasın (bağımsız denetim 26 Kasım): ilk karede hedef ekranın zemin rengi (stil.css'lerindeki html, body ile aynı); CSS ve çizimler arkadan gelir. -->
+    <style>
+      html, body { margin: 0; height: 100%; background: #f7e7d2; }
+      .telefonu-cevir { display: none; }
+      /* Modül ağacı yüklenirken de aynı bahçe. Laboratuvardaki düğme tarayıcı önbelleğinde. */
+      html[data-bahce] body { background: #90dbf7; }
+      html[data-bahce] body:not([data-durum="kilitli"]) #sahne:not([data-durum])::after {
+        content: "";
+        position: fixed;
+        inset: 0;
+        background: url("../assets/deney/su-bahcesi/bahce-dugme.webp") center / auto 33vh no-repeat,
+                    url("../assets/deney/su-bahcesi/bahce.webp") center / 100% 100% no-repeat #90dbf7;
+        pointer-events: none;
+        z-index: 9;
+      }
+      /* Laboratuvarın tanıdık camları ilk kare yüklenene kadar görünür. */
+      html[data-masa] body:not([data-durum="kilitli"])::after {
+        content: "";
+        position: fixed;
+        inset: 0;
+        background: url("../assets/deney/lab/istasyon-ceren-cihaz.webp") center 58% / auto 51vmin no-repeat #dcecf7;
+        pointer-events: none;
+        z-index: 9;
+      }
+      html[data-defter] #sahne { visibility: hidden; }
+      html[data-defter] body:not([data-durum="kilitli"])::after {
+        content: "";
+        position: fixed;
+        inset: 0;
+        background: url("../assets/deney/ceren/deney-defteri.webp") center / min(160px, 37vmin) auto no-repeat #f7e7d2;
+        pointer-events: none;
+        z-index: 9;
+      }
+      /* Volkan: ilk sahne modül ağacını beklemez. Aşağıdaki kalıptaki çizimler (volkan/geometri.ts ile aynı yerler) hepsi çözülünce tek
+         parça görünür; asıl sahne hazır olunca (volkan/main.ts → sahneyiAc) altından aynı yerde çıkar. */
+      html[data-volkan] #sahne { opacity: 0; }
+      #vk-ilk { position: fixed; inset: 0; z-index: 9; opacity: 0; pointer-events: none; overflow: hidden; background: #cfe9e4; }
+      #vk-ilk.geldi { opacity: 1; }
+      #vk-ilk > div { position: absolute; inset: 0; margin: auto; width: min(100vw, 177.78dvh); aspect-ratio: 16 / 9; }
+      #vk-ilk img { position: absolute; }
+      /* Sahnenin dışındaki bantlar: fonun kendi kenar pikseli uzar (sahnedeki fon taşmasıyla aynı görünüm). */
+      #vk-ilk > i { position: absolute; background: url("../assets/deney/volkan/volkan-fon.webp") no-repeat; }
+      #vk-ilk > .yan { inset: 0; margin: auto 0; width: 50.1%; height: min(56.25vw, 100dvh); background-size: 90000px 100%; }
+      #vk-ilk > .yan.sag { left: auto; right: 0; background-position: right top; }
+      #vk-ilk > .dik { inset: 0 0 auto; height: 50.1%; background-size: 100% 90000px; }
+      #vk-ilk > .dik.alt { inset: auto 0 0; background-position: left bottom; }
+      @media (max-aspect-ratio: 16/9) { #vk-ilk > .yan { display: none; } }
+      @media (min-aspect-ratio: 16/9) { #vk-ilk > .dik { display: none; } }
+      body[data-durum="kilitli"] #vk-ilk { display: none; }
+      @media (orientation: portrait) and (width < 600px) { #vk-ilk { display: none; } }
+      @media (prefers-reduced-motion: no-preference) {
+        html[data-bahce] #sahne::after { animation: bahce-acilis 1.4s ease-in-out infinite; }
+        html[data-masa] body::after { animation: masa-acilis 1.4s ease-in-out infinite; }
+        @keyframes masa-acilis { 50% { background-position: center 54%; } }
+        @keyframes bahce-acilis { 50% { background-position: center 46%, center; } }
+      }
+      /* İlk geri düğmesi: modül ağacı ve sahnenin çizimleri yüklenirken de çocuk geri dönebilsin (fon gelip düğme ~1,5 sn sonra
+         geliyordu). Ekranın kendi düğmesi görününce kalkar; yeri ve boyu her ekranın kendi stil.css'indekiyle aynıdır. */
+      #ilk-geri { position: fixed; z-index: 40; top: max(10px, 2.2vh, env(safe-area-inset-top)); left: max(12px, 2vw, env(safe-area-inset-left)); width: clamp(64px, 9vh, 92px); aspect-ratio: 1; margin: 0; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+      #ilk-geri img { display: block; width: 100%; height: 100%; object-fit: contain; }
+      #ilk-geri:is([data-ekran="volkan"], [data-ekran="parkur"]) { top: auto; bottom: max(10px, 2.2vh, env(safe-area-inset-bottom)); }
+      #ilk-geri[data-ekran="serbest"] { top: max(10px, env(safe-area-inset-top)); }
+      #ilk-geri[data-ekran="ceren"] { left: max(10px, env(safe-area-inset-left)); top: 6px; width: clamp(72px, 12vmin, 104px); height: clamp(64px, 10vmin, 84px); aspect-ratio: auto; }
+      #ilk-geri[data-ekran="su-bahcesi"] { left: max(12px, env(safe-area-inset-left)); top: max(9px, env(safe-area-inset-top)); width: clamp(64px, 9.4vh, 84px); }
+      #ilk-geri[data-ekran="maceralar"] { left: max(1vw, env(safe-area-inset-left)); top: max(1.4dvh, env(safe-area-inset-top)); width: clamp(64px, 9vh, 84px); }
+      #ilk-geri:is([data-ekran="defter"], [data-ekran="dolap"]) { left: max(12px, env(safe-area-inset-left)); top: max(10px, env(safe-area-inset-top)); width: 72px; }
+      @media (max-height: 460px) { #ilk-geri:is([data-ekran="defter"], [data-ekran="dolap"]) { left: max(8px, env(safe-area-inset-left)); width: 64px; } }
+      body[data-durum="kilitli"] #ilk-geri { display: none; }
+      @media (orientation: portrait) and (width <= 1100px) { #ilk-geri { display: none; } }
+    </style>
+    <script>(function () { var e = new URLSearchParams(location.search).get('ekran') || (new URLSearchParams(location.search).has('bolum') ? 'parkur' : ''); if (e === 'ceren') document.documentElement.dataset.masa = ''; if (e === 'defter') document.documentElement.dataset.defter = ''; if (e === 'su-bahcesi') document.documentElement.dataset.bahce = ''; if (e === 'volkan') document.documentElement.dataset.volkan = ''; var r = { parkur: '#f1d6a8', serbest: '#f1d6a8', volkan: '#cfe9e4', pano: '#f1d6a8', ceren: '#dcecf7' }[e]; if (r) { var s = document.createElement('style'); s.textContent = 'html, body { background: ' + r + '; }'; document.head.appendChild(s); } })();</script>
+    <!-- Renk html ile birlikte body'ye de: yalnız html'e verilince body'nin #f7e7d2'si üstte kalıyordu (ölçüm 26 Kasım: geçişten sonra ~0,84 sn açık krem). Ekranların kendi CSS'i sonra gelir ve geçer. -->
+<link rel="preload" as="image" href="../assets/deney/lab/lab-fon.webp" media="(orientation: landscape)">
+<script>if (!location.search) document.documentElement.dataset.labIlk = '';</script>
+<style>
+  /* Yavaş açılışlarda sahne hazır olana kadar menü logosu. */
+  html[data-lab-ilk] body:not([data-durum=kilitli]):is(:has(> #sahne.pk-sahne:empty), .lb-acilis)::before {
+    content: ""; position: fixed; inset: 0; pointer-events: none;
+    background: url('../assets/uygulama/logo-minkino-asil.webp') center / min(46vw, 420px) auto no-repeat;
+    animation: ilk-logo .25s .55s ease-out both;
+  }
+  @keyframes ilk-logo { from { opacity: 0; } }
+</style>
+</head>
   <body>
-    <!-- Deneyler'in ilk bölümü: Zincirleme Top Parkuru (deney/src/parkur/). Eski Ceren deney ekranları deney/eski.html'de bekliyor. -->
+    <button type="button" id="ilk-geri" aria-label="Geri" hidden><img src="../assets/ortak/dugme/geri.webp" alt="" draggable="false" fetchpriority="high" /></button>
+    <script>
+      (function () {
+        var d = document.getElementById('ilk-geri'), p = new URLSearchParams(location.search);
+        var e = p.get('ekran') || (p.has('bolum') || p.has('harita') ? 'parkur' : '');
+        if (['volkan', 'parkur', 'serbest', 'pano', 'ceren', 'su-bahcesi', 'maceralar', 'defter', 'dolap'].indexOf(e) < 0) { d.remove(); return; }
+        d.dataset.ekran = e;
+        d.hidden = false;
+        d.onclick = function () {
+          var dosya = /index\.html$/.test(location.pathname) ? 'index.html' : '';
+          if (e === 'maceralar' && p.get('kaynak') !== 'lab') location.replace('../' + dosya);
+          else if ((e === 'defter' && p.get('kaynak') === 'ceren') || (e === 'su-bahcesi' && p.get('cicek') === '1')) location.assign('./' + dosya + '?ekran=ceren');
+          else if (e === 'defter' && p.has('macera')) location.assign('./' + dosya + '?ekran=maceralar');
+          else location.assign('./' + dosya);
+        };
+        // Ekranın kendi geri düğmesi: sayfaya eklenince okuyucuda tek düğme kalır; çizimiyle birlikte görününce ilk düğme kalkar.
+        (function bak() {
+          if (document.body.dataset.durum === 'kilitli') { d.remove(); return; }
+          var asil = document.querySelector('.vk-ev, .pk-ev, .cm-geri, .sb-geri, .df-ev, .ma-nav .ma-yuvarlak');
+          if (asil) {
+            d.setAttribute('aria-hidden', 'true');
+            var r = asil.querySelector('img');
+            if (r && r.complete && r.naturalWidth && getComputedStyle(asil).visibility === 'visible') { d.remove(); return; }
+          }
+          requestAnimationFrame(bak);
+        })();
+      })();
+    </script>
+    <template id="vk-ilk-kalip">
+      <i class="yan"></i><i class="yan sag"></i><i class="dik"></i><i class="dik alt"></i>
+      <div>
+        <img src="../assets/deney/volkan/volkan-fon.webp" alt="" style="inset: 0; width: 100%; height: 100%" />
+        <img src="../assets/deney/volkan/kino-hazir-0.webp" alt="" style="left: 77.153%; top: 10.627%; width: 22.847%; height: 57.386%" />
+        <img src="../assets/deney/volkan/lokum-ilk-0.webp" alt="" style="left: 1.196%; top: 29.756%; width: 17.943%; height: 38.257%" />
+        <img src="../assets/deney/volkan/ortu-ac-0.webp" alt="" style="left: 4.785%; top: 72.264%; width: 91.507%; height: 26.036%" />
+        <img src="../assets/deney/volkan/onluk.webp" alt="" style="left: 19.737%; top: 4.57%; width: 17.943%; height: 41.445%" />
+        <img src="../assets/deney/volkan/gozluk.webp" alt="" style="left: 35.407%; top: 7.12%; width: 14.773%; height: 15.197%" />
+        <img src="../assets/deney/volkan/kasik.webp" alt="" style="left: 67.584%; top: 85.547%; width: 17.344%; height: 10.096%" />
+      </div>
+    </template>
+    <script>
+      (function () {
+        if (!('volkan' in document.documentElement.dataset)) return;
+        var k = document.createElement('div');
+        k.id = 'vk-ilk';
+        k.setAttribute('aria-hidden', 'true');
+        k.append(document.getElementById('vk-ilk-kalip').content.cloneNode(true));
+        document.body.append(k);
+        Promise.all([].map.call(k.querySelectorAll('img'), function (i) { return i.decode(); })).then(function () { k.classList.add('geldi'); }, function () {});
+      })();
+    </script>
     <main id="sahne" class="pk-sahne" aria-label="Deneyler · Zincirleme Top Parkuru"></main>
-    <div class="telefonu-cevir" role="img" aria-label="Oynamak için telefonu yan çevir"><span aria-hidden="true">↷</span></div>
+    <div class="telefonu-cevir" role="img" aria-label="Oynamak için telefonu yan çevir"><img src="/assets/ortak/telefonu-cevir.webp" alt="" draggable="false" /></div>
+    <!-- Dil sözlükleri yüklenene kadar ilk kare ve erişilebilirlik etiketleri de seçili dilde kalsın. -->
+    <script>
+      try {
+        if (localStorage.getItem('minkino-dil') === 'en') {
+          document.documentElement.lang = 'en';
+          document.title = 'Minkino · Experiments';
+          document.getElementById('sahne').setAttribute('aria-label','Experiments');
+          document.querySelector('.telefonu-cevir').setAttribute('aria-label','Turn your phone sideways to play');
+        }
+      } catch {}
+    </script>
     <script type="module" src="./src/giris.ts"></script>
   </body>
 </html>

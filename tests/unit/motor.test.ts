@@ -3,7 +3,8 @@ import { albumKartlari, sorular, TEMALAR } from '../../src/engine/katalog';
 import { kaydet, varsayilan, yukle, type Depo } from '../../src/engine/ilerleme';
 import { odulKartiSec, temaDurumu, yeniAcilanlar, yildizHesapla } from '../../src/engine/odul';
 import { cevapDogruMu, dogruIndeks } from '../../src/engine/soru';
-import { soruHazirla, turOlustur } from '../../src/engine/tur';
+import { soruBasamagi } from '../../src/engine/kurallar';
+import { soruHazirla, tekrarSirasi, turOlustur } from '../../src/engine/tur';
 import { saySonucu } from '../../src/engine/dogrula';
 import type { Soru } from '../../src/engine/types';
 
@@ -36,6 +37,36 @@ describe('soru', () => {
 });
 
 describe('tur', () => {
+  it('5–6 yaşta her pakette tanıma ile başlar, örüntü veya işlemle biter', () => {
+    for (const yas of [5, 6] as const) {
+      for (const tema of TEMALAR) {
+        for (let k = 1; k <= 40; k++) {
+          const sorular = turOlustur(yas, tema.id, tohumlu(k * 193));
+          const basamaklar = sorular.map(soruBasamagi);
+          expect([...new Set(basamaklar)]).toEqual([1, 2, 3]);
+          expect(basamaklar).toEqual([...basamaklar].sort());
+          expect(sorular.filter(s => s.tip === 'HAFIZA').length).toBeLessThanOrEqual(1);
+        }
+      }
+    }
+  });
+  it('yanlışta bütün kartları taşır, doğru cevap iki farklı yeni yere gidebilir', () => {
+    for (let dogru = 0; dogru < 4; dogru++) {
+      for (let yanlis = 0; yanlis < 4; yanlis++) {
+        if (yanlis === dogru) continue;
+        const hedefler = new Set<number>();
+        const rnd = tohumlu(73);
+        for (let n = 0; n < 50; n++) {
+          const sira = tekrarSirasi(4, dogru, yanlis, rnd);
+          expect([...sira].sort()).toEqual([0, 1, 2, 3]);
+          expect(sira.every((eski, yeni) => eski !== yeni)).toBe(true);
+          expect(sira[yanlis]).not.toBe(dogru);
+          hedefler.add(sira.indexOf(dogru));
+        }
+        expect(hedefler.size).toBe(2);
+      }
+    }
+  });
   it('her yaş ve temada 8 soru, en çok 1 hafıza, ilk soru hafıza değil', () => {
     for (const yas of [3, 4, 5, 6] as const) {
       for (const t of TEMALAR) {

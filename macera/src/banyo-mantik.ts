@@ -144,7 +144,7 @@ export function siraKontrol(beklenen: readonly string[], sira: number, dokunulan
 
 // ---------------------------------------------------------------- deneme ve ipucu
 /**
- * Kolaylık kuralı: bir görev 2 denemede ya da 12 saniyede olmazsa parmak ipucu çıkar.
+ * Kolaylık kuralı: bir görev 2 denemede ya da 6 saniyede olmazsa parmak ipucu çıkar.
  * 3-4 yaşta 3. denemede kabul edilir. Hiçbir koşulda kilitlenmez.
  */
 export class Deneme {
@@ -153,7 +153,7 @@ export class Deneme {
   private gosterildi = false;
   constructor(
     readonly yas: number,
-    private ipucuSure = 12,
+    private ipucuSure = 6,
     private ipucuYanlis = 2,
   ) {}
   /** yanlış deneme; ipucu zamanı geldiyse true */
@@ -162,7 +162,7 @@ export class Deneme {
     this.gecen = 0;
     return this.yanlis >= this.ipucuYanlis;
   }
-  /** zaman geçer (sn); ipucu zamanı geldiyse (her 12 sn'de bir) true */
+  /** zaman geçer (sn); ipucu zamanı geldiyse (her 6 sn'de bir) true */
   tik(dt: number): boolean {
     this.gecen += dt;
     if (this.gecen >= this.ipucuSure) {

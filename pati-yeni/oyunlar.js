@@ -1,11 +1,17 @@
 import {parkurAdimi,pozlariYukle} from './gezinti.js';
 import './mini-sahne.css';
+import {bakimAni,bakimVar} from './bakim-ani.js';
 export function oyunTahtasi(resim){
- return `<button type="button" class="elde-oyuncak getir-topu" aria-label="Oyuncağı sürükleyip at">${resim}</button>`;
+ return `<button type="button" class="elde-oyuncak getir-topu" aria-label="Oyuncağı at">${resim}</button>`;
 }
-export function oyunuBagla(sahne,tur,sevindi,signal){
+/** Top bu kadar kez getirilince oyun biter. */
+export const ATIS=4;
+/** Her atışta bir kalp dolar: `atildi(n)`; son atışta top ortadan kalkar. */
+export function oyunuBagla(sahne,tur,atildi,signal,model){
  const pet=sahne.querySelector('.buyuk'), toy=sahne.querySelector('.elde-oyuncak');
  const azalt=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ let atis=0;
+ function sevindi(){atis++;atildi(atis);}
  const patili=tur==='kopek'||tur==='kedi';
  let pozHazir=false;
  if(patili){
@@ -68,7 +74,7 @@ export function oyunuBagla(sahne,tur,sevindi,signal){
    hareket(touch*(1-.12*yumusat(p)),2*Math.sin(Math.PI*p),-yon*4*Math.sin(Math.PI*p));
   },()=>kareler(480,p=>{
    adim(p,4);hareket(touch*.88*(1-yumusat(p)),-Math.abs(Math.sin(p*Math.PI*2))*4);
-  },()=>{dur();hareket(0,0);mesgul=false;sevindi();}))));
+  },()=>{dur();hareket(0,0);mesgul=atis+1>=ATIS;sevindi();}))));
  }
  function getir(kalkis,hedef){
   mesgul=true;const m=agiz(),r=boy(),zemin=r.height*.79;
@@ -83,12 +89,26 @@ export function oyunuBagla(sahne,tur,sevindi,signal){
   },()=>kareler(680,p=>{
    adim(p,6);hareket(yol*(1-yumusat(p)),-Math.abs(Math.sin(p*Math.PI*3))*r.height*.023);
    const a=agiz();koy(a.x,a.y+toy.offsetHeight*.13);
-  },()=>{const a=agiz(),x=a.x+yon*r.width*.17;kareler(320,p=>koy(a.x+(x-a.x)*p,a.y+(zemin-a.y)*p*p),()=>{sevindi();hazir();});})));
+  },()=>{const a=agiz(),x=a.x+yon*r.width*.17;kareler(320,p=>koy(a.x+(x-a.x)*p,a.y+(zemin-a.y)*p*p),()=>{sevindi();if(atis<ATIS)hazir();});})));
  }
  function birak(){
-   const r=boy();if(Math.hypot(dx,dy)<8){hazir();return;}
+   const r=boy();
+   // Sürüklemeyi bilmeyen çocuk topa dokununca da top gider.
+   if(Math.hypot(dx,dy)<8){yon*=-1;dx=yon*r.width*.5;dy=0;hiz=0;}
    const x=Number.parseFloat(toy.style.left),y=Number.parseFloat(toy.style.top);
-   const doel=sinir(x+dx*.43+hiz*90,r.width*.13,r.width*.87);yon=doel>=agiz().x?1:-1;(tur==='kedi'?patiAt:getir)({x,y},doel);
+   const doel=sinir(x+dx*.43+hiz*90,r.width*.13,r.width*.87);yon=doel>=agiz().x?1:-1;
+   if(model&&bakimVar(tur,'oyun')){
+    mesgul=true;
+    const oyun={sahne,top:toy,x,y,hedef:doel,koy};
+    void bakimAni({sahne,model,is:'oyun',oyun,signal}).then(oynadi=>{
+     if(signal.aborted)return;
+     if(!oynadi){getir({x,y},doel);return;}
+     sevindi();
+     if(atis<ATIS)mesgul=false;
+    });
+    return;
+   }
+   (tur==='kedi'?patiAt:getir)({x,y},doel);
  }
  let start,begin;
  toy.addEventListener('pointerdown',e=>{if(mesgul||actief()||!e.isPrimary||e.button!==0)return;aktif=e.pointerId;start={x:e.clientX,y:e.clientY};begin={x:parseFloat(toy.style.left),y:parseFloat(toy.style.top)};dx=dy=hiz=0;sonX=e.clientX;sonAn=e.timeStamp;toy.setPointerCapture(aktif);e.preventDefault();},{signal});
@@ -106,6 +126,6 @@ export function oyunuBagla(sahne,tur,sevindi,signal){
  toy.addEventListener('pointerup',e=>{if(aktif!==e.pointerId)return;tasima(e);aktif=null;birak();},{signal});
  toy.addEventListener('pointercancel',()=>{aktif=null;hazir();},{signal});
  toy.addEventListener('click',e=>{if(e.detail!==0||mesgul||actief())return;yon*=-1;dx=yon*48;dy=0;hiz=0;birak();},{signal});
- const resize=new ResizeObserver(()=>{if(!mesgul&&!actief())hazir();});resize.observe(sahne);
+ const resize=new ResizeObserver(()=>{if(!mesgul&&!actief()&&atis<ATIS)hazir();});resize.observe(sahne);
  signal.addEventListener('abort',()=>{cancelAnimationFrame(raf);resize.disconnect();pet.style.transform='';},{once:true});hazir();
 }

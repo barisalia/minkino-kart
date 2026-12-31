@@ -99,6 +99,19 @@ export function kirpKutusu(ad: string): Kutu | null {
 const sonradan = new Set<string>([...Object.values(A1_SAHNE).flat(), ...A1.kinoDinle]);
 /** Oyun açılırken yüklenen A1 kareleri (masa ve kol sahnesine ait olanlar); gerisi sahnesi kurulurken yüklenir. */
 export const A1_BASTAN: readonly string[] = A1_DOSYALAR.filter(ad => !sonradan.has(ad));
+
+// Asıl A1 bağlama listesini koru. Ara pozlar yalnız kendi sahneleriyle yüklenir.
+const topal = [...A1.topal], zipla = [...A1.zipla];
+topal.splice(5, 0, 'zipzip-topal-ara-2');
+topal.splice(2, 0, 'zipzip-topal-ara-3');
+zipla.push('zipzip-zipla-ara-0', 'zipzip-zipla-ara-2', 'zipzip-zipla-ara-3');
+const suSicrama = A1.suSicrama.flatMap((ad, i) => [ad, `su-sicrama-ara-${i}`]);
+export const A1_OYUN = { ...A1, topal, zipla, suSicrama };
+export const GIRIS_DOSYALARI = [...new Set([...A1_BASTAN, ...topal, ...zipla])];
+export const SAHNE_DOSYALARI = { ...A1_SAHNE, lavabo: [...new Set([...A1_SAHNE.lavabo, ...suSicrama])] };
+/** Hazırlık, itiş, toplanma, uzanma, ağırlığı karşılama ve yerleşme. */
+const SICRAMA = [0, 3, 1, 4, 5, 2];
+export const sicramaKaresi = (k: number) => SICRAMA[Math.min(5, Math.floor(k * SICRAMA.length))];
 export const asamaAcik = (asama: A1Asama, varMi: (ad: string) => boolean): boolean => A1_ASAMA[asama].every(varMi);
 
 /** Tuval boyutları (brief'teki ölçüler). */
@@ -149,9 +162,9 @@ export type LavaboAdimi = 'ac' | 'islat' | 'sabun' | 'ov' | 'durula' | 'kapat' |
 export const LAVABO_ADIMLARI: readonly LavaboAdimi[] = ['ac', 'islat', 'sabun', 'ov', 'durula', 'kapat', 'kurula', 'bitti'];
 export interface LavaboZorluk { /** ıslanma süresi (ms, suyun altında) */ islat: number; /** sabunun patilerde gezmesi gereken yol (px) */ sabun: number; /** ovuşturma vuruşu sayısı */ ov: number; /** durulama süresi (ms, suyun altında) */ durula: number; /** kurulanması gereken pay (0–1) */ kurula: number; }
 export const LAVABO_ZORLUK: Record<Yas, LavaboZorluk> = {
-  '2-3': { islat: 500, sabun: 450, ov: 6, durula: 900, kurula: 0.55 },
-  '4': { islat: 700, sabun: 700, ov: 8, durula: 1300, kurula: 0.7 },
-  '5+': { islat: 800, sabun: 900, ov: 12, durula: 1600, kurula: 0.8 },
+  '2-3': { islat: 500, sabun: 450, ov: 6, durula: 900, kurula: 2 },
+  '4': { islat: 700, sabun: 700, ov: 8, durula: 1300, kurula: 3 },
+  '5+': { islat: 800, sabun: 900, ov: 12, durula: 1600, kurula: 3 },
 };
 /**
  * Pati tuvalinin sol üst köşesi verilince: patilerden biri akışın altında mı. Dinlenirken su iki patinin ARASINDAN
@@ -215,6 +228,13 @@ export function kuruHucre(p: Nokta, patiSol: number, patiUst: number): number {
   return x < 0 || y < 0 || x >= KURU_SUTUN || y >= KURU_SATIR ? -1 : y * KURU_SUTUN + x;
 }
 export const kuruOrani = (kuru: ReadonlySet<number>): number => kuru.size / (KURU_SUTUN * KURU_SATIR);
+/** Kurulama (denetçi ve yönetici 26 Kasım: 15 geçiş çok uzun; 5–6 geçiş): havlunun patilerin üstünde aldığı yol sayılır.
+ *  Patilerin bir ucundan öbürüne bir geçiş (KURU_ALAN genişliği) yaşın geçiş sayısına (LAVABO_ZORLUK.kurula) bölünür;
+ *  yerinde ileri geri ovmak da sayılır. 0 (ıslak) … 1 (kuru). */
+export const kuruIlerleme = (onceki: number, yol: number, gecis: number): number => {
+  const k = onceki + yol / (Math.max(1, gecis) * KURU_ALAN.g);
+  return k >= 1 - 1e-6 ? 1 : k;   // kayan nokta: altı kez 1/6 tam 1 etmez, son geçiş yine bitirsin
+};
 
 // ————————————————————————————————————————————— göğüs: stetoskop
 export const GOGUS = {
@@ -259,20 +279,65 @@ export const kalpYakinligi = (uzaklik: number): number => Math.max(0, Math.min(1
 /** Kalp atışı arası (ms): Zıpzıp korkuluyken hızlı, dinlendikçe sakinleşir. */
 export const atisArasi = (dinlenen: number, hedef: number): number => 430 + 330 * Math.min(1, dinlenen / hedef);
 
+/** sevinç dansının sekiz karesinde bileğin (beyaz sargının) ortası ve eğimi; zipzip-dans çizimlerinden ölçüldü (1000 × 940) */
+export const DANS_BILEK: readonly (readonly [number, number, number])[] = [[679, 321, 24], [675, 424, 29], [675, 414, 36], [680, 323, 19], [671, 488, 41], [619, 482, 48], [688, 469, 43], [680, 370, 67]];
+
+/** aynı karelerde göğsün yıldız takılacak yeri (tişörtün sağ yanı; 1000 × 940) */
+export const DANS_GOGUS: readonly (readonly [number, number])[] = [[552, 490], [572, 478], [572, 482], [556, 478], [556, 505], [545, 482], [596, 480], [516, 478]];
+/** ayakların ortası her karede aynı yere (x 505) gelsin diye kareye eklenen yatay kayma */
+export const DANS_KAYMA: readonly number[] = [5, -20, 8, 0, -15, 0, -55, 40];
+/**
+ * Sevinç dansı: pozlar saniyede dokuz kez sertçe değişiyor, ayaklar yerden kayıyordu (14 Aralık, reklam çekimi). Artık her poz bir
+ * vuruş sürer; poz değişimi, gövdenin ayakların üstünde çömeldiği ana denk gelir ve yeni poz yaylanarak açılır. Sıçrayış gerçek bir kavis çizer.
+ */
+export const DANS_ADIMLARI: readonly { kare: number; ms: number; zipla?: number; egim?: number }[] = [
+  { kare: 4, ms: 230 }, { kare: 3, ms: 380, zipla: 96 }, { kare: 4, ms: 260 }, { kare: 0, ms: 520 },
+  { kare: 1, ms: 420, egim: 1.4 }, { kare: 5, ms: 420, egim: -1.4 }, { kare: 2, ms: 420, egim: 1.4 }, { kare: 6, ms: 460 }, { kare: 7, ms: 620 },
+];
+export const DANS_TURU = DANS_ADIMLARI.reduce((t, a) => t + a.ms, 0);
+const COMELME = 0.075;
+export interface DansAni { kare: number; tur: number; /** sahne pikseli */ x: number; y: number; en: number; boy: number; /** derece */ aci: number; }
+export function dansAni(t: number): DansAni {
+  const z = Math.max(0, t), tur = Math.floor(z / DANS_TURU);
+  let u = z - tur * DANS_TURU, i = 0;
+  while (i < DANS_ADIMLARI.length - 1 && u >= DANS_ADIMLARI[i].ms) u -= DANS_ADIMLARI[i++].ms;
+  const a = DANS_ADIMLARI[i], kapan = 90;
+  // çömelmiş girer, yaylanıp açılır; son 90 ms'de bir sonraki poza çömelir
+  let boy = 1 - COMELME * Math.exp(-u / 85) * Math.cos((u / 300) * Math.PI * 2);
+  const c = Math.max(0, (u - (a.ms - kapan)) / kapan);
+  boy -= COMELME * c * c * (3 - 2 * c);
+  const ac = Math.min(1, u / 160), yumusak = ac * ac * (3 - 2 * ac) * (1 - c * c * (3 - 2 * c));
+  const p = u / a.ms;
+  return { kare: a.kare, tur, x: DANS_KAYMA[a.kare], y: a.zipla ? -4 * a.zipla * p * (1 - p) : 0, en: 1 + (1 - boy) * 0.6, boy, aci: (a.egim ?? 0) * yumusak };
+}
+
 // ————————————————————————————————————————————— kol: ıslak pamuk
 export const PAMUK = {
-  /** su kâsesi kol sahnesinde sağ üstte, tepsinin üstünde durur (çizimin 0,73'ü kadar; tepsi ve dikenler görünür kalır) */
-  kase: { sol: 1560, ust: 24, g: 380, y: 278 } as Kutu,
-  kaseAgzi: { x: 1750, y: 150, yaricap: 150 },
+  /** su kâsesi kol sahnesinde sağ üstte, masanın üstünde: duvar çizgisi (y 143) ile tepsinin üst kenarı (y 302) arasında
+   *  (telefon denetimi 26 Kasım: kâse duvarda havada duruyordu, madde 23). Çizimin görünen kısmı y 37…351 / 380: kutu buna göre. */
+  kase: { sol: 1583, ust: 133, g: 245, y: 179 } as Kutu,
+  kaseAgzi: { x: 1705, y: 214, yaricap: 110 },
   /** pamuğun dinlendiği yer (kâsenin solu) ve eldeki boyu */
-  yer: { x: 1440, y: 170 } as Nokta, boy: 230,
+  yer: { x: 1440, y: 236 } as Nokta, boy: 230,
   /** silinecek alan: kolun bileğe yakın bölümü */
   alan: { sol: 120, ust: 400, g: 1240, y: 290 } as Kutu,
   sutun: 12, satir: 3,
   /** bir daldırışla silinebilecek hücre sayısı: pamuk dolunca (çok kirli) silmez, kâsede çalkalanır */
   kapasite: 14,
 } as const;
-export const PAMUK_HEDEF: Record<Yas, number> = { '2-3': 0.5, '4': 0.7, '5+': 0.85 };
+export const PAMUK_HEDEF: Record<Yas, number> = { '2-3': 0.5, '4': 0.7, '5+': 0.8 };
+/** Pamuğun o an temizlediği hücreler: çamuru sildiği yarıçapın (190) tam saydamlaşan içi. Çocuğa temiz görünen yer silinmiş sayılır;
+ *  önce yalnız pamuğun ortasındaki hücre sayılıyor, görünmeyen kenar payı bitişi geciktiriyordu (14 Aralık). */
+export const PAMUK_YARICAPI = 108;
+export function pamukHucreleri(p: Nokta): number[] {
+  if (pamukHucre(p) < 0) return [];
+  const a = PAMUK.alan, g = a.g / PAMUK.sutun, y = a.y / PAMUK.satir, liste: number[] = [];
+  for (let i = 0; i < PAMUK.sutun * PAMUK.satir; i++) {
+    const x = a.sol + ((i % PAMUK.sutun) + 0.5) * g, yy = a.ust + (Math.floor(i / PAMUK.sutun) + 0.5) * y;
+    if (Math.hypot(x - p.x, yy - p.y) <= PAMUK_YARICAPI) liste.push(i);
+  }
+  return liste;
+}
 export function pamukHucre(p: Nokta): number {
   const a = PAMUK.alan, x = Math.floor(((p.x - a.sol) / a.g) * PAMUK.sutun), y = Math.floor(((p.y - a.ust) / a.y) * PAMUK.satir);
   return x < 0 || y < 0 || x >= PAMUK.sutun || y >= PAMUK.satir ? -1 : y * PAMUK.sutun + x;
@@ -361,13 +426,25 @@ export const DAMGA_BASMA_MS = 220;
 
 // ————————————————————————————————————————————— giriş: topallayarak gelir, sedyeye zıplar
 export const GIRIS = {
-  /** Zıpzıp'ın tuvalinin (1000 × 940) sol kenarı: ekranın solundan girer, sedyenin önünde durur, üç zıplayışla çıkar */
-  baslangic: -760, durak: -140, zipSayisi: 3,
+  /** Zıpzıp'ın tuvalinin (1000 × 940) sol kenarı: ekranın solundan girer, sedyenin önünde durur (çantanın önünü kapatmaz), üç zıplayışla çıkar */
+  baslangic: -760, durak: 330, zipSayisi: 3,
   /** yürüme hızı (px/ms) ve kare hızı */
-  hiz: 0.26, kareMs: 110,
+  hiz: 0.46, kareMs: 90,
 } as const;
 /** n. zıplayıştan sonra Zıpzıp'ın tuvalinin sol kenarı (son zıplayışta sedyedeki yerine varır). */
 export const zipDuragi = (n: number, sedyeSol: number): number => Math.round(GIRIS.durak + ((sedyeSol - GIRIS.durak) * Math.min(GIRIS.zipSayisi, n)) / GIRIS.zipSayisi);
+
+/**
+ * Gelişteki zıplayış (k 0…1): önce yerde çömelir, havada kavis çizer, yere inince yaylanır. Çömelme ve iniş karesi havada görünüyor, ayaklar
+ * kare değişince yana kayıyordu (14 Aralık). `ayak`: zipla karelerinin ayak ortasını yürüyüş karesininkine oturtan kayma.
+ */
+export function gelisZiplayisi(k: number): { kare: number; yol: number; y: number; boy: number; ayak: number } {
+  const kalk = 0.2, kon = 0.78;
+  if (k < kalk) { const p = k / kalk; return { kare: 0, yol: 0, y: 0, boy: 1 - 0.06 * Math.sin((Math.PI / 2) * p), ayak: 64 }; }
+  if (k < kon) { const p = (k - kalk) / (kon - kalk); return { kare: 1, yol: p, y: -150 * 4 * p * (1 - p), boy: 0.94 + 0.08 * Math.sin(Math.PI * p), ayak: 70 }; }
+  const p = (k - kon) / (1 - kon);
+  return { kare: 2, yol: 1, y: 0, boy: 1 - 0.06 * Math.cos((Math.PI / 2) * p), ayak: 48 };
+}
 
 // ————————————————————————————————————————————— kare dizileri
 /** Döngüdeki kare: t ms, kare başına `kareMs`. */
@@ -380,6 +457,7 @@ export const sahnede = (p: Nokta): boolean => p.x >= 0 && p.y >= 0 && p.x <= SAH
 // ————————————————————————————————————————————— tepki pozları (çizimleri gelince Y1 pozlarının arasına girer)
 /** Yakın plandaki yüz: Y1'in dört ifadesi temeldir; A1'in altı yüzü ayrıntıyı verir. */
 export interface YuzAyrinti { asama: Asama; /** cımbız dikeni tutuyor */ kilitli: boolean; /** büyüteç elde */ buyutecElde: boolean; an: number; /** diken çıktıktan sonra "oh" süresi (ms) */ ohKalan: number; /** mikrop "pof" olduktan sonra kahkaha süresi (ms) */ pofKalan: number; /** sırası gelmemiş aletin şakasından sonra gülme süresi (ms) */ sakaKalan?: number; }
+export { KARE_HIZASI, kareyiHizala } from '../vaka-kit/hiza';
 export function yuzKaresi(temel: Yuz, d: YuzAyrinti): string {
   if (temel === 'ayy') return d.kilitli ? A1.yuz.gozkisik : SECMELI.yuz.ayy;            // çekilirken dişini sıkar; çıktığı an "ay!"
   if ((d.sakaKalan ?? 0) > 0) return A1.yuz.gulme;                                       // sırası gelmemiş alet şaka yaptı: Zıpzıp güler
@@ -403,8 +481,10 @@ export function kinoMasaKaresi(d: KinoMasaDurumu): string {
   if (d.kahkaha) return A1.kinoMasa.kahkaha;
   if (d.karsiliyor) return A1.kinoMasa.karsila[Math.floor(d.an / 220) % 2];
   if (d.sasirdi) return SECMELI.kino.sasir;
-  if (d.an % 3400 < 140) return A1.kinoMasa.kirp;
-  return d.bos ? A1.kinoMasa.dusun : SECMELI.kino.goster;
+  // Denetçi 26 Kasım: varsayılan "gösterir" pozunun parmağı hep alttaki bant şeridine düşüyordu (sıradaki iş orada değilken
+  // çocuğu yanlış yere yönlendiriyordu). Masada bekleyen Kino artık göstermez: patileri önünde, hazır (alkış karesinin açığı).
+  // Göz kırpma karesi gösteren pozun kapalı gözlüsü olduğundan kırpma şimdilik yok (Astra'dan bekleme pozunun kırpması istendi).
+  return d.bos ? A1.kinoMasa.dusun : SECMELI.kino.alkis[0];
 }
 /** Masada bekleyen Zıpzıp'ın araya giren kareleri: arada patisine bakar; çocuk bir süredir dokunmadıysa iç çeker. */
 export function bekleEki(an: number, bos: boolean): string | null {
@@ -448,6 +528,8 @@ export const A1_SOZLER = {
   'k-kopuk': 'Köpük köpük, ovuştur ovuştur!',
   'k-tertemiz': 'Mis gibi oldu!',
   'k-kalp': 'Bakalım kalbi ne diyor?',
+  'k-gogus-ipucu': "Stetoskobu Zıpzıp'ın göğsüne götürelim, kalbini dinleyelim!",
+  'k-ayna-ben': 'Aynada ben varım!',
   'z-soguk': 'Hi hi! Soğukmuş!',
   'z-kalp': 'Kalbim güm güm atıyor!',
   'z-pamuk': 'Oh, serin serin!',

@@ -6,7 +6,7 @@
 import { h, TEST_MODU } from '../../../src/ui/dom';
 import type { Ifade } from '../icerik2';
 import { gorselCiz } from '../gorsel';
-import { cizim, dugme, hareket, kutla, pozBirak, pozTut, salla } from '../kit';
+import { cizim, dugme, hareket, ipucuKur, kutla, pozBirak, pozTut, salla } from '../kit';
 import type { IfadeSorusu } from '../plan';
 import { tik } from '../ses';
 import { balonYaz, oyunDuzeni, soruBalonu, yasam, yonerge, type AdimKurucu } from './ortak';
@@ -25,13 +25,17 @@ export const yakalaKur: AdimKurucu<'yakala'> = (b, a) => {
   masa.append(h('div.ing-mercek-yeri', {}, mercek), sayac);
   const balon = soruBalonu(masa);
 
+  const bekliyor = () => (yanlis >= 2 || sira >= 2) && mercekte?.id === soru.hedef.id;
+
   function goster() {
     const adet = soru.secenekler.length;
     mercekte = soru.secenekler[sira % adet];
     ic.replaceChildren(h('span.ing-mercek-resim', {}, gorselCiz(mercekte.g)));
     mercek.dataset.ifade = mercekte.id;
-    // iki yanlıştan ya da iki boş turdan sonra söylenen resim gelince mercek parlar
-    mercek.classList.toggle('ing-parla', (yanlis >= 2 || sira >= adet * 2) && mercekte.id === soru.hedef.id);
+    // iki yanlıştan ya da iki boş geçişten sonra söylenen resim mercekte durup çocuğu bekler: mercek parlar, el gösterir
+    const bekler = bekliyor();
+    mercek.classList.toggle('ing-parla', bekler);
+    ipucuKur(bekler ? () => (kilit ? null : mercek) : undefined, 1200, () => { yanlis ||= 1; });
     [...sayac.children].forEach((n, i) => n.classList.toggle('ing-simdi', i === sira % adet));
   }
 
@@ -40,6 +44,7 @@ export const yakalaKur: AdimKurucu<'yakala'> = (b, a) => {
 
   function don() {
     clearTimeout(zaman);
+    if (bekliyor()) return;
     zaman = y.sonra(() => {
       if (kilit) return;
       sira++;
@@ -83,6 +88,7 @@ export const yakalaKur: AdimKurucu<'yakala'> = (b, a) => {
       don();
       return;
     }
+    ipucuKur(undefined);
     tik.yapis();
     mercek.classList.remove('ing-parla');
     mercek.classList.add('ing-dogru');

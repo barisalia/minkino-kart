@@ -1,7 +1,7 @@
 import { dugme, kaynak } from './gorsel';
 import { jest, zaman } from './hareket';
 import { ayir, boy, fark, ornekKesim, parcalariKur, salataKesimi, serbestKes, yarimKesimRehberi,topla, uzaklik, type Kesim, type Nokta } from './kesim-geometri';
-import { parcaCiz, svgOge } from './kesim-resmi';
+import { kesikCizgi, parcaCiz, svgOge } from './kesim-resmi';
 import type { MalzemeId } from './tarif';
 import './kesim-salata.css';
 
@@ -18,24 +18,10 @@ export function kesimTahtasi(id: MalzemeId, ad: string, adet: number, kesitler: 
   const hedefKesim=(tercih?:number)=>salata?salataKesimi(parcalar,id,hedef+1,tercih):ornekKesim(parcalar,id,tercih);
   let ornek=hedefKesim();
   const ofset=parcalar[ornek.parca].konum;
-  const bas=topla(ornek.a,ofset), son=topla(ornek.b,ofset);
   const rehber=svgOge('g',{class:'kesim-hedef'});
-  if(salata){
-    const arka=svgOge('path',{class:'kesim-kontrast',d:`M${bas.x} ${bas.y} L${son.x} ${son.y}`});
-    rehber.append(arka);
-  }
-  rehber.append(svgOge('line',{x1:bas.x,y1:bas.y,x2:son.x,y2:son.y}));
-  for (const n of [bas,son]) rehber.append(svgOge('circle',{cx:n.x,cy:n.y,r:7}));
-  if(salata){
-    const isaret=svgOge('path',{class:'kesim-akis',d:`M${bas.x-5} ${bas.y}a5 5 0 1 0 10 0a5 5 0 1 0 -10 0`});
-    rehber.append(isaret);
-    if(!matchMedia('(prefers-reduced-motion:reduce)').matches){
-      const d=fark(son,bas);
-      isaret.animate([{transform:'translate(0,0)',opacity:0},{offset:.12,opacity:1},
-        {offset:.76,transform:`translate(${d.x}px,${d.y}px)`,opacity:1},
-        {transform:`translate(${d.x}px,${d.y}px)`,opacity:0}],{duration:1850,iterations:Infinity,easing:'ease-in-out'});
-    }
-  }
+  // Uçlar görünmez; yol gösteren el çizginin başını ve sonunu onlardan okur (rehber.ts).
+  const hatKur=(a:Nokta,son:Nokta)=>rehber.replaceChildren(kesikCizgi(a,son),...[a,son].map(n=>svgOge('rect',{class:'kesim-ucu',x:n.x,y:n.y,width:.1,height:.1,fill:'none'})));
+  hatKur(topla(ornek.a,ofset),topla(ornek.b,ofset));
   const iz=svgOge('path',{class:'kesim-iz'});
   const eksik=svgOge('g',{class:'kesim-devam','aria-hidden':'true'});
   const bicak=svgOge('image',{class:'kesim-bicak',href:kaynak('nesneler','dograma-bicagi'),
@@ -99,9 +85,7 @@ export function kesimTahtasi(id: MalzemeId, ad: string, adet: number, kesitler: 
     const hat=yarimKesimRehberi(parcalar,yol);if(!hat)return;
     const {a,b:son}=hat;
     if(uzaklik(a,yol[yol.length-1])<1)oncekiYol=[...yol];
-    const d='M'+a.x+' '+a.y+'L'+son.x+' '+son.y;
-    eksik.replaceChildren(svgOge('path',{class:'kesim-devam-alt',d}),svgOge('path',{class:'kesim-devam-ust',d}),
-      svgOge('circle',{cx:son.x,cy:son.y,r:7}));
+    eksik.replaceChildren(kesikCizgi(a,son));
     b.dataset.yarim='true';
     const anim=eksik.animate([{opacity:1},{opacity:1,offset:.85},{opacity:0}],{duration:3000});
     acikIz=anim;
@@ -123,12 +107,7 @@ export function kesimTahtasi(id: MalzemeId, ad: string, adet: number, kesitler: 
     const secim=hedefKesim(index);
     if(secim.parca!==index)return;
     ornek=secim;
-    const a=topla(secim.a,parcalar[index].konum),son=topla(secim.b,parcalar[index].konum);
-    const hat=rehber.querySelector('line')!;
-    for(const [k,v] of Object.entries({x1:a.x,y1:a.y,x2:son.x,y2:son.y}))hat.setAttribute(k,String(v));
-    rehber.querySelector('.kesim-kontrast')?.setAttribute('d',`M${a.x} ${a.y}L${son.x} ${son.y}`);
-    rehber.querySelectorAll('circle').forEach((c,i)=>{const n=i?son:a;c.setAttribute('cx',String(n.x));c.setAttribute('cy',String(n.y));});
-    rehber.querySelector('.kesim-akis')?.remove();
+    hatKur(topla(secim.a,parcalar[index].konum),topla(secim.b,parcalar[index].konum));
     b.dataset.secilenParca=String(index);
   }
   jest(b,{

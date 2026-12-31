@@ -11,10 +11,11 @@ function cizim(id:Esya,sinif=''){
 export function dekoruKoy(yer:HTMLElement,u:Ustalik,id:Esya){
   if(u.takili.includes(id))yer.append(cizim(id,'ustalik-dekor ustalik-'+id));
 }
-export function ustalikRafi(u:Ustalik,gun:number,kaydet:()=>void,sesli:()=>boolean){
+export function ustalikRafi(u:Ustalik,gun:number,kaydet:()=>void,sesli:()=>boolean,yalnizKazanilan=false){
   const raf=h('div.ustalik-rafi',{role:'group','aria-label':'Restoran süslerini seç'});
   for(const o of oduller){
     const acik=u.kazanilan.includes(o.id);
+    if(yalnizKazanilan&&!acik)continue;
     const b=dugme(o.ad,'ustalik-parcasi',cizim(o.id),h('i',{},ikon(acik?'onay':'kilit')));
     b.dataset.esya=o.id;b.disabled=!acik;
     function goster(){

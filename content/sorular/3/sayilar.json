@@ -14,8 +14,8 @@
     { "tip": "BUL", "soru_metni": "Çok balık hangisinde?", "soru_ses": "Çok balık hangisinde?", "kartlar": [{ "kart": "balik", "adet": 2 }, { "kart": "balik", "adet": 7 }], "dogru": 1, "ipucu": "Bir sürü balık!" },
     { "tip": "BUL", "soru_metni": "Bir araba hangisinde?", "soru_ses": "Bir araba hangisinde?", "kartlar": [{ "kart": "araba", "adet": 3 }, { "kart": "araba", "adet": 1 }], "dogru": 1, "ipucu": "Tek başına duran." },
     { "tip": "BUL", "soru_metni": "Bir sayısı hangisi?", "soru_ses": "Bir sayısı hangisi?", "kartlar": ["sayi-4", "sayi-1"], "dogru": "sayi-1", "ipucu": "İnce bir çizgi gibi." },
-    { "tip": "ESLESTIR", "soru_metni": "İkiyi gölgesine götür", "soru_ses": "Hangi sayı? Gölgeye sürükle!", "gosterge": [{ "kart": "sayi-2", "bicim": "golge" }], "kartlar": ["sayi-2", "sayi-1"], "dogru": "sayi-2", "ipucu": "Kuğuya benzer." },
-    { "tip": "ESLESTIR", "soru_metni": "Bir sayısını yuvasına koy", "soru_ses": "Bir sayısını yuvasına sürükle!", "gosterge": [{ "kart": "sayi-1", "bicim": "yuva" }], "kartlar": ["sayi-3", "sayi-1"], "dogru": "sayi-1", "ipucu": "Dimdik, ince çizgi." },
-    { "tip": "ESLESTIR", "soru_metni": "İki elmayı gölgesine götür", "soru_ses": "Kaç elma? Gölgeye sürükle!", "gosterge": [{ "kart": "elma", "adet": 2, "bicim": "golge" }], "kartlar": [{ "kart": "elma", "adet": 2 }, { "kart": "elma", "adet": 1 }], "dogru": 0, "ipucu": "Gölgedekileri say!" }
+    { "tip": "ESLESTIR", "soru_metni": "İkiyi gölgesine götür.", "soru_ses": "Hangi sayı? Gölgeye sürükle!", "gosterge": [{ "kart": "sayi-2", "bicim": "golge" }], "kartlar": ["sayi-2", "sayi-1"], "dogru": "sayi-2", "ipucu": "Kuğuya benzer." },
+    { "tip": "ESLESTIR", "soru_metni": "Bir sayısını yuvasına koy.", "soru_ses": "Bir sayısını yuvasına sürükle!", "gosterge": [{ "kart": "sayi-1", "bicim": "yuva" }], "kartlar": ["sayi-3", "sayi-1"], "dogru": "sayi-1", "ipucu": "Dimdik, ince çizgi." },
+    { "tip": "ESLESTIR", "soru_metni": "İki elmayı gölgesine götür.", "soru_ses": "Kaç elma? Gölgeye sürükle!", "gosterge": [{ "kart": "elma", "adet": 2, "bicim": "golge" }], "kartlar": [{ "kart": "elma", "adet": 2 }, { "kart": "elma", "adet": 1 }], "dogru": 0, "ipucu": "Gölgedekileri say!" }
   ]
 }

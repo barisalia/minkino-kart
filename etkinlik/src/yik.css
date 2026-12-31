@@ -1,0 +1,5 @@
+.yik-esya{position:absolute;left:0;top:0;width:0;height:0}
+.yik-esya>img{position:absolute;max-width:none;transform-origin:50% 100%}
+.yik-esya>img.tutuldu{opacity:0!important}
+/* Görünmeyen duruş silinmez, yoksa ilk göründüğünde kare takılır. */
+.sahne[data-kule] .kisi>img[style*="opacity: 0;"]{opacity:.0015!important}

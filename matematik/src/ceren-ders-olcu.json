@@ -1,6 +1,6 @@
 {
- "_not": "Ceren Öğretmen ile Sayılar 1–10 sahnesinin ölçüleri (17 Kasım, Astra'nın sinif / ders-masasi / rakam-0..10 çizimlerinden ölçüldü). Oranlar 16:9 dünyaya göre: x/w genişliğe, y/h yüksekliğe. Ceren'in pozları (19:06) gelince yeniden ölçüldü: resmin alt kenarı masanın arka kenarında, eller masanın üstünde görünür.",
- "ceren": {"x": 0.32, "alt": 0.58, "h": 0.445, "konusmaKareleri": true},
+ "_not": "Nesne h 0.135, sol 0.32, aralık 0.09 (26 Kasım, bağımsız denetim: 55 px idi; iPad 78, telefon 64 px; masanın ortasında). Ceren alt 0.614 (26 Kasım, bağımsız denetim 3. tur): konuşma karelerinin (alfabe/ceren-konus) gövdesi tuvalin %90,6–93,5'inde yumuşak eğriyle biter; masanın arka kenarı 0.567, eğri masanın arkasında kalsın. Ceren Öğretmen ile Sayılar 1–10 sahnesinin ölçüleri (17 Kasım, Astra'nın sinif / ders-masasi / rakam-0..10 çizimlerinden ölçüldü). Oranlar 16:9 dünyaya göre: x/w genişliğe, y/h yüksekliğe. Ceren'in pozları (19:06) gelince yeniden ölçüldü: resmin alt kenarı masanın arka kenarında, eller masanın üstünde görünür.",
+ "ceren": {"x": 0.32, "alt": 0.614, "h": 0.445, "konusmaKareleri": true},
  "masa": {"ust": 0.51, "h": 0.6111},
  "tahta": {
   "x": 0.2292,
@@ -9,8 +9,8 @@
   "h": 0.1648
  },
  "yazi": {"x": 0.56, "alt": 0.75, "h": 0.5},
- "nesne": {"h": 0.095, "sol": 0.45, "aralik": 0.068, "arkaAlt": 0.66, "onAlt": 0.785},
- "kaynak": {"x": 0.815, "alt": 0.75},
+ "nesne": {"h": 0.135, "sol": 0.32, "aralik": 0.09, "arkaAlt": 0.66, "onAlt": 0.8},
+ "kaynak": {"x": 0.795, "alt": 0.75},
  "hatira": {"x": 0.62, "alt": 0.75, "h": 0.25},
  "_rakamYolu": "Her rakamın yazma yolu, blok resminin 0–1000 ölçüsünde, yüzün orta çizgisinden; MEB yazılış yönüyle. Birden çok dizi = parmak kalkar, yeni çizgi. Yalnız dersin yazma sayıları (1·4·7·10; ceren-ders-mantik.ts → etkinlik).",
  "rakamYolu": {

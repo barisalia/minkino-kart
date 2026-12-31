@@ -110,24 +110,8 @@
       "metin": "cute baby bear sleepy friendly grumble",
       "sure": 1.0
     },
-    "sincap": {
-      "metin": "cute squirrel happy chitter squeak",
-      "sure": 0.8
-    },
     "maymun": {
       "metin": "cute little monkey happy ooh ooh aah aah",
-      "sure": 1.0
-    },
-    "baykus": {
-      "metin": "cute baby owl soft hoot hoo hoo",
-      "sure": 1.0
-    },
-    "horlama": {
-      "metin": "friendly cartoon giant soft sleepy snore",
-      "sure": 1.5
-    },
-    "fisek": {
-      "metin": "small cheerful cartoon firework pop and sparkle crackle",
       "sure": 1.0
     },
     "zil": {
@@ -148,10 +132,6 @@
     },
     "kikir": {
       "metin": "tiny muffled giggle hihi",
-      "sure": 0.8
-    },
-    "huh": {
-      "metin": "group of cute cartoon animals saying a funny puzzled huh",
       "sure": 0.8
     }
   }

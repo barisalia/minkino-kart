@@ -2,6 +2,7 @@
  * Kino Ne Giysin? kaydı (yalnız cihazda, localStorage; uygulamada @capacitor/preferences'a da yansır).
  * Albüm: fotoğrafı çekilen mevsimler ve o fotoğraftaki giysiler; dört mevsim dolunca Mevsim Ustası rozeti.
  */
+import { karOku, type KarKaydi, type KarYasi } from './kar-veri';
 import { MEVSIMLER, TURLAR, type GiysiId, type Mevsim } from './model';
 
 export { MEVSIMLER, type Mevsim };
@@ -15,6 +16,7 @@ export interface Kayit {
   tur: number;
   /** Mevsim Ustası rozeti verildi (töreni bir kez) */
   rozet: boolean;
+  kar?: Partial<Record<KarYasi, KarKaydi>>;
 }
 
 function oku(): Kayit {
@@ -31,6 +33,7 @@ function oku(): Kayit {
       kiyafet,
       tur: typeof o?.tur === 'number' ? o.tur : 0,
       rozet: o?.rozet === true,
+      kar: o?.kar ? { 3: karOku(3, o.kar[3]), 4: karOku(4, o.kar[4]), 5: karOku(5, o.kar[5]) } : undefined,
     };
   } catch {
     return { album: [], kiyafet: {}, tur: 0, rozet: false };
@@ -66,5 +69,6 @@ export function sifirla() {
   kayit.kiyafet = {};
   kayit.tur = 0;
   kayit.rozet = false;
+  delete kayit.kar;
   kaydet();
 }

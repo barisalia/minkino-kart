@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="tr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover, user-scalable=no">
+<title>Etkinlik Kitabı</title>
+<link rel="stylesheet" href="./src/sayfa.css">
+</head><body>
+<main id="kitap">
+<a id="ev" class="dugme" href="../" aria-label="Çık"><img src="/assets/ortak/dugme/ev.webp" alt=""></a>
+<button id="onceki" class="dugme" data-canli-bekle="0" aria-label="Önceki sayfa"><img src="/assets/ortak/dugme/onceki.webp" alt=""></button>
+<button id="dinle" class="dugme" aria-label="Yeniden dinle"><img src="/assets/ortak/dugme/yeniden-dinle.webp" alt=""></button>
+<button id="sonraki" class="dugme" data-canli-bekle="0" aria-label="Sonraki sayfa"><img src="/assets/ortak/dugme/sonraki.webp" alt=""></button>
+<button id="tekrar" class="dugme" aria-label="Yeniden oyna" hidden><img src="/assets/ortak/dugme/yeniden-dene.webp" alt=""></button>
+<button id="ileri" class="dugme" data-canli-bekle="0" aria-label="Sayfayı çevir" hidden><img src="/assets/ortak/dugme/sonraki.webp" alt=""></button>
+</main>
+<div id="bekleme" aria-hidden="true"><img src="../assets/uygulama/logo-minkino-asil.webp" alt="" width="1400" height="276"></div>
+<script type="module" src="./src/kitap.ts"></script>
+</body></html>

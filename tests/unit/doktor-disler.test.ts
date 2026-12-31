@@ -13,12 +13,14 @@ const brief = readFileSync('ekip/senaryo/DOKTOR-Y2-PARCALAR.md', 'utf8');
 const sayfalar = [...brief.matchAll(/^### Sayfa (\d+) · [^\n]*?\((\d+)[^)]*\)[^\n]*→ ([^\n]+)$/gm)].map(m => ({ no: +m[1], adet: +m[2], adlar: [...m[3].matchAll(/`([^`]+)`/g)].map(x => x[1]) }));
 
 describe('Paket Doktor-Y2 (yeni): adlar, sayfalar ve ölçüler brief\'le birebir', () => {
-  it('99 kare, hepsi bir kez; her biri brief\'te bir sayfada; sayfa başına en çok 8', () => {
-    expect(DISLER_DOSYALAR).toHaveLength(99);
-    expect(new Set(DISLER_DOSYALAR).size).toBe(99);
+  it('96 kare, hepsi bir kez; köpük dışında her biri brief\'te bir sayfada; sayfa başına en çok 8', () => {
+    // 23 Aralık: paketin dört dis-kopuk karesi küçülünce yırtık kâğıt gibi duruyordu; yerine tek kopuk-agiz kullanılır
+    const briefteki = [...DISLER_DOSYALAR.filter(ad => ad !== 'kopuk-agiz'), 'dis-kopuk-0', 'dis-kopuk-1', 'dis-kopuk-2', 'dis-kopuk-3'];
+    expect(DISLER_DOSYALAR).toHaveLength(96); expect(briefteki).toHaveLength(99);
+    expect(new Set(DISLER_DOSYALAR).size).toBe(96);
     expect(sayfalar.map(s => s.no)).toEqual(Array.from({ length: 15 }, (_, i) => i + 1));
     for (const s of sayfalar) { expect(s.adlar, 'sayfa ' + s.no).toHaveLength(s.adet); expect(s.adet).toBeLessThanOrEqual(8); }
-    expect(sayfalar.flatMap(s => s.adlar).sort()).toEqual([...DISLER_DOSYALAR].sort());
+    expect(sayfalar.flatMap(s => s.adlar).sort()).toEqual([...briefteki].sort());
     expect(brief).toContain('(99 çizim, 15 sayfa)');
   });
   it('her karenin tuvali yazılı; yalnız fon opak; adlar Dikenli Pati\'nin çizimleriyle çakışmaz', () => {

@@ -13,32 +13,33 @@ async function ac(page: Page, ek = '') {
 }
 const sahne = (p: Page) => p.locator('.co-sahne');
 
-test('Ceren sözcükleri sırayla yakar, çocuk her sözcüğe sonra bütün cümleye dokunur, sahne canlanır', async ({ page }, info) => {
-  // B, A, L, D, I: "Baba bal aldı." ve "Bal al." (ikisinde de okuduğunu yaptır yok).
-  await ac(page, '&harfler=02,01,15,05,11');
-  await expect(sahne(page)).toHaveAttribute('data-cumle', 'cumle-02');
+test('Ceren sözcükleri sırayla yakar, çocuk parlayan sözcüklere dokunur, cümle akar, sahne canlanır', async ({ page }, info) => {
+  // A, N, E, L: "Anne, lale al." ve "Lale al." (ikisinde de okuduğunu yaptır yok).
+  await ac(page, '&harfler=01,17,06,15');
+  await expect(sahne(page)).toHaveAttribute('data-cumle', 'cumle-48');
   const sozler = page.locator('.co-soz');
-  await expect(sozler).toHaveText(['Baba', 'bal', 'aldı']);
+  await expect(sozler).toHaveText(['Anne', 'lale', 'al']);
   await expect.poll(() => page.locator('.co-resim').evaluate((e) => (e as HTMLImageElement).naturalWidth)).toBeGreaterThan(50);
   await expect(sahne(page)).toHaveAttribute('data-evre', 'cocuk');
-  const tumu = page.getByRole('button', { name: 'Bütün cümleyi oku' });
-  await expect(tumu).toBeDisabled();
-  for (const s of await sozler.all()) { await s.tap(); await expect(s).toHaveAttribute('data-okundu', 'true'); }
-  await expect(tumu).toBeEnabled();
+  // Nereye dokunulacağı bellidir: yalnız sıradaki sözcük parlar. Son sözcükle cümle kendiliğinden akar (ayrı oynat düğmesi yok).
+  await expect(page.locator('.co-siradaki')).toHaveText(['Anne']);
+  await expect(page.getByRole('button', { name: 'Bütün cümleyi oku' })).toHaveCount(0);
+  await sozler.nth(0).tap();
+  await expect(page.locator('.co-siradaki')).toHaveText(['lale']);
   await page.screenshot({ path: info.outputPath('cumle-dokun.png') });
-  await tumu.tap();
+  await sozler.nth(1).tap(); await sozler.nth(2).tap();
   await expect(sahne(page)).toHaveAttribute('data-evre', 'canli');
-  await expect(sahne(page)).toHaveAttribute('data-cumle', 'cumle-16');
+  await expect(sahne(page)).toHaveAttribute('data-cumle', 'cumle-44');
   const dugmeler = await page.locator('button:visible').evaluateAll((l) => l.filter((b) => { const r = b.getBoundingClientRect(); return r.width < 43.9 || r.height < 43.9 || r.bottom > innerHeight + .5 || r.right > innerWidth + .5; }).map((b) => { const r = b.getBoundingClientRect(); return (b.textContent || b.getAttribute('aria-label') || b.className) + ' ' + [r.x, r.y, r.width, r.height].map(Math.round).join(','); }));
   expect(dugmeler).toEqual([]);
   const kayit = await page.evaluate(() => Object.entries(localStorage).find(([k]) => k.startsWith('minkino-cumle-okuma-v1'))?.[1]);
-  expect(JSON.parse(kayit!)).toEqual({ okunan: ['cumle-02'] });
+  expect(JSON.parse(kayit!)).toEqual({ okunan: ['cumle-48'] });
 });
 
 test('Yalnız bitirilen harflerden kurulan cümleler gelir; harf yoksa Ceren bekletir', async ({ page }) => {
   await ac(page, '&harfler=01,02,06,15,17');
   await expect(sahne(page)).toHaveAttribute('data-cumle', 'cumle-01');
-  // "Anne bal al." ve "Bal al."; Astra'nın sahneleri geldikçe aynı harflerle yeni cümleler de açılır (en çok üç bir turda).
+  // "Anne, bal al." ve "Bal al."; Astra'nın sahneleri geldikçe aynı harflerle yeni cümleler de açılır (en çok üç bir turda).
   expect(await page.locator('#ilerleme i').count()).toBeGreaterThanOrEqual(2);
   await ac(page, '&harfler=01');
   await expect(sahne(page)).toHaveAttribute('data-evre', 'bos');
@@ -89,19 +90,17 @@ test('Okuduğunu yaptır (5+, Astra\'nın çifti): yanlış yere dokununca cüml
   await ac(page, '&harfler=01,17,06,24');
   await expect(sahne(page)).toHaveAttribute('data-cumle', 'cumle-38');
   await expect(sahne(page)).toHaveAttribute('data-evre', 'cocuk');
-  for (const s of await page.locator('.co-soz').all()) { await s.tap(); await expect(s).toHaveAttribute('data-okundu', 'true'); }
-  await page.getByRole('button', { name: 'Bütün cümleyi oku' }).tap();
+  for (const s of await page.locator('.co-soz').all()) await s.tap();
   await expect(sahne(page)).toHaveAttribute('data-evre', 'yaptir');
   const hedef = page.locator('.co-hedef[aria-label="nane"]');
   await expect(hedef).toBeVisible();
   const kart = page.locator('.co-kart');
   const k = (await kart.boundingBox())!;
-  // Nanenin uzağı (sol üst): iki kez şaşınca hedef parlar, cümle yeniden okunur.
+  // Dokunulacak yer baştan halkalı; nanenin uzağına dokununca cümle yeniden okunur.
+  await expect(hedef.locator('i')).toBeVisible();
   await page.touchscreen.tap(k.x + k.width * 0.15, k.y + k.height * 0.2);
   // Ceren "Bir daha okuyalım." der, cümle (cumle-01) bir kez daha okunup yanar.
   await expect.poll(async () => (await sira()).slice((await sira()).indexOf('cumle-yaptir'))).toEqual(['cumle-yaptir', 'cumle-yaptir-tekrar', 'cumle-38']);
-  await page.touchscreen.tap(k.x + k.width * 0.15, k.y + k.height * 0.2);
-  await expect(kart).toHaveClass(/co-ipucu/);
   await hedef.tap();
   await expect(sahne(page)).toHaveAttribute('data-evre', 'yapildi');
   await expect(page.locator('.co-sonra')).toHaveAttribute('src', /cumle-38-sonra\.webp/);
@@ -111,8 +110,7 @@ test('Okuduğunu yaptır (5+, Astra\'nın çifti): yanlış yere dokununca cüml
 test('Okuduğunu yaptır yalnız yaptır verisi olan cümlede açılır (yer tutucu kipinde bile)', async ({ page }) => {
   // "Baba bal aldı." yaptır verisi taşımaz; yer tutucu yalnız yaptır verisi olan cümlede açılır.
   await ac(page, '&harfler=02,01,15,05,11&yaptir=1');
-  for (const s of await page.locator('.co-soz').all()) { await s.tap(); await expect(s).toHaveAttribute('data-okundu', 'true'); }
-  await page.getByRole('button', { name: 'Bütün cümleyi oku' }).tap();
+  for (const s of await page.locator('.co-soz').all()) await s.tap();
   await expect(sahne(page)).toHaveAttribute('data-cumle', 'cumle-16');
   await expect(page.locator('.co-hedef')).toHaveCount(0);
 });
@@ -122,8 +120,7 @@ test('Okuduğunu yaptır, Astra\'nın gerçek önce/sonra kareleriyle: bal kavan
   await ac(page, '&harfler=01,02,06,15,17');
   await expect(sahne(page)).toHaveAttribute('data-cumle', 'cumle-01');
   await expect(page.locator('.co-resim')).toHaveAttribute('src', /cumle-01\.webp/);
-  for (const s of await page.locator('.co-soz').all()) { await s.tap(); await expect(s).toHaveAttribute('data-okundu', 'true'); }
-  await page.getByRole('button', { name: 'Bütün cümleyi oku' }).tap();
+  for (const s of await page.locator('.co-soz').all()) await s.tap();
   await expect(sahne(page)).toHaveAttribute('data-evre', 'yaptir');
   await expect(page.locator('.co-kart')).not.toHaveAttribute('data-yer-tutucu', 'true');
   await page.getByRole('button', { name: 'bal kavanozu' }).tap();
@@ -140,14 +137,20 @@ test('Ceren\'in Hikâye Defteri (test kipi, çizimsiz): öykü dört sayfa okunu
     await expect(sahne(page)).toHaveAttribute('data-cumle', id);
     await expect(page.locator('.co-soz')).toHaveText([...sozler]);
     await expect(sahne(page)).toHaveAttribute('data-evre', 'cocuk');
-    for (const s of await page.locator('.co-soz').all()) { await s.tap(); await expect(s).toHaveAttribute('data-okundu', 'true'); }
-    await page.getByRole('button', { name: 'Bütün cümleyi oku' }).tap();
+    if (id === 'oyku-1-1') {
+      // Sözcüğe dokununca resim o sözcüğün yerinde tepki verir (halka); "ile" gibi gösterilemeyen sözcükte yer yok.
+      await page.locator('.co-soz').nth(2).tap();
+      await expect(sahne(page)).toHaveAttribute('data-tepki', '2');
+      await expect(page.locator('.co-kart .co-yer-halka')).toHaveCount(1);
+    }
+    // Okunmuş sözcüğe yeniden basılmaz: son sözcükle cümle akmaya başlar, sözcükler kapanır.
+    const kalan = await page.locator('.co-soz').evaluateAll((l) => l.flatMap((e, i) => (e as HTMLElement).dataset.okundu === 'true' ? [] : [i]));
+    for (const i of kalan) await page.locator('.co-soz').nth(i).tap();
   }
   await expect(sahne(page)).toHaveAttribute('data-cumle', 'oyku-1-4');
   await expect(page.locator('#ilerleme i')).toHaveCount(4);
   await expect(sahne(page)).toHaveAttribute('data-evre', 'cocuk');
-  for (const s of await page.locator('.co-soz').all()) { await s.tap(); await expect(s).toHaveAttribute('data-okundu', 'true'); }
-  await page.getByRole('button', { name: 'Bütün cümleyi oku' }).tap();
+  for (const s of await page.locator('.co-soz').all()) await s.tap();
   await expect(sahne(page)).toHaveAttribute('data-evre', 'yaptir');
   await page.locator('.co-hedef[aria-label="lale"]').tap();
   // Anladın mı? (a) Hangi sayfa: iki soru; ilkinde bilerek yanlış resim (ceza yok, doğrusu parlar)
@@ -165,14 +168,10 @@ test('Ceren\'in Hikâye Defteri (test kipi, çizimsiz): öykü dört sayfa okunu
     await page.locator(`.co-sayfa[data-sayfa="${hedef}"]`).tap();
     await expect(page.locator(`.co-sayfa[data-sayfa="${hedef}"]`)).toHaveClass(/co-dogru/);
   }
-  // (b) 5+: Sıraya diz; önce yanlış sayfa (sallanır), sonra 1→4
-  await expect(sahne(page)).toHaveAttribute('data-evre', 'sirala', { timeout: 10000 });
-  await expect(sahne(page)).toHaveAttribute('data-bekliyor', 'true', { timeout: 10000 });
-  await page.locator('.co-karisik .co-sayfa[data-sira="3"]').tap();
-  await expect(page.locator('.co-yuva[data-yuva="3"] img, .co-yuva[data-yuva="3"] .co-sayfa-yer')).toHaveCount(0);
-  for (let i = 0; i < 4; i++) await page.locator(`.co-karisik .co-sayfa[data-sira="${i}"]`).tap();
+  // "Sıraya diz" kalktı (14 Aralık): iki sorudan sonra doğrudan bitiş; yanında en çok bir sıradaki kitap.
   await expect(sahne(page)).toHaveAttribute('data-evre', 'bitti', { timeout: 15000 });
   await expect(page.locator('.co-bitti')).toContainText('Anne ile bahçe öyküsünü okudun!');
+  expect(await page.locator('.co-bitti button').count()).toBe(1);
   const kayit = await page.evaluate(() => Object.entries(localStorage).find(([k]) => k.startsWith('minkino-cumle-okuma-v1'))?.[1]);
   expect(JSON.parse(kayit!).oykuler).toEqual(['oyku-1']);
 });
@@ -181,13 +180,12 @@ test('Tur sonunda açık öykü kitap olarak sunulur ve dokununca açılır (tes
   await ac(page, '&harfler=01,17,06,24,12,15&yaptir=1&yas=5%2B');
   for (let i = 0; i < 3; i++) {
     await expect(sahne(page)).toHaveAttribute('data-evre', 'cocuk', { timeout: 10000 });
-    for (const s of await page.locator('.co-soz').all()) { await s.tap(); await expect(s).toHaveAttribute('data-okundu', 'true'); }
-    await page.getByRole('button', { name: 'Bütün cümleyi oku' }).tap();
-    if (await sahne(page).getAttribute('data-cumle') === 'cumle-38') {
+    const simdiki = await sahne(page).getAttribute('data-cumle');
+    for (const s of await page.locator('.co-soz').all()) await s.tap();
+    if (simdiki === 'cumle-38') {
       await expect(sahne(page)).toHaveAttribute('data-evre', 'yaptir');
       await page.locator('.co-hedef').tap();
     }
-    await expect(sahne(page)).not.toHaveAttribute('data-evre', 'tumu');
     await page.waitForFunction(() => { const s = document.querySelector<HTMLElement>('.co-sahne'); return s?.dataset.evre === 'cocuk' || s?.dataset.evre === 'bitti' || s?.dataset.evre === 'ceren'; });
   }
   await expect(sahne(page)).toHaveAttribute('data-evre', 'bitti', { timeout: 10000 });
@@ -228,4 +226,14 @@ test('Oku ve bul: 4 yaşta iki resim; okunabilir sözcük yoksa ısınma atlanı
   // A ve T: "At." okunur ama iki heceli resimli sözcük yok → doğrudan cümle
   await ac(page, '&okubul=1&yas=4&harfler=01,24');
   await expect(sahne(page)).toHaveAttribute('data-evre', /ceren|cocuk/, { timeout: 10000 });
+});
+
+test('Hikâye Defteri 4 yaşta da son sayfada okuduğunu yaptırır', async ({ page }) => {
+  await ac(page, '&harfler=01,17,06,24,12,15&yaptir=1&yas=4&oyku=oyku-1');
+  for (let n = 1; n <= 4; n++) {
+    await expect(sahne(page)).toHaveAttribute('data-cumle', 'oyku-1-' + n);
+    await expect(sahne(page)).toHaveAttribute('data-evre', 'cocuk');
+    for (const s of await page.locator('.co-soz').all()) await s.tap();
+  }
+  await expect(sahne(page)).toHaveAttribute('data-evre', 'yaptir');
 });

@@ -83,7 +83,11 @@ async function isle(y) {
   atlanan++;
 }
 
-const esZaman = Math.max(2, (os.cpus()?.length ?? 4) - 1);
+// Yerel denetimde aynı anda çalışan dönüştürücüleri sınırlayabilirsin.
+// Süreyi etkiler. Kalite, çıktı biçimi ve varsayılan CI ayarı değişmez.
+const isciSiniri = Number(process.env.MINKINO_PAKET_ISCI);
+const ustSinir = Number.isSafeInteger(isciSiniri) && isciSiniri > 0 ? isciSiniri : Infinity;
+const esZaman = Math.min(ustSinir, Math.max(2, (os.cpus()?.length ?? 4) - 1));
 let sira = 0;
 await Promise.all(
   Array.from({ length: esZaman }, async () => {

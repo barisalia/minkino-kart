@@ -1,0 +1,149 @@
+/* Servis ve mutfak 16:9 koordinatlarında oynanır. Tek parça resim bu
+   alanın merkezinden ekran sınırına kadar devam eder. */
+#sef {
+  --sef-sol: max(18px, env(safe-area-inset-left), 1.8vw);
+  --sef-sag: max(18px, env(safe-area-inset-right), 1.8vw);
+  --sef-ust: max(18px, env(safe-area-inset-top), 2.5dvh);
+  --sef-alt: max(18px, env(safe-area-inset-bottom));
+}
+#sef .mutfak-sahnesi:is([data-ekran=mutfak],[data-ekran=dolap]):not(:has(.bostan)),
+#sef .mutfak-sahnesi:has(.salon-duvar),
+#sef .salon-dekor:has(.salon-duvar) {overflow:visible}
+
+#sef :is([data-ekran=mutfak],[data-ekran=dolap]):not(:has(.bostan)) > .dekor,
+#sef .salon-duvar {
+  --tam-fon: 1;
+  position:absolute;
+  inset:calc(50% - 50dvh) auto auto calc(50% - 50vw);
+  width:100vw;
+  height:100dvh;
+  max-width:none;
+  object-fit:cover;
+  object-position:center;
+}
+/* Mutfak tek resim: 16:9 sahne resmin ortasında, duvarla zemin her yöne taşar. Yüzdeler sahne kutusuna göredir
+   (ekip/uygulama/flow/sef-2612). */
+#sef [data-ekran=mutfak]:not(:has(.bostan)) > .dekor {inset:-138.08% auto auto -24.934%;width:148.774%;height:auto}
+#sef [data-ekran=dolap]:not(:has(.bostan)) > .dekor {inset:-138.55% auto auto -25.758%;width:151.515%;height:auto}
+#sef .salon-duvar {content:url('../../assets/sef/salon/salon-genis.webp')}
+#sef .istasyon[data-istasyon=dolap] {left:max(18px,1.3%);width:21%}
+#sef .tepsi-sahnesi[data-salon] .restoran-siparis {right:max(19px,2.5%)}
+
+@media(max-aspect-ratio: 16/9) {
+  #sef .salon-duvar {content:url('../../assets/sef/salon/salon-uzun.webp')}
+}
+@media(max-aspect-ratio: 13/10) {
+  #sef .salon-duvar {content:url('../../assets/sef/salon/salon-dik.webp')}
+}
+
+#sef :is([data-ekran=mutfak],[data-ekran=dolap],[data-ekran=servis],[data-ekran=ocak],[data-ekran=kase],[data-ekran=tahta]) > .ust > .fis {top:0}
+#sef :is([data-ekran=servis],[data-ekran=ocak],[data-ekran=kase],[data-ekran=tahta]) > .ust > .fis {scale:.8;transform-origin:top center}
+@media(min-aspect-ratio:1301/1000) and (max-aspect-ratio:16/9) {
+  #sef [data-ekran=mutfak] > .ust > .fis {scale:.8;transform-origin:top center}
+}
+
+
+/* Basık ekranda fiş pencere ve saksının yerine doğrama tahtasının
+   altındaki dolap kapağında. Etkileşim alanı tahtanın alt kenarında biter. */
+@media(min-aspect-ratio:3/2) {
+  #sef [data-ekran=mutfak] > .ust > .fis {
+    top:calc(50dvh + 33.5cqh - var(--sef-ust));
+    left:calc(50% - 12.5cqw);
+    translate:-50% -50%;
+    scale:.76;
+    transform-origin:center;
+  }
+  #sef .istasyon[data-istasyon=tahta] {height:23%}
+  #sef .istasyon[data-istasyon=tahta] > .istasyon-eli {translate:12% 4%}
+}
+#sef .istasyon[data-istasyon=servis] {right:max(18px,3%);bottom:max(18px,2%)}
+#sef [data-ekran=dolap] .ileri {bottom:max(18px,3.8%);right:max(18px,2.7%)}
+
+/* Üst köşeler gerçek ekranı, fiş ise tezgâha ayrılan alanı izler. */
+#sef :is([data-raf-ekrani],[data-ekran=mutfak],[data-ekran=dolap],[data-ekran=servis],[data-ekran=ocak],[data-ekran=kase],[data-ekran=tahta]) > .ust,
+#sef .tepsi-sahnesi:has(.salon-duvar) > .tepsi-ust {
+  top:calc(50% - 50dvh + var(--sef-ust));
+  left:calc(50% - 50vw + var(--sef-sol));
+  right:calc(50% - 50vw + var(--sef-sag));
+  align-items:flex-start;
+}
+#sef :is([data-raf-ekrani],[data-ekran=mutfak],[data-ekran=dolap],[data-ekran=servis],[data-ekran=ocak],[data-ekran=kase],[data-ekran=tahta]) > .ust > .dugme,
+#sef .tepsi-sahnesi:has(.salon-duvar) > .tepsi-ust > .dugme {translate:none}
+#sef .tepsi-sahnesi:has(.salon-duvar) > .masa-gunu {
+  top:calc(50% - 50dvh + var(--sef-ust));
+  left:calc(50% - 50vw + var(--sef-sol) + clamp(56px, 8.9cqh, 67px) + 8px);
+  translate:none;
+}
+/* Geniş telefonda yıldızları masanın ayakları arasına yerleştir.
+   Sonraki masa düğmesinin el işareti parmak ucundan yukarı bakar. */
+@media(min-aspect-ratio:16/9) and (max-height:480px) {
+  #sef .tepsi-sahnesi[data-salon=servis]:has(.salon-duvar) > .tepsi-ust h2 {
+    position:absolute;left:55%;top:calc(100dvh - var(--sef-ust) - var(--sef-alt));
+    translate:-50% -100%;scale:.72;transform-origin:50% 100%;
+  }
+}
+/* Yatay tablette yıldız tabelası pencerenin üstündeki boş duvara sığar; alt kenarı perde kornişine binmez. */
+@media(min-aspect-ratio:13/10) and (max-aspect-ratio:3/2) {
+  #sef .tepsi-sahnesi[data-salon=servis]:has(.salon-duvar) > .tepsi-ust h2 {scale:.8;translate:0 -12px;transform-origin:50% 0}
+}
+#sef [data-raf-ekrani] .tarif-raf-oku {right:var(--sef-sag);bottom:var(--sef-alt)}
+#sef [data-raf-ekrani] :is(.siparisler,.sef-restoran-kapisi) {
+  top:max(17%,calc(var(--sef-ust) + 64px));
+  bottom:max(12%,calc(var(--sef-alt) + max(72px,10cqh)));
+}
+#sef [data-raf-ekrani] .siparisler {right:calc(var(--sef-sag) + 6px)}
+#sef [data-raf-ekrani] .sef-restoran-kapisi {left:var(--sef-sol)}
+@media(max-height:480px) {
+  #sef [data-raf-ekrani] :is(.siparisler,.sef-restoran-kapisi) {bottom:calc(var(--sef-alt) + 62px)}
+}
+@media(max-aspect-ratio: 6/5) {
+  #sef :is([data-ekran=mutfak],[data-ekran=dolap]) > .ust > .fis {
+    position:absolute;
+    top:max(45px,calc(50dvh - 35cqw - var(--sef-ust)));
+    left:50%;
+    translate:-50% -50%;
+  }
+  #sef [data-ekran=dolap] > .ust > .fis {top:max(58px,calc(50dvh - 47cqw - var(--sef-ust)))}
+}
+/* Dik ekranda da düğmeler ve tabela sahnenin değil ekranın üstünde: kutu onları kesmez, uzatılmış fon arkada kalır. */
+#sef .mutfak-sahnesi:is([data-ekran=tahta],[data-ekran=ocak],[data-ekran=kase],[data-ekran=servis]) {overflow:visible}
+body:has(.mutfak-sahnesi:is([data-ekran=tahta],[data-ekran=ocak],[data-ekran=kase],[data-ekran=servis])) > .uzun-fon.uf-on:not(.salon-kamera) {z-index:-1}
+
+/* Dik fonların ortasındaki 2400 × 1350 bölüm, mevcut oyun alanıdır. */
+@media (orientation:portrait) {
+  #sef [data-ekran=servis] > .ust > .fis {top:calc(max(18px, env(safe-area-inset-top)) - var(--sef-ust))}
+  #sef [data-ekran=servis] > .dekor {--dik-fon:url('./servis-dik.webp')}
+  #sef [data-ekran=tahta] > .dekor {--dik-fon:url('./tahta-dik.webp')}
+  #sef .mutfak-sahnesi:is([data-ekran=servis],[data-ekran=tahta]) > .dekor {
+    --tam-fon:1;
+    content:var(--dik-fon);
+    inset:50% auto auto 0;
+    translate:0 -50%;
+    height:auto;
+    /* 10:16'dan uzun ekranlarda yalnızca düz gök ve zemin devam eder. */
+    box-sizing:content-box;
+    --ek-pay:max(0px, 50dvh - 80vw);
+    border-block:var(--ek-pay) solid transparent;
+    border-image:var(--dik-fon) 1 0 / calc(var(--ek-pay) + 2px) 0;
+  }
+  #sef [data-ekran=tahta] > :is(.dekor,.oyun-alani) {
+    transform-origin:65% 50%;
+    scale:1.03;
+  }
+}
+
+@media (orientation:portrait), (min-aspect-ratio:16/9) {
+  #sef [data-ekran=servis] .servis-misafiri {
+    top:20.5%;
+    bottom:42.9%;
+    height:auto;
+  }
+}
+/* Yatay telefonda fiş 18cqh × .8 yüksekliğinde. */
+@media (min-aspect-ratio:16/9) {
+  #sef [data-ekran=servis] .servis-misafiri {
+    top:max(20.5%,calc(var(--sef-ust) + 14.4cqh + 10px));
+  }
+}
+/* İstek balonu her ekranda yüzün yanındaki boş gökte durur. */
+#sef [data-ekran=servis] .ozel-istek {left:66%;top:25%}

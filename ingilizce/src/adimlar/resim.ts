@@ -15,7 +15,10 @@ import { oyunDuzeni, yasam, type AdimKurucu } from './ortak';
  * Yerleşimi olmayan ünitede (yüzüm, odam, vahşi) konuşan resim oynatılmaz; nedenleri ekip/ingilizce/GECE-ISLERI.md'de.
  */
 const YERLER: Record<string, Record<string, [sol: number, alt: number, gen: number]>> = {
-  ciftlik: { sheep: [6, 6, 17], cow: [27, 22, 20], duck: [48, 4, 11], cat: [64, 6, 12], dog: [52, 30, 14], horse: [74, 24, 20], chicken: [31, 1, 12], pig: [81, 2, 15] },
+  // Manav tezgâhının iki sırası. Arkadaki ürünler öndekilerin arasından görülebilir.
+  meyve: { grapes: [3, 10, 15], watermelon: [27, 9, 18], cherry: [53, 10, 14], lemon: [76, 10, 15],
+    carrot: [15, 25, 13], tomato: [39, 25, 14], potato: [62, 25, 14], corn: [84, 25, 13] },
+  ciftlik: { sheep: [6, 6, 17], cow: [27, 22, 20], duck: [48, 4, 11], cat: [64, 6, 12], dog: [52, 30, 14], horse: [74, 24, 20], chicken: [31, 1, 12], bull: [81, 2, 15] },
   // mutfak: yiyecekler ön plandaki masanın üstünde iki sıra
   yiyecekler: { apple: [13, 19, 13], banana: [38, 16, 17], pear: [70, 19, 12], milk: [27, 33, 11], bread: [45, 33, 15], cheese: [64, 33, 14], egg: [85, 19, 8], water: [81, 33, 9] },
   // atölye zemini: sekiz boya kovası iki sıra
@@ -77,7 +80,7 @@ export const resimKur: AdimKurucu<'resim'> = (b, a) => {
   const tekrarSoz = () => { if (!kilit && asama === 'bul') void y.soyle(`en/q-${a.sorular[no].id}`); };
   const { masa } = oyunDuzeni(b.alan, 'ing-resim-oyunu', tekrarSoz);
   const fon = sahneResmi(b.unite?.id ?? '');
-  const sahne = h('div.ing-sahne');
+  const sahne = h('div.ing-sahne', { 'data-unite': b.unite?.id ?? '' });
   if (fon) sahne.style.backgroundImage = `url("${fon}")`;
   const etiket = h('div.ing-sahne-etiket');
   const sayac = h('div.ing-soru-sayaci', { 'aria-hidden': 'true' });
@@ -157,6 +160,7 @@ export const resimKur: AdimKurucu<'resim'> = (b, a) => {
       return;
     }
     kilit = true;
+    ipucuKur(undefined);
     b.cevap(hedef.id, yanlis === 0);
     n.d.classList.remove('ing-parla');
     kutla(n.resimEl);
@@ -183,6 +187,7 @@ export const resimKur: AdimKurucu<'resim'> = (b, a) => {
     yanlis = 0; kilit = true;
     if (!(await y.soyle(`en/q-${a.sorular[no].id}`))) return;
     kilit = false;
+    ipucuKur(() => nesneler.get(a.sorular[no].id)?.resimEl, 5000, () => { yanlis ||= 1; });
   }
 
   b.tekrarla(() => { if (asama === 'bul') tekrarSoz(); else if (!kilit) void y.soyle('tr/c-resim-giris'); });

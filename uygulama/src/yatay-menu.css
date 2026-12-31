@@ -1,3 +1,19 @@
+.ym-dil { display: inline-flex; flex: none; align-items: center; gap: 6px; }
+.ym-dil button.od-genis.od-genis { font-size: clamp(15px, 2.1vw, 19px); gap: 5px; border-width: 11px 18px 13px !important; padding: 0 2px 2px !important; }
+.ym-yas-ust { align-items: center; gap: 10px; }
+.ym-yas-soru { color: #30233f; font-size: clamp(17px, 3vw, 24px); font-weight: 700; background: rgba(255, 250, 238, 0.94); border: 3px solid #30233f; border-radius: 999px; padding: 6px 18px; box-shadow: 0 3px 0 rgba(48, 35, 63, 0.35); }
+@media (max-width: 490px) {
+  .ym-yas-soru { display: none; }
+}
+.ym-yas-ust .ym-dil { margin-left: auto; }
+@media (max-width: 525px) {
+  .ym-dil { gap: 3px; }
+  .ym-dil button.od-genis.od-genis { min-height: 46px; font-size: 14px; border-width: 9px 12px 11px !important; padding: 0 1px 1px !important; }
+  .ym-dil .ikon { display: none !important; }
+  .ym-ekran .ym-ust:has(.ym-dil) .mk-logo { width: clamp(55px, 16vw, 90px); }
+  .ym-ekran .ym-ust:has(.ym-dil) h1 { display: none; }
+  .ym-ust .ym-dil { margin-left: auto; }
+}
 .ug-kok .ym-ekran {
   --ym-kontur: #30233f;
   background: #56b7ee;
@@ -12,9 +28,6 @@
 .ym-ekran .ym-yuvarlak, .ym-ekran .ym-yas { background: #fff8e9; border: 3px solid var(--ym-kontur); flex-shrink: 0; }
 .ym-ekran .ym-yuvarlak { border-radius: 50%; width: 42px; height: 42px; display: grid; place-items: center; font-size: 24px; }
 .ym-ekran .ym-yas { padding: 5px 15px; border-radius: 30px; font-size: 16px; }
-.ym-ekran .ym-yas-secim { display: flex; gap: 6px; }
-.ym-ekran .ym-yas-secim button { background: #fff8e9; padding: 8px; border-radius: 12px; }
-.ym-ekran .ym-ana { width: min(80%, 950px); margin: auto; flex: 1; min-height: 0; max-height: 560px; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: clamp(16px, 4vh, 32px); padding: 10px 0 20px; }
 .ym-ekran .ym-kategori-kap { position: relative; min-height: 0; }
 .ym-ekran .ym-kategori { width: 100%; height: 100%; display: flex; flex-direction: column; padding: 7px 7px 3px; background: var(--renk); border: 3px solid var(--ym-kontur); border-radius: 19px; box-shadow: 2px 5px 0 var(--ym-kontur); }
 .ym-ekran .ym-simge { min-height: 0; flex: 1; display: grid; place-items: center; width: 100%; border: 2px solid var(--ym-kontur); border-radius: 11px; background: #fffefa; font-size: clamp(36px, 11vh, 95px); }
@@ -38,18 +51,13 @@
 .ym-ekran .ym-kilit { position: absolute; right: 7%; top: 9%; z-index: 3; pointer-events: none; }
 /* rozet kartın içinde, sağ üstte (dışarı taşıp yan karta binmesin) */
 .ym-ekran .ym-kilit .mk-kilit { position: static; }
-.ym-ekran .ym-icerik .ug-kart-resim { position: relative; flex: none; width: 100%; aspect-ratio: 1.6; border: 2px solid var(--ym-kontur); border-radius: 13px; --r: var(--renk); }
-.ym-ekran .ym-icerik .ug-kart-resim::after { display: none; }
-.ym-ekran .ym-icerik .ug-kart-resim img { aspect-ratio: auto; border: 0; border-radius: 0; background: transparent; object-fit: contain; }
 @media (max-height: 450px) {
   .ug-kok .ym-ekran { gap: 8px; padding-top: 9px; padding-bottom: 9px; }
   .ym-ekran .ym-ust { flex-basis: 34px; gap: 10px; }
   .ym-ekran .ym-yuvarlak { width: 34px; height: 34px; font-size: 20px; }
   .ym-ekran .ym-panel { padding: 12px; gap: 14px; }
-  .ym-ekran .ym-ana { width: 76%; padding: 3px 0 10px; gap: 16px; }
 }
 @media (orientation: portrait) {
-  .ym-ekran .ym-ana { width: 96%; max-height: 480px; flex: 0 1 480px; }
   .ym-ekran .ym-govde { gap: 10px; }
   .ym-ekran .ym-panel { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 10px; gap: 12px; }
   .ym-ekran .ym-yan { width: 70px; grid-template-rows: repeat(4, 75px); }
@@ -60,17 +68,13 @@
 
 /* ---------- 2026-11-10 (Claude, Barış: "ekranı doldurmuyor, görseller gereksiz küçük, yaş sorulmuyor") ---------- */
 /* Ana ekran: dört kart ekranın tamamını kullanır; simgeler kutularını doldurur */
-.ym-ekran .ym-ana { width: 100%; max-width: none; max-height: none; padding: 2px 0 8px; gap: clamp(12px, 3.2vh, 28px) clamp(14px, 2.4vw, 32px); }
 .ym-ekran .ym-kategori { padding: clamp(6px, 1.4vh, 12px) clamp(6px, 1.4vh, 12px) 2px; border-width: 4px; border-radius: clamp(18px, 4vh, 30px); box-shadow: 0 clamp(4px, 1.2vh, 8px) 0 var(--ym-kontur); }
 .ym-ekran .ym-kategori:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--ym-kontur); }
 .ym-ekran .ym-simge { border-width: 3px; border-radius: clamp(12px, 3vh, 22px); padding: 3%; }
 .ym-ekran .ym-simge img { width: 100%; height: 100%; max-height: none; object-fit: contain; }
 .ym-ekran .ym-etiket { font-size: clamp(18px, 5vh, 34px); line-height: 1.15; padding: clamp(3px, 0.8vh, 8px) 4px; }
-.ym-ekran .ym-ana .ym-ses { top: clamp(12px, 2.6vh, 20px); right: clamp(12px, 2.6vh, 20px); width: clamp(30px, 7.5vh, 44px); height: clamp(30px, 7.5vh, 44px); }
 .ym-ekran .ym-ses .ikon { display: grid; width: 60%; height: 60%; }
-.ym-ekran .ym-ses svg, .ym-ekran .ym-yas .ikon svg, .ym-ekran .ym-yas-yildiz svg { width: 100%; height: 100%; }
-.ym-ekran .ym-yas .ikon { display: grid; width: 26px; height: 26px; }
-.ym-ekran .ym-yas-yildiz .ikon { display: grid; width: clamp(14px, min(19cqw, 5vh), 38px); height: clamp(14px, min(19cqw, 5vh), 38px); filter: drop-shadow(0 2px 0 var(--ym-kontur)); }
+.ym-ekran .ym-ses svg { width: 100%; height: 100%; }
 
 /* İç sayfa: soldaki bölmeler ve içerik kartları daha büyük görseller */
 .ym-ekran .ym-yan { width: clamp(92px, 14vw, 150px); }
@@ -79,66 +83,158 @@
 .ym-ekran .ym-yan .ym-etiket { font-size: clamp(11px, 2.4vh, 16px); }
 .ym-ekran .ym-panel { gap: clamp(12px, 2.6vh, 22px); }
 .ym-ekran .ym-icerik { border-width: 4px; padding: clamp(5px, 1.2vh, 9px); }
+/* aynı sıradaki kartlar eş boy: iki satırlık ad komşusunu kısa bırakmaz */
+.ym-ekran .ym-icerik-kap > .ym-icerik { height: 100%; }
 .ym-ekran .ym-icerik:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ym-kontur); }
-.ym-ekran .ym-icerik img, .ym-ekran .ym-icerik .ug-kart-resim { aspect-ratio: 16 / 10; }
+.ym-ekran .ym-icerik img { aspect-ratio: 16 / 10; }
 .ym-ekran .ym-baslik { font-size: clamp(13px, 3vh, 21px); line-height: 1.15; padding: 6px 2px 2px; white-space: normal; overflow-wrap: anywhere; }
 
 /* Üstteki yaş düğmesi: yıldız + rakam (yazı yok) */
 .ym-ekran .ym-yas { display: inline-flex; align-items: center; gap: 6px; padding: 4px 14px 4px 10px; font-size: clamp(18px, 4.5vh, 24px); font-weight: 700; line-height: 1; height: 42px; }
-.ym-ekran .ym-yas svg { width: 26px; height: 26px; }
+.ym-ekran .ym-yas-dost { width: 31px; height: 34px; object-fit: contain; }
 
-/* Yaş seçimi katmanı: menüyle aynı mavi zemin, beş büyük kart */
-.ym-ekran .ym-yas-katman { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; gap: clamp(8px, 2vh, 16px); padding: max(12px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); background: #56b7ee; animation: ym-yas-gel 0.25s ease-out; }
-@keyframes ym-yas-gel { from { opacity: 0; transform: scale(0.97); } }
-.ym-ekran .ym-yas-ust { display: flex; justify-content: space-between; flex: 0 0 auto; }
-.ym-ekran .ym-yas-ust .ym-yuvarlak:only-child { margin: 0 auto 0 0; }
-.ym-ekran .ym-yas-kartlar { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(12px, 2.4vw, 28px); padding-bottom: 6px; }
-.ym-ekran .ym-yas-kart { container-type: inline-size; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(4px, 2vh, 16px); min-height: 0; padding: 8px; background: var(--renk); border: 4px solid var(--ym-kontur); border-radius: clamp(20px, 5vh, 34px); box-shadow: 0 clamp(5px, 1.4vh, 9px) 0 var(--ym-kontur); color: #fff; cursor: pointer; transition: transform 0.12s ease; }
-.ym-ekran .ym-yas-kart:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--ym-kontur); }
-.ym-ekran .ym-yas-kart[aria-pressed='true'] { outline: 5px solid #fff; outline-offset: 4px; }
-.ym-ekran .ym-yas-rakam { display: grid; place-items: center; width: min(78%, 30vh); aspect-ratio: 1; border: 4px solid var(--ym-kontur); border-radius: 50%; background: #fffefa; color: var(--ym-kontur); font-size: clamp(24px, min(45cqw, 14vh), 105px); font-weight: 700; line-height: 1; }
-.ym-ekran .ym-yas-yildiz { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; max-width: 92%; }
-.ym-ekran .ym-yas-yildiz svg { width: clamp(14px, min(19cqw, 5vh), 38px); height: clamp(14px, min(19cqw, 5vh), 38px); color: #ffd23f; filter: drop-shadow(0 2px 0 var(--ym-kontur)); }
-
-@media (max-height: 450px) {
-  .ym-ekran .ym-ana { width: 100%; gap: 12px 16px; padding: 0 0 6px; }
+/* Yaş seçimi. Teker temas çizgisi tüm oranlarda rayın üst kenarıdır. */
+.ym-ekran .ym-yas-katman {
+  position: fixed; inset: 0; z-index: 50; overflow: clip; isolation: isolate;
+  background: #80d5ff;
+  --ray: 85.7%;
+  --boy: min(98vw, 211vh, (100vh - 75px) * 2.67);
+}
+.ym-ekran .ym-yas-ust {
+  display: flex; position: absolute; z-index: 2;
+  inset: max(10px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) auto max(14px, env(safe-area-inset-left));
+}
+.yt-sahne, .yt-fon, .yt-dikey, .yt-yol { position: absolute; inset: 0; width: 100%; height: 100%; }
+.yt-sahne { overflow: clip; display: none; }
+.yt-hazir .yt-sahne { display: block; }
+.yt-sahne img { position: absolute; object-fit: fill; max-width: none; max-height: none; pointer-events: none; user-select: none; }
+.yt-sahne [hidden], .yt-dikey, .yt-ikinci { display: none; }
+.yt-ray { left: -1%; width: 102%; top: calc(var(--ray) - 2px); height: calc(var(--boy) * .024); }
+.ym-yas-kartlar {
+  position: absolute; top: var(--ray); left: 50%; translate: -50% -100%; width: var(--boy);
+  aspect-ratio: 1152 / 408; display: flex; align-items: end;
+}
+.ym-ekran .ym-yas-kart {
+  position: relative; width: 18.5%; height: 100%; padding: 0; border: 0; margin: 0;
+  background: transparent; box-shadow: none; border-radius: 0; color: inherit; cursor: pointer;
+  overflow: visible; flex: none; touch-action: manipulation; isolation: isolate;
+}
+.ym-ekran .ym-yas-kart:first-child { width: 26%; }
+.ym-ekran .ym-yas-kart:focus-visible { outline: none; }
+.ym-ekran .ym-yas-kart:focus-visible .yt-panel { filter: drop-shadow(0 0 3px #fff) drop-shadow(0 0 5px #184788); }
+.ym-ekran .ym-yas-kart[aria-pressed=true] .yt-govde {
+  filter: drop-shadow(3px 0 white) drop-shadow(-3px 0 white) drop-shadow(0 3px white) drop-shadow(0 -3px white) drop-shadow(0 0 6px #ff4892);
+}
+.ym-ekran .ym-yas-kart.hat-parla { animation-name: hat-isik-duz; }
+.ym-yas-kart > *, .yt-govde > * { pointer-events: none; }
+.yt-bag { z-index: -1; width: 30%; height: 4%; left: -15%; bottom: 21%; }
+.yt-govde { position: absolute; inset: 0; transform-origin: 50% 92%; }
+.yt-panel { width: 95%; height: 35.5%; left: 2.5%; bottom: 8%; }
+.yt-teker { height: 14%; width: auto; bottom: 0; translate: -50% 0; z-index: 2; }
+.yt-sol { left: 26%; }
+.yt-sag { left: 74%; }
+.yt-dost { position: absolute; inset: 0; }
+.yt-sahne .yt-poz { max-width: 100%; object-fit: contain; object-position: center bottom; }
+.yt-poz { bottom: 39.7%; height: 49%; width: auto; left: 50%; translate: -50% 0; z-index: 1; }
+[data-yas="2"] .yt-panel { width: 97%; height: 78.5%; bottom: .4%; left: 1%; }
+[data-yas="2"] .yt-sol { left: 41.2%; }
+[data-yas="2"] .yt-sag { left: 79.8%; }
+[data-yas="2"] .yt-teker { height: 15.4%; }
+[data-yas="2"] .yt-poz { height: 29.6%; bottom: 41%; left: 63%; }
+[data-yas="4"] .yt-poz { height: 52%; }
+[data-yas="5"] .yt-poz { height: 46%; }
+[data-yas="5"] .yt-poz:is([data-poz="1"],[data-poz="2"],[data-poz="3"]) { height: 42%; }
+[data-yas="6"] .yt-poz { height: 59%; }
+.yt-poz[data-poz="5"] { z-index: 0; }
+.yt-duman { position: absolute; left: 4%; width: 24%; bottom: 73%; height: 15%; animation: yt-buhar .855s linear infinite; }
+.yt-buhar { width: 100%; height: auto; bottom: 0; left: 0; }
+.yt-secildi .yt-govde { animation: yt-cok .38s ease-out; }
+.yt-secildi .yt-dost { animation: yt-hop .4s ease-in-out; }
+@keyframes yt-cok { 24% { translate: 0 4%; } 68% { translate: 0 -1%; } }
+@keyframes yt-hop { 23% { translate: 0 2%; } 47%, 58% { translate: 0 -3.4%; } }
+@keyframes yt-buhar {
+  0% { translate: -22% 38%; opacity: 0; scale: .7; }
+  26% { opacity: 1; }
+  70% { opacity: .95; }
+  100% { translate: 38% -44%; scale: 1.12; opacity: 0; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .ym-ekran .ym-yas-katman { --ray: 89.5%; --boy: min(98vw, (100vh - 70px) * 2.55); }
+  [data-yas="6"] .yt-poz { height: 55%; }
+  .ym-ekran .ym-yas-ust { top: max(6px, env(safe-area-inset-top)); }
+  .ym-ekran .ym-yas-ust .ym-dil button.od-genis { min-height: 45px; }
 }
 @media (orientation: portrait) {
-  .ym-ekran .ym-ana { width: 100%; max-height: none; flex: 1; grid-template-columns: 1fr; grid-template-rows: repeat(4, 1fr); }
-  .ym-ekran .ym-yas-kartlar { grid-template-columns: 1fr 1fr; }
+  .yt-fon { display: none; }
+  .yt-dikey { display: block; }
+  .ym-ekran .ym-yas-katman { --ray: 64%; }
 }
+@media (orientation: portrait) and (max-width: 600px) {
+  .ym-ekran .ym-yas-katman { --ray: 46%; }
+  .ym-ekran .ym-yas-ust { gap: 4px; left: 8px; right: 8px; }
+  .ym-ekran .ym-yas-ust .ym-dil { gap: 3px; }
+  .yt-ikinci { display: block; top: calc(83% - 2px); }
+  .yt-ray { height: 4vw; }
+  .ym-yas-kartlar { inset: 0; width: 100%; height: 100%; translate: none; aspect-ratio: auto; display: block; }
+  .ym-ekran .ym-yas-kart { position: absolute; width: 33%; left: .5%; height: min(63vw, 34vh); bottom: 17%; }
+  .ym-ekran .ym-yas-kart:first-child { width: 56%; left: .5%; }
+  .ym-ekran .ym-yas-kart:nth-child(2) { width: 41%; left: 57%; }
+  .ym-ekran .ym-yas-kart:nth-child(-n+2) { bottom: 54%; height: min(77vw, 36vh); }
+  .ym-ekran .ym-yas-kart:nth-child(3) .yt-bag { display: none; }
+  .ym-ekran .ym-yas-kart:nth-child(4) { left: 33.5%; }
+  .ym-ekran .ym-yas-kart:nth-child(5) { left: 66.5%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .yt-duman, .yt-secildi .yt-dost, .yt-secildi .yt-govde { animation: none; }
+}
+
 /* Geniş yatay telefon: dört kart tek sırada, uzun kartlar → simgeler 2 kat büyük (2×2'de kutu çok basık kalıyordu) */
 @media (orientation: landscape) and (min-aspect-ratio: 16 / 10) {
-  .ym-ekran .ym-ana { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: 1fr; }
   .ym-ekran .ym-simge { padding: 8%; }
 }
 /* Soldaki bölmeler: yazısız, yalnız büyük simge (seçili olan beyaz çerçeveli; adı aria-label'da) */
 .ym-ekran .ym-yan .ym-etiket { display: none; }
 .ym-ekran .ym-yan .ym-kategori { padding: clamp(4px, 1vh, 7px); }
 .ym-ekran .ym-yan .ym-simge { padding: 2%; }
-.ym-ekran .ym-panel[aria-label="Oyunlar"] .ym-baslik {color:#302338;text-shadow:none;font-weight:800}
+.ym-ekran .ym-panel[data-bolum="oyun"] .ym-baslik {color:#302338;text-shadow:none;font-weight:800}
 @media (orientation:landscape) and (max-height:500px) and (min-width:650px) {
-  .ym-ekran .ym-panel[aria-label="Oyunlar"] {grid-template-columns:repeat(3,minmax(0,1fr));padding:8px;gap:8px}
-  .ym-ekran .ym-panel:is([aria-label="Oyunlar"],[aria-label="Etkinlikler"]) .ym-icerik img {height:clamp(62px,24vh,116px);aspect-ratio:auto}
+  .ym-ekran .ym-panel[data-bolum="oyun"] {grid-template-columns:repeat(3,minmax(0,1fr));padding:8px;gap:8px}
+  .ym-ekran .ym-panel[data-bolum="oyun"]:not(:has(> :nth-child(4))) {align-content:center}
+  .ym-ekran .ym-panel:is([data-bolum="oyun"],[data-bolum="etkinlik"]) .ym-icerik img {height:clamp(62px,24vh,116px);aspect-ratio:auto}
 }
-.ym-ekran .ym-panel:is([aria-label="Oyunlar"],[aria-label="Etkinlikler"]) .ym-icerik img {object-fit:contain;background:#fff9e9}
-.ym-ekran .ym-panel:is([aria-label="Oyunlar"],[aria-label="Etkinlikler"]) .ym-icerik img {height:auto;aspect-ratio:16/9}
-.ym-ekran .ym-panel:is([aria-label="Oyunlar"],[aria-label="Etkinlikler"]) .ym-ses { top: auto; bottom: 8px; right: 8px; }
-.ym-ekran .ym-panel[aria-label="Etkinlikler"] .ym-ses { right: 0; bottom: 0; }
+.ym-ekran .ym-panel:is([data-bolum="oyun"],[data-bolum="etkinlik"],[data-bolum="film"]) .ym-icerik img {object-fit:contain;background:#fff9e9}
+.ym-ekran .ym-panel:is([data-bolum="oyun"],[data-bolum="etkinlik"],[data-bolum="film"]) .ym-icerik img {height:auto;aspect-ratio:16/9}
 @media (max-width: 740px) {
-  .ym-ekran .ym-panel[aria-label="Etkinlikler"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ym-ekran .ym-panel[data-bolum="etkinlik"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* Dar oyun kartında üstteki kilit, hoparlörün geniş dokunma alanında kalmamalı. */
+  .ym-ekran .ym-panel[data-bolum="oyun"] .ym-kilit { transform: scale(.62); transform-origin: top right; }
+}
+
+/* Yatay telefonda açılışta iki tam sıra göster. Alt hoparlörün 64 px dokunma
+   alanı için karttan sonra 20 px bırak. Her kartta iki yanda 5 px dolgu ve 4 px kenar var. */
+@media (orientation: landscape) and (max-width: 740px) and (max-height: 450px) {
+  .ym-ekran .ym-panel[data-bolum="etkinlik"] {
+    container-type: size;
+    padding-block: 8px 20px;
+    --ym-sira-arasi: 22px;
+    gap: var(--ym-sira-arasi);
+  }
+  .ym-ekran .ym-panel[data-bolum="etkinlik"] > .ym-icerik-kap {
+    width: min(100%, calc((100cqh - var(--ym-sira-arasi) - 36px) * 8 / 9 + 18px));
+    justify-self: center;
+  }
 }
 
 /* iPad yatay (4:3 … 3:2): Oyunlar ve Etkinlikler panelinde altı ya da daha az kart varken iki sütun, kartlar panelin
    yüksekliğine göre büyür ve panel dolar (üç sütunda kartlar üst yarıda kalıp alt yarı bomboş görünüyordu).
    Yedi ve üstü kartta eski üç sütun kalır. :has desteklemeyen eski tarayıcıda da eski düzen sürer. */
 @media (orientation: landscape) and (max-aspect-ratio: 3 / 2) and (min-height: 600px) {
-  .ym-ekran .ym-panel:is([aria-label="Oyunlar"],[aria-label="Etkinlikler"]):not(:has(> :nth-child(7))) {
+  .ym-ekran .ym-panel:is([data-bolum="oyun"],[data-bolum="etkinlik"]):not(:has(> :nth-child(7))) {
     grid-template-columns: repeat(2, minmax(0, calc((100dvh - 176px) / 3 * 1.66)));
     justify-content: center;
     align-content: center;
   }
-  .ym-ekran .ym-panel:is([aria-label="Oyunlar"],[aria-label="Etkinlikler"]):not(:has(> :nth-child(7))) > .ym-icerik-kap:last-child:nth-child(odd) {
+  .ym-ekran .ym-panel:is([data-bolum="oyun"],[data-bolum="etkinlik"]):not(:has(> :nth-child(7))) > .ym-icerik-kap:last-child:nth-child(odd) {
     grid-column: 1 / -1;
     justify-self: center;
     width: calc(50% - 9px);
@@ -147,76 +243,38 @@
 /* 7–9 kart (ör. İngilizce menüye girince): üç sütun kalır, ızgara panelde dikey ortalanır, son satırda tek kalan kart
    ortaya geçer. 10 ve üstünde (panel kayar) hiçbir şey değişmez. */
 @media (orientation: landscape) and (max-aspect-ratio: 3 / 2) and (min-height: 600px) {
-  .ym-ekran .ym-panel:is([aria-label="Oyunlar"],[aria-label="Etkinlikler"]):has(> :nth-child(7)):not(:has(> :nth-child(10))) {
+  .ym-ekran .ym-panel:is([data-bolum="oyun"],[data-bolum="etkinlik"]):has(> :nth-child(7)):not(:has(> :nth-child(10))) {
     align-content: center;
   }
-  .ym-ekran .ym-panel:is([aria-label="Oyunlar"],[aria-label="Etkinlikler"]):has(> :nth-child(7)):not(:has(> :nth-child(10))) > .ym-icerik-kap:last-child:nth-child(3n+1) {
+  .ym-ekran .ym-panel:is([data-bolum="oyun"],[data-bolum="etkinlik"]):has(> :nth-child(7)):not(:has(> :nth-child(10))) > .ym-icerik-kap:last-child:nth-child(3n+1) {
     grid-column: 2;
   }
 }
 /* Kitaplar ve Çizgi Filmler: ses düğmesi kartın sağ üstünde kalır, kilit rozeti onun soluna, aynı hizaya geçer
    (rozet ses düğmesinin üstüne biniyordu; telefonda düğme rozetin arkasında hiç görünmüyordu). */
-.ym-ekran .ym-panel:is([aria-label="Kitaplar"],[aria-label="Çizgi Filmler"]) .ym-kilit { right: 48px; top: 6px; }
+.ym-ekran .ym-panel:is([data-bolum="kitap"],[data-bolum="film"]) .ym-kilit { right: 48px; top: 6px; }
 /* iPad yatay: Kitaplar ve Çizgi Filmler'de kartlar paneli doldurmuyorsa (≤ 9 kart) ızgara dikey ortalanır;
    altı filmlik panelin alt yarısı boş kalmaz. */
 @media (orientation: landscape) and (max-aspect-ratio: 3 / 2) and (min-height: 600px) {
-  .ym-ekran .ym-panel:is([aria-label="Kitaplar"],[aria-label="Çizgi Filmler"]):not(:has(> :nth-child(10))) { align-content: center; }
+  .ym-ekran .ym-panel:is([data-bolum="kitap"],[data-bolum="film"]):not(:has(> :nth-child(10))) { align-content: safe center; }
 }
 
-/* ---------- Sürüm 6: beşinci bölüm "Dersler" (bayrak DERSLER_MENUDE, uygulama/src/menu-bolumleri.ts) ----------
-   Yalnız .ym-bes varken (beş bölüm) geçerli; dört bölümlü düzen hiç değişmez.
-   Ana ekran: üst sırada iki geniş kart (Dersler, Etkinlikler: öğrenme), alt sırada üç kart (Kitaplar, Oyunlar,
-   Çizgi Filmler); ekran boydan boya dolar. Dikeyde Dersler tek başına üstte, altında 2×2. Yatay telefonda (alçak ekran)
-   beşi tek sırada, uzun kartlar (dört bölümdeki gibi). */
-.ym-ekran .ym-ana.ym-bes { grid-template-columns: repeat(6, minmax(0, 1fr)); grid-template-rows: 1fr 1fr; }
-.ym-ekran .ym-ana.ym-bes > :nth-child(-n + 2) { grid-column: span 3; }
-.ym-ekran .ym-ana.ym-bes > :nth-child(n + 3) { grid-column: span 2; }
-@media (orientation: landscape) and (min-aspect-ratio: 16 / 10) {
-  .ym-ekran .ym-ana.ym-bes .ym-simge { padding: 3%; }
-}
-@media (orientation: landscape) and (min-aspect-ratio: 16 / 10) and (max-height: 500px) {
-  .ym-ekran .ym-ana.ym-bes { grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: 1fr; gap: 12px clamp(10px, 1.8vw, 24px); }
-  .ym-ekran .ym-ana.ym-bes > :nth-child(n) { grid-column: auto; }
-  .ym-ekran .ym-ana.ym-bes .ym-simge { padding: 8%; }
-  .ym-ekran .ym-ana.ym-bes .ym-etiket { font-size: clamp(15px, 4.6vh, 26px); }
-}
-@media (orientation: portrait) {
-  .ym-ekran .ym-ana.ym-bes { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); }
-  .ym-ekran .ym-ana.ym-bes > :first-child { grid-column: 1 / -1; }
-  .ym-ekran .ym-ana.ym-bes > :nth-child(n + 2) { grid-column: auto; }
-  .ym-ekran .ym-ana.ym-bes .ym-etiket { font-size: min(clamp(18px, 5vh, 34px), 7.4vw); }
-}
-/* Yan şerit: beş simge alt alta (iPad'de satırlar yine 120 px'in üstünde). Dikeyde satırlar 75 px kalır. */
-.ym-ekran .ym-yan.ym-bes { grid-template-rows: repeat(5, 1fr); }
-@media (orientation: portrait) {
-  .ym-ekran .ym-yan.ym-bes { grid-template-rows: repeat(5, 75px); }
-}
-/* Alçak yatay ekran (telefon): beş satır sığmaz, dokunma hedefi küçülürdü → iki sütun, üç sıra; her hücre dört
-   bölümdeki satır kadar yüksek (simge aynı boyda görünür), beşinci simge ortada. */
-@media (orientation: landscape) and (max-height: 500px) {
-  .ym-ekran .ym-yan.ym-bes { width: auto; grid-template-columns: repeat(2, var(--ym-hucre)); grid-template-rows: repeat(3, var(--ym-hucre)); align-content: start; gap: 8px; --ym-hucre: clamp(72px, calc((100dvh - 92px) / 3), 80px); }
-  .ym-ekran .ym-yan.ym-bes > :last-child { grid-column: 1 / -1; justify-self: center; width: var(--ym-hucre); }
-}
 /* Dersler paneli Etkinlikler'le aynı kart görünüşünde */
-.ym-ekran .ym-panel[aria-label="Dersler"] .ym-baslik { color: #302338; text-shadow: none; font-weight: 800; }
-.ym-ekran .ym-panel[aria-label="Dersler"] .ym-icerik img { object-fit: contain; background: #fff9e9; height: auto; aspect-ratio: 16 / 9; }
-/* Ses düğmesi kartın sağ üst köşesinde, kapaktaki ad şeridinin üstünde (uzun adların sonunu örtmesin);
-   kilit rozeti onun soluna, aynı hizaya geçer (Kitaplar ve Çizgi Filmler'deki gibi). */
-.ym-ekran .ym-panel[aria-label="Dersler"] .ym-ses { top: 6px; right: 6px; bottom: auto; }
-.ym-ekran .ym-panel[aria-label="Dersler"] .ym-kilit { right: 48px; top: 6px; }
+.ym-ekran .ym-panel[data-bolum="ders"] .ym-baslik { color: #302338; text-shadow: none; font-weight: 800; }
+.ym-ekran .ym-panel[data-bolum="ders"] .ym-icerik img { object-fit: contain; background: #fff9e9; height: auto; aspect-ratio: 16 / 9; }
 @media (orientation: landscape) and (max-height: 500px) and (min-width: 650px) {
-  .ym-ekran .ym-panel[aria-label="Dersler"] .ym-icerik img { height: clamp(62px, 24vh, 116px); aspect-ratio: auto; }
+  .ym-ekran .ym-panel[data-bolum="ders"] .ym-icerik img { height: clamp(62px, 24vh, 116px); aspect-ratio: auto; }
 }
 @media (max-width: 740px) {
-  .ym-ekran .ym-panel[aria-label="Dersler"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ym-ekran .ym-panel[data-bolum="ders"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (orientation: landscape) and (max-aspect-ratio: 3 / 2) and (min-height: 600px) {
-  .ym-ekran .ym-panel[aria-label="Dersler"] {
+  .ym-ekran .ym-panel[data-bolum="ders"] {
     grid-template-columns: repeat(2, minmax(0, calc((100dvh - 176px) / 3 * 1.66)));
     justify-content: center;
     align-content: center;
   }
-  .ym-ekran .ym-panel[aria-label="Dersler"] > .ym-icerik-kap:last-child:nth-child(odd) {
+  .ym-ekran .ym-panel[data-bolum="ders"] > .ym-icerik-kap:last-child:nth-child(odd) {
     grid-column: 1 / -1;
     justify-self: center;
     width: calc(50% - 9px);
@@ -224,8 +282,8 @@
 }
 /* Telefon yatay: üç ya da daha az ders varken kartlar büyür ve panelin ortasında durur (alt yarı boş kalmasın) */
 @media (orientation: landscape) and (max-height: 500px) and (min-width: 650px) {
-  .ym-ekran .ym-panel[aria-label="Dersler"]:not(:has(> :nth-child(4))) { grid-template-columns: repeat(3, minmax(0, 1fr)); align-content: center; }
-  .ym-ekran .ym-panel[aria-label="Dersler"]:not(:has(> :nth-child(4))) .ym-icerik img { height: auto; aspect-ratio: 16 / 9; }
+  .ym-ekran .ym-panel[data-bolum="ders"]:not(:has(> :nth-child(4))) { grid-template-columns: repeat(3, minmax(0, 1fr)); align-content: center; }
+  .ym-ekran .ym-panel[data-bolum="ders"]:not(:has(> :nth-child(4))) .ym-icerik img { height: auto; aspect-ratio: 16 / 9; }
 }
 
 /* ---------- Kalite denetimi 22 Kasım gecesi (ekip/KALITE-KURALLARI.md 5, 7, 8) ----------
@@ -234,17 +292,155 @@
 .ym-ekran .ym-ses::after, .ym-ekran .ym-yuvarlak::after { content: ''; position: absolute; left: 50%; top: 50%; width: 64px; height: 64px; transform: translate(-50%, -50%); border-radius: 50%; }
 /* Kartlar boşta hafifçe soluk alır; ayrı "scale" özelliği basılma dönüşümüyle çakışmaz, kartlar aynı anda değil sırayla. */
 @keyframes ym-nefes { 0%, 100% { scale: 1; } 50% { scale: 1.014; } }
-.ym-ekran :is(.ym-ana .ym-kategori-kap, .ym-icerik-kap) { animation: ym-nefes 3.8s ease-in-out infinite; }
-.ym-ekran :is(.ym-ana .ym-kategori-kap, .ym-icerik-kap):nth-child(3n+2) { animation-delay: -1.3s; }
-.ym-ekran :is(.ym-ana .ym-kategori-kap, .ym-icerik-kap):nth-child(3n) { animation-delay: -2.5s; }
+.ym-ekran .ym-icerik-kap { animation: ym-nefes 3.8s ease-in-out infinite; }
+.ym-ekran .ym-icerik-kap:nth-child(3n+2) { animation-delay: -1.3s; }
+.ym-ekran .ym-icerik-kap:nth-child(3n) { animation-delay: -2.5s; }
 /* Boş yere dokunuş: parmağın altında küçük bir parıltı (yatay-menu.ts → bosDokunus). */
 .ym-pirilti { position: fixed; z-index: 50; width: 0; height: 0; pointer-events: none; }
-.ym-pirilti i { position: absolute; left: 0; top: 0; font-style: normal; font-size: 22px; line-height: 1; color: #ffd24a; text-shadow: 0 0 6px #fff3a0, 0 1px 0 #c4861a; translate: -50% -50%; animation: ym-pirilti .6s cubic-bezier(.2, .7, .3, 1) forwards; }
-.ym-pirilti i:nth-child(1) { --x: -34px; --y: -26px; }
-.ym-pirilti i:nth-child(2) { --x: 32px; --y: -30px; }
-.ym-pirilti i:nth-child(3) { --x: 4px; --y: 36px; font-size: 16px; }
+.ym-pirilti img { position: absolute; left: 0; top: 0; width: 22px; translate: -50% -50%; animation: ym-pirilti .6s cubic-bezier(.2, .7, .3, 1) forwards; }
+.ym-pirilti img:nth-child(1) { --x: -34px; --y: -26px; }
+.ym-pirilti img:nth-child(2) { --x: 32px; --y: -30px; }
+.ym-pirilti img:nth-child(3) { --x: 4px; --y: 36px; width: 16px; }
+/* İngilizce ana sayfa ve yan menü aynı üç bölümü gösterir. */
+.ym-ekran .ym-yan.ym-uc { grid-template-rows: repeat(3, minmax(0, 1fr)); }
+@media (orientation: portrait) {
+  .ym-ekran .ym-yan.ym-uc { grid-template-rows: repeat(3, 85px); }
+}
+.ym-ekran .ym-kapak { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; container-type: inline-size; border: 2px solid var(--ym-kontur); border-radius: 13px; }
+.ym-ekran .ym-panel .ym-icerik .ym-kapak img { display: block; width: 100%; height: 100%; border: 0; border-radius: 0; background: none; object-fit: cover; }
+.ym-ekran .ym-kapak-ad { position: absolute; inset: 77.4% 7% 3.8%; display: grid; place-items: center; color: #30233f; font-weight: 700; font-size: 8cqw; line-height: 1; white-space: nowrap; }
+.ym-ekran [data-oyun="deney"] .ym-kapak-ad { inset: 78.6% 9% 2%; }
+.ym-ekran :is([data-oyun="hazirlik"], [data-oyun="giysin"]) .ym-kapak-ad { inset: 82% 21% 3.2%; font-size: 6.2cqw; transform: rotate(-1.4deg); }
+.ym-ekran :is([data-oyun="kartlar"], [data-oyun="canlan"]) .ym-kapak-ad { inset: 81% 26% 3.4%; font-size: 6.2cqw; transform: rotate(-1deg); }
+@media (min-width: 491px) {
+  body:has(.ym-yas-soru) .mk-ses-yazisi { display: none; }
+}
 @keyframes ym-pirilti { 0% { transform: translate(0, 0) scale(.3) rotate(0deg); opacity: 1; } 60% { opacity: 1; } 100% { transform: translate(var(--x), var(--y)) scale(.6) rotate(60deg); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
-  .ym-ekran :is(.ym-ana .ym-kategori-kap, .ym-icerik-kap) { animation: none; }
+  .ym-ekran .ym-icerik-kap { animation: none; }
   .ym-pirilti { display: none; }
+}
+
+/* Dikey telefonda iki dar sütunda 64 px ses alanı kartın ortasına
+   kadar taşıyordu. Büyük dokunma alanını koruyup kapağı genişlet. */
+@media (orientation: portrait) and (max-width: 525px) {
+  .ym-ekran .ym-govde .ym-panel[data-bolum] {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    padding: 14px;
+  }
+}
+
+/* Çizilmiş geri düğmesi 56 px: bölüm açıkken üst çubuk ona yetecek kadar yüksek (2026-12-14) */
+.ym-ekran .ym-ust:has(> .ym-yuvarlak img.od) { flex-basis: 56px; }
+/* Çizilmiş yaş kapsülü (od-genis): üst çubukta 56 px ebeveyn düğmesiyle eş ailede */
+.ym-ekran button.ym-yas.od-genis {
+  height: auto;
+  min-height: 56px;
+  gap: 5px;
+  font-size: clamp(18px, 3.8vh, 22px);
+  border-width: 11px 18px 13px 18px !important;
+  border-image-width: 11px 18px 13px 18px !important;
+  padding: 0 4px 2px !important;
+}
+@media (max-width: 525px) {
+  .ym-ekran button.ym-yas.od-genis {
+    min-height: 46px;
+    font-size: 15px;
+    border-width: 9px 12px 11px 12px !important;
+    border-image-width: 9px 12px 11px 12px !important;
+    padding: 0 2px 1px !important;
+  }
+}
+/* "Anne Baba": geniş yazılı düğme, uzaktan okunur; yaş düğmesiyle aynı boy */
+.ym-ekran .ym-ust:has(> .anne-baba) { flex-basis: 60px; }
+.ym-ekran .ym-ust button.od-genis.anne-baba { font-size: clamp(18px, 2.5vw, 23px); }
+@media (max-width: 740px) {
+  .ym-ekran .ym-ust { gap: 8px; }
+}
+@media (max-width: 525px) {
+  .ym-ekran .ym-ust { gap: 5px; }
+  .ym-ekran .ym-ust button.od-genis.anne-baba {
+    min-height: 52px;
+    border-width: 9px 12px 11px !important;
+    padding: 0 1px 2px !important;
+    font-size: 16px;
+  }
+  /* bölüm içinde: geri, başlık, yaş ve Anne Baba tek satıra sığar */
+  .ym-ekran .ym-ust:not(:has(.ym-dil)) .mk-logo { display: none; }
+}
+@media (max-width: 400px) {
+  .ym-ekran .ym-ust:has(.ym-dil) .mk-logo { display: none; }
+}
+/* Kart hoparlörü en az 44 px. Sağ üst köşeye, çerçevenin üstüne oturur: kartın adını ve çizimdeki
+   yüzleri örtmez; kilit rozeti karşı köşede (sol üst) durur. */
+/* Başlıklar da ortak yazıyla: ek dosya yalnız latin-ext yüklüyor, harflerin çoğu telefonun kendi yazısına düşüyordu */
+.ym-ekran { font-family: 'Fredoka Tam', 'Fredoka Turkce', ui-rounded, system-ui, sans-serif; }
+.ym-ekran button.ym-ses:has(> .ikon > img.od) { box-sizing: border-box; min-width: 48px !important; min-height: 48px !important; width: 48px; height: 48px; padding: 2px !important; }
+/* dik tablette sağdaki kartın hoparlörü ekran kenarına 1 px kalıyordu (26 Aralık) */
+.ym-ekran .ym-panel[data-bolum] .ym-icerik-kap .ym-ses { top: -10px; right: -10px; bottom: auto; }
+.ym-ekran .ym-panel[data-bolum] .ym-icerik-kap .ym-ses::after { width: 56px; height: 56px; transform: translate(-60%, -40%); }
+.ym-ekran .ym-panel[data-bolum] .ym-kilit { top: -7px; left: -7px; right: auto; }
+/* Yatay telefon (25 Aralık): panel kayıyorsa sağında dar bir pay ve çizilmiş yuvarlak "aşağı" düğmesi; hiçbir kartın üstüne binmez.
+   Kitap kapakları kendi oranında (16:9) durur, iki sıra adlarıyla birlikte bütün görünür. */
+.ym-ekran .ym-govde { position: relative; }
+.ym-ekran .kaydirma-ipucu { display: none; }
+.ym-ekran .ym-govde.kayar .ym-panel[data-bolum] { padding-right: 64px; }
+.ym-ekran .kaydirma-ipucu:not([hidden]) { position: absolute; right: 7px; bottom: 12px; z-index: 3; display: grid; place-items: center; width: 52px; height: 52px; padding: 0; border: 0; background: none; transition: transform 0.12s cubic-bezier(0.3, 1.5, 0.5, 1); }
+.ym-ekran .kaydirma-ipucu:active { transform: scale(0.93); }
+.ym-ekran .kaydirma-ipucu img.ym-kaydir-zemin { display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+.ym-ekran .kaydirma-ipucu img.ym-kaydir-ok { position: absolute; left: 50%; top: 46%; width: 50%; height: 50%; object-fit: contain; transform: translate(-50%, -50%) rotate(-90deg); pointer-events: none; }
+/* 1547 × 852 kapak, 16:9 kartta iki yandan kırpılmasın. */
+.ym-ekran .ym-icerik[data-oyun="kitap/kumkale"] > img { object-fit: contain; }
+/* tablet (27 Aralık): ok burada da görünür, üç sıra kitap adıyla birlikte sığar; önce 3. sıranın adı ortadan kesiliyordu */
+@media (orientation: landscape) and (min-height: 501px) {
+  .ym-ekran .ym-govde.kayar .ym-panel[data-bolum="kitap"] { row-gap: 14px; padding-block: 14px 10px; }
+  .ym-ekran .ym-panel[data-bolum="kitap"] .ym-icerik img { aspect-ratio: 16 / 9; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .ym-ekran .ym-panel[data-bolum="kitap"] { gap: 10px; padding-block: 11px 8px; }
+  .ym-ekran .ym-panel[data-bolum="kitap"] .ym-icerik img { aspect-ratio: 16 / 9; }
+}
+/* dört kitap (İngilizce): iki sıra iki sütun, ortada; kart eni panelin boyundan hesaplanır, ikisi de bütün sığar */
+@media (orientation: landscape) and (max-height: 500px) {
+  .ym-ekran .ym-panel[data-bolum="kitap"]:has(> :nth-child(4):last-child) { --ad: 43px; --en: calc(((100dvh - 129px) / 2 - var(--ad)) * 16 / 9 + 18px); grid-template-columns: repeat(2, var(--en)); justify-content: center; align-content: center; column-gap: 26px; }
+}
+@media (orientation: landscape) and (max-height: 370px) {
+  .ym-ekran .ym-panel[data-bolum="kitap"]:has(> :nth-child(4):last-child) { --ad: 52px; }
+}
+
+/* Soldaki altı büyük düğme: yatay kart, resmin altında adı (Barış, 27 Aralık 2026). */
+.ym-ekran .ym-yan.ym-alti, .ym-ekran .ym-yan.ym-uc { width: clamp(150px, 19vw, 260px); gap: clamp(7px, 1.4vh, 13px); padding: 3px 0 8px 3px; }
+.ym-ekran .ym-yan.ym-alti { grid-template-rows: repeat(6, minmax(0, 1fr)); }
+.ym-ekran .ym-yan:is(.ym-alti, .ym-uc) .ym-kategori { padding: clamp(4px, .8vh, 7px) clamp(4px, .8vh, 7px) 0; border-radius: clamp(13px, 2.4vh, 20px); box-shadow: 0 clamp(3px, .7vh, 6px) 0 var(--ym-kontur); }
+.ym-ekran .ym-yan:is(.ym-alti, .ym-uc) .ym-simge { padding: 2px; border-radius: clamp(9px, 1.7vh, 14px); }
+.ym-ekran .ym-yan:is(.ym-alti, .ym-uc) .ym-etiket { display: block; color: #1b1232; text-shadow: none; font-weight: 700; font-size: clamp(13px, min(1.75vw, 2.7vh), 22px); line-height: 1.1; padding: clamp(2px, .5vh, 5px) 0 clamp(3px, .6vh, 6px); white-space: nowrap; }
+.ym-ekran .ym-yan:is(.ym-alti, .ym-uc) [aria-pressed='true'] { outline: 4px solid #fff; outline-offset: 1px; }
+.ym-ekran .ym-panel[data-bolum="etkitap"] { grid-template-columns: repeat(3, minmax(0, 1fr)); align-content: safe center; }
+.ym-ekran .ym-panel[data-bolum="etkitap"] .ym-icerik { padding: 0; border: 0; border-radius: 0; box-shadow: none; background: none; overflow: visible; }
+.ym-ekran .ym-panel[data-bolum="etkitap"] .ym-icerik img { aspect-ratio: 1500 / 1064; object-fit: contain; border: 0; border-radius: 0; background: none; }
+.ym-ekran .ym-panel[data-bolum="etkitap"] .ym-baslik { display: none; }
+.ym-et-kapak { display: block; position: relative; width: 100%; container-type: inline-size; }
+.ym-et-kapak > img { display: block; }
+.ym-et-resim { position: absolute; }
+.ym-et-resim > img { position: absolute; inset: 0; height: 100%; }
+.ym-et-ad {
+  position: absolute; inset: 8% 4% auto 6%; font: 700 7.8cqw/1.1 'Fredoka Tam', sans-serif;
+  white-space: nowrap; text-align: center; color: var(--ym-kontur);
+  -webkit-text-stroke: 1.6cqw white; paint-order: stroke fill;
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .ym-ekran .ym-yan.ym-alti { width: clamp(206px, 29vw, 250px); grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 9px 8px; }
+  .ym-ekran .ym-yan.ym-uc { width: clamp(110px, 16vw, 150px); }
+  .ym-ekran .ym-yan:is(.ym-alti, .ym-uc) .ym-etiket { font-size: 12px; letter-spacing: -.02em; }
+}
+@media (orientation: portrait) {
+  .ym-ekran .ym-yan:is(.ym-alti, .ym-uc) { width: clamp(104px, 21vw, 190px); }
+  .ym-ekran .ym-yan.ym-alti { grid-template-rows: repeat(6, minmax(0, min(15vh, 150px))); }
+  .ym-ekran .ym-yan:is(.ym-alti, .ym-uc) .ym-etiket { font-size: clamp(12px, 2.3vw, 20px); white-space: normal; }
+  .ym-ekran .ym-panel[data-bolum="etkitap"] { grid-template-columns: 1fr; align-content: start; }
+}
+@media (orientation: landscape) and (min-aspect-ratio: 3 / 2) and (min-height: 501px) {
+  .ym-ekran .ym-panel:is([data-bolum="ders"], [data-bolum="etkinlik"], [data-bolum="oyun"], [data-bolum="kitap"], [data-bolum="film"]) { align-content: safe center; }
+  .ym-ekran .ym-panel[data-bolum="etkitap"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }

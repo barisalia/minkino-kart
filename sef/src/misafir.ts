@@ -1,3 +1,4 @@
+import { sesIzni } from './ses-izni';
 import {restoranKarakterleri as misafirler,karakterAdlari} from './restoran-karakterleri';
 import {arkadasPozu} from './restoran-oyuncusu';
 import sutlacReplikleri from './sutlac-replikleri.json';
@@ -7,12 +8,15 @@ import salonRitimleri from './salon-ritimleri.json';
 import masaRitimleri from './masa-ritimleri.json';
 import masaReplikleri from './masa-sesleri.json';
 import salonReplikleri from './salon-replikleri.json';
+import servisEn from './servis-en.json';
 import mantiReplikleri from './manti-replikleri.json';
 import tadimKararlari from './tadim-kararlari.json';
 import kumpirReplikleri from './kumpir-replikleri.json';
 import simitReplikleri from './simit-replikleri.json';
 import tostReplikleri from './tost-replikleri.json';
 import { konus, konusmaAni } from '../../src/audio/konusma';
+import { ritimSekli } from '../../src/audio/dudak-mantik';
+import { ingilizce, metinCevir } from '../../src/dil';
 import { h } from '../../src/ui/dom';
 import type { TarifId } from './tarif';
 import replikler from './replikler.json';
@@ -30,6 +34,8 @@ import restoranReplikleri from './restoran-replikleri.json';
 import './misafir.css';
 
 type Poz = 'istek' | 'tesekkur';
+/** Servisten sonraki yüzler: istek eksikse tadım, yemek çiğ ya da yanıksa beğenmedi. */
+type Yuz = Poz | 'tadim' | 'begenmedi';
 const dosyalar = import.meta.glob<string>('../../assets/sef/{ses,misafir}/*.{mp3,webp}', {
   eager: true, query: '?url', import: 'default',
 });
@@ -55,7 +61,8 @@ const agizlar = import.meta.glob<string>('../../assets/sef/agiz/*.webp', {
 let konusmaSirasi = 0;
 
 export function sefKonus(cumle: string) {
-  return konus(sesler.get(cumle) || cumle);
+  if(!sesIzni('konusma'))return Promise.resolve();
+  return konus(ingilizce() ? cumle : sesler.get(cumle) || cumle);
 }
 
 export function misafirKonus(tarif: TarifId|'pizza', poz: Poz) {
@@ -77,11 +84,17 @@ const salonSesleri=import.meta.glob<string>('../../assets/sef/salon/*.mp3',{eage
 const salonKimligi=new Map(Object.entries(salonReplikleri).map(([id,cumle])=>[id.split('-')[0]+'|'+cumle,id]));
 const masaKimligi=new Map(Object.entries(masaReplikleri).map(([cumle,ses])=>[cumle,ses.id]));
 export function salonSesiniCal(kim:'anne'|'kino'|'baba'|'babaanne',id:string,poz:Poz='istek'){
+  if (ingilizce()) {
+    const selam: Record<string,string> = {selam:'Hello, chef!',bekle:'I can’t wait to try it!',son:'Thank you, chef!'};
+    const metin=(salonReplikleri as Record<string,string>)[id] ?? selam[id.slice(kim.length+1)];
+    return metin ? sesleOynat(kim,poz,metinCevir(metin)) : Promise.resolve();
+  }
   const ses=salonSesleri['../../assets/sef/salon/'+id+'.mp3'];
   return ses?sesleOynat(kim,poz,ses,ritimTablosu[id]):Promise.resolve();
 }
 export function restoranSiparisiniSoyle(misafir:Siparis,menuId:string):Promise<void> {
   if(!Object.hasOwn(restoranReplikleri,menuId))return Promise.resolve();
+  if (ingilizce()) return sesleOynat(misafir,'istek',metinCevir(restoranReplikleri[menuId as keyof typeof restoranReplikleri]));
   const id=kisi(misafir)+'-restoran-'+menuId;
   if(misafir==='babaanne'||misafir==='baba'||misafir==='anne'||misafir==='kino')return salonSesiniCal(misafir,id);
   const ses=aktorSesleri['../../assets/sef/musteri-sesi/'+id+'.mp3'];
@@ -104,35 +117,48 @@ export function servisTepkisiniCal(misafir:Siparis,durum:'yanlis'|'begendi'){
   const id=kisi(misafir)+'-servis-'+durum;
   const ses=salonSesleri['../../assets/sef/salon/'+id+'.mp3'];
   if(!ses)return false;
-  void sesleOynat(misafir,'tesekkur',ses,ritimTablosu[id]);return true;
+  const metin = servisEn[id as keyof typeof servisEn] ?? (durum === 'yanlis' ? 'Let’s check the order again.' : 'Delicious! Thank you, chef!');
+  void sesleOynat(misafir,'tesekkur',ingilizce()?metin:ses,ritimTablosu[id]);return true;
 }
 export function misafirCumlesi(tarif:Siparis,cumle:string,poz:Poz='istek') {
+  if (ingilizce()) {
+    // Masanın bildirim metni ve müşterinin kendi ağzından söylediği söz farklı olabilir.
+    const masa = masaReplikleri[cumle as keyof typeof masaReplikleri];
+    const soz = masa && !salonKimligi.has(kisi(tarif)+'|'+cumle) ? masa.replik : cumle;
+    return sesleOynat(tarif,poz,metinCevir(soz));
+  }
   const kayit=misafirinKaydi(tarif,cumle);
+  // Çocuk peş peşe lokma verirken aynı söz yarıda kesilip baştan başlamaz.
+  if(kayit?.ses&&konusmaAni()?.metin===kayit.ses)return Promise.resolve();
   if(kayit?.ses)return sesleOynat(tarif,poz,kayit.ses,kayit.ritim);
   return Promise.resolve();
 }
 function sesliPoz(tarif:Siparis,poz:Poz,replik:keyof typeof ritimler) {
   const metin=replikler[replik];
+  if (ingilizce()) return sesleOynat(tarif,poz,metinCevir(metin));
   const ses=sesler.get(metin);
   return ses ? sesleOynat(tarif,poz,ses,ritimler[replik]) : sefKonus(metin);
 }
 let pozuBirak:(()=>void)|undefined;
 async function sesleOynat(tarif:Siparis,poz:Poz,ses:string,ritim?:string) {
+  if(!sesIzni('konusma'))return;
   pozuBirak?.();
   const sira=++konusmaSirasi;
-  const oynatma=konus(ses);
-  if(!ritim || matchMedia('(prefers-reduced-motion: reduce)').matches)return oynatma;
+  const oynatma=konus(ses,ingilizce()?{karakter:kisi(tarif)}:undefined);
+  if((!ritim && !ingilizce()) || matchMedia('(prefers-reduced-motion: reduce)').matches)return oynatma;
   const kim=kisi(tarif);
-  if(kim==='tavsan'||kim==='zipzip'||kim==='bulut')return oynatma;
+  const oyuncu=document.querySelector<HTMLElement>('.tepsi-sahnesi[data-salon] .restoran-oyuncusu[data-karakter="'+kim+'"]');
+  // Yan salon konukları portre kullanmaz. Sesin ritmini oturan oyuncuya gönder.
+  const yalnizOyuncu=kim==='tavsan'||kim==='zipzip'||kim==='bulut';
+  if(yalnizOyuncu&&!oyuncu)return oynatma;
   const yeni=kim==='babaanne'||kim==='baba'||kim==='kino'||kim==='anne';
-  const kareler=['kapali','yuvarlak','acik'].map((agiz,i)=>{
+  const kareler=yalnizOyuncu?[]:['kapali','yuvarlak','acik'].map((agiz,i)=>{
     const img=new Image(); img.src=kim==='seftali'?seftaliPortreleri[i]:yeni?yeniPortre(kim,agiz==='kapali'?0:agiz==='yuvarlak'?3:1):agizlar[`../../assets/sef/agiz/${kim}-${poz}-${agiz}.webp`];return img;
   });
   let raf=0;
   let hedef:HTMLImageElement|null=null;
   let asil='';
   let balon:HTMLImageElement|undefined;
-  const oyuncu=document.querySelector<HTMLElement>('.tepsi-sahnesi[data-salon] .restoran-oyuncusu[data-karakter="'+kim+'"]');
   let sonYuz='';
   const oyuncuYuzu=(poz:string)=>{
     if(!oyuncu||poz===sonYuz)return;
@@ -149,9 +175,12 @@ async function sesleOynat(tarif:Siparis,poz:Poz,ses:string,ritim?:string) {
     if(sira!==konusmaSirasi||document.hidden)return;
     const an=konusmaAni();
     if(an?.metin===ses){
-      if(!oyuncu?.isConnected&&!hedef?.isConnected){
+      if(!yalnizOyuncu&&!oyuncu?.isConnected&&!hedef?.isConnected){
         const kapsam=document.querySelector('dialog[open]')??document;
         const portreler=kapsam.querySelectorAll<HTMLImageElement>(`img[data-misafir="${kim}"][data-poz="${poz}"]`+(poz==='tesekkur'?',img[data-misafir="'+kim+'"][data-poz="tadim"]':''));
+        // Beğenmeyen konuğun yüzü durur: gülen konuşma kareleri onun üstüne gelmez. Kino'nun tadım çizimi de başka kadrajdadır.
+        const duran=poz==='tesekkur'&&[...kapsam.querySelectorAll(`img[data-misafir="${kim}"][data-poz="begenmedi"]`+(kim==='kino'?',img[data-misafir="kino"][data-poz="tadim"]':''))].some(img=>img.getClientRects().length);
+        if(duran){raf=requestAnimationFrame(ciz);return;}
         hedef=[...portreler].find(img=>img.getClientRects().length && !img.closest('[inert],[hidden]'))??null;
         if(!hedef){
           const fis=document.querySelector<HTMLElement>('.fis:not([hidden]),.pz-fis');
@@ -162,9 +191,12 @@ async function sesleOynat(tarif:Siparis,poz:Poz,ses:string,ritim?:string) {
         }
         asil=hedef?.src??'';
       }
-      const indeks=Math.floor((performance.now()-an.bas)/90);
-      const kare=kareler[Number(ritim?.[indeks]??'0')];
-      oyuncuYuzu((['kapali','konus','acik'] as const)[Number(ritim?.[indeks]??'0')]);
+      const gecen=performance.now()-an.bas;
+      const pozNo=ingilizce()
+        ? {kapali:0,gulumse:0,az:1,dis:1,yuvarlak:1,orta:2}[ritimSekli(an.metin,gecen)]
+        : Number(ritim?.[Math.floor(gecen/90)]??'0');
+      const kare=kareler[pozNo];
+      oyuncuYuzu((['kapali','konus','acik'] as const)[pozNo]);
       if(hedef&&kare.complete&&kare.naturalWidth&&hedef.src!==kare.src)hedef.src=kare.src;
     }
     raf=requestAnimationFrame(ciz);
@@ -178,11 +210,22 @@ const yeniPortreler=import.meta.glob<string>('../../assets/sef/salon/{anne,kino,
 const seftaliKonus=import.meta.glob<string>('../../assets/sef/salon/arkadaslar/seftali-konus-*.webp',{eager:true,query:'?url',import:'default'});
 const seftaliPortreleri=[0,1,2].map(i=>seftaliKonus['../../assets/sef/salon/arkadaslar/seftali-konus-'+i+'.webp']);
 export const yeniPortre=(kim:'anne'|'kino'|'baba'|'babaanne',i:number)=>yeniPortreler['../../assets/sef/salon/'+kim+'-portre-'+i+'.webp'];
-export function misafirResmi(tarif: Siparis, poz: Poz|'tadim') {
+/** Karakterin istenen yüzü: fişte, sofrada ve sevinirken aynı çizim ailesi. */
+export function misafirYuzu(kim:string,poz:Yuz):string|undefined{
+  if(poz==='begenmedi'||kim==='kino'&&poz==='tadim'){
+    const yuz=dosyalar[`../../assets/sef/misafir/${kim}-${poz}.webp`];
+    if(yuz)return yuz;
+    poz='tadim';
+  }
+  return kim==='seftali'?seftaliPortreleri[0]:kim==='tavsan'||kim==='bulut'?arkadasPozu(kim):kim==='zipzip'?new URL('../../assets/hazirlik/kres/cember-zipzip-0.webp',import.meta.url).href:kim==='babaanne'||kim==='baba'||kim==='anne'||kim==='kino'?yeniPortre(kim,poz==='tesekkur'?2:0):dosyalar[`../../assets/sef/misafir/${kim}-${poz}.webp`]??dosyalar[`../../assets/sef/misafir/${kim}-istek.webp`];
+}
+export function misafirResmi(tarif: Siparis, poz: Yuz) {
   const kim=kisi(tarif);
+  // Beğenmedi çizimi olmayan konuk tadım yüzünde kalır; konuşurken ağzı yine oynar.
+  if(poz==='begenmedi'&&!dosyalar[`../../assets/sef/misafir/${kim}-begenmedi.webp`])poz='tadim';
   return h('img.misafir', {
     alt: karakterAdlari[kim], draggable: 'false',
     'data-misafir': kisi(tarif), 'data-poz': poz,
-    src: kim==='seftali'?seftaliPortreleri[0]:kim==='tavsan'||kim==='bulut'?arkadasPozu(kim):kim==='zipzip'?new URL('../../assets/hazirlik/kres/cember-zipzip-0.webp',import.meta.url).href:kim==='babaanne'||kim==='baba'||kim==='anne'||kim==='kino'?yeniPortre(kim,poz==='tesekkur'?2:0):dosyalar[`../../assets/sef/misafir/${kisi(tarif)}-${poz}.webp`]??dosyalar[`../../assets/sef/misafir/${kisi(tarif)}-istek.webp`],
+    src: misafirYuzu(kim,poz),
   });
 }

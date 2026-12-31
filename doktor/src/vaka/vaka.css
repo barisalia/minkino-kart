@@ -15,7 +15,7 @@
    (yüz ifadesi, köpük, poz) üstündeki büyük çizimler yeniden boyanmaz. */
 .vk-gorunum > * { will-change: transform; }
 /* Görünmeyen görünüm silinmez, öbürünün altında çizili bekler: geçişte yeniden çizdirmek takılma yapar. */
-.vk-gorunum.vk-altta { z-index: 0; pointer-events: none; }
+.vk-gorunum.vk-altta { z-index: 0; pointer-events: none; visibility: hidden; }
 .vk-fon { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .vk-katman { position: absolute; }
 /* poz yığını: görünmeyen kareler de boyalı durur (saydamlık .001), değişim anında çözme beklenmez */
@@ -29,11 +29,23 @@ img.vk-katman, .vk-katman img { pointer-events: none; }
 .vk-canta { transform-origin: 50% 75%; }
 .vk-canta:not(.vk-acik) { animation: vk-cagir 2.2s ease-in-out infinite; }
 .vk-canta > .vk-canta-resmi { position: absolute; inset: 0; }
+/* açılacak çanta: kendi kenarından beyaz ve pembe hat (bekleme odasındaki sıradaki hasta gibi) */
+.vk-canta:not(.vk-acik) > .vk-canta-resmi { animation: vk-canta-hat 1.7s ease-in-out infinite; }
+.vk-canta:not(.vk-acik):active > .vk-canta-resmi { scale: 1.06; }
+@keyframes vk-canta-hat {
+  0%, 100% { filter: drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(0 0 3px #ff5fa2) drop-shadow(0 0 5px #ff5fa2); }
+  50% { filter: drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff) drop-shadow(0 0 6px #ff5fa2) drop-shadow(0 0 12px #ff5fa2); }
+}
 .vk-yuva-aleti { position: absolute; object-fit: contain; }
 .vk-yuva-aleti[hidden] { display: none; }
 .vk-serit > img:first-child { position: absolute; inset: 0; width: 100%; height: 100%; }
-.vk-kol-dugmesi { border-radius: 50%; animation: vk-halka 1.3s ease-in-out infinite; box-shadow: 0 0 0 10px rgba(255, 255, 255, .55), 0 0 40px 18px rgba(255, 244, 190, .7); }
+/* sıradaki hasta işareti: tek, keskin çizgili halka (bulanık ışık halesi yok; denetçi, KALITE-KURALLARI madde 23) */
+.vk-kol-dugmesi { border-radius: 50%; animation: vk-halka 1.3s ease-in-out infinite; box-shadow: 0 0 0 4px #fff, 0 0 0 10px #ff5fa2; }
 .vk-kol-dugmesi[hidden] { display: none; }
+/* aletler tepsiye dizilirken sıradaki yerin halkası görünmez: ekranda tek iş (vaka-kit/tepsi.ts) */
+#doktor .dr-diziliyor .vk-kol-dugmesi { box-shadow: none; animation: none; }
+/* hedef halkası yalnız çocuk biraz dokunmadan bekleyince (ipucu.ts → BOSTA_MS, sahnede vk-bosta); öbür zaman düğme görünmez durur */
+.vk-sahne:not(.vk-bosta) .vk-kol-dugmesi { box-shadow: none; animation: none; }
 .vk-hub-bant { rotate: -6deg; }
 /* Kino'nun beli ekranın alt kenarında: uzun ekranda (iPad) sahnenin altındaki paya iner, kesik yeri görünmez. Hafifçe soluk alır. */
 .vk-kino { margin-top: max(0px, calc(var(--td, 0px) - 34px)); animation: vk-kino-soluk 2.9s ease-in-out infinite; }
@@ -43,7 +55,7 @@ img.vk-katman, .vk-katman img { pointer-events: none; }
 /* yıldız parçacığı: havuzda neredeyse saydam bekler; görünürlüğünü animasyon verir */
 .vk-yildiz-p { left: 0; top: 0; width: 100px; height: 100px; opacity: .001; pointer-events: none; will-change: transform, opacity; }
 @keyframes vk-cagir { 0%, 58%, 100% { transform: rotate(0) scale(1); } 66% { transform: rotate(-2.5deg) scale(1.03); } 76% { transform: rotate(2.5deg) scale(1.03); } 86% { transform: rotate(-1.2deg) scale(1.01); } }
-@keyframes vk-halka { 0%, 100% { opacity: .35; transform: scale(.92); } 50% { opacity: .9; transform: scale(1.04); } }
+@keyframes vk-halka { 0%, 100% { opacity: .85; transform: scale(.9); } 50% { opacity: 1; transform: scale(1.05); } }
 
 /* yakın plan */
 .vk-camur { inset: 0; width: 100%; height: 100%; pointer-events: none; }
@@ -60,7 +72,8 @@ img.vk-katman, .vk-katman img { pointer-events: none; }
 .vk-yuz { pointer-events: none; animation: vk-yuz-soluk 3.2s ease-in-out infinite; }
 @keyframes vk-yuz-soluk { 0%, 100% { translate: 0 0; } 50% { translate: 0 -4px; } }
 /* Kino sağ alt köşeden izler: hafifçe soluk alır; tepkideki zıplayış ayrı (transform) */
-.vk-kino-yakin { pointer-events: none; margin-top: max(0px, calc(var(--td, 0px) - 222px)); animation: vk-kino-soluk 2.6s ease-in-out infinite; }
+/* iPad'de alt paya iner; alt payı olmayan ekranda (telefon) 80 px yukarıda durur, tezgâh çizgisinde yalnız baş gibi kalmasın (Klinik, telefon %100) */
+.vk-kino-yakin { pointer-events: none; margin-top: max(-80px, calc(var(--td, 0px) - 222px)); animation: vk-kino-soluk 2.6s ease-in-out infinite; }
 @keyframes vk-kino-soluk { 0%, 100% { translate: 0 0; } 50% { translate: 0 -6px; } }
 /* düşen dikenin tepside yaydığı halka */
 .vk-dalga { border: 7px solid rgba(255, 255, 255, .95); border-radius: 50%; box-sizing: border-box; pointer-events: none; opacity: 0; will-change: transform, opacity; }
@@ -86,6 +99,10 @@ img.vk-katman, .vk-katman img { pointer-events: none; }
 /* gölge filtresi yok: büyük saydam çizimde filtre ilk boyamada kare atlatıyordu. Eldeki aletin gölgesi, siluetin bir kez
    çizilip yumuşatıldığı küçük bir tuvaldir (.vk-golge); aletle birlikte yalnız transform ile gezer. */
 .vk-golge { position: absolute; left: 0; top: 0; opacity: .001; pointer-events: none; will-change: transform, opacity; }
+/* oturma gölgesi (etki.ts → oturmaGolgesi): karakter ve eşya yüzeye otursun; katmanın ilk çocuğu, onunla gizlenir */
+.vk-oturma { position: absolute; pointer-events: none; }
+.vk-pamuk > .vk-oturma { transition: opacity .15s; }
+.vk-pamuk.vk-elde > .vk-oturma { opacity: 0; }
 .vk-tutulan { position: absolute; left: 0; top: 0; will-change: transform; }
 .vk-tutulan.vk-bekler { opacity: .001; pointer-events: none; }
 .vk-tutulan img.vk-ikinci { position: absolute; inset: 0; opacity: .001; }
@@ -95,7 +112,8 @@ img.vk-katman, .vk-katman img { pointer-events: none; }
 .vk-mercek { position: absolute; left: 0; top: 0; border-radius: 50%; overflow: hidden; will-change: transform; background: #a9e6cc; }
 
 /* yeniden oyna */
-.vk-tekrar { position: absolute; right: 60px; top: 50px; width: 200px; height: 200px; z-index: 8; animation: vk-sirada 1.2s ease-in-out infinite; }
+/* yeniden oyna: masada sedyenin yan masasıyla lavabo arasındaki boş zeminde (x 1384…1584); eskiden lavabonun musluğunun üstüne biniyordu (Yönetici, 26 Kasım: düğme nesneye değmesin) */
+.vk-tekrar { position: absolute; left: 1384px; top: 36px; width: 200px; height: 200px; z-index: 8; animation: vk-sirada 1.2s ease-in-out infinite; }
 .vk-tekrar[hidden] { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
@@ -103,19 +121,18 @@ img.vk-katman, .vk-katman img { pointer-events: none; }
 }
 
 /* geri: uygulamanın öbür oyunlarındaki gibi sol üstte */
-.vk-geri { position: absolute; z-index: 30; left: calc(env(safe-area-inset-left, 0px) + 14px); top: calc(env(safe-area-inset-top, 0px) + 12px); width: 64px; height: 64px; border: 0; border-radius: 50%;
-  background: rgba(255, 255, 255, .92); color: #4a3a6b; display: grid; place-items: center; box-shadow: 0 4px 0 rgba(74, 58, 107, .25); cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.vk-geri svg { width: 34px; height: 34px; }
+.vk-geri { position: absolute; z-index: 30; left: calc(env(safe-area-inset-left, 0px) + 14px); top: calc(env(safe-area-inset-top, 0px) + 12px); display: grid; place-items: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 
 /* Dikey telefon: vaka yatay oynanır (Deneyler ve Matematik'teki uyarıyla aynı). */
 .vk-cevir { display: none; }
 @media (orientation: portrait) and (width < 600px) {
   #doktor[data-oyun="vaka"], #doktor[data-oyun="dis"] { visibility: hidden; }
   #doktor .vk-geri { visibility: visible; }
-  .vk-cevir { display: grid; position: fixed; inset: 0; margin: auto; place-items: center; width: 125px; height: 72px; border: 4px solid #302522; border-radius: 16px; background: #ffda7d; box-shadow: inset 0 0 0 5px #fff6d7; color: #146c74; font-size: 50px; line-height: 1; z-index: 40; }
+  .vk-cevir { display: block; position: fixed; inset: 0; margin: auto; width: min(58vw, 340px); height: fit-content; z-index: 40; }
+  .vk-cevir img { display: block; width: 100%; }
   @media (prefers-reduced-motion: no-preference) {
-    .vk-cevir { animation: vk-telefonu-yatir 3s ease-in-out infinite; }
-    @keyframes vk-telefonu-yatir { 0%, 15% { rotate: -90deg; } 50%, 95% { rotate: 0deg; } 100% { rotate: -90deg; } }
+    .vk-cevir { transform-origin: 40% 80%; animation: vk-telefonu-yatir 2.4s ease-in-out infinite; }
+    @keyframes vk-telefonu-yatir { 0%, 20%, 100% { rotate: 0deg; } 55%, 75% { rotate: 24deg; } }
   }
 }
 
@@ -159,7 +176,11 @@ img.vk-katman, .vk-katman img { pointer-events: none; }
 @keyframes vk-sirada-ince { 0%, 100% { scale: 1; translate: 0 0; } 50% { scale: 1.1; translate: 0 -8px; } }
 /* lavabo */
 .lv-kol { border-radius: 50%; }
-.lv-kol.vk-sirada { animation: vk-sirada 1s ease-in-out infinite; }
+.lv-kol.vk-sirada { animation: vk-sirada .9s ease-in-out infinite; }
+/* dokunulacak tek şey: çocuk bekleyince ortak hedef halkası çevresinde belirir (kol ve kapalı çanta) */
+.vk-bosta .lv-kol.vk-sirada::after { content: ''; position: absolute; inset: 66px -6px -52px 14px; border-radius: 50%; animation: vk-halka 1.3s ease-in-out infinite; box-shadow: 0 0 0 6px #fff, 0 0 0 12px #ff5fa2; pointer-events: none; }
+.vk-bosta .vk-canta:not(.vk-acik) { animation: vk-cagir-cok 1.1s ease-in-out infinite; }
+@keyframes vk-cagir-cok { 0%, 50%, 100% { transform: rotate(0) scale(1); } 12% { transform: rotate(-4deg) scale(1.08); } 25% { transform: rotate(4deg) scale(1.1); } 38% { transform: rotate(-3deg) scale(1.06); } }
 .lv-kol-kare, .lv-su-kare { position: absolute; inset: 0; }
 .lv-su { pointer-events: none; }
 .lv-su-kare > img { object-fit: fill; }
@@ -168,6 +189,11 @@ img.vk-katman, .vk-katman img { pointer-events: none; }
 .lv-pati { touch-action: none; }
 .lv-pati.vk-sirada { animation: vk-sirada-ince 1.1s ease-in-out infinite; }
 .lv-pati-resim { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.lv-kol-uzanti { position: absolute; left: 0; width: 100%; pointer-events: none; }
+/* ovuşturma karelerinin uzantısı yalnız görünen karenin ardında; ana uzantı ovuşturma görünürken saklı */
+.vk-yigin > .lv-kol-uzanti { display: none; }
+.vk-yigin > img.vk-gorunur + .lv-kol-uzanti { display: block; }
+.lv-pati > .vk-yigin:not(.lv-gizli) ~ .lv-kol-ana { display: none; }
 .lv-kopuk-kati { position: absolute; inset: 0; pointer-events: none; }
 .lv-kopuk { position: absolute; }
 /* ovuştururken iki patinin köpüğü ortada buluşur */
@@ -190,6 +216,13 @@ img.vk-katman, .vk-katman img { pointer-events: none; }
 /* eldeyken de Kino'nun altında kalır: hortumu manşetin içinde görünmez */
 .gg-stetoskop.vk-elde { z-index: auto; }
 .gg-kino.vk-sirada { animation: vk-kino-soluk 1.1s ease-in-out infinite; }
+/* göğüs adımının sade işaretleri (gogus.ts): tek, keskin çizgili halka; Kino'nun patilerindeki başlık yalnız çocuk boşta kalınca,
+   kalbin dinlendiği daire başlık eldeyken. Kalbi duyunca halka yeşile döner. */
+.gg-hedef { border-radius: 50%; pointer-events: none; box-shadow: 0 0 0 4px #fff, 0 0 0 10px #ff5fa2; animation: vk-halka 1.3s ease-in-out infinite; }
+.gg-hedef[hidden] { display: none; }
+.vk-sahne:not(.vk-bosta) .gg-ev { box-shadow: none; animation: none; }
+.vk-sahne .gg-ev.gg-goster { box-shadow: 0 0 0 4px #fff, 0 0 0 10px #ff5fa2; animation: vk-halka 1.3s ease-in-out infinite; }
+.gg-kalp-hedef.gg-duyuyor { box-shadow: 0 0 0 7px rgba(122, 214, 120, .95); animation: none; }
 /* korkulu Zıpzıp arada titrer */
 .gg-titrek { animation: gg-titre 2.2s linear infinite; }
 @keyframes gg-titre { 0%, 22%, 100% { translate: 0 0; } 3% { translate: -4px 0; } 6% { translate: 4px 1px; } 9% { translate: -4px 0; } 12% { translate: 3px 1px; } 15% { translate: -3px 0; } 18% { translate: 2px 0; } }

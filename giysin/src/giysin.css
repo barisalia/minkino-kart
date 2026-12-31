@@ -71,9 +71,51 @@
 .gy-kok .gy-ust > * {
   pointer-events: auto;
 }
+/* hazır çizim düğmeler (src/dugme.ts): kutu ve gölge çizimde */
+.gy-kok .gy-cizim-dugme {
+  width: 72px;
+  height: 72px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transition: transform 0.1s;
+}
+.gy-kok .gy-cizim-dugme:active {
+  transform: scale(0.93);
+}
+.gy-kok .gy-cizim-dugme img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
 .gy-kok .gy-album-dugme {
   --r: #ff8a2b;
   --i: #fff;
+}
+.gy-kok .gy-ust .gy-album-dugme {
+  width: 68px;
+  height: 68px;
+}
+/* telefonda perdeye ve dolabın üst köşesine binmesin */
+@media (max-height: 480px) {
+  .gy-kok .gy-cizim-dugme,
+  .gy-kok .gy-ust .gy-album-dugme {
+    width: 54px;
+    height: 54px;
+  }
+  .gy-kok .gy-ust {
+    left: max(6px, var(--gy-g-sol, env(safe-area-inset-left, 0px)));
+    right: max(6px, var(--gy-g-sag, env(safe-area-inset-right, 0px)));
+  }
+}
+/* en küçük yatay telefon: ev düğmesi köşeye çekilir, perdeye değmez */
+@media (orientation: landscape) and (max-height: 480px) and (max-width: 720px) {
+  .gy-kok .gy-ust > .gy-cizim-dugme:first-child {
+    width: 48px;
+    height: 48px;
+    margin-left: -10px;
+  }
 }
 .gy-kok .gy-baslik {
   margin: 0;
@@ -82,21 +124,52 @@
   text-shadow: 0 2px 0 #fff;
 }
 
-/* ---------- işaret (dokun ipucu): yumuşak nabız halkası ---------- */
-.gy-kok .gy-isaret {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 34%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  translate: -50% -50%;
-  pointer-events: none;
-  opacity: 0;
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.85) 0 28%, rgba(255, 236, 140, 0.55) 45%, rgba(255, 236, 140, 0) 70%);
+/* Dokunulacak yer (KULLANICI-KURALLARI.md): perde ve dolap adımında nesnenin kendi kenarına oturan beyaz + pembe hat */
+.gy-kok .gy-oda-ekran[data-adim='perde'] .gy-perdeler {
+  animation: gy-hedef-hat 2.2s ease-in-out infinite;
+  transition: transform 0.16s ease-out, filter 0.16s ease-out;
 }
-.gy-kok .isaretli > .gy-isaret {
-  animation: gy-nabiz 1.4s ease-in-out infinite;
+.gy-kok .gy-oda-ekran[data-adim='perde'] .gy-pencere:hover .gy-perdeler,
+.gy-kok .gy-oda-ekran[data-adim='perde'] .gy-pencere:focus-visible .gy-perdeler,
+.gy-kok .gy-oda-ekran[data-adim='perde'] .gy-pencere:active .gy-perdeler {
+  animation: none;
+  filter: drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff)
+    drop-shadow(0 0 4px #ff5fa2) drop-shadow(0 0 11px #ff5fa2);
+  transform: scale(1.03);
+}
+.gy-kok .gy-oda-ekran[data-adim='dolap'] .gy-dolap-kapali {
+  animation: gy-hedef-hat 2.2s ease-in-out infinite;
+  transition: transform 0.16s ease-out, filter 0.16s ease-out;
+}
+.gy-kok .gy-oda-ekran[data-adim='dolap'] .gy-dolap:hover .gy-dolap-kapali,
+.gy-kok .gy-oda-ekran[data-adim='dolap'] .gy-dolap:focus-visible .gy-dolap-kapali,
+.gy-kok .gy-oda-ekran[data-adim='dolap'] .gy-dolap:active .gy-dolap-kapali {
+  animation: none;
+  filter: drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff)
+    drop-shadow(0 0 4px #ff5fa2) drop-shadow(0 0 11px #ff5fa2);
+  transform: scale(1.025);
+}
+@keyframes gy-hedef-hat {
+  0%, 100% {
+    filter: drop-shadow(2px 0 0 rgba(255, 255, 255, 0.85)) drop-shadow(-2px 0 0 rgba(255, 255, 255, 0.85))
+      drop-shadow(0 2px 0 rgba(255, 255, 255, 0.85)) drop-shadow(0 -2px 0 rgba(255, 255, 255, 0.85))
+      drop-shadow(0 0 4px rgba(255, 95, 162, 0.45));
+  }
+  50% {
+    filter: drop-shadow(4px 0 0 #fff) drop-shadow(-4px 0 0 #fff) drop-shadow(0 4px 0 #fff) drop-shadow(0 -4px 0 #fff)
+      drop-shadow(0 0 5px #ff5fa2) drop-shadow(0 0 12px #ff5fa2);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gy-kok .gy-oda-ekran[data-adim='perde'] .gy-perdeler,
+  .gy-kok .gy-oda-ekran[data-adim='dolap'] .gy-dolap-kapali {
+    animation: none;
+    filter: drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff)
+      drop-shadow(0 0 5px #ff5fa2);
+  }
+}
+.gy-kok .gy-kapi.isaretli .gy-kapi-cerceve {
+  animation: gy-hedef-hat 2.2s ease-in-out infinite;
 }
 @keyframes gy-nabiz {
   0%,
@@ -589,6 +662,13 @@
 .gy-kok .gy-balon-ic img {
   position: absolute;
 }
+.gy-kok .gy-balon-ic .gy-kardan-tek {
+  width: 78%;
+  height: 78%;
+  left: 11%;
+  top: 11%;
+  object-fit: contain;
+}
 .gy-kok .gy-balon-ic .b1 {
   width: 34%;
   left: 33%;
@@ -902,9 +982,10 @@
 .gy-kok .gy-son {
   position: absolute;
   z-index: 35;
-  left: 0;
-  right: 0;
-  bottom: max(18px, var(--gy-g-alt, env(safe-area-inset-bottom, 0px)));
+  /* üstte, köşe düğmelerinin arasında: aşağıda karakterlerin ayağını örtüyordu */
+  left: 96px;
+  right: 96px;
+  top: max(10px, var(--gy-g-ust, env(safe-area-inset-top, 0px)));
   display: flex;
   justify-content: center;
   pointer-events: none;
@@ -916,27 +997,21 @@
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  padding: 10px 26px 10px 14px;
-  border-radius: 999px;
-  border: 4px solid #5a2e1a;
-  background: #ffd23f;
-  box-shadow: inset 0 -5px 0 rgba(0, 0, 0, 0.1), 0 5px 0 #5a2e1a;
+  justify-content: center;
+  min-width: 228px;
+  height: 76px;
+  padding: 0 24px 4px 16px;
   font: 700 clamp(18px, 3.6vmin, 26px) / 1 Fredoka, system-ui, sans-serif;
   color: #5a2e1a;
   cursor: pointer;
 }
-.gy-kok .gy-son-ikon {
-  width: 44px;
-  height: 44px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: #fff;
-  border: 3px solid #5a2e1a;
+.gy-kok .gy-son > button.cagir {
+  animation: gy-son-cagir 1.8s ease-in-out infinite;
 }
-.gy-kok .gy-son-ikon svg {
-  width: 60%;
-  height: 60%;
+@keyframes gy-son-cagir {
+  0%, 60%, 100% { transform: none; }
+  75% { transform: scale(1.07); }
+  88% { transform: scale(0.98); }
 }
 
 /* ---------- albüm ---------- */
@@ -1008,6 +1083,18 @@
 .gy-kok .gy-album-oyna svg {
   width: 52%;
   height: 52%;
+}
+.gy-kok .gy-album-oyna.gy-album-oyna-cizili {
+  width: 38%;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+.gy-kok .gy-album-oyna.gy-album-oyna-cizili img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 .gy-kok .gy-album-ad {
   position: absolute;
@@ -1593,13 +1680,7 @@
   }
 }
 
-/* son düğmeleri: yeniden oyna, sonraki mevsim */
-.gy-kok .gy-son {
-  gap: 14px;
-}
-.gy-kok .gy-son-dugme.sonraki {
-  background: #8fd36b;
-}
+/* sıradaki mevsimin ağacı */
 .gy-kok .gy-son-agac {
   width: 48px;
   height: 48px;
@@ -1678,6 +1759,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .gy-kok .gy-son > button.cagir,
   .gy-kok .gy-kar i,
   .gy-kok .gy-kar i::before,
   .gy-kok .gy-raf.acik .gy-giysi img,
@@ -1687,4 +1769,16 @@
   .gy-kok .gy-cam-damla i {
     animation: none;
   }
+}
+
+/* telefon: düğme biraz alçak; sonbaharda Kino'nun şemsiyesi ortada, düğme onun solunda durur */
+@media (max-height: 480px) {
+  .gy-kok .gy-son { top: max(6px, var(--gy-g-ust, env(safe-area-inset-top, 0px))); }
+  .gy-kok .gy-son > button { height: 66px; min-width: 200px; }
+  .gy-kok .gy-son .ka-minik { height: 50px; }
+  .gy-kok .gy-son:has(.sonraki.kis) { left: calc(92px + var(--gy-g-sol, 0px)); justify-content: flex-start; }
+}
+/* dikey telefon: köşe düğmelerinin altına iner, iki yana sığar */
+@media (max-width: 480px) {
+  .gy-kok .gy-son { left: 0; right: 0; top: calc(88px + var(--gy-g-ust, env(safe-area-inset-top, 0px))); }
 }

@@ -2,7 +2,7 @@
  * Oyunun söyleyebileceği tüm cümleler. Seslendirme betiği (scripts/seslendir.ts) bu listeyi kullanır;
  * oyun da cümleleri aynı parçalara bölerek söyler, böylece her parça için bir kayıt dosyası olur.
  */
-import metinler from '../../content/metinler.json';
+import { cevir, ingilizce } from '../dil/tercih';
 import minoJson from '../../content/mino.json';
 import canlanJson from '../../content/canlan.json';
 import maceraJson from '../../content/macera.json';
@@ -10,19 +10,26 @@ import maceraBanyoJson from '../../content/macera-banyo.json';
 import maceraEgeJson from '../../content/macera-ege.json';
 import maceraElektrikJson from '../../content/macera-elektrik.json';
 import maceraSalincakJson from '../../content/macera-salincak.json';
+import maceraAnlaticiJson from '../../content/macera-anlatici.json';
 import { pazarCumleleri } from '../../pazar/src/istek';
 import { pastaCumleleri, pastaKinoCumleleri } from '../../pasta/src/model';
-import { dedektifCumleleri, dedektifKinoCumleleri, dedektifMinoCumleleri } from '../../dedektif/src/mantik';
+import { dedektifCumleleri, dedektifKinoCumleleri, dedektifMinoCumleleri } from '../../dedektif/src/cumleler';
 import { kinoOtobusCumleleri, kinoOtobusKinoCumleleri, kinoOtobusMusteriCumleleri } from '../../kino-otobus/src/model';
 import giysinJson from '../../content/giysin.json';
 import uykuJson from '../../content/uyku.json';
 
 import { kart, KARTLAR, refCoz, TEMALAR, tumIcerikDosyalari } from '../engine/katalog';
 import type { KartGirdi, Soru } from '../engine/types';
-import { buyukHarfBas, sayiAdi } from './metin';
+import { buyukHarfBas, sayiAdi, seciliMetinler } from './metin';
 
-export const MINO = minoJson;
-const kucuk = (t: string) => t.toLocaleLowerCase('tr');
+export const MINO = ingilizce() ? {
+  ...minoJson, selam: ['Hi! I’m Mino!', 'Let’s play!'], istek: 'Can you find the {ad}?',
+  yedi_yiyecek: 'Yum! {Ad}!', yedi_diger: 'Hooray! {Ad}!', yanlis: ['Not that one!', 'Try another!', 'Oops, not that one!'],
+  kutlama: ['Hooray!', 'Great job!', 'Time to dance!'], esne: 'I’m sleepy…', uyan: 'Good morning!',
+  tepki: { kafa: ['Purr, purr!', 'That’s nice!'], gobek: ['Hee hee!', 'That tickles!'], burun: ['Achoo!'],
+    kuyruk: ['Meow! My tail!', 'Oh!'], ayak: ['Let’s dance!', 'Hop, hop!'] },
+} : minoJson;
+const kucuk = (t: string) => t.toLocaleLowerCase(cevir('tr','en'));
 /** Mino cümlesinde {ad}/{Ad} yerine kartın adını koyar. */
 export function minoCumle(kalip: string, kartId: string): string {
   const ad = kart(kartId)?.ad ?? kartId;
@@ -37,11 +44,11 @@ export function aciklamaParcalari(s: Soru, g: KartGirdi | undefined): string[] {
   if (s.dogru_ses) return [s.dogru_ses];
   if (!g) return [];
   const r = refCoz(g);
-  if (r.yazi) return [`${buyukHarfBas(r.yazi.toLocaleLowerCase('tr'))}!`];
+  if (r.yazi) return [`${buyukHarfBas(kucuk(r.yazi))}!`];
   const k = r.kart ? kart(r.kart) : undefined;
   if (!k) return [];
   if (k.tur === 'sayi') return [`${k.ad}!`];
-  if (r.adet && r.adet > 1) return [`${buyukHarfBas(sayiAdi(r.adet))} ${k.ad.toLocaleLowerCase('tr')}!`];
+  if (r.adet && r.adet > 1) return [`${buyukHarfBas(sayiAdi(r.adet))} ${kucuk(k.ad)}!`];
   if (k.tur === 'harf') return [k.ses ?? `${k.ad}!`];
   return k.ses && k.tur === 'resim' ? [`${k.ad}!`, k.ses] : [`${k.ad}!`];
 }
@@ -77,7 +84,7 @@ export function kartSesi(id: string): string[] {
   return k.ses ? [`${k.ad}!`, k.ses] : [`${k.ad}!`];
 }
 
-const M = metinler as Record<string, string | string[]>;
+const M = seciliMetinler as Record<string, string | string[]>;
 
 /** metinler.json'daki değişkenlerin alabileceği tüm değerler. */
 const DEGISKENLER: Record<string, (string | number)[]> = {
@@ -160,6 +167,8 @@ export function tumCumleler(): string[] {
     if (k === 'resimler') for (const ad of Object.values(v as Record<string, string>)) ekle(`${ad}!`);
     else topla(v).forEach(ekle);
   }
+  // Yıldız Rotası'nda biten şeklin adı (canlan/src/rota.ts) ve Doktor'un raf oyunu (doktor/src/ses.ts, 'kr-iki')
+  for (const t of ['Merdiven!', 'Dağlar!', 'Bu bir taç!', 'Bu bir ok!', 'Kayık!', 'Ağaç!', 'İki eşyayı bul!']) ekle(t);
   // Sesli Maceralar (başlık, şarkı sözü ve tepki balonları okunmaz)
   for (const [k, v] of Object.entries(maceraJson as Record<string, unknown>)) {
     if (['aciklama', 'baslik', 'bolumler', 'sarki', 'tepki'].includes(k)) continue;
@@ -215,6 +224,8 @@ export function karakterCumleleri(): Record<string, string[]> {
   };
   // Mino Banyo Yapmıyor!: "kino" bölümü
   topla((maceraBanyoJson as Record<string, unknown>).kino).forEach(ekle);
+  // Banyo: kendi kuyruğuna dokunulunca Mino'nun sözünü Kino da söyler
+  ekle(maceraBanyoJson.mino.kuyrugum);
   // Elektrikler Kesildi!: "kino" bölümü
   topla((maceraElektrikJson as Record<string, unknown>).kino).forEach(ekle);
   // Salıncak Kimin?: "kino" bölümü
@@ -240,5 +251,11 @@ export function karakterCumleleri(): Record<string, string[]> {
   for (const [kim, l] of Object.entries(kinoOtobusMusteriCumleleri())) kisiEkle(kim, l);
   // Dedektif Mino: Vaka 1'de Mino kendi sesiyle
   kisiEkle('mino', dedektifMinoCumleleri());
+  // Sesli Maceralar: Mino kendi sesiyle, anlatıcı Ceren (nehir); anne ve doğum günü çocuğu kendi sesleriyle
+  const sl = maceraSalincakJson as Record<string, unknown>;
+  for (const l of [maceraBanyoJson.mino, maceraElektrikJson.mino, maceraEgeJson.mino, sl.mino, sl.sayilar, sl.mirr, maceraAnlaticiJson.salincak_mino, maceraAnlaticiJson.ege_mino]) kisiEkle('mino', topla(l));
+  for (const l of [maceraAnlaticiJson.menu, maceraJson.dogumgunu, maceraAnlaticiJson.posta, maceraAnlaticiJson.dogumgunu]) kisiEkle('nehir', topla(l));
+  kisiEkle('anne', topla(maceraEgeJson.anne));
+  kisiEkle('lokumun-arkadasi', topla(maceraJson.ada));
   return sonuc;
 }

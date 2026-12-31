@@ -7,12 +7,12 @@ interface Etkinlik {
   adet?:number; dizi?:number[]; bosluklar?:number[];
 }
 export const etkinlikler:Etkinlik[]=[
-  {set:'meyve',tur:'say',adet:2,adlar:['Armut','Elma','Çilek','Erik','Portakal','Limon']},
+  {set:'meyve',tur:'say',adet:2,adlar:['Armut','Elma','Muz','Erik','Portakal','Limon']},
   {set:'yuvarlak',tur:'sekil',adlar:['Saat','Düğme','Tekerlek','Hediye kutusu','Bayrak','Kitap']},
   {set:'bahce',tur:'sira',dizi:[0,1],bosluklar:[4,5],adlar:['Lale','Papatya','Çiğdem','Ayçiçeği','Gelincik','Unutmabeni']},
   {set:'muzik',tur:'say',adet:3,adlar:['Davul','Marakas','Tef','Çan','Ksilofon','Flüt']},
-  {set:'ucgen',tur:'sekil',adlar:['Peynir dilimi','Çelik üçgen','Gönye','Para','Yastık','Ayna']},
-  {set:'deniz',tur:'sira',dizi:[0,1,2],bosluklar:[4,6,8],adlar:['Deniz tarağı','Denizyıldızı','Burgulu kabuk','Denizatı','Balık','Yengeç']},
+  {set:'ucgen',tur:'sekil',adlar:['Peynir dilimi','Çelik üçgen','Üçgen cetvel','Para','Yastık','Ayna']},
+  {set:'deniz',tur:'sira',dizi:[0,1,2],bosluklar:[4,6,8],adlar:['Deniz tarağı','Denizyıldızı','Burgulu kabuk','Deniz atı','Balık','Yengeç']},
   {set:'kalemlik',tur:'say',adet:4,adlar:['Pastel boya','Fırça','Makas','Yapıştırıcı','Silgi','Kalemtıraş']},
   {set:'kare',tur:'sekil',adlar:['Yıldızlı kare kart','Peçete','Çerçeve','Tabak','Sandviç','Zarf']},
   {set:'orman',tur:'sira',dizi:[0,0,1],bosluklar:[3,5,7],adlar:['Meşe yaprağı','Palamut','Akçaağaç yaprağı','Kozalak','Mantar','Kestane']},

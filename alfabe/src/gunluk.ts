@@ -1,5 +1,6 @@
 // Harf Atölyesi günlüğü: veli ilerlemesi için (src/screens/ebeveyn.ts → alfabe/src/veli-ilerlemesi.ts).
-// Yalnız bu cihazda tutulur, dışarı gönderilmez. Yaş grubundan bağımsızdır: hangi yaş oynarsa oynasın aynı günlük.
+// Yalnız bu cihazda, dersle aynı yaş grubunda tutulur.
+import { dersKaydiniOku, dersKaydiniYaz } from './ders-kaydi';
 // - gunler: gün (YYYY-AA-GG) → o gün biten ders adımı sayısı; son 14 gün tutulur.
 // - yanlis: harf numarası → yanlış dokunuş sayısı (Keşfet, Mıknatıslar, Resimde Bul).
 export const GUNLUK_ANAHTARI = 'minkino-alfabe-gunluk-v1';
@@ -11,7 +12,7 @@ export function gunKodu(t = new Date()) {
 export function gunlukOku(): Gunluk {
   const bos: Gunluk = { gunler: {}, yanlis: {} };
   try {
-    const k = JSON.parse(localStorage.getItem(GUNLUK_ANAHTARI) || 'null');
+    const k = JSON.parse(dersKaydiniOku(GUNLUK_ANAHTARI) || 'null');
     if (!k || typeof k !== 'object') return bos;
     const sayilar = (o: unknown) => Object.fromEntries(Object.entries(o && typeof o === 'object' ? o : {})
       .filter((g): g is [string, number] => Number.isInteger(g[1]) && (g[1] as number) > 0));
@@ -21,7 +22,7 @@ export function gunlukOku(): Gunluk {
 function yaz(g: Gunluk) {
   const sinir = gunKodu(new Date(Date.now() - 13 * 864e5));
   g.gunler = Object.fromEntries(Object.entries(g.gunler).filter(([gun]) => gun >= sinir));
-  try { localStorage.setItem(GUNLUK_ANAHTARI, JSON.stringify(g)); } catch { /* Depolama kapalıysa günlük tutulmaz; ders etkilenmez. */ }
+  dersKaydiniYaz(GUNLUK_ANAHTARI, JSON.stringify(g));
 }
 /** Bir ders adımı bitti. */
 export function gunlukAdim() {

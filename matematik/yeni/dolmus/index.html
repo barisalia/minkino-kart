@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="tr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>Dolmuşta Kaç Kişi?</title><link rel="stylesheet" href="./tum.css">
+</head><body>
+<svg width="0" height="0" aria-hidden="true"><defs>
+<filter id="hat" x="-35%" y="-45%" width="170%" height="190%" color-interpolation-filters="sRGB">
+<feMorphology in="SourceAlpha" operator="dilate" radius="10" result="a"/><feFlood flood-color="#ff4892"/><feComposite in2="a" operator="in" result="p"/>
+<feMorphology in="SourceAlpha" operator="dilate" radius="6" result="b"/><feFlood flood-color="white"/><feComposite in2="b" operator="in" result="w"/>
+<feMerge><feMergeNode in="p"/><feMergeNode in="w"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter></defs></svg>
+<main id="sahne">
+<div id="fonlar"><img id="fon-0" src="/assets/matematik/genis/dolmus.webp" alt=""><img id="fon-1" src="/assets/matematik/genis/dolmus-2.webp" alt=""><img id="fon-2" src="/assets/matematik/genis/dolmus-3.webp" alt=""></div>
+<div id="dolmus">
+<div id="kasa"><img id="ic" src="/assets/matematik/dolmus/ic.webp" alt=""><div id="icerde"></div><div id="sofor"></div><img id="direksiyon" src="/assets/matematik/dolmus/direksiyon.webp" alt=""><div id="perdeler"></div><div id="esik"></div><img id="govde" src="/assets/matematik/dolmus/govde.webp" alt=""><div id="kapi" class="hazir"></div><div id="onde"></div><div id="ip"></div></div>
+<img id="teker-0" class="teker" src="/assets/matematik/dolmus/teker.webp" alt=""><img id="teker-1" class="teker" src="/assets/matematik/dolmus/teker.webp" alt=""><img id="duman" alt="">
+</div>
+<div id="yol"></div>
+<div id="servis" class="kapali"><img id="tepsi" src="/assets/matematik/dolmus/tepsi.webp" alt=""><div id="dizi"></div><div id="sayac"></div><div id="kaynak"></div></div>
+<div id="ucan"></div>
+<img id="el" hidden src="/assets/ortak/dugme/el.webp" alt="">
+</main>
+<nav id="son" hidden><button id="tekrar"><img src="/assets/ortak/dugme/yeniden-dene.webp" alt=""></button></nav>
+<a id="geri" href="../../giris/"><img src="/assets/ortak/dugme/geri.webp" alt=""></a>
+<button id="dinle" hidden><img src="/assets/ortak/dugme/yeniden-dinle.webp" alt=""></button>
+<div id="anlat" role="status"></div>
+<script type="module" src="./oyun.js"></script></body></html>

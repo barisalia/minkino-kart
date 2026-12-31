@@ -23,6 +23,9 @@ export type Olay =
   | { tur: 'musluk' } | { tur: 'su' } | { tur: 'su-tasti' } | { tur: 'kova-al' } | { tur: 'kova-birak' }
   | { tur: 'koruk' } | { tur: 'balon-sisir' } | { tur: 'hava-kacti' } | { tur: 'balon-it' }
   | { tur: 'domino'; i: number } | { tur: 'sallan'; i: number }
+  | { tur: 'tahta-don' } | { tur: 'davlumbaz-cek' } | { tur: 'davlumbaz-birak' }
+  | { tur: 'teleferik-bin' } | { tur: 'teleferik-in' } | { tur: 'fiskiye' }
+  | { tur: 'sarkac-al' } | { tur: 'sarkac-birak' } | { tur: 'asansor-bin' } | { tur: 'asansor-in' }
   | { tur: 'zil' } | { tur: 'can' };
 
 export type TopDurumu = 'bekle' | 'serbest' | 'tasiniyor';
@@ -188,6 +191,8 @@ export class Motor {
   sonuc: Sonuc = null;
   olaylar: Olay[] = [];
   zaman = 0;
+  /** Sabit adıma kalmayan süre (bir sonraki karede işlenir): sonuç kare hızından bağımsız (iPad ile telefon aynı). */
+  private birikim = 0;
   private durgun = 0;
   private finalT = 0;
   private readonly dunya: Dunya;
@@ -227,6 +232,7 @@ export class Motor {
     this.sonuc = null;
     this.durgun = 0;
     this.finalT = 0;
+    this.birikim = 0;
   }
   private yuzeyler(): Dogru[] {
     const y: Dogru[] = [...this.b.sabit];
@@ -234,11 +240,12 @@ export class Motor {
     return y;
   }
   adim(dt: number) {
-    let kalan = Math.min(dt, 0.1);
-    while (kalan > 1e-9) {
-      const h = Math.min(ADIM, kalan);
-      this.altAdim(h);
-      kalan -= h;
+    // Hep tam ADIM'lık adımlar: kare süresinin artığı birikir, bir sonraki karede işlenir. Eskiden son adım artık kadar kısa
+    // kalıyordu; sınırdaki atışlar (3. bölümün yayı) kare hızına göre değişiyordu.
+    this.birikim = Math.min(this.birikim + Math.min(dt, 0.1), 0.1 + ADIM);
+    while (this.birikim >= ADIM - 1e-12) {
+      this.altAdim(ADIM);
+      this.birikim -= ADIM;
     }
   }
   private altAdim(h: number) {

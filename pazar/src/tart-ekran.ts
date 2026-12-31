@@ -17,9 +17,10 @@ import { bekle, h, karistir, sure, svg, TEST_MODU } from '../../src/ui/dom';
 import { IKON } from '../../src/ui/ikonlar';
 import { konfetiPatlat } from '../../src/ui/konfeti';
 import { sesDugmesi, yuvarlakDugme } from '../../src/ui/ortak';
+import { CIZIM } from '../../src/ui/ortak-dugme';
 import type { Ekran, Uygulama } from '../../src/uygulama';
 import { canliSahne } from './canli';
-import { gorselStil, musteriKutusu, odulAni, onTezgah, oran, oyunKamerasi, sirali, sozKaydet, stand } from './ekranlar';
+import { bekleyeneGoster, gorselStil, hedefGoster, musteriKutusu, odulAni, onTezgah, oran, oyunKamerasi, sirali, sozKaydet, stand } from './ekranlar';
 import { adres, boing, flamaYerlestir, parilti, resim } from './gorsel';
 import { Kamera } from './kamera';
 import { kaydet, kayit } from './ilerleme';
@@ -79,7 +80,7 @@ export function tartEkrani(app: Uygulama): Ekran {
 
   const yazi = h('span', {}, T.giris);
   let sonSoz: string[] = [T.giris];
-  const balon = h('div.baslik-balon.pz-baslik', {}, yuvarlakDugme(IKON.hoparlor, 'Tekrar dinle', () => void konus(sonSoz), 'kucuk'), yazi);
+  const balon = h('div.baslik-balon.pz-baslik', {}, yuvarlakDugme(CIZIM.dinle, 'Tekrar dinle', () => void konus(sonSoz), 'kucuk'), yazi);
   const yildizlar = h('div.pz-yildizlar', { 'aria-label': 'Yıldızlar' }, ...Array.from({ length: N }, () => h('i.pz-yildiz', {}, svg(IKON.yildiz))));
   const tesekkurSoz = sirali(T.dogru);
   const kompostSoz = sirali(T.kompost);
@@ -99,8 +100,7 @@ export function tartEkrani(app: Uygulama): Ekran {
   const kapak = h('i.tb-k-kapak', {}, h('img', { src: adres('pazar/kompost-kapak'), alt: '', draggable: 'false' }));
   const govde = h('div.tb-k-govde', {}, h('img', { src: adres('pazar/kompost'), alt: '', draggable: 'false' }));
   const kompost = h('div.tb-kompost', { role: 'region', 'aria-label': A.kompost }, h('i.tb-k-golge'), govde, kapak);
-  const verYazi = h('span', {}, A.ver);
-  const ver = h('button.dugme.pz-ver.tb-ver', { type: 'button', hidden: true }, svg(IKON.onay), verYazi);
+  const ver = h('button.dugme.pz-ver.tb-ver.pz-yuvarlak', { type: 'button', hidden: true, 'aria-label': A.ver }, svg(CIZIM.onay));
 
   const canli = canliSahne();
   canli.gun(0);
@@ -114,7 +114,7 @@ export function tartEkrani(app: Uygulama): Ekran {
     { style: gorselStil('pazar/arkaplan'), 'data-yas': y },
     zemin,
     canli.arka,
-    h('div.ust-cubuk', {}, yuvarlakDugme(IKON.geri, 'Geri', () => app.git('acilis')), h('div.orta', {}, balon), sesDugmesi()),
+    h('div.ust-cubuk', {}, yuvarlakDugme(CIZIM.geri, 'Geri', () => app.git('acilis')), h('div.orta', {}, balon), sesDugmesi()),
     yildizlar,
     sahne,
     tezgah,
@@ -230,6 +230,18 @@ export function tartEkrani(app: Uygulama): Ekran {
     },
     agirlik: () => {
       if (aktif) verGuncelle();
+    },
+    dokunuldu: (km, kutu) => {
+      bekleyen.dokunuldu();
+      if (TEST_MODU || !aktif || mesgul) return false;
+      if (km.curuk) {
+        void komposta(km, kutu);
+        return true;
+      }
+      if (tartDenetle(ist, kantar.icindekiler) !== 'fazla') return false;
+      yuvayaDon(km, kutu);
+      setTimeout(() => verGuncelle(), 0);
+      return true;
     },
     tutuldu: (km) => {
       sonHareket = performance.now();
@@ -429,7 +441,14 @@ export function tartEkrani(app: Uygulama): Ekran {
               yuva.classList.remove('tb-tutulan');
               kompost.classList.remove('pz-uzerinde');
               sonHareket = performance.now();
-              if (dokunus) {
+              // dokunmak da yeter: sağlam meyve leğene, çürük komposta gider (14 Aralık; eskiden yalnız zıplıyordu)
+              const dokunduKoy = dokunus && aktif && !mesgul && !TEST_MODU;
+              if (dokunduKoy && km.curuk) {
+                geriGonder(e);
+                void komposta(km, e.getBoundingClientRect());
+                return;
+              }
+              if (dokunus && !dokunduKoy) {
                 geriGonder(e);
                 boing(e);
                 efekt.nota(2 + (k % 6));
@@ -441,7 +460,7 @@ export function tartEkrani(app: Uygulama): Ekran {
                 geriGonder(e);
                 return;
               }
-              if (hedefte && aktif) {
+              if ((hedefte || dokunduKoy) && aktif) {
                 if (kantar.adet >= LEGEN_KAPASITE) {
                   geriGonder(e);
                   efekt.yanlis();
@@ -453,7 +472,11 @@ export function tartEkrani(app: Uygulama): Ekran {
                 yuva.classList.add('tb-bos');
                 e.style.transition = 'none';
                 e.style.transform = '';
-                kantar.birak(km, r.left + r.width / 2, r.top + r.height / 2, vx * 0.6, vy * 0.6);
+                if (dokunduKoy) {
+                  // leğenin üstünden, hafif dağınık düşer
+                  const l = kantar.hedef.getBoundingClientRect();
+                  kantar.birak(km, l.left + l.width * (0.36 + Math.random() * 0.28), l.top - r.height * 0.4, 0, 0);
+                } else kantar.birak(km, r.left + r.width / 2, r.top + r.height / 2, vx * 0.6, vy * 0.6);
                 yiginYerlestir();
                 efekt.yapis();
                 ipucuSondur();
@@ -479,7 +502,19 @@ export function tartEkrani(app: Uygulama): Ekran {
     yiginYerlestir(false);
   }
 
+  /** Sıradaki tek hedef: yığındaki bir sağlam meyve; olduysa "Ver"; fazlaysa söz leğeni söyler */
+  function siradakiniGoster() {
+    const r = tartDenetle(ist, kantar.icindekiler);
+    if (r === 'fazla') kantar.hoplat();   // fazla: leğendeki bir meyve zıplar, dokununca yığına döner
+    if (r === 'tamam' || r === 'fazla') return hedefGoster(kasa, null);
+    if (r === 'curuk') return;
+    const s = [...yuvalar].filter(([km, { yuva }]) => !km.curuk && !yuva.classList.contains('tb-bos')).at(-1);
+    hedefGoster(kasa, s?.[1].e ?? null);
+  }
+  const bekleyen = bekleyeneGoster(el, () => aktif && !mesgul, siradakiniGoster);
+
   function ipucuSondur() {
+    bekleyen.dokunuldu();
     kasa.querySelectorAll('.pz-parla').forEach((x) => x.classList.remove('pz-parla'));
   }
 
@@ -641,6 +676,8 @@ export function tartEkrani(app: Uygulama): Ekran {
     kantar.etkin(true);
     kasaDiz();
     kompost.classList.remove('pz-parla');
+    // oyunda kompost yalnız çürük varken durur (14 Aralık: o an işe yaramayan ekranda kalmaz)
+    if (!TEST_MODU) kompost.style.visibility = ist.kasa.some((x) => x.curuk) ? '' : 'hidden';
     ver.classList.remove('tb-hazir');
     ver.hidden = true;
     el.dataset.mod = ist.mod;
@@ -671,11 +708,12 @@ export function tartEkrani(app: Uygulama): Ekran {
     aktif = true;
     el.classList.add('pz-aktif');
     verGuncelle();
-    kam.odakla(() => musteriKutusu(kam, musteriKap, true), { doluluk: 0.9, enCok: 2, sure: 900, dikey: 0.4, tamEkran: true });
+    if (TEST_MODU) kam.odakla(() => musteriKutusu(kam, musteriKap, true), { doluluk: 0.9, enCok: 2, sure: 900, dikey: 0.4, tamEkran: true });
+    else kam.genis(900);   // meyveler ekranda kalsın (14 Aralık)
     mu.konus(true);
     // çürüklü müşteride sinek bir kez vızıldar (çocuk fark etsin)
     if (ist.kasa.some((x) => x.curuk)) setTimeout(() => !kapandi && efekt.vizilti(0.8), sure(1600));
-    await Promise.all([soyle(ist.soz).then(() => mu.konus(false)), bekle(sure(kam.acik ? 1800 : 0))]);
+    await Promise.all([soyle(ist.soz).then(() => mu.konus(false)), bekle(sure(kam.acik && TEST_MODU ? 1800 : 0))]);
     mu.konus(false);
     if (aktif) kam.genis(1000);
     await bitti;
@@ -744,6 +782,7 @@ export function tartEkrani(app: Uygulama): Ekran {
       aktif = false;
       bitir();
       clearInterval(ipucuSayaci);
+      bekleyen.dur();
       sokuler.splice(0).forEach((f) => f());
       minoCanli.kapat();
       mino.kapat();

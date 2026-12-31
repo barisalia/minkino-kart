@@ -1,3 +1,6 @@
+import '../dil/sayfa';
+import { metinCevir } from '../dil';
+
 type Attrs = Record<string, string | number | boolean | undefined | null | EventListener>;
 type Child = Node | string | null | undefined | false;
 
@@ -14,9 +17,10 @@ export function h<K extends keyof HTMLElementTagNameMap>(
     if (v === undefined || v === null || v === false) continue;
     if (k.startsWith('on') && typeof v === 'function') el.addEventListener(k.slice(2), v as EventListener);
     else if (k === 'html') el.innerHTML = String(v);
+    else if (k === 'aria-label' || k === 'alt' || k === 'title' || k === 'placeholder') el.setAttribute(k, metinCevir(String(v)));
     else el.setAttribute(k, v === true ? '' : String(v));
   }
-  for (const c of cocuklar) if (c !== null && c !== undefined && c !== false) el.append(c);
+  for (const c of cocuklar) if (c !== null && c !== undefined && c !== false) el.append(typeof c === 'string' ? metinCevir(c) : c);
   return el;
 }
 

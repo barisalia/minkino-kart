@@ -77,8 +77,8 @@ test('yatay 844×390: raf, 3D kitap, kapak açılır, sürükleyerek ve köşede
   await page.goto('kitap/?test=1');
   await page.evaluate(() => localStorage.removeItem('minkino-kitap-v1'));
   await page.reload();
-  // raf: iki kitap + 8 "yakında" sırtı
-  await expect(page.locator('.kt-raf-kapak')).toHaveCount(2);
+  // raf: dokuz kitap + 8 "yakında" sırtı
+  await expect(page.locator('.kt-raf-kapak')).toHaveCount(9);
   await expect(page.locator('.kt-sirt-kitap')).toHaveCount(8);
   await kitabiAc(page, 'bak');
   await expect.poll(() => sayfa(page)).toBe(1);
@@ -197,7 +197,7 @@ test('yatay 667×375: her sayfanın yazısı sığar ve okunaklı; sonda ebeveyn
   }
   await expect.poll(() => sayfa(page)).toBe(15);
   await expect(page.locator('.kt-ebeveyn')).toContainText('Çocuğunuzla konuşmak için:');
-  await expect(page.locator('.kt-son-yazi')).toHaveText('Son');
+  await expect(page.locator('.kt-arka-kapak > img')).toBeVisible();
   expect(hatalar).toEqual([]);
 });
 
@@ -227,7 +227,7 @@ test('Bana oku: kapak ve sayfa satır satır okunur, kelime vurgulanır, otomati
   await page.waitForTimeout(800);
   expect(await sayfa(page)).toBe(1);
   // satıra dokununca o satır yeniden okunur
-  await page.locator('.kt-kitap .kt-satir').nth(2).click();
+  await page.locator('.kt-kitap .kt-satir', { hasText: 'büyüdüm' }).click();
   await expect.poll(async () => (await okunan(page)).filter((o) => o === 's01:2').length).toBe(2);
   // son sayfaya kadar git: ebeveyn sayfası okunmaz
   for (let s = 1; s < 15; s++) {
@@ -238,6 +238,10 @@ test('Bana oku: kapak ve sayfa satır satır okunur, kelime vurgulanır, otomati
   const son = await okunan(page);
   expect(son.some((o) => o.startsWith('s15'))).toBe(false);
   // mod düğmesi: "Kendim bakayım"a geçince okuma durur
+  // son sayfada okunacak yazı yok: düğme orada görünmez, bir sayfa geride yine vardır
+  await expect(page.locator('.kt-mod')).toBeHidden();
+  await page.locator('.kt-kose-geri').click({ force: true });
+  await expect.poll(() => sayfa(page)).toBe(14);
   await page.locator('.kt-mod').click();
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('minkino-kitap-v1')!).mod)).toBe('bak');
   expect(hatalar).toEqual([]);
@@ -307,43 +311,12 @@ test('ipucu: 20 sn hiçbir şey yapılmazsa bulunmamış bir şey çok hafif kı
   expect(hatalar).toEqual([]);
 });
 
-test("ikinci kitap \"Kuzu'nun Kulağı\": metniyle açılır, resimsiz sayfalar yer tutucu, 13 sayfa + son", async ({ page }) => {
-  const hatalar = hataTopla(page);
-  await boyut(page, 667, 375);
+test('çizimi gelmemiş kitap rafta "yakında" sırtı olarak durur, kapağı açılmaz', async ({ page }) => {
+  await boyut(page, 844, 390);
   await page.goto('kitap/?test=1');
-  await page.evaluate(() => localStorage.removeItem('minkino-kitap-v1'));
-  await page.reload();
-  await expect(page.locator('.kt-raf-kapak[data-kitap="kuzu-kulak"] .kt-kapak-baslik')).toHaveText("Kuzu'nun Kulağı");
-  await kitabiAc(page, 'bak', 'kuzu-kulak');
-  await expect.poll(() => sayfa(page)).toBe(1);
-  await expect(page.locator('.kt-kitap')).toContainText('Cumartesiydi.');
-  await expect(page.locator('.kt-kitap')).not.toContainText('[happy]');
-  await expect(page.locator('.kt-sayfa-sol .kt-yertutucu')).toHaveCount(1);
-  // en küçük yatay telefonda (667×375) her sayfanın yazısı sığar ve okunaklı
-  for (let s = 1; s < 13; s++) {
-    await expect.poll(() => sayfa(page)).toBe(s);
-    const olc = await metinOlc(page);
-    expect(olc.length, `sayfa ${s}`).toBeGreaterThan(0);
-    for (const o of olc) {
-      expect(o.sigar, `sayfa ${s}`).toBe(true);
-      expect(o.px, `sayfa ${s}`).toBeGreaterThanOrEqual(16);
-    }
-    await ileri(page);
-    await expect.poll(() => sayfa(page)).toBe(s + 1);
-  }
-  await expect(page.locator('.kt-kitap')).toContainText('Babaanne');
-  await ileri(page);
-  await expect.poll(() => sayfa(page)).toBe(14);
-  await expect(page.locator('.kt-ebeveyn')).toContainText('Evde birlikte onarabileceğimiz bir şey var mı?');
-  await expect(page.locator('.kt-son-yazi')).toHaveText('Son');
-  // son sayfadan ileri yok
-  await ileri(page);
-  await page.waitForTimeout(300);
-  expect(await sayfa(page)).toBe(14);
-  // dikeyde de açılır (tek sayfa)
-  await boyut(page, 390, 844);
-  await expect.poll(() => sayfa(page)).toBe(14);
-  expect(hatalar).toEqual([]);
+  await expect(page.locator('.kt-raf-kapak[data-kitap="okul"]')).toBeVisible();
+  await expect(page.locator('.kt-raf-kapak[data-kitap="kuzu-kulak"]')).toHaveCount(0);
+  await expect(page.getByLabel("Kuzu'nun Kulağı (yakında)")).toHaveCount(1);
 });
 
 test('menüde Kitaplar kartı yok (KITAP_MENUDE = false)', async ({ page }) => {

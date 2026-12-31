@@ -1,4 +1,5 @@
 import './dokunus.css';
+import {cizili} from './dugmeler.js';
 
 // Sample the alpha of the actual game sprites, including the dog's coloured masks.
 // Only opaque parts of the displayed animal contribute to its coverage score.
@@ -105,7 +106,7 @@ export function baglaDokunus({scene,type,asset,relaxedFace,actionsHost,onProgres
  <img class="dok-gerec" draggable="false" alt="">
  <div class="dok-gosterge"><img class="dok-isaret" alt=""><strong class="dok-yon ses-etiketi"></strong>
  <progress class="dok-ilerleme" value="0" max="100"></progress><span class="dok-ses" role="status"></span></div>
- <div class="dok-dugmeler"><button type="button" class="dok-durula" aria-label="Durula" hidden><img src="${asset('el-dusu')}" alt=""></button><button type="button" class="dok-bitir" aria-label="Bitir"><i aria-hidden="true"></i></button></div>`;
+ <div class="dok-dugmeler"><button type="button" class="dok-durula" aria-label="Durula" hidden>${cizili('dus')}</button><button type="button" class="dok-bitir" aria-label="Bitir">${cizili('geri')}</button></div>`;
  scene.classList.add('serbest-bakim');
  scene.append(layer);
  const surface=layer.querySelector('.dok-yuzey'),tool=layer.querySelector('.dok-gerec');
@@ -141,6 +142,7 @@ export function baglaDokunus({scene,type,asset,relaxedFace,actionsHost,onProgres
   // reflect the fraction of the whole coat that was both washed and rinsed.
   meter.value=phase==='durula'?Math.round(100*rinsed.size/Math.max(1,rubbed.size)):score.progress;
   meter.setAttribute('aria-label',instructions[phase]);
+  if(end.dataset.kazanildi!==String(points>0))end.innerHTML=cizili(points>0?'onay':'geri');
   end.dataset.kazanildi=String(points>0);
   end.setAttribute('aria-label',points>0?'Bitir':'Bakıma geri dön');
   layer.dataset.phase=phase;

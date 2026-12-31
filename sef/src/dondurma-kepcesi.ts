@@ -1,7 +1,7 @@
 import {h} from '../../src/ui/dom';
 import {kepceDolum} from '../../kino-otobus/src/el-isi';
 import {dugme} from './gorsel';
-import {jest,icinde,merkez,zaman,type Nokta} from './hareket';
+import {jest,icinde,merkez,salla,zaman,type Nokta} from './hareket';
 import {type DondurmaTadi} from './tatli-ekonomi';
 import './dondurma-kepcesi.css';
 
@@ -10,10 +10,11 @@ const cizim=(dosya:string,sinif='')=>h('img',{src:dosyalar['../../assets/sef/don
 export const dondurmaAdlari={cilek:'Çilekli',vanilya:'Vanilyalı',cikolata:'Çikolatalı'};
 const tadlar=['cilek','vanilya','cikolata'] as const;
 
-export function dondurmaTatSec(sec:(tat:DondurmaTadi)=>void){
+export function dondurmaTatSec(sec:(tat:DondurmaTadi)=>void,istek?:DondurmaTadi){
   return h('div.dk-tatlar',{role:'group','aria-label':'Dondurma kapları'},...tadlar.map(tat=>{
     const b=dugme(dondurmaAdlari[tat]+' top','dk-kap-sec',cizim('kap-'+tat));
-    b.dataset.tat=tat;b.onclick=()=>sec(tat);return b;
+    b.dataset.tat=tat;if(tat===(istek??'cilek'))b.dataset.el='';
+    b.onclick=()=>sec(tat);return b;
   }));
 }
 
@@ -27,7 +28,7 @@ const izPaleti={
   cilek:['#ffacc2','#dc738e'],vanilya:['#ead8a6','#bfaa78'],cikolata:['#9b6a50','#724734'],
 };
 export function dondurmaKepcele(tat:DondurmaTadi,dolu:boolean,eskiOran:number,eskiIz:KepceIzi[],
-  kaydet:(oran:number,iz:KepceIzi[])=>void,kepceDoldu:()=>void,kulahaKoy:()=>void,tadiDegistir:()=>void){
+  kaydet:(oran:number,iz:KepceIzi[])=>void,kepceDoldu:()=>void,kulahaKoy:()=>void){
   const ad=dondurmaAdlari[tat];
   const alan=h('div.dk-istasyon',{'data-tat':tat});
   const kap=h('div.dk-kap',{},cizim('kap-'+tat));
@@ -63,15 +64,12 @@ export function dondurmaKepcele(tat:DondurmaTadi,dolu:boolean,eskiOran:number,es
   const arac=h('span.dk-alet',{},cizim('kepce','dk-kepce'),cizim('top-'+tat,'dk-top'));
   const tut=dugme(ad+' topu al','dk-tut',arac);
   const kulah=dugme('Dondurma topunu külaha koy','dk-kulah',cizim('kulah'));
-  const agirlik=h('i.dk-hedef',{'aria-hidden':true});kulah.append(agirlik);
   function agizda(n:Nokta){
     const r=kulah.getBoundingClientRect();
-    return n.x>=r.left-.12*r.width&&n.x<=r.right+.12*r.width&&n.y>=r.top-.25*r.height&&n.y<=r.top+.33*r.height;
+    return n.x>=r.left-.12*r.width&&n.x<=r.right+.12*r.width&&n.y>=r.top-.25*r.height&&n.y<=r.bottom+.08*r.height;
   }
-  const degistir=dugme('Dondurma tadını değiştir','dk-degistir',...tadlar.map(t=>cizim('top-'+t)));
-  degistir.onclick=tadiDegistir;
-  alan.append(kap,kulah,tut,degistir);
-  let oran=dolu?1:eskiOran,kilit=false,secildi=false,onceki:Nokta|undefined;
+  alan.append(kap,kulah,tut);
+  let oran=dolu?1:eskiOran,kilit=false,secildi=false,onceki:Nokta|undefined,basDolu=false;
   let sonKayit=oran;
   const hazir=()=>oran>=1;
   function konum(n:Nokta){
@@ -81,6 +79,7 @@ export function dondurmaKepcele(tat:DondurmaTadi,dolu:boolean,eskiOran:number,es
   function goster(){
     alan.dataset.dolu=String(hazir());alan.dataset.oran=String(Math.round(oran*100));
     arac.style.setProperty('--dolum',String(oran));
+    if(hazir()){delete yuzey.dataset.el;tut.dataset.el='';tut.dataset.elHedef='.dk-kulah';}else yuzey.dataset.el='20,50 80,50 20,50';
     tut.tabIndex=hazir()?0:-1;yuzey.tabIndex=hazir()?-1:0;
   }
   function doldur(n:number){
@@ -110,7 +109,7 @@ export function dondurmaKepcele(tat:DondurmaTadi,dolu:boolean,eskiOran:number,es
   }
   function bas(n:Nokta){
     if(kilit)return;
-    onceki=n;secildi=true;konum(n);
+    basDolu=hazir();onceki=n;secildi=true;konum(n);
     if(!hazir()&&icinde(yuzey,n))izBirak(n,true);
   }
   function tasi(n:Nokta){
@@ -125,7 +124,7 @@ export function dondurmaKepcele(tat:DondurmaTadi,dolu:boolean,eskiOran:number,es
   }
   function birak(n:Nokta,_ilk:Nokta,tik:boolean){
     if(kilit)return;
-    if(hazir()&&agizda(n)){koy();return;}
+    if(hazir()&&secildi&&(tik&&basDolu||agizda(n))){koy();return;}
     if(!hazir()&&tik&&icinde(yuzey,n))doldur(oran+1/3+.001);
     sifirla();
   }
@@ -137,6 +136,6 @@ export function dondurmaKepcele(tat:DondurmaTadi,dolu:boolean,eskiOran:number,es
   };
   jest(yuzey,{basla:bas,tasi,birak,iptal:sifirla,klavye:klavyeKepce});
   jest(tut,{basla:bas,tasi,birak,iptal:sifirla,klavye:sec});
-  kulah.onclick=e=>{if(e.detail!==0&&!agizda({x:e.clientX,y:e.clientY}))return;if(secildi)koy();else if(hazir()){sec();tut.focus();}};
+  kulah.onclick=()=>{if(hazir()){secildi=true;koy();}else salla(tut,yuzey);};
   goster();return alan;
 }

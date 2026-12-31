@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { seviye1Sirasi } from '../../ingilizce/src/ders-cesit';
 import { existsSync } from 'node:fs';
 import { UNITELER, uniteBul } from '../../ingilizce/src/icerik';
-import { dersPlani, type Adim } from '../../ingilizce/src/plan';
+import { bulmaSirasi, dersPlani, type Adim } from '../../ingilizce/src/plan';
 import { YERLESTIR_SAHNELERI, yerlestirPlani, yerlestirSesleri, type Kutu } from '../../ingilizce/src/adimlar/yerlestir-veri';
 
 // Sahneye Taşı (22 Kasım 2026, ingilizce/src/adimlar/yerlestir-veri.ts)
@@ -50,9 +51,10 @@ describe('ingilizce · Sahneye Taşı', () => {
     const tipler = (uniteId: string, no: 1 | 2) => dersPlani({ unite: uniteBul(uniteId)!, no, yas: '4', bilinen: [], isinma: [], ilk: false }, rnd);
     for (const s of YERLESTIR_SAHNELERI) {
       const ikinci = tipler(s.uniteId, 1).find((a) => a.tip === 'yerlestir') as Extract<Adim, { tip: 'yerlestir' }> | undefined;
-      expect(ikinci?.yedek.tip, s.uniteId).toBe('eksik');
+      // yedek, adanın o dersteki son kelime oyunudur (25 Kasım 2026: her adanın kendi sırası, ders-cesit.ts)
+      expect(ikinci?.yedek.tip, s.uniteId).toBe(seviye1Sirasi(s.uniteId).d1[2]);
       const senlik = tipler(s.uniteId, 2).find((a) => a.tip === 'yerlestir') as Extract<Adim, { tip: 'yerlestir' }> | undefined;
-      expect(senlik?.yedek.tip, s.uniteId).toBe('besle');
+      expect(senlik?.yedek.tip, s.uniteId).toBe(bulmaSirasi(uniteBul(s.uniteId)!)[2]);
     }
     for (const u of UNITELER.filter((x) => !YERLESTIR_SAHNELERI.some((s) => s.uniteId === x.id) && x.id !== 'ciftlik')) {
       expect(tipler(u.id, 1).some((a) => a.tip === 'yerlestir'), u.id).toBe(false);

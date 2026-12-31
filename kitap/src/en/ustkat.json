@@ -1,0 +1,187 @@
+{
+  "id": "ustkat",
+  "baslik": "Who Moved In Upstairs?",
+  "kapak": {
+    "renk": "#A3D7CD",
+    "tarif": "Kino, Bulut and Mino open a box with a little red car on it.",
+    "satirlar": [
+      { "kim": "anlatici", "metin": "Who Moved In Upstairs?" }
+    ]
+  },
+  "sayfalar": [
+    {
+      "no": 1,
+      "ad": "The big truck",
+      "tarif": "A blue truck full of boxes pulls up outside.",
+      "renk": "#A3D7CD",
+      "satirlar": [
+        { "kim": "anlatici", "metin": "On Saturday morning, a blue truck pulled up outside the apartment building. As the back doors swung open, Kino ran to the balcony. The truck was full of brown boxes." },
+        { "kim": "kino", "metin": "Mom, look! Boxes are coming to our house!" },
+        { "kim": "anne", "metin": "Our new neighbors are moving in on the third floor. Those are their things." },
+        { "kim": "kino", "metin": "How can a whole home fit inside boxes?" }
+      ]
+    },
+    {
+      "no": 2,
+      "ad": "New sounds on the stairs",
+      "tarif": "Mino tells Kino and Lokum about the new neighbor.",
+      "renk": "#A3D7CD",
+      "satirlar": [
+        { "kim": "anlatici", "metin": "All morning, feet went thump, thump up the stairs. Every time the door upstairs opened, they could hear an echo from an empty room." },
+        { "kim": "mino", "metin": "I saw someone on the stairs! A kid just our size with fluffy white wool. He didn’t say a word. He slipped right behind the door." },
+        { "kim": "lokum", "metin": "Box kid!" },
+        { "kim": "kino", "metin": "Why did he hide? Maybe he doesn’t like our building." }
+      ]
+    },
+    {
+      "no": 3,
+      "ad": "A plate to say welcome",
+      "tarif": "Grandma and Mom put slices of apple cake on a flowery plate.",
+      "renk": "#A3D7CD",
+      "satirlar": [
+        { "kim": "anlatici", "metin": "The kitchen smelled of cinnamon. Grandma and Mom were arranging warm slices of apple cake on a flowery plate." },
+        { "kim": "kino", "metin": "Grandma, are we having visitors?" },
+        { "kim": "babaanne", "metin": "Today we’re the visitors. Just think, on moving day you might forget which box your fork is in! At least they’ll have cake." },
+        { "kim": "kino", "metin": "May I carry the plate? I’ll hold it with both hands." }
+      ]
+    },
+    {
+      "no": 4,
+      "ad": "An echo in the living room",
+      "tarif": "A little lamb sits on a box in the empty room.",
+      "renk": "#A3D7CD",
+      "satirlar": [
+        { "kim": "anlatici", "metin": "They rang the bell on the third floor. When Bulut’s mom opened the door, Kino held out the flowery plate with both hands." },
+        { "kim": "kino", "metin": "Welcome! We brought you cake in case your plates are still in a box." },
+        { "kim": "anlatici", "metin": "She smiled and invited them in. The living room had no rug or curtains yet. Kino’s footsteps echoed. On top of a box sat a little lamb with fluffy white wool." }
+      ]
+    },
+    {
+      "no": 5,
+      "ad": "All the same",
+      "tarif": "Bulut hugs a little blue car to his chest.",
+      "renk": "#A3D7CD",
+      "satirlar": [
+        { "kim": "anlatici", "metin": "Kino and Mino walked slowly over to Bulut. His ears drooped. He held a little blue car tight against his chest." },
+        { "kim": "kino", "metin": "Hi, I’m Kino. I live downstairs. Want to race our cars in the yard?" },
+        { "kim": "bulut", "metin": "I’ve lost my other cars and my wooden garage. They’re in these brown boxes somewhere, but all the boxes look the same!" },
+        { "kim": "anlatici", "metin": "Kino looked around. Sure enough, all twenty boxes were exactly the same color." }
+      ]
+    },
+    {
+      "no": 6,
+      "ad": "What do the words say?",
+      "tarif": "The friends look at the writing on the boxes.",
+      "renk": "#A3D7CD",
+      "satirlar": [
+        { "kim": "mino", "metin": "Look, Bulut! Your dad wrote something on the boxes." },
+        { "kim": "bulut", "metin": "It’s easy when Dad reads it. But I can’t read yet." },
+        { "kim": "anlatici", "metin": "Kino tilted his head and studied the letters. He couldn’t tell the toys from the pillows, either." },
+        { "kim": "bulut", "metin": "In my old room, my garage was always next to my bed. Here, all I see are boxes." }
+      ]
+    },
+    {
+      "no": 7,
+      "ad": "Kino’s idea",
+      "tarif": "Kino remembers the picture above his hook at school.",
+      "renk": "#A3D7CD",
+      "satirlar": [
+        { "kim": "anlatici", "metin": "Kino thought of his coat hook at preschool. He couldn’t read his name, but he’d know the little sun above it anywhere." },
+        { "kim": "kino", "metin": "Bulut, what if we draw a car on your toy box? Then you’ll know what’s inside just by looking!" },
+        { "kim": "bulut", "metin": "Okay, but my crayons are in a box, too. I don’t know which one." },
+        { "kim": "kino", "metin": "Mine are downstairs. Pick a color for your car. I’ll be right back!" }
+      ]
+    },
+    {
+      "no": 8,
+      "ad": "A box to help open boxes",
+      "tarif": "Kino opens his box of crayons in front of Bulut.",
+      "renk": "#A3D7CD",
+      "satirlar": [
+        { "kim": "anlatici", "metin": "Kino came back with his box of crayons. He opened it in front of Bulut. Bulut’s mom knelt beside them." },
+        { "kim": "kino", "metin": "Will you read the words for us? We’ll draw the pictures." },
+        { "kim": "anlatici", "metin": "She ran a finger along the words on the first box. Bulut’s toys!" },
+        { "kim": "bulut", "metin": "So that’s where my garage is! Can I have the red one?" }
+      ]
+    },
+    {
+      "no": 9,
+      "ad": "A red car on a brown box",
+      "tarif": "Bulut draws a red car and Kino adds a yellow ball.",
+      "renk": "#A3D7CD",
+      "satirlar": [
+        { "kim": "anlatici", "metin": "Bulut drew a red car. Kino added a yellow ball beside it. Bulut’s mom read the next box. Time for pillows and blankets." },
+        { "kim": "mino", "metin": "Leave this one to me! One pillow and a sleepy moon beside it…" },
+        { "kim": "bulut", "metin": "I’ll be able to find my bed with my eyes closed!" }
+      ]
+    },
+    {
+      "no": 10,
+      "ad": "Lokum’s slipper box",
+      "tarif": "Two purple slippers point in different directions.",
+      "renk": "#A3D7CD",
+      "satirlar": [
+        { "kim": "anlatici", "metin": "Bulut’s mom pointed to a box by the door. It held slippers and shoes. It was so low that Lokum could reach it without even standing up." },
+        { "kim": "lokum", "metin": "Slipper box! My turn to draw!" },
+        { "kim": "anlatici", "metin": "She grabbed the purple crayon and drew two slippers. One toe pointed up. The other pointed down." },
+        { "kim": "bulut", "metin": "One of my slippers is going upstairs and the other one’s going downstairs!" }
+      ]
+    },
+    {
+      "no": 11,
+      "ad": "The boxes feel like home",
+      "tarif": "Bulut finds his wooden garage and rolls the car down the ramp.",
+      "renk": "#A3D7CD",
+      "satirlar": [
+        { "kim": "anlatici", "metin": "Soon every box had a familiar picture. A plate and a spoon on one, a book on another, and Lokum’s funny slippers by the door. Bulut went straight to the red car." },
+        { "kim": "bulut", "metin": "I found my garage all by myself!" },
+        { "kim": "anlatici", "metin": "He put the wooden garage on the floor. As the blue car rolled down the ramp, all three friends honked. Beep, beep! This time, when he heard the echo, Bulut laughed, too." }
+      ]
+    },
+    {
+      "no": 12,
+      "ad": "Time for apple cake",
+      "tarif": "The children share Grandma’s cake by the window.",
+      "renk": "#A3D7CD",
+      "satirlar": [
+        { "kim": "anlatici", "metin": "When the pictures were done, everyone sat by the window. They shared Grandma’s apple cake from the flowery plate." },
+        { "kim": "bulut", "metin": "This is so good! Do you have cake like this every day in your building?" },
+        { "kim": "kino", "metin": "Not every day. But Grandma lives downstairs. One sniff on the stairs and you’ll know when she’s baking!" },
+        { "kim": "anlatici", "metin": "For the first time, Bulut looked down at the big tree from his new window and smiled." }
+      ]
+    },
+    {
+      "no": 13,
+      "ad": "A knock at the door",
+      "tarif": "Bulut brings back the plate, now full of red plums.",
+      "renk": "#A3D7CD",
+      "satirlar": [
+        { "kim": "anlatici", "metin": "The next day, someone knocked on Kino’s door. It was Bulut and his mom. Bulut held yesterday’s flowery plate in both hands. This time it was full of red plums." },
+        { "kim": "bulut", "metin": "Mom needed the strainer. I saw the picture of a plate and showed her the kitchen box. We washed the plums together!" },
+        { "kim": "kino", "metin": "Mom! They brought our plate back, but they left their plums on it!" }
+      ]
+    },
+    {
+      "no": 14,
+      "ad": "Never an empty plate",
+      "tarif": "Kino offers Bulut a plum in the yard.",
+      "renk": "#A3D7CD",
+      "satirlar": [
+        { "kim": "anne", "metin": "They meant to, Kino. In our neighborhood, a plate never goes to a neighbor empty, and it never comes back empty, either." },
+        { "kim": "kino", "metin": "Then when we finish the plums, we’ll bring you something, too!" },
+        { "kim": "bulut", "metin": "This time I’ll wait for you on the stairs!" },
+        { "kim": "anlatici", "metin": "As they ate their plums in the yard, Kino looked up at the third floor. Yesterday, all he knew about that window was a truckload of boxes. Today he knew who lived behind the yellow curtain. He held out one more plum for Bulut." }
+      ]
+    }
+  ],
+  "arkaKapak": "Twenty brown boxes have arrived on the third floor. How can a whole home fit inside them? And how will Bulut ever find his?",
+  "ebeveyn": {
+    "baslik": "Let’s remember together",
+    "sorular": [
+      "Why couldn’t Bulut tell which box was his?",
+      "What would you draw on your toy box?",
+      "What was on the flowery plate when it came back?"
+    ],
+    "not": "Look inside a drawer together. Draw a little picture of what’s inside and put it on the front of the drawer."
+  }
+}

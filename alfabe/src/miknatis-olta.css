@@ -1,0 +1,84 @@
+/* Mıknatıslar · Mıknatıslı Olta (Harf-H14; 14 Aralık'ta açıldı). Göl bütün sahneyi kaplar, sözcüğün resmi ve mıknatıslı pano
+   üstte gökyüzünde durur, harfler gölde yüzen balıkların karnındadır. Bütün ölçüler sahnenin boyuna bağlı (cqw, cqh). */
+body .at-sahne-4:has(.mik-olta) .at-oyun { position: absolute; inset: 0; display: block; padding: 0; background: none; overflow: hidden; border-radius: inherit; container-type: size; }
+body .at-sahne-4 .mik-ders.mik-olta { position: absolute; inset: 0; width: auto; height: auto; padding: 0; display: block; isolation: isolate; }
+.mik-olta .mik-gol-resmi { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 29% 50%; z-index: -1; pointer-events: none; }
+
+/* Üst sıra: solda resim ve sözcük, yanında pano. */
+body .at-sahne-4 .mik-olta .mik-ornek { position: absolute; left: 4cqw; top: 3cqh; width: 21cqw; height: 32cqh; z-index: 3; }
+body .at-sahne-4 .mik-olta .mik-sozcuk { width: 100%; height: 100%; min-height: 64px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 1cqh; padding: 1.5cqh 1cqw; box-sizing: border-box;
+  font-size: clamp(24px, 7cqh, 56px); line-height: 1; border: 3px solid var(--mik-ink); border-radius: 24px; background: #fff8e9; box-shadow: none; }
+body .at-sahne-4 .mik-olta .mik-ipucu-resim { width: 88%; height: auto; min-height: 0; flex: 1 1 0; aspect-ratio: auto; max-width: none; }
+.mik-olta .mik-ses { display: none; }
+body .at-sahne-4 .mik-olta .mik-levha { position: absolute; left: 28cqw; top: 3cqh; width: 68cqw; height: 32cqh; min-height: 0; aspect-ratio: auto; margin: 0; padding: 2cqh 3cqw; gap: 1.4cqw; z-index: 3; }
+body .at-sahne-4 .mik-olta .mik-yuva { min-width: 0; width: min(14cqw, 22cqh); height: 22cqh; font-size: clamp(30px, min(9cqw, 14cqh), 110px); padding: 0; }
+body .at-sahne-4 .mik-olta.mik-hece .mik-yuva { width: min(24cqw, 34cqh); font-size: clamp(28px, min(8cqw, 13cqh), 100px); }
+body .at-sahne-4 .mik-olta .mik-kelime { font-size: clamp(40px, min(12cqw, 20cqh), 150px); }
+
+/* Göl: balıklar alt üçte ikide. */
+body .at-sahne-4 .mik-olta .mik-tepsi { position: absolute; left: 4cqw; right: 4cqw; top: 40cqh; bottom: 5cqh; width: auto; height: auto; aspect-ratio: auto; margin: 0; padding: 0; display: flex; flex-wrap: nowrap; align-items: center; justify-content: center; gap: 2.5cqw; border: 0; background: none; box-shadow: none; z-index: auto; }
+body .at-sahne-4 .mik-olta .mik-tepsi .mik-tas { position: relative; display: block; flex: 0 1 auto; width: min(29cqw, 80cqh); min-width: 64px; height: auto; aspect-ratio: 600 / 345; padding: 0; background: none; border: 0; border-image: none; border-radius: 0; box-shadow: none; outline: none;
+  container-type: inline-size; animation: mik-yuz 3.4s ease-in-out var(--yuz-gecikme, 0s) infinite alternate; }
+body .at-sahne-4 .mik-olta .mik-tepsi .mik-tas::before, body .at-sahne-4 .mik-olta .mik-tepsi .mik-tas::after { content: none; }
+.mik-olta .mik-tepsi .mik-tas:nth-of-type(even) { margin-top: 13cqh; }
+.mik-olta .mik-balik { position: absolute; left: 0; top: 50%; width: 100%; height: auto; translate: 0 -50%; pointer-events: none; transform: scaleX(var(--yuz-yon, 1)); }
+/* Harf, balığın karnındaki krem yuvarlağın tam ortasında (çizimde soldan %43). */
+.mik-olta .mik-balik-harf { position: absolute; z-index: 1; left: calc(50% - 6.6% * var(--yuz-yon, 1)); top: 50%; translate: -50% -54%; color: #213e39; font-size: calc(100cqw * var(--harf-boy, .22)); line-height: 1; pointer-events: none; }
+body .at-sahne-4 .mik-olta .mik-tepsi .mik-tas.mik-ipucu { background: none; box-shadow: none; outline: none; filter: drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 0 3px #fff) drop-shadow(3px 0 0 #ff5fa2) drop-shadow(-3px 0 0 #ff5fa2) drop-shadow(0 3px 0 #ff5fa2) drop-shadow(0 -3px 0 #ff5fa2); }
+.mik-olta .mik-tepsi .mik-tas:focus-visible .mik-balik { filter: drop-shadow(0 0 3px #146da0) drop-shadow(0 0 3px #146da0); }
+@keyframes mik-yuz { from { transform: translateX(calc(var(--yuz-yon, 1) * -9px)) rotate(-2deg); } to { transform: translateX(calc(var(--yuz-yon, 1) * 9px)) translateY(-6px) rotate(2deg); } }
+
+/* Tutulan balık mıknatısla kalkar. */
+body .at-sahne-4 .mik-olta .mik-tepsi .mik-tas.mik-tutuldu { visibility: visible; pointer-events: none; animation: mik-balik-kalk .62s ease-in .3s forwards; }
+.mik-olta .mik-tutuldu .mik-balik-harf { visibility: hidden; }
+@keyframes mik-balik-kalk { 0% { transform: none; opacity: 1; } 30% { transform: translateY(-12%) rotate(-8deg); opacity: 1; } 85% { opacity: 1; } 100% { transform: translateY(-170%) rotate(6deg); opacity: 0; } }
+.mik-olta-resmi { position: absolute; left: 0; top: 0; height: 100%; width: auto; aspect-ratio: 400 / 700; z-index: 2; pointer-events: none; opacity: 0; }
+.mik-sicrama { position: absolute; width: 30cqw; transform: translate(-50%, -68%); z-index: 2; pointer-events: none; }
+
+/* Sözcük kurulunca resmi sudan çıkar; üstteki küçük resmin işi biter, pano sahnenin ortasına gelir. */
+.mik-gol-odul { position: absolute; left: 50%; bottom: 0; height: 100%; width: auto; max-width: 60%; object-fit: contain; translate: -50% 0; z-index: 3; pointer-events: none; transform: translateY(70%) scale(.3); opacity: 0; }
+.mik-gol-odul.mik-cikti { animation: mik-sudan-cik .75s cubic-bezier(.22, .82, .32, 1) .12s forwards; }
+@keyframes mik-sudan-cik { 0% { transform: translateY(70%) scale(.3); opacity: 0; } 25% { opacity: 1; } 55% { transform: translateY(-9%) scale(1.08) rotate(-4deg); opacity: 1; } 100% { transform: none; opacity: 1; } }
+.mik-olta .mik-levha { transition: left .4s ease-out; }
+body .at-sahne-4 .mik-olta:has(.mik-okundu) .mik-levha { left: 16cqw; }
+.mik-olta .mik-odul { display: none !important; }
+
+/* Ceren kıyıda: yalnız büstü, sahnenin sol alt kenarı keser. Balıklar onun sağında kalır. */
+body .at-sahne-4:has(.mik-olta) .mik-ceren { left: -2cqw; bottom: -16cqh; width: min(27cqw, 46cqh); height: auto; aspect-ratio: 1; z-index: 1; }
+.at-sahne-4:has(.mik-olta) .mik-ceren .alf-kursu { display: none !important; }
+@media (orientation: landscape) and (min-height: 551px) {
+  body .at-sahne-4 .mik-olta .mik-tepsi { left: 18cqw; right: 1cqw; gap: 1cqw; }
+  body .at-sahne-4 .mik-olta .mik-tepsi .mik-tas { width: 27cqw; }
+}
+@media (orientation: portrait) {
+  body .at-sahne-4 .mik-olta .mik-ornek { width: 26cqw; height: 24cqh; }
+  body .at-sahne-4 .mik-olta .mik-levha { left: 32cqw; width: 64cqw; height: 24cqh; }
+  body .at-sahne-4 .mik-olta .mik-yuva { width: 13cqw; height: 16cqh; }
+  body .at-sahne-4 .mik-olta.mik-hece .mik-yuva { width: 24cqw; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body .at-sahne-4 .mik-olta .mik-tepsi .mik-tas { animation: none; }
+  body .at-sahne-4 .mik-olta .mik-tepsi .mik-tas.mik-tutuldu { animation: none; visibility: hidden; }
+  .mik-gol-odul { opacity: 1; transform: none; }
+  .mik-gol-odul.mik-cikti { animation: none; }
+  .mik-olta .mik-levha { transition: none; }
+}
+
+/* Komşu balıklar ters yöne yüzdüğünde de dokunma alanlarında boşluk kalır. */
+body .at-sahne-4 .mik-olta.mik-secim .mik-tepsi { gap: min(3.3cqw, 28px); }
+body .at-sahne-4 .mik-olta.mik-secim .mik-tepsi .mik-tas { min-width: 0; }
+@media (max-width: 580px) {
+  body .at-sahne-4 .mik-olta.mik-secim .mik-tepsi {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-rows: 1fr 1fr;
+    gap: 1cqh 5px;
+  }
+  body .at-sahne-4 .mik-olta.mik-secim .mik-tepsi .mik-tas {
+    grid-column: span 2;
+    width: 100%;
+    margin: 0;
+    animation: none;
+  }
+  .mik-olta.mik-secim .mik-tepsi .mik-tas:nth-of-type(4) { grid-column: 2 / span 2; }
+}

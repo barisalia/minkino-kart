@@ -59,7 +59,8 @@ export const POZLAR = ['buyuk', 'kucuk', 'tart'] as const;
 export const GEREKLI_CIZIMLER: readonly string[] = ['oyuncak-odasi', ...Object.keys(TUVAL), ...POZLAR.map((p) => 'ceren-' + p), 'hatira-mezura'];
 export const GEREKLI_SESLER: readonly string[] = Object.keys(sozler);
 
-export type OlcuKaydi = { biten: Kavram[]; simdi: Kavram; tanitildi: boolean; bitti: boolean };
+export type AtkiOlcusu = { atki?: 'kisa' | 'uzun'; birim: number };
+export type OlcuKaydi = { biten: Kavram[]; simdi: Kavram; tanitildi: boolean; bitti: boolean; soru?:number; mezura?: AtkiOlcusu };
 export const OLCU_KAYIT_ANAHTARI = 'minkino-matematik-ceren-olcu-v1';
 export function kaydiCoz(metin: string | null, kavramlar: readonly Kavram[] = KAVRAMLAR): OlcuKaydi {
   const bos: OlcuKaydi = { biten: [], simdi: kavramlar[0], tanitildi: false, bitti: false };
@@ -68,7 +69,18 @@ export function kaydiCoz(metin: string | null, kavramlar: readonly Kavram[] = KA
     if (!v || typeof v !== 'object') return bos;
     const biten = Array.isArray(v.biten) ? [...new Set(v.biten.filter((k): k is Kavram => (KAVRAMLAR as readonly string[]).includes(k)))] : [];
     const simdi = kavramlar.includes(v.simdi as Kavram) ? (v.simdi as Kavram) : kavramlar.find((k) => !biten.includes(k)) ?? kavramlar[0];
-    return { biten, simdi, tanitildi: !!v.tanitildi, bitti: !!v.bitti && kavramlar.every((k) => biten.includes(k)) };
+    const kayit:OlcuKaydi={ biten, simdi, tanitildi: !!v.tanitildi, bitti: !!v.bitti && kavramlar.every((k) => biten.includes(k)) };
+    if(v.simdi===simdi && Number.isInteger(v.soru)&&v.soru!>=0&&v.soru!<=PLAN[simdi].sorular.length)kayit.soru=v.soru;
+    if (v.mezura && typeof v.mezura === 'object' && !kayit.bitti) {
+      const { atki, birim } = v.mezura;
+      kayit.mezura = { birim: 0 };
+      if (atki === 'kisa' || atki === 'uzun') {
+        kayit.mezura.atki = atki;
+        const son = atki === 'kisa' ? 2 : 4;
+        if (Number.isInteger(birim) && birim >= 0 && birim <= son) kayit.mezura.birim = birim;
+      }
+    }
+    return kayit;
   } catch { return bos; }
 }
 export const siradaki = (k: OlcuKaydi, kavramlar: readonly Kavram[]) => kavramlar.find((x) => !k.biten.includes(x));

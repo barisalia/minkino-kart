@@ -68,23 +68,11 @@ test('açılış → yaş → tema → 8 soruluk tur → albüm', async ({ page 
   expect(hatalar).toEqual([]);
 });
 
-test('ebeveyn köşesi: kapı, yaş değiştirme, ayarlar', async ({ page }, info) => {
+test('Kartlar Anne Baba sayfası: tek dokunuş, yaş değiştirme, ayarlar', async ({ page }, info) => {
   const hatalar = hataTopla(page);
   const p = info.project.name;
   await page.goto('./kartlar/?test=1');
-  await page.getByRole('button', { name: 'Ebeveyn köşesi' }).click();
-  const soru = page.locator('.kapi-soru');
-  await expect(soru).toBeVisible();
-  await page.screenshot({ path: ekran(p, '08-ebeveyn-kapisi') });
-
-  // Yanlış cevap kapıyı açmaz
-  await page.locator('.tus', { hasText: '1' }).first().click();
-  await page.locator('.tus.tamam').click();
-  await expect(page.locator('.ebeveyn-kapisi')).toBeVisible();
-
-  const toplam = (await soru.getAttribute('data-toplam'))!;
-  for (const r of toplam) await page.locator('.tus-takimi .tus', { hasText: new RegExp(`^${r}$`) }).click();
-  await page.locator('.tus.tamam').click();
+  await page.getByRole('button', { name: 'Anne Baba', exact: true }).click();
   await expect(page.locator('.ebeveyn .panel').first()).toBeVisible();
   await page.screenshot({ path: ekran(p, '09-ebeveyn'), fullPage: true });
 

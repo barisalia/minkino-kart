@@ -11,7 +11,9 @@
 // Masada şaka: "Hav!" der, karnından minik bir "gur" kaçar, kızarır.
 // Çizimler Astra'dan: anahtar kare Paket Doktor-Y7 (CLAUDE-ASTRA-MESAJLAR.md, 22 Kasım 23:55 ve 23 Kasım eki); parça adları,
 // ölçüleri ve kare dizileri ekip/senaryo/DOKTOR-Y7-Y9-PARCALAR.md ile birebirdir. Saf veri ve hesap: DOM yok.
+import type { AletSorusu } from '../vaka-kit/dusunme';
 import { HUB, SAHNE, type Kutu, type Nokta, type Yas } from '../vaka/veri';
+import { aralik, oynat as kaydir, type Rast } from '../vaka-kit/cesit';
 
 const dizi = (ad: string, n: number, ilk = 0): string[] => Array.from({ length: n }, (_, i) => `${ad}-${i + ilk}`);
 
@@ -49,15 +51,16 @@ export const TUVAL: Readonly<Record<string, readonly [number, number]>> = {
   'sicak-torba': [600, 600], 'sicak-torba-yerinde': [400, 400], ...boyut(KARIN.torbaBas, [400, 400]), ...boyut(KARIN.kalp, [160, 160]),
   ...boyut([...KARIN.uzgun, KARIN.uzgunKirp, ...KARIN.sevinc, ...KARIN.son], [1000, 940]),
 };
-export const OPAK: readonly string[] = [KARIN.fon];
+// Çerçeve saydam, pencerenin arkasındaki tam ekran röntgen opaktır.
+export const OPAK: readonly string[] = [KARIN.fon, KARIN.rontgen];
 export const KARE_MS = { gurultu: 220, yer: 260, titreme: 90, gidik: 150, dilim: 120, sur: 90, parilti: 90, iz: 120, girdap: 110, papatya: 160, sicrama: 80, buhar: 170, dagil: 110, torba: 110, kalp: 200, yudum: 260, mutlu: 220 } as const;
 
 // ——— masa (Zıpzıp'ın yerinde, aynı tuval): Lokum sedyede oturmuş, karnını tutuyor
 export const MASA = {
   lokum: HUB.zipzip,
-  /** dokunulacak yer karnı, yıldız göğsünden kalkar; tuvalde karın (560, 560), göğüs (560, 470) */
+  /** Yıldız son pozun ağzını örtmeden, pembe tulumun iki düğmesi arasına oturur. */
   karin: { x: HUB.zipzip.sol + 560, y: HUB.zipzip.ust + 560 } as Nokta,
-  gogus: { x: HUB.zipzip.sol + 560, y: HUB.zipzip.ust + 470 } as Nokta,
+  gogus: { x: HUB.zipzip.sol + 560, y: HUB.zipzip.ust + 572 } as Nokta,
   yaklasma: { x: HUB.zipzip.sol + 560, y: HUB.zipzip.ust + 500, olcek: 2.2 },
 } as const;
 
@@ -100,6 +103,20 @@ export const ZORLUK: Record<Yas, Zorluk> = {
   '5+': { dinleR: 105, dinleMs: 850, dilimR: 100, dilimMs: 500, isit: 8, ov: TUR * 2, ovHiz: 0.008, karistir: TUR * 2, karistirHiz: 0.015, ufle: 3, yudum: 3, yudumMs: 800, pat: 3 },
 };
 
+// ——————————————————————————— her oynayışta değişen ayrıntı (DOKTOR-PLAN madde 11; vaka-kit/cesit.ts)
+export interface KarinCesit {
+  /** gurultunun saklandığı yer (üç adaydan, ±30 px) */ gurultuYeri: Nokta;
+  /** röntgende bulunacak mandalina dilimlerinin yeri (±35 px) */ dilimYerleri: Nokta[];
+  /** kaç yudum (yaşın sayısı ya da bir fazlası) */ yudum: number;
+  /** pat pat (torba) kaç kez */ pat: number;
+}
+export function karinCesitSec(r: Rast, yas: Yas): KarinCesit {
+  const Z = ZORLUK[yas];
+  return { gurultuYeri: kaydir(GURULTU_YERLERI[aralik(0, GURULTU_YERLERI.length - 1, r)], 30, r), dilimYerleri: DILIMLER.map(p => kaydir(p, 35, r)), yudum: Z.yudum + aralik(0, 1, r), pat: Z.pat + aralik(0, 1, r) };
+}
+/** test kipinde (tohumsuz) sabit seçim */
+export const karinCesitSabit = (yas: Yas): KarinCesit => ({ gurultuYeri: GURULTU_YERLERI[0], dilimYerleri: [...DILIMLER], yudum: ZORLUK[yas].yudum, pat: ZORLUK[yas].pat });
+
 // ——— aletler: çizimde (600 × 600) tutulan yer ve iş yapan uç, 0–1 oran
 export type AletAdi = 'steto' | 'cerceve' | 'eller' | 'kasik' | 'fincan' | 'torba';
 export interface AletOlcu { g: number; y: number; tut: readonly [number, number]; uc: readonly [number, number]; kaldir?: number; }
@@ -122,7 +139,7 @@ export const asamaAleti = (a: Asama): AletAdi | null =>
 export const SOZLER = {
   'lo-canta': 'Doktor çantası! Karnım da merak etti.',
   'lo-buldun': 'Hi hi! Buldun, ses oradan geliyor!',
-  'lo-koklar': 'Snif snif... Bu mandalina değil ki!',
+  'lo-koklar': 'Hımm… Bu mandalina değil ki!',
   'lo-dilim': 'Mandalina dilimleri! Çok yemişim.',
   'lo-kafa': 'Ay! Aklım hep mandalinada!',
   'lo-usudu': 'Brr! Patilerin buz gibi!',
@@ -134,6 +151,24 @@ export const SOZLER = {
   'lo-torba': 'Kalpli torba! Karnım sustu.',
   'lo-son': 'Hav!',
 } as const;
+/** Her sözün ikinci söyleyişi (`<ad>-2`; her oynayışta biri seçilir, test kipinde hep ilki). Kayıtlar doktor/araclar/ikinci-ses.mts. */
+export const SOZLER_2: Readonly<Record<keyof typeof SOZLER, string>> = {
+  'lo-canta': 'Çanta! İçinde ne var?',
+  'lo-buldun': 'Hi hi! Tam orada!',
+  'lo-koklar': 'Hımm… Bu mandalina değil!',
+  'lo-dilim': 'Hepsi mandalina! Çok yedim.',
+  'lo-kafa': 'Ay! Hep mandalina düşünüyorum!',
+  'lo-usudu': 'Brr! Patilerin soğuk!',
+  'lo-gidik': 'Hi hi! Orası gıdıklanıyor!',
+  'lo-rahat': 'Oh... Karnım sustu.',
+  'lo-cay': 'Papatya çayı! Ne güzel kokuyor.',
+  'lo-ufle': 'Üf üf! Ben de üfledim!',
+  'lo-yudum': 'Mmm! Sıcak sıcak.',
+  'lo-torba': 'Kalpli torba! Karnım rahatladı.',
+  'lo-son': 'Hav hav!',
+};
+/** bu oynayıştaki söyleyiş: ilki ya da ikincisi */
+export const soyleyis = (ad: string, rast: () => number): string => (ad in SOZLER_2 && rast() < 0.5 ? ad + '-2' : ad);
 export type SozAdi = keyof typeof SOZLER;
 export const EFEKTLER = ['g-gur', 'g-gur-kucuk', 'g-steto', 'g-rontgen', 'g-bidik', 'g-sur', 'g-sicak', 'g-ov', 'g-kasik', 'g-sicrama', 'g-uf', 'g-yudum', 'g-pat', 'g-brr', 'g-snif'] as const;
 export type EfektAdi = (typeof EFEKTLER)[number];
@@ -224,12 +259,26 @@ export function basPozu(d: BasDurumu): BasPozu {
   if (d.kikirKalan > 0) return 'kikir';
   if (d.gurKalan > 0) return 'gur';
   if (d.rahatKalan > 0) return 'rahat';
-  if (d.kirp) return 'kirp';
-  // ovulduktan sonra rahat bekler
-  return ADIMLAR.indexOf(d.asama) >= ADIMLAR.indexOf('karistir') ? 'rahat' : 'uzgun';
+  // ovulduktan sonra rahat bekler (göz kırpma çizimi üzgün: rahatlayınca kullanılmaz)
+  const iyi = ADIMLAR.indexOf(d.asama) >= ADIMLAR.indexOf('karistir');
+  if (d.kirp && !iyi) return 'kirp';
+  return iyi ? 'rahat' : 'uzgun';
 }
 
 export { SAHNE };
 export const KAPANIS = { parlama: 400, kamera: 430, sevinc: 1150 } as const;
 export const KARIN_DUGMESI: readonly [number, number] = [340, 300];
 export const TORBA_DUGMESI = 260;
+
+// ——————————————————————————— 5+ düşünme katmanı (vaka-kit/dusunme.ts): "Hangi alet?" — Kino aleti söylemez, derdi anlatır
+export const DUSUNME_SOZLER = {
+  'kd-karin-soru': "Lokum'un karnı gurulduyor. Sesi neyle dinleyelim?",
+  'kd-karin-ipucu': "Kulağa takılan, kalbi de dinleyen bir alet!",
+  'kd-karin-sira-soru': "Papatyalar fincanın dibine çökmüş. Önce ne yapalım?",
+  'kd-karin-sira-ipucu': "Önce çayı bir güzel karıştıralım, sonra içeriz!",
+} as const;
+export const DUSUNME_5: readonly AletSorusu[] = [
+  { tur: 'alet', asama: 'dinle', dogru: 'steto', dogruAdi: 'stetoskop', yanlislar: ['cerceve', 'eller'], soru: 'kd-karin-soru', ipucu: 'kd-karin-ipucu' },
+  // "Önce hangisi?": çay karışmadan içilmez
+  { tur: 'sira', asama: 'karistir', sonra: 'ic', dogru: 'kasik', dogruAdi: 'kaşık', yanlislar: ['fincan'], soru: 'kd-karin-sira-soru', ipucu: 'kd-karin-sira-ipucu' },
+];

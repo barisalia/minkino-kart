@@ -10,14 +10,15 @@ import { HAFIZA_DUZEN, hafizaDestesi, hafizaKartlariSec, HafizaDurumu, hafizaYil
 import { durum, kaydetDurum } from '../engine/ilerleme';
 import { albumKartlari, kart, temaBul } from '../engine/katalog';
 import { kutlanacakTemalar, yeniAcilanlar } from '../engine/odul';
+import { premiumMu } from '../engine/erisim';
 import type { Yas } from '../engine/types';
-import { bekle, h, sure, svg, TEST_MODU } from '../ui/dom';
+import { bekle, h, sure, TEST_MODU } from '../ui/dom';
 import { cevir, eslesmeyenSallan, eslesmeZipla, hafizaKartiEl } from '../ui/hafizaKart';
-import { azHareket, dagit, izgaraSigdir, merkez, parlat, ucurKavis, yapisEsne } from '../ui/hareket';
-import { IKON } from '../ui/ikonlar';
-import { gorselVarMi, kartEl } from '../ui/kart';
+import { azHareket, dagit, izgaraSigdir, merkez, parlat, sinifOynat, ucurKavis, yapisEsne } from '../ui/hareket';
+import { CIZIM } from '../ui/ortak-dugme';
+import { gorselVarMi, kartCanlandir, kartEl } from '../ui/kart';
 import { konfetiPatlat } from '../ui/konfeti';
-import { albumDugmesi, yuvarlakDugme } from '../ui/ortak';
+import { albumDugmesi, buyukYildiz, yuvarlakDugme } from '../ui/ortak';
 import type { Ekran, Uygulama } from '../uygulama';
 import { paketKutla } from './turSonu';
 import { minoYoldas } from './yoldas';
@@ -57,6 +58,7 @@ export function hafizaOyunuEkrani(app: Uygulama, param: { tema?: string; devam?:
     el.dataset.kilit = v ? '1' : '0';
   };
   let bosta: number | undefined;
+  let bostaSayi = 0;
   const ucuslar: Promise<void>[] = [];
 
   const album = albumDugmesi(() => {
@@ -70,7 +72,7 @@ export function hafizaOyunuEkrani(app: Uygulama, param: { tema?: string; devam?:
   const yoldas = minoYoldas();
 
   const soyle = () => void konus(metin('hafiza_sor'));
-  const hop = yuvarlakDugme(IKON.hoparlor, 'Tekrar dinle', soyle);
+  const hop = yuvarlakDugme(CIZIM.dinle, 'Tekrar dinle', soyle);
   hop.classList.add('soru-hop');
   const balon = h('div.soru-balon', {}, hop);
   if (yas >= 5) balon.append(h('div.soru-metin', {}, metin('hafiza_sor')));
@@ -98,7 +100,7 @@ export function hafizaOyunuEkrani(app: Uygulama, param: { tema?: string; devam?:
   const el = h(
     'div.hafiza-oyun',
     { style: `--tema:${tema.renk}`, 'data-tema': tema.id },
-    h('div.ust-cubuk', {}, yuvarlakDugme(IKON.ev, 'Paketlere dön', () => app.git('temalar', { mod: 'hafiza' })), h('div.orta', {}, ilerleme), album.el),
+    h('div.ust-cubuk', {}, yuvarlakDugme(CIZIM.geri, 'Paketlere dön', () => app.git('temalar', { mod: 'hafiza' })), h('div.orta', {}, ilerleme), album.el),
     h('div.soru-satir', {}, yoldas.el, balon),
     alan,
   );
@@ -123,13 +125,22 @@ export function hafizaOyunuEkrani(app: Uygulama, param: { tema?: string; devam?:
     if (TEST_MODU) return;
     bosta = window.setTimeout(() => {
       if (kapandi || oyun.bitti) return;
-      yoldas.cesaret(null);
-      soyle();
+      // bekleyen çocuğa (14 Aralık): bir kart açıksa eşi, değilse ilk kapalı kart parlar ve zıplar
+      const kapali = elemanlar.map((_, i) => i).filter((i) => !oyun.bulunan.has(i) && !oyun.acik.includes(i));
+      const acikId = oyun.acik.length === 1 ? oyun.deste[oyun.acik[0]] : null;
+      const i = kapali.find((x) => acikId !== null && oyun.deste[x] === acikId) ?? kapali[0];
+      if (!kilit && i !== undefined) {
+        yoldas.cesaret(elemanlar[i]);
+        elemanlar.forEach((e, k) => e.toggleAttribute('data-el', k === i));   // ortak el buraya gelir
+        void sinifOynat(elemanlar[i], 'hk-sirada', 2600);
+      }
+      if (bostaSayi++ % 2) soyle();
       bostaKur();
-    }, 16000);
+    }, 5000);
   }
 
   async function dokun(i: number) {
+    elemanlar.forEach((e) => e.removeAttribute('data-el'));
     if (kilit || kapandi) return;
     const r = oyun.cevir(i);
     if (r.tur === 'gecersiz') return;
@@ -152,6 +163,8 @@ export function hafizaOyunuEkrani(app: Uygulama, param: { tema?: string; devam?:
     if (kapandi) return;
     a.classList.add('eslesti');
     b.classList.add('eslesti');
+    kartCanlandir(a.querySelector<HTMLElement>('.kart'), 2);
+    kartCanlandir(b.querySelector<HTMLElement>('.kart'), 2);
     eslesmeZipla(a);
     eslesmeZipla(b, 70);
     efekt.eslesti();
@@ -212,13 +225,11 @@ export function hafizaOyunuEkrani(app: Uygulama, param: { tema?: string; devam?:
     const yildiz = hafizaYildiz(oyun.hata, oyun.ciftSayisi);
     durum.i.album = [...new Set(durum.i.album)];
     kaydetDurum();
-    const acilan = yeniAcilanlar(albumOnce, durum.i.album.length, durum.i.premium).map((t) => t.id);
+    const acilan = yeniAcilanlar(albumOnce, durum.i.album.length, premiumMu()).map((t) => t.id);
 
-    const yildizEl = [0, 1, 2].map(() => h('div.buyuk-yildiz', {}, svg(IKON.yildiz)));
-    const tekrar = yuvarlakDugme(IKON.tekrar, 'Tekrar oyna', () => app.git('hafiza', { tema: tema.id }));
-    tekrar.style.setProperty('--r', '#FF8A2B');
-    const paketler = yuvarlakDugme(IKON.izgara, 'Paketler', () => app.git('temalar', { mod: 'hafiza' }));
-    paketler.style.setProperty('--r', '#3E9DF2');
+    const yildizEl = [0, 1, 2].map(() => buyukYildiz());
+    const tekrar = yuvarlakDugme(CIZIM.yeniden, 'Tekrar oyna', () => app.git('hafiza', { tema: tema.id }));
+    const paketler = yuvarlakDugme(CIZIM.album, 'Paketler', () => app.git('temalar', { mod: 'hafiza' }));
     const son = h(
       'div.ho-son',
       { role: 'dialog', 'aria-label': 'Hepsini buldun' },
@@ -243,7 +254,7 @@ export function hafizaOyunuEkrani(app: Uygulama, param: { tema?: string; devam?:
     }
     await konusma;
     // bu oyunda açılanlar ve önceden kutlaması kaçırılanlar (src/screens/turSonu.ts ile aynı)
-    for (const id of kutlanacakTemalar(acilan, durum.i.album.length, durum.i.premium, durum.i.kutlananTemalar)) {
+    for (const id of kutlanacakTemalar(acilan, durum.i.album.length, premiumMu(), durum.i.kutlananTemalar)) {
       if (kapandi || durum.i.kutlananTemalar.includes(id)) continue;
       durum.i.kutlananTemalar.push(id);
       kaydetDurum();
@@ -260,10 +271,10 @@ export function hafizaOyunuEkrani(app: Uygulama, param: { tema?: string; devam?:
     // ekran sahnedeyken ölç: kartların son yeri dağıtmadan önce belli olsun
     // yaşın düzeni (2×2, 2×3, 3×4, 4×4); geniş ekranda yan yatırılmış hâli de olur
     const d = HAFIZA_DUZEN[yas];
-    // yatay telefonda (alçak ekran) iki sıra ya da tek sıra da olabilir; yoksa 6 yaşın kartları parmak ucundan küçük kalıyordu
+    // 6 kart (4 yaş): yatayda 3×2, dikeyde 2×3 — tek sırada 1×6 ince şerit olmasın (İSTEK 18)
     const n = oyun.deste.length;
-    const kolonlar = [d.kolon, d.satir, n / 2, ...(n <= 6 ? [n] : [])];
-    kapatSigdir = izgaraSigdir(alan, izgara, n, { enBuyuk: yas === 3 ? 230 : 190, bosluk: yas >= 5 ? 10 : 16, kolonlar });
+    const kolonlar = n === 6 ? [3, 2] : [d.kolon, d.satir, n / 2];
+    kapatSigdir = izgaraSigdir(alan, izgara, n, { enBuyuk: yas <= 4 ? 240 : 190, bosluk: yas >= 5 ? 10 : 12, kolonlar });
     // albümden dönüldü ve bütün çiftler bulunmuştu: doğrudan bitiş
     if (devam && oyun.bitti) {
       el.dataset.hazir = '1';

@@ -1,0 +1,13 @@
+.bos-an,.bos-kalip,.bos-kalip>i{position:absolute;inset:0;pointer-events:none}
+.bos-an{opacity:0}
+.rig.bos-oynuyor>.bos-an{opacity:1}
+.rig.bos-oynuyor>:is(.parca,.kafa-grup),.buyuk:has(.bos-oynuyor)>.takili-papyon{opacity:0}
+.bos-kalip{mask:var(--kes,none) var(--hucre) / 200% 200% no-repeat}
+.bos-kalip>i{mask:var(--poz) var(--hucre) / 200% 200% no-repeat}
+.bos-kalip .bos-tuy{background:var(--tuy)}
+.bos-kalip .bos-acik{background:var(--acik)}
+.bos-kalip .bos-kulak{background:var(--kulak)}
+.bos-kalip .bos-cizgi{mask:none;background:var(--poz) var(--hucre) / 200% 200% no-repeat}
+.bos-kulaklik,.bos-giysi{position:absolute;pointer-events:none}
+.bos-kulaklik[hidden]{display:none}
+.bos-giysi{object-fit:fill}

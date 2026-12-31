@@ -29,8 +29,8 @@ export const GEREKLI_SESLER: readonly string[] = [
   ...SAYILAR.flatMap((n) => [tanitSesi(n), 'say_' + n, ...(etkinlik(n) === 'koy' ? ['koy_' + n] : [])]),
 ];
 
-/** Sayılacak nesneler: mevcut Matematik çizimleri (çilek yok). */
-export const NESNELER = ['elma', 'armut', 'boncuk', 'tas'] as const;
+/** Sayılacak nesneler: Kino'nun sepetine giren meyveler (çilek yok). */
+export const NESNELER = ['elma', 'armut', 'mandalina'] as const;
 export const nesneTuru = (n: number) => NESNELER[(n - 1) % NESNELER.length];
 export const aferinSesi = (n: number) => 'aferin_' + (((n - 1) % 3) + 1);
 /** Ceren yalnız ilk "birlikte say"da önce kendisi sayıp örnek olur; sonrakilerde nesneler sessizce gelir (aynı sayma iki kez olmaz). */

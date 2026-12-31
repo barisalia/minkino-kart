@@ -3,6 +3,7 @@ import type {Sabah} from './model';
 import type {Bolge} from './kres-servis';
 import {pozlar,pozOynat} from './gosteri-sahnesi';
 import {konserCalgisi as calgiSesi} from './gosteri-muzigi';
+import {okul} from './okul-cizim';
 import {ayakSesi} from '../../src/audio/sahne-ortami';
 
 /** Yan planda çantayla yürüyüş: kamera ölçeği değişmez. Oda dönüşünde
@@ -15,8 +16,10 @@ export function eveYuru(alan:HTMLElement,s:Sabah,bolge:Bolge,res:(n:string)=>str
   const kisi=bolge('yolda-kino','Kino ile kapıya yürü',pozlar(kupa?'kino-kupayla-'+renk:renk+'-canta-yuru',8,res,'ev-yol-yurume')+pozlar(zilPozu,8,res,'ev-yol-uzan')+pozlar(donusPozu,8,res,'ev-yol-don'),[19,65,20,35],yurut,'ev-oyuncu ev-yuruyen',[18,65,29,25]);
   const zil=()=>{if(k.eveYol===1)giriste();else yurut()};
   const kapi=bolge('eve-gir','Kino’nun evinin kapısını çal','',[81,51,22,50],zil,'ev-yol-kapi',[77,49,36,39]);
-  const cocukZili='<svg viewBox="0 0 40 48" aria-hidden="true"><rect x="2" y="2" width="36" height="44" rx="9" fill="#e6a351" stroke="#211c1b" stroke-width="2"/><circle cx="20" cy="23" r="13" fill="#ffe399" stroke="#211c1b" stroke-width="1.7"/><g fill="#81593b"><ellipse cx="20" cy="26" rx="5" ry="3.9"/><circle cx="14.7" cy="21" r="1.9"/><circle cx="19.7" cy="18.5" r="2"/><circle cx="24.7" cy="20.7" r="1.9"/></g></svg>';
-  const plaka=bolge('cocuk-zili','Kino’nun pati zili',cocukZili,[88.7,59.2,3,5.4],undefined,'ev-cocuk-zili',[92.1,57.3,5.8,3.2]);
+  // Aynı çizimin iki katı: tahtası duvarda durur, çanı ve ipi sallanır.
+  const cocukZili='<span class="ev-can">'+okul('sinif-zili','ev-can-tahta')+okul('sinif-zili','ev-can-govde')+'</span>';
+  // Çanın ipindeki topuz, Kino'nun parmağının değdiği yerdedir.
+  const plaka=bolge('cocuk-zili','Kino’nun pati zili',cocukZili,[88.7,53.9,8,13],undefined,'ev-cocuk-zili',[92.1,54,14,8]);
   // Kapıdaki küçük karşılamada karakter ve dekor ayrı katmanlardır; annenin
   // ayakkabıları eşikte kalır. Kamera kesmeden önce çocuk onu görebilir.
   const acik=document.createElement('div');acik.className='ev-acilan-kapi';acik.setAttribute('aria-hidden','true');
@@ -44,9 +47,9 @@ export function eveYuru(alan:HTMLElement,s:Sabah,bolge:Bolge,res:(n:string)=>str
     kisi.classList.toggle('kapida',p===1);
     if(n!==kare){resimler.forEach((im,i)=>im.style.visibility=i===n?'visible':'hidden');kare=n}
     if(p===1){
-      kapi.classList.add('zil-hazir');kisi.setAttribute('aria-label','Kapıyı çal');
+      kapi.classList.add('zil-hazir');plaka.classList.add('cagirir');kisi.setAttribute('aria-label','Kapıyı çal');
       if(!alan.querySelector('[data-kres=ev-zili]')){
-        bolge('ev-zili','Kapının yanındaki zile bas','<span class="ev-zil-sesi" aria-hidden="true"><i></i><i></i></span>',[88.7,59.2,7,11],zil,'ev-zil-noktasi',[92.1,57.3,13,8]);
+        bolge('ev-zili','Kapının yanındaki zile bas','',[88.7,59.2,7,11],zil,'ev-zil-noktasi',[92.1,57.3,13,8]);
       }
     }
   }
@@ -73,7 +76,7 @@ export function eveYuru(alan:HTMLElement,s:Sabah,bolge:Bolge,res:(n:string)=>str
     pozOynat(uzanan,matchMedia('(prefers-reduced-motion: reduce)').matches?[4]:[0,1,2,3,4,5,6,7],135);
     gecis=window.setTimeout(()=>{
     if(kapatildi||!giriyor)return;
-    alan.querySelector('.ev-zil-sesi')?.classList.add('caldi');plaka.classList.add('basildi');calgiSesi(3,76);gecis=window.setTimeout(()=>{
+    plaka.classList.add('basildi');calgiSesi(3,76);gecis=window.setTimeout(()=>{
       if(kapatildi)return;calgiSesi(3,72);
       gecis=window.setTimeout(async()=>{
         if(kapatildi||!giriyor)return;

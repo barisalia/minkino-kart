@@ -14,3 +14,39 @@
 .bostan-fidan{position:absolute;bottom:34%;width:10%;height:12%;min-width:44px;min-height:44px;touch-action:none}.bostan-fidan>img{width:100%;height:100%;object-fit:contain}.bostan-fidan>.bostan-suluk{position:absolute;left:67%;top:-48%;width:72%;height:68%;rotate:-8deg}.bostan-fidan[data-yer=domates]{left:19%}.bostan-fidan[data-yer=havuc]{left:45%}.bostan-fidan[data-yer=marul]{left:69%}.bostan-fidan[data-yer=salatalik]{left:29%}.bostan-fidan[data-yer=patates]{left:65%}
 .bostan-fidan[data-sulandi=true]{height:18%}.bostan-fidan[data-sulandi=true]:before,.bostan-fidan[data-sulandi=true]:after{content:"";position:absolute;left:36%;top:15%;width:7%;aspect-ratio:1;border-radius:50%;border:1px solid #315e6b;background:#8ddfea}.bostan-fidan[data-sulandi=true]:after{left:70%;top:34%}
 @media(prefers-reduced-motion:no-preference){.bostan-fidan[data-sulandi=true]>img{transform-origin:50% 100%;animation:bostan-filiz .35s ease-out}@keyframes bostan-filiz{from{scale:.75}to{scale:1}}}
+/* Hangi sebze gerektiği ve sepette nelerin olduğu hemen görülür. */
+.bostan .bostan-ses{left:auto;right:2%;background:#a6e3f5}
+.bostan .bostan-geri>.ikon,.bostan .bostan-yan>.ikon{width:65%;height:65%;margin:auto}
+.bostan .bostan-ileri>.ikon{width:42%;height:72%}
+.bostan .bostan-ileri>.ikon+.ikon{width:32%}
+.bostan .bostan-istek{position:absolute;left:50%;top:2.5%;translate:-50% 0;display:flex;gap:1.25cqh;border:max(1.5px,.42cqh) solid #2f2431;border-radius:3cqh;background:#fff2cf;padding:.9cqh 1.6cqh;box-shadow:0 .58cqh #9c6748;z-index:3}
+.bostan .bostan-ipucu{position:relative;display:grid;place-items:center;min-width:44px;width:12cqh;aspect-ratio:1;background:#ffdc95;border-radius:32%}
+.bostan-ipucu>img{width:80%;height:80%;position:absolute}
+.bostan-ipucu>.ikon{position:absolute;right:-4%;bottom:-5%;width:43%;height:43%}
+.bostan .bostan-ipucu[data-hazir=true],.bostan .bostan-ileri[data-hazir=true]{background:#a6efa3}
+.bostan .bostan-sepet{width:max(31%,152px);left:50%;translate:-50% 0}
+.bostan .bostan-sepet-ici{left:50%;translate:-50% 0;top:23%;width:auto;height:auto;align-items:flex-end;gap:0}
+.bostan-iade{flex:none;position:relative;display:grid;place-items:center;width:max(10.35cqh,44px);aspect-ratio:1;border-radius:50%;touch-action:none}
+.bostan .bostan-iade>img{width:94%;height:94%}
+.bostan .bostan-iade.bostan-fazla{background:#ffdf97;outline:2px dashed #8c4529}
+.bostan .bostan-aktar>.ikon{position:absolute;left:50%;top:-10%;width:37%;height:43%;translate:-50% 0}
+.bostan .bostan-urun>.bostan-toprak{position:absolute;left:0;bottom:0;width:100%;height:auto;object-fit:contain;object-position:bottom}
+.bostan .bostan-urun[data-urun=havuc]{bottom:36%;height:29%}
+.bostan .bostan-urun[data-urun=patates]>.bostan-toprak{width:79%;left:11%;bottom:-4%}
+.bostan .bostan-dal{transform-origin:50% 100%;animation:none}
+.bostan .bostan-fidan{width:14%;translate:-12% 0}
+.bostan .bostan-fidan>.bostan-suluk{width:10.7cqh;height:9cqh;left:72%;top:-36%;rotate:10deg;scale:-1 1}
+.bostan .bostan-fidan[data-sulandi=true]{height:25%;pointer-events:none}
+.bostan .bostan-fidan[data-sulandi=true]::before,.bostan .bostan-fidan[data-sulandi=true]::after{display:none}
+.bostan .bostan-fidan[data-sulandi=true]>img{animation:none}
+.bostan .bostan-fidan>.bostan-damla{position:absolute;width:2cqh;height:3cqh}
+@media(prefers-reduced-motion:no-preference){
+ .bostan .bostan-fidan.bostan-buyudu>img:first-child{animation:bostan-buyume .74s .32s ease-out both}
+ .bostan-toplandi>img{animation:bostan-inis .37s ease-out}
+ .bostan-diger>.ikon,.bostan-ileri[data-hazir=true]>.ikon:last-child{animation:bostan-yon .74s ease-in-out 3}
+ .bostan .bostan-aktar>.ikon{animation:bostan-koy .65s ease-in-out 3}
+}
+@keyframes bostan-buyume{0%{scale:.48}72%{scale:1.06}100%{scale:1}}
+@keyframes bostan-inis{from{translate:0 -80%;rotate:-12deg}65%{translate:0 8%}to{translate:0 0;rotate:0deg}}
+@keyframes bostan-yon{50%{scale:1.22}}
+@keyframes bostan-koy{50%{translate:-50% 25%}}

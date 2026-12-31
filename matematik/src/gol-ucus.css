@@ -1,0 +1,67 @@
+/* 464 × 464 kaynakta sarı kuyruğun merkezi yaklaşık (294, 320).
+   Uçuş boyunca pozlar aynı ölçüde ve aynı çapa noktasında tutulur. */
+.pu-ucus {
+  --pu-boy: min(10cqw, 17cqh);
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  user-select: none;
+}
+.pu-ucus [hidden] { display: none; }
+.pu-bocek {
+  position: absolute;
+  width: var(--pu-boy);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+}
+.pu-bocek img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  visibility: hidden;
+}
+.pu-bocek img.pu-acik { visibility: visible; }
+.pu-bocek::before {
+  content: "";
+  position: absolute;
+  left: 17%;
+  top: 23%;
+  width: 92%;
+  height: 92%;
+  background: radial-gradient(closest-side, #fff99e 37%, #ffde6382 57%, transparent 100%);
+  opacity: var(--pu-isik);
+}
+.pu-iz {
+  position: absolute;
+  inset: 0;
+  translate: calc(var(--pu-boy) * .134) calc(var(--pu-boy) * .19);
+}
+.pu-yildiz, .pu-toz {
+  position: absolute;
+  translate: -50% -50%;
+  aspect-ratio: 1;
+  background: #fff6a1;
+}
+.pu-yildiz {
+  width: calc(var(--pu-boy) * .14);
+  clip-path: polygon(50% 0,61% 34%,100% 50%,61% 66%,50% 100%,39% 66%,0 50%,39% 34%);
+}
+.pu-toz {
+  width: max(2px, var(--pu-boy) * .048);
+  border-radius: 50%;
+}
+.pu-yuva {
+  position: absolute;
+  width: var(--pu-boy);
+  aspect-ratio: 1;
+  translate: -94% -50%;
+}
+.pu-anne {
+  width: 116%;
+  left: calc(94% - 100% * var(--pu-ayrilik));
+  top: 48.8%;
+  scale: -1 1;
+}
+.pu-yuva .pu-yildiz { width: 18%; }

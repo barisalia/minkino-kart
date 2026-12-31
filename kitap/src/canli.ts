@@ -11,6 +11,9 @@
  * Kare kare: bütün hareket transform/opacity ile (GPU), resimler önceden yüklenir, poz değişimi yalnız `hidden`.
  */
 import { efekt } from '../../src/audio/ses';
+import { hareketKur } from './hareket';
+import { cevir, ingilizce } from '../../src/dil/tercih';
+import { etiketsiz, KARAKTERLER } from './metin';
 import type { Adim, CanliAn, Efekt, KatmanTanim, Kim, Kutu, SayfaCanli } from './tipler';
 import { sayfaAnahtari, type KitapVarliklari, type YerlesimKatman } from './varlik';
 import { VARSAYILAN_KAYNAK } from './yerlesim';
@@ -35,12 +38,17 @@ interface Katman {
 }
 
 export interface SahneSecenek {
+  /** Önceden çözülmüş resmi verir (hazir-resim.ts) */
+  resim?: (url: string) => HTMLImageElement;
+  kitapId?: string;
   /** Sayfa numarası (0 = kapak) */
   no: number;
   renk: string;
   tarif: string;
   /** Kapak: yer tutucuda numara yerine yazılır */
   etiket?: string;
+  /** Taşınma hikâyesindeki kolinin resme gömülü yazısı. */
+  kutuYazisi?: string;
   canli?: SayfaCanli;
   varlik: KitapVarliklari;
   /** Karakter sözü (kitabın kaydıyla; kayıt yoksa sessiz): okuma sürerken söylenmez; söylendiyse true */
@@ -89,6 +97,8 @@ export class Sahne {
   private parcaciklar: HTMLElement[] = [];
   private parcacikSira = 0;
   private sonTamDokunus = new Map<string, number>();
+  private anYazisi?: HTMLElement;
+  private anYazisiSure = 0;
   /** Okuma sürüyor mu (ipucu ve söz beklesin) */
   okumaSuruyor: () => boolean = () => false;
 
@@ -107,13 +117,19 @@ export class Sahne {
     this.el.dataset.sayfa = anahtar;
     this.el.append(this.tuval);
     if (zemin) {
-      const i = new Image();
+      const i = o.resim?.(zemin) ?? new Image();
       i.className = 'kt-zemin';
       i.alt = '';
-      i.decoding = 'async';
+      i.decoding = 'sync'; // önceden çözülmüştür; 'async' bir iki kare boş gösteriyordu
       i.draggable = false;
-      i.src = zemin;
+      if (!i.src) i.src = zemin;
       this.tuval.append(i);
+      if (o.kutuYazisi) {
+        const yazi = document.createElement('span');
+        yazi.className = 'kt-kutu-yazisi';
+        yazi.textContent = o.kutuYazisi;
+        this.tuval.append(yazi);
+      }
     } else {
       // yer tutucu: düz renk, sayfa numarası, kısa tarif
       this.tuval.style.background = o.renk;
@@ -169,12 +185,12 @@ export class Sahne {
     const k: Katman = { t, dis, ic, pozlar: [], parcalar: new Map(), kutu, poz: t.ana ?? 1, mesgul: 0 };
     if (resimli) {
       for (const u of tumu) {
-        const i = new Image();
+        const i = this.o.resim?.(u!) ?? new Image();
         i.className = 'kt-poz';
         i.alt = '';
         i.draggable = false;
         i.decoding = 'async';
-        i.src = u!;
+        if (!i.src) i.src = u!;
         ic.append(i);
         k.pozlar.push(i);
       }
@@ -294,19 +310,37 @@ export class Sahne {
     const ses = adimlar.find((a) => a.efekt)?.efekt ?? (adimlar.some((a) => a.ef === 'ez') ? 'pof' : adimlar.some((a) => a.ef === 'zipla' || a.ef === 'esne') ? 'sicrama' : 'tink');
     efekt[ses]?.();
     const soz = adimlar.find((a) => a.soz)?.soz;
-    if (soz) this.o.soz?.(soz.kim, soz.metin);
+    if (soz) this.sozGoster(soz);
     this.el.dataset.oynayan = an.id;
     this.el.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-2.2%)' }, { transform: 'translateY(0)' }, { transform: 'translateY(-0.7%)' }, { transform: 'translateY(0)' }], { duration: 420, easing: 'ease-out' });
+  }
+
+  /** İngilizce sürümde dokununca gelen kısa replik resmin içinde okunabilir. */
+  private sozGoster({ kim, metin }: NonNullable<Adim['soz']>) {
+    this.o.soz?.(kim, metin);
+    if (!ingilizce()) return;
+    const yazi = this.anYazisi ??= document.createElement('span');
+    yazi.className = 'kt-an-yazisi';
+    yazi.setAttribute('role', 'status');
+    yazi.translate = false;
+    yazi.style.color = KARAKTERLER[kim].renk;
+    this.tuval.append(yazi);
+    yazi.textContent = etiketsiz(metin);
+    clearTimeout(this.anYazisiSure);
+    this.anYazisiSure = window.setTimeout(() => yazi.remove(), 1800 + yazi.textContent.length * 60);
   }
 
   private ugurKur(yer?: [number, number], cizili = false): HTMLElement {
     const u = document.createElement('button');
     u.type = 'button';
     u.className = cizili ? 'kt-ugur kt-ugur-cizili' : 'kt-ugur';
-    u.setAttribute('aria-label', 'Uğur böceği');
+    u.setAttribute('aria-label', cevir('Uğur böceği', 'Ladybug'));
     const [x, y] = yer ?? [0.5, 0.05];
-    Object.assign(u.style, { left: yuzde(x), top: yuzde(y) });
     if (cizili) {
+      u.style.setProperty('--x', yuzde(x));
+      u.style.setProperty('--y', yuzde(y));
+      if (y > 0.92) u.classList.add('kt-ugur-alt');
+      else if (y < 0.08) u.classList.add('kt-ugur-ust');
       // uğur böceği çizimin içinde: yalnız dokunma alanı (görünmez), dokununca parıltı
       u.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -321,6 +355,7 @@ export class Sahne {
       this.tuval.append(u);
       return u;
     }
+    Object.assign(u.style, { left: yuzde(x), top: yuzde(y) });
     const kareler = (this.o.varlik.yerlesim.ugur ?? []).map((a) => this.o.varlik.url(a));
     if (kareler.length && kareler.every(Boolean)) {
       for (const a of kareler) {
@@ -354,9 +389,12 @@ export class Sahne {
     Object.assign(this.tuval.style, { width: `${w}px`, height: `${h}px`, left: '0px', top: '0px', fontSize: `${Math.min(w, h * this.oran) / 100}px` });
   }
 
+  private hareketKapat?: () => void;
+
   baslat() {
     if (this.calisiyor) return;
     this.calisiyor = true;
+    if (this.resimli && this.o.kitapId) this.hareketKapat = hareketKur(this.tuval, this.o.kitapId, this.o.no);
     const benim = ++this.iptal;
     this.sonEtkilesim = performance.now();
     for (const an of this.o.canli?.anlar ?? []) {
@@ -367,7 +405,11 @@ export class Sahne {
   }
 
   durdur() {
+    this.hareketKapat?.();
+    this.hareketKapat = undefined;
     this.calisiyor = false;
+    clearTimeout(this.anYazisiSure);
+    this.anYazisi?.remove();
     this.iptal++;
     for (const z of this.zamanlayicilar) clearTimeout(z), clearInterval(z);
     this.zamanlayicilar = [];
@@ -454,7 +496,7 @@ export class Sahne {
 
   private adimUygula(a: Adim) {
     if (a.efekt) efekt[a.efekt]?.();
-    if (a.soz) this.o.soz?.(a.soz.kim, a.soz.metin);
+    if (a.soz) this.sozGoster(a.soz);
     if (!a.k) return;
     if (a.k === 'ugur') {
       if (a.kay) this.kaydir(this.ugurEl, a.kay, a.ms ?? 300, UGUR_BOY);

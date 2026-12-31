@@ -1,0 +1,37 @@
+/* Kapağın altındaki görünür ad video boyunca okunur. Ses ve kilit değişmez. */
+.ym-ekran .ym-icerik { position: relative; }
+.ym-ekran .ym-an {
+  position: absolute;
+  inset: clamp(5px, 1.2vh, 9px);
+  display: grid;
+  grid-template-rows: 80% 20%;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  border: 2px solid var(--ym-kontur);
+  border-radius: 13px;
+  background: #fff8e6;
+  container-type: inline-size;
+  transition: opacity .22s ease-out;
+}
+.ym-ekran .ym-an.ym-ani-goster { opacity: 1; }
+.ym-ekran .ym-an video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.ym-ekran .ym-an span {
+  display: grid;
+  place-items: center;
+  color: #30233f;
+  font-size: 7cqw;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+}
+.ym-ekran [data-oyun="doktor"] .ym-an { display: block; }
+.ym-ekran [data-oyun="doktor"] .ym-an span {
+  position: absolute; bottom: 3%; left: 50%; translate: -50% 0;
+  background: #fff8e6; border: 1px solid var(--ym-kontur);
+  padding: 1.1% 4%; border-radius: 20cqw;
+}
+.ym-ekran .ym-icerik-kap:has(.ym-an) { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .ym-ekran .ym-an { display: none; }
+}

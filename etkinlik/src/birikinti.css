@@ -1,0 +1,6 @@
+/* Görünmeyen kare silinmez, yoksa ilk göründüğünde takılır. */
+.sahne[data-birikinti] .kisi>img[style*="opacity: 0;"]{opacity:.0015!important}
+/* Su nefes almaz; kareleri kendi oynar. */
+.birikinti-su>img{animation:none!important}
+/* Havada ve suyun içinde yer gölgesi olmaz. */
+.birikinti-islak>.yer-golge{opacity:0!important}

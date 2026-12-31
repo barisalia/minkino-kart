@@ -110,12 +110,15 @@ export const turSuresi = (a: MiniAnimasyon) => a.kareler.reduce((t, k) => t + k.
 /** Kelimenin animasyonu (yoksa undefined) */
 export const kelimeninAnimasyonu = (kelimeId: string) => MINI_ANIMASYONLAR.find((a) => a.kelimeler.includes(kelimeId));
 
+/** Kelimesini anlatır ama sevinmez (yağmurda üzgün Kino, üşüyen Bulut): yıldızların yanında oynamaz */
+const KUTLAMA_DISI: ReadonlySet<string> = new Set(['semsiye', 'soguk']);
+
 /**
  * Ders sonu kutlaması için animasyon: hazır olanlardan, bu derste oynamamış ve bir önceki kutlamada gösterilmemiş olan;
  * sıra listeden döner (her seferinde başka biri). Hiçbiri yoksa undefined.
  */
 export function kutlamaAnimasyonu(hazir: (a: MiniAnimasyon) => boolean, oynayanlar: ReadonlySet<string>, son: string | null): MiniAnimasyon | undefined {
-  const aday = MINI_ANIMASYONLAR.filter((a) => hazir(a) && !oynayanlar.has(a.id));
+  const aday = MINI_ANIMASYONLAR.filter((a) => !KUTLAMA_DISI.has(a.id) && hazir(a) && !oynayanlar.has(a.id));
   if (!aday.length) return undefined;
   const i = MINI_ANIMASYONLAR.findIndex((a) => a.id === son);
   // sonuncunun ardından gelen ilk aday; sonuncudan başka aday yoksa o da olur

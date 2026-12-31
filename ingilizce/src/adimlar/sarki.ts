@@ -16,8 +16,22 @@ import { efektKimligi, kelimeBul, type Kelime } from '../icerik';
 import { cikartmaResmi, ipucuKur, kisi, kutla, pozBirak, pozTut } from '../kit';
 import type { SarkiSatiri } from '../sarkilar';
 import { efektCal, sus, tik } from '../ses';
-import { resim, sarkiAdresi } from '../varlik';
+import { kucukYol, resim, sarkiAdresi } from '../varlik';
 import { yasam, type AdimKurucu } from './ortak';
+
+/**
+ * Şarkı sonunun iki sırası: iri hayvanlar arkada, küçükler önde. Çizimlerin kenar boşluğu farklıdır; `kutu` hayvanın çizimde
+ * kapladığı yerdir (sol, üst, en, boy yüzde), böylece hepsi aynı çizgiye basar. `boy`: sıranın boyuna göre, `oran`: en / boy.
+ */
+const TAM = [0, 0, 100, 100] as const;
+const SON_SIRA: Record<string, { on: boolean; boy: number; oran: number; kutu: readonly [number, number, number, number] }> = {
+  cow: { on: false, boy: 0.94, oran: 1.27, kutu: TAM }, sheep: { on: false, boy: 0.94, oran: 1.1, kutu: TAM }, dog: { on: false, boy: 0.98, oran: 0.84, kutu: TAM },
+  horse: { on: false, boy: 1.14, oran: 0.95, kutu: TAM }, goat: { on: false, boy: 1, oran: 0.99, kutu: [10.2, 10, 79.5, 80] }, donkey: { on: false, boy: 1.1, oran: 0.89, kutu: [14.2, 10, 71.5, 80] },
+  duck: { on: true, boy: 1, oran: 0.72, kutu: TAM }, cat: { on: true, boy: 1.04, oran: 0.76, kutu: TAM }, chicken: { on: true, boy: 1, oran: 0.87, kutu: [10.6, 5, 78.6, 90] },
+  bird: { on: true, boy: 0.88, oran: 0.83, kutu: [12.8, 5, 74.5, 90] }, mouse: { on: true, boy: 0.78, oran: 1.2, kutu: [10, 23.1, 80, 66.9] }, rabbit: { on: true, boy: 1.02, oran: 0.65, kutu: [23.9, 10, 52.1, 80] },
+};
+
+const golge = (d: HTMLElement, ayak: number, en: number) => { d.style.setProperty('--ayak', `${ayak}%`); d.style.setProperty('--gen', `${en}%`); };
 
 export const sarkiKur: AdimKurucu<'sarki'> = (b, a) => {
   const y = yasam();
@@ -66,6 +80,9 @@ export const sarkiKur: AdimKurucu<'sarki'> = (b, a) => {
     const d = h('button.ing-sarki-hayvan.ing-kahraman', { type: 'button', 'aria-label': w.en }, cikartmaResmi(w)) as HTMLButtonElement;
     d.style.setProperty('--renk', l.renk ?? '#0f5a4e');
     d.dataset.kelime = w.id;
+    // gölge ayaklarının altına: çizimin kare içindeki ayak çizgisi ve eni
+    const y = SON_SIRA[w.id];
+    if (y) { const [, ust, en, boy] = y.kutu; golge(d, y.kutu === TAM ? Math.max(0, 50 - 50 / y.oran) : 100 - ust - boy, y.kutu === TAM ? Math.min(100, 100 * y.oran) : en); }
     d.addEventListener('click', () => { if (d === davetli) yakala(d, w, l); else { tik.dokun(); dans(d); } });
     sahne.append(d);
     hayvanlar.set(w.id, d);
@@ -89,6 +106,23 @@ export const sarkiKur: AdimKurucu<'sarki'> = (b, a) => {
     balon.classList.remove('ing-gorunur');
     if (kahraman) { siraya(kahraman); kahraman = undefined; }
     sira.classList.add('ing-hepsi');
+    const arka = h('div.ing-sarki-arka'), on = h('div.ing-sarki-on');
+    [...hayvanlar.entries()].forEach(([id, d], i) => {
+      const y = SON_SIRA[id] ?? { on: i % 2 === 1, boy: 1, oran: 1, kutu: TAM };
+      const [sol, ust, en, boy] = y.kutu, img = d.querySelector('img');
+      d.style.height = `${y.boy * 100}%`; d.style.aspectRatio = String(y.oran); golge(d, 0, 100);
+      // sıraya girince küçülür: kalın konturlu küçük çizimi gelir (çözülünce, boş kare görünmesin)
+      const kucuk = kucukYol(`kelime/${id}`);
+      if (img && !kucuk.startsWith('kelime/')) { const yeni = new Image(); yeni.src = resim(kucuk)!; void yeni.decode().then(() => { img.src = yeni.src; }, () => undefined); }
+      if (img) img.style.cssText = `position:absolute;max-width:none;left:${(-sol / en) * 100}%;top:${(-ust / boy) * 100}%;width:${10000 / en}%;height:${10000 / boy}%`;
+      (y.on ? on : arka).append(d);
+    });
+    // Polly de aynı sırada küçük basılır: dans kareleri kalın konturlu hâline geçer
+    for (const img of polly.querySelectorAll<HTMLImageElement>('img[data-kare^="sarki-"]')) {
+      const kalin = resim(`kucuk/polly-${img.dataset.kare}`);
+      if (kalin) { const yeni = new Image(); yeni.src = kalin; void yeni.decode().then(() => { img.src = kalin; }, () => undefined); }
+    }
+    sira.replaceChildren(arka, on);
     [...hayvanlar.values()].forEach((d, i) => { d.style.setProperty('--gecikme', `${i * 60}ms`); dans(d); });
   }
 
@@ -137,6 +171,7 @@ export const sarkiKur: AdimKurucu<'sarki'> = (b, a) => {
   const muzik = new Audio();
   muzik.preload = 'auto';
   muzik.setAttribute('playsinline', '');
+  y.kapaninca(() => { window.clearInterval(dansDongusu); pozBirak('polly'); ipucuKur(undefined); });
   let cerceve = 0;
   const izle = () => {
     const ms = muzik.currentTime * 1000;
@@ -144,7 +179,6 @@ export const sarkiKur: AdimKurucu<'sarki'> = (b, a) => {
     if (s.hepsi !== undefined && ms >= s.hepsi + KAPANIS_MS) { kapan(); return; }
     cerceve = requestAnimationFrame(izle);
   };
-  y.kapaninca(() => { muzik.pause(); muzik.src = ''; cancelAnimationFrame(cerceve); window.clearInterval(dansDongusu); pozBirak('polly'); ipucuKur(undefined); });
   /** toplu zıplamadan bu kadar sonra şarkı yumuşakça kapanır (uzun veda kesilir; adım 60 sn'yi geçmesin) */
   const KAPANIS_MS = 3200, SONMA_MS = 900;
   let kapaniyor = false;
@@ -178,15 +212,40 @@ export const sarkiKur: AdimKurucu<'sarki'> = (b, a) => {
     const adres = sarkiAdresi(s.id);
     if (!adres) { b.bitti(); return; }
     muzik.src = adres;
-    muzik.addEventListener('ended', () => {
+    let deneme = 0;
+    const bitir = () => {
       if (!y.acik || kapaniyor) return;
+      kapaniyor = true;
+      muzik.pause();
       cancelAnimationFrame(cerceve);
       zamanla(Number.MAX_SAFE_INTEGER);
       // son poz kısa bir an görünür, ders hemen sürer (1,2 sn bekleme ölçümde 1,4 sn boşluk yapıyordu)
       void (async () => { if (await y.dur(400)) b.bitti(); })();
-    }, { once: true });
-    try { await muzik.play(); } catch { b.bitti(); return; }
-    cerceve = requestAnimationFrame(izle);
+    };
+    const duraklat = () => { ++deneme; muzik.pause(); cancelAnimationFrame(cerceve); };
+    const surdur = async () => {
+      if (!y.acik || document.hidden || kapaniyor) return;
+      const no = ++deneme;
+      try { await muzik.play(); } catch { if (no === deneme) bitir(); return; }
+      if (no !== deneme || !y.acik || kapaniyor) return;
+      cancelAnimationFrame(cerceve);
+      cerceve = requestAnimationFrame(izle);
+    };
+    const gorunurluk = () => { if (document.hidden) duraklat(); else void surdur(); };
+    document.addEventListener('visibilitychange', gorunurluk);
+    window.addEventListener('pagehide', duraklat);
+    window.addEventListener('pageshow', gorunurluk);
+    muzik.addEventListener('ended', bitir);
+    muzik.addEventListener('error', bitir);
+    y.kapaninca(() => {
+      document.removeEventListener('visibilitychange', gorunurluk);
+      window.removeEventListener('pagehide', duraklat);
+      window.removeEventListener('pageshow', gorunurluk);
+      muzik.removeEventListener('ended', bitir);
+      muzik.removeEventListener('error', bitir);
+      duraklat(); muzik.removeAttribute('src'); muzik.load();
+    });
+    void surdur();
   })();
   b.tekrarla(() => { /* şarkı sürerken yeniden dinle yoktur */ });
   return () => y.kapat();

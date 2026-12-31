@@ -1,0 +1,39 @@
+.nk {
+  position:relative;
+  width:100%;
+  height:100%;
+  isolation:isolate;
+  overflow:hidden;
+  touch-action:none;
+  user-select:none;
+  -webkit-user-select:none;
+  -webkit-touch-callout:none;
+}
+.nk:not([data-durum]) { visibility:hidden; }
+.nk > * { position:absolute; max-width:none; }
+.nk img { display:block; pointer-events:none; max-width:none; }
+.nk .nk-park { inset:0; width:100%; height:100%; object-fit:cover; }
+.nk .nk-harf { transform-origin:50% 90%; }
+.nk button.nk-binen {
+  display:block;
+  border:0;
+  padding:0;
+  margin:0;
+  min-width:0;
+  min-height:0;
+  background:none;
+  box-shadow:none;
+  opacity:1;
+  cursor:grab;
+  touch-action:none;
+  /* Ortak dokunma yaylanması, N üzerindeki karakterin boyunu değiştirmesin. */
+  transform:none !important;
+  scale:1 !important;
+}
+.nk button.nk-binen:disabled { cursor:default; pointer-events:none; }
+.nk button.nk-binen:active { cursor:grabbing; }
+.nk .nk-poz { width:100%; height:100%; }
+.nk .nk-aktif { z-index:2; }
+.nk .nk-tane { z-index:1; }
+.nk [hidden] { display:none; }
+

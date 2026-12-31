@@ -10,7 +10,7 @@ async function ac(p: Page) {
     localStorage.setItem('minkino-abonelik-v1', JSON.stringify({ premium: true, zaman: Date.now() }));
   });
   await p.goto('/matematik/');
-  await expect(p.locator('.tezgah-oyuncak')).toHaveCount(4, { timeout: 30000 });
+  await expect(p.locator(':is(.tezgah-oyuncak, .tr-istasyon)')).toHaveCount(4, { timeout: 30000 });
 }
 /** Seçilen öğelerin birleşik kutusunun ekran payı ve hepsi ekranda mı. */
 const kutu = (p: Page, secici: string) => p.evaluate((s) => {
@@ -22,16 +22,19 @@ const kutu = (p: Page, secici: string) => p.evaluate((s) => {
 test('telefonda tezgâh: dört oyuncak ve adları ekranın %60\'ından fazlasını kaplar, hiçbiri kırpılmaz; üst düğmeler köşede', async ({ page: p }, bilgi) => {
   test.skip(bilgi.project.name !== 'telefon-yatay', 'kamera yalnız yatay telefonda');
   await ac(p);
-  await expect(p.locator('#sahne')).toHaveClass(/tk-acik/, { timeout: 5000 });
-  await expect.poll(async () => (await kutu(p, '.tezgah-oyuncak, .oyuncak-adi')).pay, { timeout: 5000 }).toBeGreaterThan(0.6);
-  expect((await kutu(p, '.tezgah-oyuncak, .oyuncak-adi')).ekranda).toBe(true);
+  // Sayı Treni ana ekranında kamera yok: dünya ekranı kendisi doldurur (tren-ana.ts); istasyonlar ve düğmeler aşağıda sınanır.
+  await expect(p.locator(':is(.tezgah-oyuncak, .tr-istasyon)')).toHaveCount(4, { timeout: 30000 });
+  const tren = (await p.locator('.tr-dunya').count()) > 0;
+  if (!tren) await expect(p.locator('#sahne')).toHaveClass(/tk-acik/, { timeout: 5000 });
+  await expect.poll(async () => (await kutu(p, '.tezgah-oyuncak, .oyuncak-adi, .tr-istasyon')).pay, { timeout: 5000 }).toBeGreaterThan(0.6);
+  expect((await kutu(p, '.tezgah-oyuncak, .oyuncak-adi, .tr-istasyon')).ekranda).toBe(true);
   const ev = (await p.locator('.nav.ev').boundingBox())!;
   expect(ev.x).toBeGreaterThanOrEqual(0);
   expect(ev.y).toBeGreaterThanOrEqual(0);
-  expect(ev.y).toBeLessThan(20);
+  expect(ev.y).toBeLessThan(tren ? 60 : 20);
   expect(Math.min(ev.width, ev.height)).toBeGreaterThanOrEqual(64);
   // Oyuncağa dokunulunca turu açılır; kamera yeni ekrana göre yeniden kurulur, düğmeler yine ekranda.
-  await p.locator('.tezgah-oyuncak.k0').click({ force: true });
+  await p.locator(':is(.tezgah-oyuncak.k0, .tr-istasyon[data-kose="sayi"])').click({ force: true });
   await expect(p.locator('#sahne')).not.toHaveAttribute('data-ekran', 'menu', { timeout: 10000 });
   await p.waitForTimeout(1200);
   expect((await kutu(p, '#sahne button:not(.nav):not(.buyukler)')).ekranda).toBe(true);

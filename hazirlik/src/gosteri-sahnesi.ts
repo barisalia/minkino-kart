@@ -1,3 +1,4 @@
+import sahneOn from '../../assets/hazirlik/kres/sahne-on.webp';
 import {ayakSesi,patiAlkisi,perdeSesi,salonAlkisi} from '../../src/audio/sahne-ortami';
 import type {BandoKaydi} from '../../src/audio/bando';
 import {cevapNotasi,konserCalgisi as calgiSesi,kaydiHazirla,sahneMuzigi,tempo} from './gosteri-muzigi';
@@ -6,12 +7,11 @@ import {sesiAc} from '../../src/audio/ses';
 import {tamamla} from './kres-kaydi';
 import {soloPuanlari,kupaKazandi,siirMi,kurdeleli,konserMi,dortlu,gosteriSozu,puan,yeniGosteri,programDeseni,notaVurusu,ilkSahneVurusu,type Gosterim} from './gosteri-kaydi';
 import {simge} from './cizim';
+import {CIZIM} from '../../src/ui/ortak-dugme';
 import {dansAdlari,dansOrnegi,kinoVokali,dansCumlesi,sonDansAdimlari,dansKartlari,dansPozlari,ikiliHareketi,birlikteKapanis,kendiDansKesiti,kinoDansKartlari,sarkiSelami} from './gosteri-koreografi';
 import type {Sabah} from './model';
 import './gosteri.css';
 
-const ikon=(ic:string)=>'<svg viewBox="0 0 80 80" fill="none" stroke="#29212b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ic+'</svg>';
-const yildiz='<path d="m40 9 8 19 21 2-16 15 4 21-17-11-18 11 4-21L10 30l22-2Z" fill="#ffd263"/>';
 import {sahneIkon} from './sahne-ikonlari';
 export {sahneIkon} from './sahne-ikonlari';
 export function pozlar(ad:string,adet:number,res:(id:string)=>string,cls='',ekler:string[]=[]){
@@ -58,12 +58,6 @@ export function gosteriAc(alan:HTMLElement,s:Sabah,is:Baglar):GosteriKontrol{
     const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',ad);b.className=cls;b.innerHTML=art;b.onclick=()=>{sesiAc();fn()};kutu.append(b);return b;
   }
   function nesne(cls:string,art:string){const e=document.createElement('div');e.className=cls;e.innerHTML=art;yer.append(e);return e}
-  function sahneIsiklari(){
-    // Dekorda zaten üç gerçek ayak ışığı var. Yeni bir aygıtı sahne üstüne
-    // bindirmeden ampul camını kasanın içine, ışığı ahşap zemine yerleştir.
-    const kabuk='<i><b></b></i>';
-    const ampuller=nesne('gosteri-ramp-isiklari',kabuk.repeat(3));ampuller.setAttribute('aria-hidden','true');
-  }
   const kim=()=>g.dal==='dans'?'dans':'sarki';
   function ikili(hazir=true){
     const ad=kim(),renk=s.renk==='sari'?'sari':'yesil';
@@ -284,7 +278,7 @@ export function gosteriAc(alan:HTMLElement,s:Sabah,is:Baglar):GosteriKontrol{
       // çizimler perde açılmadan çözülür; boş sahne / yükleme kesmesi yok.
       const bekleyen=nesne('gosteri-solo gosteri-perde-arkasi',pozlar('mino-davulla-yuru',8,is.res));
       bekleyen.setAttribute('aria-hidden','true');
-      const perde=nesne('gosteri-kapali','<i></i><i></i>');
+      const perde=nesne('gosteri-kapali','<i></i><i></i><img class="gosteri-on" alt="" src="'+sahneOn+'">');
       for(const [degisken,son] of [['--perde-genis',''],['--perde-dik','-dik']]){
         const url=perdeler['../../assets/hazirlik/kres/perde-kapali'+son+'.webp'];
         if(url)perde.style.setProperty(degisken,'url("'+url+'")');
@@ -303,7 +297,6 @@ export function gosteriAc(alan:HTMLElement,s:Sabah,is:Baglar):GosteriKontrol{
       ip.onpointercancel=ip.onlostpointercapture=e=>{if(tutus?.id===e.pointerId)tutus=null};
       return;
     }
-    if(g.dal&&g.bolum!=='sec')sahneIsiklari();
     if(g.bolum==='mino'||g.bolum==='bulut'){
       const kim=g.bolum,mino=kim==='mino',puan=soloPuanlari[kim];
       const oy=nesne('gosteri-solo gosteri-davetliler',pozlar('mino-davul',8,is.res,'davulcu')+pozlar('bulut-can',6,is.res,'canci'));
@@ -365,11 +358,11 @@ export function gosteriAc(alan:HTMLElement,s:Sabah,is:Baglar):GosteriKontrol{
       const raf=tus(yer,'Puanını dinle',kupaKazandi(r)?sahneIkon.kupa:sahneIkon.yildiz,()=>is.soyle('kres_gosteri_puan_'+r.puan),'gosteri-odul');
       raf.insertAdjacentHTML('beforeend','<b aria-label="'+r.puan+' puan">'+r.puan+' / 10</b><span class="gosteri-puan-dizisi" aria-hidden="true">'+Array.from({length:10},(_,n)=>'<i class="'+(n<r.puan?'dolu':'')+'"></i>').join('')+'</span>');
       if(kupaKazandi(r))raf.classList.add('gosteri-kazanan');
-      const incele=tus(yer,'Yıldızların nereden geldiğini gör',ikon('<circle cx="34" cy="31" r="21" fill="#d6f0de"/><path d="m48 46 8-7 17 19q3 4-3 8t-9-1Z" fill="#df9468"/><g transform="translate(16 13) scale(.46)">'+yildiz+'</g>'),()=>{
+      const incele=tus(yer,'Yıldızların nereden geldiğini gör',CIZIM.buyutec,()=>{
         const pencere=document.createElement('dialog');pencere.className='gosteri-yildiz-penceresi';pencere.setAttribute('aria-label','Gösteride toplanan yıldızlar');
         const adet=g.kararlar.filter(Boolean).length,vurus=g.isaretler.filter(Boolean).length;
         const satir=(ad:string,art:string,dizi:readonly boolean[],soz:string)=>{
-          const s=tus(pencere,ad,'<i>'+art+'</i><span>'+dizi.map(d=>'<i class="'+(d?'dolu':'bos')+'">'+(d?sahneIkon.yildiz:ikon(yildiz))+'</i>').join('')+'</span>',()=>is.soyle(soz),'gosteri-yildiz-sirasi');return s;
+          const s=tus(pencere,ad,'<i>'+art+'</i><span>'+dizi.map(d=>'<i class="'+(d?'dolu':'bos')+'">'+(d?sahneIkon.yildiz:sahneIkon.bosYildiz)+'</i>').join('')+'</span>',()=>is.soyle(soz),'gosteri-yildiz-sirasi');return s;
         };
         if(konserMi(g.program)){
           satir('İlk beş vuruş',sahneIkon.adim,g.isaretler.slice(0,5),'kres_sahne_on_yildiz');
@@ -392,7 +385,7 @@ export function gosteriAc(alan:HTMLElement,s:Sabah,is:Baglar):GosteriKontrol{
           g.dansDefteriAcik=true;is.kaydet();sil();ciz();is.soyle('zip_sahne_dansini_kur');
         },alt);yap.classList.add('dans-defteri-ac');
       }
-      secim('Gösteriden eve dön',simge('ev'),()=>is.gir('ev-yolu'),alt);return;
+      secim('Gösteriden eve dön',simge('ev'),()=>is.gir('ev-yolu'),alt).classList.add('gosteri-eve');return;
     }
     const dans=g.dal==='dans',desen=programDeseni(kim(),g.program),b=60/tempo[kim()];
     const dort=dortlu(g.program),bes=dans&&kurdeleli(g.program),adet=bes?5:dort?4:2;
@@ -619,7 +612,6 @@ export function gosteriAc(alan:HTMLElement,s:Sabah,is:Baglar):GosteriKontrol{
           if(kupaKazandi(g.sonuc))s.kres.bugununKupasi=g.sonAni;
           sil();g.bolum='sonuc';is.kaydet();birlikteSelam=true;yer.dataset.sahne='selam';
           const kadro=nesne('gosteri-ikili',siir?tohumIkilisi(is.res):pozlar('kino-selam-'+(s.renk==='sari'?'sari':'yesil'),6,is.res,'kino-sol')+pozlar('zip-selam',6,is.res,'zip-sag'));
-          sahneIsiklari();
           hazirOlunca(kadro,()=>{
             pozOynat(kadro.firstElementChild,siir?[0,3,3,0]:[0,1,2,3,3,4,5],240);
             bekle(180,()=>{pozOynat(kadro.lastElementChild,siir?[0,3,3,0]:[0,1,2,3,3,4,5],240);ortamDur=salonAlkisi()});

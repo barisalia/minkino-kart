@@ -1,0 +1,4 @@
+.once-alet,.once-kuyu{position:absolute;left:0;top:0;width:0;height:0}
+.once-alet>img,.once-ek{position:absolute}
+/* Kumdan çıkan baş: kumun taban çizgisinden aşağısı görünmez. */
+.once-kuyu{clip-path:inset(-2400px -2400px 0 -2400px)}

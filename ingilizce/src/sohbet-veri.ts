@@ -23,7 +23,7 @@ export interface SohbetCevabi {
 export interface SohbetSorusu { id: string; en: string; tr: string; cevaplar: readonly SohbetCevabi[] }
 export interface Soz { en: string; tr: string }
 
-export type SohbetKarakteri = 'polly' | 'mino' | 'zipzip' | 'lokum';
+export type SohbetKarakteri = 'polly' | 'mino' | 'zipzip' | 'lokum' | 'kino' | 'ceren';
 export interface Sohbet {
   karakter: SohbetKarakteri;
   kim: Konusan;
@@ -89,14 +89,14 @@ const MINO: Sohbet = {
     sor('meyve', 'What fruit do you like?', 'Hangi meyveyi seversin?', [
       c('apple', 'An apple! Red and sweet!', 'Elma! Kırmızı ve tatlı!'),
       c('banana', 'A banana! Long and yellow!', 'Muz! Uzun ve sarı!'),
-      c('orange', 'An orange! So juicy!', 'Portakal! Çok sulu!'),
+      c('grapes', 'Grapes! Small and sweet!', 'Üzüm! Küçük ve tatlı!'),
     ]),
-    sor('kahvalti', "It's breakfast time! What do we eat?", 'Kahvaltı zamanı! Ne yiyelim?', [
+    sor('kahvalti', "It's breakfast time! What should we eat?", 'Kahvaltı zamanı! Ne yiyelim?', [
       c('bread', 'Bread! Crunchy bread!', 'Ekmek! Kıtır kıtır ekmek!'),
       c('egg', 'An egg! Yummy!', 'Yumurta! Nefis!'),
       c('cheese', 'Cheese! I love cheese!', 'Peynir! Peyniri çok severim!'),
     ]),
-    sor('sebze', 'What vegetable do you eat?', 'Hangi sebzeyi yersin?', [
+    sor('sebze', 'What vegetable do you like?', 'Hangi sebzeyi seversin?', [
       c('carrot', 'A carrot! Crunch, crunch!', 'Havuç! Kıtır kıtır!'),
       c('potato', 'A potato! Hot and yummy!', 'Patates! Sıcacık ve nefis!'),
       c('corn', 'Corn! Pop, pop, pop!', 'Mısır! Pıt, pıt, pıt!'),
@@ -104,7 +104,7 @@ const MINO: Sohbet = {
     sor('icecek', "I'm thirsty! What can I drink?", 'Susadım! Ne içebilirim?', [
       c('milk', 'Milk! Glug, glug! Thank you!', 'Süt! Lık lık! Teşekkürler!'),
       c('water', 'Water! Ahh, so good!', 'Su! Ohh, çok iyi geldi!'),
-      c('orange', 'Orange juice! Yum!', 'Portakal suyu! Nefis!'),
+      c('apple', 'Apple juice! Yum!', 'Elma suyu! Nefis!'),
     ]),
   ],
   son: sor('piknik', 'Picnic time! Do you want to come?', 'Piknik zamanı! Gelmek ister misin?', [
@@ -121,7 +121,7 @@ const ZIPZIP: Sohbet = {
   havuz: [
     sor('zipla', 'Who can jump high?', 'Kim yükseğe zıplar?', [
       c('frog', 'A frog! Hop, hop!', 'Kurbağa! Hop, hop!', 'efekt/frog'),
-      c('kangaroo', 'A kangaroo! Boing, boing!', 'Kanguru! Boing, boing!', 'efekt/kangaroo'),
+      c('kangaroo', 'A kangaroo! Boing, boing!', 'Kanguru! Hop, hop!', 'efekt/kangaroo'),
       c('rabbit', 'A rabbit! Jump, jump!', 'Tavşan! Zıp, zıp!', 'efekt/rabbit'),
     ]),
     sor('oyuncak', 'What toy do you want?', 'Hangi oyuncağı istersin?', [
@@ -129,7 +129,7 @@ const ZIPZIP: Sohbet = {
       c('kite', 'A kite! Run, run!', 'Uçurtma! Koş, koş!'),
       c('robot', 'A robot! Beep, boop!', 'Robot! Bip, bop!'),
     ]),
-    sor('binelim', "Let's go! What do we ride?", 'Hadi gidelim! Neye binelim?', [
+    sor('binelim', "Let's go! What should we ride?", 'Hadi gidelim! Neye binelim?', [
       c('bike', 'A bike! Ring, ring!', 'Bisiklet! Zırr, zırr!', 'efekt/bike'),
       c('car', 'A car! Beep, beep!', 'Araba! Düt, düt!', 'efekt/car'),
       c('bus', 'A bus! Here we go!', 'Otobüs! İşte gidiyoruz!', 'efekt/bus'),
@@ -164,10 +164,10 @@ const LOKUM: Sohbet = {
     ]),
     sor('gece', 'Look! What do you see at night?', 'Bak! Gece ne görüyorsun?', [
       c('moon', 'The moon! Hello, moon!', 'Ay! Merhaba Ay!'),
-      c('star', 'A star! Twinkle, twinkle!', 'Yıldız! Pırıl, pırıl!'),
+      c('star', 'A star! Twinkle, twinkle!', 'Yıldız! Pırıl pırıl!'),
       c('sun', 'The sun? No! It is night! Silly!', 'Güneş mi? Yok! Gece oldu! Şaşkın!'),
     ]),
-    sor('battaniye', 'What color is my blanket?', 'Battaniyem ne renk?', [
+    sor('battaniye', 'What color do you like?', 'Hangi rengi seversin?', [
       c('pink', 'Pink! Like my dress!', 'Pembe! Elbisem gibi!'),
       c('blue', 'Blue! Like the night sky!', 'Mavi! Gece göğü gibi!'),
       c('purple', 'Purple! So pretty!', 'Mor! Çok güzel!'),
@@ -179,7 +179,73 @@ const LOKUM: Sohbet = {
   ]),
 };
 
-export const SOHBETLER: Readonly<Record<SohbetKarakteri, Sohbet>> = { polly: POLLY, mino: MINO, zipzip: ZIPZIP, lokum: LOKUM };
+/** Kino: macera (25 Kasım 2026, dost karakterler); kendi sesiyle */
+const KINO: Sohbet = {
+  karakter: 'kino', kim: 'kino', ad: 'Kino',
+  acilis: { en: "Hi! I'm Kino! I love adventures!", tr: 'Merhaba! Ben Kino! Maceraya bayılırım!' },
+  kapanis: { en: 'What an adventure! Bye-bye!', tr: 'Ne macera ama! Hoşça kal!' },
+  havuz: [
+    sor('tasit', 'Adventure time! How should we go?', 'Macera zamanı! Neyle gidelim?', [
+      c('boat', 'A boat! Row, row, row!', 'Tekne! Kürek çek, kürek çek!', 'efekt/boat'),
+      c('train', 'A train! Choo choo!', 'Tren! Çuf çuf!', 'efekt/train'),
+      c('rocket', 'A rocket! To the moon!', "Roket! Ay'a doğru!", 'efekt/rocket'),
+    ]),
+    sor('yer', 'Where should we go today?', 'Bugün nereye gidelim?', [
+      c('mountain', 'The mountain! Up, up we go!', 'Dağa! Yukarı, yukarı çıkalım!'),
+      c('river', 'The river! Splash!', 'Nehre! Şap!'),
+      c('snow', 'The snow! Brr! So cold!', 'Karlara! Brr! Çok soğuk!'),
+    ]),
+    sor('canta', 'What should I put in my bag?', 'Çantama ne koyayım?', [
+      c('apple', 'An apple! For lunch!', 'Elma! Öğle yemeği için!'),
+      c('water', 'Water! Good idea!', 'Su! İyi fikir!'),
+      c('teddy-bear', 'My teddy bear! Yes!', 'Oyuncak ayım! Evet!'),
+    ]),
+    sor('orman', 'Look! Who is in the forest?', 'Bak! Ormanda kim var?', [
+      c('bear', 'A bear! Big and brown! Shh!', 'Ayı! Kocaman ve kahverengi! Şşş!', 'efekt/bear'),
+      c('owl', 'An owl! Hoo, hoo!', 'Baykuş! Hu, hu!', 'efekt/owl'),
+      c('fox', 'A fox! Hello, fox!', 'Tilki! Merhaba tilki!'),
+    ]),
+  ],
+  son: sor('hazir', 'Are you ready for an adventure?', 'Maceraya hazır mısın?', [
+    c('yes', "Yay! Let's go, friend!", 'Yaşasın! Hadi gidelim arkadaşım!'),
+    c('no', 'Okay! Next time, then!', 'Tamam! O zaman bir dahaki sefere!'),
+  ]),
+};
+
+/** Ceren Öğretmen: okul ve sayılar (25 Kasım 2026, dost karakterler); İngilizceyi kendi sesiyle, kısa ve yavaş */
+const CEREN: Sohbet = {
+  karakter: 'ceren', kim: 'ceren', ad: 'Ceren Öğretmen',
+  acilis: { en: "Hello! I'm your teacher, Ceren.", tr: 'Merhaba! Ben öğretmenin Ceren.' },
+  kapanis: { en: 'Well done! See you in class!', tr: 'Aferin! Derste görüşürüz!' },
+  havuz: [
+    sor('sayi', 'What number do you like?', 'Hangi sayıyı seversin?', [
+      c('one', 'One! One big sun!', 'Bir! Bir kocaman güneş!'),
+      c('two', 'Two! Two hands!', 'İki! İki el!'),
+      c('three', 'Three! One, two, three!', 'Üç! Bir, iki, üç!'),
+    ]),
+    sor('yas', 'How old are you?', 'Kaç yaşındasın?', [
+      c('three', 'Three! Hooray!', 'Üç! Yaşasın!'),
+      c('four', 'Four! You are big!', 'Dört! Kocaman olmuşsun!'),
+      c('five', 'Five! Wow!', 'Beş! Vay!'),
+    ]),
+    sor('sinif', 'What do we do in class?', 'Sınıfta ne yaparız?', [
+      c('dance', 'We dance! Step, step!', 'Dans ederiz! Adım, adım!'),
+      c('clap', 'We clap! Clap, clap!', 'Alkışlarız! Şak, şak!'),
+      c('eat', 'We eat lunch! Yum!', 'Öğle yemeği yeriz! Nefis!'),
+    ]),
+    sor('boya', 'What color should we draw with?', 'Hangi renkle çizelim?', [
+      c('green', "Green! Let's draw a tree!", 'Yeşil! Hadi bir ağaç çizelim!'),
+      c('red', "Red! Let's draw an apple!", 'Kırmızı! Hadi bir elma çizelim!'),
+      c('purple', "Purple! Let's draw a flower!", 'Mor! Hadi bir çiçek çizelim!'),
+    ]),
+  ],
+  son: sor('say', 'Can you count to three with me?', 'Benimle üçe kadar sayar mısın?', [
+    c('yes', 'One, two, three! Well done!', 'Bir, iki, üç! Aferin!'),
+    c('no', "Okay! Let's clap, then!", 'Tamam! O zaman alkışlayalım!'),
+  ]),
+};
+
+export const SOHBETLER: Readonly<Record<SohbetKarakteri, Sohbet>> = { polly: POLLY, mino: MINO, zipzip: ZIPZIP, lokum: LOKUM, kino: KINO, ceren: CEREN };
 
 /** Kayıt öneki: Polly'ninki ilk sürümde en/g-sh-…; öbür karakterlerin en/sh-<karakter>-… */
 const onEk = (k: Sohbet) => (k.karakter === 'polly' ? 'en/g-sh' : `en/sh-${k.karakter}`);
@@ -218,7 +284,7 @@ export function sohbetSesMetinleri(): SesMetni[] {
       s.cevaplar.forEach((cvp) => l.push(m(cevapSesi(k, s, cvp), cvp.en)));
     }
   }
-  // Kino'nun selamı (sohbeti yok; dokununca el sallar ve kendi sesiyle selam verir)
+  // Kino'nun selamı (sohbeti kayıtları gelene dek dokununca el sallar ve kendi sesiyle selam verir)
   l.push({ id: 'en/k-hi', kim: 'kino', dil: 'en', metin: "Hi! I'm Kino!", hece: 3 });
   return l;
 }

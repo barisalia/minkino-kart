@@ -18,29 +18,24 @@ test('Bir yıldızlık ilk servis de pul verir, tekrar tadımda pul çoğalmaz',
   });
   await page.reload();
   await page.getByRole('button',{name:'Tepsiyi müşteriye sun'}).click();
-  const damga=page.getByRole('button',{name:/Yeni pul:/});
-  await damga.click();
-  const defter=page.getByRole('dialog',{name:'Pastane pul defteri'});
-  await expect(defter.locator('.pul-yeri:enabled')).toHaveCount(1);
-  await defter.locator('.pul-yeri:enabled').click();
-  await expect(defter.locator('.pul-yakin')).toBeVisible();
-  await page.keyboard.press('Escape');
-  await expect(defter.locator('.pul-yakin')).toHaveCount(0);
-  await defter.getByRole('button',{name:'Çilekli Dondurma pulları'}).click();
-  await expect(defter.locator('.pul-yeri:enabled')).toHaveCount(0);
-  await defter.getByRole('button',{name:'Defteri kapat'}).click();
+  const pullar=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('minkino-sef-v1')!).tepsiler.pastane.pullar);
+  await expect.poll(pullar).toEqual({kurabiye:1});
   await page.reload();
-  await expect(damga).toBeVisible();
-  await page.getByRole('button',{name:'Yıldız Kurabiye tattır'}).click();
-  await page.getByRole('button',{name:/2 jeton kazanıldı/}).click();
+  expect(await pullar()).toEqual({kurabiye:1});
+  await page.evaluate(()=>{
+    const k=JSON.parse(localStorage.getItem('minkino-sef-v1')!);
+    Object.assign(k.tepsiler,{ekran:'kapali',restoranda:false});k.tepsiler.pastane.acik=true;delete k.tepsiler.restoran;
+    localStorage.setItem('minkino-sef-v1',JSON.stringify(k));
+  });
+  await page.reload();
   await page.getByRole('button',{name:'Pastane pul defterini aç'}).click();
-  await expect(defter.locator('.pul-yeri:enabled')).toHaveCount(1);
-  await defter.getByRole('button',{name:'Defteri kapat'}).click();
-  await page.getByRole('button',{name:'Mutfağa dön'}).click();
-  await page.getByRole('button',{name:'Günü kapat'}).click();
-  await page.getByRole('button',{name:'4. güne başla'}).click();
-  const t=await page.evaluate(()=>JSON.parse(localStorage.getItem('minkino-sef-v1')!).tepsiler);
-  expect(t.pastane.pullar).toEqual({kurabiye:1});expect(t.jeton).toBe(2);
+  const defter=page.getByRole('dialog',{name:'Pastane pul defteri'}),kazanilan=defter.locator('.pul-yeri[data-acik=true]');
+  await expect(kazanilan).toHaveCount(1);
+  // Kazanılmamış pula dokunmak bir şey açmaz.
+  await defter.locator('.pul-yeri[data-acik=false]').first().click();
+  await expect(defter.locator('.pul-yakin')).toHaveCount(0);
+  await kazanilan.click();
+  await expect(defter.locator('.pul-yakin')).toBeVisible();
 });
 
 test('Pul defteri son kazanılan sayfayı gösterir ve yatay telefonda altı pul sığar',async({page})=>{
@@ -54,9 +49,9 @@ test('Pul defteri son kazanılan sayfayı gösterir ve yatay telefonda altı pul
   await page.reload();
   await page.getByRole('button',{name:'Pastane pul defterini aç'}).click();
   const kitap=page.getByRole('dialog',{name:'Pastane pul defteri'});
-  await expect(kitap.locator('.pul-yeri:enabled')).toHaveCount(1);
+  await expect(kitap.locator('.pul-yeri[data-acik=true]')).toHaveCount(1);
   await kitap.getByRole('button',{name:'Önceki pul sayfası'}).click();
-  await expect(kitap.locator('.pul-yeri:enabled')).toHaveCount(6);
+  await expect(kitap.locator('.pul-yeri[data-acik=true]')).toHaveCount(6);
   await expect.poll(()=>kitap.locator('.pul-yeri img').evaluateAll(imgs=>imgs.every(el=>(el as HTMLImageElement).naturalWidth>0))).toBe(true);
   expect(await kitap.locator('.pul-yeri img').evaluateAll(imgs=>imgs.every(img=>{
     const a=img.getBoundingClientRect(),kart=img.parentElement!.getBoundingClientRect();

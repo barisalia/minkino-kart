@@ -1,5 +1,19 @@
 <!doctype html>
 <html lang="tr">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#cdeafa"><title>Ceren Öğretmen ile İngilizceye Merhaba · Minkino</title><link rel="icon" href="../favicon.svg"></head>
-<body><main id="ingilizce"></main><script type="module" src="./src/main.ts"></script></body>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover, user-scalable=no"><meta name="theme-color" content="#cdeafa"><title>Ceren Öğretmen ile İngilizceye Merhaba · Minkino</title><link rel="icon" href="../favicon.svg"><style>/* geçiş perdesi: oyun çizilene kadar beyaz değil menünün kremi; ilk ekran gelince açılır (src/ui/gecis.ts) */ html, body { background: #fff4dd; } #gecis-perde { position: fixed; inset: 0; z-index: 9999; background: #fff4dd; pointer-events: none; animation: gecis-emniyet 0.3s 8s forwards; } @keyframes gecis-emniyet { to { opacity: 0; visibility: hidden; } }</style>
+<link rel="preload" as="image" href="../assets/ingilizce/sahne-ana/ana-fon.webp" media="(orientation: landscape)">
+<style>
+  /* Yavaş açılışlarda sahne hazır olana kadar menü logosu. */
+  #gecis-perde::before {
+    content: ""; position: fixed; inset: 0; pointer-events: none;
+    background: url('../assets/uygulama/logo-minkino-asil.webp') center / min(46vw, 420px) auto no-repeat;
+    animation: ilk-logo .25s .55s ease-out both;
+  }
+  @keyframes ilk-logo { from { opacity: 0; } }
+</style>
+</head>
+<body><div id="gecis-perde" aria-hidden="true"></div><main id="ingilizce"></main><script type="module">
+      import { turkceSayfaAc } from '../src/dil/turkce-sayfa';
+      turkceSayfaAc(() => import('./src/main.ts'));
+    </script></body>
 </html>

@@ -7,11 +7,12 @@ import { h } from '../../../src/ui/dom';
 import { dugme, hareket, ipucuKur, kelimeResmi, kutla, salla, ziplat } from '../kit';
 import type { Soru } from '../plan';
 import { soru as soruMetni } from '../icerik';
+import { konusmaDuyulur } from '../ses';
 import { balonYaz, oyunDuzeni, soruBalonu, yasam, type AdimKurucu } from './ortak';
 
 export const bulKur: AdimKurucu<'bul' | 'tekrar'> = (b, a) => {
   const y = yasam();
-  let no = 0, kilit = true, yanlis = 0, soru: Soru = a.sorular[0];
+  let no = 0, kilit = true, yanlis = 0, resimli = false, soru: Soru = a.sorular[0];
   const { masa } = oyunDuzeni(b.alan, 'ing-bul', () => { if (!kilit) void y.soyle(`en/q-${soru.hedef.id}`); });
   const secenekler = h('div.ing-secenekler');
   masa.append(secenekler);
@@ -22,7 +23,10 @@ export const bulKur: AdimKurucu<'bul' | 'tekrar'> = (b, a) => {
   function kartlariKur() {
     soru = a.sorular[no];
     yanlis = 0; kilit = true;
+    secenekler.setAttribute('aria-busy', 'true');
+    resimli = !konusmaDuyulur();
     balonYaz(balon, soruMetni(soru.hedef));
+    if (resimli) balon.prepend(kelimeResmi(soru.hedef, 'ing-bul-ornek'));
     secenekler.dataset.adet = String(soru.secenekler.length);
     secenekler.replaceChildren(...soru.secenekler.map((w, i) => {
       const resimEl = kelimeResmi(w);
@@ -34,9 +38,12 @@ export const bulKur: AdimKurucu<'bul' | 'tekrar'> = (b, a) => {
   }
   async function soruGoster(giris?: string) {
     if (giris && !(await y.soyle(giris))) return;
-    if (!(await y.soyle(`en/q-${soru.hedef.id}`))) return;
+    // 26 Kasım (ilk 15 dakika ölçümü): kartlar soru başlarken dokunulabilir; çocuk "Where is the …" biterken beklemez, dokunuş
+    // soruyu keser (kutla / yanlışta yeni söz). Soru yavaş yüklense de kartlar kilitli kalmaz.
     kilit = false;
-    ipucuKur(() => (yanlis >= 2 ? secenekler.querySelector(`[data-kelime="${soru.hedef.id}"]`) : null), 5000);
+    secenekler.setAttribute('aria-busy', 'false');
+    ipucuKur(() => secenekler.querySelector(`[data-kelime="${soru.hedef.id}"]`), 5000, () => { yanlis ||= 1; });
+    await y.soyle(`en/q-${soru.hedef.id}`);
   }
 
   async function sec(id: string, d: HTMLButtonElement, resimEl: HTMLElement) {
@@ -48,14 +55,16 @@ export const bulKur: AdimKurucu<'bul' | 'tekrar'> = (b, a) => {
       salla(d);
       kilit = true;
       // dokunduğu resmin adını duyar, sonra soru yinelenir
-      if (!(await y.soyle(`en/w-${id}`, `en/q-${hedef.id}`))) return;
+      if (!(await y.soyle(`en/w-${id}`))) return;
       if (yanlis >= 2) secenekler.querySelector(`[data-kelime="${hedef.id}"]`)?.classList.add('ing-parla');
       kilit = false;
+      // soru yinelenirken kart açık: çocuk doğruyu hemen seçebilir (23 Aralık)
+      void y.soyle(`en/q-${hedef.id}`);
       return;
     }
     kilit = true;
     ipucuKur(undefined);
-    b.cevap(hedef.id, yanlis === 0);
+    if (yanlis || !resimli) b.cevap(hedef.id, yanlis === 0);
     d.classList.add('ing-dogru');
     secenekler.classList.add('ing-bitti');
     kutla(d);

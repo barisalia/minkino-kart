@@ -3,7 +3,9 @@ import { defineConfig } from '@playwright/test';
 
 // Bulut geliştirme ortamında önceden kurulu Chromium'u kullan
 const yerelChromium = '/opt/pw-browsers/chromium';
-const launchOptions = existsSync(yerelChromium) ? { executablePath: yerelChromium } : process.platform === 'win32' ? { channel: 'msedge' } : {};
+// Testlerde hiçbir ses hoparlöre çıkmaz (Barış çalışırken ses gelmesin)
+const sessiz = { args: ['--mute-audio'] };
+const launchOptions = existsSync(yerelChromium) ? { executablePath: yerelChromium, ...sessiz } : process.platform === 'win32' ? { channel: 'msedge', ...sessiz } : sessiz;
 
 export default defineConfig({
   testDir: 'tests/e2e',

@@ -9,16 +9,15 @@
 .kopek[data-model] .kafa{left:var(--bas-x,23%);top:var(--bas-y,11%);width:var(--bas-w,54%);height:var(--bas-h,56%)}
 .kopek[data-model] .govde{left:var(--beden-x,26%);top:var(--beden-y,49%);width:var(--beden-w,48%);height:var(--beden-h,43%)}
 .kopek[data-model] .kuyruk{left:var(--kuyruk-x,62%);top:var(--kuyruk-y,55%);width:var(--kuyruk-w,25%);height:var(--kuyruk-h,29%)}
+/* Kıvrık kuyruk kendi oranında durur; kökü sırta değer, kıvrımı gövdenin dışında açılır. */
+.kopek[data-model] .kuyruk:where(.kivrik){left:calc(var(--kuyruk-x,62%) + var(--kivrik-kay,6%));top:calc(var(--kuyruk-y,55%) + var(--kuyruk-h,29%) - var(--kuyruk-w,25%)*1.02 - 2%);height:calc(var(--kuyruk-w,25%)*1.02)}
 .kopek[data-model] .kulak.sarkik{top:var(--sarkik-y,24%);width:var(--sarkik-w,21%);height:var(--sarkik-h,33%)}
 .kopek[data-model] .kulak.sarkik.sol{left:var(--sarkik-x,12%)}.kopek[data-model] .kulak.sarkik.sag{right:var(--sarkik-r,var(--sarkik-x,12%))}
 .kopek[data-model] .kulak.dik{top:var(--dik-y,7%);width:var(--dik-w,22%);height:var(--dik-h,24%)}
 .kopek[data-model] .kulak.dik.sol{left:var(--dik-x,20%)}.kopek[data-model] .kulak.dik.sag{right:var(--dik-r,var(--dik-x,20%))}
-.kopek-zeytin .kulak.sarkik.sol,.kopek-pamuk .kulak.sarkik{z-index:0}
+.kopek-zeytin .kulak.sarkik.sol,.kopek-golge .kulak.sarkik.sol,.kopek-pamuk .kulak.sarkik{z-index:0}
+.kopek-tarcin{--kivrik-kay:-1%}.kopek-golge{--kivrik-kay:4%}
 .kopek.kopek-pamuk{--sarkik-x:18%;--sarkik-y:32%}
-.kopek-zeytin~.takili-papyon{left:46%;top:71%}
-.kopek-pamuk~.takili-papyon{top:65%}
-.kopek-golge~.takili-papyon{left:49%;top:52%;width:13%}
-.kopek-tarcin~.takili-papyon{top:66%}
 
 .kopek-zeytin { --agiz-x: .39; --agiz-y: .81; }
 .kopek-pamuk { --agiz-x: .42; --agiz-y: .76; }

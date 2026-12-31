@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { BOYA_EN_COK, boyaBolgesi, boyalariSadelestir, boyaCozunurlugu, BOYUT, sihirliBoya, tumAlanlar, type Cizgi } from '../../canlan/src/boya';
-import { puanla } from '../../canlan/src/puan';
+import { BOYA_EN_COK, boyaBolgesi, boyalariSadelestir, boyaCozunurlugu, BOYUT, cizgiMaskesi, poligonMaskesi, sihirliBoya, tasir, tumAlanlar, type Cizgi } from '../../canlan/src/boya';
+import { parcalaraBol, puanla } from '../../canlan/src/puan';
 import { daire, RESIMLER, resim, type Nokta } from '../../canlan/src/resimler';
 import { SUS } from '../../canlan/src/susler';
 
@@ -62,6 +62,30 @@ describe('Çiz Canlansın: boyama', () => {
       expect(b.length, r.id).toBe(renkli.length);
       for (const x of b) expect(alan(x.maske), `${r.id} ${x.parca}`).toBeGreaterThan(0.001);
     }
+  });
+
+  it('arkadaki çizgi öndeki parçayı bölmez: tekerlek ve kulak bütün boyanır', () => {
+    for (const [id, parca] of [['araba', 'teker1'], ['araba', 'teker2'], ['kopek', 'sol_kulak'], ['kopek', 'sag_kulak']]) {
+      const r = resim(id)!;
+      const n = r.cizgiler.map((x) => x.n);
+      const b = sihirliBoya(r, n.map((x) => cz(x)), BIR, BOYUT, parcalaraBol(r, n, BIR)).find((x) => x.parca === parca)!;
+      const sekil = poligonMaskesi(tumAlanlar(r).find(([p]) => p === parca)![1]);
+      // parçanın kendi konturunun altı sayılmaz
+      cizgiMaskesi(r.cizgiler.filter((x) => x.parca === parca).map((x) => cz(x.n)), 0.004).forEach((v, i) => { if (v) sekil[i] = 0; });
+      const boyali = sekil.reduce((a, v, i) => a + (v && b.maske[i] ? 1 : 0), 0);
+      expect(boyali / sekil.reduce((a, v) => a + v, 0), `${id} ${parca}`).toBeGreaterThan(0.93);
+    }
+  });
+
+  it('iki bıyığın arası gibi dar yerler boyasız kalmaz, göz beyaz kalır', () => {
+    const r = resim('kedi')!;
+    const n = r.cizgiler.map((x) => cz(x.n));
+    const b = sihirliBoya(r, n, BIR);
+    const cizgi = cizgiMaskesi(n, 0);
+    const dis = tasir(cizgi, 0.001, 0.001)!.maske;
+    const bos = dis.reduce((a, v, i) => a + (!v && !cizgi[i] && !b.some((x) => x.maske[i]) ? 1 : 0), 0) / dis.length;
+    expect(bos).toBeGreaterThan(0);
+    expect(bos).toBeLessThan(0.004);
   });
 
   it('her resmin süsü ve boya bilgisi var, süsler var olan parçalara bağlı', () => {

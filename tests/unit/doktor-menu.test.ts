@@ -58,7 +58,8 @@ describe('Minik Doktor: tamamen premium', () => {
 describe('Minik Doktor: giriş', () => {
   const giris = readFileSync('doktor/src/giris.ts', 'utf8');
   it('parametresiz açılış bekleme odası; reddedilen ilk örnek menüden açılmaz', () => {
-    expect(giris).toContain("const oyun = p.get('oyun') ?? (sahne ? null : 'klinik');");
+    expect(giris).toContain("const istenen = p.get('oyun') ?? (sahne ? null : 'klinik');");
+    expect(giris).toContain("const oyun = gizliOyun(istenen) ? 'klinik' : istenen;");   // gizli hastanın vakası adresle de açılmaz
     expect(giris).toContain("if (oyun === 'klinik')");
     expect(giris).not.toContain("p.get('oyun') === ");          // bütün dallar aynı değişkenden okur
   });

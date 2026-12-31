@@ -5,27 +5,19 @@
 .mk-tezgah{position:relative;display:grid;place-items:center;width:100%;height:100%}
 .mk-tezgah>.mk-stand{position:absolute;left:50%;bottom:0;translate:-50% 0;width:66%;height:28%;object-fit:fill;pointer-events:none}
 .mk-tezgah>.mk-kek{width:auto;height:84%;aspect-ratio:.98;align-self:start}
-.mk-hedef{position:absolute;z-index:2;translate:-50% -60%;width:27%;height:24%;min-height:32px;pointer-events:auto;touch-action:none;border:1.5px dashed #946740;border-radius:50%;background:#fff4d544}
-.mk-hedef[data-dolu=true]{background:transparent;border-color:transparent}
-.mk-elde{position:absolute;display:block;pointer-events:none;z-index:3;width:43%;height:40%;translate:-3% -118%}
-.mk-elde[hidden]{display:none}.mk-elde>img{width:100%;height:100%;object-fit:fill}
 .mk-kaynaklar{display:flex;gap:1.5cqh}
-.mk-kaynak,.mk-sil{display:grid;place-items:center;border:2px solid #412e30;background:var(--sef-kumanda-fonu, #fff5e3);border-radius:2.5cqh;box-shadow:0 .7cqh #ab8060;touch-action:none;padding:1.2cqh}
+.mk-kaynak{display:grid;grid-template:100%/100%;place-items:center;border:2px solid #412e30;background:var(--sef-kumanda-fonu, #fff5e3);border-radius:2.5cqh;box-shadow:0 .7cqh #ab8060;touch-action:none;padding:1.2cqh}
 .mk-kaynak{height:clamp(44px,14cqh,86px);width:clamp(48px,16cqh,100px)}
 .mk-kaynak img{width:100%;height:100%;object-fit:contain}
 .mk-kaynak[aria-pressed=true]{background:#bce9d3;border-color:#385d4f}
-.mk-sil{position:absolute;right:0;bottom:2%;width:clamp(40px,10cqh,72px);aspect-ratio:1;border-radius:50%;padding:1.8cqh}
-.mk-sil .ikon{width:100%;height:100%}
 .mk-fis{display:inline-flex;align-items:center;justify-content:center;gap:1%;height:70%;width:19cqh}
 .mk-fis>img{width:31%;height:75%;object-fit:contain}
-.mk-tasinan{position:fixed;width:clamp(30px,7vh,56px);height:auto;translate:-50% -50%;pointer-events:none;z-index:5000}
 .tatli-tezgahi[data-tatli=minik-kek]:is([data-adim="3"],[data-adim="4"]){background:#ffe0b1 url('../../assets/sef/kurabiye/tezgah.webp') center/cover}
 .tatli-tezgahi[data-tatli=minik-kek] .ta-fis>.mk-kek{width:11cqh;height:12cqh}
 .tatli-raf-istasyon>.mk-kek{position:absolute;width:65%;height:87%;right:0;bottom:0}
 .tatli-raf-istasyon .mk-kek>.mk-taban{position:absolute;left:0;top:29%;width:100%;height:71%}
 .tatli-raf-istasyon .mk-kek>.mk-meyve{width:21%;height:auto;bottom:auto;right:auto}
 .pastane-porsiyonu[data-kek-porsiyon=true] .tatli-susu{width:21%;left:51%;top:59%}
-.pastane-porsiyonu[data-fazla=true] .mk-taban{filter:brightness(.72)}
 .restoran-lokma.mk-lokma>.mk-kek{position:absolute;left:-50%;top:-50%;width:100%;height:100%}
 .restoran-lokma.mk-lokma .mk-taban{left:0;top:29%;width:100%;height:71%}
 .restoran-lokma.mk-lokma .mk-dekor{height:auto;object-position:center}
@@ -43,5 +35,3 @@
 .mk-lokma[data-lokma="0"] .mk-kek{clip-path:var(--mk-sol);translate:29% 0}
 .mk-lokma[data-lokma="1"] .mk-kek{clip-path:var(--mk-orta)}
 .mk-lokma[data-lokma="2"] .mk-kek{translate:-29% 0}
-.mk-lokma[data-fazla=true] .mk-taban{filter:brightness(.72)}
-.ta-fis>.mk-fis{border-left:2px dashed #bd956d;padding-left:1cqh}

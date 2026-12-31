@@ -46,11 +46,11 @@ test('Uygulama derlemesi: menüden Kino Ne Giysin? açılır (kış ücretsiz), 
   page.on('pageerror', (e) => sorunlar.push(`hata: ${String(e)}`));
   page.on('response', (r) => r.status() >= 400 && sorunlar.push(`${r.status()} ${r.url()}`));
   await page.goto(`http://localhost:${PORT}/index.html?test=1&uygulama=ios`);
-  const kart = page.locator('.ug-kart[data-oyun="giysin"]');
-  await expect(kart).toHaveAttribute('href', /giysin\/index\.html$/);
+  await page.getByRole('button', { name: 'Oyunlar', exact: true }).click();
+  const kart = page.locator('.ym-icerik[data-oyun="giysin"]');
   // ilk mevsim ücretsiz: kilit yok
-  await expect(kart.locator('.mk-kilit')).toHaveCount(0);
-  await kart.click();
+  await expect(kart).not.toHaveAttribute('data-kilitli', /.*/);
+  await kart.click({ force: true });
   await expect(page).toHaveURL(/giysin\/index\.html/);
   await expect(page.locator('.gy-ekran')).toHaveCount(1);
   await expect.poll(() => page.locator('.gy-ekran').getAttribute('data-adim'), { timeout: 20_000 }).toBe('perde');

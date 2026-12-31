@@ -1,0 +1,8 @@
+.gz-adet[data-kiyas="secili"]{background:#fff9dc}
+.gz-secim[data-kiyas]>.ikon{display:none}
+.gz-say-no{position:absolute;display:grid;place-items:center;right:-9%;bottom:-8%;background:#b6f8bd;border:var(--be-line);border-radius:50%;width:52%;aspect-ratio:1;line-height:1;color:#1b351b;font-size:clamp(12px,4cqh,26px)}
+.gz-secim[data-kiyas="bos"]>.gz-say-no{background:#ffd474;color:#572409}
+.gz-secim[data-kiyas="es"]{border-color:#247147;border-style:solid}
+.gz-secim[data-kiyas="bos"]{border-color:#9e4312}
+.gz-adet .gz-dizi img[data-kiyas]{outline:max(1.2px,.44cqh) solid #247147;border-radius:50%;background:#ceffc8}
+.gz-adet .gz-dizi img[data-kiyas="bos"]{outline: max(1.3px,.5cqh) dashed #9e4312;background:#ffd474}

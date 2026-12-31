@@ -22,7 +22,7 @@ export function odaMeraki(scene,species,bedKey,signal,chime,sleepFace){
  function schedule(delay){
   clearTimeout(timer);
   if((prop||tent)&&!signal.aborted&&!reduced.matches)timer=setTimeout(()=>{
-   if(document.hidden||scene.matches(':has(:active)')){schedule(3000);return;}
+   if(document.hidden||scene.matches(':has(:active)')||body.classList.contains('oksaniyor')){schedule(3000);return;}
    const target=nextTent?tent:prop||tent;
    nextTent=!!tent&&!nextTent;
    visit(target,false);

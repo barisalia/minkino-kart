@@ -26,7 +26,8 @@ export function tostKaydiniOku(eski:Partial<TostTaslak>|undefined):TostTaslak|un
   if(Number.isFinite(eski.gecen))t.gecen=Math.max(0,Math.min(9000,eski.gecen!));
   return t;
 }
-export function tostPisme(ms:number):TostKizarmasi{return ms<2500?'acik':ms<5100?'altin':ms<7600?'citir':'fazla';}
+export const tostEsikleri=[0,2500,5100,7600,8800] as const;
+export function tostPisme(ms:number):TostKizarmasi{return ms<tostEsikleri[1]?'acik':ms<tostEsikleri[2]?'altin':ms<tostEsikleri[3]?'citir':'fazla';}
 export function tostKalitesi(t:TostTaslak,fis:TostFisi):1|2|3{
   const hedef=tostFisleri[fis];
   const sapma=tostMalzemeleri.reduce((toplam,tur)=>{

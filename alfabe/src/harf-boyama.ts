@@ -5,9 +5,12 @@ import { kalemNo, murekkepler } from './kartlar';
 import { cerenSustur, cerenYuzu } from './konusma-dersi';
 import { oyunSesi } from './oyun-sesi';
 import { bosBekleyici } from './bos-bekle';
-import { An, azHareket, canlanmaCizimi, canlanmaKareleri, isikSac, kabaGore } from './canlanma';
+import { An, azHareket, canlanmaCizimi, canlanmaKareleri, kabaGore } from './canlanma';
 import { harfYuzuAcik, harfYuzuCizimi } from './h14-cizimler';
-import { IKON } from '../../src/ui/ikonlar';
+import { IKON } from './ikon';
+import fircaResmi from '../../assets/alfabe/kelime/firca.webp';
+import gokkusagiYayi from '../../assets/deney/maceralar/gokkusagi-yay.webp';
+import bulutResmi from '../../assets/canlan/sahne-sus/bulut-1.webp';
 import './harf-boyama.css';
 
 type Nokta = {x:number; y:number};
@@ -37,6 +40,19 @@ function uzaklikKaresi(p:Nokta, a:Nokta, b:Nokta) {
   return (p.x-a.x-oran*dx)**2+(p.y-a.y-oran*dy)**2;
 }
 
+/** Yüzün yeri (gözlerin ortası ve yüz karesinin boyu): gözler ve ağız harfin gövdesine en yakın yere. A gibi ortası delik harfte yüz çizgide durur. */
+export function yuzYeri(govde:Nokta[],r:{x:number;y:number;w:number;h:number;cx:number}){
+  // yuz-*.webp 360 × 360: göz bebekleri ortadan ±%20,8, gözler %28,9, ağız %69,4 yükseklikte. Göz arası gövdenin kalınlığı kadar (boyun ~%13'ü).
+  const boy=r.h*.36, yakin=(x:number,y:number)=>govde.reduce((e,n)=>Math.min(e,Math.hypot(n.x-x,n.y-y)),Infinity);
+  let yer={x:r.cx,y:r.y+r.h*.32,boy,puan:Infinity};
+  for(let i=0;i<=24;i++)for(const oy of [.2,.26,.32,.38,.44,.5,.56]){
+    const x=r.x+r.w*i/24,y=r.y+r.h*oy,ara=boy*.208;
+    const puan=yakin(x-ara,y)+yakin(x+ara,y)+yakin(x,y+boy*.405)*2+Math.abs(x-r.cx)*.12+Math.abs(oy-.32)*r.h*.25;
+    if(puan<yer.puan)yer={x,y,boy,puan};
+  }
+  return yer;
+}
+
 export function harfBoyamaKur(alan:HTMLElement, ders:{upper:string}, oku:(id:string,sonra?:()=>void)=>void, bitti:()=>void, renkNo=0):()=>void {
   const anahtar='minkino-harf-boyama-v1-'+ders.upper;
   const kayit=kaydiOku(anahtar);
@@ -45,30 +61,44 @@ export function harfBoyamaKur(alan:HTMLElement, ders:{upper:string}, oku:(id:str
   const maske='boy-harf-'+(++maskeNo);
   // Kalın boyama gövdesinin üstünde İ'nin noktası ve Ğ'nin yayı ayrı okunmalı.
   const yayMi=(i:number)=>ders.upper==='Ğ'&&i===1;
-  const yayYuksekligi=10;
+  const noktaMi=(i:number)=>yollar[i].includes('l0.1');
+  const cengelMi=(i:number)=>(ders.upper==='Ç'||ders.upper==='Ş')&&i===1;
+  /** İşaretin gövdeden yukarı kayması: kalın gövdeyle arası açık kalır (nokta da gövdeye yakışan boyda, 25 Aralık).
+   *  Çengel biraz aşağı iner: kalın ucu gövdenin içinden tümsek olup çıkmasın. */
+  const kayma=(i:number)=>yayMi(i)?10:noktaMi(i)?3:cengelMi(i)?-4:0;
   const izler=(fark:number, sinif:string)=>yollar.map((d,i)=>{
-    const kalinlik=yayMi(i)?5:d.includes('l0.1')?7:14;
-    return '<path class="'+sinif+'" d="'+d+'"'+(yayMi(i)?' transform="translate(0 -'+yayYuksekligi+')"':'')+' stroke-width="'+(kalinlik+fark)+'"/>';
+    const kalinlik=yayMi(i)?5:noktaMi(i)?10:cengelMi(i)?11:14;
+    return '<path class="'+sinif+'" d="'+d+'"'+(kayma(i)?' transform="translate(0 '+-kayma(i)+')"':'')+' stroke-width="'+(kalinlik+fark)+'"/>';
   }).join('');
   const ana=document.createElement('section');ana.className='boy';
   ana.style.setProperty('--boy-renk',renk);
-  ana.innerHTML='<div class="boy-ogretmen">'+cerenYuzu('boy-ceren')+'</div><div class="boy-kagit">'+
-    '<button class="boy-dinle at-ses" type="button" aria-label="Ceren’i yeniden dinle">'+IKON.hoparlor+'</button>'+
+  // boy-dikis: gövdenin altındaki ikinci kat; eğri parçalarının birleştiği yerde kontur saç teli gibi sızmasın.
+  ana.innerHTML='<div class="boy-ogretmen kursulu">'+cerenYuzu('boy-ceren')+'</div><div class="boy-kagit">'+
+    '<button class="boy-dinle at-ses" type="button" aria-label="Ceren Öğretmen’i yeniden dinle">'+IKON.hoparlor+'</button>'+
     '<svg class="boy-harf" viewBox="-5 -4 110 138" tabindex="0" role="button" aria-label="'+ders.upper+' harfinin içini boya. Klavyede boşluk veya Enter tuşuyla sıradaki bölgeyi boya.">'+
       '<defs><mask id="'+maske+'" maskUnits="userSpaceOnUse" x="-5" y="-4" width="110" height="138"><g fill="none" stroke="white" stroke-linecap="round" stroke-linejoin="round">'+izler(0,'boy-iz')+'</g></mask></defs>'+
       '<g fill="none" stroke-linecap="round" stroke-linejoin="round">'+
-      '<g stroke="#252823">'+izler(1.7,'boy-kontur')+'</g><g class="boy-ic" stroke="#fffdf6">'+izler(0,'boy-zemin')+'</g></g>'+
+      '<g stroke="#252823">'+izler(1.7,'boy-kontur')+'</g><g class="boy-ic" stroke="#fffdf6">'+izler(-2,'boy-dikis')+izler(0,'boy-zemin')+'</g></g>'+
       '<g class="boy-murekkep" mask="url(#'+maske+')" fill="none" stroke="'+renk+'" stroke-width="'+(2*firca)+'" stroke-linecap="round" stroke-linejoin="round"></g>'+
       '<circle class="boy-konum" r="4" fill="none" stroke="#a16a26" stroke-width="1" stroke-dasharray="2 1.5" pointer-events="none"/>'+
     '</svg><div class="boy-dolum" role="progressbar" aria-label="Boyanan harf" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div></div></section>';
   alan.replaceChildren(ana);
+  // Harf kâğıdı doldurur: pencere harfin kendi kenarına (nokta, yay, çengel ve kontur dahil) oturur. İzlerin koordinatı değişmez.
+  {
+    let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;
+    ana.querySelectorAll<SVGPathElement>('.boy-kontur').forEach((p,i)=>{
+      const b=p.getBBox(),pay=Number(p.getAttribute('stroke-width'))/2+1.5;
+      x0=Math.min(x0,b.x-pay);x1=Math.max(x1,b.x+b.width+pay);y0=Math.min(y0,b.y-kayma(i)-pay);y1=Math.max(y1,b.y-kayma(i)+b.height+pay);
+    });
+    if(x1>x0&&y1>y0)ana.querySelector('.boy-harf')!.setAttribute('viewBox',[x0,y0,x1-x0,y1-y0].map(n=>n.toFixed(1)).join(' '));
+  }
   const svg=ana.querySelector<SVGSVGElement>('.boy-harf')!, murekkep=ana.querySelector<SVGGElement>('.boy-murekkep')!;
   const konum=ana.querySelector<SVGCircleElement>('.boy-konum')!, dolum=ana.querySelector<HTMLElement>('.boy-dolum')!;
   const tekrar=ana.querySelector<HTMLButtonElement>('.boy-dinle')!;
   const gruplar=[...ana.querySelectorAll<SVGPathElement>('.boy-iz')].map((p,sira)=>{
     const uzunluk=p.getTotalLength(),adet=Math.max(1,Math.ceil(uzunluk/2.5));
     const noktalar:Ornek[]=Array.from({length:adet},(_,i)=>{
-      const n=p.getPointAtLength(uzunluk*(i+.5)/adet);return {x:n.x,y:n.y-(yayMi(sira)?yayYuksekligi:0),boyali:false};
+      const n=p.getPointAtLength(uzunluk*(i+.5)/adet);return {x:n.x,y:n.y-kayma(sira),boyali:false};
     });
     return {noktalar,islenen:0,mesafe:yayMi(sira)||adet===1?5:firca};
   });
@@ -117,87 +147,78 @@ export function harfBoyamaKur(alan:HTMLElement, ders:{upper:string}, oku:(id:str
     onceki=undefined;iz=undefined;komutlar='';
   }
   let bitisZamani=0;
-  // Damlalar boyanın renginden ayrı, parlak üç renk: harfin üstüne düşünce görünür.
-  const DAMLA_RENKLERI=['#f2736b','#f6d04d','#5bb5e0'];
+  // Bitiş çizimleri önden iner: yay ile bulutlar aynı anda açılsın.
+  for(const u of [gokkusagiYayi,bulutResmi])new Image().src=u;
   const an=new An();
-  // Bitiş anı (H7): üç boya damlası harfin üstüne düşüp yayılır, harf sevinçle zıplar, üstünde bir gökkuşağı açılır.
-  // Astra'nın çizimleri (boyama/boya-damlasi-0…2, gokkusagi-yayi) gelene kadar damlalar boyanın kendi rengiyle,
-  // gökkuşağı yıldızlardan bir yay olarak yaşanır. Süresini döndürür (az hareket ayarında 0).
+  // Damla beyaz çizilmiştir: siyah çizgisi kalır, içi çocuğun seçtiği renge boyanır.
+  let damlaKareleri=canlanmaKareleri('boyama/boya-damlasi',3);
+  void Promise.all(damlaKareleri.map(async src=>{
+    const i=new Image();i.src=src;await i.decode();
+    const c=document.createElement('canvas');c.width=i.naturalWidth;c.height=i.naturalHeight;
+    const g=c.getContext('2d')!;g.drawImage(i,0,0);
+    g.globalCompositeOperation='multiply';g.fillStyle=renk;g.fillRect(0,0,c.width,c.height);
+    g.globalCompositeOperation='destination-in';g.drawImage(i,0,0);
+    return c.toDataURL();
+  })).then(l=>{damlaKareleri=l;},()=>{});
+  // Bitiş anı (H7): harf sevinçle zıplar, arkasında çizilmiş gökkuşağı açılır. Boya damlası kareleri (boyama/boya-damlasi-0…2)
+  // gelince önce onlar harfin üstüne düşer. Süresini döndürür (az hareket ayarında 0).
   function bitisAni():number{
     if(azHareket())return 0;
     const kagit=ana.querySelector<HTMLElement>('.boy-kagit')!, r=kabaGore(kagit,svg.querySelector('.boy-ic')!);
-    const kareler=canlanmaKareleri('boyama/boya-damlasi',3);
-    const yerler=[[.3,.3],[.55,.55],[.74,.78]].map(([x,y])=>({x:r.x+r.w*x,y:r.y+r.h*y}));
+    const kareler=damlaKareleri, bekle=kareler.length?880:120;
+    const yerler=kareler.length?[[.3,.3],[.55,.55],[.74,.78]].map(([x,y])=>({x:r.x+r.w*x,y:r.y+r.h*y})):[];
     for(const [i,yer] of yerler.entries())an.sonra(i*180,()=>{
-      const boy=kareler.length?Math.max(54,r.w*.3):Math.max(22,r.w*.12);
-      const damla=an.ekle(kagit,document.createElement(kareler.length?'img':'i'));
-      damla.className=kareler.length?'cn-kare boy-damla-astra':'boy-damla';damla.style.setProperty('--damla',DAMLA_RENKLERI[i]);damla.setAttribute('aria-hidden','true');
-      if(damla instanceof HTMLImageElement){damla.src=kareler[0];damla.alt='';damla.draggable=false;}
+      const boy=Math.max(54,r.w*.3), damla=an.ekle(kagit,document.createElement('img'));
+      damla.className='cn-kare boy-damla-astra';damla.setAttribute('aria-hidden','true');damla.src=kareler[0];damla.alt='';damla.draggable=false;
       Object.assign(damla.style,{left:yer.x-boy/2+'px',top:yer.y-boy/2+'px',width:boy+'px',height:boy+'px'});
       const dus=-Math.min(r.h*.55,yer.y+boy);
       an.hareket(damla,[{transform:'translateY('+dus+'px) scale(.8,1.15)',opacity:0},{transform:'translateY('+dus*.7+'px) scale(.8,1.15)',opacity:1,offset:.2},
         {transform:'translateY(0) scale(.9,1.1)',opacity:1}],{duration:300,easing:'cubic-bezier(.5,0,.9,.6)',fill:'forwards'}).finished.then(()=>{
         oyunSesi('damla');
-        if(damla instanceof HTMLImageElement){
-          // Çarpma ve yayılma kareleri; sonra boya kağıda karışıp söner.
-          damla.src=kareler[1];an.sonra(110,()=>{damla.src=kareler[2];});
-          an.hareket(damla,[{transform:'scale(1)',opacity:1},{transform:'scale(1.08)',opacity:1,offset:.6},{transform:'scale(1.12)',opacity:0}],
-            {duration:620,easing:'ease-out',fill:'forwards'}).finished.then(()=>an.kaldir(damla),()=>{});
-          return;
-        }
-        an.hareket(damla,[{transform:'scale(.9,1.1)',opacity:1},{transform:'scale(2.1,.45)',opacity:.85,offset:.45},{transform:'scale(2.6,.3)',opacity:0}],
-          {duration:320,easing:'ease-out',fill:'forwards'}).finished.then(()=>an.kaldir(damla),()=>{});
-        for(let n=0;n<6;n++){
-          const sicra=an.ekle(kagit,document.createElement('i'));sicra.className='boy-damla boy-sicrama';sicra.style.setProperty('--damla',DAMLA_RENKLERI[i]);sicra.setAttribute('aria-hidden','true');
-          const b=boy*(.32+(n%3)*.1),aci=Math.PI*(1.05+n*.18),u=boy*(1.3+(n%2)*.6);
-          Object.assign(sicra.style,{left:yer.x-b/2+'px',top:yer.y-b/2+'px',width:b+'px',height:b+'px'});
-          an.hareket(sicra,[{transform:'translate(0,0) scale(.6)',opacity:1},{transform:'translate('+Math.cos(aci)*u+'px,'+(Math.sin(aci)*u*.8)+'px) scale(1)',opacity:1,offset:.55},
-            {transform:'translate('+Math.cos(aci)*u*1.15+'px,'+(Math.sin(aci)*u*.8+boy*.6)+'px) scale(.5)',opacity:0}],{duration:420,easing:'ease-out',fill:'forwards'})
-            .finished.then(()=>an.kaldir(sicra),()=>{});
-        }
+        // Çarpma ve yayılma kareleri; sonra boya kağıda karışıp söner.
+        damla.src=kareler[1];an.sonra(110,()=>{damla.src=kareler[2];});
+        an.hareket(damla,[{transform:'scale(1)',opacity:1},{transform:'scale(1.08)',opacity:1,offset:.6},{transform:'scale(1.12)',opacity:0}],
+          {duration:620,easing:'ease-out',fill:'forwards'}).finished.then(()=>an.kaldir(damla),()=>{});
       },()=>{});
     });
-    // Damlalar düşünce harf zıplar, üstünde gökkuşağı açılır.
-    an.sonra(880,()=>{
+    an.sonra(bekle,()=>{
+      // Kâğıdı dolduran harf yayın önünde biraz küçülür (pencere büyür, taban yerinde kalır): yay ile bulutlara yer açılır.
+      const vb=svg.viewBox.baseVal,ilk={x:vb.x,y:vb.y,w:vb.width,h:vb.height};
+      const yaz=(k:number)=>svg.setAttribute('viewBox',[ilk.x+ilk.w/2-ilk.w/k/2,ilk.y+ilk.h-ilk.h/k,ilk.w/k,ilk.h/k].map(n=>n.toFixed(2)).join(' '));
+      const w=Math.min(r.h*1.8,(kagit.clientWidth-16)/1.07),h=w*720/1400,kucuk=Math.min(.82,w*.56/r.w);
+      yaz(kucuk);const son=kabaGore(kagit,svg.querySelector('.boy-ic')!);yaz(1);
+      const bas=performance.now(),kare=(t:number)=>{
+        if(kapali)return;
+        const o=Math.min(1,Math.max(0,(t-bas)/420));yaz(1+(kucuk-1)*(1-(1-o)**3));if(o<1)requestAnimationFrame(kare);
+      };
+      requestAnimationFrame(kare);
       an.hareket(svg,[{transform:'none'},{transform:'translateY(-3%) scale(1.05)',offset:.4},{transform:'translateY(.6%) scale(.99,1.01)',offset:.75},{transform:'none'}],
         {duration:460,easing:'ease-out'});
       oyunSesi('parilti');
-      const cizim=canlanmaCizimi('boyama/gokkusagi-yayi');
-      if(cizim){
-        const w=Math.min(r.w*1.25,kagit.clientWidth-16),h=w*3/8,img=an.ekle(kagit,document.createElement('img'));
-        img.className='boy-gokkusagi';img.src=cizim;img.alt='';img.draggable=false;
-        Object.assign(img.style,{left:r.cx-w/2+'px',top:Math.max(4,r.y-h*.62)+'px',width:w+'px',height:h+'px'});
-        an.hareket(img,[{clipPath:'inset(0 100% 0 0)',opacity:.4},{clipPath:'inset(0 0 0 0)',opacity:1}],{duration:620,easing:'ease-out',fill:'forwards'});
-        return;
+      // Yayın iki ayağı harfin tabanı hizasında birer buluta oturur (bulut-1, 600 × 300); hepsi harfin arkasındadır.
+      const img=an.ekle(kagit,document.createElement('img')),sol=son.cx-w/2,ust=Math.max(4,son.y+son.h-w*.04-h);
+      img.className='boy-gokkusagi';img.src=canlanmaCizimi('boyama/gokkusagi-yayi')??gokkusagiYayi;img.alt='';img.draggable=false;
+      Object.assign(img.style,{left:sol+'px',top:ust+'px',width:w+'px',height:h+'px'});
+      for(const [i,orta] of [.135,.865].entries()){
+        const bulut=an.ekle(kagit,document.createElement('img')),en=w*.34;
+        bulut.className='boy-gok-bulut';bulut.src=bulutResmi;bulut.alt='';bulut.draggable=false;bulut.setAttribute('aria-hidden','true');
+        Object.assign(bulut.style,{left:sol+w*orta-en/2+'px',top:ust+h-w*.11+'px',width:en+'px',height:en/2+'px',opacity:'0'});
+        an.hareket(bulut,[{transform:'scale(.3)',opacity:0},{transform:'scale(1.08)',opacity:1,offset:.65},{transform:'none',opacity:1}],{duration:320,delay:i*430,easing:'ease-out',fill:'forwards'});
       }
-      const renkler=['#f2736b','#f7a34b','#f6d04d','#7cc970','#5bb5e0','#8f7be0','#e07bbf'];
-      const boy=Math.max(20,r.w*.11),merkez={x:r.cx,y:r.y+r.h*.2},yayX=Math.min(r.w*.7,kagit.clientWidth*.46),yayY=Math.max(boy,Math.min(yayX*.75,merkez.y-boy/2-6));
-      renkler.forEach((renk,n)=>{
-        const aci=Math.PI*(1.06+n*.88/(renkler.length-1));
-        const x=merkez.x+Math.cos(aci)*yayX,y=merkez.y+Math.sin(aci)*yayY;
-        an.sonra(n*65,()=>isikSac(an,kagit,x,y,{adet:2,uzaklik:boy*.7,boy:boy*.55,renk,sure:900}));
-        an.sonra(n*65,()=>{
-          const yildiz=an.ekle(kagit,document.createElement('i'));yildiz.className='cn-isik boy-yay-yildizi';yildiz.setAttribute('aria-hidden','true');
-          yildiz.innerHTML=IKON.yildiz;yildiz.style.color=renk;
-          Object.assign(yildiz.style,{left:x-boy/2+'px',top:y-boy/2+'px',width:boy+'px',height:boy+'px'});
-          an.hareket(yildiz,[{transform:'scale(.2) rotate(-40deg)',opacity:0},{transform:'scale(1.2) rotate(8deg)',opacity:1,offset:.25},
-            {transform:'scale(1) rotate(0)',opacity:1,offset:.8},{transform:'scale(.9)',opacity:0}],{duration:1150,easing:'ease-out',fill:'forwards'})
-            .finished.then(()=>an.kaldir(yildiz),()=>{});
-        });
-      });
+      an.hareket(img,[{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0 0 0)'}],{duration:620,easing:'ease-out',fill:'forwards'});
     });
-    return 1750;
+    return bekle+870;
   }
-  // Fırça (H7): Astra'nın fırçası gelince boyarken parmağı izler; ucu (tuvalde x 90, y 410) parmağın altında durur.
-  const fircaSrc=canlanmaCizimi('boyama/firca');
+  // Fırça (H7): boyarken parmağı izler. Kendi çizimi gelene kadar kelime kartının fırçası, aynalı: ucu parmakta, sapı sağ altta.
+  const fircaOzel=canlanmaCizimi('boyama/firca'),fircaSrc=fircaOzel??fircaResmi,[ucX,ucY]=fircaOzel?[90/500,410/500]:[.16,.08];
   let fircaEl:HTMLImageElement|undefined;
   function fircayiTasi(e:PointerEvent){
-    if(!fircaSrc||bittiMi||azHareket()||parmak!==e.pointerId)return;
+    if(bittiMi||azHareket()||parmak!==e.pointerId)return;
     const kagit=ana.querySelector<HTMLElement>('.boy-kagit')!,k=kagit.getBoundingClientRect();
-    if(!fircaEl){fircaEl=an.ekle(kagit,document.createElement('img'));fircaEl.className='boy-firca';fircaEl.src=fircaSrc;fircaEl.alt='';fircaEl.draggable=false;}
+    if(!fircaEl){fircaEl=an.ekle(kagit,document.createElement('img'));fircaEl.className='boy-firca'+(fircaOzel?'':' boy-firca-aynali');fircaEl.src=fircaSrc;fircaEl.alt='';fircaEl.draggable=false;}
     const boy=Math.max(64,Math.min(kagit.clientHeight*.3,150));
     fircaEl.classList.remove('boy-firca-gitti');
-    Object.assign(fircaEl.style,{width:boy+'px',height:boy+'px',left:e.clientX-k.left-boy*90/500+'px',top:e.clientY-k.top-boy*410/500+'px'});
+    Object.assign(fircaEl.style,{width:boy+'px',height:boy+'px',left:e.clientX-k.left-boy*ucX+'px',top:e.clientY-k.top-boy*ucY+'px'});
   }
   const fircayiSakla=()=>fircaEl?.classList.add('boy-firca-gitti');
   function ilerle(){if(!kapali&&!gecildi&&bittiMi){gecildi=true;dersKaydiniYaz(anahtar,null);bitti();}}
@@ -207,20 +228,22 @@ export function harfBoyamaKur(alan:HTMLElement, ders:{upper:string}, oku:(id:str
   function harfiUyandir(){
     if(kapali)return;
     const kagit=ana.querySelector<HTMLElement>('.boy-kagit')!, r=kabaGore(kagit,svg.querySelector('.boy-ic')!);
-    const gozW=Math.min(r.w*1.1,r.h*.6), agizW=gozW*.46;
-    const yuz=(ad:Parameters<typeof harfYuzuCizimi>[0],sinif:string,w:number,h:number,y:number)=>{
-      const img=an.ekle(kagit,document.createElement('img'));img.className='boy-yuz '+sinif;img.src=harfYuzuCizimi(ad);img.alt='';img.draggable=false;img.setAttribute('aria-hidden','true');
-      Object.assign(img.style,{left:r.cx-w/2+'px',top:y-h/2+'px',width:w+'px',height:h+'px'});return img;
-    };
-    const goz=yuz('goz-acik','boy-goz',gozW,gozW*2/3,r.y+r.h*.32), agiz=yuz('agiz-gulen','boy-agiz',agizW,agizW*.75,r.y+r.h*.52);
+    // Yüz harfin boyanan gövdesine oturur: K, C, L gibi harflerde kutunun ortası boştur, göz ve ağız boşta kalıyordu.
+    const kagitK=kagit.getBoundingClientRect(),m=svg.getScreenCTM();
+    const govde=m?gruplar.flatMap(g=>g.noktalar.map(n=>{const q=new DOMPoint(n.x,n.y).matrixTransform(m);return {x:q.x-kagitK.left,y:q.y-kagitK.top};})):[];
+    const yer=yuzYeri(govde,r),yuz=an.ekle(kagit,document.createElement('img'));
+    yuz.className='boy-yuz';yuz.src=harfYuzuCizimi('yuz-acik');yuz.alt='';yuz.draggable=false;yuz.setAttribute('aria-hidden','true');
+    Object.assign(yuz.style,{left:yer.x-yer.boy/2+'px',top:yer.y-yer.boy*.289+'px',width:yer.boy+'px',height:yer.boy+'px'});
     ana.classList.add('boy-uyandi');
-    const kirp=()=>{if(kapali)return;goz.src=harfYuzuCizimi('goz-kirpik');an.sonra(150,()=>{goz.src=harfYuzuCizimi('goz-acik');an.sonra(2300,kirp);});};
+    let seviniyor=0;
+    const yap=(ad:Parameters<typeof harfYuzuCizimi>[0])=>{yuz.src=harfYuzuCizimi(ad);};
+    const kirp=()=>{if(kapali)return;if(!seviniyor){yap('yuz-kirpik');an.sonra(150,()=>{if(!seviniyor)yap('yuz-acik');});}an.sonra(2450,kirp);};
     an.sonra(900,kirp);
     kagit.addEventListener('pointerdown',()=>{
       if(kapali||gecildi)return;
-      agiz.src=harfYuzuCizimi('agiz-acik');an.sonra(420,()=>{agiz.src=harfYuzuCizimi('agiz-gulen');});
+      const sira=++seviniyor;yap('yuz-sevinc');an.sonra(700,()=>{if(sira===seviniyor){seviniyor=0;yap('yuz-acik');}});
       oyunSesi('parilti');
-      for(const el of [svg,goz,agiz])an.hareket(el,[{transform:'none'},{transform:'translateY(-6%) scale(1.06)',offset:.4},{transform:'none'}],{duration:420,easing:'ease-out'});
+      for(const el of [svg,yuz])an.hareket(el,[{transform:'none'},{transform:'translateY(-6%) scale(1.06)',offset:.4},{transform:'none'}],{duration:420,easing:'ease-out'});
     });
     oku('boya-uyandi',()=>{bitisZamani=window.setTimeout(ilerle,2600);});
   }
@@ -299,12 +322,17 @@ export function harfBoyamaKur(alan:HTMLElement, ders:{upper:string}, oku:(id:str
     if(bittiMi||kapali||parmak!==null)return;
     ana.classList.remove('boy-hatirlat');void ana.offsetWidth;ana.classList.add('boy-hatirlat');
     yonerge();
+  },undefined,()=>{
+    if(bittiMi||kapali||parmak!==null)return;
+    ana.classList.remove('boy-hatirlat');void ana.offsetWidth;ana.classList.add('boy-hatirlat');
+    return {nereden:konum};
   });
   function yonerge(){
     if(bittiMi)return;
     bos.dur();sonIpucu=-1;
     if(ana.classList.contains('boy-isaret')){isaretIpucu(true);bos.kur();}
-    else oku('boya-basla',()=>{if(!bittiMi&&!kapali&&parmak===null)bos.kur();});
+    // Başlanacak yer Ceren konuşurken de görünür (ilk 3 saniye); çocuk dokununca söner.
+    else{if(!azHareket())ana.classList.add('boy-hatirlat');oku('boya-basla',()=>{if(!bittiMi&&!kapali&&parmak===null)bos.kur();});}
   }
   tekrar.onclick=yonerge;
   if(kayit&&kayit.alan.length===toplam){

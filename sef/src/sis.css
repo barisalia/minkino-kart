@@ -20,7 +20,6 @@
   display: flex; align-items: center; justify-content: center; min-height: 44px; height: 10cqh; gap: .7cqh;
   padding: .55cqh 1.4cqh; border: max(1.5px,.32cqh) solid var(--kenar); border-radius: 2.4cqh; background: var(--sef-kumanda-fonu, var(--krem)); box-shadow: 0 .5cqh #98734f;
 }
-.sk-fis-yemek { height: 100%; width: 9.5cqh; padding-right: 1.2cqh; border-right: .25cqh dashed #c6a377; }
 .sk-fis-goz { position: relative; display: grid; place-items: center; width: 6.3cqh; height: 6.3cqh; padding: .4cqh; border-radius: 1.3cqh; }
 .sk-fis-goz img { width: 100%; height: 100%; }
 .sk-fis-goz[data-sira="true"] { outline: .34cqh solid #43815c; background: #c8ecc2; }
@@ -30,7 +29,7 @@
 .sis-oyunu :is(.sk-dugme,.sk-fis,.sk-sebze,.sk-tabak-sec,.sk-sos-kabi):active { scale: .95; }
 .sk-cubuklu { position: relative; width: 100%; height: 100%; display: block; pointer-events: none; }
 .sk-cubuklu .sk-cubuk { position: absolute; width: 98%; height: 5.6%; top: 47.2%; left: 1%; object-fit: fill; }
-.sk-dilim, .sk-siradaki { position: absolute; width: 17.8%; height: 93%; top: 49%; transform: translate(-50%,-50%); }
+.sk-dilim { position: absolute; width: 17.8%; height: 93%; top: 49%; transform: translate(-50%,-50%); }
 .sk-sos-izi { position: absolute; left: 15%; top: 35%; width: 63%; height: 28%; }
 .sk-cubuklu .sk-sos-izi { object-fit: fill; }
 .sk-elde { z-index: 9 !important; }
@@ -43,11 +42,7 @@
 .sk-islak { position: absolute; left: 18%; top: 29%; width: 62%; height: 35%; transform: rotate(-5deg); }
 .sk-su-izi { position: absolute; left: 71%; top: 13%; height: 15%; width: 8%; animation: sk-suya 1.4s ease-in-out infinite; }
 .sk-dalga .sk-islak { animation: sk-yuz 1.25s ease-in-out infinite; }
-.sk-kuru-yer { position: absolute; top: 55%; left: 66%; width: 19%; height: 17%; border: .45cqh dashed #866a46; border-radius: 3cqh; display: grid; place-items: center; color: #785c3c; }
-.sk-kuru-yer svg { width: 6cqh; height: 6cqh; }
 .sk-tut { position: absolute; left: 17%; top: 37%; width: 66%; height: 27%; transform: rotate(-3deg); }
-.sk-siradaki { display: grid; place-items: center; border: .35cqh dashed #764c32; border-radius: 24%; background: #fff2ca80; }
-.sk-siradaki img { width: 81%; height: 81%; opacity: .36; }
 .sk-cubuklu .sk-lokma-cikar{pointer-events:auto;touch-action:none;cursor:grab}
 .sk-cubuklu .sk-lokma-cikar:active{cursor:grabbing}
 .sk-sebzeler, .sk-soslar, .sk-tabaklar {
@@ -60,7 +55,6 @@
 }
 .sk-sebze > img, .sk-sos-kabi > img, .sk-tabak-sec > img { position: absolute; inset: 9% 8%; height: 82%; width: 84%; }
 .sk-mangal-hedef { position: absolute; left: 21%; top: 34%; width: 60%; height: 41%; border-radius: 5cqh; }
-.sk-mangal-hedef.sk-yakin { outline: .65cqh dashed #bce6a6; }
 /* Döndürülmüş şiş, tahtayla birlikte ekranın altından 4–8 px taşıyordu: ikisi de biraz yukarıda. */
 .sk-al-ver { position: absolute; left: 22%; bottom: 1.5%; width: 55%; height: 26%; }
 .sk-mangal-sis { position: absolute; left: 23%; width: 54%; height: 23%; transform: rotate(-4deg); }
@@ -77,7 +71,6 @@
 .sk-sogut { position: absolute; bottom: 2.5%; right: 11%; width: 27%; height: 21%; }
 .sk-masa { position: absolute; bottom: 3%; left: 13%; width: 22%; height: 20%; transform: rotate(4deg); }
 .sk-masa .sk-masa-eldiven { position: absolute; width: 29%; height: 55%; top: 48%; left: 9%; transform: rotate(-28deg); }
-.sk-sos-altlik { position: absolute; left: 17%; top: 49%; width: 66%; height: 36%; }
 .sk-sos-sis { position: absolute; left: 22%; top: 55%; width: 59%; height: 22%; transform: rotate(-3deg); }
 .sk-soslar { left: 21%; right: 21%; bottom: 2%; height: 15%; }
 .sis-oyunu :is(.sk-sos-kabi,.sk-tabak-sec)[aria-pressed="true"] { background: #c4ebae; border-color: #315e41; box-shadow: 0 .55cqh #6d9268; }
@@ -97,7 +90,7 @@
 @keyframes sk-buhar { 0% {translate:0 1cqh;opacity:0;} 28% {opacity:.94;} 100% {translate:.5cqh -3cqh;opacity:0;} }
 @media (prefers-reduced-motion: reduce) { .sis-oyunu *, .sis-oyunu *::before, .sis-oyunu *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; } }
 @container (max-aspect-ratio: 6/5) {
-  .sk-fis-goz { width: 6cqw; height: 6cqw; } .sk-fis-yemek { width: 8cqw; }
+  .sk-fis-goz { width: 6cqw; height: 6cqw; }
   .sk-ust { left: 2%; right: 2%; } .sis-oyunu .sk-fis { height: 8cqw; }
   .sk-dugme svg { min-width: 20px; min-height: 20px; }
   .sk-sebzeler { left: 3%; right: 3%; height: 14%; bottom: 12%; }.sk-tut { left: 8%; width: 84%; }
@@ -115,3 +108,25 @@
 .sk-buhar.sk-duman i{background:#796d67}
 
 .sk-yeniden-izgara{position:absolute;left:3%;bottom:17%;width:10cqh;height:10cqh;min-width:44px;min-height:44px}.sk-yeniden-izgara img{width:90%;height:90%;object-fit:contain}
+
+/* 14 Aralık: kutusuz malzemeler, adım başına tek hedef. */
+.sis-oyunu [hidden]{display:none!important}
+.sk-fis .misafir{height:100%;width:auto}
+.sis-oyunu .sk-sebze,.sis-oyunu .sk-sos-kabi,.sis-oyunu .sk-tabak-sec{border:0;background:none;box-shadow:none}
+.sk-sebzeler{left:8%;right:8%;bottom:5%;height:24%}
+.sk-sebze>img,.sk-sos-kabi>img,.sk-tabak-sec>img{inset:0;width:100%;height:100%}
+.sk-soslar{left:24%;right:24%;top:20%;bottom:auto;height:24%}
+.sk-tabaklar{left:24%;right:24%;top:20%;bottom:auto;height:21%}
+.sk-fis-goz i{border:0;background:none;width:3.4cqh;height:3.4cqh}
+
+/* 23 Aralık: malzemeler tahtanın ön kenarına binmez. Sos da şişin dizildiği tahtada sürülür; kâseler ve tabaklar gökyüzünde durmaz.
+ * Tabak ile şiş telefonda da aynı oranda kalsın diye enleri boya bağlıdır. */
+.sk-sebzeler{bottom:12%}
+.sk-mangal-hedef.sk-yakin~.sk-mangal-sis{filter:var(--hedef-hatti)}
+.sk-soslar,.sk-tabaklar{top:auto;bottom:12%;height:23%}
+.sk-sos-sis{left:17%;top:37%;width:66%;height:27%}
+.sk-tabaklar{bottom:7.5%;height:17%}
+.sis-oyunu>.sk-govde>.sk-son-tabak{--en:min(60%,92cqh);left:calc(50% - var(--en)/2);top:46.5%;width:var(--en);height:29.5%;object-fit:fill}
+.sk-son-sis{--en:min(48%,74cqh);left:calc(50.5% - var(--en)/2);top:51%;width:var(--en);height:19%}
+.sk-pecete{top:54%}
+

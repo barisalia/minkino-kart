@@ -1,0 +1,54 @@
+/* Obur'u Besle (23 Aralık 2026): pano mutfaktır. Obur masanın arkasında, ortada; kartlar önünde, masanın üstünde.
+   --ust: masanın arka kenarının panodaki yeri. Obur'un hareketi yalnız dört pozun değişmesi, yer değiştirmesi ve bakışıdır. */
+.ing-besle .ing-masa{container-type:size;--ust:47.4cqh}
+.ing-mutfak{position:absolute;inset:calc(-2.2% + var(--cizgi) - 1px) calc(-1.6% + var(--cizgi) - 1px);border-radius:calc(2.4*var(--u) - var(--cizgi) + 1px);overflow:hidden;z-index:0}
+.ing-mutfak-fon{position:absolute;left:50%;translate:-50% 0;top:0;height:104.4cqh;width:auto;aspect-ratio:1672/941;max-width:none;pointer-events:none;user-select:none}
+/* aynı çizimin yalnız masası, Obur'un önünde (köşeler çizimin yüzdesi) */
+.ing-mutfak-masa{clip-path:polygon(15.6% 47.6%,84.4% 47.6%,95.3% 81.8%,97.5% 91.6%,97.5% 100%,2.6% 100%,2.6% 91.6%,4.8% 81.8%);z-index:3}
+.ing-obur{position:absolute;left:0;right:0;top:0;height:calc(1.044*var(--ust));container-type:size;pointer-events:none;z-index:2;--on:1;--tek:128cqh;--masa:84cqw}
+/* sıra masanın arka kenarından (--masa) geniş olmaz, yoksa yandakilerin ayağı görünür */
+.ing-obur:not([data-adet="1"]){--tek:min(94cqh,var(--masa)/(.9*var(--on) - .16))}
+.ing-obur:is([data-adet="5"],[data-adet="6"],[data-adet="7"],[data-adet="8"],[data-adet="9"],[data-adet="10"],[data-adet="11"],[data-adet="12"]){--tek:min(90cqh,var(--masa)/(.9*var(--on) + .29))}
+.ing-obur-cok{position:absolute;inset:0}
+.ing-obur-bir{position:absolute;width:var(--tek);aspect-ratio:1;left:calc(50% - .5*var(--tek) + .9*var(--x,0)*var(--tek));bottom:calc(-.24*var(--tek))}
+/* iki sıra: arkadakilerin ayakları da masanın arkasında kalır, öndekiler başları görünsün diye biraz daha aşağıdadır */
+.ing-obur-cok:has(.ing-arka) .ing-obur-bir{bottom:calc(-.38*var(--tek))}
+.ing-obur-cok .ing-obur-bir.ing-arka{bottom:calc(-.17*var(--tek));scale:.94;transform-origin:50% 93%}
+.ing-obur-bir img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;visibility:hidden}
+.ing-obur-bir[data-poz=ac] [data-poz=ac],.ing-obur-bir[data-poz=bekle] [data-poz=bekle],.ing-obur-bir[data-poz=eksi] [data-poz=eksi],.ing-obur-bir[data-poz=tok] [data-poz=tok]{visibility:visible}
+/* göz bebeği göz akının içinde gezer, dışına taşmaz (göz akı 15 × 18, bebek 10) */
+.ing-obur-bir .ing-obur-bebek{inset:auto;width:10%;height:10%;top:24.2%;left:35.7%;translate:calc(var(--bx,0)*22%) calc(var(--by,0)*34%);transition:translate .12s ease-out}
+.ing-obur-bir .ing-obur-bebek[data-goz="1"]{left:54.4%}
+.ing-obur-bir:is([data-poz=ac],[data-poz=bekle]) .ing-obur-bebek{visibility:visible}
+/* çoğalma: yeni Oburlar ortadakinin arkasından çıkıp yan yana yerlerine geçer */
+.ing-obur-bir.ing-gelen{animation:ing-obur-ayril .42s cubic-bezier(.3,.9,.4,1) calc(var(--n)*110ms) backwards}
+@keyframes ing-obur-ayril{from{translate:calc(-.9*var(--x,0)*var(--tek)) 0}}
+.ing-obur-agiz{position:absolute;left:calc(50% - .16*128cqh);top:44%;width:calc(.32*128cqh);aspect-ratio:1}
+.ing-obur-agiz img{width:100%;height:100%;object-fit:contain;opacity:0}
+
+/* söz balonu solda, duvarın önünde; toplama sözü iki satır olur, Obur'un yüzüne girmez */
+.ing-besle .ing-soru{position:absolute;left:0;top:0;z-index:4;margin:0 0 0 calc(.6*var(--u));max-width:none;white-space:pre;line-height:1.15;font-size:calc(3.1*var(--u))}
+/* sözü Polly söyler, o da panonun dışındadır: boşluğu gösteren kuyruk yok, söz levhası gibi durur */
+.ing-besle .ing-soru:before{display:none}
+/* birden çok Obur varken söz tek satır ve ince: arka sıranın başları açıkta kalır */
+.ing-besle .ing-masa:has(.ing-obur:not([data-adet="1"])) .ing-soru{max-width:none;white-space:nowrap;font-size:calc(2.7*var(--u));padding-block:calc(.8*var(--u));border-radius:calc(1.1*var(--u))}
+
+/* kartlar masada tabak gibi yan yana */
+.ing-besle .ing-tepsi{position:absolute;left:0;right:0;top:calc(var(--ust) + 5cqh);bottom:5cqh;z-index:4;display:flex;justify-content:center;align-items:center;gap:calc(1.6*var(--u));max-width:none;width:auto;height:auto;margin:0;padding:0;background:none}
+.ing-besle .ing-secim{flex:0 0 auto;width:auto;max-width:none!important;height:min(100%,22cqw);aspect-ratio:1.04;padding:calc(1.1*var(--u))!important;display:grid;place-items:center;box-shadow:0 calc(.7*var(--u)) 0 #5fbfb2!important}
+.ing-besle .ing-secim .ing-resim{position:relative;width:100%;height:100%;min-width:0;min-height:0}
+.ing-besle .ing-secim .ing-resim img{object-fit:contain}
+
+/* sofra senin: en çok üç kart, hepsi çağırır (doğru cevap yok). Kart yerinde durur, yalnız hattı yanar */
+.ing-serbest .ing-secim:not(.ing-yendi):not(.ing-ucuyor){animation:ing-davet 1.8s ease-in-out calc(var(--n)*.3s) infinite}
+@keyframes ing-davet{0%,100%{box-shadow:0 0 0 calc(.35*var(--u)) #fff,0 0 0 calc(.7*var(--u)) #ffb3cf}50%{box-shadow:0 0 0 calc(.35*var(--u)) #fff,0 0 0 calc(.95*var(--u)) #ff5fa0}}
+.ing-besle .ing-secim{transition:opacity .2s}
+.ing-besle :is(.ing-secim.ing-yendi,.ing-bosaldi .ing-secim){opacity:0}
+/* telefon: pano basık, çizim enine sığar; masanın kenarı yarıda */
+@container ing-ekran (min-aspect-ratio: 17/10){
+  .ing-besle .ing-masa{--ust:49cqh}
+  .ing-obur{--masa:69cqw}
+  .ing-mutfak-fon{width:105cqw;height:auto;top:min(0px,calc(1.044*var(--ust) - 28cqw))}
+  .ing-besle .ing-tepsi{top:calc(var(--ust) + 4cqh);bottom:3cqh}
+  .ing-besle .ing-secim{aspect-ratio:1.12;padding:calc(1*var(--u))!important}
+}

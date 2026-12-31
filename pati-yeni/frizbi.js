@@ -2,7 +2,7 @@
 export function frizbiBagla({scene,asset,signal,onFinish,sound}){
  const panel=document.createElement('div');
  panel.className='frizbi-kontrol';
- panel.innerHTML=`<span class="ses-etiketi" id="atis-tarifi">İbre yeşile gelince frizbiyi fırlat.</span><div class="atis-izleri" aria-hidden="true"><i></i><i></i><i></i></div><div class="atis-seridi"><i></i><em></em></div><button type="button" class="firlat" aria-label="Fırlat" aria-describedby="atis-tarifi"><img src="${asset('frizbi')}" alt=""></button><span class="atis-skor ses-etiketi" role="status">0 / 3</span>`;
+ panel.innerHTML=`<span class="ses-etiketi" id="atis-tarifi">İşaret yeşile gelince frizbiyi fırlat.</span><div class="atis-izleri" aria-hidden="true"><i></i><i></i><i></i></div><div class="atis-seridi"><i></i><em></em></div><button type="button" class="firlat" aria-label="Fırlat" aria-describedby="atis-tarifi"><img src="${asset('frizbi')}" alt=""></button><span class="atis-skor ses-etiketi" role="status">0 / 3</span>`;
  scene.append(panel);
  const disc=document.createElement('img');disc.className='ucan-frizbi';disc.src=asset('frizbi');disc.alt='';scene.append(disc);
  const btn=panel.querySelector('.firlat'),needle=panel.querySelector('.atis-seridi em'),zone=panel.querySelector('.atis-seridi i');

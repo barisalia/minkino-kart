@@ -1,6 +1,7 @@
 .salon-dekor{position:absolute;inset:0;overflow:hidden;isolation:isolate;pointer-events:none}
 .salon-duvar{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}
 .salon-masa{position:absolute;left:29%;width:55%;top:63%;height:34%;object-fit:fill;z-index:3}
+.masa-golgesi.masa-golgesi{z-index:0;pointer-events:none}.masa-golgesi>img{position:absolute;left:10.3%;bottom:-5.5%;width:19%;height:auto;translate:-50% 0;opacity:.2}.masa-golgesi>img:last-child{left:89.7%}
 .salon-figur{z-index:2}.salon-arkadas{z-index:1}
 .salon-ileri,.salon-sohbet{position:absolute;z-index:4;display:grid;place-items:center;border:2px solid #47352d;border-radius:50%;background:var(--sef-kumanda-fonu, #fff5d7);width:clamp(44px,7cqh,62px);height:clamp(44px,7cqh,62px);box-shadow:0 3px #956b48}
 .salon-ileri{bottom:5%;right:3%}.salon-sohbet{left:47%;top:64%;translate:-50% 0;background:var(--sef-kumanda-fonu, #ffefcc)}.salon-sohbet .ikon,.salon-ileri .ikon{width:53%;height:53%}
@@ -13,11 +14,20 @@
 .tepsi-sahnesi[data-salon=siparis] .restoran-siparis>i{right:0}
 .salona-don{position:absolute;left:2%;top:21%;width:clamp(44px,7cqw,70px);height:clamp(44px,10cqh,62px);border:2px solid #4b3930;background:var(--sef-kumanda-fonu, #fff6d9);border-radius:18%;display:grid;place-items:center;overflow:hidden;z-index:3}
 .salona-don>img{width:100%;height:100%;object-fit:cover}.salona-don>.ikon{position:absolute;width:28%;height:35%;bottom:3%;left:3%;background:var(--sef-kumanda-fonu, #fff3d5);border-radius:50%}
-.tepsi-sahnesi[data-salon=servis] .tepsi-tabla{inset:61% 18% 18% 30%;z-index:4}
+.tepsi-sahnesi[data-salon=servis] .tepsi-tabla{inset:55.7% 18% 26.7% 30%;z-index:4}
+/* Yemek masanın üstünde durur; üstten çizilen pizza masaya yatık görünür. */
+.tepsi-sahnesi[data-salon=servis] .tepsi-yuva{align-items:end}
+.tepsi-sahnesi[data-salon=servis] .tepsi-yuva>.pz-pizza{height:100%;max-width:none;transform:translateY(-17%) scaleY(.4);transform-origin:50% 100%}
+.tepsi-sahnesi[data-salon=servis] .tepsi-ust h2{border:0;background:none;box-shadow:none;padding:0}
+.tepsi-sahnesi[data-salon=servis] .tepsi-ust h2 .sef-yildizlar{position:static;display:flex;gap:1.2cqh;background:none!important;border:0;padding:0}
+/* Pizza masaya tabağıyla gelir. */
+.tepsi-sahnesi[data-salon=servis] .tepsi-yuva[data-parca=pizza]{background:url('../../assets/sef/ikon-atolyesi/servis/tabak.webp') center bottom/97% auto no-repeat;overflow:visible}
+.tepsi-sahnesi[data-salon=servis] .tepsi-ust h2 .sef-yildizlar i{width:13cqh;height:13cqh}
 .tepsi-sahnesi[data-salon=servis] .tepsi-altlik{visibility:hidden}
 .tepsi-sahnesi[data-salon=servis] .tepsi-yerler{inset:1% 2%;gap:1cqw}
 .tepsi-sahnesi[data-salon=servis] .tepsi-istek{left:3%;bottom:57%;width:25%;height:17%;z-index:4}
-.tepsi-sahnesi[data-salon=servis] .tepsi-yeni{top:auto;bottom:4%;right:2%}
+.tepsi-sahnesi[data-salon=servis] .tepsi-istek:before{left:auto;right:-1cqw;border-left:0;border-bottom:0;border-right:.36cqh solid #423337;border-top:.36cqh solid #423337}
+.tepsi-sahnesi[data-salon=servis] .tepsi-yeni{z-index:6;top:auto;bottom:4%;right:3%;width:17cqh;height:17cqh}
 .tepsi-sahnesi[data-salon=servis] .salon-tadim-dugmesi{left:var(--sofra-misafiri-x);bottom:10%;translate:-50% 0;width:44px;height:44px;z-index:4;background:var(--sef-kumanda-fonu, #fff8e5);border:2px solid #41352c;border-radius:50%}
 .tepsi-sahnesi[data-salon=servis] .salon-tadim-dugmesi>img{display:none}.salon-tadim-dugmesi>.ikon{width:53%;height:53%;margin:auto}
 .tepsi-sahnesi[data-salon=servis] .salon-tadim-dugmesi>.sef-yildizlar{position:absolute;bottom:-60%;left:-45%;width:170%;height:45%}
@@ -55,24 +65,25 @@
 .yan-salon-masalari{position:absolute;inset:16% 3% 8%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2%}
 .yan-salon .yan-salon-masa{position:relative;padding:0;background:transparent;border:0;isolation:isolate}
 .yan-salon-masa .restoran-oyuncusu{--misafir-x:50%;--misafir-oturak-y:68%}
+/* Lokum kısa boylu: aynı yükseklikte oturunca masanın arkasında yalnız başı görünüyordu. */
+.yan-salon-masa .restoran-oyuncusu[data-karakter=lokum]{--misafir-oturak-y:62.5%}
+/* Tavşan geriye yaslanır: eli ve ayağı masanın arka kenarında kopuk yumru gibi görünmesin, masanın ardında kalsın. */
+.yan-salon-masa .restoran-oyuncusu[data-karakter=tavsan]{--misafir-oturak-y:70%}
 .yan-sofra{position:absolute;left:1%;bottom:1%;width:98%;height:36%;object-fit:fill}
-.yan-istek{position:absolute;top:1%;left:50%;translate:-50%;height:24%;display:flex;align-items:center;justify-content:center;gap:3px;padding:2px 5px;border:2px solid #38303a;border-radius:14px;background:#e1faf3;min-width:44%;max-width:96%}
-.yan-istek:after{content:'';position:absolute;bottom:-6px;left:45%;width:8px;height:8px;rotate:45deg;background:#e1faf3;border:solid #38303a;border-width:0 2px 2px 0}
-.yan-istek>*{position:relative;width:clamp(24px,7cqh,60px);height:90%;object-fit:contain}
-.yan-salon-ok{position:absolute;bottom:1%;left:2%;width:max(44px,9cqh);height:max(44px,9cqh);border:2px solid #373040;border-radius:35%;padding:5px;background:#a9dfef}
-.yan-salon-ok+.yan-salon-ok{left:auto;right:2%}.yan-salon-ok:disabled{visibility:hidden}
-.yan-sus{position:absolute;pointer-events:none;object-fit:contain}.yan-cicek{width:5%;height:12%;left:29%;bottom:30%}.yan-saat{width:6%;height:10%;right:13%;top:2%}.yan-bayrak{width:17%;height:8%;left:14%;top:2%}
+/* Ana salonun konuşma balonu, tek parça resim (dokuz parçaya bölünen kenarlık yarım pikselde ek çizgisi gösteriyordu). Tekli balonun ucu solda, geniş balonunki ortadadır; ikisi de konuğun başını gösterir. */
+.yan-istek{position:absolute;top:0;left:50%;translate:-50%;height:17cqh;aspect-ratio:880/354;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:.8cqh;padding:1.4cqh 2.2cqh 4.4cqh;background:url('../../assets/sef/salon/istek-balonu-genis.webp') center/100% 100% no-repeat}
+.yan-istek:has(>:only-child){left:60%;height:16cqh;aspect-ratio:492/354;top:3%;background-image:url('../../assets/sef/salon/istek-balonu.webp')}
+.yan-istek>*{position:relative;flex:1 1 0;min-width:0;height:100%;object-fit:contain}
+.yan-sus{position:absolute;pointer-events:none;object-fit:contain}.yan-cicek{width:5cqw;height:15.8%;left:14%;bottom:29%}.yan-saat{width:5.4%;height:10%;right:.4%;top:17%}.yan-bayrak{width:33.8%;height:auto;left:33.1%;top:.4%}
 .tepsi-sahnesi[data-yan-salon] .tepsi-ust{pointer-events:none}.tepsi-sahnesi[data-yan-salon] .tepsi-ust button{pointer-events:auto}
-.tepsi-yuva>.dr-tabak>.dr-porselen{visibility:hidden}
 
-.tepsi-sahnesi .salon-gecis{position:absolute;top:58%;translate:0 -50%;z-index:6;display:grid;place-items:center;width:clamp(60px,15cqh,104px);aspect-ratio:1.16;padding:5px;border:3px solid #302d46;border-radius:36%;background:#abe8ff;box-shadow:0 4px #435472;touch-action:manipulation}
+.tepsi-sahnesi .salon-gecis{position:absolute;top:58%;translate:0 -50%;z-index:6;width:clamp(64px,15cqh,104px);aspect-ratio:1.4;touch-action:manipulation}
 .salon-saga{right:1.6%}.salon-sola{left:1.6%}
-.salon-gecis>.ikon{width:88%;height:88%}.salon-gecis:active{scale:.94}
 .servis-salonu{background-image:url('../../assets/sef/arabali-servis/salon.webp')}
 .tepsi-sahnesi[data-yan-salon] .tepsi-ust{justify-content:center}
 .tepsi-sahnesi[data-yan-salon] .tepsi-ust button:last-child{position:absolute;right:0}
 .yan-salon-masalari{inset-inline:9%}
-[data-sabir=az] .yan-istek,[data-sabir=gec] .yan-istek{background:#ffd09c}
+:is([data-sabir=az],[data-sabir=gec]) .yan-istek{background-image:url('../../assets/sef/salon/istek-balonu-genis-sabir.webp')}:is([data-sabir=az],[data-sabir=gec]) .yan-istek:has(>:only-child){background-image:url('../../assets/sef/salon/istek-balonu-sabir.webp')}
 @media(prefers-reduced-motion:no-preference){
   :is([data-sabir=az],[data-sabir=gec]) :is(.yan-istek,.salon-figur:not(.salon-arkadas) .restoran-oyuncu-bedeni){animation:salon-sabirsiz 3.8s ease-in-out infinite}
   @keyframes salon-sabirsiz{0%,12%,100%{rotate:0deg}4%{rotate:-3deg}8%{rotate:3deg}}
@@ -84,22 +95,45 @@
   .salona-yeni-geldi .yan-istek{animation-delay:.7s}
   @keyframes salon-yerles{from{opacity:0;translate:0 -3%}to{opacity:1;translate:0 0}}
 }
-.salonda-servis-et{position:absolute;bottom:2%;left:50%;translate:-50% 0;z-index:4;display:flex;align-items:center;justify-content:center;gap:.5em;height:20%;max-width:64%;padding:.3em .8em;border:3px solid #343044;border-radius:1.4em;background:#a5ead2;box-shadow:0 3px #417469}
-.salonda-servis-et>*{width:clamp(46px,15cqh,108px);height:100%;object-fit:contain}
-/* Çorba ve salata tabağı (style.css'teki genel .yemek-cizimi width/height:auto) tepside 0×0'a düşüyordu: yüksekliği tepsi verir, en oranla gelir. */
-.salonda-servis-et>.yemek-cizimi{width:auto;height:100%;max-width:none}
-/* Pizza (firin.css: .pz-pizza mutlak konumlu, inset:0) tepsiyi 32 px'lik şeride indiriyordu: tepside kare ve akışta dursun. */
-.salonda-servis-et>.pz-pizza{position:relative;inset:auto;width:auto;height:100%;aspect-ratio:1}
+/* Servis tepsisi masanın üst yüzeyine yatar. `--ic`, tepsinin iç yüzeyinin boyudur: yayvan tabaklar ondan taşmaz, bardak gibi dik kaplar içine basar. */
+.tepsi-sahnesi .salonda-servis-et{--ic:9.1cqh;position:absolute;bottom:24.3%;left:50%;translate:-50% 0;z-index:4;display:flex;align-items:center;justify-content:center;gap:1.4cqw;height:12cqh;min-width:23cqw;padding:0 3cqw;border:0;box-shadow:none;background:url('../../assets/sef/tepsi/tepsi.webp') center/100% 100% no-repeat}
+/* Parmak için dokunma payı tepsinin çevresine yayılır. */
+.salonda-servis-et::before{content:'';position:absolute;inset:-3.4cqh 0 -2.4cqh}
+/* Yemeklerin kendi `width:100%` kuralı tepside geçmez. */
+.tepsi-sahnesi .salonda-servis-et>*{width:auto;height:var(--ic);max-width:none;max-height:none;flex:none;object-fit:contain}
+/* Pizza (firin.css: .pz-pizza mutlak konumlu, inset:0) tepside kare ve akışta dursun. */
+.salonda-servis-et>.pz-pizza{position:relative;inset:auto;aspect-ratio:1}
+/* Kendi oranı olan kaplar: boyu tepsi verir, en oranla gelir. */
+.salonda-servis-et>.mn-sahan{aspect-ratio:780/432}.salonda-servis-et>.tv-servis-tabagi{aspect-ratio:1.55}
+.salonda-servis-et>.pastane-porsiyonu{aspect-ratio:1.3}.salonda-servis-et>.sutlac-porsiyonu{aspect-ratio:1.46}.salonda-servis-et>.pz-menu-tabagi{aspect-ratio:1}
 .salonda-servis-et>.ustalik-pecete{height:36%;width:18%;left:1%;bottom:5%;z-index:-1}
-.yan-servis-tabaklari{position:absolute;left:10%;right:10%;bottom:20%;height:17%;display:flex;align-items:center;justify-content:center;gap:2%}
-.yan-servis-tabaklari>*{max-width:90%;max-height:100%;min-width:0;flex:0 1 auto;object-fit:contain}
-.tepsi-sahnesi[data-sonuc-salonu] .yan-salon-masa:disabled{opacity:1;filter:none}
-.tepsi-sahnesi[data-sonuc-salonu] .tepsi-ust{justify-content:space-between}
-.tepsi-sahnesi[data-sonuc-salonu] .tepsi-ust button:last-child{position:static}
+/* Yan salonda yenen yemek: ana salonun sofrası aynı ölçülerle kurulur, küçük masaya sığacak kadar küçülür; kamera masanın başında durduğu için ekranda ana salondaki boydadır. */
+.tepsi-sahnesi[data-yan-salon][data-salon=servis]{--sofra-olcek:.5}.tepsi-sahnesi[data-araba=yanda][data-salon=servis]{--sofra-olcek:.42}
+.tepsi-sahnesi[data-yan-salon][data-salon=servis] .yan-salon-masa>.tepsi-tabla{inset:auto auto 25% 50%;width:52cqw;height:17.6cqh;translate:-50% 0;scale:var(--sofra-olcek);transform-origin:50% 100%;z-index:4}
+/* İleri oku yan salonda koltuğun boş köşesinde durur: masanın, limonun ve arabanın üstüne binmez. */
+.tepsi-sahnesi[data-yan-salon][data-salon=servis] .tepsi-yeni{top:45%;bottom:auto}
+.yan-salon-masa .salon-figur~img.yan-sofra{z-index:3}
+.tepsi-sahnesi[data-yan-salon]:is([data-salon=servis],:has(>.salonda-servis-et)) .tepsi-ust{justify-content:space-between}
+.tepsi-sahnesi[data-yan-salon]:is([data-salon=servis],:has(>.salonda-servis-et)) .tepsi-ust button:last-child{position:static}
+/* Tepsi yanlış konuktan sahibine giderken arabanın ve masaların önündedir; bu sırada yeni iş başlamaz. */
+[data-yanlis-konuk] .salonda-servis-et{z-index:7;pointer-events:none}[data-yanlis-konuk] :is(.salon-gecis,.yan-istek,.salon-icecek-duzelt){visibility:hidden}
 .salon-servis-hedefi{position:absolute;inset:0;pointer-events:auto;background:none;border:0;border-radius:40%;cursor:pointer}
 .salon-servis-hedefi:focus-visible{outline:4px solid #1685b3}
-.salon-servis-hedefi[data-tabak-hedefi]{outline:3px solid #177b6d}
-.tepsi-sahnesi[data-salon=bekleme]>.salonda-servis-et{left:56%;bottom:6%;height:21%}
+.tepsi-sahnesi[data-salon=bekleme]>.salonda-servis-et{left:56%}
+/* Yan salonda tepsi, yerde duran servis arabasının üst rafına yatar; rafın arka kenarı tepsinin ardında görünür. */
+.tepsi-sahnesi[data-yan-salon]{--araba-x:50%}.tepsi-sahnesi[data-araba=yanda]{--araba-x:86%}
+.tepsi-sahnesi[data-araba=ortada] .yan-salon-masalari{inset-inline:4%;grid-template-columns:repeat(2,27cqw);justify-content:space-between}
+.tepsi-sahnesi[data-araba=yanda] .yan-salon-masalari{inset-inline:2% 32%}
+.tepsi-sahnesi[data-araba=yanda] .yan-istek:not(:has(>:only-child)){height:15cqh}
+/* Lokum alçakta oturur, balonu da onunla iner. */
+.yan-salon-masa:has([data-karakter=lokum]) .yan-istek{top:8%}
+.masa-golgesi.yan-sofra>img{left:14.6%;width:23%;bottom:-4.4%}.masa-golgesi.yan-sofra>img:last-child{left:85.4%}
+.yan-araba{position:absolute;left:var(--araba-x);bottom:1.5%;width:31cqw;aspect-ratio:600/356;translate:-56% 0;z-index:3;pointer-events:none}
+.tepsi-sahnesi[data-araba=yanda] .yan-araba{width:27cqw}
+.yan-araba>img{position:absolute;inset:0;width:100%;height:100%}.yan-araba>img:first-child{inset:auto auto -7% 8%;width:96%;height:21%;object-fit:fill;opacity:.2}
+.tepsi-sahnesi[data-yan-salon] .salonda-servis-et{--ic:7.8cqh;left:var(--araba-x);bottom:20.6%;height:9.5cqh;min-width:19cqw;padding:0 2.2cqw;gap:1cqw}
+.tepsi-sahnesi[data-araba=yanda] .salonda-servis-et{--ic:6.8cqh;bottom:18.1%;height:8.3cqh;min-width:16.5cqw}
+.tepsi-sahnesi[data-yan-salon] .salonda-servis-et::before{inset:-6cqh 0 -6cqh}
 
 @media(prefers-reduced-motion:no-preference){.yan-salon-masa[data-ayriliyor] .restoran-oyuncusu{animation:salondan-kalk 4.8s ease-in forwards}@keyframes salondan-kalk{0%,55%{translate:0 0}65%{translate:0 -3%}100%{translate:-32% -3%;opacity:0}}}
 
@@ -109,10 +143,10 @@
 .salon-oyun-arkadasi[data-karakter=seftali] .restoran-oyuncu-bedeni{height:35%;top:calc(var(--misafir-oturak-y,63.5%) - 1%)}
 .salon-oyun-arkadasi .restoran-oyuncu-bedeni>img{object-position:center bottom}
 
-.yan-istek:has(>:only-child){min-width:38%;height:19%;top:9%}.yan-istek>.tepsi-gida:only-child{width:90%;max-width:100%;height:92%}
+.yan-istek>.tepsi-gida:only-child{width:100%;max-width:100%;height:100%}
 
 button.salonda-servis-et{touch-action:none;cursor:grab}
-.salonda-servis-et.servis-elde,.yan-salon-masa[data-servis-hedefi] .yan-istek{outline:3px solid #177b6d;outline-offset:2px}
+.salonda-servis-et.servis-elde,.yan-salon-masa[data-servis-hedefi] .yan-istek,[data-tabak-elde] button.yan-salon-masa:enabled .yan-istek,.restoran-oyuncu-bedeni:has(>[data-tabak-hedefi]){filter:var(--hedef-hatti)}
 .tepsi-sahnesi .salon-gecis[hidden]{display:none}
-[data-tabak-elde] button.yan-salon-masa:enabled .yan-istek{outline:3px solid #177b6d;outline-offset:2px}
 .salon-icecek-duzelt{position:absolute;right:3%;bottom:4%;width:max(44px,11cqh);aspect-ratio:1;display:grid;place-items:center;background:#cabafa;border:2px solid #37304b;border-radius:34%;box-shadow:0 3px #69568b}.salon-icecek-duzelt>.ikon{width:67%;height:67%}
+

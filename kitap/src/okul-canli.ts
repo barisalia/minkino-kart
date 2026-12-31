@@ -9,6 +9,7 @@
  * tam: yalnız tam sayfa çizimi varken dokunma bölgeleri ve çizimdeki uğur böceği (merkezi); ölçüler çizimlerden elle
  * (sayfa resminin oranı). Bölgeler güncel okul çizimlerinde görülüp ölçülen nesneleri izler.
  */
+import { cevir } from '../../src/dil/tercih';
 import type { Adim, KatmanTanim, Kutu, SayfaCanli } from './tipler';
 
 const K = (id: string, ad: string, yer: Kutu, pozlar: number, ek: Partial<KatmanTanim> = {}): KatmanTanim => ({ id, ad, yer, pozlar, ...ek });
@@ -49,23 +50,23 @@ export const OKUL_CANLI: Record<number, SayfaCanli> = {
   },
   // s02: Baba horlar, "Çay?" deyince sıçrar; Lokum çantayla popo üstü oturur; gizli: çantaya dokununca "Şşş!".
   2: {
-    katmanlar: [K('baba', 'Baba', [0.08, 0.28, 0.34, 0.4], 4), K('lokum', 'Lokum', [0.56, 0.52, 0.24, 0.4], 6)],
+    katmanlar: [K('baba', cevir('Baba', 'Dad'), [0.08, 0.28, 0.34, 0.4], 4), K('lokum', 'Lokum', [0.56, 0.52, 0.24, 0.4], 6)],
     bolgeler: { canta: [0.6, 0.55, 0.14, 0.15] },
     anlar: [
       {
         id: 'horla',
         dokun: ['baba'],
-        adimlar: [{ k: 'baba', poz: 2, ef: 'nefes', ms: 650 }, { k: 'baba', poz: 1, ms: 450 }, { k: 'baba', poz: 2, ef: 'nefes', ms: 650 }, { soz: { kim: 'anne', metin: 'Çay?' }, ms: 500 }, { k: 'baba', poz: 3, ef: 'esne', efekt: 'sicrama', ms: 650 }, { k: 'baba', poz: 4, ms: 900 }, { k: 'baba', poz: 1, ms: 10 }],
+        adimlar: [{ k: 'baba', poz: 2, ef: 'nefes', ms: 650 }, { k: 'baba', poz: 1, ms: 450 }, { k: 'baba', poz: 2, ef: 'nefes', ms: 650 }, { soz: { kim: 'anne', metin: cevir('Çay?', 'Tea?') }, ms: 500 }, { k: 'baba', poz: 3, ef: 'esne', efekt: 'sicrama', ms: 650 }, { k: 'baba', poz: 4, ms: 900 }, { k: 'baba', poz: 1, ms: 10 }],
       },
       { id: 'otur', dokun: ['lokum'], adimlar: [{ k: 'lokum', poz: 2, kay: [0.025, 0], ms: 320 }, { k: 'lokum', poz: 3, ef: 'ez', efekt: 'pof', ms: 450 }, { k: 'lokum', poz: 4, ef: 'kipir', ms: 1100 }, { k: 'lokum', poz: 1, kay: [0, 0], ms: 10 }] },
-      { id: 'sir', dokun: ['bolge:canta'], adimlar: [{ k: 'lokum', poz: 5, ms: 800 }, { k: 'lokum', poz: 6, soz: { kim: 'lokum', metin: '[whispers] Şşş!' }, ms: 1300 }, { k: 'lokum', poz: 1, ms: 10 }] },
+      { id: 'sir', dokun: ['bolge:canta'], adimlar: [{ k: 'lokum', poz: 5, ms: 800 }, { k: 'lokum', poz: 6, soz: { kim: 'lokum', metin: cevir('[whispers] Şşş!', '[whispers] Shhh!') }, ms: 1300 }, { k: 'lokum', poz: 1, ms: 10 }] },
     ],
     ugur: [0.45, 0.5],
     tam: { ugur: [0.52, 0.58], yerler: { baba: [0.05, 0.04, 0.31, 0.9], lokum: [0.6, 0.38, 0.23, 0.56], 'bolge:canta': [0.84, 0.37, 0.13, 0.53] } },
   },
   // s03: Mino hoplar; Kino göğsünü gerer, sendeler; çantadan sarkan kulak sallanır.
   3: {
-    katmanlar: [K('anne-kino', 'Anne ve Kino', [0.12, 0.18, 0.46, 0.76], 4, { parcalar: { 'kuzu-kulak': 3 }, hep: ['kuzu-kulak'] }), K('mino', 'Mino', [0.62, 0.4, 0.22, 0.48], 4)],
+    katmanlar: [K('anne-kino', cevir('Anne ve Kino', 'Mom and Kino'), [0.12, 0.18, 0.46, 0.76], 4, { parcalar: { 'kuzu-kulak': 3 }, hep: ['kuzu-kulak'] }), K('mino', 'Mino', [0.62, 0.4, 0.22, 0.48], 4)],
     anlar: [
       { id: 'hop', dokun: ['mino'], bosta: 5200, adimlar: [{ k: 'mino', poz: 2, ef: 'ez', ms: 200 }, { k: 'mino', poz: 3, kay: [0, -0.08], efekt: 'sicrama', ms: 280 }, { k: 'mino', poz: 4, kay: [0, 0], ef: 'ez', ms: 220 }, { k: 'mino', poz: 1, ms: 10 }] },
       {
@@ -91,7 +92,7 @@ export const OKUL_CANLI: Record<number, SayfaCanli> = {
     katmanlar: [
       K('zipzip', 'Zıpzıp', [0.04, 0.22, 0.14, 0.24], 4),
       K('kino', 'Kino', [0.4, 0.4, 0.26, 0.52], 4, { parcalar: { kuyruk: 4 }, hep: ['kuyruk'] }),
-      K('anne', 'Anne', [0.46, 0.1, 0.3, 0.86], 1),
+      K('anne', cevir('Anne', 'Mom'), [0.46, 0.1, 0.3, 0.86], 1),
     ],
     anlar: [
       { id: 'kuyruk-iner', dokun: [], acilista: true, adimlar: [{ k: 'kino', parca: ['kuyruk', 1], ms: 700 }, { k: 'kino', parca: ['kuyruk', 2], ms: 700 }, { k: 'kino', parca: ['kuyruk', 3], ms: 700 }, { k: 'kino', parca: ['kuyruk', 4], ms: 10 }] },
@@ -112,7 +113,7 @@ export const OKUL_CANLI: Record<number, SayfaCanli> = {
   },
   // s05: her dokunuşta bir parmak (bir, iki, üç); sonra Anne burnuna dokunur, kulaklar bir an kalkar.
   5: {
-    katmanlar: [K('anne-kino', 'Anne ve Kino', [0.12, 0.12, 0.72, 0.84], 5)],
+    katmanlar: [K('anne-kino', cevir('Anne ve Kino', 'Mom and Kino'), [0.12, 0.12, 0.72, 0.84], 5)],
     anlar: [
       {
         id: 'parmak',
@@ -128,8 +129,8 @@ export const OKUL_CANLI: Record<number, SayfaCanli> = {
   6: {
     katmanlar: [
       K('kino', 'Kino', [0.34, 0.38, 0.26, 0.54], 6, { parcalar: { kuyruk: 3 } }),
-      K('canta', 'Çanta', [0.66, 0.18, 0.14, 0.24], 4),
-      K('kuzu', 'Kuzu', [0.67, 0.36, 0.1, 0.1], 2, { gizli: true, dokunulmaz: true }),
+      K('canta', cevir('Çanta', 'Backpack'), [0.66, 0.18, 0.14, 0.24], 4),
+      K('kuzu', cevir('Kuzu', 'Lamb'), [0.67, 0.36, 0.1, 0.1], 2, { gizli: true, dokunulmaz: true }),
     ],
     bolgeler: { resim: [0.64, 0.04, 0.14, 0.12] },
     anlar: [
@@ -157,10 +158,10 @@ export const OKUL_CANLI: Record<number, SayfaCanli> = {
   },
   // s07: Kino Kuzu'ya fısıldar, dikişli kulağını kaldırır; kuyruğu yavaşça kalkar.
   7: {
-    katmanlar: [K('kino-kuzu', 'Kino ve Kuzu', [0.14, 0.2, 0.68, 0.74], 3, { parcalar: { kuyruk: 4 }, hep: ['kuyruk'] })],
+    katmanlar: [K('kino-kuzu', cevir('Kino ve Kuzu', 'Kino and Lamb'), [0.14, 0.2, 0.68, 0.74], 3, { parcalar: { kuyruk: 4 }, hep: ['kuyruk'] })],
     anlar: [
       { id: 'kuyruk', dokun: [], acilista: true, adimlar: [{ k: 'kino-kuzu', parca: ['kuyruk', 1], ms: 900 }, { k: 'kino-kuzu', parca: ['kuyruk', 2], ms: 800 }, { k: 'kino-kuzu', parca: ['kuyruk', 3], ms: 380 }, { k: 'kino-kuzu', parca: ['kuyruk', 4], ms: 380 }, { k: 'kino-kuzu', parca: ['kuyruk', 3], ms: 380 }, { k: 'kino-kuzu', parca: ['kuyruk', 4], ms: 380 }, { k: 'kino-kuzu', parca: ['kuyruk', 3], ms: 10 }] },
-      { id: 'fisilda', dokun: ['kino-kuzu'], adimlar: [{ k: 'kino-kuzu', poz: 2, soz: { kim: 'kino', metin: '[whispers] Korkma, Kuzu. Bak.' }, ms: 1100 }, { k: 'kino-kuzu', poz: 3, ef: 'kipir', ms: 1000 }, { k: 'kino-kuzu', poz: 1, ms: 10 }] },
+      { id: 'fisilda', dokun: ['kino-kuzu'], adimlar: [{ k: 'kino-kuzu', poz: 2, soz: { kim: 'kino', metin: cevir('[whispers] Korkma, Kuzu. Bak.', '[whispers] Don’t be scared, Lamb. Look.') }, ms: 1100 }, { k: 'kino-kuzu', poz: 3, ef: 'kipir', ms: 1000 }, { k: 'kino-kuzu', poz: 1, ms: 10 }] },
     ],
     ugur: [0.31, 0.9],
     tam: { ugur: [0.86, 0.61], yerler: { 'kino-kuzu': [0.19, 0.02, 0.62, 0.97] } },
@@ -182,9 +183,9 @@ export const OKUL_CANLI: Record<number, SayfaCanli> = {
   // s09: kule bir sağa bir sola sallanır, devrilir (GÜM); Kino'nun kulakları dikilir; bloklar saçılır; sınıf döner.
   9: {
     katmanlar: [
-      K('cocuklar', 'Sınıf', [0.6, 0.04, 0.36, 0.3], 2),
-      K('kule', 'Kule', [0.4, 0.04, 0.18, 0.82], 3),
-      ...[0, 1, 2, 3, 4, 5, 6, 7].map((i) => K(`blok${i + 1}`, 'Blok', [0.42 + (i % 2) * 0.07, 0.08 + i * 0.09, 0.08, 0.08], 1, { kaynak: ['bloklar', i + 1], gizli: true, dokunulmaz: true, yerSabit: true })),
+      K('cocuklar', cevir('Sınıf', 'Class'), [0.6, 0.04, 0.36, 0.3], 2),
+      K('kule', cevir('Kule', 'Tower'), [0.4, 0.04, 0.18, 0.82], 3),
+      ...[0, 1, 2, 3, 4, 5, 6, 7].map((i) => K(`blok${i + 1}`, cevir('Blok', 'Block'), [0.42 + (i % 2) * 0.07, 0.08 + i * 0.09, 0.08, 0.08], 1, { kaynak: ['bloklar', i + 1], gizli: true, dokunulmaz: true, yerSabit: true })),
       K('kino', 'Kino', [0.06, 0.34, 0.28, 0.58], 3),
       K('bulut', 'Bulut', [0.66, 0.46, 0.26, 0.46], 2),
     ],
@@ -234,7 +235,7 @@ export const OKUL_CANLI: Record<number, SayfaCanli> = {
         id: 'birdaha',
         dokun: ['mino', 'bulut', 'zipzip'],
         adimlar: [
-          { soz: { kim: 'cocuklar', metin: 'Bir daha! Bir daha!' }, birlikte: true },
+          { soz: { kim: 'cocuklar', metin: cevir('Bir daha! Bir daha!', 'Again! Again!') }, birlikte: true },
           { k: 'mino', poz: 2, ef: 'zipla', efekt: 'sicrama', ms: 140 },
           { k: 'bulut', poz: 2, ef: 'zipla', ms: 140 },
           { k: 'zipzip', poz: 2, ef: 'zipla', ms: 600 },
@@ -260,7 +261,7 @@ export const OKUL_CANLI: Record<number, SayfaCanli> = {
       K('bulut', 'Bulut', [0.06, 0.34, 0.24, 0.38], 2),
       K('kino', 'Kino', [0.36, 0.3, 0.28, 0.42], 3, { parcalar: { kuyruk: 3 } }),
       K('mino', 'Mino', [0.7, 0.34, 0.24, 0.38], 2),
-      ...[0, 1, 2].map((i) => K(`pisi${i + 1}`, 'Pişi', [0.47, 0.66, 0.07, 0.06], 1, { kaynak: ['pisi', 1], gizli: true, dokunulmaz: true, yerSabit: true })),
+      ...[0, 1, 2].map((i) => K(`pisi${i + 1}`, cevir('Pişi', 'Bread puff'), [0.47, 0.66, 0.07, 0.06], 1, { kaynak: ['pisi', 1], gizli: true, dokunulmaz: true, yerSabit: true })),
     ],
     bolgeler: { kutu: [0.4, 0.64, 0.2, 0.16] },
     anlar: [
@@ -282,7 +283,7 @@ export const OKUL_CANLI: Record<number, SayfaCanli> = {
   },
   // s12: Anne el sallar, Kino dönmez; Kino son bloğu koyar (kule yıkılmaz), döner ve kulakları uçuşarak Anne'ye koşar.
   12: {
-    katmanlar: [K('anne', 'Anne', [0.02, 0.12, 0.28, 0.84], 3), K('kino', 'Kino', [0.56, 0.18, 0.24, 0.66], 6), K('blok', 'Blok', [0.6, 0.12, 0.08, 0.07], 1, { gizli: true, dokunulmaz: true, yerSabit: true })],
+    katmanlar: [K('anne', cevir('Anne', 'Mom'), [0.02, 0.12, 0.28, 0.84], 3), K('kino', 'Kino', [0.56, 0.18, 0.24, 0.66], 6), K('blok', cevir('Blok', 'Block'), [0.6, 0.12, 0.08, 0.07], 1, { gizli: true, dokunulmaz: true, yerSabit: true })],
     anlar: [
       { id: 'el', dokun: ['anne'], adimlar: [2, 3, 2, 3].map((p): Adim => ({ k: 'anne', poz: p, ms: 230 })).concat([{ k: 'anne', poz: 1, ms: 10 }]) },
       {
@@ -310,7 +311,7 @@ export const OKUL_CANLI: Record<number, SayfaCanli> = {
   },
   // s13: Lokum Kuzu'ya sarılır; her dokunuşta Kino bir parmağını açar; Lokum her parmakta kıkırdar.
   13: {
-    katmanlar: [K('kino-lokum', 'Kino ve Lokum', [0.14, 0.2, 0.66, 0.76], 6)],
+    katmanlar: [K('kino-lokum', cevir('Kino ve Lokum', 'Kino and Lokum'), [0.14, 0.2, 0.66, 0.76], 6)],
     anlar: [
       {
         id: 'parmak',
@@ -330,14 +331,14 @@ export const OKUL_CANLI: Record<number, SayfaCanli> = {
   // s14: Kino'nun burnu nefesle kıpırdar, sarkık kulağı sallanır; Baba hırka örter; Lokum bir gözünü açıp kapar.
   14: {
     katmanlar: [
-      K('baba', 'Baba', [0.02, 0.16, 0.3, 0.58], 3),
+      K('baba', cevir('Baba', 'Dad'), [0.02, 0.16, 0.3, 0.58], 3),
       K('kino', 'Kino', [0.28, 0.44, 0.36, 0.26], 2, { parcalar: { kulak: 3 }, hep: ['kulak'], ana: 2 }),
-      K('hirka', 'Hırka', [0.36, 0.42, 0.18, 0.14], 1, { gizli: true, dokunulmaz: true, yerSabit: true }),
+      K('hirka', cevir('Hırka', 'Cardigan'), [0.36, 0.42, 0.18, 0.14], 1, { gizli: true, dokunulmaz: true, yerSabit: true }),
       K('lokum', 'Lokum', [0.7, 0.32, 0.24, 0.34], 2),
     ],
     anlar: [
       { id: 'nefes', dokun: [], bosta: 3800, adimlar: [{ k: 'kino', ef: 'nefes', parca: ['kulak', 2], ms: 700 }, { k: 'kino', parca: ['kulak', 1], ms: 500 }, { k: 'kino', parca: ['kulak', 3], ms: 500 }, { k: 'kino', parca: ['kulak', 1], ms: 10 }] },
-      { id: 'mirilda', dokun: ['kino'], adimlar: [{ k: 'kino', ef: 'nefes', soz: { kim: 'kino', metin: '[sleepy] Önce oyun...' }, ms: 1600 }] },
+      { id: 'mirilda', dokun: ['kino'], adimlar: [{ k: 'kino', ef: 'nefes', soz: { kim: 'kino', metin: cevir('[sleepy] Önce oyun...', '[sleepy] First we play…') }, ms: 1600 }] },
       { id: 'ort', dokun: ['baba'], adimlar: [{ k: 'baba', poz: 2, ms: 800 }, { k: 'hirka', gor: true, ef: 'ez', ms: 600 }, { k: 'baba', poz: 3, ms: 3500 }, { k: 'hirka', gor: false, birlikte: true }, { k: 'baba', poz: 1, ms: 10 }] },
       { id: 'goz', dokun: ['lokum'], adimlar: [{ k: 'lokum', poz: 2, ms: 550 }, { k: 'lokum', poz: 1, ms: 300 }, { k: 'lokum', poz: 2, ms: 450 }, { k: 'lokum', poz: 1, ms: 10 }] },
     ],

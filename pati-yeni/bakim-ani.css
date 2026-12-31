@@ -1,0 +1,21 @@
+.kukla .bakim-ani{position:absolute;inset:0;pointer-events:none;isolation:isolate;visibility:hidden}
+.kukla.tur-balik>.bakim-ani{width:min(86cqw,122cqh);height:auto;aspect-ratio:1;inset:auto;left:50%;top:50%;translate:-50% -50%}
+.kukla .an-govde{position:absolute;filter:var(--post,none)}
+.kukla .an-govde>img{inset:0;width:100%;height:100%;max-width:none;max-height:none}
+.kukla .bakim-ani>img{position:absolute;height:auto;max-width:none;max-height:none}
+.kukla .bakim-ani>img[hidden]{display:none}
+.kukla .an-aktif,.kukla.an-aktif{animation:none!important}
+.an-aktif>.bakim-ani{visibility:visible}
+.kukla .an-aktif>:is(.beden,.yuz),.kukla.an-aktif>.butun-balik,.buyuk:has(.an-aktif)>.takili-papyon{visibility:hidden}
+
+/* Dik ekranda açık rafın üstünde süngere ve iki kanada da yer bırak.
+   Eylem öncesi ve sonrasında da aynı taban kullanılır. */
+@media (orientation:portrait){
+ .sayfa-bakim:has(.bakim-rafi) .bakim-sahne:not(.hareket-uyu)>.buyuk:has(>.kukla:is(.tur-ordek,.tur-kaplumbaga,.tur-kirpi,.tur-civciv,.tur-hamster,.tur-geko)){
+  height:min(80%,70vw);
+  bottom:max(2%,calc(30% - 21vw));
+ }
+ .sayfa-bakim:has(.bakim-rafi) .bakim-sahne:not(.hareket-uyu)>.buyuk:has(>.kukla.tur-hamster){
+  bottom:5%;
+ }
+}

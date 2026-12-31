@@ -1,35 +1,24 @@
-import { menuOyunlari } from '../../uygulama/src/oyunlar';
 /**
- * Mağaza inceleme kodu (Ebeveyn Köşesi → "İnceleme kodu"): doğru kodla bütün kilitler kalkar.
+ * Mağaza inceleme kodu (Anne Baba sayfası → "İnceleme kodu"): doğru kodla bütün kilitler kalkar.
  * Gerçek kod teste yazılmaz: test modunda beklenen özet adresle (&inceleme-ozet=…) deneme değerinin özetine çevrilir.
  * Gerçek kod yalnız INCELEME_KODU ortam değişkeni verilirse denenir.
  */
 import { expect, test, type Page } from '@playwright/test';
-import { hataTopla } from './yardimci';
+import { hataTopla, premiumSayfasi } from './yardimci';
 
 const DENEME = 'deneme-kodu-123';
 const DENEME_OZETI = '82ff9fef8e32f3ef9788e3f1865c57266508b655e8fecbff08c93bf4728b7ebe';
 
-async function kapiyiGec(page: Page) {
-  const soru = page.locator('.ebeveyn-kapisi .kapi-soru');
-  await expect(soru).toBeVisible();
-  const toplam = (await soru.getAttribute('data-toplam'))!;
-  for (const r of toplam) await page.locator('.ebeveyn-kapisi .tus', { hasText: new RegExp(`^${r}$`) }).click();
-  await page.getByRole('button', { name: 'tamam' }).click();
-  await expect(page.locator('.ebeveyn-kapisi')).toHaveCount(0);
-}
-
+/** Premium yokken Anne Baba sayfasına yol: Anne Baba → Premium sayfası → Ayarlar */
 async function koseyeGit(page: Page) {
-  await page.locator('.ug-kapi').click();
-  await kapiyiGec(page);
+  await page.getByRole('button', { name: 'Anne Baba', exact: true }).click();
+  await (await premiumSayfasi(page)).getByRole('button', { name: 'Ayarlar', exact: true }).click();
   await expect(page.locator('.ug-ayarlar')).toBeVisible();
 }
 
 test('Inceleme kodu: yanlış kod sallanır (yazı yok), doğru kod bütün içeriği açar', async ({ page }, info) => {
   const hatalar = hataTopla(page);
   await page.goto(`./?test=1&uygulama=android&inceleme-ozet=${DENEME_OZETI}`);
-  await expect(page.locator('.ug-kart[data-oyun="pazar"] .mk-kilit')).toBeVisible();
-
   await koseyeGit(page);
   const dugme = page.getByRole('button', { name: 'İnceleme kodu' });
   await dugme.scrollIntoViewIfNeeded();
@@ -70,14 +59,11 @@ test('Inceleme kodu: yanlış kod sallanır (yazı yok), doğru kod bütün içe
 
   // ana menü: kilit yok; sayfa yeniden açılınca (mağaza "premium yok" der) yine açık
   await page.getByRole('button', { name: 'Ana menü' }).click();
-  await expect(page.locator('.ug-kart')).toHaveCount(menuOyunlari(true).length);
-  await expect(page.locator('.mk-kilit')).toHaveCount(0);
   await page.goto('./?test=1&uygulama=android');
-  await expect(page.locator('.ug-kart')).toHaveCount(menuOyunlari(true).length);
+  await page.getByRole('button', { name: 'Oyunlar', exact: true }).click();
+  await expect(page.locator('.ym-icerik').first()).toBeVisible();
   await page.waitForTimeout(300);
   await expect(page.locator('.mk-kilit')).toHaveCount(0);
-  await page.locator('.ug-kart[data-oyun="pazar"]').click();
-  await page.waitForURL(/\/pazar\//);
   expect(hatalar).toEqual([]);
 });
 
@@ -85,7 +71,6 @@ test('Inceleme kodu: gerçek kod (INCELEME_KODU varsa)', async ({ page }) => {
   test.skip(!process.env.INCELEME_KODU, 'INCELEME_KODU verilmedi');
   const hatalar = hataTopla(page);
   await page.goto('./?test=1&uygulama=ios');
-  await expect(page.locator('.ug-kart[data-oyun="pazar"] .mk-kilit')).toBeVisible();
   await koseyeGit(page);
   await page.getByRole('button', { name: 'İnceleme kodu' }).click();
   // deneme değeri gerçek kodun yerine geçmez

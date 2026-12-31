@@ -112,14 +112,11 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #e9dcf2; }
 }
 
 .dk-geri, .dk-tekrar {
-  position: absolute; z-index: 30; width: 64px; height: 64px; border-radius: 50% !important;
-  background: rgba(255, 255, 255, 0.92) !important; color: #4a3a6b !important; display: grid; place-items: center;
-  box-shadow: 0 4px 0 rgba(74, 58, 107, 0.25);
+  position: absolute; z-index: 30; width: 64px; height: 64px; padding: 0; border: 0; background: none; display: grid; place-items: center;
 }
 .dk-geri { left: calc(env(safe-area-inset-left, 0px) + 14px); top: calc(env(safe-area-inset-top, 0px) + 12px); }
-.dk-geri svg, .dk-tekrar svg { width: 34px; height: 34px; }
-.dk-tekrar { width: 80px; height: 80px; right: calc(env(safe-area-inset-right, 0px) + 14px); top: calc(env(safe-area-inset-top, 0px) + 12px); background: #ffd24a !important; color: #5a3b00 !important; }
-.dk-tekrar svg { width: 46px; height: 46px; }
+:is(.dk-geri, .dk-tekrar) > img { width: 100%; height: 100%; }
+.dk-tekrar { width: 80px; height: 80px; right: calc(env(safe-area-inset-right, 0px) + 14px); top: calc(env(safe-area-inset-top, 0px) + 12px); }
 
 @media (prefers-reduced-motion: reduce) {
   .dk-zipzip-ic, .dk-kino-ic, .dk-salla { animation: none !important; }

@@ -1,9 +1,7 @@
 {
   "hamur": "Merdaneyi hamurun üstünde ileri geri gezdir.",
   "yildiz-sec": "Yıldız şeklindeki kalıbı seç.",
-  "yildiz-bas": "Yıldızı hamura bastır. Biraz basılı tut.",
-  "firin": "Tepsiyi fırına koy. İbre yeşile gelince tepsiyi çıkar.",
-  "yildiz-krema": "Pembe kremayla yıldızın kenarını çiz. Parlayan noktayı takip et.",
+  "firin": "Tepsiyi fırına koy. İşaret yeşile gelince tepsiyi çıkar.",
   "cilekli-top": "Çilekli dondurmayı bul. Pembe topu seç.",
   "kepce": "Kepçeyi dondurmanın içinde gezdir. Top büyüyünce kepçeyi kaldır.",
   "kulah": "Dolu kepçeyi külahın ağzına götür ve topu bırak.",

@@ -1,13 +1,12 @@
 /**
- * Büyükler için (veli köşesi): ebeveyn kapısının arkasında. Çocuğun öğrendiği kelimeler ve durumları,
+ * Anne Baba (veli köşesi): tek dokunuşla açılır. Çocuğun öğrendiği kelimeler ve durumları,
  * evde tekrar önerileri, mikrofon ayarı. Çocuk için değil; yazılıdır.
  */
 import { h } from '../../../src/ui/dom';
-import { ebeveynKapisiAc } from '../../../src/ui/ebeveyn-kapisi';
 import { TUM_DERSLER, UNITELER, cumle, soru, type Unite } from '../icerik';
 import { EVDE_CUMLELER, evdeSesKimligi } from '../evde-cumleler';
 import { ANAHTAR, bosKayit, dersBittiMi, kelimeDuzeyi, oku, seri, siradakiDers, toplamYildiz, yaz, type Kayit } from '../ilerleme';
-import { dugme, simgeDugme } from '../kit';
+import { dugme, isaret, simgeDugme } from '../kit';
 import { mikrofonTercihi, mikrofonTercihiYaz } from '../mikrofon';
 import { konus, sus } from '../ses';
 import { acikKelimeler, dersHazir, sesAdresi, uniteHazir } from '../varlik';
@@ -61,16 +60,6 @@ function evdeListesi(u: Unite): HTMLElement {
 const DUZEY_ADI = { yeni: 'yeni', ogreniyor: 'öğreniyor', ogrendi: 'öğrendi' } as const;
 
 export function buyuklerEkrani(kok: HTMLElement, git: Gezinme): () => void {
-  let kapandi = false;
-  const katman = h('div.mk-kok.mk-kilit-katmani');
-  document.body.append(katman);
-  void ebeveynKapisiAc(katman).then((gecti) => {
-    katman.remove();
-    if (kapandi) return;
-    if (!gecti) { git.ana(); return; }
-    ciz();
-  });
-
   function ciz() {
     const k = oku();
     const acikUniteler = UNITELER.filter(uniteHazir);
@@ -78,7 +67,7 @@ export function buyuklerEkrani(kok: HTMLElement, git: Gezinme): () => void {
     const bitenDers = TUM_DERSLER.filter((d) => dersBittiMi(k, d.id)).length;
     const ust = h('header.ing-ust', {},
       simgeDugme('geri', 'Ana ekrana dön', () => git.ana(), 'ing-geri'),
-      h('div.ing-ust-orta', {}, h('h1.ing-baslik', {}, 'Büyükler için')),
+      h('div.ing-ust-orta', {}, h('h1.ing-baslik', {}, 'Anne Baba')),
       h('div.ing-ust-sag'),
     );
     const ozet = h('div.ing-veli-ozet', {},
@@ -110,17 +99,19 @@ export function buyuklerEkrani(kok: HTMLElement, git: Gezinme): () => void {
       h('span', {}, h('strong', {}, 'Mikrofonla söyleme'), h('small', {}, 'Çocuk kelimeyi söyleyince çubuk dolar. Cihazınız destekliyorsa söylediği sözcük yalnız cihazın içinde tanınır; başka sözcük geçmez. Ses kaydedilmez, hiçbir yere gönderilmez.')),
       h('b.ing-anahtar', { 'data-acik': String(mikAcik) }, mikAcik ? 'Açık' : 'Kapalı'));
     let onay = false;
-    const sifirla = dugme('ing-veli-sifirla', 'İlerlemeyi sıfırla', () => {
-      if (!onay) { onay = true; sifirla.textContent = 'Emin misiniz? Bütün yıldızlar ve çıkartmalar silinir. Silmek için bir daha dokunun.'; return; }
+    const sifirlaYazisi = h('span', {}, 'İlerlemeyi sıfırla');
+    const sifirla = dugme('ing-veli-sifirla od-genis od-pembe', 'İlerlemeyi sıfırla', () => {
+      if (!onay) { onay = true; sifirlaYazisi.textContent = 'Emin misiniz? Bütün yıldızlar ve çıkartmalar silinir. Silmek için bir daha dokunun.'; return; }
       yaz(bosKayit());
       try { localStorage.removeItem(ANAHTAR); } catch { /* bellekteki kayıt zaten boşaltıldı */ }
       git.ana();
-    }, 'İlerlemeyi sıfırla');
+    }, isaret('cop'), sifirlaYazisi);
     const aciklama = h('p.ing-veli-aciklama', {},
       'Her adada üç seviye vardır: önce kelimeler (her derste 4 yeni kelime), sonra cümleler, en son soru–cevap, cümle kurma ve hikâye. Bir ders 5 dakika kadar sürer. Uygulama, unutulmak üzere olan kelimeleri kendiliğinden yeniden sorar. ',
       'En iyi sonuç için her gün bir ders ve Oyunlar bölümündeki Günün Tekrarı yeterlidir.');
     kok.append(ust, h('section.ing-veli', {}, ozet, evdeKart, aciklama, liste, mik, sifirla));
   }
 
-  return () => { kapandi = true; katman.remove(); sus(); };
+  ciz();
+  return () => sus();
 }

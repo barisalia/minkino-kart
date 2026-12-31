@@ -1,0 +1,44 @@
+/* İstek kartı bütün tariflerde aynı çizilmiş yeşil tabeladır. Müşteri içinde oturur: belinin altı,
+ * tabelanın öne gelen alt çerçevesinin arkasındadır. Kart kendi malzemelerini yanına dizer. */
+#sef :is(.dr-fis,.mn-fis,.kp-fis,.tost-fis,.simit-fis,.manti-fis,.om-fis,.mp-fis,.mv-fis,.sk-fis,.kr-fis,.pz-fis,.sm-fis,.gz-fis,.be-fis,.ps-istek-fisi,.fis){
+  position:absolute;top:.2cqh;left:50%;right:auto;bottom:auto;translate:-50%;transform:none;box-sizing:border-box;
+  align-items:center;justify-content:flex-start;gap:0;width:44.4cqh;height:18cqh;min-width:0;min-height:0;max-width:none;margin:0;
+  padding:1.6cqh 2.6cqh 0 3.2cqh;border:0;border-radius:0;box-shadow:none;background:url('../../assets/ortak/dugme/tabela.webp') center/104.9% auto no-repeat}
+#sef .ust>:is(.mp-fis,.mv-fis,.kr-fis,.pz-fis,.fis){top:-2.5cqh}
+/* telefonda tabela üst kenara 1 px kalıyordu; dokunulan yer en az 8 px içeride (26 Aralık) */
+@media (orientation:landscape) and (max-height:450px){#sef .ust>:is(.mp-fis,.mv-fis,.kr-fis,.pz-fis,.fis){top:-.6cqh}}
+#sef .sk-ust>.sk-fis{top:-2.3cqh}
+/* Dört ve daha çok malzeme isteyen siparişin geniş tabelası. */
+#sef :is(.sk-fis,.fis,.pz-fis:has(.pz-fis-yari),.pz-fis:has(.pz-fis-sos),.pz-fis:has(.pz-haric),:is(.gz-fis,.be-fis):has(>:nth-child(5))){width:58cqh;background:url('../../assets/ortak/dugme/tabela-genis.webp') center/103.8% auto no-repeat}
+#sef :is(.dr-fis,.mn-fis,.kp-fis,.tost-fis,.simit-fis,.manti-fis,.om-fis,.mp-fis,.mv-fis,.sk-fis,.kr-fis,.pz-fis,.sm-fis,.gz-fis,.be-fis,.ps-istek-fisi,.fis)::after{
+  content:'';position:absolute;inset:0;z-index:6;width:auto;height:auto;margin:0;border:0;clip-path:inset(88.6% 0 0 0);background:inherit;pointer-events:none}
+#sef :is(.dr-fis,.mn-fis,.kp-fis,.tost-fis,.simit-fis,.manti-fis,.om-fis,.mp-fis,.mv-fis,.sk-fis,.kr-fis,.pz-fis,.sm-fis,.gz-fis,.be-fis,.ps-istek-fisi,.fis)>.misafir{
+  position:relative;z-index:5;flex:none;align-self:flex-end;width:auto;height:14.8cqh;max-width:none;margin:0 0 1cqh;padding:0;border:0;opacity:1;object-fit:contain;transform-origin:50% 100%}
+#sef :is(.dr-fis,.mn-fis,.kp-fis,.tost-fis,.simit-fis,.manti-fis,.om-fis,.mp-fis,.mv-fis,.sk-fis,.kr-fis,.pz-fis,.sm-fis,.gz-fis,.be-fis,.ps-istek-fisi,.fis)>.misafir.fis-sevinen{scale:1.05!important}
+#sef :is(.dr-fis,.mn-fis,.kp-fis,.tost-fis,.simit-fis,.manti-fis,.om-fis,.mp-fis,.mv-fis,.sk-fis,.kr-fis,.pz-fis,.sm-fis,.gz-fis,.be-fis,.ps-istek-fisi,.fis)>:not(.misafir,.dr-istek){flex:0 1 auto;margin:0 auto;padding:0;border:0;max-width:none;object-fit:contain}
+#sef .dr-fis>.dr-istek{margin:0 auto}
+#sef .dr-fis .dr-ic{width:8cqh;height:8.6cqh;max-width:none}
+#sef .mn-fis>.mn-sahan{flex:none;width:12.6cqh}#sef .mn-fis>img:not(.misafir){width:7.2cqh;height:8.6cqh}
+#sef .kp-fis>img:not(.misafir){width:9cqh;height:9cqh}
+#sef .tost-fis>span{height:8.6cqh;width:7.4cqh;aspect-ratio:auto}#sef .tost-fis>span>img{width:100%;height:100%;object-fit:contain}
+#sef .ps-istek-fisi>img:not(.misafir){flex:none;width:auto;height:11cqh}
+#sef .simit-fis>img:not(.misafir){width:10.6cqh;height:10.6cqh}
+#sef .manti-fis>:is(img,.manti-sunum):not(.misafir){width:10.4cqh;height:10.4cqh}
+#sef .om-fis>.om-tabak{flex:none;width:auto;height:9.6cqh}#sef .om-fis>img:not(.misafir){width:6cqh;height:7.4cqh}
+#sef .mp-fis>img:not(.misafir){width:20cqh;height:12cqh}
+#sef .mp-fis:has(>img:nth-child(3))>img:not(.misafir){width:8.4cqh;height:8.4cqh}
+#sef .mv-fis>img:not(.misafir){width:11cqh;height:11cqh}
+#sef .kr-fis>.kr-istek-dilimi{width:7.8cqh;height:8.6cqh;aspect-ratio:auto}#sef .kr-fis>.kr-istek-dilimi>img{width:100%;height:100%}
+#sef .sk-fis>.sk-fis-goz{width:7cqh;height:8cqh;background:none;outline:0}
+#sef .pz-fis .pz-fis-malzeme{width:8cqh;height:8.6cqh}#sef .pz-fis .pz-fis-sos{width:7.4cqh;height:7.4cqh;margin:0}
+#sef .sm-fis>.sm-bardak{flex:none;width:auto;height:12.4cqh}#sef .sm-fis>img:not(.misafir){width:7cqh;height:8.4cqh}
+#sef :is(.gz-fis,.be-fis,.ps-istek-fisi,.fis){display:flex}
+#sef .ust > .fis > .misafir {margin-inline-end:2.2cqh}
+#sef :is(.gz-fis,.be-fis)>span{position:relative;width:8.6cqh;height:8.6cqh}#sef :is(.gz-fis,.be-fis)>span>img{position:static;width:100%;height:100%;object-fit:contain}
+#sef :is(.gz-fis,.be-fis)>span>.ikon{position:absolute;right:-6%;bottom:-4%;width:46%;height:46%;border:0;background:none}
+#sef .fis>:is(.fis-yemek,.fis-kivam){flex:none;width:9.6cqh;height:9.6cqh}#sef .fis>:is(.fis-sira,.fis-ozel){position:relative;align-self:center;width:7.6cqh;height:7.6cqh}
+#sef .fis>span>:is(img,.corba-sade-isareti){width:100%;height:100%;object-fit:contain}
+/* Eşyanın bırakılacağı kap: kesik çizgi yerine her tarifte aynı beyaz ve pembe hat. */
+#sef{--hedef-hatti:drop-shadow(2.5px 0 0 #fff) drop-shadow(-2.5px 0 0 #fff) drop-shadow(0 2.5px 0 #fff) drop-shadow(0 -2.5px 0 #fff) drop-shadow(0 0 6px #ff5fa2)}
+/* Yanındaki tabela hem isteği hem yeri anlatır; aynı yerde ikinci bir başlık durmaz. */
+#sef .tepsi-sahnesi:has(.sm-fis) .tepsi-ust h2{visibility:hidden}

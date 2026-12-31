@@ -34,7 +34,7 @@ function hayvanKaydi(id, eski = {}, gun = 1) {
   const ortam=cesitler[id].ortam;
   const satinAlinan=(liste,tip)=>Array.isArray(liste)
     ? [...new Set(liste.filter(k=>Object.hasOwn(urunler,k) && urunler[k].tip===tip && donanimUygun(k,ortam)))] : [];
-  const kiyafetler=satinAlinan(eski.kiyafetler,'kiyafet').filter(key=>dolapta(cesitler[id],key,eski.kiyafetler));
+  const kiyafetler=satinAlinan(eski.kiyafetler,'kiyafet').filter(key=>dolapta(cesitler[id],key));
   const dekorlar=satinAlinan(eski.dekorlar,'dekor');
   const yataklar=satinAlinan(eski.yataklar ?? (eski.yuva ? ['yuva'] : []),'yuva');
   const secili=eski.yatak ?? (eski.yuva ? 'yuva' : '');
@@ -45,6 +45,7 @@ function hayvanKaydi(id, eski = {}, gun = 1) {
     hastaGun: Math.min(gun,sayi(eski.hastaGun)),
     acGun: sayi(eski.acGun), susuzGun: sayi(eski.susuzGun), kirGun: cesitler[id].ortam==='golet'?0:sayi(eski.kirGun),
     kurdele: eski?.kurdele === true,
+    taninan: ['sevdigi','gidik','burun'].filter(ne=>Array.isArray(eski.taninan)&&eski.taninan.includes(ne)),
     saniye: sayi(eski?.saniye),
     gun,
     bakimlar,
@@ -59,6 +60,24 @@ export function gunIsigi(kayit,simdi=Date.now()){
  if(saniye>=180)return 'gece';
  if(saniye>=130)return 'aksam';
  return 'gunduz';
+}
+
+// Sıradaki bakım: oyunun tek "şimdi ne yapayım" cevabı. Balon ve yol gösteren el bunu okur.
+export function siradakiBakim(id,kayit=oku()){
+ const pet=kayit.hayvanlar[id],model=cesitler[id];
+ if(!pet||pet.bakimlar.includes('uyku'))return '';
+ const var_=e=>pet.bakimlar.includes(e);
+ if(pet.hastaGun&&(kayit.canta.ilac||kayit.para>=haftalikFiyat(urunler.ilac.fiyat,kayit.gun)))return 'ilac';
+ if(!var_('mama')&&(kayit.para>0||Object.values(kayit.canta).some(Boolean)))return 'mama';
+ if(model.ortam!=='golet'&&!var_('su'))return 'su';
+ if(!var_('oyun'))return 'oyun';
+ if(model.ortam!=='golet'&&!['firca','sampuan','temizlik'].some(var_))return fircalanabilen.includes(model.tur)?'banyo':'temizlik';
+ return gunIsigi(kayit)==='gece'?'uyku':'';
+}
+// Bütün işler bitince akşamı bekletmeyiz; gün kendiliğinden geceye döner.
+export function islerBitti(kayit=oku()){
+ const ids=Object.keys(kayit.hayvanlar);
+ return ids.length>0&&gunIsigi(kayit)!=='gece'&&ids.every(id=>!siradakiBakim(id,kayit));
 }
 
 export function aksamOl(gun){
@@ -122,7 +141,8 @@ function oku() {
   }
   const onceUyumus=Object.values(hayvanlar).some(p=>p.bakimlar.includes('uyku'));
   const sabah=sayi(kaynak.sabah,sabahBaslangici-(onceUyumus?180000:0));
-  return {sabah,sonSofra:sayi(kaynak.sonSofra),gun, para: sayi(kaynak.para, BASLANGIC_JETONU), hayvanlar, canta, defter: defteriOku(kaynak, hayvanlar)};
+  const kesifGun=kaynak.kesifGun===gun?gun:0;
+  return {sabah,sonSofra:sayi(kaynak.sonSofra),gun,kesifGun, para: sayi(kaynak.para, BASLANGIC_JETONU), hayvanlar, canta, defter: defteriOku(kaynak, hayvanlar)};
 }
 
 function yaz(kayit) {
@@ -155,6 +175,26 @@ export function durum() {
 
 export function sahipMi(id) {
   return Object.hasOwn(oku().hayvanlar, id);
+}
+
+// Tekrar oynamak jeton, bakım puanı veya envanter kazandırmaz.
+export function kesifTamamla(gun,id){
+  return degistir(kayit=>{
+    if(kayit.gun!==gun||!kayit.hayvanlar[id]||cesitler[id]?.tur!=='kopek')return {ok:false};
+    const ilk=kayit.kesifGun!==gun;
+    kayit.kesifGun=gun;
+    return {ok:true,ilk};
+  });
+}
+
+// Çocuğun dostu hakkında öğrendiği: sevdiği yer, gıdıklandığı yer, burnu. Gün değişince silinmez.
+export function dostuTani(id,ne){
+  return degistir(kayit=>{
+    const pet=kayit.hayvanlar[id];
+    if(!pet||pet.taninan.includes(ne))return {ok:false};
+    pet.taninan.push(ne);
+    return {ok:true};
+  });
 }
 
 export function bakimYapildi(id, eylem) {
@@ -236,6 +276,7 @@ export function gunuBitir(beklenenGun){
     const kazanc=Math.max(0,puan);
     kayit.para+=kazanc;
     kayit.gun++;
+    kayit.kesifGun=0;
     kayit.sabah=Date.now();
     kayit.defter={};
     const ayrilanlar=[];
@@ -301,7 +342,7 @@ export function donat(id,esya,etiket){
   const pet=kayit.hayvanlar[id],urun=urunler[esya];
   if(!pet||!donanimUygun(esya,cesitler[id].ortam))return {ok:false};
   const yatak=urun.tip==='yuva';
-  if(urun.tip==='kiyafet'&&!dolapta(cesitler[id],esya,pet.kiyafetler))return {ok:false};
+  if(urun.tip==='kiyafet'&&!dolapta(cesitler[id],esya))return {ok:false};
   const koleksiyon=urun.tip==='dekor'?pet.dekorlar:yatak?pet.yataklar:pet.kiyafetler;
   if(!koleksiyon.includes(esya)){
    const fiyat=haftalikFiyat(urun.fiyat,kayit.gun);

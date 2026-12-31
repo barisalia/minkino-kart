@@ -1,0 +1,40 @@
+/* Huzme ve masadaki sabit oyuncaklar bağımsız sallanmaz. */
+#sahne[data-deney=golge] :is(.cm-gl-fener,.cm-gl-tavsan,.cm-gl-kus):not(.cm-isaret){animation:none}
+#sahne[data-deney=golge] :is(.cm-gl-fener,.cm-gl-tavsan):active img{scale:1}
+.cm-gl-yuzey {position:absolute; z-index:4; overflow:hidden; border-radius:1.5cqw; pointer-events:none; background:#fef8dc; transition:background .25s}
+[data-isik=false] .cm-gl-yuzey{background:#d5d7ec}
+.cm-gl-perde {pointer-events:none}
+.cm-gl-perde::after{content:"";position:absolute;inset:98% 4% -1.5%;border-radius:50%;background:#75430240;z-index:-1}
+.cm-gl-kalip{position:absolute;mask-size:100% 100%;-webkit-mask-size:100% 100%;background:#60c9bf}
+.cm-gl-kalip.cm-gl-yakin{background:#8ac934}
+.cm-gl-yuzey .cm-gl-golge{transition:opacity .12s}
+.cm-gl-huzme{transform-origin:100% 50%;z-index:3}
+.cm-gl-huzme img{object-fit:fill}
+.cm-gl-kino{z-index:5;pointer-events:none}
+.cm-gl-kus{z-index:6}
+.cm-gl-yol{position:absolute;border-radius:2cqw;border:.15cqw solid #915518;background:#cc8238;box-shadow:inset 0 .24cqw #9c571b,0 .17cqw #ffe599;z-index:3;pointer-events:none}
+.cm-gl-kalkti::after{display:none}
+.cm-gl-el,.cm-gl-yildiz{z-index:10;pointer-events:none}
+.cm-gl-mod,.cm-gl-devam{z-index:10}
+[data-kip=hedef] .cm-gl-fener,[data-kip=serbest] .cm-gl-fener,[data-kip=hedef] .cm-gl-tavsan,[data-kip=serbest] .cm-gl-tavsan {cursor:grab}
+.cm-gl-yuzey .cm-gl-golge, .cm-gl-tavsan, .cm-gl-fener {touch-action:none}
+@media(prefers-reduced-motion:reduce){.cm-gl-yuzey,.cm-gl-huzme,.cm-gl-yuzey .cm-gl-golge{transition:none}}
+.cm-gl-kalip.cm-gl-onde{z-index:5;opacity:.74}
+.cm-gl-kalip{opacity:.82}
+.cm-gl-perde{isolation:isolate}
+#sahne[data-deney=golge] .cm-gl-huzme{z-index:3;clip-path:inset(0 0 0 2%)}
+/* Yuva tam örtülünce renk değişikliği siyah tavşanın arkasında kalmasın. */
+.cm-gl-oturdu { filter:drop-shadow(0 -2px 0 #38b873) drop-shadow(0 2px 0 #38b873) }
+#sahne[data-deney=golge] :is(.cm-gl-fener,.cm-gl-tavsan).cm-tutuluyor {
+  scale:1; filter:none;
+}
+#sahne .cm-gl-kamera{z-index:10;animation:none}
+#sahne .cm-gl-hatira{
+  position:absolute;box-sizing:border-box;z-index:10;background:#fff9df;
+  border:clamp(1px,.19vw,3px) solid #241c27;padding:0;border-radius:13% / 10%;
+  box-shadow:inset 0 0 0 .34cqw #ffc647,0 .31cqw #a46334;
+  touch-action:manipulation;cursor:pointer;overflow:hidden;
+}
+#sahne .cm-gl-hatira.cm-gl-aranan{background:#d1fff3;box-shadow:inset 0 0 0 .34cqw #53c4b9,0 .31cqw #a46334}
+#sahne .cm-gl-kucuk{z-index:1;pointer-events:none}
+#sahne .cm-gl-hatira:active{scale:.97}

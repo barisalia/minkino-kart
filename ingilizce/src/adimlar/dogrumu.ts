@@ -38,7 +38,7 @@ export const dogruMuKur: AdimKurucu<'dogrumu'> = (b, a) => {
     if (TEST_MODU) oylar.dataset.hedef = dogruMu() ? 'evet' : 'hayir';
     if (!(await y.soyle(soru.soylenen.ses))) return;
     kilit = false;
-    ipucuKur(() => (yanlis >= 2 ? dogruDugme() : null), 5000);
+    ipucuKur(() => dogruDugme(), 5000, () => { yanlis ||= 1; });
   }
 
   async function oyVer(evetDedi: boolean) {

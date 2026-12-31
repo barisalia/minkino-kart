@@ -1,0 +1,155 @@
+/* Çizilmiş düğme: kodla çizilen yuvarlak, kenarlık ve gölge kalkar; çizim kutuyu doldurur. */
+button:has(> .ikon > img.od):not(.od-rozet) {
+  background: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  min-width: 56px !important;
+  min-height: 56px !important;
+  transition: transform 0.12s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+button:has(> .ikon > img.od):not(.od-rozet, [data-cd]):active {
+  transform: scale(0.93);
+}
+button:has(> .ikon > img.od):not(.od-rozet)::after { box-shadow: none; background: none; }
+button:not(.od-rozet) > .ikon:has(> img.od) { display: block !important; width: 100% !important; height: 100% !important; rotate: none !important; }
+.ikon > img.od { display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; -webkit-user-drag: none; user-select: none; }
+button.od-ters > .ikon > img.od { scale: -1 1; }
+/* kendi resmi olan düğmenin köşesindeki küçük rozet (kalem kutusu, fırça, defter) */
+button.od-rozet > .ikon:has(> img.od) { background: none !important; border: 0 !important; padding: 0 !important; width: 1.7em; height: 1.7em; }
+
+/* Düğmesiz çıplak işaret (ISARET): rozet, süs ve yazılı düğmenin içi */
+img.od-isaret { display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; -webkit-user-drag: none; user-select: none; }
+.od-genis > img.od-isaret,
+.od-genis > .ikon:has(> img.od-isaret) { flex: none; display: block; width: 1.6em; height: 1.6em; }
+
+/*
+ * Yazılı geniş düğme: yuvarlak düğmenin uzun kapsül hâli (Astra, genis-1 → ekip/uygulama/ikon-canli/uret.py). Varsayılan
+ * yeşil; "çıkış ya da sevgi" düğmesine od-pembe eklenir. Uçlar düğmenin boyuna göre kendiliğinden küçülür, tarayıcı
+ * hepsini aynı oranda sığdırır. Yazı üç satıra inip düğme yükselirse uçlar daha fazla büyümez: çerçeve incelir, kenarlar
+ * düz iner, yazıya yer kalır.
+ */
+:is(.mk-kok, body) :is(button, a).od-genis,
+:is(button, a).od-genis {
+  --od-govde: url('../../assets/ortak/dugme/kapsul-yesil.webp');
+  --od-basili: url('../../assets/ortak/dugme/kapsul-yesil-basili.webp');
+  --od-sol: url('../../assets/ortak/dugme/kapsul-yesil-sol.webp');
+  --od-sag: url('../../assets/ortak/dugme/kapsul-yesil-sag.webp');
+  --od-yuz: url('../../assets/ortak/dugme/kapsul-yesil-yuz.webp');
+  --od-basili-sol: url('../../assets/ortak/dugme/kapsul-yesil-basili-sol.webp');
+  --od-basili-sag: url('../../assets/ortak/dugme/kapsul-yesil-basili-sag.webp');
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 56px;
+  padding: 0 6px 6px !important;
+  border-style: solid !important;
+  border-color: transparent !important;
+  border-width: 13px 22px 15px 22px !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  color: #2d160b !important;
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: center;
+  text-decoration: none;
+  text-shadow: none !important;
+  white-space: normal;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+/* Gövdenin dilimi her yerde aynıdır; bölümler yalnız kenar payını (border-width) ve iç boşluğu değiştirir. ":not(#_)" bu kuralı en güçlü yapar. */
+:is(button, a).od-genis:not(#_) {
+  border-image-source: var(--od-govde) !important;
+  border-image-slice: 121 135 121 149 fill !important;
+  border-image-width: max(39px, 1.7em) max(43.5px, 1.897em) max(39px, 1.7em) max(48px, 2.093em) !important;
+  border-image-repeat: stretch !important;
+  /* Alta serilen parçalar, dilimlerin ek yerlerinde ince çizgi görünmesini önler. Basılı çizimler ekranın dışında önden yüklenir. */
+  background:
+    var(--od-yuz) center / calc(100% - 44px) 12% no-repeat border-box,
+    var(--od-sol) left center / auto 100% no-repeat border-box,
+    var(--od-sag) right center / auto 100% no-repeat border-box,
+    var(--od-basili) -9999px 0 / 1px 1px no-repeat,
+    var(--od-basili-sol) -9999px 0 / 1px 1px no-repeat,
+    var(--od-basili-sag) -9999px 0 / 1px 1px no-repeat !important;
+}
+:is(button, a).od-genis:not(#_):active:not(:disabled) {
+  border-image-source: var(--od-basili) !important;
+  background-image: var(--od-yuz), var(--od-basili-sol), var(--od-basili-sag), none, none, none !important;
+}
+:is(.mk-kok, body) :is(button, a).od-genis.od-pembe,
+:is(button, a).od-genis.od-pembe {
+  --od-govde: url('../../assets/ortak/dugme/kapsul-pembe.webp');
+  --od-basili: url('../../assets/ortak/dugme/kapsul-pembe-basili.webp');
+  --od-sol: url('../../assets/ortak/dugme/kapsul-pembe-sol.webp');
+  --od-sag: url('../../assets/ortak/dugme/kapsul-pembe-sag.webp');
+  --od-yuz: url('../../assets/ortak/dugme/kapsul-pembe-yuz.webp');
+  --od-basili-sol: url('../../assets/ortak/dugme/kapsul-pembe-basili-sol.webp');
+  --od-basili-sag: url('../../assets/ortak/dugme/kapsul-pembe-basili-sag.webp');
+}
+:is(.mk-kok, body) :is(button, a).od-genis::before,
+:is(.mk-kok, body) :is(button, a).od-genis::after,
+:is(button, a).od-genis::before,
+:is(button, a).od-genis::after {
+  display: none !important;
+}
+/* Basınca kapak çöker, yazı kapakla birlikte iner */
+:is(.mk-kok, body) :is(button, a).od-genis:active:not(:disabled),
+:is(button, a).od-genis:active:not(:disabled) {
+  padding: 6px 6px 0 !important;
+}
+:is(.mk-kok, body) :is(button, a).od-genis:disabled,
+:is(button, a).od-genis:disabled {
+  opacity: 1;
+  filter: grayscale(0.9) contrast(0.62) brightness(1.22);
+  cursor: default;
+}
+:is(.mk-kok, body) :is(button, a).od-genis:focus-visible,
+:is(button, a).od-genis:focus-visible {
+  outline: 4px solid #2d160b;
+  outline-offset: 2px;
+  border-radius: 999px !important;
+}
+
+/* Rakamlı/yazılı yuvarlak çizilmiş düğme (tuş takımı, yaş seçimi): boş yüz + üstünde ortalı yazı */
+button.od-yuvarlak-yazi {
+  --od-govde: url('../../assets/ortak/dugme/yuvarlak-yesil.webp');
+  --od-basili: url('../../assets/ortak/dugme/yuvarlak-yesil-basili.webp');
+  display: inline-grid;
+  place-items: center;
+  min-width: 56px;
+  min-height: 56px;
+  padding: 0 0 7px;
+  border: 0 !important;
+  border-radius: 50% !important;
+  background: var(--od-govde) center / contain no-repeat, var(--od-basili) -9999px -9999px / 1px 1px no-repeat !important;
+  box-shadow: none !important;
+  color: #2d160b;
+  font-weight: 700;
+  line-height: 1;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+button.od-yuvarlak-yazi.od-pembe {
+  --od-govde: url('../../assets/ortak/dugme/yuvarlak-pembe.webp');
+  --od-basili: url('../../assets/ortak/dugme/yuvarlak-pembe-basili.webp');
+}
+button.od-yuvarlak-yazi:active:not(:disabled) {
+  background-image: var(--od-basili), none !important;
+  padding: 1px 0 0;
+}
+button.od-yuvarlak-yazi:disabled {
+  opacity: 1;
+  filter: grayscale(0.9) contrast(0.62) brightness(1.22);
+  cursor: default;
+}
+button.od-yuvarlak-yazi:focus-visible {
+  outline: 4px solid #2d160b;
+  outline-offset: 2px;
+}
+
+/* display kuralları tarayıcının [hidden] kuralını ezer: gizlenen düğme gerçekten gizlensin */
+:is(.mk-kok, body, #_) :is(button, a):is(.od-genis, .od-yuvarlak-yazi)[hidden],
+:is(button, a):is(.od-genis, .od-yuvarlak-yazi)[hidden] { display: none !important; }

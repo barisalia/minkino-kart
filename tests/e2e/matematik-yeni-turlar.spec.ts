@@ -18,7 +18,7 @@ async function ac(p: Page, yas: number, kose: string, adim: number, adres = '/ma
     localStorage.setItem('minkino-kartlar-v1', JSON.stringify({ yas: y, ayarlar: { muzik: false } }));
     localStorage.setItem('minkino-matematik-ceren-sayilar-v1', JSON.stringify({ biten: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], simdi: 10, tanitildi: true, bitti: true }));
     const onek = y < 4 ? 'minik-' : y === 4 ? 'dort-' : '';
-    localStorage.setItem('minkino-matematik-1-' + onek + kk, JSON.stringify({ adim: a, yer: 0, secimler: [], kuleTamam: true, misketiGecti: true, surum: 3, tekrar }));
+    localStorage.setItem('minkino-matematik-1-' + onek + kk, JSON.stringify({ adim: a, yer: 0, secimler: [], kuleTamam: true, misketiGecti: true, surum: 4, tekrar }));
     if (zor.length) localStorage.setItem('minkino-matematik-tekrar-' + (y < 4 ? 'minik' : y === 4 ? 'dort' : 'bes') + '-v1', JSON.stringify(Object.fromEntries(zor.map((n, i) => [n, { y: 1, d: 0, s: zor.length - i }]))));
   }, [yas, kose, adim, ek.tekrar ?? 0, ek.zor ?? []] as const);
   await p.goto(adres);
@@ -34,7 +34,7 @@ async function paylas(p: Page, kino: number, lokum: number) {
 test('4 yaş · Lokum\'un İki Kâsesi: dört mandalina iki farklı biçimde paylaşılır; tek tarafa ya da aynı bölüşüm sayılmaz', async ({ page: p }) => {
   // 4 yaş Sayı masası sırasının 7. adımı (tur 6, ikinci "say") Lokum'a döner.
   await ac(p, 4, 'sayi', 6, undefined, { tekrar: 1 });
-  await p.locator('.tezgah-oyuncak.k0').click({ force: true });
+  await p.locator(':is(.tezgah-oyuncak.k0, .tr-istasyon[data-kose="sayi"])').click({ force: true });
   const sahne = p.locator('.ik-sahne');
   await expect(sahne).toHaveAttribute('data-toplam', '4');
   // Hepsi Kino'ya: "İkisine de ver!", mandalinalar ortaya döner.
@@ -59,13 +59,13 @@ test('4 yaş · Lokum\'un İki Kâsesi: dört mandalina iki farklı biçimde pay
 
 test('5+ yaş · Lokum yedi mandalinayla ("4 + 3" turunun yerine; 5. geliş); yarıda yenilense de biten bölüşüm sayılır', async ({ page: p }) => {
   await ac(p, 5, 'sayi', 5, undefined, { tekrar: 4 });
-  await p.locator('.tezgah-oyuncak.k0').click({ force: true });
+  await p.locator(':is(.tezgah-oyuncak.k0, .tr-istasyon[data-kose="sayi"])').click({ force: true });
   await expect(p.locator('.ik-sahne')).toHaveAttribute('data-toplam', '7');
   await paylas(p, 4, 3);
   await expect(p.locator('.ik-sahne')).toHaveAttribute('data-bolusum', '1');
   await expect.poll(async () => (await kayit(p, 'minkino-matematik-1-sayi')).secimler).toEqual([4, 3]);
   await p.reload();
-  await p.locator('.tezgah-oyuncak.k0').click({ force: true });
+  await p.locator(':is(.tezgah-oyuncak.k0, .tr-istasyon[data-kose="sayi"])').click({ force: true });
   await expect(p.locator('.ik-sahne')).toHaveAttribute('data-bolusum', '1');
   await paylas(p, 5, 2);
   await expect(p.locator('.basari')).toBeVisible({ timeout: 20000 });
@@ -73,7 +73,7 @@ test('5+ yaş · Lokum yedi mandalinayla ("4 + 3" turunun yerine; 5. geliş); ya
 
 test('çizimler gelmeden uygulamada ve yeniturlar parametresi olmadan eski tur oynar', async ({ page: p }) => {
   await ac(p, 4, 'sayi', 6, '/matematik/?test=1');
-  await p.locator('.tezgah-oyuncak.k0').click({ force: true });
+  await p.locator(':is(.tezgah-oyuncak.k0, .tr-istasyon[data-kose="sayi"])').click({ force: true });
   await expect(p.locator('#sahne')).not.toHaveAttribute('data-ekran', 'menu');
   await expect(p.locator('.ik-sahne')).toHaveCount(0);
 });
@@ -92,7 +92,7 @@ const soruBekle = (p: Page, no: number) => expect(p.locator('.sf-sahne[data-adim
 test('4 yaş · Zıpzıp: beş fındık sayılır, ikisi sepete saklanır; yanlışta ipucu, doğruda sepet kalkar; sonra öbür üçü saklanır', async ({ page: p }) => {
   // 4 yaş Sayı masasında Zıpzıp ek tur: eski on turdan ve Elma Sandıkları'ndan sonra (adım 11).
   await ac(p, 4, 'sayi', 11, undefined, { tekrar: 1 });
-  await p.locator('.tezgah-oyuncak.k0').click({ force: true });
+  await p.locator(':is(.tezgah-oyuncak.k0, .tr-istasyon[data-kose="sayi"])').click({ force: true });
   await expect(sf(p)).toHaveAttribute('data-toplam', '5');
   // Sayarken sepet yok, seçenek yok; aynı fındığa ikinci dokunuş sayılmaz.
   await expect(p.locator('.sf-rakam')).toHaveCount(0);
@@ -126,7 +126,7 @@ test('4 yaş · Zıpzıp: beş fındık sayılır, ikisi sepete saklanır; yanl�
 
 test('5+ yaş · Zıpzıp yedi fındıkla; yenilenince sayma atlanır, ikinci sorudan sürer; iki yanlışta cevap gösterilir', async ({ page: p }) => {
   await ac(p, 5, 'sayi', 11, undefined, { tekrar: 1 });
-  await p.locator('.tezgah-oyuncak.k0').click({ force: true });
+  await p.locator(':is(.tezgah-oyuncak.k0, .tr-istasyon[data-kose="sayi"])').click({ force: true });
   await expect(sf(p)).toHaveAttribute('data-toplam', '7');
   await hepsiniSay(p, 7);
   await soruBekle(p, 0);
@@ -134,7 +134,7 @@ test('5+ yaş · Zıpzıp yedi fındıkla; yenilenince sayma atlanır, ikinci so
   await rakam(p, 3).click();
   await expect.poll(async () => (await kayit(p, 'minkino-matematik-1-sayi')).secimler).toEqual([3]);
   await p.reload();
-  await p.locator('.tezgah-oyuncak.k0').click({ force: true });
+  await p.locator(':is(.tezgah-oyuncak.k0, .tr-istasyon[data-kose="sayi"])').click({ force: true });
   await expect(p.locator('.sf-toplam.acik')).toBeVisible();
   await expect(p.locator('.sf-findik.sayildi')).toHaveCount(0);
   await soruBekle(p, 1);
@@ -168,7 +168,7 @@ async function yerlestir(p: Page, kac: number) {
 
 test('2–3 yaş · Baba: parçalar renge göre ayrılır; yanlış kutu saymaz; başka parça seçilir; sürükleyerek de konur', async ({ page: p }) => {
   await ac(p, 3, 'sekil', 5);
-  await p.locator('.tezgah-oyuncak.k1').click({ force: true });
+  await p.locator(':is(.tezgah-oyuncak.k1, .tr-istasyon[data-kose="sekil"])').click({ force: true });
   await expect(tc(p)).toHaveAttribute('data-olcut', 'renk');
   await expect(p.locator('.tc-parca')).toHaveCount(6);
   await expect(p.locator('.tc-parca.secili')).toHaveCount(1);
@@ -198,10 +198,10 @@ test('2–3 yaş · Baba: parçalar renge göre ayrılır; yanlış kutu saymaz;
   await expect.poll(async () => (await kayit(p, 'minkino-matematik-1-minik-sekil')).adim, { timeout: 15000 }).toBe(6);
 });
 
-test('Baba\'da yanlış kutu konu defterine yazılır; tezgâhtaki "Büyükler için" sayfası zorlandığı konuları gösterir', async ({ page: p }) => {
+test('Baba\'da yanlış kutu konu defterine yazılır; tezgâhtaki "Anne Baba" sayfası zorlandığı konuları gösterir', async ({ page: p }) => {
   await ac(p, 5, 'sekil', 5);
   await p.evaluate(() => localStorage.setItem('minkino-matematik-konu-tekrar-bes-v1', JSON.stringify({ 'olcu:uzun-kisa': { y: 1, d: 0, s: 1 } })));
-  await p.locator('.tezgah-oyuncak.k1').click({ force: true });
+  await p.locator(':is(.tezgah-oyuncak.k1, .tr-istasyon[data-kose="sekil"])').click({ force: true });
   await expect(tc(p)).toHaveAttribute('data-olcut', 'bicim');
   // Aynı parçada iki yanlış bir kez yazılır.
   const yanlis = 1 - (await dogruKutu(p));
@@ -210,11 +210,7 @@ test('Baba\'da yanlış kutu konu defterine yazılır; tezgâhtaki "Büyükler i
   await expect.poll(() => p.evaluate(() => JSON.parse(localStorage.getItem('minkino-matematik-konu-tekrar-bes-v1') || '{}')['siniflama:bicim']))
     .toMatchObject({ y: 1, d: 0 });
   await p.locator('.nav.ev').click();
-  await p.getByRole('button', { name: 'Büyükler için', exact: true }).click();
-  const soru = p.locator('.kapi-soru[data-toplam]');
-  await expect(soru).toBeVisible();
-  for (const r of (await soru.getAttribute('data-toplam'))!) await p.locator(`.kapi-perde .tus[aria-label="${r}"]`).click();
-  await p.locator('.kapi-perde .tus.tamam').click();
+  await p.getByRole('button', { name: 'Anne Baba', exact: true }).click();
   const v = p.locator('.mv-veli');
   const konular = v.locator('.mv-zor-konular li');
   await expect(konular).toHaveCount(2);
@@ -226,7 +222,7 @@ test('Baba\'da yanlış kutu konu defterine yazılır; tezgâhtaki "Büyükler i
 
 test('5+ yaş · Baba: önce şekle, sonra aynı parçalar boya göre; yarıda yenilenince ikinci ölçütten sürer', async ({ page: p }) => {
   await ac(p, 5, 'sekil', 5);
-  await p.locator('.tezgah-oyuncak.k1').click({ force: true });
+  await p.locator(':is(.tezgah-oyuncak.k1, .tr-istasyon[data-kose="sekil"])').click({ force: true });
   await expect(tc(p)).toHaveAttribute('data-olcut', 'bicim');
   await yerlestir(p, 6);
   await expect(tc(p)).toHaveAttribute('data-olcut', 'boy', { timeout: 10000 });
@@ -237,7 +233,7 @@ test('5+ yaş · Baba: önce şekle, sonra aynı parçalar boya göre; yarıda y
   await yerlestir(p, 2);
   await expect.poll(async () => (await kayit(p, 'minkino-matematik-1-sekil')).secimler.length).toBe(8);
   await p.reload();
-  await p.locator('.tezgah-oyuncak.k1').click({ force: true });
+  await p.locator(':is(.tezgah-oyuncak.k1, .tr-istasyon[data-kose="sekil"])').click({ force: true });
   await expect(tc(p)).toHaveAttribute('data-olcut', 'boy');
   await expect(tc(p)).toHaveAttribute('data-yerlesen', '2');
   await yerlestir(p, 4);
@@ -248,7 +244,7 @@ test('5+ yaş · Baba: önce şekle, sonra aynı parçalar boya göre; yarıda y
 // ----- Bulut'un Tahterevalli Dengesi (tahterevalli.ts) Ölçü tezgâhında: ikinci denge turunun yerinde -----
 test('4 yaş · Ölçü tezgâhında tahterevalli ek tur (terazi turları yerinde): üç küp denge, tur sayılır, hatıra gelir', async ({ page: p }) => {
   await ac(p, 4, 'olcu', 6, '/matematik/?test=1&tahterevalli=1&hizli=1');
-  await p.locator('.tezgah-oyuncak.k2').click({ force: true });
+  await p.locator(':is(.tezgah-oyuncak.k2, .tr-istasyon[data-kose="olcu"])').click({ force: true });
   const dunya = p.locator('.tv-dunya');
   await expect(dunya).toHaveAttribute('data-hedef', '3');
   for (let i = 1; i <= 3; i++) {
@@ -262,7 +258,7 @@ test('4 yaş · Ölçü tezgâhında tahterevalli ek tur (terazi turları yerind
 
 test('tahterevalli parametresi olmadan (test kipi) Ölçü tezgâhının denge turu eskisi gibi oynar', async ({ page: p }) => {
   await ac(p, 4, 'olcu', 5, '/matematik/?test=1');
-  await p.locator('.tezgah-oyuncak.k2').click({ force: true });
+  await p.locator(':is(.tezgah-oyuncak.k2, .tr-istasyon[data-kose="olcu"])').click({ force: true });
   await expect(p.locator('#sahne')).toHaveAttribute('data-ekran', 'oyun');
   await expect(p.locator('.tv-dunya')).toHaveCount(0);
 });
@@ -280,7 +276,7 @@ async function elmaTopla(p: Page, kac: number) {
 
 test('5+ yaş · Dede\'nin Elma Sandıkları: defterde zorlanılan 13 öne alınır; onda sandık dolar, ikinci sandık; on ve üç; yenilenince sürer', async ({ page: p }) => {
   await ac(p, 5, 'sayi', 0, '/matematik/?test=1&yenitur=sandik', { zor: [13] });
-  await p.locator('.tezgah-oyuncak.k0').click({ force: true });
+  await p.locator(':is(.tezgah-oyuncak.k0, .tr-istasyon[data-kose="sayi"])').click({ force: true });
   await expect(es(p)).toHaveAttribute('data-toplam', '13');
   await expect(p.locator('.es-kap.es-sandik')).toHaveCount(2);
   await expect(p.locator('.es-goz')).toHaveCount(20);
@@ -295,7 +291,7 @@ test('5+ yaş · Dede\'nin Elma Sandıkları: defterde zorlanılan 13 öne alın
   await elmaTopla(p, 1);
   await expect.poll(async () => (await kayit(p, 'minkino-matematik-1-sayi')).secimler).toEqual([10, 1]);
   await p.reload();
-  await p.locator('.tezgah-oyuncak.k0').click({ force: true });
+  await p.locator(':is(.tezgah-oyuncak.k0, .tr-istasyon[data-kose="sayi"])').click({ force: true });
   await expect(es(p)).toHaveAttribute('data-sayilan', '11');
   await expect(p.locator('.es-goz > *')).toHaveCount(11);
   await expect(p.locator('.es-elma:not([hidden])')).toHaveCount(2);
@@ -310,7 +306,7 @@ test('5+ yaş · Dede\'nin Elma Sandıkları: defterde zorlanılan 13 öne alın
 
 test('2–3 yaş · Elma Sandıkları beşlik sepetle: dört elma, sonda rakam', async ({ page: p }) => {
   await ac(p, 3, 'sayi', 0, '/matematik/?test=1&yenitur=sandik', { tekrar: 1 });
-  await p.locator('.tezgah-oyuncak.k0').click({ force: true });
+  await p.locator(':is(.tezgah-oyuncak.k0, .tr-istasyon[data-kose="sayi"])').click({ force: true });
   await expect(es(p)).toHaveAttribute('data-toplam', '4');
   await expect(p.locator('.es-kap.es-sepet')).toHaveCount(1);
   await expect(p.locator('.es-goz')).toHaveCount(5);
@@ -323,7 +319,7 @@ const kt = (p: Page) => p.locator('.kt-sahne');
 const bayrak = (p: Page, n: number) => p.locator('.kt-bayrak[aria-label="' + n + '"]');
 test('5+ yaş · Babaanne\'nin Kurabiye Tepsileri: defterdeki 13 öne alınır (dolu tepsi ve tabak); yanlış bayrakta birlikte sayılır; ikinci tepsi 11', async ({ page: p }) => {
   await ac(p, 5, 'sayi', 0, '/matematik/?test=1&yenitur=kurabiye', { zor: [13] });
-  await p.locator('.tezgah-oyuncak.k0').click({ force: true });
+  await p.locator(':is(.tezgah-oyuncak.k0, .tr-istasyon[data-kose="sayi"])').click({ force: true });
   await expect(kt(p)).toHaveAttribute('data-sayi', '13');
   await expect(p.locator('.kt-tepsi .kt-kurabiye')).toHaveCount(10);
   await expect(p.locator('.kt-tabak .kt-kurabiye')).toHaveCount(3);
@@ -345,7 +341,7 @@ test('5+ yaş · Babaanne\'nin Kurabiye Tepsileri: defterdeki 13 öne alınır (
 
 test('2–3 yaş · Kurabiye Tepsileri: iki tepsi (3 ve 5), tabak yok, bayraklar 1–5 içinde', async ({ page: p }) => {
   await ac(p, 3, 'sayi', 0, '/matematik/?test=1&yenitur=kurabiye', { tekrar: 1 });
-  await p.locator('.tezgah-oyuncak.k0').click({ force: true });
+  await p.locator(':is(.tezgah-oyuncak.k0, .tr-istasyon[data-kose="sayi"])').click({ force: true });
   await expect(kt(p)).toHaveAttribute('data-sayi', '3');
   await expect(p.locator('.kt-tabak')).toHaveCount(0);
   for (const b of await p.locator('.kt-bayrak').all()) { const n = Number(await b.getAttribute('aria-label')); expect(n).toBeGreaterThanOrEqual(1); expect(n).toBeLessThanOrEqual(5); }
@@ -359,7 +355,7 @@ const st = (p: Page) => p.locator('.st-sahne');
 const vagon = (p: Page, n: number) => p.locator('.st-bekleyen[aria-label="' + n + '"]');
 test('5+ yaş · Mino\'nun Sayı Treni: 11–15 karışık; yanlış vagon takılmaz; sırayla takılır, yenilenince sürer, tren yola çıkar', async ({ page: p }) => {
   await ac(p, 5, 'sayi', 0, '/matematik/?test=1&yenitur=tren');
-  await p.locator('.tezgah-oyuncak.k0').click({ force: true });
+  await p.locator(':is(.tezgah-oyuncak.k0, .tr-istasyon[data-kose="sayi"])').click({ force: true });
   await expect(p.locator('.st-bekleyen')).toHaveCount(5);
   await expect(p.locator('.st-bekleyen').first()).not.toHaveAttribute('aria-label', '11');
   await vagon(p, 12).click();
@@ -370,7 +366,7 @@ test('5+ yaş · Mino\'nun Sayı Treni: 11–15 karışık; yanlış vagon takı
   await expect(st(p)).toHaveAttribute('data-takilan', '2');
   await expect.poll(async () => (await kayit(p, 'minkino-matematik-1-sayi')).secimler).toEqual([0, 1]);
   await p.reload();
-  await p.locator('.tezgah-oyuncak.k0').click({ force: true });
+  await p.locator(':is(.tezgah-oyuncak.k0, .tr-istasyon[data-kose="sayi"])').click({ force: true });
   await expect(st(p)).toHaveAttribute('data-takilan', '2');
   await expect(p.locator('.st-bekleyen:not([hidden])')).toHaveCount(3);
   for (const n of [13, 14, 15]) await vagon(p, n).click();
@@ -381,7 +377,7 @@ test('5+ yaş · Mino\'nun Sayı Treni: 11–15 karışık; yanlış vagon takı
 
 test('2–3 yaş · Sayı Treni üç vagonla: 1, 2, 3', async ({ page: p }) => {
   await ac(p, 3, 'sayi', 0, '/matematik/?test=1&yenitur=tren');
-  await p.locator('.tezgah-oyuncak.k0').click({ force: true });
+  await p.locator(':is(.tezgah-oyuncak.k0, .tr-istasyon[data-kose="sayi"])').click({ force: true });
   await expect(p.locator('.st-bekleyen')).toHaveCount(3);
   for (const n of [1, 2, 3]) await vagon(p, n).click();
   await expect(p.locator('.basari')).toBeVisible({ timeout: 20000 });
@@ -391,7 +387,7 @@ const bb = (p: Page) => p.locator('.bb-sahne');
 const balonRakam = (p: Page, n: number) => p.locator('.bb-rakam[aria-label="' + n + '"]');
 test('5+ yaş · Bulut\'un Balonları: 3 balona Lokum 2 getirir (5), sonra 2 uçar (3); yanlışta birlikte sayılır ve deftere yazılır; yenilenince sürer', async ({ page: p }) => {
   await ac(p, 5, 'sayi', 0, '/matematik/?test=1&yenitur=balon');
-  await p.locator('.tezgah-oyuncak.k0').click({ force: true });
+  await p.locator(':is(.tezgah-oyuncak.k0, .tr-istasyon[data-kose="sayi"])').click({ force: true });
   await expect(bb(p)).toHaveAttribute('data-balon', '3');
   await expect(bb(p)).toHaveAttribute('data-durum', 'sor', { timeout: 30000 });
   await expect(bb(p)).toHaveAttribute('data-balon', '5');
@@ -404,7 +400,7 @@ test('5+ yaş · Bulut\'un Balonları: 3 balona Lokum 2 getirir (5), sonra 2 uç
   await balonRakam(p, 5).click();
   await expect.poll(async () => (await kayit(p, 'minkino-matematik-1-sayi')).secimler).toEqual([5]);
   await p.reload();
-  await p.locator('.tezgah-oyuncak.k0').click({ force: true });
+  await p.locator(':is(.tezgah-oyuncak.k0, .tr-istasyon[data-kose="sayi"])').click({ force: true });
   // İkinci soru: beş balondan ikisi uçar.
   await expect(bb(p)).toHaveAttribute('data-soru', '1', { timeout: 30000 });
   await expect(bb(p)).toHaveAttribute('data-balon', '3');
@@ -418,7 +414,7 @@ test('5+ yaş · Bulut\'un Balonları: 3 balona Lokum 2 getirir (5), sonra 2 uç
 
 test('2–3 yaş · Balonlar: iki balona bir gelir (3), bir uçar (2)', async ({ page: p }) => {
   await ac(p, 3, 'sayi', 0, '/matematik/?test=1&yenitur=balon', { tekrar: 1 });
-  await p.locator('.tezgah-oyuncak.k0').click({ force: true });
+  await p.locator(':is(.tezgah-oyuncak.k0, .tr-istasyon[data-kose="sayi"])').click({ force: true });
   await expect(bb(p)).toHaveAttribute('data-durum', 'sor', { timeout: 30000 });
   await balonRakam(p, 3).click();
   await expect(bb(p)).toHaveAttribute('data-soru', '1', { timeout: 30000 });
@@ -431,7 +427,7 @@ const kf = (p: Page) => p.locator('.kf-sahne');
 const kekRakam = (p: Page, n: number) => p.locator('.kf-rakam[aria-label="' + n + '"]');
 test('5+ yaş · Anne\'nin Kek Fırını: 4 + 3 (yanlışta kekler sayılır), sonra 7 − 5; panoda sonuç yazılır', async ({ page: p }) => {
   await ac(p, 5, 'sayi', 0, '/matematik/?test=1&yenitur=kek');
-  await p.locator('.tezgah-oyuncak.k0').click({ force: true });
+  await p.locator(':is(.tezgah-oyuncak.k0, .tr-istasyon[data-kose="sayi"])').click({ force: true });
   await expect(kf(p)).toHaveAttribute('data-sonuc', '7', { timeout: 20000 });
   await expect(p.locator('.kf-pano .kf-yer img')).toHaveCount(2);
   await expect(kf(p)).toHaveAttribute('data-durum', 'sor', { timeout: 30000 });
@@ -454,7 +450,7 @@ test('5+ yaş · Anne\'nin Kek Fırını: 4 + 3 (yanlışta kekler sayılır), s
 
 test('2–3 yaş · Kek Fırını: kekler baştan görünür; 1 + 1, 2 + 1', async ({ page: p }) => {
   await ac(p, 3, 'sayi', 0, '/matematik/?test=1&yenitur=kek');
-  await p.locator('.tezgah-oyuncak.k0').click({ force: true });
+  await p.locator(':is(.tezgah-oyuncak.k0, .tr-istasyon[data-kose="sayi"])').click({ force: true });
   await expect(p.locator('.kf-cam')).toHaveAttribute('data-kek', '2', { timeout: 20000 });
   await expect(kf(p)).toHaveAttribute('data-durum', 'sor', { timeout: 30000 });
   await kekRakam(p, 2).click();
@@ -468,7 +464,7 @@ const la = (p: Page) => p.locator('.la-sahne');
 const levha = (p: Page, n: number) => p.locator('.la-levha[aria-label="' + n + '"]');
 test('5+ yaş · Lokum\'un Asansörü: 11–15 katlar; 12. kattan bir fazla, bir fazla, bir eksik, bir eksik; yanlış kat saymaz; yenilenince sürer', async ({ page: p }) => {
   await ac(p, 5, 'sayi', 0, '/matematik/?test=1&yenitur=asansor');
-  await p.locator('.tezgah-oyuncak.k0').click({ force: true });
+  await p.locator(':is(.tezgah-oyuncak.k0, .tr-istasyon[data-kose="sayi"])').click({ force: true });
   await expect(p.locator('.la-levha')).toHaveCount(5);
   await expect(la(p)).toHaveAttribute('data-kat', '12');
   await expect(la(p)).toHaveAttribute('data-yon', 'fazla', { timeout: 20000 });
@@ -481,7 +477,7 @@ test('5+ yaş · Lokum\'un Asansörü: 11–15 katlar; 12. kattan bir fazla, bir
   await expect(la(p)).toHaveAttribute('data-kat', '14');
   await expect.poll(async () => (await kayit(p, 'minkino-matematik-1-sayi')).secimler).toEqual([0, 1]);
   await p.reload();
-  await p.locator('.tezgah-oyuncak.k0').click({ force: true });
+  await p.locator(':is(.tezgah-oyuncak.k0, .tr-istasyon[data-kose="sayi"])').click({ force: true });
   await expect(la(p)).toHaveAttribute('data-kat', '14');
   await expect(la(p)).toHaveAttribute('data-yon', 'eksik', { timeout: 20000 });
   await levha(p, 13).click();
@@ -493,7 +489,7 @@ test('5+ yaş · Lokum\'un Asansörü: 11–15 katlar; 12. kattan bir fazla, bir
 
 test('2–3 yaş · Asansör yalnız bir fazla: 1 → 2 → 3 → 4', async ({ page: p }) => {
   await ac(p, 3, 'sayi', 0, '/matematik/?test=1&yenitur=asansor');
-  await p.locator('.tezgah-oyuncak.k0').click({ force: true });
+  await p.locator(':is(.tezgah-oyuncak.k0, .tr-istasyon[data-kose="sayi"])').click({ force: true });
   for (const n of [2, 3, 4]) {
     // Ceren sıradaki adımı söyleyince (data-adim) dokunulur.
     await expect(la(p)).toHaveAttribute('data-adim', String(n - 2), { timeout: 20000 });
@@ -507,7 +503,7 @@ test('2–3 yaş · Asansör yalnız bir fazla: 1 → 2 → 3 → 4', async ({ p
 const sb = (p: Page) => p.locator('.sb-sahne');
 test('2–3 yaş · Şekil Bahçesi: yıldız, sonra kalp; örtüde altı nesne; yanlış konu defterine yazılır', async ({ page: p }) => {
   await ac(p, 3, 'sekil', 1, '/matematik/?test=1&yenitur=sekilbahce');
-  await p.locator('.tezgah-oyuncak.k1').click({ force: true });
+  await p.locator(':is(.tezgah-oyuncak.k1, .tr-istasyon[data-kose="sekil"])').click({ force: true });
   await expect(sb(p)).toHaveAttribute('data-sekil', 'yildiz');
   await expect(p.locator('.sb-nesne')).toHaveCount(6);
   await expect(p.locator('.sb-nesne[data-dogru="1"]')).toHaveCount(2);
@@ -524,7 +520,7 @@ test('2–3 yaş · Şekil Bahçesi: yıldız, sonra kalp; örtüde altı nesne;
 
 test('5+ yaş · Şekil Bahçesi dört şekil: yıldız, kalp, oval, altıgen; yenilenince sürer', async ({ page: p }) => {
   await ac(p, 5, 'sekil', 1, '/matematik/?test=1&yenitur=sekilbahce');
-  await p.locator('.tezgah-oyuncak.k1').click({ force: true });
+  await p.locator(':is(.tezgah-oyuncak.k1, .tr-istasyon[data-kose="sekil"])').click({ force: true });
   for (const s of ['yildiz', 'kalp']) {
     await expect(sb(p)).toHaveAttribute('data-sekil', s, { timeout: 15000 });
     await expect(sb(p)).toHaveAttribute('data-durum', 'bul', { timeout: 30000 });
@@ -532,7 +528,7 @@ test('5+ yaş · Şekil Bahçesi dört şekil: yıldız, kalp, oval, altıgen; y
   }
   await expect.poll(async () => (await kayit(p, 'minkino-matematik-1-sekil')).secimler).toEqual([0, 1]);
   await p.reload();
-  await p.locator('.tezgah-oyuncak.k1').click({ force: true });
+  await p.locator(':is(.tezgah-oyuncak.k1, .tr-istasyon[data-kose="sekil"])').click({ force: true });
   for (const s of ['oval', 'altigen']) {
     await expect(sb(p)).toHaveAttribute('data-sekil', s, { timeout: 15000 });
     await expect(sb(p)).toHaveAttribute('data-durum', 'bul', { timeout: 30000 });
@@ -552,7 +548,7 @@ async function yerlestirParca(p: Page, ad: string, i = 0) {
 }
 test('2–3 yaş · Şekillerle Resim Yap: pencereler hazır, üç parça; yanlış yere girmez; ev canlanır', async ({ page: p }) => {
   await ac(p, 3, 'sekil', 1, '/matematik/?test=1&yenitur=resim');
-  await p.locator('.tezgah-oyuncak.k1').click({ force: true });
+  await p.locator(':is(.tezgah-oyuncak.k1, .tr-istasyon[data-kose="sekil"])').click({ force: true });
   await expect(ry(p)).toHaveAttribute('data-resim', 'ev');
   await expect(p.locator('.ry-parca')).toHaveCount(3);
   await expect(ry(p)).toHaveAttribute('data-kalan', '3');
@@ -571,7 +567,7 @@ test('2–3 yaş · Şekillerle Resim Yap: pencereler hazır, üç parça; yanl�
 
 test('5+ yaş · Resim Yap: ev beş parça (sürükleyerek de), sonra roket; yenilenince sürer', async ({ page: p }) => {
   await ac(p, 5, 'sekil', 1, '/matematik/?test=1&yenitur=resim', { tekrar: 3 });
-  await p.locator('.tezgah-oyuncak.k1').click({ force: true });
+  await p.locator(':is(.tezgah-oyuncak.k1, .tr-istasyon[data-kose="sekil"])').click({ force: true });
   await expect(p.locator('.ry-parca')).toHaveCount(5);
   // Gövdeyi sürükleyerek yerine.
   const b = (await parca(p, 'ev govde').boundingBox())!;
@@ -589,7 +585,7 @@ test('5+ yaş · Resim Yap: ev beş parça (sürükleyerek de), sonra roket; yen
   await yerlestirParca(p, 'roket govde');
   await expect.poll(async () => (await kayit(p, 'minkino-matematik-1-sekil')).secimler.length).toBe(6);
   await p.reload();
-  await p.locator('.tezgah-oyuncak.k1').click({ force: true });
+  await p.locator(':is(.tezgah-oyuncak.k1, .tr-istasyon[data-kose="sekil"])').click({ force: true });
   await expect(ry(p)).toHaveAttribute('data-resim', 'roket');
   await expect(ry(p)).toHaveAttribute('data-kalan', '4');
   for (const ad of ['roket burun', 'roket pencere', 'roket kanat sol', 'roket kanat sag']) await yerlestirParca(p, ad);
@@ -604,7 +600,7 @@ async function fenerKur(p: Page, n: number) {
 }
 test('4 yaş · Mino\'nun Büyüyen Fenerleri: 1, 2, 3 → 4 (eksikte sütunlar sayılır), sonra 2, 3, 4 → 5 (fazlası geri alınır)', async ({ page: p }) => {
   await ac(p, 4, 'fener', 1, '/matematik/?test=1&yenitur=buyuyen');
-  await p.locator('.tezgah-oyuncak.k3').click({ force: true });
+  await p.locator(':is(.tezgah-oyuncak.k3, .tr-istasyon[data-kose="fener"])').click({ force: true });
   await expect(bf(p)).toHaveAttribute('data-hedef', '4');
   await expect(p.locator('.bf-fener')).toHaveCount(6);
   await fenerKur(p, 3);
@@ -626,7 +622,7 @@ test('4 yaş · Mino\'nun Büyüyen Fenerleri: 1, 2, 3 → 4 (eksikte sütunlar 
 
 test('5+ yaş · Büyüyen Fenerler ikişer: 1, 3, 5 → 7', async ({ page: p }) => {
   await ac(p, 5, 'fener', 1, '/matematik/?test=1&yenitur=buyuyen');
-  await p.locator('.tezgah-oyuncak.k3').click({ force: true });
+  await p.locator(':is(.tezgah-oyuncak.k3, .tr-istasyon[data-kose="fener"])').click({ force: true });
   await expect(bf(p)).toHaveAttribute('data-hedef', '7');
   await fenerKur(p, 7);
   await p.locator('.bf-onay').click();
@@ -637,7 +633,7 @@ const sy = (p: Page) => p.locator('.sy-sahne');
 const secimBayrak = (p: Page, tur: string) => p.locator('.sy-secim[aria-label="' + tur + '"]');
 test('4 yaş · Şenlik Bayrakları: AAB dizisinde eksik bayrak; yanlışta dizi parlar; iki dizi', async ({ page: p }) => {
   await ac(p, 4, 'fener', 1, '/matematik/?test=1&yenitur=bayrak', { tekrar: 1 });
-  await p.locator('.tezgah-oyuncak.k3').click({ force: true });
+  await p.locator(':is(.tezgah-oyuncak.k3, .tr-istasyon[data-kose="fener"])').click({ force: true });
   await expect(p.locator('.sy-yer')).toHaveCount(9);
   await expect(p.locator('.sy-yer.bos')).toHaveCount(1);
   await secimBayrak(p, 'mavi kare').click();
@@ -652,7 +648,7 @@ test('4 yaş · Şenlik Bayrakları: AAB dizisinde eksik bayrak; yanlışta dizi
 
 test('5+ yaş · Şenlik Bayrakları: ABC dizisinde iki boşluk sırayla', async ({ page: p }) => {
   await ac(p, 5, 'fener', 1, '/matematik/?test=1&yenitur=bayrak', { tekrar: 1 });
-  await p.locator('.tezgah-oyuncak.k3').click({ force: true });
+  await p.locator(':is(.tezgah-oyuncak.k3, .tr-istasyon[data-kose="fener"])').click({ force: true });
   await expect(p.locator('.sy-yer.bos')).toHaveCount(2);
   await secimBayrak(p, 'kirmizi ucgen').click();
   await expect(sy(p)).toHaveAttribute('data-bosluk', '1');
@@ -664,7 +660,7 @@ const ks = (p: Page) => p.locator('.ks-sahne');
 const calgiKart = (p: Page, ad: string) => p.locator('.ks-kart[aria-label="' + ad + '"]');
 test('4 yaş · Sen Başlat Kino Sürdürsün: iki aynı kart örüntü sayılmaz; davul ve alkış; Kino iki kez çalar; sıradaki davul', async ({ page: p }) => {
   await ac(p, 4, 'fener', 1, '/matematik/?test=1&yenitur=calgi');
-  await p.locator('.tezgah-oyuncak.k3').click({ force: true });
+  await p.locator(':is(.tezgah-oyuncak.k3, .tr-istasyon[data-kose="fener"])').click({ force: true });
   await expect(p.locator('.ks-yuva')).toHaveCount(7);
   await calgiKart(p, 'davul').click();
   await calgiKart(p, 'davul').click();
@@ -683,7 +679,7 @@ test('4 yaş · Sen Başlat Kino Sürdürsün: iki aynı kart örüntü sayılma
 
 test('5+ yaş · Kino Sürdürsün üç kartla: on yuva', async ({ page: p }) => {
   await ac(p, 5, 'fener', 1, '/matematik/?test=1&yenitur=calgi');
-  await p.locator('.tezgah-oyuncak.k3').click({ force: true });
+  await p.locator(':is(.tezgah-oyuncak.k3, .tr-istasyon[data-kose="fener"])').click({ force: true });
   await expect(p.locator('.ks-yuva')).toHaveCount(10);
   for (const ad of ['çıngırak', 'davul', 'davul']) await calgiKart(p, ad).click();
   await expect(ks(p)).toHaveAttribute('data-durum', 'sor', { timeout: 30000 });
@@ -696,7 +692,7 @@ const bardakSec = (p: Page, ad: string) => p.locator('.as-secim[aria-label="' + 
 const ADI: Record<string, string> = { dolu: 'Dolu bardak', bos: 'Boş bardak', yarim: 'Yarım bardak' };
 test("5+ yaş · Anne'nin Sürahileri: iki dokunuşla yarım ve dolu; dolu, yarım, boş bulunur; sürahi üç bardak doldurur", async ({ page: p }) => {
   await ac(p, 5, 'olcu', 1, '/matematik/?test=1&yenitur=surahi', { tekrar: 1 });
-  await p.locator('.tezgah-oyuncak.k2').click({ force: true });
+  await p.locator(':is(.tezgah-oyuncak.k2, .tr-istasyon[data-kose="olcu"])').click({ force: true });
   await expect(as_(p)).toHaveAttribute('data-durum', 'doldur');
   await p.locator('.as-surahi').click();
   await expect(as_(p)).toHaveAttribute('data-seviye', 'yarim', { timeout: 10000 });
@@ -722,7 +718,7 @@ test("5+ yaş · Anne'nin Sürahileri: iki dokunuşla yarım ve dolu; dolu, yar�
 const by = (p: Page) => p.locator('.by-sahne');
 test('4 yaş · Bütün ve Yarım: elma ikiye bölünür, birleşir; sonra armut', async ({ page: p }) => {
   await ac(p, 4, 'olcu', 1, '/matematik/?test=1&yenitur=yarim');
-  await p.locator('.tezgah-oyuncak.k2').click({ force: true });
+  await p.locator(':is(.tezgah-oyuncak.k2, .tr-istasyon[data-kose="olcu"])').click({ force: true });
   for (const y of ['elma', 'armut']) {
     await expect(by(p)).toHaveAttribute('data-yiyecek', y, { timeout: 20000 });
     await expect(by(p)).toHaveAttribute('data-durum', 'kes');
@@ -737,7 +733,7 @@ test('4 yaş · Bütün ve Yarım: elma ikiye bölünür, birleşir; sonra armut
 
 test('5+ yaş · Bütün ve Yarım: bir yiyecekten sonra dört yarım kaç bütün eder (2)', async ({ page: p }) => {
   await ac(p, 5, 'olcu', 1, '/matematik/?test=1&yenitur=yarim', { tekrar: 3 });
-  await p.locator('.tezgah-oyuncak.k2').click({ force: true });
+  await p.locator(':is(.tezgah-oyuncak.k2, .tr-istasyon[data-kose="olcu"])').click({ force: true });
   await expect(by(p)).toHaveAttribute('data-durum', 'kes', { timeout: 20000 });
   await p.locator('.by-butun').click();
   await expect(by(p)).toHaveAttribute('data-durum', 'birlestir', { timeout: 15000 });
@@ -755,7 +751,7 @@ const kg = (p: Page) => p.locator('.kg-sahne');
 const gunKart = (p: Page, ad: string) => p.locator('.kg-kart[aria-label="' + ad + '"]');
 test("4 yaş · Kino'nun Günü: uyanma, oyun, uyku; yanlış kart yerine gitmez ve konu defterine yazılır", async ({ page: p }) => {
   await ac(p, 4, 'olcu', 1, '/matematik/?test=1&yenitur=gun');
-  await p.locator('.tezgah-oyuncak.k2').click({ force: true });
+  await p.locator(':is(.tezgah-oyuncak.k2, .tr-istasyon[data-kose="olcu"])').click({ force: true });
   await expect(p.locator('.kg-kart')).toHaveCount(3);
   await gunKart(p, 'uyku').click();
   await expect(kg(p)).toHaveAttribute('data-sira', '0');
@@ -770,7 +766,7 @@ test("4 yaş · Kino'nun Günü: uyanma, oyun, uyku; yanlış kart yerine gitmez
 
 test("5+ yaş · Kino'nun Günü iki dizi: günüm, sonra kardan adam", async ({ page: p }) => {
   await ac(p, 5, 'olcu', 1, '/matematik/?test=1&yenitur=gun');
-  await p.locator('.tezgah-oyuncak.k2').click({ force: true });
+  await p.locator(':is(.tezgah-oyuncak.k2, .tr-istasyon[data-kose="olcu"])').click({ force: true });
   for (const dizi of [['uyanma', 'oyun', 'uyku'], ['kar yagiyor', 'kardan adam', 'eriyor']]) {
     for (const ad of dizi) {
       await expect(kg(p)).toHaveAttribute('data-durum', 'sec', { timeout: 20000 });
@@ -783,7 +779,7 @@ test("5+ yaş · Kino'nun Günü iki dizi: günüm, sonra kardan adam", async ({
 const rz = (p: Page) => p.locator('.rz-sahne');
 test('5+ yaş · Zıpzıp\'ın Ritmik Zıplaması: 2\'şer dizide iki taş gösterilir, dördü seçilir; yanlışta birlikte sayılır; sonra 8\'den 2\'şer', async ({ page: p }) => {
   await ac(p, 5, 'fener', 1, '/matematik/?test=1&yenitur=ritim');
-  await p.locator('.tezgah-oyuncak.k3').click({ force: true });
+  await p.locator(':is(.tezgah-oyuncak.k3, .tr-istasyon[data-kose="fener"])').click({ force: true });
   await expect(p.locator('.rz-tas')).toHaveCount(7);
   await expect(rz(p)).toHaveAttribute('data-adim', '2');
   await expect(rz(p)).toHaveAttribute('data-durum', 'sec', { timeout: 30000 });
@@ -807,7 +803,7 @@ test('5+ yaş · Zıpzıp\'ın Ritmik Zıplaması: 2\'şer dizide iki taş göst
 const ep = (p: Page) => p.locator('.ep-sahne');
 test('5+ yaş · Babaanne\'nin Eşit Paylaşımı: 4–2 eğilir ve geri döner; 3–3 eşit; sonra altı kurabiye üç tabağa', async ({ page: p }) => {
   await ac(p, 5, 'olcu', 1, '/matematik/?test=1&yenitur=pay');
-  await p.locator('.tezgah-oyuncak.k2').click({ force: true });
+  await p.locator(':is(.tezgah-oyuncak.k2, .tr-istasyon[data-kose="olcu"])').click({ force: true });
   await expect(p.locator('.ep-tabak')).toHaveCount(2);
   await expect(ep(p)).toHaveAttribute('data-kalan', '6');
   for (let i = 0; i < 4; i++) await p.getByRole('button', { name: 'Sol tabak', exact: true }).click();
@@ -827,7 +823,7 @@ test('5+ yaş · Babaanne\'nin Eşit Paylaşımı: 4–2 eğilir ve geri döner;
 const rg = (p: Page) => p.locator('.rg-sahne');
 test("4 yaş · Roket Geri Sayımı: 5'ten bloklar büyükten küçüğe; yanlış blok yerleşmez; sıfırda kalkış; sonra 6'dan", async ({ page: p }) => {
   await ac(p, 4, 'sayi', 1, '/matematik/?test=1&yenitur=roket');
-  await p.locator('.tezgah-oyuncak.k0').click({ force: true });
+  await p.locator(':is(.tezgah-oyuncak.k0, .tr-istasyon[data-kose="sayi"])').click({ force: true });
   await expect(p.locator('.rg-blok')).toHaveCount(5);
   await expect(p.locator('.rg-yuva')).toHaveCount(5);
   await expect(rg(p)).toHaveAttribute('data-durum', 'sec', { timeout: 30000 });
@@ -845,7 +841,7 @@ test("4 yaş · Roket Geri Sayımı: 5'ten bloklar büyükten küçüğe; yanlı
 
 test("5+ yaş · Roket Geri Sayımı: 10'dan bire, sonra 13'ten 4'e; gerisini (3, 2, 1) Ceren panoya birlikte sayar", async ({ page: p }) => {
   await ac(p, 5, 'sayi', 1, '/matematik/?test=1&yenitur=roket');
-  await p.locator('.tezgah-oyuncak.k0').click({ force: true });
+  await p.locator(':is(.tezgah-oyuncak.k0, .tr-istasyon[data-kose="sayi"])').click({ force: true });
   await expect(p.locator('.rg-blok')).toHaveCount(10);
   await expect(rg(p)).toHaveAttribute('data-durum', 'sec', { timeout: 30000 });
   for (let n = 10; n >= 1; n--) await p.locator('.rg-blok[aria-label="' + n + '"]').click();
@@ -860,7 +856,7 @@ const kk = (p: Page) => p.locator('.kk-sahne');
 const benekYeri = (p: Page, n: number) => p.getByRole('button', { name: 'Benek yeri ' + n, exact: true });
 test('4 yaş · Kelebeğin Kanadı: aynası olmayan yere benek oturmaz; iki benek, sonra üç benek; kelebekler uçar', async ({ page: p }) => {
   await ac(p, 4, 'sekil', 1, '/matematik/?test=1&yenitur=kelebek');
-  await p.locator('.tezgah-oyuncak.k1').click({ force: true });
+  await p.locator(':is(.tezgah-oyuncak.k1, .tr-istasyon[data-kose="sekil"])').click({ force: true });
   await expect(p.locator('.kk-kanat.sol .kk-benek')).toHaveCount(2);
   await expect(p.locator('.kk-hedef')).toHaveCount(6);
   await expect(p.locator('.kk-renk')).toHaveCount(0);
@@ -880,7 +876,7 @@ test('4 yaş · Kelebeğin Kanadı: aynası olmayan yere benek oturmaz; iki bene
 
 test('5+ yaş · Kelebeğin Kanadı: önce renk seçilir; yanlış renk oturmaz; dört, sonra beş benek iki renkte', async ({ page: p }) => {
   await ac(p, 5, 'sekil', 1, '/matematik/?test=1&yenitur=kelebek', { tekrar: 1 });
-  await p.locator('.tezgah-oyuncak.k1').click({ force: true });
+  await p.locator(':is(.tezgah-oyuncak.k1, .tr-istasyon[data-kose="sekil"])').click({ force: true });
   await expect(p.locator('.kk-renk')).toHaveCount(2);
   await benekYeri(p, 1).click();
   await expect(kk(p)).toHaveAttribute('data-konan', '0');
@@ -906,7 +902,7 @@ test('5+ yaş · Kelebeğin Kanadı: önce renk seçilir; yanlış renk oturmaz;
 const mg = (p: Page) => p.locator('.mg-sahne');
 test('5+ yaş · Meyve Grafiği: meyveler sütunlara; en çok elma, en az armut; elma armuttan 2 fazla; fazlalar parlar', async ({ page: p }) => {
   await ac(p, 5, 'olcu', 1, '/matematik/?test=1&yenitur=grafik', { tekrar: 1 });
-  await p.locator('.tezgah-oyuncak.k2').click({ force: true });
+  await p.locator(':is(.tezgah-oyuncak.k2, .tr-istasyon[data-kose="olcu"])').click({ force: true });
   await expect(p.locator('.mg-sepetteki')).toHaveCount(12);
   while ((await p.locator('.mg-sepetteki').count()) > 0) await p.locator('.mg-sepetteki').first().click();
   await expect(mg(p)).toHaveAttribute('data-sayilar', '5,3,4');
@@ -929,7 +925,7 @@ test('5+ yaş · Meyve Grafiği: meyveler sütunlara; en çok elma, en az armut;
 // ----- Derinlik (derinlik.ts): aynı turun 2. ve 3. gelişi başka iş -----
 test('5+ yaş · Sayı Treni 2. geliş: iki vagon eksik; trende olmayan vagon takılmaz; eksikler bulunur', async ({ page: p }) => {
   await ac(p, 5, 'sayi', 0, '/matematik/?test=1&yenitur=tren', { tekrar: 1 });
-  await p.locator('.tezgah-oyuncak.k0').click({ force: true });
+  await p.locator(':is(.tezgah-oyuncak.k0, .tr-istasyon[data-kose="sayi"])').click({ force: true });
   await expect(st(p)).toHaveAttribute('data-is', 'eksik');
   await expect(st(p)).toHaveAttribute('data-eksik', '14,16');
   await expect(p.locator('.st-yuva.dolu')).toHaveCount(3);
@@ -945,7 +941,7 @@ test('5+ yaş · Sayı Treni 2. geliş: iki vagon eksik; trende olmayan vagon ta
 
 test('4 yaş · Sayı Treni 3. geliş: büyükten küçüğe; en küçük önce takılmaz', async ({ page: p }) => {
   await ac(p, 4, 'sayi', 0, '/matematik/?test=1&yenitur=tren', { tekrar: 2 });
-  await p.locator('.tezgah-oyuncak.k0').click({ force: true });
+  await p.locator(':is(.tezgah-oyuncak.k0, .tr-istasyon[data-kose="sayi"])').click({ force: true });
   await expect(st(p)).toHaveAttribute('data-is', 'geri');
   await vagon(p, 1).click();
   await expect(st(p)).toHaveAttribute('data-takilan', '0');
@@ -955,7 +951,7 @@ test('4 yaş · Sayı Treni 3. geliş: büyükten küçüğe; en küçük önce 
 
 test('5+ yaş · Sayı Treni 3. geliş: ikişer ikişer 12…20', async ({ page: p }) => {
   await ac(p, 5, 'sayi', 0, '/matematik/?test=1&yenitur=tren', { tekrar: 2 });
-  await p.locator('.tezgah-oyuncak.k0').click({ force: true });
+  await p.locator(':is(.tezgah-oyuncak.k0, .tr-istasyon[data-kose="sayi"])').click({ force: true });
   await expect(st(p)).toHaveAttribute('data-is', 'ikiser');
   await expect(st(p)).toHaveAttribute('data-sira', '12,14,16,18,20');
   await vagon(p, 14).click();
@@ -966,7 +962,7 @@ test('5+ yaş · Sayı Treni 3. geliş: ikişer ikişer 12…20', async ({ page:
 
 test('5+ yaş · Kek Fırını 3. geliş: 6 + ? = 9 (yanlışta eklenecek üç kek parlar ve sayılır), sonra 4 + ? = 10', async ({ page: p }) => {
   await ac(p, 5, 'sayi', 0, '/matematik/?test=1&yenitur=kek', { tekrar: 2 });
-  await p.locator('.tezgah-oyuncak.k0').click({ force: true });
+  await p.locator(':is(.tezgah-oyuncak.k0, .tr-istasyon[data-kose="sayi"])').click({ force: true });
   await expect(kf(p)).toHaveAttribute('data-bilinmeyen', 'b', { timeout: 20000 });
   await expect(kf(p)).toHaveAttribute('data-cevap', '3');
   // Panoda 6, ?, 9: iki rakam ve boş soru yeri.
@@ -988,7 +984,7 @@ test('5+ yaş · Kek Fırını 3. geliş: 6 + ? = 9 (yanlışta eklenecek üç k
 
 test("4 yaş · Kino'nun Günü 3. geliş: rafta öbür diziden bir çeldirici; çeldirici yerine gitmez; iki dizi", async ({ page: p }) => {
   await ac(p, 4, 'olcu', 1, '/matematik/?test=1&yenitur=gun', { tekrar: 2 });
-  await p.locator('.tezgah-oyuncak.k2').click({ force: true });
+  await p.locator(':is(.tezgah-oyuncak.k2, .tr-istasyon[data-kose="olcu"])').click({ force: true });
   await expect(p.locator('.kg-kart')).toHaveCount(4);
   await expect(p.locator('.kg-kart[data-yer="-1"]')).toHaveCount(1);
   await p.locator('.kg-kart[data-yer="-1"]').click();
@@ -1009,7 +1005,7 @@ test("4 yaş · Kino'nun Günü 3. geliş: rafta öbür diziden bir çeldirici; 
 
 test('5+ yaş · Bütün ve Yarım 3. geliş: simit bölünür, sonra altı yarım kaç bütün (3)', async ({ page: p }) => {
   await ac(p, 5, 'olcu', 1, '/matematik/?test=1&yenitur=yarim', { tekrar: 2 });
-  await p.locator('.tezgah-oyuncak.k2').click({ force: true });
+  await p.locator(':is(.tezgah-oyuncak.k2, .tr-istasyon[data-kose="olcu"])').click({ force: true });
   await expect(by(p)).toHaveAttribute('data-yiyecek', 'simit', { timeout: 20000 });
   await expect(by(p)).toHaveAttribute('data-durum', 'kes');
   await p.locator('.by-butun').click();
@@ -1025,7 +1021,7 @@ test('5+ yaş · Bütün ve Yarım 3. geliş: simit bölünür, sonra altı yar�
 
 test('5+ yaş · Kino Sürdürsün 2. geliş: Kino çaldıktan sonra iki boşluk sırayla bulunur', async ({ page: p }) => {
   await ac(p, 5, 'fener', 1, '/matematik/?test=1&yenitur=calgi', { tekrar: 1 });
-  await p.locator('.tezgah-oyuncak.k3').click({ force: true });
+  await p.locator(':is(.tezgah-oyuncak.k3, .tr-istasyon[data-kose="fener"])').click({ force: true });
   await expect(p.locator('.ks-yuva')).toHaveCount(11);
   await expect(ks(p)).toHaveAttribute('data-bos', '2');
   for (const ad of ['çıngırak', 'davul', 'davul']) await calgiKart(p, ad).click();

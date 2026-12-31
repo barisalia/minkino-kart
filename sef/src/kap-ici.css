@@ -20,6 +20,9 @@
 [data-kaptan-alinan="1"] .sef-kap[data-yemek="corba"] .sef-kap-parcasi:nth-last-child(even),
 [data-kaptan-alinan="2"] .sef-kap[data-yemek="corba"] .sef-kap-parcasi {visibility:hidden}
 [data-kaptan-alinan="1"] .sef-kap[data-yemek="corba"] .sef-kap-parcasi {translate:-50% 0%}
+/* iPad'de sahne tek parça uzun fonla açılır; o çizimin sıvı sınırı ayrıdır. Boş maske, sıvının üst çizgisini de kapatır. */
+.dekor.uf-yerine~.oyun-alani:has(.sef-kap[data-yemek="corba"])::before {mask-image:url("../../assets/sef/efekt/tencere-sivi-maske-uzun.png")}
+.dekor.uf-yerine~.oyun-alani[data-kaptan-alinan]:has(.sef-kap[data-yemek="corba"])::before {mask-image:url("../../assets/sef/efekt/tencere-bos-maske-uzun.png")}
 @media(prefers-reduced-motion:reduce){.oyun-alani::before{transition:none!important}}
 .salata-porsiyonu { position:relative; display:grid; place-items:center; width:100%; height:100%; container-type:size; }
 .salata-kase-govdesi { display:block; position:relative; width:min(100cqw,137.5465cqh); aspect-ratio:740/538; }
@@ -55,9 +58,9 @@
 .blender-elde{position:absolute;width:auto;translate:-50% -91%;rotate:-6deg;transform-origin:50% 90%;pointer-events:none;z-index:7}
 .blender-noktalari{position:absolute;inset:0;pointer-events:none;z-index:4}
 .blender-noktasi{position:absolute;width:max(38px,14%);height:max(36px,24%);translate:-50% -50%;border-radius:50%;opacity:0;pointer-events:none;touch-action:none}
-.ezme-secili .blender-noktasi,.ezme-yakin .blender-noktasi{opacity:1;border:.38cqh dashed #623d24;background:#ffdf8735}
+.ezme-secili .blender-noktasi,.ezme-yakin .blender-noktasi{opacity:1}
 .ezme-secili .blender-noktasi{pointer-events:auto}
-.ezme-secili .porsiyon-kaynak{visibility:hidden}
-.blender-halka{position:absolute;width:19%;height:15%;border:.5cqh solid #ffe9a9;border-radius:50%;pointer-events:none;translate:-50% -50%;animation:corba-dalga .42s ease-out both}
+:is(.ezme-secili,.ezme-yakin) .porsiyon-kaynak{visibility:hidden}
+.blender-halka{position:absolute;width:22%;aspect-ratio:880/240;background:url('../../assets/sef/efekt/corba-dalga.webp') center/100% 100% no-repeat;pointer-events:none;translate:-50% -50%;animation:corba-dalga .42s ease-out both}
 @keyframes corba-dalga{from{scale:.45;opacity:1}to{scale:1.7;opacity:0}}
 @media(prefers-reduced-motion:reduce){.blender-halka{animation:none}}

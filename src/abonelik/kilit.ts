@@ -1,13 +1,12 @@
 /**
- * Kilitli kart / bölüm: köşede küçük kilit rozeti; dokununca çocuğa kilit anı ("Bunu anne-babanla açabilirsin";
- * src/abonelik/kilit-ani.ts), oradan yalnız "Büyükler için" düğmesiyle ebeveyn kapısı → abonelik ekranı.
+ * Kilitli kart / bölüm: köşede küçük kilit rozeti; dokununca doğrudan Premium sayfası (src/abonelik/ekran.ts).
  * Kilitler yalnız uygulamada (anahtar varken) etkin; web sitesinde hiçbir şey kilitlenmez (src/engine/erisim.ts).
  */
 import '../styles/ana.css';
 import './abonelik.css';
 import { erisimDinle, kilitli } from '../engine/erisim';
 import { h, svg } from '../ui/dom';
-import { IKON } from '../ui/ikonlar';
+import { ISARET } from '../ui/ortak-dugme';
 import { kilitliIcerik } from './ekran';
 import { durumuTazele } from './satin';
 
@@ -16,7 +15,7 @@ export function kilitGoster(el: HTMLElement, id: string, kap: HTMLElement = el):
   const k = kilitli(id);
   el.toggleAttribute('data-kilitli', k);
   const rozet = kap.querySelector(':scope > .mk-kilit');
-  if (k && !rozet) kap.append(h('span.mk-kilit', { 'aria-hidden': 'true' }, svg(IKON.kilit)));
+  if (k && !rozet) kap.append(h('span.mk-kilit', { 'aria-hidden': 'true' }, svg(ISARET.kilit)));
   else if (!k) rozet?.remove();
   return k;
 }
@@ -34,13 +33,12 @@ export function kilitleriKur(kartlar: [HTMLElement, string, HTMLElement?][]): ()
 }
 
 /**
- * Kilitliyse kilit anını (→ büyükler için ebeveyn kapısı → abonelik) açar ve false döner (çağıran içerik açmaz);
- * açıksa true.
+ * Kilitliyse Premium sayfasını açar ve false döner (çağıran içerik açmaz); açıksa true.
  * Abonelik alınırsa rozetler kendiliğinden kalkar; çocuk karta yeniden dokunur.
  */
 export function erisimVarMi(id: string, kok: HTMLElement): boolean {
   if (!kilitli(id)) return true;
-  // kilit anı, ebeveyn kapısı ve abonelik ekranının stilleri .mk-kok altında: oyun sayfası .mk-kok değilse
+  // Premium sayfasının stilleri .mk-kok altında: oyun sayfası .mk-kok değilse
   // (Matematik, Harf, Kitap, Pati …) geçici, şeffaf bir .mk-kok katmanı açılır, iş bitince kalkar
   const ev = kok.closest<HTMLElement>('.mk-kok');
   if (ev) { void kilitliIcerik(ev); return false; }

@@ -33,14 +33,34 @@
   width: 100%;
   cursor: pointer;
 }
+/* Mino'nun çocuğun cevabına görünür sahne tepkisi (doğru: sevinç zıplaması + pembe parıltı; yanlış: neşeli sarsılma) */
+.mk-kok .yoldas.yoldas-sevinc {
+  animation: mk-yoldas-sevinc 0.65s cubic-bezier(0.28, 1.55, 0.5, 1) both;
+  filter: drop-shadow(0 0 10px rgba(255, 126, 182, 0.72));
+}
+.mk-kok .yoldas.yoldas-komik {
+  animation: mk-yoldas-komik 0.55s ease-in-out both;
+}
+@keyframes mk-yoldas-sevinc {
+  0% { transform: scale(1) translateY(0); }
+  35% { transform: scale(1.16) translateY(-10px) rotate(-4deg); }
+  65% { transform: scale(1.08) translateY(-4px) rotate(4deg); }
+  100% { transform: scale(1) translateY(0); }
+}
+@keyframes mk-yoldas-komik {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-10deg) translateX(-4px); }
+  55% { transform: rotate(10deg) translateX(4px); }
+  80% { transform: rotate(-5deg); }
+}
 
-/* ---------- Kart: basılma, ışıltı ---------- */
+/* ---------- Kart: basılma, ışıltı (Minkino beyaz + pembe dokunma hattı) ---------- */
 .mk-kok .kart.secenek.basili,
 .mk-kok .hafiza-kart.basili {
   transform: translateY(4px) scale(0.94);
   transition-duration: 0.08s;
 }
-/* doğru kartın yol gösteren ışıltısı: gölge değil, hale katmanının saydamlığı oynar */
+/* doğru kartın yol gösteren ışıltısı: beyaz + pembe dış hat */
 .mk-kok .oyun .kart.isilti {
   animation: mk-isilti-nabiz 1.3s ease-in-out infinite;
 }
@@ -50,7 +70,7 @@
   inset: -4px;
   border-radius: inherit;
   pointer-events: none;
-  box-shadow: 0 0 0 7px rgba(255, 199, 44, 0.95), 0 0 34px 12px rgba(255, 199, 44, 0.6);
+  box-shadow: 0 0 0 3px #fff, 0 0 0 7px #ff7eb6, 0 0 26px 8px rgba(255, 126, 182, 0.52);
   animation: mk-isilti-hale 1.3s ease-in-out infinite;
 }
 @keyframes mk-isilti-nabiz {
@@ -61,22 +81,71 @@
   0%, 100% { opacity: 0.35; }
   50% { opacity: 1; }
 }
-/* ipucu merdiveninin son basamağı (35 sn): aynı hale ama yumuşak ve yavaş; çocuğu "buna dokun" diye itmez */
+/* ipucu merdiveninin son basamağı: yumuşak beyaz + pembe hat; çocuğu "buna dokun" diye itmez */
 .mk-kok .oyun .kart.isilti-hafif::before {
   content: '';
   position: absolute;
   inset: -3px;
   border-radius: inherit;
   pointer-events: none;
-  box-shadow: 0 0 0 4px rgba(255, 199, 44, 0.7), 0 0 22px 6px rgba(255, 199, 44, 0.35);
+  box-shadow: 0 0 0 2.5px #fff, 0 0 0 5.5px rgba(255, 126, 182, 0.92), 0 0 20px 5px rgba(255, 126, 182, 0.36);
   animation: mk-isilti-hale 2.4s ease-in-out infinite;
 }
 .mk-kok .oyun .kart.isilti-hafif.soluk::before,
 .mk-kok .oyun .kart.isilti-hafif.dogru-oldu::before {
   display: none;
 }
+/* elenen kart saydamlaşmaz: arkasından süpürgelik ve halı çizgisi geçmesin; yalnız içi solar */
 .mk-kok .oyun .kart.soluk {
-  transition: transform 0.3s, opacity 0.3s;
+  opacity: 1;
+  background: #f1e8fd;
+  border-color: #b9a3c9;
+  box-shadow: none;
+  transition: transform 0.3s, background 0.3s;
+}
+.mk-kok .oyun .kart.soluk > * {
+  opacity: 0.4;
+}
+/* doğru gölge kartı büyük: az büyüsün ki balona ve ekranın kenarına taşmasın */
+.mk-kok .oyun .gosterge-alan .kart.dogru-oldu {
+  animation-name: mk-dogru-buyuk;
+}
+@keyframes mk-dogru-buyuk {
+  0%, 100% { transform: scale(1); }
+  40% { transform: scale(1.04) rotate(-1.5deg); }
+  70% { transform: scale(1.02) rotate(1deg); }
+}
+
+/* hafızada bekleyen çocuğa: kapalı kart beyaz + pembe hatla parlar ve zıplar */
+.mk-kok .hafiza-kart.hk-sirada .hk-ic {
+  animation: mk-paket-sirada 0.8s ease-out 3;
+}
+.mk-kok .hafiza-kart.hk-sirada::before {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 14%;
+  box-shadow: 0 0 0 3px #fff, 0 0 0 6.5px #ff7eb6, 0 0 22px 6px rgba(255, 126, 182, 0.45);
+  pointer-events: none;
+}
+
+/* tur sonunda sıradaki düğme (turSonu.ts) */
+.mk-kok .tur-sonu .yuvarlak.sirada {
+  animation: mk-nabiz 1.2s ease-in-out infinite;
+  outline: 5px solid #ff7eb6;
+  box-shadow: 0 0 0 8px #fff, 0 0 20px 6px rgba(255, 126, 182, 0.45);
+}
+
+/* Bekleyen çocuğa sıradaki paket: beyaz + pembe hatla parlar ve zıplar (temalar.ts) */
+.mk-kok :is(.paket, .mino-tepsi .kart).paket-sirada {
+  animation: mk-paket-sirada 0.7s ease-out 2;
+}
+.mk-kok .mino-tepsi .kart.paket-sirada {
+  box-shadow: 0 0 0 3px #fff, 0 0 0 7px #ff7eb6, 0 0 24px 8px rgba(255, 126, 182, 0.48);
+}
+@keyframes mk-paket-sirada {
+  0%, 100% { transform: none; }
+  45% { transform: translateY(-14px) scale(1.04); }
 }
 
 /* Dağıtılırken kartın arka yüzü (havada dönünce kaybolur) */
@@ -91,7 +160,7 @@
 
 /* ---------- Uçuş izi, yapışma halkası ---------- */
 .mk-kok .ucan-kart {
-  box-shadow: 0 0 0 5px rgba(255, 199, 44, 0.85), 0 14px 28px rgba(90, 54, 23, 0.28);
+  box-shadow: 0 0 0 3px #fff, 0 0 0 6px #ff7eb6, 0 12px 24px rgba(17, 17, 17, 0.22);
 }
 .mk-kok .iz-yildiz {
   position: fixed;
@@ -106,8 +175,8 @@
   z-index: 55;
   pointer-events: none;
   border-radius: 50%;
-  border: 5px solid #ffc72c;
-  box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.7);
+  border: 5px solid #ff7eb6;
+  box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.85);
 }
 
 /* ---------- Hafıza kartı (scaleX ile dönen) ---------- */
@@ -171,11 +240,6 @@
 }
 
 /* ---------- Hafıza Oyunu ekranı ---------- */
-.mk-kok .hafiza-oyun {
-  background:
-    radial-gradient(110% 55% at 50% 0%, rgba(255, 255, 255, 0.7), transparent 60%),
-    radial-gradient(80% 50% at 50% 100%, rgba(155, 92, 224, 0.16), transparent 70%);
-}
 .mk-kok .ho-alan {
   flex: 1;
   min-height: 0;
@@ -191,7 +255,7 @@
   display: grid;
   place-items: center;
   padding: 20px;
-  background: radial-gradient(circle, rgba(255, 244, 221, 0.9), rgba(255, 244, 221, 0.55));
+  background: rgba(218, 198, 247, 0.8);
   animation: mk-perde 0.3s both;
 }
 .mk-kok .ho-son-ic {
@@ -218,171 +282,113 @@
   font-size: clamp(1.4rem, 6vw, 2rem);
 }
 
-/* ---------- Açılış: Hafıza Oyunu girişi (sağ alt) ---------- */
+/* ---------- Açılış: Hafıza Oyunu girişi (sağ alt): Mino ile Kino'nun çizimi, kutusuz ---------- */
 .mk-kok .hafiza-giris {
   position: absolute;
   right: var(--yan);
   bottom: var(--alt);
   z-index: 5;
-  width: clamp(96px, 26vw, 140px);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  border: var(--cizgi) solid var(--kontur);
-  background: radial-gradient(circle at 50% 35%, #f3e8ff, #c9a6f5);
-  box-shadow: 0 6px 0 var(--kontur);
-  overflow: hidden;
+  width: clamp(104px, 28vw, 210px);
+  border: 0;
+  background: none;
   padding: 0;
   animation: mk-nabiz 2.2s ease-in-out -1.1s infinite;
 }
-.mk-kok .hg-kartlar {
-  position: absolute;
-  left: 50%;
-  top: 44%;
-  width: 0;
-  height: 0;
+.mk-kok .hafiza-giris img {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 0 3px #fff) drop-shadow(0 0 2px #ff7eb6);
 }
-.mk-kok .hg-kart {
-  --kw: clamp(38px, 10.5vw, 56px);
-  position: absolute;
-  width: var(--kw);
-  aspect-ratio: 1 / 1.12;
-  left: calc(var(--kw) * -0.5);
-  top: calc(var(--kw) * -0.56);
-  border-radius: 16% / 14.3%;
-  container-type: inline-size;
-}
-.mk-kok .hg-arka {
-  border: 3px solid var(--kontur);
-  overflow: hidden;
-  transform: translateX(-34%) rotate(-12deg);
-  animation: mk-hg-arka 3.2s ease-in-out infinite;
-}
-.mk-kok .hg-kart.kart {
-  border-width: 3px;
-  box-shadow: 0 3px 0 var(--kontur-yumusak);
-  transform: translateX(34%) rotate(10deg);
-  animation: mk-hg-on 3.2s ease-in-out infinite;
-}
-@keyframes mk-hg-arka {
-  0%, 100% { transform: translateX(-34%) rotate(-12deg); }
-  50% { transform: translateX(-38%) translateY(-4px) rotate(-15deg); }
-}
-@keyframes mk-hg-on {
-  0%, 100% { transform: translateX(34%) rotate(10deg); }
-  50% { transform: translateX(38%) translateY(-4px) rotate(13deg); }
-}
+/* ad çizimin altında kendi satırında: patilerin ve kartların üstüne binmez */
 .mk-kok .hg-ad {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 7%;
-  font-size: clamp(0.85rem, 3.8vw, 1.15rem);
+  display: block;
+  line-height: 1.15;
+  text-align: center;
+  font-size: clamp(0.95rem, 3.8vw, 1.3rem);
   color: #fff;
   -webkit-text-stroke: 4px var(--kontur);
   paint-order: stroke fill;
 }
 
 /* ---------- Temalar: Hafıza Oyunu şeridi ve hafıza modu ---------- */
+/* çizilmiş mor şerit (1500 × 200): yüzler x 66–250, yazı 270–800, kartlar 860–1253, oynat 1324–1437; yalnız test kısayolunda görünür */
 .mk-kok .hafiza-serit {
+  container-type: inline-size;
   position: relative;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  width: min(100% - 8px, 720px);
-  min-height: 76px;
-  margin: 14px auto 0;
-  padding: 8px 18px 8px 12px;
-  border-radius: 26px;
-  border: var(--cizgi) solid var(--kontur);
-  background:
-    repeating-linear-gradient(-35deg, rgba(255, 255, 255, 0.14) 0 14px, transparent 14px 28px),
-    linear-gradient(180deg, #c49af5, var(--mor) 75%);
-  box-shadow: inset 0 -7px 0 rgba(0, 0, 0, 0.12), 0 6px 0 var(--kontur);
+  flex: none;
+  display: block;
+  width: min(100%, 600px);
+  aspect-ratio: 1500 / 200;
+  margin: 12px auto 0;
+  padding: 0;
+  border: 0;
+  background: none;
   color: #fff;
-  text-align: left;
-  transition: transform 0.12s;
-  animation: mk-kart-giris 0.55s cubic-bezier(0.25, 1.4, 0.5, 1) both;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 0.12s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+/* dar telefonda şerit 48 px kalır: dokunma alanı üstten ve alttan taşar */
+.mk-kok .hafiza-serit::after {
+  content: '';
+  position: absolute;
+  inset: -9px 0;
 }
 .mk-kok .hafiza-serit:active {
   transform: translateY(4px) scale(0.98);
 }
-.mk-kok .hs-kartlar {
-  position: relative;
-  flex: 0 0 auto;
-  width: 92px;
-  height: 58px;
-}
-.mk-kok .hs-kart {
-  --kw: 44px;
+.mk-kok .hafiza-serit > * {
   position: absolute;
-  top: 4px;
-  width: var(--kw);
-  aspect-ratio: 1 / 1.12;
-  border-radius: 16% / 14.3%;
-  border: 3px solid var(--kontur);
-  overflow: hidden;
-  container-type: inline-size;
+  pointer-events: none;
 }
-.mk-kok .hs-kart:nth-child(1) { left: 0; transform: rotate(-10deg); }
-.mk-kok .hs-kart:nth-child(2) { left: 22px; transform: rotate(-2deg); }
-.mk-kok .hs-kart.kart {
-  left: 46px;
-  overflow: visible;
-  box-shadow: 0 3px 0 var(--kontur-yumusak);
-  transform: rotate(9deg);
-  animation: mk-hs-cevir 3.6s ease-in-out infinite;
+.mk-kok .hs-zemin {
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
-@keyframes mk-hs-cevir {
-  0%, 70%, 100% { transform: rotate(9deg) scaleX(1); }
-  80% { transform: rotate(9deg) scaleX(0.05); }
-  90% { transform: rotate(9deg) scaleX(1.06); }
+.mk-kok .hs-resim {
+  left: 4.6%;
+  bottom: 9%;
+  width: 12%;
+  height: auto;
 }
 .mk-kok .hs-ad {
-  flex: 1;
-  font-size: clamp(1.15rem, 5vw, 1.5rem);
-  -webkit-text-stroke: 4px var(--kontur);
+  left: 18%;
+  width: 35.3%;
+  top: 50%;
+  translate: 0 -50%;
+  font-size: 5.1cqw;
+  line-height: 1;
+  text-align: center;
+  white-space: nowrap;
+  -webkit-text-stroke: 0.9cqw #171121;
   paint-order: stroke fill;
 }
-.mk-kok .hs-ok {
-  font-size: 34px;
-  color: #fff;
-  filter: drop-shadow(0 2px 0 var(--kontur));
+.mk-kok .hs-oynat {
+  left: 88.6%;
+  top: 50%;
+  translate: 0 -50%;
+  width: 6.9%;
+  height: 56%;
+  object-fit: contain;
 }
 .mk-kok .temalar.mod-hafiza .baslik-balon .yuvarlak.kucuk {
   --r: #c9a6f5;
 }
 .mk-kok .paket-hafiza {
   position: absolute;
-  top: 5%;
-  left: 5%;
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
+  top: -10px;
+  left: -7px;
+  width: 36px;
+  height: 36px;
   display: grid;
   place-items: center;
-  background: #fff;
-  border: 3px solid var(--kontur);
-  color: var(--mor);
-  font-size: 24px;
+  font-size: 36px;
   z-index: 2;
 }
 
-/* ---------- Albüm: sayfa çevirme ve koleksiyon parıltısı ---------- */
-.mk-kok .sayfa-kutu {
-  position: relative;
-}
-.mk-kok .sayfa-golge {
-  position: absolute;
-  inset: 0;
-  z-index: 6;
-  pointer-events: none;
-  border-radius: inherit;
-  background: linear-gradient(var(--yon, 90deg), rgba(90, 54, 23, 0.05), rgba(90, 54, 23, 0.55));
-  opacity: 0;
-}
-.mk-kok .sayfa-golge.alt {
-  background: rgba(90, 54, 23, 0.5);
-}
+/* ---------- Albüm: koleksiyon parıltısı ---------- */
 .mk-kok .kart-parilti {
   position: absolute;
   inset: 0;
@@ -435,7 +441,7 @@
   position: absolute;
   inset: -12%;
   border-radius: 50%;
-  border: 5px solid var(--sari);
+  border: 5px solid #ff7a9a;
   opacity: 0;
   animation: mk-yildiz-halka 0.7s ease-out 0.15s both;
   pointer-events: none;
@@ -463,132 +469,197 @@
   .mk-kok {
     --dokunma: 64px;
   }
-  /* açılış: solda kart yelpazesi, sağda logo ve oyna */
+  /* Kartlarla başlık yan yana, ikisinin altında halının ortasında tek Oyna. */
   .mk-kok .acilis {
+    --oyna-cap: min(29dvh, 21vw, 150px);
     display: grid;
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-template-rows: minmax(0, 1fr) auto;
-    align-items: center;
-    justify-items: center;
+    column-gap: min(4vw, 9dvh);
+    padding-top: calc(var(--ust) + var(--dokunma));
   }
   .mk-kok .acilis .kart-yelpaze {
-    grid-column: 1;
-    grid-row: 1 / 3;
-    align-self: start;
-    width: min(46vw, 420px);
-    height: min(56dvh, 300px);
-    margin: calc(var(--dokunma) * 0.35) 0 0;
+    justify-self: end;
+    width: min(37vw, 71dvh, 400px);
+    height: 100%;
+    margin: 0;
   }
   .mk-kok .acilis .kart-yelpaze .kart {
-    --kw: min(17vw, 34dvh, 170px);
+    --kw: min(15vw, 29dvh, 164px);
   }
   .mk-kok .acilis .logo {
-    grid-column: 2;
-    grid-row: 1;
-    align-self: end;
+    justify-self: start;
+    gap: min(1.6dvh, 8px);
   }
   .mk-kok .acilis .logo .mk-logo {
-    width: clamp(200px, min(36vw, 76dvh), 420px);
+    width: min(37vw, 71dvh, 400px);
+  }
+  .mk-kok .acilis .logo-serit {
+    width: min(32vw, 61dvh, 340px);
+    margin: 0;
   }
   .mk-kok .acilis .acilis-alt {
-    grid-column: 2;
-    grid-row: 2;
-    padding: 10px 0 max(6px, 2dvh);
+    grid-column: 1 / -1;
+    justify-self: center;
+    padding-bottom: 2dvh;
   }
   .mk-kok .acilis .oyna-dugme {
-    width: clamp(96px, 32dvh, 150px);
-    height: clamp(96px, 32dvh, 150px);
-    font-size: clamp(52px, 17dvh, 84px);
+    width: var(--oyna-cap);
+    height: var(--oyna-cap);
+    font-size: calc(var(--oyna-cap) * 0.54);
   }
-  .mk-kok .mino-giris,
-  .mk-kok .hafiza-giris {
+  .mk-kok .mino-giris {
     width: clamp(84px, 27dvh, 120px);
   }
+  .mk-kok .hafiza-giris {
+    width: clamp(104px, 32dvh, 200px);
+  }
 
-  /* oyun ve hafıza: [ev] [Mino + soru balonu] [albüm] / ilerleme / kartlar */
-  .mk-kok .oyun,
-  .mk-kok .hafiza-oyun {
+  /* oyun (844×390): üst sıra sıkı, Mino büyük ve canlı, seçenek kartları belirgin büyür (İSTEK 18) */
+  .mk-kok .oyun {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
     grid-template-rows: auto auto minmax(0, 1fr);
-    column-gap: 10px;
+    column-gap: 8px;
+    padding: 6px 10px 6px;
   }
-  .mk-kok .oyun > .ust-cubuk,
-  .mk-kok .hafiza-oyun > .ust-cubuk {
+  .mk-kok .oyun > .ust-cubuk {
     display: contents;
   }
-  .mk-kok .oyun > .ust-cubuk > :first-child,
-  .mk-kok .hafiza-oyun > .ust-cubuk > :first-child {
+  .mk-kok .oyun > .ust-cubuk > :first-child {
     grid-column: 1;
     grid-row: 1;
     align-self: center;
   }
-  .mk-kok .oyun > .ust-cubuk > :last-child,
-  .mk-kok .hafiza-oyun > .ust-cubuk > :last-child {
+  .mk-kok .oyun > .ust-cubuk > :last-child {
     grid-column: 3;
     grid-row: 1;
     align-self: center;
   }
-  .mk-kok .oyun > .ust-cubuk > .orta,
-  .mk-kok .hafiza-oyun > .ust-cubuk > .orta {
+  .mk-kok .oyun > .ust-cubuk > .orta {
     grid-column: 1 / -1;
     grid-row: 2;
-    padding-top: 4px;
+    padding-top: 2px;
   }
-  .mk-kok .oyun .ilerleme i,
-  .mk-kok .hafiza-oyun .ilerleme i {
-    width: 14px;
-    height: 14px;
-  }
-  .mk-kok .oyun > .soru-satir,
-  .mk-kok .hafiza-oyun > .soru-satir {
+  .mk-kok .oyun > .soru-satir {
     grid-column: 2;
     grid-row: 1;
     align-self: center;
     margin: 0 auto;
+    gap: 8px;
   }
-  .mk-kok .soru-satir .soru-balon {
-    min-height: 70px;
+  .mk-kok .oyun .soru-satir .soru-balon {
+    min-height: 54px;
     margin: 0;
-    padding: 1px 12px 1px 1px;
+    padding: 1px 12px 1px 2px;
   }
-  .mk-kok .soru-satir .soru-balon .yuvarlak {
-    width: 64px;
-    height: 64px;
-    font-size: 28px;
+  .mk-kok .oyun .soru-satir .soru-balon .yuvarlak {
+    width: 52px;
+    height: 52px;
+    font-size: 24px;
   }
   .mk-kok .soru-dalgalar {
-    height: 38px;
+    height: 30px;
   }
   .mk-kok .soru-metin {
-    font-size: clamp(1.05rem, 5.5dvh, 1.4rem);
+    font-size: clamp(1rem, 4.8dvh, 1.3rem);
   }
-  .mk-kok .yoldas,
-  .mk-kok .hafiza-oyun .yoldas {
-    width: 70px;
-    margin: 0 0 -6px;
+  .mk-kok .oyun .yoldas {
+    width: 82px;
+    margin: 0 0 -10px;
   }
-  .mk-kok .oyun > .oyun-alan,
-  .mk-kok .hafiza-oyun > .ho-alan {
+  .mk-kok .oyun > .oyun-alan {
     grid-column: 1 / -1;
     grid-row: 3;
   }
-  .mk-kok .ho-alan {
-    padding: 6px 0 2px;
-  }
-  /* gösterge solda, seçenekler sağda */
+  /* gösterge solda (daha kompakt), seçenek kartları sağda çok daha büyük */
   .mk-kok .oyun-alan {
     flex-direction: row;
-    padding-top: 4px;
-    gap: 14px;
+    padding-top: 2px;
+    gap: 10px;
   }
   .mk-kok .oyun-alan .gosterge-alan {
-    flex: 1 1 40%;
+    flex: 1 1 32%;
     min-width: 0;
   }
   .mk-kok .oyun-alan .secenek-alan {
-    flex: 1 1 60%;
+    flex: 1 1 68%;
     min-width: 0;
+  }
+
+  /* hafıza (844×390): sol sütunda [Ev] + büyük Mino + dinle, sağda [Albüm] + noktalar,
+     ortada tam ekran boyunda 3×2 iri mor kartlar (+%40 daha büyük, üst/alt boşluk yok — İSTEK 18) */
+  .mk-kok .hafiza-oyun {
+    display: grid;
+    grid-template-columns: 128px minmax(0, 1fr) 92px;
+    grid-template-rows: auto minmax(0, 1fr);
+    column-gap: 8px;
+    padding: 6px 10px;
+  }
+  .mk-kok .hafiza-oyun > .ust-cubuk {
+    display: contents;
+  }
+  .mk-kok .hafiza-oyun > .ust-cubuk > :first-child {
+    grid-column: 1;
+    grid-row: 1;
+    align-self: start;
+    justify-self: start;
+  }
+  .mk-kok .hafiza-oyun > .ust-cubuk > :last-child {
+    grid-column: 3;
+    grid-row: 1;
+    align-self: start;
+    justify-self: end;
+  }
+  .mk-kok .hafiza-oyun > .ust-cubuk > .orta {
+    grid-column: 3;
+    grid-row: 2;
+    align-self: center;
+    justify-self: center;
+    padding: 0;
+  }
+  .mk-kok .hafiza-oyun .ilerleme {
+    flex-direction: column;
+    gap: 8px;
+  }
+  .mk-kok .hafiza-oyun > .soru-satir {
+    grid-column: 1;
+    grid-row: 2;
+    flex-direction: column-reverse;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    width: 100%;
+    margin: 0;
+    padding-bottom: 4px;
+  }
+  .mk-kok .hafiza-oyun .yoldas {
+    width: 118px;
+    margin: 0;
+  }
+  .mk-kok .hafiza-oyun .soru-balon {
+    width: auto;
+    min-height: 0;
+    padding: 2px;
+    margin: 0;
+    border-radius: 50%;
+    box-shadow: none;
+    border: 0;
+    background: transparent;
+  }
+  .mk-kok .hafiza-oyun .soru-balon .soru-dalgalar,
+  .mk-kok .hafiza-oyun .soru-balon .soru-metin {
+    display: none;
+  }
+  .mk-kok .hafiza-oyun .soru-balon .yuvarlak {
+    width: 56px;
+    height: 56px;
+  }
+  .mk-kok .hafiza-oyun > .ho-alan {
+    grid-column: 2;
+    grid-row: 1 / -1;
+    height: 100%;
+    padding: 4px 0;
   }
   .mk-kok .tur-sonu .buyuk-yildiz {
     font-size: 54px;
@@ -621,7 +692,7 @@
   transform: translateY(2px) scale(0.92, 0.86);
   transition-duration: 0.06s;
 }
-.mk-kok .album .kart:active {
+.mk-kok .album-yer .kart:active {
   transform: scale(1.06, 0.9);
   transition: transform 0.06s;
 }
@@ -640,6 +711,16 @@
     flex: 1 1 58%;
     min-width: 0;
   }
+  /* Mino tablette küçücük kalıyordu: kartlarla aynı boy duygusu */
+  .mk-kok .yoldas,
+  .mk-kok .hafiza-oyun .yoldas {
+    width: clamp(128px, 21vh, 200px);
+  }
+  /* balonun üstündeki boşluğa uzanır: kartlara yer kalır */
+  .mk-kok .soru-satir { margin-top: calc(-1 * clamp(24px, 7vh, 72px)); }
+  .mk-kok .tur-sonu .alt-dugmeler { gap: 34px; padding: 10px 0 14px; }
+  .mk-kok .tur-sonu .alt-dugmeler .yuvarlak { width: 112px; height: 112px; }
+  .mk-kok .ts-mino { width: 150px; }
   /* açılış: KARTLAR rozeti oyna düğmesine değiyordu */
   .mk-kok .acilis .kart-yelpaze {
     margin-top: clamp(40px, 7vh, 70px);
@@ -666,24 +747,66 @@
   scale: 1.08;
 }
 
-/* ---------- Resimli zemin: sıcak oyun odası (yatay / dikey çizim); kartların arkasında sakin kalır ---------- */
+/* ---------- Resimli zemin: leylak oyun odası. Kartların dolu olduğu ekranlarda aynı çizimin yalnız duvarı, süpürgeliği ve
+   halısı görünür (::before); pencere ile raf kartların altından yarım yarım çıkmaz. Açılışta ve Mino ekranında
+   yer açıktır: bütün oda (::after) görünür. ---------- */
 .mk-kok.kartlar-kok .zemin {
-  background: #fff3dc url('../../assets/kartlar/oda-yatay.webp') center bottom / cover no-repeat;
+  --oda: url('../../assets/kartlar/oda-yatay.webp');
+  --oda-en: max(100vw, 175.06vh);
+  --oda-yer: 0.143;
+  background: #dac6f7;
+}
+.mk-kok.kartlar-kok .zemin::before,
+.mk-kok.kartlar-kok .zemin::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--oda) center bottom / var(--oda-en) auto no-repeat;
 }
 .mk-kok.kartlar-kok .zemin::before {
-  /* duvarı hafif ılıt, ortayı yumuşat: kartlar öne çıksın */
+  top: auto;
+  height: calc(var(--oda-en) * var(--oda-yer));
+}
+.mk-kok.kartlar-kok .zemin::after {
+  opacity: 0;
+  transition: opacity 0.35s;
+}
+.mk-kok.kartlar-kok:is([data-acik='acilis'], [data-acik='mino']) .zemin::after {
   opacity: 1;
-  /* krem tül: oda arka planda kalır (oyuncak ayı, kart resimleriyle yarışmasın) */
-  background:
-    radial-gradient(70% 60% at 50% 45%, rgba(255, 250, 238, 0.5), transparent 75%),
-    linear-gradient(180deg, rgba(255, 240, 214, 0.5), rgba(255, 236, 206, 0.42));
-  background-size: auto;
 }
 @media (orientation: portrait) {
   .mk-kok.kartlar-kok .zemin {
-    background-image: url('../../assets/kartlar/oda-dikey.webp');
+    --oda: url('../../assets/kartlar/oda-dikey.webp');
+    --oda-en: max(100vw, 57.15vh);
+    --oda-yer: 0.325;
   }
 }
+/* yatay telefon alçak: eşyalar logoya ve düşünce bulutuna değiyordu */
+@media (orientation: landscape) and (max-height: 560px) {
+  .mk-kok.kartlar-kok .zemin::after {
+    display: none;
+  }
+}
+
+/* ---------- İlerleme noktaları: çizilmiş boş nokta ve yıldızlı dolu nokta (assets/ortak/dugme) ---------- */
+.mk-kok.kartlar-kok .ilerleme {
+  gap: clamp(4px, 1vw, 8px);
+}
+.mk-kok.kartlar-kok .ilerleme i {
+  width: clamp(18px, 2.6vw, 30px);
+  height: clamp(18px, 2.6vw, 30px);
+  border: 0;
+  border-radius: 0;
+  background: url('../../assets/ortak/dugme/ilerleme-bos.webp') center / contain no-repeat;
+}
+.mk-kok.kartlar-kok .ilerleme i.tamam {
+  background-image: url('../../assets/ortak/dugme/ilerleme-dolu.webp');
+}
+.mk-kok.kartlar-kok .ilerleme i.simdi {
+  transform: scale(1.3);
+  filter: drop-shadow(0 0 1px #ff5fa2) drop-shadow(0 0 2px #ff5fa2);
+}
+
 /* Mino ekranı da odada: Mino yerde durur */
 .mk-kok.kartlar-kok .mino-ekran {
   background: none;
@@ -698,30 +821,19 @@
   display: none;
 }
 
-/* ---------- Albüm: kilitli sekme kapak resmiyle, üstünde kilit rozeti ---------- */
-.mk-kok .sekme.kilitli {
-  filter: none;
-  opacity: 1;
-  background: #fff8ec;
-}
-.mk-kok .sekme.kilitli .kart {
-  filter: saturate(0.8);
-}
+/* ---------- Albüm: kilitli sekmenin köşesinde kilit rozeti ---------- */
 .mk-kok .sekme-kilit {
   position: absolute;
-  right: -9px;
-  bottom: -9px;
+  right: -4%;
+  top: -8%;
   z-index: 2;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  background: var(--sari);
-  border: 3px solid var(--kontur);
-  box-shadow: 0 3px 0 var(--kontur-yumusak);
-  display: grid;
-  place-items: center;
-  font-size: 16px;
-  color: var(--kontur);
+  width: 38%;
+  aspect-ratio: 1;
+}
+.mk-kok .sekme-kilit > .ikon {
+  width: 100%;
+  height: 100%;
+  display: block;
 }
 
 /* ---------- Mino ekranı: çizilmiş düşünce bulutu ---------- */
@@ -737,7 +849,8 @@
   box-shadow: none;
   filter: drop-shadow(0 5px 0 var(--kontur-yumusak));
   /* içerik bulutun gövdesine ortalanır (alttaki küçük kabarcıklar boş kalır) */
-  padding: 8% 10% 22% 12%;
+  /* yüzde ekran enine göre hesaplanıp "?" ve resmi sağ üste itiyordu: ölçü balonun eninden */
+  padding: calc(var(--dw) * 0.06) calc(var(--dw) * 0.1) calc(var(--dw) * 0.2) calc(var(--dw) * 0.1);
 }
 .mk-kok.kartlar-kok .dusunce::after {
   display: none;
@@ -753,12 +866,17 @@
   line-height: 1;
 }
 
-/* ---------- Tur sonu ve albüm: kaydırılan albüm düz bir çizgiyle kesilmez, alta doğru yumuşakça kaybolur ---------- */
-.mk-kok .tur-sonu > .kaydir,
-.mk-kok .album > .kaydir {
-  -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 34px), transparent);
-  mask-image: linear-gradient(180deg, #000 calc(100% - 34px), transparent);
-  padding-bottom: 26px;
+/* ---------- Tur sonu ve albüm: defter kalan yeri doldurur, sığmayan kart sonraki yapraktadır ---------- */
+.mk-kok :is(.tur-sonu, .album) > .kaydir {
+  overflow: visible;
+  display: flex;
+  flex-direction: column;
+}
+.mk-kok .sayfa-kutu {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
 }
 /* Yatay telefon: yıldızlar + Mino + düğmeler solda, albüm sağda tam boy (siluetler kesilmeden görünür) */
 @media (orientation: landscape) and (max-height: 560px) {
@@ -789,34 +907,217 @@
     grid-row: 1 / span 2;
     padding-top: 6px;
   }
-  .mk-kok .tur-sonu .album-sayfa {
-    margin-bottom: 0;
-  }
   .mk-kok .tur-sonu .alt-dugmeler {
     grid-column: 1;
     grid-row: 2;
     padding: 0 0 4px;
   }
-  /* Albüm: sekmeler solda iki sütun, sayfa sağda tam boy (yatayda sayfaya bir sıra bile sığmıyordu) */
+}
+/* Yatay ekran: geri, ayraçlar ve başlık tek sırada; defter altta tam boy */
+@media (orientation: landscape) {
   .mk-kok .album {
+    --sk: clamp(52px, 14dvh, 96px);
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-columns: 1fr auto 1fr;
     grid-template-rows: auto minmax(0, 1fr);
     column-gap: 12px;
   }
-  .mk-kok .album > .ust-cubuk {
-    grid-column: 1 / -1;
+  .mk-kok .album > .ust-cubuk { display: contents; }
+  .mk-kok .album > .ust-cubuk > * {
+    grid-row: 1;
+    align-self: center;
   }
-  .mk-kok .album .album-sekmeler {
+  .mk-kok .album > .ust-cubuk > :first-child { grid-column: 1; justify-self: start; }
+  .mk-kok .album > .ust-cubuk > .orta { grid-column: 3; justify-self: end; flex: none; }
+  .mk-kok .album > .ust-cubuk .baslik-balon { font-size: clamp(1.1rem, 4.4dvh, 1.8rem); padding-right: 16px; gap: 8px; }
+  .mk-kok .album > .album-sekmeler { grid-column: 2; grid-row: 1; align-self: end; width: max-content; }
+  .mk-kok .album > .kaydir { grid-column: 1 / -1; grid-row: 2; }
+}
+
+/* ---------- Sıradaki sorusu: dizi tek sırada üstte, seçenekler altta (dizi iki sıraya kırılınca sıra olduğu anlaşılmıyordu, 14 Aralık) ---------- */
+@media (orientation: landscape) {
+  .mk-kok .oyun .oyun-alan[data-tip='SIRADAKI'] {
+    flex-direction: column;
+    gap: 6px;
+  }
+  .mk-kok .oyun .oyun-alan[data-tip='SIRADAKI'] :is(.gosterge-alan, .secenek-alan) {
+    flex: 1 1 50%;
+    min-height: 0;
+    width: 100%;
+  }
+}
+/* ---------- Yatay telefon: Kart Paketleri başlığı üst çubukta; 6 kart kesilmeden tam sığar (İSTEK 18) ---------- */
+@media (orientation: landscape) and (max-height: 560px) {
+  .mk-kok .temalar {
     display: grid;
-    grid-template-columns: repeat(2, var(--dokunma));
-    grid-auto-rows: var(--dokunma);
-    gap: 12px 10px;
-    align-content: start;
-    overflow: visible;
-    padding: 6px 8px 0 4px;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-rows: auto minmax(0, 1fr);
+    align-items: center;
+    row-gap: 4px;
+    padding: 8px 12px 8px;
   }
-  .mk-kok .album > .kaydir {
-    padding-top: 6px;
+  .mk-kok .temalar > .ust-cubuk {
+    display: contents;
+  }
+  .mk-kok .temalar > .ust-cubuk > .ust-grup:first-child {
+    grid-column: 1;
+    grid-row: 1;
+    justify-self: start;
+  }
+  .mk-kok .temalar > .baslik-balon {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: center;
+    margin: 0;
+    min-height: 54px;
+    padding: 4px 16px 4px 6px;
+    font-size: clamp(1rem, 2.5vw, 1.3rem);
+  }
+  .mk-kok .temalar > .ust-cubuk > .ust-grup:last-child {
+    grid-column: 3;
+    grid-row: 1;
+    justify-self: end;
+  }
+  .mk-kok .temalar > .kaydir {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 0;
+    overflow: hidden;
+  }
+  .mk-kok .temalar .hafiza-serit {
+    width: min(100%, 440px);
+    margin: 0 auto 4px;
+  }
+  .mk-kok .temalar .tema-izgara {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    max-width: none;
+    padding: 10px 4px 8px;
+  }
+  .mk-kok .temalar .tema-izgara > .paket { flex: 0 1 calc((100% - 50px) / 6); min-width: 0; }
+  /* İngilizcede beş paket: altıncının yeri boş kalmaz, paketler ve adları büyür */
+  .mk-kok .temalar .tema-izgara:not(:has(> :nth-child(6))) > .paket { flex-basis: min(calc((100% - 40px) / 5), calc((100dvh - 120px) * .62)); }
+}
+/* düşüncedeki resim bulutun içinde kalsın */
+.mk-kok.kartlar-kok .dusunce img {
+  width: 72%;
+  height: 72%;
+}
+
+/* ---------- Kart paketleri: altı paket kaydırmadan sığar; sığmazsa liste ekranın dibine kadar akar ---------- */
+@media not all and (orientation: landscape) and (max-height: 560px) {
+  .mk-kok .temalar {
+    padding-bottom: 0;
+  }
+  .mk-kok .temalar > .kaydir {
+    --serit: 0px;
+    --sutun: 3;
+    --sira: 2;
+    --ara: clamp(14px, 2.4vw, 28px);
+    container-type: size;
+    margin-top: 6px;
+  }
+  .mk-kok .temalar > .kaydir:has(.hafiza-serit) {
+    --serit: 96px;
+  }
+  .mk-kok .temalar .tema-izgara {
+    --pk: max(118px, min((100cqw - 12px - (var(--sutun) - 1) * var(--ara)) / var(--sutun), (100cqh - var(--serit) - 34px - max(12px, env(safe-area-inset-bottom)) - (var(--sira) - 1) * var(--ara)) / var(--sira) * 0.8));
+    /* İngilizcede beş paket var: son satır ortalanır */
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--ara);
+    width: calc(var(--sutun) * var(--pk) + (var(--sutun) - 1) * var(--ara) + 1px);
+    max-width: none;
+    padding: 16px 0 max(18px, env(safe-area-inset-bottom));
+  }
+  .mk-kok .temalar .tema-izgara > .paket { flex: none; width: var(--pk); }
+}
+@media (orientation: portrait) {
+  .mk-kok .temalar > .kaydir {
+    --sutun: 2;
+    --sira: 3;
+  }
+}
+/* dar telefon: dört üst düğme eşit aralıkla dizilir, albüm düğmesi kenardan taşmaz */
+@media (orientation: portrait) and (max-width: 480px) {
+  .mk-kok .temalar > .ust-cubuk > .ust-grup {
+    display: contents;
+  }
+  .mk-kok .temalar > .ust-cubuk {
+    gap: 0;
+  }
+  .mk-kok .temalar > .ust-cubuk .yuvarlak {
+    width: 64px;
+    height: 64px;
+  }
+  .mk-kok .temalar > .ust-cubuk button.od-genis.anne-baba {
+    font-size: 17px;
+    border-left-width: 14px !important;
+    border-right-width: 14px !important;
+  }
+  /* yaş sorusu: başlık geri düğmesine değiyordu */
+  .mk-kok .yas > .ust-cubuk > div:last-child {
+    display: none;
+  }
+}
+
+/* ---------- Yaş sorusu: çizilmiş yuvarlak düğme (od-yuvarlak-yazi) ---------- */
+.mk-kok .yas-kart.od-yuvarlak-yazi {
+  aspect-ratio: 1;
+  justify-self: center;
+  width: min(100%, 230px);
+}
+.mk-kok .yas-kart.od-yuvarlak-yazi::before,
+.mk-kok .yas-kart.od-yuvarlak-yazi::after {
+  content: none;
+}
+.mk-kok .yas-kart.od-yuvarlak-yazi b {
+  font-size: clamp(3.4rem, 15vmin, 7rem);
+  -webkit-text-stroke-width: clamp(6px, 1.4vmin, 9px);
+}
+.mk-kok .yas-kart.secildi {
+  filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 5px #ff5fa2);
+}
+
+/* ---------- Soru: gösterge ile seçenekler yan yana, aynı boyda ve ortada (yanYanaSigdir) ---------- */
+.mk-kok .oyun .oyun-alan.yan-yana {
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+}
+.mk-kok .oyun .oyun-alan.yan-yana > :is(.gosterge-alan, .secenek-alan) {
+  flex: 0 0 auto;
+}
+/* yerleşim ölçüsü geçişle değişmez: kartlar ilk karede doğru yerinde durur */
+.mk-kok .oyun-alan,
+.mk-kok .oyun-alan :is(.gosterge-alan, .secenek-alan, .izgara) {
+  transition-property: none;
+}
+.mk-kok .oyun-alan.yan-yana .izgara:not(.islem-dizi) {
+  width: var(--en, max-content);
+}
+/* gölge ve boş yuva: arkadaki zemin çizgileri içinden görünmez */
+.mk-kok .kart:is(.bicim-golge, .bicim-yuva, .soru-yuva) {
+  background: #f1e8fd;
+}
+
+/* ---------- Yeni paket kutlaması: sakin leylak perde, paket ve yazılar ekrana bütün sığar ---------- */
+.mk-kok .kutlama {
+  background: rgba(218, 198, 247, 0.93);
+}
+.mk-kok .kutlama .paket {
+  width: min(52vw, 280px, 48dvh);
+}
+@media (max-height: 560px) {
+  .mk-kok .kutlama-ic {
+    gap: 8px;
   }
 }

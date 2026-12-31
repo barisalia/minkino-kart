@@ -8,9 +8,10 @@ import canlan from '../../content/canlan.json';
 import { efekt, konus } from '../../src/audio/ses';
 import { katmanAc } from '../../src/kabuk/yon';
 import { yoldasYuvasi } from '../../src/mino/cizim-yoldas-yuva';
-import { h, sure, svg, TEST_MODU } from '../../src/ui/dom';
+import { h, sure, TEST_MODU } from '../../src/ui/dom';
 import { azHareket } from '../../src/ui/hareket';
-import { IKON } from '../../src/ui/ikonlar';
+import { CIZIM } from '../../src/ui/ortak-dugme';
+import { YILDIZ } from './yildiz';
 import { baslikBalon, yuvarlakDugme } from '../../src/ui/ortak';
 import type { Ekran, Uygulama } from '../../src/uygulama';
 import { BOYUT, boyalariSadelestir, boyaResmi, type Boya } from './boya';
@@ -116,8 +117,19 @@ function hamYaz(liste: Kayitli[]) {
 
 export const muzeSayisi = () => hamOku().length;
 
+// Gökyüzüne sadece çocuğun son roketi lazım. Diğer on bir resmin boya
+// maskelerini boşuna belleğe açma.
+export function sonEser(id: string): MuzeEseri | undefined {
+  const k = hamOku().find(e => e.r === id);
+  return k && eserOku(k);
+}
+
 export function muzeListe(): MuzeEseri[] {
-  return hamOku().map((k) => ({
+  return hamOku().map(eserOku);
+}
+
+function eserOku(k: Kayitli): MuzeEseri {
+  return {
     id: k.id,
     resim: k.r,
     mod: k.m,
@@ -128,7 +140,7 @@ export function muzeListe(): MuzeEseri[] {
     renk: k.c,
     parcalar: k.p.map((p) => ({ parca: p.a, n: noktaOku(p.n) })),
     boyalar: k.b.map((b) => ({ parca: b.a, renk: b.r, maske: rleOku(b.m) })),
-  }));
+  };
 }
 
 /** Canlanan resmi müzeye asar (en yenisi başta). */
@@ -162,7 +174,7 @@ function eserSahnesi(e: MuzeEseri): { sh: HTMLElement; canli: Canli } | null {
 
 /** Boyaları parça parça resme çevirir (ağır: çerçeveler sırayla, kare kare boyanır). */
 const boyaOnbellek = new Map<string, Map<string, string>>();
-function boyalariKoy(e: MuzeEseri, canli: Canli) {
+export function boyalariKoy(e: MuzeEseri, canli: Canli) {
   // boya, çerçevenin ekrandaki boyunda (× DPR) çizilir: duvardaki küçük çerçeve ile yakından bakış ayrı önbellekte
   // (eskiden hep 360 px çizilip büyütülüyordu; kayıt aynı, yalnız resim keskin)
   const R = canli.boyaPikseli();
@@ -179,14 +191,15 @@ function boyalariKoy(e: MuzeEseri, canli: Canli) {
 
 function yildizlar(y: number): HTMLElement {
   const k = h('span.cc-plaka-yildiz', { 'aria-label': `${y} yıldız` });
-  for (let i = 0; i < 3; i++) k.append(h(`i${i < y ? '.dolu' : ''}`, { html: IKON.yildiz }));
+  for (let i = 0; i < 3; i++) k.append(h(`i.cift-yildiz${i < y ? '.dolu' : ''}`, { html: YILDIZ }));
   return k;
 }
 
 // ---------------------------------------------------------------- Müze ekranı
 export function muzeEkrani(app: Uygulama): Ekran {
   const liste = muzeListe();
-  const duvar = h('div.cc-muze-duvar');
+  const duvar = h('div.cc-muze-kaydir');
+  const asilacak: HTMLElement[] = [];
   const yuva = yoldasYuvasi('cc-muze-mino');
   const zamanlar: number[] = [];
   let acik: { kapat(): void } | null = null;
@@ -217,27 +230,58 @@ export function muzeEkrani(app: Uygulama): Ekran {
       acik = yakinBak(app, e, cerceve, () => (acik = null));
       yuva.yap((y) => y.sasir());
     });
-    duvar.append(cerceve);
+    asilacak.push(cerceve);
   });
 
+  let hadi: HTMLElement | undefined;
   // Duvar yarım kalmasın: az resim varken boş yerlere soru işaretli çerçeveler, altında "Hadi çizelim"
   if (liste.length < 3) {
-    for (let i = liste.length; i < 3; i++) duvar.append(h('div.cc-muze-cerceve.bos', { style: `--i:${i};--egim:${[-2, 1.5, -1][i]}deg` }, h('div.cc-cerceve-ic', {}, h('span', {}, '?'))));
-    const hadi = h('button.dugme.cc-muze-hadi', { type: 'button', 'aria-label': 'Hadi çizelim' }, svg(IKON.kalem), h('span', {}, 'Hadi çizelim'));
+    for (let i = liste.length; i < 3; i++) asilacak.push(h('div.cc-muze-cerceve.bos', { style: `--i:${i};--egim:${[-2, 1.5, -1][i]}deg` }, h('div.cc-cerceve-ic', {}, h('span', {}, '?'))));
+    hadi = h('button.od-genis.cc-muze-hadi', { type: 'button', 'aria-label': 'Hadi çizelim' }, h('span', {}, 'Hadi çizelim'));
     hadi.addEventListener('click', () => {
       efekt.secim();
       app.git('liste');
     });
-    duvar.append(hadi);
+    asilacak.push(hadi);
   }
 
+  /** Duvarın öbür sayfasına geçer; parmakla kaydırmak da olur. */
+  const gec = (yon: number) => duvar.scrollTo({ left: (Math.round(duvar.scrollLeft / duvar.clientWidth) + yon) * duvar.clientWidth, behavior: azHareket() ? 'auto' : 'smooth' });
+  const once = yuvarlakDugme(CIZIM.onceki, 'Önceki resimler', () => gec(-1), 'cc-muze-ok once');
+  const sonra = yuvarlakDugme(CIZIM.sonraki, 'Sonraki resimler', () => gec(1), 'cc-muze-ok sonra');
+  const oklar = () => {
+    once.hidden = duvar.scrollLeft < 8;
+    sonra.hidden = duvar.childElementCount < 2 || duvar.scrollLeft > 0 && duvar.scrollLeft > (duvar.childElementCount - 1) * duvar.clientWidth - 8;
+  };
   const el = h(
     'div.cc-muze',
     {},
-    h('div.ust-cubuk', {}, yuvarlakDugme(IKON.geri, 'Geri', () => app.git('liste')), baslikBalon('Müzem', liste.length ? S.muze : S.muze_bos), h('div', { style: 'width:56px' })),
-    h('div.kaydir.cc-muze-kaydir', {}, duvar, h('div.cc-muze-zemin')),
+    h('div.ust-cubuk', {}, yuvarlakDugme(CIZIM.geri, 'Geri', () => app.git('liste')), baslikBalon('Müzem', liste.length ? S.muze : S.muze_bos), h('div', { style: 'width:56px' })),
+    duvar,
     yuva.el,
+    once,
+    sonra,
   );
+  const TELEFON = matchMedia('(min-aspect-ratio: 1/1) and (max-height: 560px)');
+  let sayfadaki = 0;
+  /** Çerçeveleri sayfalara böler: telefonda dörder, tablette ve dik ekranda altışar. */
+  const diz = () => {
+    const kac = TELEFON.matches ? 4 : 6;
+    if (kac === sayfadaki) return;
+    sayfadaki = kac;
+    const sayfalar: HTMLElement[] = [];
+    for (let i = 0; i < asilacak.length; i += kac) {
+      const grup = asilacak.slice(i, i + kac);
+      sayfalar.push(h('div.cc-muze-sayfa', { 'data-n': String(grup.filter((c) => c !== hadi).length) }, ...grup));
+    }
+    duvar.replaceChildren(...sayfalar);
+    el.classList.toggle('cok', sayfalar.length > 1);
+    duvar.scrollLeft = 0;
+    oklar();
+  };
+  TELEFON.addEventListener('change', diz);
+  duvar.addEventListener('scroll', oklar, { passive: true });
+  diz();
   yuva.hazir.then((y) => y?.dokunulur(true));
   void konus(liste.length ? S.muze : S.muze_bos);
   return {
@@ -245,6 +289,7 @@ export function muzeEkrani(app: Uygulama): Ekran {
     kapat() {
       kapandi = true;
       zamanlar.forEach(clearTimeout);
+      TELEFON.removeEventListener('change', diz);
       acik?.kapat();
       yuva.kapat();
     },
@@ -257,7 +302,7 @@ function yakinBak(app: Uygulama, e: MuzeEseri, kaynak: HTMLElement, bitti: () =>
   s.sh.classList.remove('canli');
   const buyuk = h('div.cc-muze-buyuk', {}, h('div.cc-cerceve-ic', {}, s.sh));
   const yuva = yoldasYuvasi('cc-muze-buyuk-mino');
-  const kapatD = yuvarlakDugme(IKON.kapat, 'Kapat', () => kapat(), 'cc-muze-kapat');
+  const kapatD = yuvarlakDugme(CIZIM.kapat, 'Kapat', () => kapat(), 'cc-muze-kapat');
   const perde = h('div.cc-muze-perde', { role: 'dialog', 'aria-label': S.benim[e.resim] ?? 'Resim' }, h('div.cc-muze-sahne', {}, buyuk, yuva.el), kapatD);
   app.kok.append(perde);
   // Android geri tuşu önce yakın bakışı kapatır (oyundan çıkmaz)

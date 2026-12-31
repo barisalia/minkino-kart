@@ -56,7 +56,7 @@ export const ogretKur: AdimKurucu<'ogret'> = (b, a) => {
     // Kino her soruda başka bir söz söyler (18 Kasım 2026: çizgi filmdeki Kino sesiyle on beş söz)
     if (!(await y.soyle(kinoSozu(KINO_SORU, no, kaydir), `en/y-${soru.hedef.id}`))) return;
     kilit = false;
-    ipucuKur(() => (yanlis >= 2 ? (soru.gosterilen.id === soru.hedef.id ? evet : hayir) : null), 5000);
+    ipucuKur(() => (soru.gosterilen.id === soru.hedef.id ? evet : hayir), 5000, () => { yanlis ||= 1; });
   }
 
   async function oyVer(evetDedi: boolean) {
@@ -97,7 +97,7 @@ export const ogretKur: AdimKurucu<'ogret'> = (b, a) => {
     if (b.ilkKez('ogret-ver') && !(await y.soyle('tr/c-ogret-ver'))) return;
     if (!(await y.soyle(`en/w-${soru.hedef.id}`))) return;
     kilit = false;
-    ipucuKur(() => (yanlis >= 2 ? secenekler.querySelector(`[data-kelime="${soru.hedef.id}"]`) : null), 5000);
+    ipucuKur(() => secenekler.querySelector(`[data-kelime="${soru.hedef.id}"]`), 5000, () => { yanlis ||= 1; });
   }
 
   async function ver(id: string, d: HTMLButtonElement) {
@@ -107,8 +107,10 @@ export const ogretKur: AdimKurucu<'ogret'> = (b, a) => {
       yanlis++;
       salla(d);
       kilit = true;
-      if (!(await y.soyle(`en/w-${id}`, `en/w-${soru.hedef.id}`))) return;
+      if (!(await y.soyle(`en/w-${id}`))) return;
       kilit = false;
+      // soru yinelenirken kart açık: çocuk doğruyu hemen seçebilir (23 Aralık)
+      void y.soyle(`en/w-${soru.hedef.id}`);
       return;
     }
     kilit = true;

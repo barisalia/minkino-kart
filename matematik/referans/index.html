@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="tr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>Mino’nun Mısır Makinesi</title><link rel="stylesheet" href="./tum.css">
+</head><body>
+<svg width="0" height="0" aria-hidden="true"><defs>
+<filter id="hat" x="-35%" y="-45%" width="170%" height="190%" color-interpolation-filters="sRGB">
+<feMorphology in="SourceAlpha" operator="dilate" radius="10" result="a"/><feFlood flood-color="#ff4892"/><feComposite in2="a" operator="in" result="p"/>
+<feMorphology in="SourceAlpha" operator="dilate" radius="6" result="b"/><feFlood flood-color="white"/><feComposite in2="b" operator="in" result="w"/>
+<feMerge><feMergeNode in="p"/><feMergeNode in="w"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter></defs></svg>
+<main id="sahne">
+<div id="set">
+<img id="fon" src="/assets/matematik/misir/fon.webp" alt="">
+<div id="zemin"></div>
+<div id="iz"></div>
+<img id="makine" src="/assets/matematik/misir/makine.webp" alt="">
+<img id="mino" alt="Mino">
+<img id="kino" alt="Kino">
+<img id="lokum" hidden alt="Lokum">
+<img id="mila" hidden alt="Mila">
+<div id="arabalar"></div>
+<div id="takili"></div>
+<div id="akis"></div>
+<button id="perde" hidden><img alt=""></button>
+<img id="zip" hidden alt="Zıpzıp">
+<img id="saka" hidden alt="">
+<button id="kol" disabled><img src="/assets/matematik/misir/kol.webp" alt=""></button>
+<section id="raf"><img id="tahta" src="/assets/matematik/misir/raf.webp" alt=""><div id="parcalar"></div></section>
+<img id="el" hidden src="/assets/ortak/dugme/el.webp" alt="">
+</div>
+</main>
+<nav id="son" hidden>
+<button id="ileri"><img src="/assets/ortak/dugme/ileri.webp" alt=""></button>
+</nav>
+<a id="geri" href="../giris/"><img src="/assets/ortak/dugme/geri.webp" alt=""></a>
+<button id="dinle" hidden><img src="/assets/ortak/dugme/yeniden-dinle.webp" alt=""></button>
+<div id="anlat" role="status"></div>
+<script type="module" src="./oyun.js"></script></body></html>

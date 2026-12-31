@@ -1,0 +1,123 @@
+/* Ceren'in Deney Masası · Paket Deney-C2 (renkler, mıknatıs, gölge, tohum, rampa, müzik). Yerleşim fon pikseliyle (main.ts).
+   Boyanan çizimler (su, damla, seçim rozeti): Astra çok açık gri çizer, kod rengi çarpar (Volkan ile aynı yöntem). */
+.cm-boyali { isolation: isolate; }
+.cm-boyali::after { content: ""; position: absolute; inset: 0; background: var(--boya, transparent); mix-blend-mode: multiply; transition: background .5s; pointer-events: none; border-radius: inherit; }
+.cm-mk-miknatis { z-index: 10; } .cm-mk-tepsi { z-index: 3; } .cm-mk-gozluk { z-index: 11; pointer-events: none; }
+.cm-gl-perde { z-index: 3; } .cm-gl-golge { z-index: 4; pointer-events: none; transition: opacity .3s; }
+.cm-gl-kus { pointer-events: auto; cursor: pointer; } .cm-gl-tavsan { z-index: 6; } .cm-gl-huzme { z-index: 5; pointer-events: none; transition: opacity .3s; }
+.cm-gl-fener { z-index: 8; transform-origin: 30% 50%; transition: rotate .2s; }
+.cm-th-saksi { z-index: 5; } .cm-th-bitki { z-index: 4; pointer-events: none; transform-origin: 50% 100%; transition: opacity .4s; }
+.cm-th-saksi::after { content: ""; position: absolute; left: 12%; right: 12%; top: 6%; height: 14%; border-radius: 50%; background: #5a3a1f; opacity: var(--islak, 0); pointer-events: none; }
+.cm-th-kap { z-index: 9; transform-origin: 70% 60%; transition: rotate .2s; } .cm-th-tohum { z-index: 7; } .cm-th-gunes { z-index: 3; } .cm-th-ugur { z-index: 12; }
+.cm-th-birikinti { z-index: 3; pointer-events: none; }
+.cm-sahne.cm-gece::before { content: ""; position: absolute; inset: 0; z-index: 15; background: rgba(30, 40, 90, .45); pointer-events: none; animation: cm-gece .7s ease-in-out; }
+@keyframes cm-gece { from { opacity: 0; } }
+.cm-rp-rampa { z-index: 4; pointer-events: none; } .cm-rp-tutamak { z-index: 9; border-radius: 50%; }
+.cm-mz-bardak { z-index: 5; } .cm-mz-surahi { z-index: 9; transform-origin: 30% 30%; transition: rotate .2s; } .cm-mz-cubuk { z-index: 8; pointer-events: none; } .cm-mz-kus { z-index: 12; }
+.cm-mz-su { position: absolute; left: 8%; right: 8%; bottom: 4%; height: 0; background: rgba(124, 195, 234, .85); border-radius: 0 0 14px 14px; pointer-events: none; transition: height .12s; }
+.cm-mz-bardak.cm-calar { animation: cm-calar .35s ease-out; }
+@keyframes cm-calar { 30% { rotate: -3deg; scale: 1.04; } 60% { rotate: 2deg; } }
+@media (prefers-reduced-motion: reduce) { .cm-mz-bardak.cm-calar, .cm-sahne.cm-gece::before { animation: none; } }
+
+/* ----- Geçici şekiller (çizim gelene kadar; yalnız test kipinde görülür) ----- */
+
+/* ---------- "Neden?" sorusu: iki sade kart (Dikenli Pati çizgisi kadar sade: düz krem zemin, tek kenar çizgisi) ---------- */
+.cm-neden-kart { z-index: 14; background: #fffaf0; border: 4px solid #e3d3b4; border-radius: 28px; box-sizing: border-box; padding: 0; transition: scale .2s, border-color .2s; }
+/* Yüzde boşluk sahne genişliğine göre çözülür: resim kartın içine konumla yerleşir (kartın %84'ü). */
+.cm-neden-kart > img { position: absolute; left: 8%; top: 8%; width: 84%; height: 84%; object-fit: contain; }
+.cm-neden-kart.cm-secildi { border-color: #ffd24a; outline: none; scale: 1.06; }
+.cm-neden-kart .cm-mz-su { left: 22%; right: 22%; bottom: 10%; }
+
+/* ---------- Buz ikinci hâli: tuzluk ve tuz taneleri ---------- */
+.cm-bz-tuzluk { z-index: 10; transform-origin: 50% 40%; transition: rotate .15s; }
+.cm-tuz-tanesi { position: absolute; z-index: 9; border-radius: 30%; background: #fff; box-shadow: 0 0 0 1px #c9d3db; pointer-events: none; }
+.cm-buz.cm-tuzlu::after { content: ""; position: absolute; inset: 12% 18% auto; height: 22%; pointer-events: none; background: radial-gradient(circle, #fff 0 30%, transparent 32%) 0 0 / 22% 60%; opacity: .95; }
+
+/* ---------- Batar-yüzer ikinci hâli: tahmin sepetindeki nesneler ---------- */
+[data-hal="2"] .cm-nesne[data-tahmin] { z-index: 6; }
+.cm-nesne[data-sonuc="tuttu"] { filter: drop-shadow(0 0 10px #ffd24a); }
+
+/* ---------- Yönetici düzeltmeleri (26 Kasım) ---------- */
+/* Deney sahnesinde raf: masadaki kutular, süs olarak (dokunulmaz, karakterlerin arkasında). */
+.cm-raf-kutu { z-index: 1; pointer-events: none; }
+/* Güneşli tabağın altında masaya düşen ılık ışık: düz, yumuşak bir leke (hüzme yok). */
+.cm-gunes-lekesi { position: absolute; z-index: 3; pointer-events: none; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 226, 120, .75), rgba(255, 226, 120, .35) 60%, transparent); }
+/* Buhar bulutu: ılık su kâsesinden yükselen üç yumuşak bulut; dokununca dağılır. */
+.cm-buhar { z-index: 8; }
+.cm-buhar > i { position: absolute; left: calc(18% + var(--k) * 20%); bottom: calc(var(--k) * 18%); width: calc(42% - var(--k) * 6%); aspect-ratio: 1; border-radius: 50%; background: rgba(255, 255, 255, .92); border: 3px solid #b9c7d2; animation: cm-buhar 2.6s ease-in-out calc(var(--k) * -.8s) infinite; pointer-events: none; }
+@keyframes cm-buhar { 0% { translate: 0 30%; scale: .7; opacity: 0; } 30% { opacity: 1; } 100% { translate: 0 -60%; scale: 1.15; opacity: 0; } }
+.cm-buhar.cm-dagil > i { animation: cm-buhar-dagil .7s ease-out forwards, cm-buhar 2.6s ease-in-out .7s infinite; }
+@keyframes cm-buhar-dagil { to { translate: calc((var(--k) - 1) * 120%) -90%; scale: 1.4; opacity: 0; } }
+.cm-tekne { z-index: 7; }
+.cm-sakli { opacity: 0; transition: opacity .45s; pointer-events: none; }
+.cm-legen-arka, .cm-su, .cm-legen-on { transition: opacity .45s; }
+@media (prefers-reduced-motion: reduce) { .cm-buhar > i { animation: none; opacity: 1; } }
+
+/* ---------- Masa ön planı (masa-on.ts): sıradaki deneyin nesneleri masada, hafifçe kıpırdar; dokununca deney açılır ---------- */
+.cm-one-cikan { position: absolute; inset: 0; z-index: 3; pointer-events: none; transition: opacity .35s, translate .35s; }
+.cm-one-cikan { transform-origin: 50% 78%; }
+.cm-one-cikan:has(.cm-mo-parca:active) { scale: 1.03; }
+.cm-one-cikan:focus-visible { outline: none; }
+.cm-one-cikan:focus-visible .cm-mo-parca { filter: drop-shadow(0 0 10px #ffd24a); }
+.cm-mo-parca { pointer-events: auto; cursor: pointer; animation: cm-mo-kipir 3.2s ease-in-out infinite; transform-origin: 50% 100%; }
+.cm-mo-parca:nth-child(3n + 1) { animation-delay: -1.1s; } .cm-mo-parca:nth-child(3n + 2) { animation-delay: -2.2s; }
+.cm-mo-parca.cm-mo-su { animation: none; opacity: .9; }
+.cm-mo-parca.cm-yuzuyor { animation: cm-mo-salin 2.4s ease-in-out infinite; }
+@keyframes cm-mo-kipir { 0%, 100% { translate: 0 0; } 50% { translate: 0 -1.2%; } }
+@keyframes cm-mo-salin { 0%, 100% { translate: 0 0; rotate: 0deg; } 30% { translate: 0 -4%; rotate: -4deg; } 70% { translate: 0 2%; rotate: 3deg; } }
+.cm-one-cikan.cm-cekil { opacity: 0; translate: 0 6%; }
+@media (prefers-reduced-motion: reduce) { .cm-mo-parca, .cm-mo-parca.cm-yuzuyor { animation: none; } }
+
+/* ---------- Oturtma (26 Kasım): temas gölgesi ---------- */
+/* Masaya oturan her çizimin altında tek, yumuşak ama kenarı belirgin bir gölge; genişliği çizimin görünen tabanı (taban.json). */
+.cm-yerde { isolation: isolate; }
+.cm-yerde::after { content: ""; position: absolute; z-index: -1; pointer-events: none; left: calc(var(--gx0) * 100% - 4%); width: calc((var(--gx1) - var(--gx0)) * 100% + 8%); top: calc(var(--gy) * 100%); aspect-ratio: 7 / 1; translate: 0 -58%; border-radius: 50%; background: radial-gradient(closest-side, rgba(118, 64, 22, .32) 72%, rgba(118, 64, 22, 0) 100%); }
+.cm-eridi.cm-yerde::after, .cm-sakli.cm-yerde::after { opacity: 0; }
+.cm-masa-onu { position: absolute; z-index: 2; pointer-events: none; background-position: 50% 100%; background-repeat: no-repeat; }
+.cm-su-zemini { position: absolute; z-index: 4; pointer-events: none; background: #cfe9f8; mask-size: 100% 100%; -webkit-mask-size: 100% 100%; mask-repeat: no-repeat; -webkit-mask-repeat: no-repeat; }
+.cm-one-cikan .cm-su-zemini { z-index: auto; }
+
+/* ---------- His (26 Kasım): her dokunuşa anında hareket; boşta hiçbir şey donmasın ---------- */
+/* Basınca nesne hafifçe çöker (dokunuşun ilk karesinde, sürükleme ve onclick'ten önce). */
+.cm-sahne button.cm-parca > img { transition: scale .09s ease-out; }
+.cm-sahne button.cm-parca:active > img { scale: .93; }
+/* Hareket simgede kalır. Son soru ve geri dönüşün temas alanı sabit. */
+.cm-sahne button.cm-neden-kart, body button.cm-masaya { animation: none; }
+/* Boşta: dokunulabilir nesneler kendi temposunda hafifçe salınır (başka bir animasyonu olan her kural bunu ezer: :where). */
+/* Koddan eğilen nesneler (sürahi, sulama kabı, tuzluk, fener: satır içi rotate) salınmaz; eğimleri ezilmesin. */
+:where(.cm-sahne button.cm-parca:not([disabled]):not(.cm-tutuluyor):not([style*="rotate"])) { animation: cm-bos-salin 3.4s ease-in-out infinite; transform-origin: 50% 90%; }
+/* Hızlı test kipinde boşta salınma yok (Playwright tıklaması hareketsiz öğe bekler); öğelerin kendi animasyonları kalır. */
+html[data-hizli] :where(.cm-sahne button.cm-parca) { animation: none; }
+:where(.cm-sahne button.cm-parca:nth-of-type(3n + 1)) { animation-delay: -1.2s; }
+:where(.cm-sahne button.cm-parca:nth-of-type(3n + 2)) { animation-delay: -2.3s; }
+@keyframes cm-bos-salin { 0%, 100% { rotate: 0deg; } 30% { rotate: -1.3deg; } 70% { rotate: 1.1deg; } }
+/* Ceren ve Kino: nefes (stil.css) ve ayrı bir tempoda hafif baş eğme; ikisi birlikte hiç durmaz. */
+.cm-karakter { animation: cm-nefes 3.4s ease-in-out infinite, cm-karakter-salin 5.6s ease-in-out infinite; }
+.cm-kino { animation-delay: 0s, -2.1s; }
+@keyframes cm-karakter-salin { 0%, 100% { rotate: 0deg; } 35% { rotate: -.9deg; } 70% { rotate: .7deg; } }
+.cm-dokun { position: absolute; left: 24%; right: 24%; top: 8%; bottom: 14%; pointer-events: auto; cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { :where(.cm-sahne button.cm-parca), .cm-karakter { animation: none; } }
+.cm-nesne.cm-on-sira { z-index: 7; }
+
+/* Günün deneyi masaya iniyor (main.ts → masayaIndir): ön plan, kutu masaya varana dek görünmez; inen kutu dokunulmaz. */
+.cm-one-cikan.cm-inecek { opacity: 0; transition: none; }
+.cm-inen-kutu { pointer-events: none; }
+
+/* Raf hangi deneyde olduğumuzu gösterir: oynanan resim öne çıkar ve kıpırdar, ötekiler soluk durur. */
+.cm-raf-kutu { opacity: .42; }
+.cm-sahne[data-deney="batar-yuzer"] .cm-raf-kutu[data-kutu="batar-yuzer"],
+.cm-sahne[data-deney="buz"] .cm-raf-kutu[data-kutu="buz"],
+.cm-sahne[data-deney="renkler"] .cm-raf-kutu[data-kutu="renkler"],
+.cm-sahne[data-deney="miknatis"] .cm-raf-kutu[data-kutu="miknatis"],
+.cm-sahne[data-deney="golge"] .cm-raf-kutu[data-kutu="golge"],
+.cm-sahne[data-deney="tohum"] .cm-raf-kutu[data-kutu="tohum"],
+.cm-sahne[data-deney="rampa"] .cm-raf-kutu[data-kutu="rampa"],
+.cm-sahne[data-deney="muzik"] .cm-raf-kutu[data-kutu="muzik"] { opacity: 1; scale: 1.22; z-index: 2; animation: cm-raf-burada 2.2s ease-in-out infinite; }
+@keyframes cm-raf-burada { 50% { rotate: 3deg; translate: 0 -4%; } }
+/* Tahmin yıldızları: tutan tahmin yıldız kazanır, tutmayanın yıldızı suya düşer. */
+.by-skor { position: absolute; display: flex; justify-content: center; gap: 2%; z-index: 5; pointer-events: none; }
+.by-skor > i { position: relative; flex: 0 0 17%; aspect-ratio: 1; background: url('../../../assets/deney/ceren/by-yildiz.webp') center / contain no-repeat; filter: brightness(0); opacity: .13; }
+.by-skor > i.dolu { filter: none; opacity: 1; }
+.by-ucan-yildiz { z-index: 9; pointer-events: none; }
+.by-damla { position: absolute; z-index: 12; pointer-events: none; background: url('../../../assets/deney/maceralar/damla.webp') center / contain no-repeat; }
+@media (prefers-reduced-motion: reduce) { .cm-raf-kutu { animation: none !important; } }

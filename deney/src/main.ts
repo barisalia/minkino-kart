@@ -1,3 +1,5 @@
+import dersSozleri from './sozler.json';
+import './cevir.css';
 // Ceren Öğretmen ile Deneyler (Sürüm 6; yönetici 22 Kasım). Ceren Öğretmen ve Kino önlüklü, deney odasında masanın
 // arkasında; çocuk deneyi kendi eliyle yapar. Kurallar deney-mantik.ts'te. Ceren'in sesi, pozları ve adım akışı
 // Matematik'in ortak ders iskeletinden gelir (matematik/src/ders-iskelet.ts, ceren-ders.css); burada yalnız sahne var.
@@ -33,8 +35,13 @@ if (TEST) window.__cerenSesleri = [];
 /** Yalnız test kipinde: çalınan bardak sesleri (müzik deneyi; deneyler.ts → bardakSesi). */
 if (TEST) window.__bardakSesleri = [];
 
-const dugmeResimleri = import.meta.glob<string>('../../assets/hazirlik/dugmeler/{ev,dinle,tamam}.webp', { eager: true, query: '?url', import: 'default' });
-const dugme = (ad: 'ev' | 'dinle' | 'tamam') => '<img src="' + dugmeResimleri['../../assets/hazirlik/dugmeler/' + ad + '.webp'] + '" alt="" draggable="false">';
+import { canliDugmeleriBagla } from '../../src/ui/canli-dugme';
+import evOrtak from '../../assets/ortak/dugme/ev.webp?url';
+import dinleOrtak from '../../assets/ortak/dugme/yeniden-dinle.webp?url';
+import onayOrtak from '../../assets/ortak/dugme/onay.webp?url';
+canliDugmeleriBagla();
+const dugmeResimleri = { ev: evOrtak, dinle: dinleOrtak, tamam: onayOrtak } as const;
+const dugme = (ad: 'ev' | 'dinle' | 'tamam') => '<img src="' + dugmeResimleri[ad] + '" alt="" draggable="false">';
 
 /** Dünya 16:9: yükseklik = genişlik × 0,5625. Yerleşim oranları dünyaya göre (x genişliğe; alt ve h yüksekliğe). */
 const ORAN = 0.5625;
@@ -119,7 +126,7 @@ function atolye() {
   }
 
   // ----- Ceren, hareketler, akış (ders-iskelet.ts) -----
-  const ses = new DersSesi(sesAdresi, { hizli: HIZLI, okundu: (id) => window.__cerenSesleri?.push(id) });
+  const ses = new DersSesi(sesAdresi, { metinler: dersSozleri, hizli: HIZLI, okundu: (id) => window.__cerenSesleri?.push(id) });
   const akis = new DersAkisi(ses, sesiAc, HIZLI);
   const { cerenPoz } = cerenBagla(ceren, ses, { pozVar: (p) => !!cizim('ceren-onluk-' + p), sakin, hizli: HIZLI, kapandi: () => akis.kapandi });
   const { zipla, salla, ucur } = hareketler(sakin, HIZLI);

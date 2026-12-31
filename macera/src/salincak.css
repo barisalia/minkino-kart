@@ -110,12 +110,14 @@
   background-size: 100% 100%;
 }
 .mc-kok .sl-gok {
+  background-size: cover;
+  background-position: 50% 60%;
   transition-property: transform;
   transition-timing-function: cubic-bezier(0.65, 0, 0.25, 1);
 }
-/* orta katmandaki çizili küçük salıncak kesilir (parkta tek büyük salıncak var: bizimki) */
+/* yeni orta katmanda (assets/macera/salincak/arka-orta.webp) orta alan zaten boş; kırpma gerekmez */
 .mc-kok .sl-orta {
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 42% 100%, 42% 52.5%, 24.6% 52.5%, 24.6% 100%, 0 100%);
+  clip-path: none;
 }
 /* ön çimen: ön katmanın ortadaki çimen şeridi, dünyanın enine gerilmiş */
 .mc-kok .sl-cimen {
@@ -123,88 +125,72 @@
   width: 100%;
   background-position: 50% 100%;
 }
-/* dar dikey ekranda ön çimen: kendi dikey çizimi (salincak.ts → onDikey), ekranın eni kadar; çizimin altı dip yeşiliyle
-   uzar (kamera yakınlaşınca çimen ekranın altına kadar insin) */
-.mc-kok .sl-on-dikey {
-  position: absolute;
-  left: 0;
-  top: 0;
-  transform-origin: 0 0;
-  background-repeat: no-repeat;
-  background-size: 100% 100%;
-  pointer-events: none;
-}
-.mc-kok .sl-on-dikey::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: calc(100% - 2px);
-  height: 300%;
-  background: rgb(138, 181, 57);
-}
-/* köşe kümesi (çalı, lale, taş): resmin köşesinden; kümenin önündeki çimen parçası kesilir (ön çimenle karışmasın) */
+/* köşe kümesi (çalı, lale, taş): kendi çizimi, kendi oranında, dibi kutunun altında */
 .mc-kok .sl-kume {
   left: calc(var(--x) * 1%);
   bottom: calc(var(--y) * 1%);
   width: calc(var(--w) * var(--b));
   transform: translateX(-50%);
-  -webkit-mask-size: 100% 100%;
-  mask-size: 100% 100%;
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
+  background-size: contain;
 }
 .mc-kok .sl-kume.sol {
   background-position: 0 100%;
-  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1' preserveAspectRatio='none'%3E%3Cpolygon points='0,0 1,0 1,.56 .47,.79 .27,.84 .24,1 0,1'/%3E%3C/svg%3E");
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1' preserveAspectRatio='none'%3E%3Cpolygon points='0,0 1,0 1,.56 .47,.79 .27,.84 .24,1 0,1'/%3E%3C/svg%3E");
 }
 .mc-kok .sl-kume.sag {
   background-position: 100% 100%;
-  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1' preserveAspectRatio='none'%3E%3Cpolygon points='1,0 0,0 0,.56 0.53,.79 0.73,.84 0.76,1 1,1'/%3E%3C/svg%3E");
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1' preserveAspectRatio='none'%3E%3Cpolygon points='1,0 0,0 0,.56 0.53,.79 0.73,.84 0.76,1 1,1'/%3E%3C/svg%3E");
 }
-/* öndeki öbekler: dipleri çimene yumuşakça oturur (gölge) */
-.mc-kok .sl-kume.on.sol,
-.mc-kok .sl-kume.on.sag {
-  -webkit-mask-size: 100% 100%, 100% 100%;
-  mask-size: 100% 100%, 100% 100%;
-  -webkit-mask-composite: source-in;
-  mask-composite: intersect;
-}
-.mc-kok .sl-kume.on.sol {
-  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1' preserveAspectRatio='none'%3E%3Cpolygon points='0,0 1,0 1,.56 .47,.79 .27,.84 .24,1 0,1'/%3E%3C/svg%3E"), linear-gradient(to top, transparent, #000 14%);
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1' preserveAspectRatio='none'%3E%3Cpolygon points='0,0 1,0 1,.56 .47,.79 .27,.84 .24,1 0,1'/%3E%3C/svg%3E"), linear-gradient(to top, transparent, #000 14%);
-}
-.mc-kok .sl-kume.on.sag {
-  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1' preserveAspectRatio='none'%3E%3Cpolygon points='1,0 0,0 0,.56 0.53,.79 0.73,.84 0.76,1 1,1'/%3E%3C/svg%3E"), linear-gradient(to top, transparent, #000 14%);
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1' preserveAspectRatio='none'%3E%3Cpolygon points='1,0 0,0 0,.56 0.53,.79 0.73,.84 0.76,1 1,1'/%3E%3C/svg%3E"), linear-gradient(to top, transparent, #000 14%);
-}
-/* ayrı çizilmiş küme (film/park/kume-sol, kume-sag; salincak.ts → kume): kesme, maske yok; kendi oranında, dibi
-   kutunun altında (contain: tuval oranı değişse de esnemez) */
-.mc-kok .sl-kume.sl-kume-ayri.sol,
-.mc-kok .sl-kume.sl-kume-ayri.sag {
-  background-size: contain;
-  -webkit-mask-image: none;
-  mask-image: none;
-}
-.mc-kok .sl-kume.sl-kume-ayri.sol {
-  background-position: 0 100%;
-}
-.mc-kok .sl-kume.sl-kume-ayri.sag {
-  background-position: 100% 100%;
-}
-.mc-kok .sl-bank svg,
-.mc-kok .sl-cerceve svg,
-.mc-kok .sl-kaydirak svg,
-.mc-kok .sl-kum svg,
-.mc-kok .sl-yigin svg,
-.mc-kok .sl-cizgi svg,
-.mc-kok .sl-kelepce svg {
+.mc-kok .sl-esya {
   display: block;
   width: 100%;
   height: auto;
-  overflow: visible;
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+/* çizimlerin yer gölgesi (çizimde yok): ayakların dibinde yumuşak elips */
+.mc-kok .sl-bank::before,
+.mc-kok .sl-kaydirak:not(.on)::before,
+.mc-kok .sl-kum:not(.on)::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: 5%;
+  right: 5%;
+  bottom: -2%;
+  height: 9%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(38, 60, 12, 0.42) 55%, rgba(38, 60, 12, 0));
+}
+/* çerçevenin dört ayağının altı */
+.mc-kok .sl-cerceve::before {
+  --g: radial-gradient(closest-side, rgba(38, 60, 12, 0.42) 40%, rgba(38, 60, 12, 0)) no-repeat;
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: -4%;
+  right: -4%;
+  bottom: -0.8%;
+  height: 3%;
+  background:
+    var(--g) 0 0 / 11% 100%,
+    var(--g) 18.5% 0 / 11% 100%,
+    var(--g) 81.5% 0 / 11% 100%,
+    var(--g) 100% 0 / 11% 100%;
+}
+/* bekleme çizgisi yere yatık; iki pati izi tam önünde: "burada dur" */
+.mc-kok .sl-cizgi {
+  position: absolute;
+}
+.mc-kok .sl-cizgi-pati {
+  position: absolute;
+  top: 55%;
+  left: 34%;
+  width: 15%;
+  transform: scaleY(0.62) rotate(-8deg);
+}
+.mc-kok .sl-cizgi-pati.sag {
+  left: 51%;
+  top: 95%;
+  transform: scaleY(0.62) rotate(8deg);
 }
 .mc-kok .sl-cizgi,
 .mc-kok .sl-cerceve,
@@ -232,11 +218,14 @@
   width: calc(2 * var(--b));
   transform-origin: 50% 0;
   pointer-events: none;
+  overflow: hidden; /* tek uzun zincir çizimi; kısa salıncakta fazlası kesilir */
 }
-.mc-kok .sl-zincir svg {
-  display: block;
-  width: 100%;
-  height: 100%;
+.mc-kok .sl-zincir.uc {
+  transform-origin: 50% 100%;
+}
+/* Kino yatay ters binmişken zincir başının önünden geçmesin */
+.mc-kok .sl-sarkac:has(.sl-ters) .sl-zincir.ek {
+  display: none;
 }
 .mc-kok .sl-binek {
   position: absolute;
@@ -247,8 +236,8 @@
 }
 .mc-kok .sl-oturak {
   position: absolute;
-  left: calc(-13 * var(--b));
-  width: calc(26 * var(--b));
+  left: calc(-11 * var(--b));
+  width: calc(22 * var(--b));
   top: calc(-1.2 * var(--b));
   pointer-events: none;
 }
@@ -259,12 +248,6 @@
   width: calc(16 * var(--kova, 1) * var(--b));
   top: calc(-5.4 * var(--kova, 1) * var(--b));
   pointer-events: none;
-}
-.mc-kok .sl-oturak svg,
-.mc-kok .sl-kova svg {
-  display: block;
-  width: 100%;
-  height: auto;
 }
 .mc-kok .sl-kova.on {
   z-index: 3;
@@ -288,31 +271,13 @@
   touch-action: none;
   cursor: pointer;
 }
-.mc-kok .sl-alan.tutuluyor {
-  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.28), transparent);
-}
-/* 5-6 yaş: salıncak yanına gelince (itme zamanı) halka parlar */
-.mc-kok .sl-halka {
+/* Küçük ekranda çocuk salıncağın kenarından çevirmeye başlayabilsin. Görsel ve
+   sonraki itme hedefi yer değiştirmesin. */
+.mc-kok .sl-alan.cevirme::before {
+  content: '';
   position: absolute;
-  left: calc(-16 * var(--b));
-  width: calc(32 * var(--b));
-  bottom: calc(-5 * var(--b));
-  height: calc(36 * var(--b));
-  border-radius: 50%;
-  border: calc(0.9 * var(--b)) dashed #ffd23a;
-  box-shadow:
-    0 0 calc(2 * var(--b)) rgba(255, 220, 90, 0.8),
-    inset 0 0 calc(2 * var(--b)) rgba(255, 220, 90, 0.6);
-  opacity: 0;
-  scale: 0.8;
-  transition:
-    opacity 0.12s,
-    scale 0.18s cubic-bezier(0.3, 1.6, 0.5, 1);
-  pointer-events: none;
-}
-.mc-kok .sl-halka.acik {
-  opacity: 1;
-  scale: 1;
+  inset: -12px -24px;
+  touch-action: none;
 }
 .mc-kok .sl-oturak-golge {
   aspect-ratio: 5;
@@ -334,28 +299,11 @@
   pointer-events: auto;
 }
 
-/* ---------------------------------------------------------------- Kino: yan görünüş, ters (sahne 1) */
-.mc-kok .sl-kino-yan {
-  position: absolute;
-  left: 50%;
-  bottom: -4.2%;
-  width: 145.25%;
-  aspect-ratio: 1;
-  translate: -50% 0;
-  visibility: hidden;
-  pointer-events: none;
-}
-.mc-kok .bn-kisi.sl-yandan .bn-cizim {
-  visibility: hidden;
-}
-.mc-kok .bn-kisi.sl-yandan .sl-kino-yan {
-  visibility: visible;
-}
-/* karnının üstünde, patileri havada */
-.mc-kok .bn-kisi.sl-ters .sl-kino-yan {
-  rotate: 90deg;
-}
+/* ---------------------------------------------------------------- ters biniş */
+/* karnının üstünde, yatay ters biniş */
 .mc-kok .bn-kisi.sl-ters .bn-cizim {
+  rotate: 90deg;
+  transform-origin: 50% 60%;
   pointer-events: none;
 }
 .mc-kok .bn-kisi.sl-binen .bn-kisi-golge,
@@ -375,11 +323,15 @@
   transition: scale 0.25s cubic-bezier(0.3, 1.3, 0.5, 1);
 }
 
-/* ---------------------------------------------------------------- çocuklar, anne, Ege */
+/* ---------------------------------------------------------------- Zıpzıp, Mila, Kino'nun annesi, Lokum */
 .mc-kok .sl-cocuk-yol,
 .mc-kok .sl-cocuk-gov {
   position: relative;
   transform-origin: 50% 100%;
+  transition: transform 0.35s ease-out;
+}
+.mc-kok .sl-cocuk.sl-uzgun .sl-cocuk-gov {
+  transform: translateY(1%);
 }
 .mc-kok .sl-cocuk-on {
   position: relative;
@@ -388,40 +340,41 @@
   touch-action: none;
   cursor: pointer;
 }
-.mc-kok .sl-cocuk-yan {
-  position: absolute;
-  left: 50%;
-  aspect-ratio: 1;
-  translate: -50% 0;
-  visibility: hidden;
+.mc-kok .sl-cocuk-on.sl-duz {
+  aspect-ratio: auto;
+}
+.mc-kok .sl-kar-resim,
+.mc-kok .sl-lokum-resim {
+  display: block;
+  width: calc(var(--poz-w, 1) * 100%);
+  margin-left: calc((1 - var(--poz-w, 1)) * 50%);
+  max-width: none;
+  height: auto;
   pointer-events: none;
+  user-select: none;
 }
-.mc-kok .sl-cocuk.sl-yandan .sl-cocuk-on {
-  visibility: hidden;
-}
-.mc-kok .sl-cocuk.sl-yandan .sl-cocuk-yan {
-  visibility: visible;
+.mc-kok .sl-cocuk-yan {
+  display: none;
 }
 .mc-kok .sl-golge {
   position: absolute;
-  left: 24%;
-  right: 24%;
-  bottom: 9.5%;
-  height: 3.5%;
+  left: 16%;
+  right: 16%;
+  bottom: -1.5%;
+  height: 4%;
   border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(38, 60, 12, 0.4), rgba(38, 60, 12, 0));
+  background: rgba(52, 74, 22, 0.28);
   pointer-events: none;
 }
 .mc-kok .sl-kisi-balon {
-  bottom: 88%;
+  bottom: 96%;
 }
 .mc-kok .sl-cocuk .sl-kisi-balon {
-  bottom: 86%;
+  bottom: 98%;
 }
 .mc-kok .sl-anne-gov {
   position: relative;
   transform-origin: 50% 100%;
-  /* dururken nefes alır (tek çizim; transform: yürüme / esneme WAAPI'de translate, rotate, scale ile ayrı) */
   animation: sl-anne-nefes 3.4s ease-in-out infinite;
 }
 @keyframes sl-anne-nefes {
@@ -440,43 +393,30 @@
 }
 .mc-kok .sl-anne-resim {
   display: block;
-  width: 100%;
+  width: calc(var(--poz-w, 1) * 100%);
+  margin-left: calc((1 - var(--poz-w, 1)) * 50%);
+  max-width: none;
   height: auto;
-  filter: drop-shadow(0 3px 2px rgba(40, 30, 20, 0.2));
-}
-/* ayakta konuşan anne: katmanlı iskelet img'nin üstünde, yalnız konuşurken (ege-anne.ts) */
-.mc-kok .sl-anne .eg-anne-iskelet {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 100%;
-  aspect-ratio: 428 / 1143;
-  pointer-events: none;
-  visibility: hidden;
-}
-.mc-kok .sl-anne.iskeletli[data-hal='ayakta'] .eg-anne-iskelet:not(.susuyor) {
-  visibility: visible;
 }
 .mc-kok .sl-anne .sl-golge {
-  bottom: -1.2%;
-  left: 18%;
-  right: 18%;
+  bottom: -1%;
+  left: 14%;
+  right: 14%;
   height: 3%;
 }
-/* bankta oturan anne: Ege sağ dizinde, yana ve aşağıda oturur (annenin yüzü ve gövdesi açık görünür; ortada,
-   göğüs hizasında Ege annenin yüzünü örtüyor, ikisi tek "dört kollu" bir bebek gibi okunuyordu) */
+/* bankta oturan anne: Lokum kucağının ön-yanında, iki yüz de net okunur */
 .mc-kok .sl-anne-kucak {
   position: absolute;
-  left: 69%;
-  width: calc(11.2 * var(--kova, 1) * var(--b));
-  aspect-ratio: 1620 / 1840;
+  left: 55%;
+  width: calc(11.4 * var(--b));
+  aspect-ratio: 225 / 278;
   translate: -50% 0;
-  bottom: 2%;
+  bottom: 24%;
 }
 .mc-kok .sl-anne[data-hal='ayakta'] .sl-anne-kucak {
-  left: 50%;
-  bottom: 30%;
-  width: calc(12.5 * var(--kova, 1) * var(--b));
+  left: 52%;
+  bottom: 35%;
+  width: calc(11.4 * var(--b));
 }
 .mc-kok .sl-ege.kucakta {
   position: absolute;
@@ -491,45 +431,74 @@
 }
 
 /* ---------------------------------------------------------------- sayı rozeti, kum, fular, yığın */
+/* sayı rozeti: dolu yıldızın üstünde rakam; altında sayılacak yıldızlar (boş → dolu) */
 .mc-kok .sl-rozet {
+  position: absolute;
+  z-index: 19;
+  left: auto;
+  width: clamp(78px, 21vmin, 132px);
   aspect-ratio: 1;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #fff6b0, #ffd23a 55%, #f4b21c);
-  border: calc(0.7 * var(--b)) solid var(--kontur, #3a1210);
-  box-shadow: 0 calc(0.6 * var(--b)) 0 var(--kontur, #3a1210);
+  translate: 50% 0;
   display: grid;
   place-items: center;
   pointer-events: none;
 }
-/* ekran katmanında (salincak.ts → rozetKoy): kamera yakınlığından bağımsız, sabit boy */
-.mc-kok .sl-rozet.ekran {
+.mc-kok .sl-rozet-yildiz {
   position: absolute;
-  z-index: 19;
-  left: auto;
-  width: clamp(54px, 15vmin, 84px);
-  translate: 50% 0;
-  border-width: 4px;
-  box-shadow: 0 4px 0 var(--kontur, #3a1210);
-}
-.mc-kok .sl-rozet.ekran b {
-  font-size: clamp(1.6rem, 8vmin, 2.6rem);
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
 .mc-kok .sl-rozet b {
   position: relative;
   z-index: 1;
-  font-size: calc(7 * var(--b));
+  top: 5%;
+  font-size: clamp(1.7rem, 8vmin, 3rem);
   line-height: 1;
-  color: var(--kontur, #3a1210);
+  color: #231f20;
 }
-.mc-kok .sl-rozet-yildiz {
-  display: none;
+.mc-kok .sl-beslik {
   position: absolute;
-  inset: 8%;
-  opacity: 0.9;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 2px 4px;
+  top: 100%;
+  left: 50%;
+  translate: -50% 0;
 }
-.mc-kok .sl-rozet-yildiz svg {
+.mc-kok .sl-beslik i {
+  position: relative;
+  display: block;
+  width: clamp(22px, 6.4vmin, 40px);
+  aspect-ratio: 1;
+}
+.mc-kok .sl-beslik img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
+}
+.mc-kok .sl-beslik .dolu {
+  scale: 0;
+  rotate: -40deg;
+}
+.mc-kok .sl-beslik .sayildi .dolu {
+  scale: 1;
+  rotate: 0deg;
+  transition: scale 0.38s cubic-bezier(0.3, 1.8, 0.5, 1), rotate 0.38s ease-out;
+}
+.mc-kok [data-sl-hazir='1'] .sl-beslik .sirada {
+  filter: drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 5px #ff5fa2);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mc-kok [data-sl-hazir='1'] .sl-beslik .sirada {
+    animation: sl-sirada 0.52s ease-out;
+  }
+  @keyframes sl-sirada {
+    50% {
+      translate: 0 -4px;
+    }
+  }
 }
 .mc-kok .sl-rozet.pat {
   animation: sl-pat 0.45s cubic-bezier(0.3, 1.6, 0.5, 1);
@@ -546,23 +515,14 @@
 }
 .mc-kok .sl-kum-tane {
   position: absolute;
-  width: 8px;
-  height: 8px;
-  margin: -4px 0 0 -4px;
-  border-radius: 50%;
-  background: #f2d07a;
-  border: 1.5px solid #b9873a;
+  width: 18px;
+  margin: -6px 0 0 -9px;
   pointer-events: none;
 }
 .mc-kok .sl-fular {
   position: absolute;
   z-index: 25;
   pointer-events: none;
-}
-.mc-kok .sl-fular svg {
-  display: block;
-  width: 100%;
-  height: auto;
 }
 .mc-kok .sl-yigin {
   animation: sl-yigin-gel 0.35s cubic-bezier(0.3, 1.5, 0.5, 1);
@@ -577,14 +537,20 @@
   0% { scale: 0.5 0.2; }
   100% { scale: 1 1; }
 }
-.mc-kok .sl-yigin .sl-kuyruk {
-  transform-box: view-box;
-  transform-origin: 160px 96px;
+.mc-kok .sl-yigin .sl-kum-kulak,
+.mc-kok .sl-yigin .sl-kum-kuyruk {
+  position: absolute;
+  inset: 0;
+}
+.mc-kok .sl-yigin .sl-kum-yigin {
+  position: relative;
+}
+.mc-kok .sl-yigin .sl-kum-kuyruk {
+  transform-origin: 55% 54%;
   animation: sl-kuyruk 0.3s ease-in-out infinite alternate;
 }
-.mc-kok .sl-yigin .sl-yigin-kulak {
-  transform-box: view-box;
-  transform-origin: 96px 100px;
+.mc-kok .sl-yigin .sl-kum-kulak {
+  transform-origin: 25% 60%;
   animation: sl-kuyruk 0.5s ease-in-out infinite alternate-reverse;
 }
 @keyframes sl-kuyruk {
@@ -619,11 +585,6 @@
   left: -30%;
   width: 160%;
   bottom: -38%;
-}
-.mc-kok .sl-yakin-bank svg {
-  display: block;
-  width: 100%;
-  height: auto;
 }
 .mc-kok .sl-yakin .sl-cocuk {
   position: absolute;
@@ -691,29 +652,16 @@
   right: 2%;
   bottom: 2%;
 }
-.mc-kok .sl-odul-salincak svg {
-  display: block;
-  width: 100%;
-  height: auto;
-}
 /* kartın salıncağı: zincir, oturak, bebek oturağı ve binenler (salincak.ts → kartSahnesi; yer b ölçüsünden) */
 .mc-kok .sl-odul-parca {
   position: absolute;
   display: block;
 }
-.mc-kok .sl-odul-parca > svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-.mc-kok div.sl-odul-parca > svg:not([preserveAspectRatio]) {
-  height: auto;
-}
 
 @media (prefers-reduced-motion: reduce) {
   .mc-kok .sl-bk-kino,
-  .mc-kok .sl-yigin .sl-kuyruk,
-  .mc-kok .sl-yigin .sl-yigin-kulak {
+  .mc-kok .sl-yigin .sl-kum-kuyruk,
+  .mc-kok .sl-yigin .sl-kum-kulak {
     animation: none;
   }
 }
@@ -817,19 +765,202 @@
     min-height: clamp(64px, 20vh, 84px);
     font-size: clamp(1.5rem, 8vh, 2rem);
   }
-  /* bitiş: "Bir daha / Ana sayfa" sağ alt köşede üst üste (sahnenin ortasındaki çocukların üstünü örtmesin) */
+}
+@media (orientation: landscape) {
+  /* bitiş: iki düğme iki alt köşede, çimenin üstünde (üst üste durunca annenin üstünü örtüyordu) */
   .mc-kok .mc-bolum[data-bolum='salincak'] .mc-dugme-yeri:has(.mc-son) {
-    left: auto;
-    right: max(12px, env(safe-area-inset-right));
+    left: 50%;
+    right: auto;
     bottom: max(10px, env(safe-area-inset-bottom));
-    transform: none;
+    transform: translateX(-50%);
+    max-width: 94vw;
   }
   .mc-kok .mc-bolum[data-bolum='salincak'] .mc-son {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 10px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    width: 94vw;
   }
-  .mc-kok .mc-bolum[data-bolum='salincak'] .mc-son .dugme {
-    min-height: 56px;
+}
+
+/* Yeşil/pembe ortak düğme takımı (assets/ortak/dugme) ve ilerleme yıldızları — sarı yok */
+.mc-kok .mc-bolum[data-bolum='salincak'] .mc-ust {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(8px, 1.4vw, 16px);
+}
+.mc-kok .mc-bolum[data-bolum='salincak'] .mc-ust > button.yuvarlak {
+  flex: none;
+  width: clamp(50px, 6.2vw, 66px);
+  height: clamp(50px, 6.2vw, 66px);
+}
+.mc-kok .mc-bolum[data-bolum='salincak'] .mc-ust > .orta {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  justify-content: center;
+}
+.mc-kok .mc-bolum[data-bolum='salincak'] .mc-altyazi {
+  background: #ffffff;
+  border: 3px solid #231f20;
+  border-radius: 999px;
+  box-shadow: 0 4px 0 rgba(35, 31, 32, 0.22);
+  color: #231f20;
+  font-weight: 700;
+  font-size: clamp(0.86rem, 2.0vw, 1.24rem);
+  line-height: 1.15;
+  padding: 4px 16px 4px 6px;
+  gap: 8px;
+  max-width: 100%;
+}
+.mc-kok .mc-bolum[data-bolum='salincak'] .mc-altyazi > button.yuvarlak.kucuk {
+  width: 50px !important;
+  height: 50px !important;
+  min-width: 50px !important;
+  min-height: 50px !important;
+}
+.mc-kok .mc-bolum[data-bolum='salincak'] .mc-ilerleme {
+  position: static;
+  flex: none;
+  align-self: center;
+  gap: 4px;
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  .mc-kok .mc-bolum[data-bolum='salincak'] .mc-ust > button.yuvarlak {
+    width: 48px;
+    height: 48px;
+    min-width: 48px !important;
+    min-height: 48px !important;
+  }
+  .mc-kok .mc-bolum[data-bolum='salincak'] .mc-altyazi {
+    font-size: clamp(0.8rem, 1.85vw, 1rem);
+    padding: 3px 13px 3px 5px;
+    gap: 6px;
+  }
+  .mc-kok .mc-bolum[data-bolum='salincak'] .mc-altyazi > button.yuvarlak.kucuk {
+    width: 44px !important;
+    height: 44px !important;
+    min-width: 44px !important;
+    min-height: 44px !important;
+  }
+  .mc-kok .mc-bolum[data-bolum='salincak'] .mc-ilerleme {
+    gap: 3px;
+  }
+  .mc-kok .mc-bolum[data-bolum='salincak'] .sl-rozet {
+    width: clamp(66px, 19vmin, 80px);
+  }
+}
+/* 15 Aralık Ana Kural: Dokunulacak yer belli olur — yalnız etkin hedefte beyaz + pembe dış hat */
+@keyframes sl-hedef-nefes {
+  0%, 100% {
+    scale: 1;
+  }
+  50% {
+    scale: 1.032;
+  }
+}
+
+.mc-kok .sl-sahne .sl-binek {
+  transition: filter 0.3s ease-in-out;
+}
+.mc-kok .sl-sahne .sl-binek > :is(.sl-oturak, .sl-kova, .sl-binici),
+.mc-kok .sl-sahne .bn-kisi[data-el='kino'] .bn-cizim {
+  transition: scale 0.16s ease-out, filter 0.3s ease-in-out;
+}
+
+/* hedefin kendi hattı parlar; pembe hale yüzü örtmesin */
+.mc-kok [data-bolum='salincak'] .mc-hale {
+  display: none;
+}
+/* Etkin tek hedef: keskin beyaz + pembe dış hat (filter sabit .sl-binek'te; nefes/büyüme yalnız görselde, .sl-alan kaymaz) */
+.mc-kok .sl-sahne[data-sl-gorev='cevir'] [data-sarkac='buyuk'] .sl-binek,
+.mc-kok .sl-sahne[data-sl-gorev='hop'] [data-sarkac='buyuk'] .sl-binek,
+.mc-kok .sl-sahne[data-sl-gorev='say'] [data-sarkac='buyuk'] .sl-binek,
+.mc-kok .sl-sahne[data-sl-gorev='sus'] [data-sarkac='buyuk'] .sl-binek,
+.mc-kok .sl-sahne[data-sl-gorev='yavas'] [data-sarkac='buyuk'] .sl-binek,
+.mc-kok .sl-sahne[data-sl-gorev='cek'] [data-sarkac='bebek'] .sl-binek,
+.mc-kok .sl-sahne[data-sl-gorev='fisilti'] [data-sarkac='bebek'] .sl-binek,
+.mc-kok .sl-sahne[data-sl-gorev='alkis'][data-sl-parla='buyuk'] [data-sarkac='buyuk'] .sl-binek,
+.mc-kok .sl-sahne[data-sl-gorev='alkis'][data-sl-parla='bebek'] [data-sarkac='bebek'] .sl-binek,
+.mc-kok .sl-sahne[data-sl-gorev='kay'] .bn-kisi[data-el='kino'] .bn-cizim {
+  filter:
+    drop-shadow(2.5px 0 0 #ffffff)
+    drop-shadow(-2.5px 0 0 #ffffff)
+    drop-shadow(0 2.5px 0 #ffffff)
+    drop-shadow(0 -2.5px 0 #ffffff)
+    drop-shadow(1.8px 0 0 #ff62ab)
+    drop-shadow(-1.8px 0 0 #ff62ab)
+    drop-shadow(0 1.8px 0 #ff62ab)
+    drop-shadow(0 -1.8px 0 #ff62ab);
+}
+.mc-kok .sl-sahne[data-sl-gorev='cevir'] [data-sarkac='buyuk'] .sl-binek > :is(.sl-oturak, .sl-binici),
+.mc-kok .sl-sahne[data-sl-gorev='hop'] [data-sarkac='buyuk'] .sl-binek > :is(.sl-oturak, .sl-binici),
+.mc-kok .sl-sahne[data-sl-gorev='say'] [data-sarkac='buyuk'] .sl-binek > :is(.sl-oturak, .sl-binici),
+.mc-kok .sl-sahne[data-sl-gorev='sus'] [data-sarkac='buyuk'] .sl-binek > :is(.sl-oturak, .sl-binici),
+.mc-kok .sl-sahne[data-sl-gorev='yavas'] [data-sarkac='buyuk'] .sl-binek > :is(.sl-oturak, .sl-binici),
+.mc-kok .sl-sahne[data-sl-gorev='cek'] [data-sarkac='bebek'] .sl-binek > :is(.sl-kova, .sl-binici),
+.mc-kok .sl-sahne[data-sl-gorev='fisilti'] [data-sarkac='bebek'] .sl-binek > :is(.sl-kova, .sl-binici),
+.mc-kok .sl-sahne[data-sl-gorev='alkis'][data-sl-parla='buyuk'] [data-sarkac='buyuk'] .sl-binek > :is(.sl-oturak, .sl-binici),
+.mc-kok .sl-sahne[data-sl-gorev='alkis'][data-sl-parla='bebek'] [data-sarkac='bebek'] .sl-binek > :is(.sl-kova, .sl-binici),
+.mc-kok .sl-sahne[data-sl-gorev='kay'] .bn-kisi[data-el='kino'] .bn-cizim {
+  animation: sl-hedef-nefes 2.2s ease-in-out infinite;
+}
+
+/* 5-6 yaş "Hop": beklerken ince beyaz hat; itme zamanı gelince hat pembe parlar, salıncak büyür */
+.mc-kok .sl-sahne[data-sl-gorev='hop'][data-sl-simdi='0'] [data-sarkac='buyuk'] .sl-binek {
+  filter:
+    drop-shadow(2.5px 0 0 #ffffff)
+    drop-shadow(-2.5px 0 0 #ffffff)
+    drop-shadow(0 2.5px 0 #ffffff)
+    drop-shadow(0 -2.5px 0 #ffffff);
+}
+.mc-kok .sl-sahne[data-sl-gorev='hop'][data-sl-simdi] [data-sarkac='buyuk'] .sl-binek {
+  transition: filter 0.12s ease-out;
+}
+.mc-kok .sl-sahne[data-sl-gorev='hop'][data-sl-simdi] [data-sarkac='buyuk'] .sl-binek > :is(.sl-oturak, .sl-binici) {
+  animation: none;
+}
+.mc-kok .sl-sahne[data-sl-gorev='hop'][data-sl-simdi='1'] [data-sarkac='buyuk'] .sl-binek > :is(.sl-oturak, .sl-binici) {
+  scale: 1.09;
+}
+
+/* Kaydırakta tepedeki Kino imleci */
+.mc-kok .sl-sahne[data-sl-gorev='kay'] .bn-kisi[data-el='kino'] .bn-cizim {
+  cursor: grab;
+}
+
+/* Üstüne gelince / basınca: YALNIZ etkin hedef tam yanar ve hafifçe büyür; dokunulmayan boş salıncak parlamaz */
+.mc-kok .sl-sahne[data-sl-gorev='say'][data-sl-hazir='1'] [data-sarkac='buyuk'] .sl-binek,
+.mc-kok .sl-sahne:is([data-sl-gorev='cevir'], [data-sl-gorev='hop'], [data-sl-gorev='say'], [data-sl-gorev='sus'], [data-sl-gorev='yavas'], [data-sl-gorev='alkis']) [data-sarkac='buyuk'] .sl-binek:has(> .sl-alan:is(:hover, :active, .tutuluyor)),
+.mc-kok .sl-sahne:is([data-sl-gorev='cek'], [data-sl-gorev='fisilti'], [data-sl-gorev='alkis']) [data-sarkac='bebek'] .sl-binek:has(> .sl-alan:is(:hover, :active, .tutuluyor)),
+.mc-kok .sl-sahne[data-sl-gorev='kay'] .bn-kisi[data-el='kino'] .bn-cizim:is(:hover, :active) {
+  filter:
+    drop-shadow(3px 0 0 #ffffff)
+    drop-shadow(-3px 0 0 #ffffff)
+    drop-shadow(0 3px 0 #ffffff)
+    drop-shadow(0 -3px 0 #ffffff)
+    drop-shadow(2.4px 0 0 #ff62ab)
+    drop-shadow(-2.4px 0 0 #ff62ab)
+    drop-shadow(0 2.4px 0 #ff62ab)
+    drop-shadow(0 -2.4px 0 #ff62ab);
+}
+.mc-kok .sl-sahne:is([data-sl-gorev='cevir'], [data-sl-gorev='hop'], [data-sl-gorev='say'], [data-sl-gorev='sus'], [data-sl-gorev='yavas'], [data-sl-gorev='alkis']) [data-sarkac='buyuk'] .sl-binek:has(> .sl-alan:hover) > :is(.sl-oturak, .sl-binici),
+.mc-kok .sl-sahne:is([data-sl-gorev='cek'], [data-sl-gorev='fisilti'], [data-sl-gorev='alkis']) [data-sarkac='bebek'] .sl-binek:has(> .sl-alan:hover) > :is(.sl-kova, .sl-binici),
+.mc-kok .sl-sahne[data-sl-gorev='kay'] .bn-kisi[data-el='kino'] .bn-cizim:hover {
+  animation-play-state: paused;
+  scale: 1.04;
+}
+.mc-kok .sl-sahne:is([data-sl-gorev='cevir'], [data-sl-gorev='hop'], [data-sl-gorev='say'], [data-sl-gorev='sus'], [data-sl-gorev='yavas'], [data-sl-gorev='alkis']) [data-sarkac='buyuk'] .sl-binek:has(> .sl-alan:is(:active, .tutuluyor)) > :is(.sl-oturak, .sl-binici),
+.mc-kok .sl-sahne:is([data-sl-gorev='cek'], [data-sl-gorev='fisilti'], [data-sl-gorev='alkis']) [data-sarkac='bebek'] .sl-binek:has(> .sl-alan:is(:active, .tutuluyor)) > :is(.sl-kova, .sl-binici),
+.mc-kok .sl-sahne[data-sl-gorev='kay'] .bn-kisi[data-el='kino'] .bn-cizim:active {
+  animation-play-state: paused;
+  scale: 1.07;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mc-kok .sl-sahne[data-sl-gorev] .sl-binek > :is(.sl-oturak, .sl-kova, .sl-binici),
+  .mc-kok .sl-sahne[data-sl-gorev='kay'] .bn-kisi[data-el='kino'] .bn-cizim {
+    animation: none;
   }
 }

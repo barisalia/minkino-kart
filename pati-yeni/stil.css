@@ -20,5 +20,6 @@
 .hareket-uyu .kafa.normal,.hareket-sevin .kafa.normal,.hareket-yemek .kafa.normal{visibility:hidden}
 .hareket-uyu .kafa.uykulu,.hareket-sevin .kafa.neseli,.hareket-yemek .kafa.neseli{visibility:visible}
 .desen-alacali .kafa .tuy{background:radial-gradient(ellipse 10% 64% at 50% 25%,var(--acik) 96%,transparent 100%),var(--tuy)}
+.kopek-golge.desen-alacali .kafa .tuy{background:radial-gradient(ellipse 11.2% 64% at 50% 25%,var(--acik) 96%,transparent 100%),var(--tuy)}
 .desen-benekli .kafa .tuy{background:radial-gradient(ellipse 22% 30% at 74% 56%,var(--kulak) 98%,transparent 100%),radial-gradient(ellipse 10% 13% at 17% 32%,var(--kulak) 98%,transparent 100%),var(--tuy)}
 .desen-benekli .govde .tuy{background:radial-gradient(ellipse 17% 19% at 16% 59%,var(--kulak) 98%,transparent 100%),var(--tuy)}

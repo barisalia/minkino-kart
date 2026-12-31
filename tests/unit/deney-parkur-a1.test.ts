@@ -3,11 +3,14 @@ import { existsSync, readFileSync } from 'node:fs';
 
 // Deneyler · Top Parkuru, Paket Deney-A1: kodun istediği her çizim ya Y1'den mevcut ya da Astra'nın brief'inde; brief'teki her
 // çizimi kod kullanır (boşa çizim yok, gelen çizim kendiliğinden bağlanır). Brief: CLAUDE-ASTRA-MESAJLAR.md → "Paket Deney-A1".
-const KOD = ['sahne.ts', 'harita.ts', 'bolumler.ts', 'cizimler.ts', 'main.ts'].map((f) => readFileSync('deney/src/parkur/' + f, 'utf8')).join('\n');
+const KOD = ['sahne.ts', 'harita.ts', 'bolumler.ts', 'cizimler.ts', 'main.ts', 'mutfak.ts', 'bahce.ts', 'serbest.ts', 'serbest-model.ts'].map((f) => readFileSync('deney/src/parkur/' + f, 'utf8')).join('\n');
 const mesajlar = readFileSync('CLAUDE-ASTRA-MESAJLAR.md', 'utf8');
 const bas = mesajlar.indexOf('Paket Deney-A1 "Top Parkuru elit');
 const son = mesajlar.indexOf('\n## ', bas + 10);
-const BRIEF = mesajlar.slice(bas, son < 0 ? undefined : son);
+/** Bir paketin brief'i (başlıktan bir sonraki başlığa) ve sonradan eklenen 'Parkur paketlerine ek' kayıtları. */
+const paket = (baslik: string) => { const b = mesajlar.indexOf(baslik); if (b < 0) return ''; const e = mesajlar.indexOf('\n## ', b + 10); return mesajlar.slice(b, e < 0 ? undefined : e); };
+// A1'e ek olarak öbür parkur paketleri de sayılır (Mutfak, Serbest, Bahçe; 1.2 planı madde 2–3).
+const BRIEF = [mesajlar.slice(bas, son < 0 ? undefined : son), paket('Paket Deney-Mutfak'), paket('Paket Deney-Serbest'), paket('Paket Deney-Bahçe'), ...mesajlar.split('\n## ').filter((k) => k.includes('Parkur paketlerine ek'))].join('\n');
 const mevcut = (ad: string) => existsSync('assets/deney/parkur/' + ad + '.webp');
 
 /** Brief'teki çizim adları (`ad`, `ad-0…3` dizileri açılır; anahtar kare dosyaları ve klasörler hariç). */
@@ -35,6 +38,10 @@ function kodAdlari() {
   for (let i = 1; i <= 6; i++) adlar.add('durak-' + i);
   for (let g = 1; g <= 3; g++) adlar.add('yay-ayar-' + g);
   adlar.delete('mega-fon');
+  // Sabit listeyle yazılan adlar (Serbest Parkur yuva kartları: YUVA_CIZIMLERI).
+  for (const m of KOD.matchAll(/'(serbest-yuva-d-(?:bos|dolu))'/g)) adlar.add(m[1]);
+  // Dünya haritaları (Mutfak, Bahçe): harita ekranında dünya seçimi kurulunca bağlanacak; o güne kadar beklemede sayılır.
+  for (const ad of ['harita-mutfak', 'harita-bahce']) adlar.add(ad);
   // Birleştirerek kurulan adların gövdesi ("'durak-' + no") ayrıca sayıldı; kendisi çizim değil.
   for (const ad of [...adlar]) if (ad.endsWith('-')) adlar.delete(ad);
   return adlar;

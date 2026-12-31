@@ -1,0 +1,3 @@
+.gece-oda{opacity:0;transition:opacity .16s}
+.sahne[data-isik=kapali] .gece-oda{opacity:1}
+.sahne[data-isik=kapali] .geceli{filter:brightness(.82) saturate(.95)}

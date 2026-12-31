@@ -1,6 +1,7 @@
 import {h} from '../../src/ui/dom';
 import {dugme,ikon} from './gorsel';
-import {icinde,jest,type Nokta} from './hareket';
+import {hareket,icinde,jest,merkez,salla,zaman,type Nokta} from './hareket';
+import {hareketRehberi,isaretliYol} from './rehber';
 import {lokmaSun} from './restoran-tadim';
 import type {Parca} from './tepsi-fisleri';
 import './sirali-servis.css';
@@ -13,7 +14,6 @@ interface Sofra {
   puani:(p:Parca)=>number;
   kaydet:(evre:1)=>void;
   tadildi:(p:Parca,tabak:HTMLElement)=>void;
-  hatali:()=>void;
   bitir:()=>void;
   geri:()=>void;
 }
@@ -22,8 +22,8 @@ interface Sofra {
 export function siraliServis(sahne:HTMLElement,ilk:0|1,sofra:Sofra){
   const alan=h('section.sirali-servis',{'aria-label':'Ana yemek ve tatlı servisi'});
   const balon=h('span.sirali-istek',{role:'img'});
-  const tabakGozu=()=>h('i.sirali-porselen');
-  const yer=dugme('Misafirin servis tabağı','sirali-yer',tabakGozu());
+  const yer=dugme('Misafirin servis tabağı','sirali-yer');
+  const isaret=hareketRehberi(alan,()=>isaretliYol(alan),()=>!oynuyor);
   const tepsi=h('div.sirali-tepsi');
   const don=dugme('Tepsiye geri dön','sirali-geri',ikon('geri'));
   let evre:number=ilk,oynuyor=false;
@@ -41,23 +41,44 @@ export function siraliServis(sahne:HTMLElement,ilk:0|1,sofra:Sofra){
     const p=sofra.sira[evre];
     alan.dataset.evre=String(evre);
     balon.replaceChildren(sofra.istenen(p));
+    // İstenen yemek misafirin önünde soluk durur; gelen tabak tam oraya oturur.
+    yer.replaceChildren(sofra.istenen(p));yer.dataset.bekliyor='true';
     balon.setAttribute('aria-label','Şimdi '+sofra.adi(p,false));
-    for(const [p,dugme] of kartlar)dugme.hidden=sofra.sira.indexOf(p)<evre;
+    for(const [k,b] of kartlar){
+      b.hidden=sofra.sira.indexOf(k)<evre;
+      if(k===p){b.dataset.el='';b.dataset.elHedef='.sirali-yer';}else delete b.dataset.el;
+    }
+    isaret.planla();
+  }
+  /** Sırası gelmeyen tabak misafirin önüne konur; yüzünü buruşturup geri iter, tabak tepside kalır. */
+  async function geriIt(p:Parca){
+    const b=kartlar.get(p)!,m=merkez(b),y=merkez(yer),yol=(y.x-m.x)+'px '+(y.y-m.y)+'px';
+    const figur=sahne.querySelector<HTMLElement>('.salon-figur:not(.salon-arkadas)');
+    const govde=figur?.querySelector('.restoran-oyuncu-bedeni>img');
+    const yuz=(ad:string)=>figur?.dispatchEvent(new CustomEvent('restoran-yuz',{detail:ad}));
+    oynuyor=true;alan.dataset.sonuc='yanlis';don.disabled=true;b.style.zIndex='9';
+    await hareket(b,[{translate:'0 0'},{translate:yol}],320);
+    b.style.translate=yol;yuz('eksi');salla(b,balon);
+    if(govde)void hareket(govde,Array.from({length:9},(_,i)=>({transform:'translateX('+(i%2?-1.6:1.6)+'%)'})),620);
+    await new Promise<void>(r=>{window.setTimeout(r,zaman(760));});
+    await hareket(b,[{translate:yol},{translate:'0 0'}],340);
+    b.style.translate='';b.style.zIndex='';yuz('kapali');
+    if(!alan.isConnected)return;
+    oynuyor=false;don.disabled=false;alan.dataset.sonuc='siradaki';isaret.planla();
   }
   function sun(p:Parca){
     if(oynuyor||!alan.isConnected)return;
     geriKoy();
-    const yanlis=sofra.sira[evre]!==p;
-    oynuyor=true;alan.dataset.sonuc=yanlis?'yanlis':'tadiyor';don.disabled=true;
+    if(sofra.sira[evre]!==p){void geriIt(p);return;}
+    oynuyor=true;alan.dataset.sonuc='tadiyor';delete yer.dataset.bekliyor;don.disabled=true;
     kartlar.get(p)!.hidden=true;
     yer.replaceChildren(sofra.hazirlanan(p));
-    lokmaSun(sahne,yer,p,yanlis?1:sofra.puani(p),()=>{
+    lokmaSun(sahne,yer,p,sofra.puani(p),()=>{
       if(!alan.isConnected)return;
       sofra.tadildi(p,yer);
-      if(yanlis){sofra.hatali();return;}
       evre++;
-      if(evre===sofra.sira.length){sofra.bitir();return;}
-      sofra.kaydet(1);yer.replaceChildren(tabakGozu());
+      if(evre===sofra.sira.length){isaret.kapat();sofra.bitir();return;}
+      sofra.kaydet(1);
       oynuyor=false;don.disabled=false;delete yer.dataset.tukendi;delete yer.dataset.lokmaAdedi;
       alan.dataset.sonuc='siradaki';guncelle();
     });
@@ -78,6 +99,6 @@ export function siraliServis(sahne:HTMLElement,ilk:0|1,sofra:Sofra){
     },iptal:()=>{if(elde===b)geriKoy();},klavye:()=>sun(p)});
   }
   yer.onclick=()=>balon.animate([{scale:1},{scale:1.12},{scale:1}],{duration:280});
-  don.onclick=()=>{if(!oynuyor)sofra.geri();};
-  guncelle();alan.append(balon,yer,tepsi,don);sahne.append(alan);
+  don.onclick=()=>{if(!oynuyor){isaret.kapat();sofra.geri();}};
+  alan.append(balon,yer,tepsi,don);sahne.append(alan);guncelle();
 }

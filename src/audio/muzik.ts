@@ -21,8 +21,10 @@ let bekliyor=false;
 let fonKanal:GainNode|undefined;
 export function fonuBeklet(bekle:boolean){
   if(bekliyor===bekle)return;
-  bekliyor=bekle;
-  const c=baglam();if(c&&fonKanal)fonKanal.gain.setTargetAtTime(bekle?0:1,c.currentTime,.035);
+  bekliyor = bekle;
+  const c = baglam();
+  if (c && fonKanal) fonKanal.gain.setTargetAtTime(bekle ? 0 : 1, c.currentTime, .035);
+  zamanlamayiGuncelle();
 }
 let sonraki = 0;
 let adim = 0;
@@ -43,11 +45,33 @@ function nota(c: AudioContext, cikis: AudioNode, frek: number, t: number, sure: 
   o.stop(t + sure + 0.05);
 }
 
+/** Kanalın susması ile oyunun müziği kalıcı olarak durdurması ayrı durumlardır. */
+function zamanlamayiGuncelle() {
+  const c = baglam();
+  const a = durum.i.ayarlar;
+  if (!c || !calisiyor || bekliyor || !a.muzik || a.seviye <= 0) {
+    if (zamanlayici !== undefined) clearInterval(zamanlayici);
+    zamanlayici = undefined;
+    return;
+  }
+  if (zamanlayici !== undefined) return;
+  sonraki = c.currentTime + 0.1;
+  zamanlayici = window.setInterval(planla, 100);
+  planla();
+}
+
 function planla() {
   const c = baglam();
   const cikis = fonKanal;
   if (!c || !cikis || !calisiyor) return;
-  while (sonraki < c.currentTime + 0.3) {
+  const simdi = c.currentTime;
+  // Arka plan veya uzun bir kare yüzünden kaçırılan notaları geriye dönük üretme.
+  if (sonraki < simdi - VURUS) {
+    const gecen = Math.ceil((simdi - sonraki) / VURUS);
+    adim = (adim + gecen) % MELODI.length;
+    sonraki += gecen * VURUS;
+  }
+  while (sonraki < simdi + 0.3) {
     const m = MELODI[adim % MELODI.length];
     if (m) {
       nota(c, cikis, hz(m), sonraki, VURUS * 2.6, 0.045, 'sine');
@@ -70,21 +94,19 @@ export function muzikBaslat() {
   if(!fonKanal||fonKanal.context!==c){fonKanal=c.createGain();fonKanal.connect(cikis)}
   fonKanal.gain.value=bekliyor?0:1;
   calisiyor = true;
-  sonraki = c.currentTime + 0.1;
   cikis.gain.cancelScheduledValues(c.currentTime);
   cikis.gain.setValueAtTime(0, c.currentTime);
   cikis.gain.linearRampToValueAtTime(durum.i.ayarlar.muzik ? 1 : 0, c.currentTime + 2);
-  zamanlayici = window.setInterval(planla, 100);
-  planla();
+  zamanlamayiGuncelle();
 }
 
 export function muzikDurdur() {
   calisiyor = false;
-  if (zamanlayici) clearInterval(zamanlayici);
-  zamanlayici = undefined;
+  zamanlamayiGuncelle();
 }
 
 export function muzikAyarUygula() {
+  zamanlamayiGuncelle();
   const c = baglam();
   const cikis = muzikCikisi();
   if (!c || !cikis) return;

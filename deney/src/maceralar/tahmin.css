@@ -1,0 +1,68 @@
+.ma-tahmin-resmi {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  font-weight: 700;
+  line-height: 1;
+}
+.ma-tahmin-resmi img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+.ma-tahmin-resmi.ma-small img,
+.ma-tahmin-resmi.ma-narrow img {
+  width: 56%;
+  height: 56%;
+}
+.ma-tahmin-resmi .ma-renk {
+  display: block;
+  width: 76%;
+  height: auto;
+  aspect-ratio: 1;
+  max-height: 100%;
+  border: 1.7px solid #554c48;
+  border-radius: 50%;
+}
+.ma-karsilastir {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2em;
+}
+.ma-karsilastir .ma-tahmin-resmi {
+  width: 2.1em;
+  height: 1.8em;
+}
+.ma-karsilastir .ma-karsilastir-ok {
+  flex: none;
+  width: 1.5em;
+  height: 1.5em;
+}
+.df-sag .ma-karsilastir {
+  font-size: clamp(12px, 1.8cqw, 22px);
+  background: #fffaea;
+  border: 1px solid #bca57a;
+  border-radius: 0.85em;
+  padding: 0.15em 0.6em;
+}
+.df-sag .ma-karsilastir[hidden] {
+  display: none !important;
+}
+/* Balon roketinin iki resmi enine uzundur: küçük kare kutuda ince bir çizgi gibi kalıyordu. */
+.ma-tahmin[data-deney='roket'] .ma-tahmin-sec {
+  min-width: 17cqw;
+}
+.ma-tahmin[data-deney='roket'] .ma-tahmin-sec img {
+  width: 15cqw;
+}
+.ma-kok[data-deney='roket'] .ma-tahminim img {
+  width: 8.5cqw;
+}
+.ma-kok[data-deney='roket'] .ma-karsilastir .ma-tahmin-resmi {
+  width: 8.5cqw;
+}

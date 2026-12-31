@@ -1,0 +1,28 @@
+#sahne[data-deney=tohum] .cm-th-bitki {z-index:6;pointer-events:none}
+#sahne[data-deney=tohum] .cm-th-saksi::after {
+  top:8%;left:10%;width:80%;height:19%;background:#21120d;
+  border-radius:50%;box-shadow:none;opacity:var(--islak,0);
+}
+#sahne[data-deney=tohum] .cm-th-saksi.cm-th-yeter::after {
+  background:#301813;outline:2px solid #52c7f5;
+}
+.cm-th-damla,.cm-th-su,.cm-th-pati,.cm-th-ay {pointer-events:none}
+.cm-th-damla {z-index:8;animation:th-hatirlat 1.04s ease-in-out infinite}
+.cm-th-su {z-index:10;animation:th-dok .33s linear infinite}
+.cm-th-pati {z-index:33}
+.cm-th-ay {z-index:16}
+#sahne[data-deney=tohum] .cm-th-kap {animation:none;transform-origin:50% 50%}
+#sahne[data-deney=tohum] .cm-th-kap.cm-tutuluyor {scale:1;filter:none}
+#sahne .cm-th-kap.cm-th-dokuyor {rotate:-51deg}
+#sahne .cm-th-ugur {animation:none}
+#sahne .cm-th-ugur>img {scale:1}
+#sahne[data-deney=tohum] .cm-th-tohum:disabled {pointer-events:none}
+#sahne[data-deney=tohum] .cm-th-tohum::before {height:100%;width:100%}
+#sahne[data-deney=tohum] .cm-neden-kart {z-index:14}
+@keyframes th-dok { from{translate:0 0} to {translate:-30% 501%} }
+@keyframes th-hatirlat {50% {translate:0 -13%}}
+@media(prefers-reduced-motion:reduce) {
+  .cm-th-damla,.cm-th-su {animation:none}
+  .cm-th-su {top:74%!important}
+}
+.cm-th-bitki canvas{display:block;width:100%;height:100%;pointer-events:none}

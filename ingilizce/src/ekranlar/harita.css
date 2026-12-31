@@ -1,0 +1,91 @@
+/* Canlanan ada haritası (adalar.ts). Önek: ing-hr-. Harita 1000 birim boyunda, yana kayar; adalar ve tekne birimin yüzdesiyle. */
+.ing-hr{overflow:hidden;background:#8ad6ee}
+.ing-hr-kaydir{position:absolute;inset:calc(11*var(--u)) 0 0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.ing-hr-kaydir::-webkit-scrollbar{display:none}
+.ing-hr-deniz{position:relative;height:100%;background:transparent repeat-x left top/auto 100%}
+/* adadan adaya yol: küçük şamandıralar suda sallanır */
+.ing-hr-samandira{position:absolute;height:3.6%;width:auto;translate:-50% -50%;z-index:1;pointer-events:none;animation:ing-hr-samandira 2.6s ease-in-out infinite;animation-delay:calc(var(--s) * -.6s)}
+@keyframes ing-hr-samandira{0%,100%{rotate:-7deg}50%{rotate:7deg}}
+.ing-hr{container-type:size}
+
+.ing-hr-kaya{position:absolute;height:auto;z-index:1;pointer-events:none}
+
+/* adalar: eski ada kartının içi (zemin, sahne, etiket) aynen; yeri haritada */
+.ing-hr .ing-ada.ing-hr-ada{position:absolute;aspect-ratio:1.16;max-height:none;z-index:2;container-type:inline-size}
+/* etiket adanın boyuyla ölçeklenir (iPad'de eski boyu: ada eninin %11,5'i) */
+.ing-hr-ada .ing-ada-etiket strong{font-size:10.6cqi}
+.ing-hr-ada.ing-uzun-ad .ing-ada-etiket strong{font-size:8.4cqi}
+.ing-hr-ada.ing-orta-ad .ing-ada-etiket strong{font-size:9.4cqi}
+.ing-hr-ada .ing-ada-etiket small{font-size:7cqi;white-space:nowrap}
+/* çok uzun ad etiketin üst satırını boydan boya alır; Türkçesi ile yıldızlar altta yan yana */
+.ing-hr-ada.ing-cok-uzun-ad .ing-ada-etiket strong{grid-column:1/-1;font-size:8.6cqi}
+.ing-hr-ada.ing-cok-uzun-ad .ing-ada-etiket small{font-size:6.4cqi}
+.ing-hr-ada.ing-cok-uzun-ad .ing-ada-yildiz{grid-row:2;height:7.6cqi}
+.ing-hr-ada .ing-ada-yildiz{height:10.5cqi}
+.ing-hr-ada .ing-ada-etiket{padding:1.5cqi 4cqi 2.6cqi;border-radius:7cqi;column-gap:2cqi}
+
+/* 2. aşama: adaya dikilen tahta tabela, üstünde ünitenin ilk kelimesinin resmi */
+.ing-hr-tabela{position:absolute;right:-6%;bottom:26%;width:22%;aspect-ratio:400/420;z-index:3;pointer-events:none;transform-origin:50% 100%;animation:ing-hr-dik .6s cubic-bezier(.3,1.6,.5,1) both}
+.ing-hr-tabela>img{position:absolute;inset:0;width:100%;height:100%}
+.ing-hr-tabela .ing-resim{position:absolute;inset:4% 14% 45%;width:auto;height:auto;z-index:1}
+@keyframes ing-hr-dik{0%{scale:0 .2}100%{scale:1}}
+/* Astra katmanları adanın sahne tuvaliyle (ada/<unite>-set, 1000 × 900) birebir aynı yerde */
+.ing-hr-yapi,.ing-hr-bayram-resim{position:absolute;left:-13%;width:126%;bottom:25.5%;aspect-ratio:1000/900;height:auto;object-fit:contain;pointer-events:none;z-index:3}
+
+/* 3. aşama: bayrak dizisi adanın arkasında asılı durur, kimsenin yüzüne binmez; notalar */
+.ing-hr-ada .ing-ada-zemin{z-index:1}.ing-hr-ada .ing-ada-sahne{z-index:2}.ing-hr-ada .ing-ada-etiket{z-index:3}
+.ing-hr-bayrak{position:absolute;left:5%;width:90%;height:auto;top:-3%;z-index:0;pointer-events:none;animation:ing-hr-sallan 2.4s ease-in-out infinite;transform-origin:50% 0}
+@keyframes ing-hr-sallan{0%,100%{rotate:-1.5deg}50%{rotate:1.5deg}}
+.ing-hr-nota{position:absolute;left:30%;right:30%;top:-4%;height:20%;z-index:4;pointer-events:none}
+.ing-hr-nota img{position:absolute;bottom:0;height:62%;width:auto;opacity:0;animation:ing-hr-nota 2.7s ease-out infinite}
+.ing-hr-nota img:nth-child(1){left:0}.ing-hr-nota img:nth-child(2){left:42%;animation-delay:.9s}.ing-hr-nota img:nth-child(3){right:0;animation-delay:1.8s}
+@keyframes ing-hr-nota{0%{translate:0 0;opacity:0}20%{opacity:1}100%{translate:30% -160%;opacity:0;rotate:18deg}}
+
+/* süsler: Seviye 2–3 dersleri (en çok altı). Göktekiler adanın arkasında, çevresinde durur; kimsenin yüzüne binmez. Çiçek ön çimende büyür. */
+.ing-hr-susler{position:absolute;inset:0;pointer-events:none}
+.ing-hr-susler img{position:absolute;width:15%;aspect-ratio:1;object-fit:contain;z-index:0;animation:ing-hr-sus 2.8s ease-in-out infinite;animation-delay:calc(var(--s) * -.45s)}
+.ing-hr-susler img:nth-child(1){left:-9%;top:16%}
+.ing-hr-susler img:nth-child(2){left:auto;right:19%;top:auto;bottom:25%;width:10%;z-index:3;transform-origin:50% 100%;animation-name:ing-hr-cicek}
+.ing-hr-susler img:nth-child(3){left:21%;top:-20%;width:13%}
+.ing-hr-susler img:nth-child(4){right:-9%;top:6%}
+.ing-hr-susler img:nth-child(5){left:35%;top:-19%;width:30%;animation:none}
+.ing-hr-susler img:nth-child(6){right:-8%;top:-15%;width:15%}
+/* Renkler adasında sağ önde boya kovaları var: çiçek solda */
+.ing-hr-ada[data-unite=renkler] .ing-hr-susler img:nth-child(2){right:auto;left:4%}
+@keyframes ing-hr-cicek{0%,100%{rotate:-4deg}50%{rotate:4deg}}
+@keyframes ing-hr-sus{0%,100%{rotate:-6deg;translate:0 0}50%{rotate:6deg;translate:0 -6%}}
+
+/* yeni aşama ilk görüldüğünde: ada kabarır, ışıldar */
+.ing-hr-yeni .ing-ada-sahne,.ing-hr-yeni .ing-hr-tabela,.ing-hr-yeni .ing-hr-bayrak{animation:ing-hr-yeni 1.1s cubic-bezier(.3,1.5,.5,1) .4s both}
+.ing-hr-yeni{filter:drop-shadow(0 0 1.6cqh #fff6b0)}
+@keyframes ing-hr-yeni{0%{scale:.3;opacity:0}60%{scale:1.12;opacity:1}100%{scale:1}}
+/* Polly'nin gösterdiği ada */
+.ing-hr-isaret{filter:drop-shadow(0 0 .6cqh #fff) drop-shadow(0 0 1.8cqh #ff5fa2)}
+
+/* Kino'nun teknesi: adanın kıyısında sallanır; yüzerken öne eğilir */
+.ing-hr-tekne{position:absolute;aspect-ratio:170/140;z-index:5;pointer-events:none;animation:ing-hr-tekne 2.6s ease-in-out infinite;transform-origin:50% 90%}
+.ing-hr-tekne-kino{position:absolute;left:30%;bottom:32%;width:40%;height:92%}
+.ing-hr-tekne-kino .ing-kisi{width:100%;height:100%;animation:none}
+.ing-hr-tekne-kino .ing-kisi img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%}
+.ing-hr-tekne-resim{position:absolute;left:0;bottom:0;width:100%;height:78%;object-fit:contain;object-position:50% 100%}
+@keyframes ing-hr-tekne{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg) translateY(-3%)}}
+.ing-hr-yuzuyor{animation:ing-hr-yuz .45s ease-in-out infinite}
+@keyframes ing-hr-yuz{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(4deg) translateY(-4%)}}
+.ing-hr-geri .ing-hr-tekne-resim,.ing-hr-geri .ing-hr-tekne-kino{scale:-1 1}
+
+/* Polly: sol üstte, haritayla kaymaz; dürbünle bakar, dokununca sıradaki dersi söyler */
+.ing-hr-polly{position:absolute;left:max(8px,1.4cqw);top:calc(11*var(--u) + .4cqh);width:max(64px,min(12.5cqh,13cqw));aspect-ratio:.85;z-index:20;padding:0!important;border:0!important;background:none!important;cursor:pointer}
+.ing-hr-polly .ing-kisi{width:100%;height:100%}
+.ing-hr-polly .ing-kisi img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.ing-hr-polly::after{content:'';position:absolute;left:50%;top:50%;width:max(100%,64px);height:max(100%,64px);translate:-50% -50%}
+.ing-hr-polly-soz{position:absolute;left:92%;top:14%;width:max-content;max-width:min(46cqw,24em);margin:0;padding:.9cqh 1.8cqh;background:#fff;border:var(--cizgi) solid var(--murekkep);border-radius:2cqh 2cqh 2cqh .4cqh;font-size:max(14px,2.8cqh);font-weight:900;color:#0f5a4e;box-shadow:0 .5cqh 0 #0002;pointer-events:none;text-align:left}
+.ing-hr-polly-soz:empty{display:none}
+.ing-hr-soz-gel{animation:ing-hr-soz 3.4s ease both}
+@keyframes ing-hr-soz{0%{scale:.5;opacity:0}10%,85%{scale:1;opacity:1}100%{opacity:0}}
+
+@media (prefers-reduced-motion:reduce){.ing-hr *{animation-duration:.01ms!important;animation-iteration-count:1!important}}
+/* seviye rozeti de adayla ölçeklenir; ada adının solunda, köşede: adanın hayvanlarını örtmez */
+.ing-hr-ada .ing-ada-seviye{left:-12cqi;top:-12cqi;width:13.5cqi;height:13.5cqi;font-size:7.5cqi}
+/* teknenin su çizgisi: vapurun çizilmiş köpüğü, gövdenin önünde */
+.ing-hr-tekne-su{position:absolute;left:9%;width:82%;height:auto;bottom:-3%;z-index:2}
+.ing-hr-tekne-resim,.ing-hr-tekne-kino{z-index:1}

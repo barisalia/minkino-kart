@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { vakaAc } from './doktor-vaka';
 
 // Minik Doktor · dokuzuncu vaka "Bulut'un Uğur Böceği" (doktor/src/vaka-bocek/). Asıl çizimler (Paket Doktor-Y9) gelene kadar
 // geliştirme sunucusunda geçici çizimlerle (?taslak) koşar: büyüteçle bul, tüyleri arala (saklambaç), yaprağı yavaşça yaklaştır,
@@ -10,7 +11,7 @@ test.beforeEach(async ({ page }, bilgi) => {
 });
 
 type Nokta = { x: number; y: number };
-type Sayim = { bocekTutam: number; gizli: boolean; mesgul: boolean; kacis: number; hedefKacis: number; yapraktaSakli: boolean; bantlar: number[]; hedefBant: number; salla: number; hedefSalla: number; selam: number; saklandi: boolean; goz: boolean; ters: boolean; kor: boolean };
+type Sayim = { benek: number; benekHedef: number; bocekTutam: number; gizli: boolean; mesgul: boolean; kacis: number; hedefKacis: number; yapraktaSakli: boolean; bantlar: number[]; hedefBant: number; salla: number; hedefSalla: number; selam: number; saklandi: boolean; goz: boolean; ters: boolean; kor: boolean };
 const H = <T>(page: Page, ad: string, ...arg: unknown[]) =>
   page.evaluate(([a, g]) => (window as unknown as { __bocek: Record<string, (...x: unknown[]) => unknown> }).__bocek[a](...g), [ad, arg] as [string, unknown[]]) as Promise<T>;
 const enKucukKenar = async (page: Page, sec: string) => {
@@ -28,7 +29,7 @@ test('uğur böceği vakası: çizimler eksikken açılmaz, ekranda hiçbir gör
   await expect(kok).toHaveAttribute('data-oyun', 'bocek', { timeout: 30_000 });
   await expect(kok).toHaveAttribute('data-durum', /eksik|hazir/, { timeout: 30_000 });
   test.skip((await kok.getAttribute('data-durum')) === 'hazir', 'çizimler gelmiş');
-  await expect(kok.locator('img')).toHaveCount(0);
+  await expect(kok.locator('img:not(.dr-dugme)')).toHaveCount(0);
   await expect(kok.locator('.vk-sahne')).toHaveCount(0);
 });
 
@@ -37,14 +38,7 @@ for (const yas of ['2-3', '4', '5+']) {
     test.setTimeout(180_000);
     const hatalar: string[] = [];
     page.on('pageerror', e => hatalar.push(e.message));
-    const kok = page.locator('#doktor');
-    await page.goto('./doktor/index.html?oyun=bocek&test&yas=' + encodeURIComponent(yas));
-    await expect(kok).toHaveAttribute('data-durum', /eksik|hazir/, { timeout: 30_000 });
-    if ((await kok.getAttribute('data-durum')) === 'eksik') {
-      await page.goto('./doktor/index.html?oyun=bocek&test&taslak&yas=' + encodeURIComponent(yas));
-      await expect(kok).toHaveAttribute('data-durum', /eksik|hazir/, { timeout: 30_000 });
-    }
-    test.skip((await kok.getAttribute('data-durum')) === 'eksik', 'çizim yok');
+    const kok = await vakaAc(page, 'bocek', yas);
     const asamaNe = () => kok.getAttribute('data-asama');
     const asama = (a: string | RegExp, timeout = 15_000) => expect(kok).toHaveAttribute('data-asama', a, { timeout });
     const nokta = async (ad: string) => (await H<Nokta | null>(page, 'nokta', ad))!;
@@ -69,6 +63,7 @@ for (const yas of ['2-3', '4', '5+']) {
     await kok.locator('.vk-canta').click({ force: true });
     await expect(kok.locator('.vk-hub .vk-kol-dugmesi')).toBeVisible();
     expect(await enKucukKenar(page, '#doktor .vk-hub .vk-kol-dugmesi')).toBeGreaterThanOrEqual(64);
+    await expect(kok.locator('.vk-hub .vk-kol-dugmesi')).toBeVisible({ timeout: 10_000 });
     await kok.locator('.vk-hub .vk-kol-dugmesi').click({ force: true });
     await asama('bul');
     for (const sec of ['.bc-tutam', '.vk-dok-aleti']) expect(await enKucukKenar(page, '#doktor ' + sec), sec).toBeGreaterThanOrEqual(64);
@@ -90,7 +85,10 @@ for (const yas of ['2-3', '4', '5+']) {
       await bosta();
       const g = (await sayim()).bocekTutam;
       const t = await nokta('tutam' + g);
-      await page.mouse.move(t.x, t.y); await page.mouse.down(); await page.mouse.move(t.x - 160 * olcek, t.y, { steps: 6 }); await page.mouse.up();
+      await page.mouse.move(t.x, t.y); await page.mouse.down();
+      // Başka parmağın kalkması sürüklenen tutamı bırakmamalı.
+      if (k === 0 && yas === '4') await page.evaluate(() => window.dispatchEvent(new PointerEvent('pointerup', { pointerId: 33, pointerType: 'touch' })));
+      await page.mouse.move(t.x - 160 * olcek, t.y, { steps: 6 }); await page.mouse.up();
       await expect.poll(async () => (await sayim()).kacis + ((await asamaNe()) === 'yaprak' ? 99 : 0), { timeout: 6000 }).toBeGreaterThan(k);
     }
     await asama('yaprak'); await bosta();
@@ -117,6 +115,9 @@ for (const yas of ['2-3', '4', '5+']) {
 
     // 5 · uçur: pervazdaki böceği yukarı çek; Kino'nun burnuna konar, sonra pencereden gider
     const p = await nokta('pervaz');
+    // uzatma: önce benekleri say (her dokunuş bir benek)
+    for (let k = 0; k < 10 && (await sayim()).benek < (await sayim()).benekHedef; k++) { await page.mouse.click(p.x, p.y); await page.waitForTimeout(80); }
+    expect((await sayim()).benek).toBe((await sayim()).benekHedef);
     await page.mouse.move(p.x, p.y); await page.mouse.down(); await page.mouse.move(p.x, p.y - 180 * olcek, { steps: 8 }); await page.mouse.up();
     await asama('firca', 15_000);
 
@@ -151,3 +152,37 @@ for (const yas of ['2-3', '4', '5+']) {
     expect(hatalar).toEqual([]);
   });
 }
+
+// 5+ düşünme katmanı (vaka-kit/dusunme.ts; veri.ts → DUSUNME_5): bulma aşamasında "Hangi alet?". Yanlış alet (yaprak) kulağa uçar,
+// işe yaramaz, yerine döner; aşama değişmez. Doğru alet (büyüteç) soruyu çözer.
+test('uğur böceği vakası: 5+ yaş "Hangi alet?": yanlış alet işe yaramaz, doğru alet sürer', async ({ page }) => {
+  test.setTimeout(90_000);
+  const hatalar: string[] = [];
+  page.on('pageerror', e => hatalar.push(e.message));
+  const kok = page.locator('#doktor');
+  await page.goto('./doktor/index.html?oyun=bocek&test&yas=5%2B');
+  await expect(kok).toHaveAttribute('data-durum', /eksik|hazir/, { timeout: 30_000 });
+  if ((await kok.getAttribute('data-durum')) === 'eksik') {
+    await page.goto('./doktor/index.html?oyun=bocek&test&taslak&yas=5%2B');
+    await expect(kok).toHaveAttribute('data-durum', /eksik|hazir/, { timeout: 30_000 });
+  }
+  test.skip((await kok.getAttribute('data-durum')) === 'eksik', 'çizim yok');
+  type Soru = { asama: string; dogru: string; acik: boolean; cozuldu: boolean; yanlis: number };
+  const soru = () => H<Soru[]>(page, 'soru');
+  const dok = (etiket: string) => H<Nokta>(page, 'dugme', `.vk-dok-aleti[aria-label="${etiket}"]`);
+  await kok.locator('.vk-canta').click({ force: true });
+  await expect(kok.locator('.vk-hub .vk-kol-dugmesi')).toBeVisible({ timeout: 10_000 });
+  await kok.locator('.vk-hub .vk-kol-dugmesi').click({ force: true });
+  await expect(kok).toHaveAttribute('data-asama', 'bul', { timeout: 15_000 });
+  expect((await soru())[0]).toMatchObject({ asama: 'bul', dogru: 'buyutec', acik: true, yanlis: 0 });
+  const y = await dok('Yeşil yaprak');
+  await page.mouse.move(y.x, y.y); await page.mouse.down(); await page.mouse.up();
+  await expect.poll(async () => (await soru())[0].yanlis).toBe(1);
+  expect(await kok.getAttribute('data-asama')).toBe('bul');
+  const b = await dok('Büyüteç');
+  await page.mouse.move(b.x, b.y); await page.mouse.down(); await page.mouse.move(b.x + 2, b.y + 2);
+  await expect.poll(async () => (await soru())[0].cozuldu).toBe(true);
+  expect(await H<Nokta | null>(page, 'uc')).not.toBeNull();
+  await page.mouse.up();
+  expect(hatalar).toEqual([]);
+});

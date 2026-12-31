@@ -103,7 +103,7 @@
 }
 .pz-kok .pz-t-sag.pz-uzerinde .pz-t-kefe-govde {
   transform: scale(1.08);
-  filter: drop-shadow(0 0 8px rgba(255, 210, 60, 0.95));
+  filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #fff) drop-shadow(0 0 8px rgba(255, 126, 182, 0.95));
 }
 /* kefenin içi: ürünler tasın ağzında, aşağıdan yukarı dizilir */
 .pz-kok .pz-kefe-ic {

@@ -2,8 +2,9 @@ import {h} from '../../src/ui/dom';
 import {sus} from '../../src/audio/konusma';
 import {efekt} from '../../src/audio/efekt';
 import {dugme,ikon} from './gorsel';
-import {jest,icinde,type Nokta} from './hareket';
-import {misafirResmi,salonSesiniCal} from './misafir';
+import {hareket,jest,merkez,salla,zaman,type Nokta} from './hareket';
+import {hareketRehberi} from './rehber';
+import {salonSesiniCal} from './misafir';
 import type {Masa} from './tepsi-fisleri';
 import './aile-masasi.css';
 
@@ -14,85 +15,78 @@ const yerler=[
 ] as const;
 const tepsi=new URL('../../assets/sef/arabali-servis/tepsi.webp',import.meta.url).href;
 
+/** Her misafirin önünde beklediği yemeğin soluk hâli durur; tabak dokununca sahibine gider, yanlış yerde geri döner. */
 export function aileMasasi(sahne:HTMLElement,masa:Masa,gida:(p:AileYemegi)=>HTMLElement,kaydet:()=>void,geri:()=>void,teslim:()=>void,sesli:()=>boolean){
   const alan=h('section.aile-servisi',{'aria-label':'Aile kahvaltısını masaya yerleştir'});
   const tahta=h('div.aile-servis-tepsisi',{},h('img',{src:tepsi,alt:'',draggable:false}));
   const don=dugme('Tepsiye geri dön','aile-geri',ikon('geri'));
-  const bitti=dugme('Kahvaltıyı sun','aile-sun',ikon('onay'));
-  const secilenler=new Map<AileYemegi,HTMLButtonElement>();
-  const hedefler=new Map<AileYemegi,HTMLButtonElement>();
-  const yuzler=new Map<AileYemegi,HTMLButtonElement>();
+  const hedefler=new Map<AileYemegi,HTMLElement>();
   const yerlesen=masa.aileServisi??=[];
-  let secili:AileYemegi|undefined,kapandi=false;
-  const guncelle=()=>{
-    for(const {yemek,ad} of yerler){
-      const yer=hedefler.get(yemek)!;
-      const dolu=yerlesen.includes(yemek);
-      yer.dataset.dolu=String(dolu);
-      yer.classList.toggle('aile-teslim-bekliyor',!!secili&&!dolu);
-      const yuz=yuzler.get(yemek);
-      if(yuz)yuz.setAttribute('aria-label',secili&&!dolu?ad+' için tabağı bırak':ad+' ile konuş');
-      const yiyecek=secilenler.get(yemek);
-      if(yiyecek){
-        yiyecek.hidden=dolu;
-        yiyecek.setAttribute('aria-pressed',String(secili===yemek));
-      }
-    }
-    bitti.hidden=!yerler.every(({yemek})=>!masa.tabaklar[yemek]||yerlesen.includes(yemek));
-    tahta.dataset.bos=String(!bitti.hidden);
+  let kapandi=false,mesgul=false,saat=0;
+  const sonraki=()=>yerler.find(k=>masa.tabaklar[k.yemek]&&!yerlesen.includes(k.yemek));
+  const siradaki=()=>{for(const [y,el] of hedefler)el.toggleAttribute('data-sirada',y===sonraki()?.yemek);};
+  const isaret=hareketRehberi(sahne,()=>{
+    const k=sonraki(),tabak=k&&tahta.querySelector(`[data-yemek="${k.yemek}"]`);
+    return k&&tabak?[merkez(tabak),merkez(hedefler.get(k.yemek)!)]:[];
+  },()=>!mesgul&&!kapandi);
+  const bitir=()=>{
+    if(kapandi||sonraki())return;
+    tahta.dataset.bos='true';isaret.kapat();
+    saat=window.setTimeout(()=>{if(alan.isConnected&&!kapandi){kapandi=true;sus();teslim();}},zaman(1100));
   };
-  function yerlestir(yemek:AileYemegi,hedef:AileYemegi){
-    if(kapandi||!masa.tabaklar[yemek]||yerlesen.includes(yemek)||yerlesen.includes(hedef))return;
-    const yer=hedefler.get(hedef)!;
-    const konuk=yerler.find(k=>k.yemek===hedef)!;
-    if(hedef!==yemek){
-      yer.animate([{translate:'0'},{translate:'-3px 0'},{translate:'3px 0'},{translate:'0'}],{duration:220});
-      alan.dataset.sonuc='yanlis';kapandi=true;don.disabled=true;
-      yer.dataset.dolu='true';yer.replaceChildren(gida(yemek));
-      secilenler.get(yemek)!.hidden=true;
-      masa.servisHatali=true;
-      if(sesli())void salonSesiniCal(konuk.kim,konuk.kim+'-aile-yanlis','istek');
-      window.setTimeout(()=>{if(alan.isConnected)teslim();},550);
-      return;
-    }
-    yerlesen.push(yemek);yer.replaceChildren(gida(yemek));secili=undefined;
-    alan.dataset.sonuc='yerlesti';kaydet();
-    guncelle();
-    if(sesli()){
-      efekt.yapis();
-      void salonSesiniCal(konuk.kim,konuk.kim+'-aile-teslim','tesekkur');
-    }
-  }
+  const konus=(kim:'anne'|'kino',son:'teslim'|'yanlis')=>{if(sesli())void salonSesiniCal(kim,kim+'-aile-'+son,son==='teslim'?'tesekkur':'istek');};
   for(const k of yerler){
-    const yer=dugme(k.ad+' için kahvaltı yeri','aile-sofra-yeri',yerlesen.includes(k.yemek)?gida(k.yemek):misafirResmi(k.kim,'istek'));
-    yer.dataset.kim=k.kim;hedefler.set(k.yemek,yer);
-    const yuz=sahne.querySelector<HTMLButtonElement>(`.salon-figur[data-karakter="${k.kim}"] .salon-yuzune-dokun`);
-    if(yuz){
-      yuzler.set(k.yemek,yuz);
-      yuz.addEventListener('click',e=>{
-        if(!secili||kapandi||yerlesen.includes(k.yemek))return;
-        e.stopImmediatePropagation();
-        yerlestir(secili,k.yemek);
-      },true);
-    }
-    yer.onclick=()=>{if(secili)yerlestir(secili,k.yemek);else if(sesli())void salonSesiniCal(k.kim,k.kim==='anne'?'anne-aile-limon':'kino-restoran-aile-kahvaltisi');};
-    alan.append(yer);
-    if(!masa.tabaklar[k.yemek])continue;
-    const tabak=dugme(k.isim+' al','aile-yemek',gida(k.yemek));secilenler.set(k.yemek,tabak);tahta.append(tabak);
-    const sec=()=>{secili=k.yemek;guncelle();};
+    const yer=h('div.aile-sofra-yeri',{role:'img','aria-label':k.ad+' '+k.isim.toLocaleLowerCase('tr')+' bekliyor'},gida(k.yemek));
+    yer.dataset.kim=k.kim;yer.dataset.dolu=String(yerlesen.includes(k.yemek));
+    hedefler.set(k.yemek,yer);alan.append(yer);
+    if(!masa.tabaklar[k.yemek]||yerlesen.includes(k.yemek))continue;
+    const tabak=dugme(k.isim+' tabağını '+k.ad+' için sofraya koy','aile-yemek',gida(k.yemek));
+    tabak.dataset.yemek=k.yemek;tahta.append(tabak);
+    const koy=()=>{
+      yerlesen.push(k.yemek);yer.dataset.dolu='true';tabak.style.visibility='hidden';tabak.disabled=true;mesgul=false;
+      if(sesli())efekt.yapis();
+      konus(k.kim,'teslim');kaydet();siradaki();bitir();isaret.planla();
+    };
+    const git=()=>{
+      if(mesgul||kapandi)return;mesgul=true;
+      const x=merkez(tabak),y=merkez(yer);
+      void hareket(tabak,[{translate:'0 0'},{translate:(y.x-x.x)+'px '+(y.y-x.y)+'px'}],380).then(()=>{if(!kapandi)koy();});
+    };
+    /** Yanlış kişinin önüne konan tabak: yüzünü buruşturur, kimin olduğunu söyler, tabağı geri iter. */
+    const geriIt=async(y:(typeof yerler)[number])=>{
+      mesgul=true;
+      const t=merkez(tabak),m=merkez(hedefler.get(y.yemek)!),yol=(m.x-t.x)+'px '+(m.y-t.y)+'px';
+      const figur=sahne.querySelector<HTMLElement>('.salon-figur[data-karakter="'+y.kim+'"]'),govde=figur?.querySelector('.restoran-oyuncu-bedeni>img');
+      const yuz=(ad:string)=>figur?.dispatchEvent(new CustomEvent('restoran-yuz',{detail:ad}));
+      tabak.dataset.elde='true';tabak.style.translate=yol;alan.dataset.sonuc='yanlis';
+      yuz('eksi');konus(y.kim,'yanlis');salla(tabak,yer);
+      if(govde)void hareket(govde,Array.from({length:9},(_,i)=>({transform:'translateX('+(i%2?-1.6:1.6)+'%)'})),620);
+      await new Promise<void>(r=>{window.setTimeout(r,zaman(900));});
+      if(kapandi||!tabak.isConnected)return;
+      await hareket(tabak,[{translate:yol},{translate:'0 0'}],380);
+      sifirla();yuz('kapali');delete alan.dataset.sonuc;mesgul=false;isaret.planla();
+    };
     const sifirla=()=>{tabak.style.translate='';delete tabak.dataset.elde;};
-    const hedef=(p:Nokta)=>yerler.find(y=>{
-      const yuz=yuzler.get(y.yemek);
-      return icinde(hedefler.get(y.yemek)!,p,2)||(yuz&&icinde(yuz,p,2));
-    });
+    const uzak=(p:Nokta,y:(typeof yerler)[number])=>{const m=merkez(hedefler.get(y.yemek)!);return Math.hypot(p.x-m.x,p.y-m.y);};
+    // Tabağın ya da misafirin yakınına bırakmak yeter: en yakın yer kazanır.
+    const ustunde=(p:Nokta)=>{
+      const y=uzak(p,yerler[0])<uzak(p,yerler[1])?yerler[0]:yerler[1];
+      return uzak(p,y)<hedefler.get(y.yemek)!.clientWidth?y:undefined;
+    };
     jest(tabak,{
-      tasi:(p,ilk)=>{if(Math.hypot(p.x-ilk.x,p.y-ilk.y)<7)return;tabak.dataset.elde='true';tabak.style.translate=(p.x-ilk.x)+'px '+(p.y-ilk.y)+'px';},
-      birak:(p,_ilk,tik)=>{sifirla();if(tik){sec();return;}const y=hedef(p);if(y)yerlestir(k.yemek,y.yemek);},
-      iptal:sifirla,klavye:sec,
+      tasi:(p,ilk)=>{if(mesgul)return;tabak.dataset.elde='true';tabak.style.translate=(p.x-ilk.x)+'px '+(p.y-ilk.y)+'px';},
+      birak:(p,_ilk,tik)=>{
+        sifirla();if(mesgul||kapandi)return;
+        if(tik){git();return;}
+        const y=ustunde(p);if(!y)return;
+        if(y===k)koy();else void geriIt(y);
+      },
+      iptal:sifirla,klavye:git,
     });
   }
   don.onclick=()=>{if(!kapandi){sus();geri();}};
-  bitti.onclick=()=>{if(kapandi||bitti.hidden)return;kapandi=true;bitti.disabled=true;sus();teslim();};
-  alan.append(tahta,don,bitti);sahne.append(alan);guncelle();
-  return ()=>{kapandi=true;sus();};
+  alan.append(tahta,don);sahne.append(alan);
+  siradaki();
+  if(sonraki())isaret.planla();else bitir();
+  return ()=>{kapandi=true;window.clearTimeout(saat);isaret.kapat();sus();};
 }

@@ -120,6 +120,8 @@ public class SozTanimaPlugin extends Plugin {
             return;
         }
         tanici = t;
+        // iptal edilen onceki taniyicinin gec gelen geri cagrisi yeni dinlemeyi bitirmesin
+        final SpeechRecognizer bu = t;
         bekleyen = call;
         konustu = false;
         t.setRecognitionListener(
@@ -129,11 +131,13 @@ public class SozTanimaPlugin extends Plugin {
 
                 @Override
                 public void onBeginningOfSpeech() {
+                    if (tanici != bu) return;
                     konustu = true;
                 }
 
                 @Override
                 public void onRmsChanged(float rmsdB) {
+                    if (tanici != bu) return;
                     JSObject v = new JSObject();
                     v.put("deger", Math.max(0.0, Math.min(1.0, (rmsdB + 2.0) / 12.0)));
                     notifyListeners("seviye", v);
@@ -147,6 +151,7 @@ public class SozTanimaPlugin extends Plugin {
 
                 @Override
                 public void onError(int hata) {
+                    if (tanici != bu) return;
                     String d;
                     if (hata == SpeechRecognizer.ERROR_NO_MATCH) d = konustu ? "anlasilmadi" : "sessiz";
                     else if (hata == SpeechRecognizer.ERROR_SPEECH_TIMEOUT) d = "sessiz";
@@ -156,6 +161,7 @@ public class SozTanimaPlugin extends Plugin {
 
                 @Override
                 public void onResults(Bundle sonuclar) {
+                    if (tanici != bu) return;
                     ArrayList<String> m = sonuclar == null ? null : sonuclar.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
                     if (m == null || m.isEmpty()) bitir(konustu ? "anlasilmadi" : "sessiz", null);
                     else bitir("duydu", m);
@@ -183,7 +189,7 @@ public class SozTanimaPlugin extends Plugin {
             return;
         }
         sureBitti = () -> {
-            if (tanici != null) tanici.stopListening();
+            if (tanici == bu) bu.stopListening();
             // kesin sonuc gecikirse eldekiyle bitir
             ana.postDelayed(
                 () -> {

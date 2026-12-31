@@ -1,11 +1,11 @@
 import { MINO, minoCumle } from '../audio/cumleler';
-import { efekt, konus } from '../audio/ses';
+import { efekt, konus, konusuyorMu } from '../audio/ses';
 import { kart } from '../engine/katalog';
 import { Mino, type Tepki } from '../mino/mino';
 import { bekle, h, karistir, sure, TEST_MODU } from '../ui/dom';
 import { izgaraSigdir, merkez, sinifOynat, ucur } from '../ui/hareket';
-import { IKON } from '../ui/ikonlar';
-import { gorselUrl, kartEl } from '../ui/kart';
+import { CIZIM } from '../ui/ortak-dugme';
+import { gorselUrl, kartCanlandir, kartEl } from '../ui/kart';
 import { konfetiPatlat } from '../ui/konfeti';
 import { sesDugmesi, yuvarlakDugme } from '../ui/ortak';
 import type { Ekran, Uygulama } from '../uygulama';
@@ -39,7 +39,7 @@ export function minoEkrani(app: Uygulama): Ekran {
       mino.tepki('esne');
       await soyle(MINO.esne);
       if (!kapandi) mino.uyu();
-    }, 20000);
+    }, 45000);
   }
 
   function dusunceGoster(ipucu: boolean) {
@@ -83,12 +83,17 @@ export function minoEkrani(app: Uygulama): Ekran {
         const dx = m.clientX - x0;
         const dy = m.clientY - y0;
         if (Math.hypot(dx, dy) > 8) tasindi = true;
-        if (tasindi) el.style.transform = `translate(${dx}px, ${dy}px) scale(1.08) rotate(-4deg)`;
+        if (tasindi) {
+          el.style.transform = `translate(${dx}px, ${dy}px) scale(1.08) rotate(-4deg)`;
+          const mr = mino.el.getBoundingClientRect();
+          if (mr.width > 0) mino.bak((m.clientX - (mr.left + mr.width / 2)) / 180);
+        }
       };
       const son = (u: PointerEvent) => {
         el.removeEventListener('pointermove', hareket);
         el.removeEventListener('pointerup', son);
         el.removeEventListener('pointercancel', son);
+        mino.bak(0);
         const r = mino.el.getBoundingClientRect();
         const minoyaDegdi = u.clientX > r.left && u.clientX < r.right && u.clientY > r.top && u.clientY < r.bottom;
         if (!tasindi || minoyaDegdi) void ver(el, id);
@@ -103,6 +108,11 @@ export function minoEkrani(app: Uygulama): Ekran {
     });
   }
 
+  function dogruyuCagir() {
+    const k = tepsi.querySelector<HTMLElement>(`[data-kart="${hedef}"]`);
+    if (k) void sinifOynat(k, 'paket-sirada', 1600);
+  }
+
   async function ver(el: HTMLElement, id: string) {
     if (mesgul || kapandi) return;
     bostaKur();
@@ -114,7 +124,10 @@ export function minoEkrani(app: Uygulama): Ekran {
       void sinifOynat(el, 'sallan', 500);
       mino.tepki('hayir');
       await soyle([`${kart(id)?.ad}!`, rastgele(MINO.yanlis)]);
+      if (kapandi || mesgul) return;
       if (yanlis >= 2) dusunceGoster(true);
+      // Durmadan basan çocuk 4 sn'lik beklemeye hiç gelmez: üçüncü yanlıştan sonra doğru kart parlayıp zıplar
+      if (yanlis >= 3) dogruyuCagir();
       return;
     }
     mesgul = true;
@@ -125,7 +138,9 @@ export function minoEkrani(app: Uygulama): Ekran {
     el.style.visibility = 'hidden';
     el.style.transform = '';
     mino.tepki('sasir', 0.5);
-    await ucur(app.kok, kartEl(id), el, hedefNokta, 0.15, 520);
+    const ucan = kartEl(id);
+    kartCanlandir(ucan, 1);
+    await ucur(app.kok, ucan, el, hedefNokta, 0.15, 520);
     hedefNokta.remove();
     if (kapandi) return;
     efekt.yapis();
@@ -176,14 +191,51 @@ export function minoEkrani(app: Uygulama): Ekran {
     await soyle(rastgele(MINO.tepki[b]));
   });
 
-  const temizlik: (() => void)[] = [];
+  // Bekleyen çocuğa (14 Aralık): 4 sn sonra Mino'nun düşüncesinde istediği şey görünür, doğru kart parlayıp zıplar
+  let son = performance.now();
+  let canliZaman = 0;
+  let bakGeriZaman = 0;
+  const canliPlanla = () => {
+    clearTimeout(canliZaman);
+    if (TEST_MODU || kapandi) return;
+    canliZaman = window.setTimeout(() => {
+      if (kapandi) return;
+      if (!mesgul && !mino.mesgul && !mino.uyuyorMu && !konusuyorMu()) {
+        const r = Math.random();
+        if (r < 0.55) {
+          mino.bak(Math.random() < 0.5 ? -0.7 : 0.7);
+          clearTimeout(bakGeriZaman);
+          bakGeriZaman = window.setTimeout(() => !kapandi && mino.bak(0), 1200);
+        } else {
+          mino.tepki('mir', 1.4);
+        }
+      }
+      canliPlanla();
+    }, 7500 + Math.random() * 4000);
+  };
+  canliPlanla();
+  const saat = TEST_MODU ? 0 : window.setInterval(() => {
+    if (mesgul || mino.uyuyorMu || konusuyorMu() || !hedef) return void (son = performance.now());
+    if (performance.now() - son < 4000) return;
+    son = performance.now();
+    dusunceGoster(true);
+    dogruyuCagir();
+  }, 250);
+
+  const temizlik: (() => void)[] = [
+    () => clearInterval(saat),
+    () => clearTimeout(canliZaman),
+    () => clearTimeout(bakGeriZaman),
+  ];
   const el = h(
     'div.mino-ekran',
     {},
-    h('div.ust-cubuk', {}, yuvarlakDugme(IKON.ev, 'Ana ekran', () => app.git('acilis')), h('div.ust-grup', {}, sesDugmesi())),
+    h('div.ust-cubuk', {}, yuvarlakDugme(CIZIM.geri, 'Ana ekran', () => app.git('acilis')), h('div.ust-grup', {}, sesDugmesi())),
     sahne,
     tepsi,
   );
+
+  el.addEventListener('pointerdown', () => (son = performance.now()));
 
   void (async () => {
     await bekle(sure(300));

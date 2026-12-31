@@ -1,13 +1,43 @@
 import { readFileSync } from 'node:fs';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { gunKodu } from '../../alfabe/src/gunluk';
 import { HARF_SIRASI } from '../../alfabe/src/harf-sirasi';
-import { EVDE_BASLANGIC, EVDE_HARF, HARFLER, SIRA_ACIKLAMASI, UNSUZLER, grupAnahtari, veliOzeti, yasGrubuOf } from '../../alfabe/src/veli-ozet';
+import { EVDE_BASLANGIC, EVDE_HARF, HARFLER, SIRA_ACIKLAMASI, UNSUZLER, grupAnahtari, gunOnce, veliOzeti, yasGrubuOf } from '../../alfabe/src/veli-ozet';
 
 const depo = (k: Record<string, unknown> = {}) => (a: string) => (a in k ? JSON.stringify(k[a]) : null);
 const ids = (n: number) => HARFLER.slice(0, n).map((h) => h.id);
 const GUN = 86_400_000;
 const SIMDI = Date.UTC(2026, 10, 20, 12);
+
+it('geri dönüşte yalnız grup değişikliği yeniden kurulum gerektirir ve eski günlük korunur', async () => {
+  const veri = new Map<string, string>();
+  const yasSec = (yas: number) => veri.set('minkino-kartlar-v1', JSON.stringify({ yas }));
+  vi.stubGlobal('localStorage', {
+    getItem: (k: string) => veri.get(k) ?? null,
+    setItem: (k: string, v: string) => veri.set(k, v),
+  });
+  vi.stubGlobal('location', { protocol: 'http:' });
+  try {
+    yasSec(6);
+    vi.resetModules();
+    const eski = await import('../../alfabe/src/yas-grubu');
+    const gunluk = await import('../../alfabe/src/gunluk');
+    gunluk.gunlukYanlis('17');
+    yasSec(5);
+    expect(eski.grupDegisti()).toBe(false);
+    yasSec(3);
+    expect(eski.grupDegisti()).toBe(true);
+    vi.resetModules();
+    const kucuk = await import('../../alfabe/src/gunluk');
+    expect(kucuk.gunlukOku().yanlis).toEqual({});
+    kucuk.gunlukYanlis('06');
+    expect(kucuk.gunlukOku().yanlis).toEqual({ '06': 1 });
+    expect(gunluk.gunlukOku().yanlis).toEqual({ '17': 1 });
+  } finally {
+    vi.unstubAllGlobals();
+    vi.resetModules();
+  }
+});
 
 describe('Harf Atölyesi veli sayfası: kayıtlardan özet', () => {
   it('boş kayıt: 29 harf bekliyor, A sırada, hiç anahtar yok; tekrar bölümleri görünmez', () => {
@@ -71,8 +101,12 @@ describe('Harf Atölyesi veli sayfası: kayıtlardan özet', () => {
     expect([o.son7Gun!.calisilan, o.son7Gun!.toplam]).toEqual([2, 7]);
     // Tek yanlış sayılmaz (en az 2).
     expect(o.zorlananlar).toEqual(['Ğ', 'I']);
-    // 4 yaşta da aynı günlük okunur.
-    expect(veliOzeti({ yas: 4, simdi: SIMDI, oku: depo({ 'minkino-alfabe-gunluk-v1': { gunler: {}, yanlis: { '02': 2 } } }) }).zorlananlar).toEqual(['B']);
+    const oku = depo({
+      'minkino-alfabe-gunluk-v1': { gunler: {}, yanlis: { '09': 3 } },
+      'minkino-alfabe-gunluk-v1-yas-4': { gunler: {}, yanlis: { '02': 2 } },
+    });
+    expect(veliOzeti({ yas: 4, simdi: SIMDI, oku }).zorlananlar).toEqual(['B']);
+    expect(veliOzeti({ yas: 3, simdi: SIMDI, oku }).zorlananlar).toEqual([]);
     expect(o.oneriler.map((x) => x.beceri)).toEqual(['sozcuk', 'cumle']);
   });
 
@@ -128,5 +162,27 @@ describe('Harf Atölyesi veli sayfası: kayıtlardan özet', () => {
     expect(veliOzeti({ yas: 5, oku: depo() }).bugun).toEqual({ baslik: 'Başlarken', metin: EVDE_BASLANGIC });
     const o = veliOzeti({ yas: 5, oku: depo({ 'minkino-alfabe-v1': { biten: ['01', '17'], son: '17' } }) });
     expect(o.bugun).toEqual({ harf: '17', baslik: '“N” harfini öğrendi', metin: EVDE_HARF['17'] });
+  });
+});
+
+describe('Harf harf ilerleme (veli)', () => {
+  it('29 harf öğrenme sırasıyla; zorlandı eşiği 3 yanlış; son tekrar günü; bugünkü tekrar', () => {
+    const gun = (n: number) => gunKodu(new Date(SIMDI - n * GUN));
+    const o = veliOzeti({ yas: 6, simdi: SIMDI, oku: depo({
+      'minkino-alfabe-v1': { biten: ['01', '17', '06', '24'], son: '24', bekleyen: [] },
+      'minkino-alfabe-gunluk-v1': { gunler: {}, yanlis: { '06': 5, '17': 2, '24': 6 } },
+      'minkino-alfabe-tekrar-v1': { harfler: { '24': { bitis: gun(9), son: gun(1), taban: 6 }, '06': { bitis: gun(3) } } },
+    }) });
+    expect(o.ilerleme.map((x) => x.id)).toEqual([...HARF_SIRASI]);
+    const harf = (b: string) => o.ilerleme.find((x) => x.buyuk === b)!;
+    expect(harf('E')).toMatchObject({ durum: 'ogrendi', yanlis: 5, zorlandi: true, sonTekrar: undefined });
+    expect(harf('N')).toMatchObject({ yanlis: 2, zorlandi: false });
+    expect(harf('T')).toMatchObject({ zorlandi: true, sonTekrar: 'dün' });
+    expect(harf('İ')).toMatchObject({ durum: 'sirada', yanlis: 0, zorlandi: false });
+    // T dün tekrar edildi ve yeniden zorlanmadı; E iki günü geçti: bugün Ceren'in tekrarında E.
+    expect(o.bugunTekrar).toBe('E');
+  });
+  it('gün yazısı', () => {
+    expect([gunOnce('2026-11-25', '2026-11-25'), gunOnce('2026-11-24', '2026-11-25'), gunOnce('2026-11-20', '2026-11-25')]).toEqual(['bugün', 'dün', '5 gün önce']);
   });
 });

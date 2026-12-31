@@ -7,6 +7,9 @@
 // dizileri ekip/senaryo/DOKTOR-Y3-Y4-PARCALAR.md ile birebirdir (anahtar kare onaylanınca Astra'ya o metin gider).
 // Saf veri ve hesap: DOM yok, birim testleri buradan sınar.
 import { HUB, SAHNE, VAKA, type Kutu, type Nokta, type Yas } from '../vaka/veri';
+import type { AletSorusu } from '../vaka-kit/dusunme';
+import type { SaymaSorusu } from '../vaka-kit/sayma';
+import { aralik, karistir, sec, type Rast } from '../vaka-kit/cesit';
 
 const dizi = (ad: string, n: number): string[] => Array.from({ length: n }, (_, i) => `${ad}-${i}`);
 
@@ -29,6 +32,16 @@ export const ATES = {
   yelpazeKapali: 'yelpaze-kapali', yelpazeAcik: 'yelpaze-acik', yelpazeEgik: 'yelpaze-egik', ruzgar: dizi('ruzgar', 3),
 } as const;
 export const ATES_DOSYALAR: readonly string[] = Object.values(ATES).flatMap(v => (typeof v === 'string' ? [v] : Array.isArray(v) ? [...v] : Object.values(v as Record<string, string>)));
+
+// İlk çizim paketinin ana kareleri sabit. Oyunda ek pozlar da aynı sırayla önceden yüklenir.
+const s = ATES.sicrama, b = ATES.buhar, bez = ATES.bezBuruk;
+export const ATES_OYUN = {
+  ...ATES,
+  sicrama: [s[0], 'sicrama-ara-1', s[1], 'sicrama-ara-3', s[2], 'sicrama-ara-5', s[3], 'sicrama-ara-7'],
+  buhar: [b[0], 'buhar-ara-1', b[1], 'buhar-ara-3', b[2], b[3], 'buhar-ara-6', b[4]],
+  bezBuruk: [bez[0], 'bez-buruk-ara-1', 'bez-buruk-ara-2', bez[1], 'bez-buruk-ara-4', 'bez-buruk-ara-5', 'bez-buruk-ara-6', bez[2]],
+} as const;
+export const ATES_OYUN_DOSYALAR: readonly string[] = [...new Set([...ATES_DOSYALAR, ...ATES_OYUN.sicrama, ...ATES_OYUN.buhar, ...ATES_OYUN.bezBuruk])];
 /** Dikenli Pati'den aynen kullanılan çizimler (assets/doktor/vaka/): aynı klinik, aynı çanta, aynı şerit. */
 export const ORTAK = { hubFon: VAKA.hubFon, cantaKapali: VAKA.cantaKapali, cantaAcik: VAKA.cantaAcik, serit: VAKA.serit, pof: VAKA.pof, yildiz: VAKA.yildiz } as const;
 export const ORTAK_DOSYALAR: readonly string[] = Object.values(ORTAK).flat();
@@ -93,6 +106,17 @@ export const TORBA = {
   kapakBoyu: 130,
   donusIc: 30, donusDis: 460,
 } as const;
+/** Torba komodinde durur (Astra 26 Kasım 16:51 fonu: komodin tablası y 761–779, tabandaki gölge y 765–776). Torbanın kareleri ağızdan
+ *  asılı çizilmiş: doldukça aşağı uzar, görünür tabanı (320 px kutuda, sahne y'si) kademeye göre değişir. Her kare tabanı TORBA_TEMAS'a
+ *  gelecek kadar aşağı kayar: torba masaya oturur, doldukça yukarı doğru şişer; ağız (küp hedefi, kapak) aynı farkla iner.
+ *  Sıra: torba-0…4, torba-kapali (tests/unit/doktor-ates.test.ts çizimlerden ölçer). */
+export const TORBA_TEMAS = 774;
+export const TORBA_TABANI = [619, 656, 692, 724, 750, 750] as const;
+/** kapalı torbanın kademesi (TORBA_TABANI'nda son sıra) */
+export const TORBA_KAPALI = 5;
+export const torbaKaymasi = (k: number): number => TORBA_TEMAS - TORBA_TABANI[Math.max(0, Math.min(TORBA_KAPALI, Math.round(k)))];
+/** k. kademede torbanın ağzı (sahne pikseli) */
+export const torbaAgzi = (k: number): Nokta => ({ x: TORBA.agiz.x, y: TORBA.agiz.y + torbaKaymasi(k) });
 
 /** Alın termometresinin göstergesi: çizimde (600 × 600) dikey pencere; dolgu çizimleri (56 × 240) pencereye oturur. */
 export const GOSTERGE: Kutu = { sol: 272, ust: 190, g: 56, y: 240 };
@@ -115,21 +139,24 @@ export const ZORLUK: Record<Yas, Zorluk> = {
   '4': { salla: 6, olc: 850, daldir: 420, sik: 380, bez: 0.8, bezTur: 1, buz: 3, kapak: 1.25, ic: 1700, yelpaze: 6 },
   '5+': { salla: 8, olc: 950, daldir: 460, sik: 440, bez: 0.85, bezTur: 2, buz: 4, kapak: 1.5, ic: 2000, yelpaze: 8 },
 };
-export const asamalar = (yas: Yas): Asama[] => ASAMALAR.filter(a => a !== 'salla' || ZORLUK[yas].salla > 0);
-export const sonrakiAsama = (yas: Yas, a: Asama): Asama => { const l = asamalar(yas); return l[Math.min(l.length - 1, l.indexOf(a) + 1)]; };
+/** kontrol ziyareti (klinik/kontrol.ts): Bulut sağlıklı gelir; termometreyi salla, alına tut, gösterge yeşil kalır, "artık iyiyim" sevinci */
+export const KONTROL_ASAMALARI: readonly Asama[] = ['giris', 'canta', 'salla', 'olc2', 'kutlama', 'son'];
+export const asamalar = (yas: Yas, kontrol = false): Asama[] => (kontrol ? KONTROL_ASAMALARI : ASAMALAR).filter(a => a !== 'salla' || ZORLUK[yas].salla > 0);
+export const sonrakiAsama = (yas: Yas, a: Asama, kontrol = false): Asama => { const l = asamalar(yas, kontrol); return l[Math.min(l.length - 1, l.indexOf(a) + 1)]; };
 
 // ——— aletler: çizimde tutulan yer ve iş yapan uç, 0–1 oran (tuvale göre)
 export type AletAdi = 'termometre' | 'bez' | 'bardak' | 'buz' | 'torba' | 'yelpaze';
 export interface Alet { ad: AletAdi; g: number; y: number; tut: readonly [number, number]; uc: readonly [number, number]; }
 export const ALETLER: Readonly<Record<AletAdi, Alet>> = {
   termometre: { ad: 'termometre', g: 420, y: 420, tut: [0.5, 0.86], uc: [0.5, 60 / 600] },
-  bez: { ad: 'bez', g: 380, y: 380, tut: [0.5, 0.3], uc: [0.5, 0.6] },
+  bez: { ad: 'bez', g: 380, y: 380, tut: [0.5, 0.5], uc: [0.5, 0.62] },   // yeni bez (25 Kasım) yatık şerit: dolu y 276…434
   bardak: { ad: 'bardak', g: 380, y: 380, tut: [0.5, 0.7], uc: [190 / 600, 60 / 600] },
   buz: { ad: 'buz', g: 140, y: 140, tut: [0.5, 0.5], uc: [0.5, 0.5] },
   torba: { ad: 'torba', g: 300, y: 300, tut: [0.5, 0.3], uc: [0.5, 0.55] },
   yelpaze: { ad: 'yelpaze', g: 400, y: 400, tut: [0.5, 560 / 600], uc: [0.5, 240 / 600] },
 };
-export const BEZ_DAMLA: readonly [number, number] = [0.5, 0.9];
+// Sıkılan bezin orta kıvrımı 600 px tuvalde y≈366'da.
+export const BEZ_DAMLA: readonly [number, number] = [0.5, 0.61];
 /** Şeritteki yuvalar: termometre, bez (alına konunca yerine bardak gelir), buz torbası, yelpaze. */
 export const ALET_SIRASI: readonly AletAdi[] = ['termometre', 'bez', 'torba', 'yelpaze'];
 export const asamaAleti = (a: Asama): AletAdi | null =>
@@ -149,10 +176,31 @@ export const SOZLER = {
   'b-ruzgar': 'Rüzgâr! Yünüm uçuşuyor!',
   'b-iyi': 'Yeşil oldu! Ateşim düştü!',
   'b-ferah': 'Ferahladım! Yünüm de kabardı!',
+  // kontrol ziyareti
+  'b-kt-merhaba': 'Merhaba Kino! Bugün kontrole geldim.',
+  'b-kt-iyi': 'Yeşil! Artık iyiyim, yaşasın!',
 } as const;
 export type SozAdi = keyof typeof SOZLER;
 /** Bu vakaya özgü efektler (assets/doktor/ates/ses/). */
 export const EFEKTLER = ['a-sik', 'a-olc', 'a-sap', 'a-damla', 'a-sil', 'a-buz', 'a-cevir', 'a-yudum', 'a-citir', 'a-yelpaze'] as const;
+/** komik yanlış hamleler (1.2 uzatma, cezasız; Kino'nun klonu, assets/doktor/ates/ses/):
+ *  termometre Kino'ya tutulursa Kino kıkırdar; yelpaze Kino'ya sallanırsa kulakları uçuşur; ilk buz küpü (her oynayışta değil)
+ *  torbanın ağzından kayıp kaçar, yeniden yakalanır */
+export const KINO_SAKA = {
+  'k-ates-kino': 'Hihi! Benim ateşim yok ki, Bulut\'un var!',
+  'k-kulak': 'Kulaklarım uçuyor!',
+  'k-buz-kacti': 'Buz kaçıyor! Yakala!',
+  /** kontrol ziyareti: gösterge yeşil kalınca */
+  'k-kt-ates': 'Ateşin yok, harika!',
+} as const;
+/** şakaların ölçüleri: Kino'nun üstünde bekleme süresi, yelpaze şakasının yeniden olma aralığı, buzun kaçma olasılığı */
+export const SAKA = { termometreMs: 500, yelpazeAra: 4500, buzKacma: 0.6 } as const;
+/** alında ölçen termometrenin eğimi (derece, ucun çevresinde): gövde kaşların üstünden sağa, hafif yukarı */
+export const TERMOMETRE_ALIN_EGIM = -100;
+/** şaka: termometre Kino'ya tutulunca ucu Kino'nun alnına oturur (kino-sasir 640 × 620'de alın 0,55 / 0,13; YAKIN.kino kutusunda),
+ *  gövdesi kaşlarının üstünden sola yatar: göz ve yüz görünür (yönetici, 26 Kasım; önce gözünün üstüne biniyordu) */
+export const KINO_ALIN: Nokta = { x: 1491 + 0.55 * 576, y: 816 + 0.13 * 558 };
+export const TERMOMETRE_KINO_EGIM = 100;
 export type EfektAdi = (typeof EFEKTLER)[number];
 export const ORTAK_EFEKTLER = ['e-cit', 'e-tik', 'e-vuu', 'e-pof', 'e-cin', 'e-pat', 'e-hihi'] as const;
 
@@ -165,7 +213,8 @@ export const yuzdeMi = (p: Nokta): boolean => elipste(p, BAS.yuz);
 export const sudaMi = (p: Nokta): boolean => elipste(p, KASE.su);
 export const kaseUstundeMi = (p: Nokta): boolean => kutuda(p, KASE.ust) && !sudaMi(p);
 export const tepedeMi = (p: Nokta): boolean => Math.hypot(p.x - BAS.tepe.x, p.y - BAS.tepe.y) <= BAS.tepeYaricapi;
-export const torbayaMi = (p: Nokta): boolean => Math.abs(p.x - TORBA.agiz.x) <= TORBA.atisEn && p.y >= TORBA.agiz.y - TORBA.atisUst && p.y <= TORBA.agiz.y + TORBA.atisAlt;
+/** küp torbanın ağzına mı bırakıldı (k: torbanın o anki kademesi; ağız kademeyle iner) */
+export const torbayaMi = (p: Nokta, k = 0): boolean => { const a = torbaAgzi(k); return Math.abs(p.x - a.x) <= TORBA.atisEn && p.y >= a.y - TORBA.atisUst && p.y <= a.y + TORBA.atisAlt; };
 /** Pipetin ucu ağızda mı (biraz geniş: küçük parmak tam denk getirmek zorunda değil) */
 export const PIPET_YARICAPI = 80;
 export const agizdaMi = (p: Nokta): boolean => Math.hypot(p.x - BAS.agiz.x, p.y - BAS.agiz.y) <= PIPET_YARICAPI;
@@ -208,8 +257,9 @@ export const daldirAdimi = (birikim: number, suda: boolean, yol: number, dt: num
 export const SIK_BEKLEME = 0.04;
 export const sikAdimi = (birikim: number, ustunde: boolean, dy: number, dt: number, hedef: number): number =>
   (ustunde ? Math.min(hedef, birikim + yolu(dy) + dt * SIK_BEKLEME) : birikim);
-/** Sıkılan bezin burulma karesi (0–2): sıkmanın üçte biri bir kare */
-export const burukKaresi = (sik: number, hedef: number): 0 | 1 | 2 => (Math.min(2, Math.floor((sik / Math.max(1, hedef)) * 3)) as 0 | 1 | 2);
+/** Burulma çekişle ilerler. Son kare hedefe varmadan görünür. */
+export const burukKaresi = (sik: number, hedef: number, kareSayisi = ATES.bezBuruk.length): number =>
+  Math.min(kareSayisi - 1, Math.floor((sik / Math.max(1, hedef)) * kareSayisi));
 
 export const KIZARIK_HUCRE = 40;
 export const BEZ_YARICAPI = 130;
@@ -259,10 +309,11 @@ export function kapakAdimi(d: KapakDurumu, p: Nokta, merkez: Nokta = TORBA.agiz)
 /** Yakın plandaki baş pozu. */
 export type BasPozu = keyof typeof ATES.bas;
 export const KIKIR_MS = 900, SERIN_MS = 650, URPER_MS = 1100, SASIR_MS = 700, KEYIF_MS = 700, YUTKUN_MS = 380;
-export interface BasDurumu { asama: Asama; kikirKalan: number; serinKalan: number; urperKalan: number; sasirKalan: number; keyifKalan: number; yutkunKalan: number;
+export interface BasDurumu { /** kontrol ziyareti: sağlıklı yüz */ saglikli?: boolean; asama: Asama; kikirKalan: number; serinKalan: number; urperKalan: number; sasirKalan: number; keyifKalan: number; yutkunKalan: number;
   /** termometre alındayken (ölçüm sürüyor) */ olcuyor: boolean; /** pipet ağızda */ iciyor: boolean; kirp: boolean; /** ms: içme ve ürperme karesi için */ an: number; }
 export function basPozu(d: BasDurumu): BasPozu {
   if (d.asama === 'kutlama' || d.asama === 'son') return 'gulen';
+  // kontrolde Bulut sağlıklı: ateşli "sıcak" yüz yok
   if (d.urperKalan > 0) return Math.floor(d.an / 120) % 2 ? 'urper1' : 'urper0';
   if (d.kikirKalan > 0) return 'kikir';
   if (d.sasirKalan > 0) return 'sasir';
@@ -271,6 +322,7 @@ export function basPozu(d: BasDurumu): BasPozu {
   if (d.olcuyor) return 'bakis';
   if (d.keyifKalan > 0) return 'keyif';
   if (d.serinKalan > 0 || d.asama === 'olc2' || d.asama === 'yelpaze') return 'serin';
+  if (d.saglikli) return 'serin';
   return d.kirp ? 'kirp' : 'sicak';
 }
 
@@ -283,3 +335,51 @@ export { SAHNE };
 export const KAPANIS = { parlama: 420, kamera: 430, sevinc: 1100 } as const;
 export const ALIN_DUGMESI: readonly [number, number] = [330, 224];
 export const TORBA_DUGMESI = 380;
+
+// ——————————————————————————— 5+ düşünme katmanı (vaka-kit/dusunme.ts): "Hangi alet?". Kino aleti söylemez, derdi anlatır; doğru alet ve
+// yanlışlar şeritte tam renkli durur, yanlış alet Bulut'a uçar, komik biçimde işe yaramaz, Kino ipucu verir. 2–3 ve 4 yaşta değişmez.
+// "Hangi alet?" başta: "ateşi var mı, nasıl anlarız?" (ölçmeden tedavi olmaz). "Önce hangisi?" sonda (yönetici, 26 Kasım): torba
+// başa konunca Bulut biraz serinler; önce yelpazeyle serin rüzgâr, ateş sonra ölçülür (hemen ölçmek iyileşmeyi göstermez).
+// Bir sayma (vaka-kit/sayma.ts): buz aşamasının başında "Tepside kaç buz küpü var? Birlikte sayalım!".
+export const DUSUNME_SOZLER = {
+  'kd-ates-soru': "Bulut'un alnı sıcacık. Ateşi var mı, nasıl anlarız?",
+  'kd-ates-ipucu': 'Alnına tutunca sıcaklığı gösteren bir alet lazım!',
+  'kd-ates-sira-soru': 'Bulut biraz serinledi. Şimdi önce ne yapalım?',
+  'kd-ates-sira-ipucu': 'Önce serin serin rüzgâr; ateşini sonra ölçeriz!',
+  'kd-ates-say-soru': 'Tepside kaç buz küpü var? Birlikte sayalım!',
+  'kd-ates-say-son': 'Dört buz küpü! Hepsi torbaya!',
+} as const;
+export const DUSUNME_5: readonly (AletSorusu & { asama: Asama; dogru: AletAdi; yanlislar: readonly ('termometre' | 'torba' | 'yelpaze' | 'bardak')[] })[] = [
+  { tur: 'alet', asama: 'salla', dogru: 'termometre', dogruAdi: 'termometre', yanlislar: ['yelpaze', 'torba'], soru: 'kd-ates-soru', ipucu: 'kd-ates-ipucu' },
+  { tur: 'sira', asama: 'yelpaze', sonra: 'olc2', dogru: 'yelpaze', dogruAdi: 'yelpaze', yanlislar: ['termometre'], soru: 'kd-ates-sira-soru', ipucu: 'kd-ates-sira-ipucu' },
+];
+/** sayma: buz aşamasının başında, küpler torbaya konmadan; 5+'ta dört küp (toplam sözü "Dört buz küpü!" buna bağlı, birim testi sınar) */
+export const SAYMA_5: readonly (SaymaSorusu & { asama: Asama })[] = [
+  { tur: 'say', asama: 'buz', soru: 'kd-ates-say-soru', son: 'kd-ates-say-son' },
+];
+
+// ——————————————————————————— her oynayışta değişen ayrıntı (vaka-kit/cesit.ts; yönetici 26 Kasım: iki oynayış en az 4 belirgin farklı)
+// Değişenler: tepsideki küplerin dizilişi (çizim ve eğim), torbadan kaçan küp (hiçbiri ya da kaçıncısı), Bulut'un giriş, "brr" ve bitiş
+// sözü (iki söyleyiş), Kino'nun termometre şakası. İkinci söyleyişler klonlarla kaydedildi (Bulut, Kino; node_modules/.doktor/cesit-ses.mts).
+export const CESIT_SOZLERI = {
+  'b-sicak-2': 'Of, çok sıcak! Yünüm bile terledi!',
+  'b-brr-2': 'Üşüdüm! Ama iyi geldi!',
+  'b-ferah-2': 'Oh! Bulut gibi hafifledim!',
+  'k-ates-kino-2': "Hihi! Benim alnım serin, Bulut'unki sıcak!",
+} as const;
+export interface AtesCesit {
+  /** tepsideki her yuvaya hangi küp çizimi (ve eğimi) */ kupDizilisi: number[];
+  /** torbaya konan kaçıncı küp kaçar (−1: hiçbiri) */ kacanKup: number;
+  giris: 'b-sicak' | 'b-sicak-2'; brr: 'b-brr' | 'b-brr-2'; bitis: 'b-ferah' | 'b-ferah-2'; kinoSakasi: 'k-ates-kino' | 'k-ates-kino-2';
+}
+/** test kipinin ve kontrol ziyaretinin sabit kurulumu (bugünkü oynayış; test kipinde küp kaçmaz) */
+export const atesCesitSabit = (yas: Yas): AtesCesit => ({ kupDizilisi: Array.from({ length: ZORLUK[yas].buz }, (_, i) => i), kacanKup: -1, giris: 'b-sicak', brr: 'b-brr', bitis: 'b-ferah', kinoSakasi: 'k-ates-kino' });
+export function atesCesitSec(r: Rast, yas: Yas): AtesCesit {
+  const n = ZORLUK[yas].buz;
+  return {
+    kupDizilisi: karistir(Array.from({ length: n }, (_, i) => i), r),
+    kacanKup: aralik(-1, n - 1, r),
+    giris: sec(['b-sicak', 'b-sicak-2'] as const, r), brr: sec(['b-brr', 'b-brr-2'] as const, r),
+    bitis: sec(['b-ferah', 'b-ferah-2'] as const, r), kinoSakasi: sec(['k-ates-kino', 'k-ates-kino-2'] as const, r),
+  };
+}

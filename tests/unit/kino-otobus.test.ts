@@ -366,7 +366,6 @@ describe('Kino’nun Otobüsü V3: sözler, erişim, görseller, boylar', () => 
     const kart = OYUNLAR.find((k) => k.id === 'otobus')!;
     expect(kart.arsiv).toBe(true);
     expect(kart.adres).toBe('./otobus/');
-    expect(kart.zemin).toBe('kino-otobus/kapak');
     expect(fs.existsSync(path.resolve(__dirname, '../../assets/kino-otobus/kapak.webp'))).toBe(true);
   });
   it('görsel haritası: A, D, Ek C ve V3 (yeni tatlar, süsler, kaçan balon); yeni tatların boyalı görselleri ve 6 müşteri kesimi var', () => {

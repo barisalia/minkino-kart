@@ -19,7 +19,7 @@ export type { BaslatSecenekleri };
 export function oyunuBaslat(kok: HTMLElement, secenekler: BaslatSecenekleri = {}): () => void {
   // Ekranlar her açılışta kaydedilir: başka bir oyun aynı adları kullandıysa bu oyunun ekranları geçerli olur
   ekranKaydet('acilis', acilisEkrani);
-  ekranKaydet('yas', yasEkrani);
+  ekranKaydet('yas', (app, param) => yasEkrani(app, param as Parameters<typeof yasEkrani>[1]));
   ekranKaydet('pazar', pazarEkrani);
   ekranKaydet('senlik', senlikEkrani);
   ekranKaydet('meyvesuyu', meyveSuyuEkrani);

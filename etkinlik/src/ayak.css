@@ -1,0 +1,6 @@
+.ayak-parlak{filter:drop-shadow(4px 0 0 #fff) drop-shadow(-4px 0 0 #fff) drop-shadow(0 4px 0 #fff) drop-shadow(0 -4px 0 #fff) drop-shadow(0 0 12px #ff3f8f)}
+/* Havada dönen ayakkabının altında yer gölgesi olmaz. */
+.ayak-ucar>.yer-golge{opacity:0!important}
+/* Görünmeyen duruş silinmez, yoksa ilk göründüğünde kare takılır. */
+.sahne[data-ayak] .kisi>img[style*="opacity: 0;"]{opacity:.0015!important}
+.sahne[data-ayak] .kisi>img.tutuldu{opacity:0!important}

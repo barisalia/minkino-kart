@@ -6,7 +6,7 @@
 .pn-parca.takili { pointer-events: auto; cursor: pointer; transition: rotate .18s ease-out; }
 .pn-parca.pn-tepside { z-index: 6; cursor: grab; touch-action: none; }
 /* Tepsideki parçanın dokunma alanı bölmenin tamamı (telefonda da 64 px'ten büyük). */
-.pn-parca.pn-tepside::before { content: ''; position: absolute; left: 50%; top: 50%; width: 260%; height: 150%; translate: -50% -50%; }
+.pn-parca.pn-tepside::before { content: ''; position: absolute; left: 50%; top: 50%; width: 180%; height: 100%; translate: -50% -50%; }
 .pn-yuva { z-index: 2; }
 .pn-vana { z-index: 5; transition: rotate .45s cubic-bezier(.3, 1.4, .5, 1); }
 .pn-vana.acik { rotate: 90deg; }
@@ -31,3 +31,11 @@
 .pn-tekrar[hidden] { display: none; }
 @keyframes pn-tekrar-nabiz { 0%, 100% { scale: 1; } 50% { scale: 1.08; } }
 @media (prefers-reduced-motion: reduce) { .pn-parca.zipla img, .pn-tekrar { animation: none; } }
+
+/* Oturtma (yönetici 26 Kasım): tepsinin ve karakterlerin altında tek, yumuşak, kenarı belirgin temas gölgesi. */
+.pn-golge { z-index: 0; pointer-events: none; background: radial-gradient(closest-side, rgb(70 30 90 / .30), rgb(70 30 90 / .2) 65%, rgb(70 30 90 / 0)); }
+.pn-kino::before, .pn-ceren::before { content: ''; position: absolute; z-index: -1; top: 96.5%; height: 5%; pointer-events: none; background: radial-gradient(closest-side, rgb(70 30 90 / .32), rgb(70 30 90 / .22) 62%, rgb(70 30 90 / 0)); }
+.pn-kino::before { left: 19%; right: 11%; }
+.pn-ceren::before { left: 18%; right: 23%; }
+/* ISTEK-18 Bonus B7: Geri ve ses düğmeleri üst açık duvar köşelerinde (Kino'nun ayakkabısına ve Ceren'in ayağına binmez). */
+.pk-nav.pk-ev, .pk-nav.pk-dinle { top: max(10px, 2.2vh, env(safe-area-inset-top)); bottom: auto; }

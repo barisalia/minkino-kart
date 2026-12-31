@@ -14,11 +14,11 @@ function sprite(name, classes, paint='tuy', model='') {
 }
 
 export function kopek(k,madalya='',isikTipi='',isik='') {
-  const ear = side => sprite(k.kulakTip,`kulak ${side} ${k.kulakTip}`,'kulak');
+  const ear = side => sprite(k.kulakTip,`kulak ${side} ${k.kulakTip}`,'kulak',k.tip);
   const face=(name,pose)=>sprite(name,'kafa '+pose,'tuy',k.tip);
   return `<div data-metal="${madalya}" data-isik="${isikTipi}" class="kopek kopek-${k.tip} desen-${k.desen}" data-model="${k.tip}" role="img" aria-label="${k.ad}, ${k.kulakTip==='dik'?'dik':'sarkık'} kulaklı köpek" style="--tuy:${k.tuy};--kulak:${k.kulak};--acik:${k.acik}">
     <div class="rig">
-      ${sprite(k.kuyruk,'kuyruk','kulak')}
+      ${sprite(k.kuyruk,'kuyruk '+k.kuyruk,'kulak',k.tip)}
       ${sprite('govde','govde','tuy',k.tip)}
       <div class="kafa-grup">
         ${ear('sol')}${ear('sag')}

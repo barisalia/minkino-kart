@@ -1,0 +1,10 @@
+/* Görünmeyen duruş silinmez, yoksa ilk göründüğünde kare takılır. */
+.sahne[data-kucak] .kisi>img[style*="opacity: 0;"]{opacity:.0015!important}
+/* Umut'un saklandığı yerden çıkan yüzü: kutunun altından yükselir. */
+.kucak-ce{position:absolute;overflow:hidden;pointer-events:none;opacity:.0015}
+.kucak-ce.acik{opacity:1}
+.kucak-ce>img{position:absolute;inset:0;width:100%;height:100%;transform:translateY(101%);transform-origin:50% 100%}
+/* Arda'nın kollarının arkasında saklanan Umut'un saçı. */
+.kucak-tutam{position:absolute;bottom:0;transform-origin:50% 100%;pointer-events:none;opacity:.0015;animation:solu 1.6s ease-in-out infinite}
+.kucak-tutam.acik{opacity:1}
+.kucak-tutam>img{position:absolute;inset:0;width:100%;height:100%;transform-origin:50% 60%}

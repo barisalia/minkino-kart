@@ -1,0 +1,54 @@
+/* Sınıf (14 Aralık): "Yeni tur" girişi ve harfin sonu önceden boş krem sayfadaydı. İkisi de Ceren'in sınıfında geçer
+   (oda/zemin.webp, 1672 × 941; mantar pano x %24–78, y %2–76). Ceren masasının arkasında, iş sağında. */
+#atolye .yt-giris, #atolye[data-ekran=son] .ka-son {
+  position: relative; box-sizing: border-box; width: min(1340px, calc(100% - 24px)); margin: 0 auto 8px; overflow: hidden;
+  height: calc(100svh - var(--ust, 72px) - 10px); min-height: 0; border: 2px solid #343b31; border-radius: 22px;
+  background: #dcc6f4 url('../../assets/alfabe/oda/zemin.webp') 46% 100% / cover no-repeat;
+}
+/* ----- Dinle ve söyle, harfi boya, resmi boya: solda sınıf ve masasının arkasında Ceren, sağda düz ders panosu; kâğıt ve kart
+   panonun önünde. --sutun panonun başladığı yer: kâğıdın sol kenarıyla Ceren'in sütununun arası. ----- */
+.alf-soyle, .boy, .br { background: linear-gradient(90deg, transparent calc(var(--sutun) - 3px), #343b31 0 var(--sutun), #ffe9cd 0), #dcc6f4 url('../../assets/alfabe/oda/zemin.webp') left top / cover no-repeat; }
+/* Pano Ceren'in masasının bittiği yerde başlar; masa ile sıra ortadan bölünmez. */
+.alf-soyle { --sutun: 41.6%; }
+.boy { --ara: clamp(6px, 2vw, 24px); --sutun: calc((100% - var(--ara)) * .4118 + clamp(8px, 2.6vmin, 24px) * .176 + var(--ara) / 2); }
+.br { --ara: clamp(6px, 2vw, 24px); --sutun: calc((100% - var(--ara)) * .3827 + clamp(8px, 2.4vmin, 22px) * .235 + var(--ara) / 2); }
+/* Telefon: pencere ile flamalar Ceren'in arkasında bütün; duvar panosunun yalnız ilk çivi sırası görünür, hiçbiri kesilmez. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .alf-soyle, .boy, .br { background-size: auto, 114% auto; }
+  .alf-soyle { --sutun: 44%; background-size: auto, 120% auto; }
+  .boy { --sutun: calc((100% - var(--ara)) * .3671 + 2.7px + var(--ara) / 2); }
+  .br { --sutun: calc((100% - var(--ara)) * .3333 + 3.3px + var(--ara) / 2); }
+}
+/* Dik ekran: düz ders panosu yok. Boyamada Ceren üstte, kâğıt altta: oda ekranın enine sığar, pencere kâğıdın üstünde bütün kalır. */
+@media (orientation: portrait) {
+  .alf-soyle { background: #dcc6f4 url('../../assets/alfabe/oda/zemin.webp') left top / cover no-repeat; }
+  .boy, .br { background: #fcbfa7 url('../../assets/alfabe/oda/zemin.webp') left top / 100% auto no-repeat; }
+}
+/* ----- Yeni tur: harf kartı mantar panoya asılıdır. ----- */
+#atolye .yt-giris { --yt-c: min(36%, 62svh); padding: 0 21% 10% 27%; }
+#atolye .yt-ceren { position: absolute; left: -1%; bottom: 0; width: min(37%, 64svh); }
+#atolye .yt-pano { padding: clamp(14px, 3svh, 30px) clamp(26px, 4vw, 60px); background: #fffaf0; border-color: #263c32; box-shadow: 0 5px 0 #d99b62; transform-origin: 50% 0; animation: yt-asil .7s cubic-bezier(.3, 1.4, .5, 1) both; }
+@keyframes yt-asil { from { translate: 0 -120%; rotate: -5deg; } 70% { rotate: 2deg; } }
+#atolye .yt-harf { font-size: clamp(54px, 21svh, 190px); }
+#atolye .yt-basla { min-height: 64px; }
+/* ----- Harfin sonu: Ceren solda, albüm sağda açık. ----- */
+#atolye[data-ekran=son] .ka-son { display: flex; flex-direction: column; justify-content: center; align-items: stretch; gap: 1.5svh; padding: 1.5svh 1.5% 1.5svh 27%; }
+#atolye[data-ekran=son] .ka-son h1 { position: fixed; inset: 0 19% auto; z-index: 2; }
+#atolye[data-ekran=son] .ka-kitap { width: min(100%, (100svh - var(--ust) - var(--alt) - 34px) * 1.72); }
+#atolye[data-ekran=son] .ka-kumanda { width: 100%; }
+/* Düğmeler gelmeden de yerleri durur: kart yapışınca kitap zıplamasın. */
+#atolye[data-ekran=son] .ka-kumanda[hidden] { display: flex; visibility: hidden; }
+#atolye .ka-ceren { position: absolute; left: -2.5%; bottom: 0; width: min(33%, 66svh); aspect-ratio: 1; pointer-events: none; }
+#atolye .ka-ceren .alf-ceren { width: 100%; height: 100%; }
+@media (orientation: landscape) and (max-height: 500px) {
+  #atolye .yt-giris { padding: 0 26% 5% 30%; }
+  #atolye .yt-harf { font-size: 23svh; }
+}
+@media (orientation: portrait) {
+  #atolye .yt-giris { padding: 0 5% 45%; }
+  #atolye .yt-ceren { width: 58%; }
+  #atolye[data-ekran=son] .ka-son { padding: 2svh 3% 34%; justify-content: flex-start; }
+  #atolye[data-ekran=son] .ka-kitap { width: 100%; }
+  #atolye .ka-ceren { width: min(48%, 23.5svh); left: 2%; }
+}
+@media (prefers-reduced-motion: reduce) { #atolye .yt-pano { animation: none; } }

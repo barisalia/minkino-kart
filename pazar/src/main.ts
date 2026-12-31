@@ -11,6 +11,7 @@ import './musteri.css';
 import './meyvesuyu.css';
 import './tart.css';
 import './yatay.css';
+import './dugmeler.css';
 import { sesKokuAyarla } from '../../src/audio/kayit';
 import { anaMenuyeDon } from '../../src/uygulama';
 import { oyunuBaslat } from './oyun';

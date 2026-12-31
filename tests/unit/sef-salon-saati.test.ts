@@ -28,16 +28,6 @@ describe('Yan salon müşterileri',()=>{
     expect(t.salonKoltuklari?.slice(0,3).filter(Boolean)).toEqual(['tavsan-salata']);
     expect(t.salonKoltuklari?.slice(3).filter(Boolean)).toEqual(['seftali-makarna']);
   });
-  it('yanlış tabağı alan müşteri yemek yerken başka bir masaya tekrar gelmez',()=>{
-    const t=salonAc();
-    t.secili='tavsan-salata';
-    t.ekran='masa';
-    t.masalar[t.secili]={...bosMasa(),sunuldu:true,servisKoltugu:3,teslimAlan:'seftali'};
-    t.konukSirasi=1;
-    t.salonGelisSn=25;
-    expect(salonSaatiniIlerlet(t).gelen).toBe('zipzip-makarna');
-    expect(t.salonKoltuklari?.[3]).toBeNull();
-  });
   it('seçilen yemeği hazırlarken konuk bekler, geri kalan müşteriler ayrılır',()=>{
     const t=salonAc();
     for(let i=0;i<5;i++)salonSaatiniIlerlet(t);

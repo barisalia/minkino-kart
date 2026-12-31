@@ -4,6 +4,7 @@
  * küçük yüzüyle (madalyon) ayrışır; ses etiketleri ([giggles] …) basılmaz. "Bana oku"da okunan kelimenin altı
  * yumuşak bir kalemle çizilir. Yazı boyu sayfa kutusuna sığan en büyük boydur.
  */
+import { cevir, ingilizce } from '../../src/dil/tercih';
 import type { Kim, Satir } from './tipler';
 
 export interface KarakterBilgi {
@@ -19,16 +20,16 @@ export interface KarakterBilgi {
 export const KARAKTERLER: Record<Kim, KarakterBilgi> = {
   anlatici: { ad: '', renk: '#171717', ton: 1 },
   kino: { ad: 'Kino', renk: '#2F7A1F', ton: 0.92, karakter: 'kino' },
-  anne: { ad: 'Anne', renk: '#8A5A00', ton: 1.02 },
-  baba: { ad: 'Baba', renk: '#9C1F36', ton: 0.78 },
+  anne: { ad: cevir('Anne', 'Mom'), renk: '#8A5A00', ton: 1.02 },
+  baba: { ad: cevir('Baba', 'Dad'), renk: '#9C1F36', ton: 0.78 },
   lokum: { ad: 'Lokum', renk: '#B8336F', ton: 1.35 },
   mino: { ad: 'Mino', renk: '#B5500A', ton: 1.18 },
-  ogretmen: { ad: 'Öğretmen', renk: '#6A3FB5', ton: 1.06 },
+  ogretmen: { ad: cevir('Öğretmen', 'Teacher'), renk: '#6A3FB5', ton: 1.06 },
   bulut: { ad: 'Bulut', renk: '#2C5A94', ton: 1.12 },
   tombi: { ad: 'Tombi', renk: '#7A4A1C', ton: 0.8 },
-  cocuklar: { ad: 'Çocuklar', renk: '#B42A2A', ton: 1.2 },
-  babaanne: { ad: 'Babaanne', renk: '#7A3F8F', ton: 0.98 },
-  dede: { ad: 'Dede', renk: '#4A5A6A', ton: 0.74 },
+  cocuklar: { ad: cevir('Çocuklar', 'Children'), renk: '#B42A2A', ton: 1.2 },
+  babaanne: { ad: cevir('Babaanne', 'Grandma'), renk: '#7A3F8F', ton: 0.98 },
+  dede: { ad: cevir('Dede', 'Grandpa'), renk: '#4A5A6A', ton: 0.74 },
   ses: { ad: '', renk: '#C2410C', ton: 1 },
 };
 
@@ -61,6 +62,8 @@ export interface MetinSecenek {
   satirTik?: (i: number) => void;
   /** Konuşanın küçük yüzü (madalyon): kitabın kendi çiziminden kırpılmış resim; yoksa adının baş harfi */
   yuz?: (kim: Kim) => string | null;
+  /** Önceden çözülmüş resmi verir (hazir-resim.ts) */
+  resim?: (url: string) => HTMLImageElement;
 }
 
 /**
@@ -95,6 +98,8 @@ export class MetinSayfasi {
     this.solIc = document.createElement('div');
     this.solIc.className = 'kt-metin-ic';
     this.solEl.append(this.solIc);
+    // Her sözcük ayrı bir öğedir. Çevrilmiş öyküyü sözcük sözcük yeniden çevirmeyin.
+    if (ingilizce()) this.ic.translate = this.solIc.translate = false;
     if (o.baslik) {
       const b = document.createElement('h1');
       b.className = 'kt-baslik';
@@ -117,11 +122,11 @@ export class MetinSayfasi {
         ad.setAttribute('aria-label', bilgi.ad);
         const url = o.yuz?.(s.kim);
         if (url) {
-          const r = document.createElement('img');
+          const r = o.resim?.(url) ?? document.createElement('img');
           r.alt = '';
           r.draggable = false;
-          r.decoding = 'async';
-          r.src = url;
+          r.decoding = 'sync';
+          if (!r.src) r.src = url;
           ad.append(r);
         } else {
           ad.classList.add('kt-kim-harf');
@@ -327,7 +332,7 @@ export function ebeveynSayfasi(e: { baslik: string; sorular: string[]; not: stri
   ic.className = 'kt-metin-ic';
   const ust = document.createElement('div');
   ust.className = 'kt-eb-ust';
-  ust.textContent = 'Anne-babalar için';
+  ust.textContent = cevir('Anne babalar için', 'For parents');
   const b = document.createElement('h2');
   b.textContent = e.baslik;
   const ol = document.createElement('ol');

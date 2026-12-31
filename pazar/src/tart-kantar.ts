@@ -21,14 +21,6 @@ const AZ = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-mot
 const ras = (a: number, b: number) => a + Math.random() * (b - a);
 
 /** Açılış düğmesinin ikonu: kadranlı küçük kantar ve domates */
-export const KANTAR_IKON = `<svg viewBox="0 0 48 48" aria-hidden="true">
-  <path d="M6 20h36l-4 8H10z" fill="#f3c04f" stroke="${K}" stroke-width="3.5" stroke-linejoin="round"/>
-  <circle cx="19" cy="14" r="7" fill="#f0413f" stroke="${K}" stroke-width="3"/><circle cx="30" cy="15" r="6" fill="#ff8a2b" stroke="${K}" stroke-width="3"/>
-  <path d="M16 8l3 2 3-2" fill="none" stroke="#3d9a32" stroke-width="2.5" stroke-linecap="round"/>
-  <path d="M10 44a14 14 0 0 1 28 0z" fill="#fdf1d6" stroke="${K}" stroke-width="3.5" stroke-linejoin="round"/>
-  <path d="M24 44l5-9" stroke="#f0413f" stroke-width="3.5" stroke-linecap="round"/><path d="M20 30v-2" stroke="${K}" stroke-width="3"/>
-</svg>`;
-
 /** Kadran çizimi (terazi-taban.webp'nin üst kısmı, 691 × 380): yüzün merkezi ve yarıçapı */
 const KX = 345;
 const KY = 322;
@@ -126,6 +118,8 @@ export interface KantarOlay {
    * çıkar (ekran kendi canlandırmasını yapar), false dönerse leğene geri düşer.
    */
   disari?: (km: KasaMeyve, x: number, y: number, kutu: DOMRect) => boolean;
+  /** leğendeki meyveye dokunuldu: true dönerse leğenden çıkar (fazla gelen meyve dokununca yığına döner) */
+  dokunuldu?: (km: KasaMeyve, kutu: DOMRect) => boolean;
   /** parmak sürüklerken (kompost vurgusu için) */
   tasiniyor?: (x: number, y: number) => void;
   /** ağırlık değişti (leğene değen meyveler) */
@@ -296,6 +290,12 @@ export class Kantar {
     this.uyan();
   }
 
+  /** Son inen meyve leğende zıplar (fazla geldi: "beni al") */
+  hoplat() {
+    const g = this.govdeler.filter((x) => x.indi && !x.c.tutuluyor).at(-1);
+    if (g) this.zipla(g);
+  }
+
   /** Meyveyi leğenden alır: ekrandaki kutusunu döner (canlandırma için) */
   al(km: KasaMeyve): DOMRect | null {
     const g = this.govdeler.find((x) => x.km === km);
@@ -444,7 +444,8 @@ export class Kantar {
     const c = g.c;
     if (!c.tutuluyor) {
       // dokunuş: meyve leğende zıplar
-      if (e.type === 'pointerup') this.zipla(g);
+      if (e.type === 'pointerup' && this.olay.dokunuldu?.(g.km, g.ic.getBoundingClientRect())) this.al(g.km);
+      else if (e.type === 'pointerup') this.zipla(g);
       return;
     }
     g.el.classList.remove('tb-tutulan');

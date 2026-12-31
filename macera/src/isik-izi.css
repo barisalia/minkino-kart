@@ -1,0 +1,85 @@
+.mc-kok .mc-isik-izi {
+  position: absolute;
+  display: flex;
+  justify-content: center;
+  gap: clamp(6px, 1.6cqw, 12px);
+  left: 50%;
+  translate: -50% 0;
+  pointer-events: none;
+  z-index: 15;
+}
+.mc-kok .mc-isik-izi > i {
+  position: relative;
+  display: block;
+  width: clamp(24px, min(11cqw, 9cqh), 48px);
+  aspect-ratio: 1;
+  visibility: hidden;
+}
+.mc-kok .mc-isik-izi > i > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 2px rgba(20, 16, 50, 0.45));
+}
+.mc-kok .mc-isik-izi > .gorundu { visibility: visible; }
+.mc-kok .mc-isik-izi .dolu { visibility: hidden; }
+.mc-kok .mc-isik-izi :is(.tam, .uctu) > .dolu { visibility: visible; }
+.mc-kok .mc-isik-izi :is(.tam, .uctu) > .bos { visibility: hidden; }
+.mc-kok .mc-isik-pati { display: none; }
+/* Can'ın feneri: yatık çizim */
+.mc-kok .el-sahne .mc-isik-izi {
+  bottom: calc(118px + min(19cqw, 84px));
+}
+.mc-kok .el-sahne .mc-isik-izi > i {
+  width: clamp(48px, min(20cqw, 17cqh), 86px);
+  aspect-ratio: 606 / 249;
+}
+.mc-kok .el-sahne .mc-isik-izi { gap: 14px 10px; flex-wrap: wrap; }
+/* sayılmamış fener sönük, alkışla parlar */
+.mc-kok .el-sahne .mc-isik-izi .bos { opacity: 0.45; }
+.mc-kok .el-sahne .mc-isik-izi .dolu { filter: drop-shadow(0 0 7px #ffe27a) drop-shadow(0 0 2px #fff); }
+/* yatay ekran: fenerler sağdaki boş duvarda, düğmenin üstünde sayılır; kimsenin yüzünü örtmez */
+@media (orientation: landscape) {
+  .mc-kok .el-sahne .mc-isik-izi {
+    left: auto;
+    right: calc(14px - var(--yan-en, 0px));
+    bottom: 46%;
+    translate: none;
+    width: calc(var(--yan-en, 200px) - 28px);
+  }
+  .mc-kok .el-sahne .mc-isik-izi > i {
+    width: clamp(44px, 5.4vw, 78px);
+  }
+}
+.mc-kok .sl-ritim {
+  bottom: max(6%, var(--alt, 10px));
+  --boy: clamp(32px, 9vmin, 48px);
+  --aralik: clamp(48px, 16vmin, 95px);
+  gap: var(--aralik);
+}
+.mc-kok .sl-ritim > i {
+  width: var(--boy);
+}
+/* ilk alkıştan sonra küçük pati öbür yıldıza yürür: vardığında ikinci alkış */
+.mc-kok .sl-ritim.sende > .mc-isik-pati {
+  display: block;
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: calc(var(--boy) * 0.62);
+  translate: calc(var(--boy) * 0.19) -50%;
+  rotate: 90deg;
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mc-kok .sl-ritim.sende[data-yanit='1'] > .mc-isik-pati {
+    animation: sl-yanit-arasi var(--ara) linear forwards;
+  }
+  @keyframes sl-yanit-arasi {
+    from { transform: rotate(-90deg) translateX(0) rotate(90deg); opacity: 1; }
+    90% { opacity: 1; }
+    to { transform: rotate(-90deg) translateX(calc(var(--boy) + var(--aralik))) rotate(90deg); opacity: 0; }
+  }
+}

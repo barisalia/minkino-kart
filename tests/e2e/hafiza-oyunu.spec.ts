@@ -45,13 +45,14 @@ for (const [yas, kartSayisi] of [
     await expect(page.locator('.hafiza-oyun .ilerleme i')).toHaveCount(kartSayisi / 2);
     await expect(page.locator('.hafiza-oyun .mino-svg')).toBeVisible();
     // ızgara yaşın düzeninde: 2×2 ya da 4×4 (satırdaki kart sayısı)
-    const ilkSatir = await kartlar.evaluateAll((els) => {
+    const ilkSatir = () => kartlar.evaluateAll((els) => {
       const y0 = els[0].getBoundingClientRect().top;
       return els.filter((e) => Math.abs(e.getBoundingClientRect().top - y0) < 2).length;
     });
-    // yatay ekranda ızgara tek / iki sıra (4 ya da 8 yan yana)
+    // 4 kart iPad'de de 2×2 durur (kartlar iri kalsın); 16 kart yatay ekranda iki sıradır (8 yan yana)
     const yatay = page.viewportSize()!.width > page.viewportSize()!.height;
-    expect(ilkSatir).toBe(yatay ? (yas === 3 ? 4 : 8) : yas === 3 ? 2 : 4);
+    // kartlar dağıtılırken yerleri oynar: yerine oturana kadar beklenir
+    await expect.poll(ilkSatir).toBe(yas === 3 ? 2 : yatay ? 8 : 4);
     await page.evaluate(() => Promise.all([...document.images].map((i) => i.decode().catch(() => undefined))));
     await page.screenshot({ path: ekran(p, `hafiza-02-${yas}yas-kapali`) });
 

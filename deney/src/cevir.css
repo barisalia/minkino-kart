@@ -1,0 +1,14 @@
+/* Deneyler · "yan çevir" uyarısı, bütün ekranlar için tek kural (giris.ts yükler). Yatayda hiç görünmez (Laboratuvar parkur
+   stilini yüklemediği için işaret sol üstte çıplak görünüyordu). Dikeyde telefon ve iPad (≤ 1100 px) için: oyun gizlenir,
+   uyarı ortada; kilit katmanı (abonelik) dikeyde de kullanılabilir kalır. Doktor'daki ders (vaka-kit/yerlesim.css). */
+.telefonu-cevir { display: none; }
+@media (orientation: portrait) and (width <= 1100px) {
+  body > *:not(.telefonu-cevir):not(.lb-ev):not(.mk-kilit-katmani):not(#gecis-perde):not(script) { opacity: 0 !important; pointer-events: none !important; }
+  body.lb-acilis > .lb-ev { opacity: 1; }
+  .telefonu-cevir { display: grid; position: fixed; inset: 0; margin: auto; place-content: center; width: min(62vw, 320px); z-index: 50; }
+  .telefonu-cevir img { display: block; width: 100%; height: auto; }
+  @media (prefers-reduced-motion: no-preference) {
+    .telefonu-cevir { animation: dn-telefonu-yatir 3s ease-in-out infinite; }
+    @keyframes dn-telefonu-yatir { 0%, 15% { rotate: -32deg; } 45%, 85% { rotate: 0deg; } 100% { rotate: -32deg; } }
+  }
+}

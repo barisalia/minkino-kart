@@ -1,0 +1,32 @@
+/* Yeni tur girişi (main.ts → yeniTurGiris): biten harfe dönülünce Ceren karşılar; bu turun sözcük resimleri kartlarda. */
+/* Oturtma (yönetici, 26 Kasım: "havada, belden kesik Ceren olmasın"): Ceren ekranın sol altında, büstünün kavisli alt kenarı
+   ekranın alt kenarının altında kalır (öndeki sunucu gibi, ekran çerçevesi keser). Kart yanındaki boş alanın ortasında. */
+.yt-giris { --yt-c: min(34vw, 62svh, 380px); display: flex; align-items: center; justify-content: center; min-height: calc(100svh - 80px); padding: 8px 16px 8px calc(var(--yt-c) + max(12px, env(safe-area-inset-left)) + 12px); box-sizing: border-box; }
+.yt-ceren { position: fixed; left: max(8px, env(safe-area-inset-left)); bottom: 0; width: var(--yt-c); aspect-ratio: 1; z-index: 1; pointer-events: none; }
+.yt-ceren .alf-ceren { width: 100%; height: 100%; }
+.yt-pano { position: relative; z-index: 2; }
+.yt-pano { display: grid; justify-items: center; gap: clamp(8px, 2svh, 16px); padding: clamp(14px, 3svh, 26px) clamp(18px, 3vw, 34px); border: 3px solid var(--murekkep, #263c32); border-radius: 26px; background: #fff8ec; box-shadow: 0 6px 0 #e3c99f; max-width: min(560px, 60vw); }
+.yt-rozet { margin: 0; padding: 4px 16px; border-radius: 20px; background: #2c7867; color: #fff; font: 800 clamp(16px, 2.2vw, 20px)/1.3 "Atolye Nunito", "Trebuchet MS", system-ui, sans-serif; animation: yt-rozet .6s cubic-bezier(.3, 1.6, .5, 1) both; }
+@keyframes yt-rozet { from { scale: .4; opacity: 0; } }
+.yt-harf { font: 900 clamp(54px, 12svh, 96px)/1 "Atolye Nunito", "Trebuchet MS", system-ui, sans-serif; color: var(--murekkep, #263c32); }
+.yt-harf span { margin-inline-start: .14em; font-size: .78em; color: #2c7867; }
+.yt-sozcukler { display: flex; gap: clamp(10px, 2vw, 18px); margin: 0; padding: 0; list-style: none; }
+.yt-sozcukler li { display: grid; justify-items: center; gap: 4px; width: clamp(92px, 13vw, 132px); padding: 8px; border: 2px solid #d9cdb8; border-radius: 18px; background: #fff; animation: yt-kart .55s calc(.35s + var(--i) * .18s) cubic-bezier(.3, 1.5, .5, 1) both; }
+.yt-sozcukler img { width: 100%; aspect-ratio: 1; object-fit: contain; }
+.yt-sozcukler b { font: 800 clamp(16px, 2vw, 20px)/1.1 "Atolye Nunito", "Trebuchet MS", system-ui, sans-serif; color: var(--murekkep, #263c32); }
+@keyframes yt-kart { from { translate: 0 30%; rotate: -6deg; opacity: 0; } }
+.yt-basla { display: inline-flex; align-items: center; gap: 10px; min-height: 64px; padding: 0 28px; border: 2px solid var(--murekkep, #263c32); border-radius: 32px; background: #ffd56a; color: var(--murekkep, #263c32); font: 800 20px/1 "Atolye Nunito", "Trebuchet MS", system-ui, sans-serif; box-shadow: 0 4px 0 #c9a46e; cursor: pointer; }
+.yt-basla svg { width: 26px; height: 26px; }
+.yt-basla:active { translate: 0 3px; }
+/* Telefon yatay (≈ 390 px boy): kartın tamamı ekranda, Başla 64 px. */
+@media (max-height: 480px) {
+  .yt-giris { --yt-c: min(32vw, 66svh); min-height: calc(100svh - 70px); padding-top: 4px; padding-bottom: 6px; }
+  .yt-pano { gap: 5px; padding: 10px 18px 12px; border-radius: 20px; }
+  .yt-harf { font-size: clamp(36px, 11svh, 52px); }
+  .yt-rozet { font-size: 15px; padding: 2px 12px; }
+  .yt-sozcukler li { width: clamp(70px, 9.5vw, 92px); padding: 5px; gap: 2px; }
+  .yt-sozcukler b { font-size: 15px; }
+}
+@media (prefers-reduced-motion: reduce) { .yt-rozet, .yt-sozcukler li { animation: none; } }
+/* Resimler inene kadar pano yukarıda bekler; boş kart görünmez (main.ts → yeniTurGiris). */
+.yt-bekliyor .yt-pano, .yt-bekliyor .yt-pano * { animation-play-state: paused !important; }

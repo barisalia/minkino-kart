@@ -2,6 +2,7 @@
 // yeni çizim yok. Dokununca anında yumuşak "pıt" ve küçük basılma; doğruda parıltı tanecikleri; yanlışta yumuşak, komik bir
 // "boyoyoy" ve sallanma. Sesler WebAudio'yla o an üretilir (dosya yok, gecikme yok); hareketler yalnız transform ve opaklık.
 // Hareketler alttaki dönüşüme eklenir (composite: add): öğenin kendi konumu, ölçüsü ve CSS hareketleri bozulmaz.
+import { coz, resimGoster } from './coz';
 import { efektCikisi, sesMotorunuAc } from '../../src/audio/motor';
 
 const azHareket = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -84,7 +85,7 @@ function efektDizi(ad: string, n: number): string[] {
   return a.every(Boolean) ? (a as string[]) : [];
 }
 export const EFEKT = { yildiz: efektDizi('yildiz', 3), pof: efektDizi('pof', 2), nokta: efektDizi('nokta', 2) };
-for (const u of [...EFEKT.yildiz, ...EFEKT.pof, ...EFEKT.nokta]) { const on = new Image(); on.src = u; void on.decode?.().catch(() => undefined); }
+for (const u of [...EFEKT.yildiz, ...EFEKT.pof, ...EFEKT.nokta]) void coz(u);
 /** Kare efekti: (x, y) ortasında `boy` piksellik kutuda kareler sırayla bir kez oynar, sonra kendini siler. */
 function kareEfekti(kok: HTMLElement, x: number, y: number, boy: number, kareler: string[], ms = 95) {
   const e = document.createElement('div');
@@ -98,7 +99,7 @@ function kareEfekti(kok: HTMLElement, x: number, y: number, boy: number, kareler
   resim.src = kareler[0];
   e.append(resim);
   kok.append(e);
-  kareler.forEach((u, i) => { if (i) setTimeout(() => { resim.src = u; }, i * ms); });
+  kareler.forEach((u, i) => { if (i) setTimeout(() => resimGoster(resim, u), i * ms); });
   setTimeout(() => e.remove(), kareler.length * ms + 40);
 }
 /** Öğenin sahnedeki ortası ve ölçeği (kök ölçeklenmiş olabilir). */

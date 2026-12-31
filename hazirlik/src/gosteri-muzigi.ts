@@ -1,6 +1,9 @@
+import { ingilizce } from '../../src/dil';
 import {baglam,muzikCikisi,konusmaCikisi} from '../../src/audio/motor';
-import siirKaydi from '../../assets/hazirlik/gosteri-muzik/cebimdeki-tohum.flac?url';
-import kinoVokal from '../../assets/hazirlik/gosteri-muzik/kino-sahne-vokal.flac?url';
+import siirTr from '../../assets/hazirlik/gosteri-muzik/cebimdeki-tohum.flac?url';
+import siirEn from '../../assets/hazirlik/gosteri-muzik/cebimdeki-tohum-en.flac?url';
+import sahneTr from '../../assets/hazirlik/gosteri-muzik/kino-sahne-vokal.flac?url';
+import sahneEn from '../../assets/hazirlik/gosteri-muzik/kino-sahne-vokal-en.flac?url';
 import {gosteriTaslagi,sarkiCevabi,calgiSesi,type BandoKaydi} from '../../src/audio/bando';
 import {kisaKlavuz} from '../../src/audio/sahne-ortami';
 import type {Dal} from './gosteri-kaydi';
@@ -29,6 +32,8 @@ export function ritimTusu(el:number,guc=1){
   const [calgi,nota]=[[4,72],[3,76],[4,79],[3,79]][el];
   konserCalgisi(calgi,nota,guc*.82);
 }
+const siirKaydi=ingilizce()?siirEn:siirTr;
+const kinoVokal=ingilizce()?sahneEn:sahneTr;
 const vokaller=new Map<string,AudioBuffer>();
 const yuklemeler=new Map<string,Promise<void>>();
 export function kaydiHazirla(dal:Dal,siir=false){

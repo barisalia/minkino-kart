@@ -12,6 +12,10 @@
 .hy-sahne{display:flex;flex-direction:column}
 .hy-man{isolation:isolate;position:relative;overflow:hidden;min-height:245px;aspect-ratio:1.65;flex:auto;border-bottom:2px solid var(--hy-ink)}
 .hy-mekan{position:absolute;inset:0;background-color:#c9e9c2;background-size:cover;background-position:center}
+/* Kıyıda hayvanlar kuma basar: geniş telefon sahnesinde kum kırpılıp ayaklar suya düşüyordu. */
+.hy-mekan[data-mekan=kiyi]{background-position:50% 78%}
+/* Nanenin çiziminde altta boşluk var: yaprak yere insin. */
+.hy-aktor.hy-yere-in img{translate:0 11%}
 .hy-oyuncular{position:absolute;inset:8% 5% 3%;display:flex;align-items:end;justify-content:center;gap:2.5%;z-index:2}
 .hy-aktor{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-width:0;height:100%;padding:0;border:0;background:transparent}
 .hy-aktor{max-width:62%}
@@ -39,7 +43,7 @@
 .hy-oyun{grid-template-columns:1fr;gap:9px}.hy-man{min-height:0;aspect-ratio:2.15;flex:none}.hy-alt{min-height:0;padding:9px 13px}.hy-baslik-satir h2{font-size:22px}.hy-yazi{font-size:16px}.hy-kagit{padding:11px 13px}.hy-bas{align-items:center}.hy-defter{height:clamp(175px,29svh,275px);flex:none;margin:8px 0}.hy-sahne,.hy-kagit{border-radius:16px}.hy .hy-dinle{width:37px;height:37px;min-height:37px}
 }
 @media(orientation:landscape) and (max-height:540px){
-.hy{width:calc(100% - 12px)}.hy-oyun{grid-template-columns:minmax(0,1.35fr) minmax(240px,1fr);gap:8px}.hy-man{min-height:0;aspect-ratio:2.05}.hy-alt,.hy-kagit{padding:8px}.hy h2{font-size:19px}.hy-yazi{font-size:15px}.hy-defter{height:140px;margin:4px 0}.hy .hy-arac button{min-height:35px;font-size:14px;padding:5px 9px}
+.hy{width:calc(100% - 12px)}.hy-oyun{grid-template-columns:minmax(0,1.35fr) minmax(240px,1fr);gap:8px}.hy-man{min-height:0;aspect-ratio:2.05}.hy-alt,.hy-kagit{padding:8px}.hy h2{font-size:19px}.hy-yazi{font-size:17px}.hy-aktor span{font-size:16px}.hy-defter{height:140px;margin:4px 0}.hy .hy-arac button{min-height:35px;font-size:14px;padding:5px 9px}
 }
 @media(prefers-reduced-motion:reduce){.hy *{animation:none!important;transition:none!important}}
 .hy-ucan-iz{position:fixed;width:68px;height:76px;background:#fff7cf;border:2px solid #355b46;border-radius:13px;z-index:9;pointer-events:none}
@@ -48,7 +52,7 @@
 .hy-devam{margin:6px 0;padding:8px 20px;background:#ffe19a;border:2px solid #395346;border-radius:16px}
 .hy-selam{position:absolute;top:22%;left:54%;color:#ffdb69;-webkit-text-stroke:1px #473627;font-size:clamp(38px,5vw,66px);pointer-events:none;animation:hy-selam 1.6s ease-out forwards}
 @keyframes hy-selam{0%{opacity:0;transform:translateY(12px) scale(.6)}25%{opacity:1;transform:translateY(0) scale(1.1)}75%{opacity:1}100%{opacity:0;transform:translateY(-18px)}}
-.hy .hy-sahne-harf.hy-kalici{opacity:1}
+.hy .hy-sahne-harf.hy-kalici{opacity:1;left:68%;top:34%}
 @media(prefers-reduced-motion:reduce){.hy-selam{animation:none}}
 
 .hy .hy-ornek,.hy .hy-arac button,.hy .hy-devam{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:46px;min-width:48px;border:2px solid #294338;border-radius:16px;padding:3px 9px;box-shadow:0 2px #294338}

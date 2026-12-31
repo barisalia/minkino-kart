@@ -1,8 +1,9 @@
 import { menuYasiOku } from '../../src/engine/menu-yas';
+import { yukle } from '../../src/engine/ilerleme';
 
 export type AtolyeYasi = '2-3' | '4' | '5+';
 function grubuOku(): AtolyeYasi {
-  if(location.protocol==='file:'){
+  if(typeof location !== 'undefined' && location.protocol==='file:'){
     const secim=new URLSearchParams(location.search).get('yas');
     let tercih=secim;
     try{
@@ -19,3 +20,10 @@ function grubuOku(): AtolyeYasi {
 export const yasGrubu=grubuOku();
 export const kucukGrup=yasGrubu==='2-3';
 export const tamDers=yasGrubu==='5+';
+
+// Geri önbelleğinde menüdeki eski durum nesnesi de donar. Dönüşte diskteki seçime bak.
+export function grupDegisti() {
+  if (location.protocol === 'file:') return grubuOku() !== yasGrubu;
+  const yas = yukle().yas;
+  return yas != null && (yas === 3 ? '2-3' : yas === 4 ? '4' : '5+') !== yasGrubu;
+}

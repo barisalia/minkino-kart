@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover, user-scalable=no" />
+    <meta name="theme-color" content="#7ccdf8" />
+    <title>Minkino · Matematik Mahallesi</title>
+    <link rel="stylesheet" href="./stil.css" />
+  </head>
+  <body data-sahne="harita">
+    <svg width="0" height="0" aria-hidden="true" style="position:fixed">
+      <defs>
+        <filter id="hat" x="-35%" y="-45%" width="170%" height="190%" color-interpolation-filters="sRGB">
+          <feMorphology in="SourceAlpha" operator="dilate" radius="10" result="a" />
+          <feFlood flood-color="#ff4892" />
+          <feComposite in2="a" operator="in" result="p" />
+          <feMorphology in="SourceAlpha" operator="dilate" radius="6" result="b" />
+          <feFlood flood-color="white" />
+          <feComposite in2="b" operator="in" result="w" />
+          <feMerge>
+            <feMergeNode in="p" />
+            <feMergeNode in="w" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
+      </defs>
+    </svg>
+
+    <main id="sahne" aria-label="Minkino Matematik Mahallesi"></main>
+
+    <!-- Dolmuş & Mısır kalıbında sade üst çubuk: sıfır geliştirici yazı şeridi! -->
+    <header id="ust-cubuk">
+      <div class="ust-sol">
+        <button id="btn-geri" class="yuvarlak" type="button" aria-label="Geri">
+          <img class="vurgu" src="/assets/ortak/dugme/geri.webp" alt="" />
+          <img class="asil" src="/assets/ortak/dugme/geri.webp" alt="" />
+        </button>
+        <div id="durak-cubugu" hidden></div>
+      </div>
+
+      <div id="sefer-seridi" hidden></div>
+
+      <div class="ust-sag">
+        <div id="seviye-grup">
+          <button id="btn-seviye" class="hap-dugme od-genis" type="button"></button>
+          <button id="btn-dil" class="hap-dugme od-genis" type="button"></button>
+        </div>
+        <button id="btn-dinle" class="yuvarlak" type="button" aria-label="Tekrar dinle" hidden>
+          <img class="vurgu" src="/assets/ortak/dugme/yeniden-dinle.webp" alt="" />
+          <img class="asil" src="/assets/ortak/dugme/yeniden-dinle.webp" alt="" />
+        </button>
+        <button id="btn-ses" class="yuvarlak" type="button" aria-label="Sesi aç / kapat">
+          <img class="vurgu" src="/assets/ortak/dugme/ses-acik.webp" alt="" />
+          <img class="asil" src="/assets/ortak/dugme/ses-acik.webp" alt="" />
+        </button>
+      </div>
+    </header>
+
+    <!-- Ekran okuyucu ve test doğrulama için görünmez canlı konuşma alanı (Dolmuş kalıbı) -->
+    <div id="anlat" role="status" aria-live="polite"></div>
+
+    <div id="gomulu-katman" hidden>
+      <iframe id="gomulu-cerceve" title="Minkino Matematik Oyunu" allow="autoplay"></iframe>
+    </div>
+
+    <div class="telefonu-cevir" role="img" aria-label="Oynamak için telefonu yan çevir">
+      <img src="/assets/ortak/telefonu-cevir.webp" alt="" />
+    </div>
+
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

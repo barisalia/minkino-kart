@@ -13,9 +13,9 @@
     { "tip": "BUL", "soru_metni": "Arı hangisi?", "soru_ses": "Vızzz! Arı hangisi?", "kartlar": ["ari", "kelebek"], "dogru": "ari", "ipucu": "Sarı siyah çizgili." },
     { "tip": "BUL", "soru_metni": "Civciv hangisi?", "soru_ses": "Cik cik! Civciv hangisi?", "kartlar": ["penguen", "civciv"], "dogru": "civciv", "ipucu": "Sapsarı ve minicik." },
     { "tip": "BUL", "soru_metni": "Maymun hangisi?", "soru_ses": "Uu aa! Maymun hangisi?", "kartlar": ["maymun", "zurafa"], "dogru": "maymun", "ipucu": "Ağaçlarda sallanır." },
-    { "tip": "ESLESTIR", "soru_metni": "Kediyi gölgesine götür", "soru_ses": "Kimin gölgesi? Sürükle!", "gosterge": [{ "kart": "kedi", "bicim": "golge" }], "kartlar": ["kedi", "fil"], "dogru": "kedi", "ipucu": "Sivri kulakları var." },
-    { "tip": "ESLESTIR", "soru_metni": "Zürafayı gölgesine götür", "soru_ses": "Kimin gölgesi? Sürükle!", "gosterge": [{ "kart": "zurafa", "bicim": "golge" }], "kartlar": ["kopek", "zurafa"], "dogru": "zurafa", "ipucu": "Upuzun boynu var!" },
-    { "tip": "ESLESTIR", "soru_metni": "Tavuğu yuvasına koy", "soru_ses": "Tavuğu yuvasına sürükle!", "gosterge": [{ "kart": "tavuk", "bicim": "yuva" }], "kartlar": ["inek", "tavuk"], "dogru": "tavuk", "ipucu": "Gıt gıt gıdak der." },
-    { "tip": "ESLESTIR", "soru_metni": "Kurbağayı gölgesine götür", "soru_ses": "Kimin gölgesi? Sürükle!", "gosterge": [{ "kart": "kurbaga", "bicim": "golge" }], "kartlar": ["kurbaga", "at"], "dogru": "kurbaga", "ipucu": "Vrak vrak, zıplar!" }
+    { "tip": "ESLESTIR", "soru_metni": "Kediyi gölgesine götür.", "soru_ses": "Kimin gölgesi? Sürükle!", "gosterge": [{ "kart": "kedi", "bicim": "golge" }], "kartlar": ["kedi", "fil"], "dogru": "kedi", "ipucu": "Sivri kulakları var." },
+    { "tip": "ESLESTIR", "soru_metni": "Zürafayı gölgesine götür.", "soru_ses": "Kimin gölgesi? Sürükle!", "gosterge": [{ "kart": "zurafa", "bicim": "golge" }], "kartlar": ["kopek", "zurafa"], "dogru": "zurafa", "ipucu": "Upuzun boynu var!" },
+    { "tip": "ESLESTIR", "soru_metni": "Tavuğu yuvasına koy.", "soru_ses": "Tavuğu yuvasına sürükle!", "gosterge": [{ "kart": "tavuk", "bicim": "yuva" }], "kartlar": ["inek", "tavuk"], "dogru": "tavuk", "ipucu": "Gıt gıt gıdak der." },
+    { "tip": "ESLESTIR", "soru_metni": "Kurbağayı gölgesine götür.", "soru_ses": "Kimin gölgesi? Sürükle!", "gosterge": [{ "kart": "kurbaga", "bicim": "golge" }], "kartlar": ["kurbaga", "at"], "dogru": "kurbaga", "ipucu": "Vrak vrak, zıplar!" }
   ]
 }

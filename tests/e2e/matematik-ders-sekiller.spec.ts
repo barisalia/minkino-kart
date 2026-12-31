@@ -17,7 +17,7 @@ async function ac(p: Page, yas: Record<string, unknown>, kayit?: object, adres =
     if (k) localStorage.setItem(a, JSON.stringify(k));
   }, [yas, kayit ?? null, KAYIT] as const);
   await p.goto(adres);
-  await p.locator('.tezgah-oyuncak.k1').click({ force: true });
+  await p.locator(':is(.tezgah-oyuncak.k1, .tr-istasyon[data-kose="sekil"])').click({ force: true });
 }
 const adim = (p: Page, a: string, s: string) => expect(p.locator(`.cd-dunya[data-adim="${a}"][data-sekil="${s}"]`)).toBeVisible({ timeout: 20000 });
 /** Şekle geçildi (tanıtma hızlı kipte çok kısa; çocuğu bekleyen "çiz" ya da "bul" adımı ayrıca beklenir). */
@@ -78,7 +78,7 @@ for (const [ad, yas, sekiller] of [['4 yaş', { yas: 4 }, 4], ['2–3 yaş', { y
     expect(okunan[0]).toBe('giris');
     expect(okunan).toEqual(expect.arrayContaining(['tanit_daire', 'cizdin_daire', 'bul_kare', 'buldun_kare', 'cizdin_ucgen', 'bitis_' + sekiller, 'hatira']));
     // Ders bitti: Şekil evi artık kendi oyunlarını açar.
-    await p.locator('.tezgah-oyuncak.k1').click({ force: true });
+    await p.locator(':is(.tezgah-oyuncak.k1, .tr-istasyon[data-kose="sekil"])').click({ force: true });
     await expect(p.locator('.ds-dunya')).toHaveCount(0);
     await expect(p.locator('#sahne')).not.toHaveAttribute('data-ekran', 'menu');
   });

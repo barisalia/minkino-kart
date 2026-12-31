@@ -1,0 +1,5 @@
+.tahta{position:absolute;width:0;height:0;z-index:1200}
+.tahta>img{position:absolute;max-width:none}
+.adam{position:absolute;left:0;top:0;width:0;height:0}
+/* Görünmeyen duruş silinmez, yoksa ilk göründüğünde kare takılır. */
+.adam .kisi>img[style*="opacity: 0;"]{opacity:.005!important}

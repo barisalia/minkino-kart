@@ -1,16 +1,26 @@
+import {servisZili} from './servis-zili';
 import type { AtolyeAyar } from './yemekler';
 import { atolyeKaydi } from './atolye-kaydi';
 import { h } from '../../src/ui/dom';
 import { arkaPlanDinle, geriDinle } from '../../src/kabuk/yon';
 import { efekt } from '../../src/audio/efekt';
-import { sus } from '../../src/audio/konusma';
+import { konus as konusKaydi, sus } from '../../src/audio/konusma';
+import { kayitlariBekle, kayitVar } from '../../src/audio/kayit';
 import { dugme, ikon, type Simge } from './gorsel';
-import { icinde, jest, merkez, zaman, type Nokta } from './hareket';
+import { hareket, icinde, jest, merkez, zaman, type Nokta } from './hareket';
 import { yildizlar } from './salata-sosu';
-import { misafirCumlesi } from './misafir';
+import { misafirCumlesi, misafirResmi } from './misafir';
 import { krepIstekleri as ISTEKLER, krepDilimEslesmeleri, servisKompozisyonu } from './krep-fisi';
+import {cevir as dil,ingilizce} from '../../src/dil';
+import {sesIzni} from './ses-izni';
+import {sepet,siparis,ingilizceYardim} from './sofra/siparis';
+import {hareketRehberi} from './rehber';
+import {cirp} from './krep-cirp';
+import {kaseyeEkle} from './krep-kase';
+import {krebiKatla} from './krep-katla';
 import './krep.css';
 
+const servisTepsisi = new URL('../../assets/sef/bahce-ekmegi/tepsi.webp', import.meta.url).href;
 const kaynaklar = import.meta.glob<string>('../../assets/sef/krep/*.webp', { eager: true, query: '?url', import: 'default' });
 export function krepResmi(ad: string) {
   return kaynaklar['../../assets/sef/krep/' + ad.replace(/^krep\//, '') + '.webp'];
@@ -47,6 +57,7 @@ const puan=(d:Derece)=>d==='yanik'?1:d==='iyi'?3:2;
 const sonDerece=(d:Durum):Derece=>puan(d.ilkYuz)<puan(d.sonYuz)?d.ilkYuz:d.sonYuz;
 interface Durum {
   istek?:number;
+  sepet?:AtolyeAyar['sofraMeyveleri'];
   sunum?: 'acik'|'yarim';
   isiMs:number; ikinci:boolean; ilkYuz:Derece; sonYuz:Derece; spatulada?:boolean;
   adim: Adim; aktif: boolean; servis: number; yon: number; kat: number;
@@ -62,6 +73,7 @@ function oku(masa = ''): Durum | undefined {
     const d = yeni(tam(raw.servis, Number.MAX_SAFE_INTEGER));
     // Önceki sürümün serbest meyveli siparişi, aynı kuralla bitirilebilir.
     d.istek=typeof raw.istek==='number'&&Number.isInteger(raw.istek)&&ISTEKLER[raw.istek]?raw.istek:undefined;
+    if(!masa||masa==='raf-krep')d.sepet=sepet(raw.sepet);
     d.adim = raw.adim!; d.aktif = raw.aktif === true; d.yon = tam(raw.yon, 3); d.kat = tam(raw.kat, 2);
     d.isiMs=tam(raw.isiMs,45000);d.ikinci=raw.ikinci===true;
     if(d.adim==='cevir'&&!d.ikinci&&raw.spatulada)d.spatulada=true;
@@ -125,23 +137,68 @@ export function krepAc(kok: HTMLElement, ayar: AtolyeAyar) {
   const d = devam ? eski : yeni(eski?.servis ?? ayar.oncekiServis,masaId);
   const tekrar=ayar.tekrarTercihi;
   if(!devam&&tekrar?.tarifId==='krep'&&Number.isInteger(tekrar.tur)&&ISTEKLER[tekrar.tur])d.istek=tekrar.tur;
-  const istek=d.istek===undefined?undefined:ISTEKLER[d.istek];
+  if(!devam&&!masaId)d.sepet=sepet(ayar.sofraMeyveleri)??eski?.sepet;
+  if(!devam&&masaId==='raf-krep'&&tekrar?.tarifId==='krep')d.sepet=sepet(tekrar.sepet);
+  const istek=d.sepet?siparis(d.sepet):d.istek===undefined?undefined:ISTEKLER[d.istek];
   const sakli = Array.from(kok.children).filter((el): el is HTMLElement => el instanceof HTMLElement).map(el => ({ el, hidden: el.hidden, inert: el.inert }));
   sakli.forEach(({el}) => { el.hidden = true; el.inert = true; });
   d.aktif = true; yaz(d);
   const alan = h('section.krep-oyunu', {'aria-label':'Meyveli Krep'});
+  if(d.sepet)alan.dataset.sepet=String(d.sepet.length);
+  alan.addEventListener('pointerdown',e=>{if(!e.isPrimary){e.preventDefault();e.stopImmediatePropagation();}},true);
+  // Açılıştan sonra aynı küçük resimler defalarca kullanılıyor.
+  if(d.adim==='karisim'){
+    for(const id of ['un-olcusu','sut-dok','kabuk','un-kasede','sut-kasede','yumurta-kasede','cirpici','cirpici-hamurlu','karisim-once','karisim-son']){
+      void img(id).decode().catch(()=>{});
+    }
+    for(const ad of ['karistir','onay'] as const)void ikon(ad).querySelector('img')?.decode().catch(()=>{});
+  }
   const fon = img('tezgah', 'kr-fon');
   const govde = h('div.kr-govde');
   const ust = h('header.ust.kr-ust');
   const duyu = h('span.yalniz-okuyucu', { 'aria-live':'polite' });
   alan.append(fon, govde, ust, duyu); kok.append(alan);
-  let kapali = false, mesgul = false, secili = false;
+  let kapali = false, mesgul = false;
+  function parmakYolu():Nokta[]{
+    const bul=(s:string)=>govde.querySelector<HTMLElement>(s);
+    const yol=(...s:string[])=>s.map(bul).filter((e):e is HTMLElement=>!!e).map(e=>merkez(e));
+    switch(d.adim){
+      case 'karisim':{
+        const cember=bul('.kr-cirp');
+        if(!cember)return yol('.kr-ham-malzeme:enabled','.kr-hedef');
+        const m=merkez(cember),r=cember.clientWidth*.28;
+        return Array.from({length:17},(_,i)=>({x:m.x+r*Math.cos(i*Math.PI/8),y:m.y+r*Math.sin(i*Math.PI/8)}));
+      }
+      case 'dok':return yol('.kr-arac','.kr-hedef');
+      case 'yay':return yol('.kr-yon');
+      case 'cevir':{
+        const at=bul('.kr-kaldir');
+        if(at){const m=merkez(at);return [m,{x:m.x,y:m.y-alan.clientHeight*.22}];}
+        return derece(d.isiMs)==='erken'?[]:yol('.kr-arac','.kr-hedef');
+      }
+      case 'meyve':{
+        const siradaki=istek?eksikMeyve():undefined;
+        return yol(siradaki?'[data-krep-meyve="'+siradaki+'"]':'.kr-meyve','.kr-nokta');
+      }
+      case 'katla':{const k=bul('.kr-kat');return k?[merkez(k),merkez(k.parentElement!)]:[];}
+      case 'servis':return yol('.kr-zil');
+      default:return yol('.kr-tamam');
+    }
+  }
+  const rehber=hareketRehberi(alan,parmakYolu,()=>!kapali&&(!mesgul||!!govde.querySelector('.kr-kaldir')));
+  /** Siparişte olup krepte henüz olmayan ilk meyve. */
+  function eksikMeyve():Meyve|undefined{
+    const i=istek?krepDilimEslesmeleri(istek.meyveler,d.parcalar.map(p=>p.meyve)).findIndex(a=>!a):-1;
+    return i<0?undefined:istek!.meyveler[i] as Meyve;
+  }
+  const salla=(el:Element)=>{ses(efekt.secim);void hareket(el,[{rotate:'0deg'},{rotate:'-5deg'},{rotate:'5deg'},{rotate:'0deg'}],340);};
   let isiSaati:ReturnType<typeof setInterval>|undefined;
   let sonAn:number|undefined, sonKayit=0, arkada=false;
   let isiGoster:(()=>void)|undefined;
   function zamanAl() {
     const simdi=performance.now();
-    if(sonAn!==undefined) d.isiMs=Math.min(45000,d.isiMs+Math.max(0,simdi-sonAn));
+    // Tek çiftli küçük şefler tezgâhında tava altın renkte bekler.
+    if(sonAn!==undefined) d.isiMs=Math.min(d.sepet?.length===1?4200:45000,d.isiMs+Math.max(0,simdi-sonAn));
     sonAn=simdi;
   }
   function ocagiDurdur() {
@@ -174,42 +231,56 @@ export function krepAc(kok: HTMLElement, ayar: AtolyeAyar) {
   const sil = () => { zamanlayicilar.forEach(clearTimeout); zamanlayicilar = []; };
   const sonra = (ms: number, f: () => void) => { zamanlayicilar.push(setTimeout(() => { if (!kapali) f(); }, zaman(ms))); };
   const ses = (f: () => void) => { if (!document.hidden && ayar.sesli()) f(); };
+  let konusmaSirasi=0;
   const konus = () => {
+    const sira=++konusmaSirasi;
     const meyveFis=d.adim==='meyve'&&istek;
     const not=meyveFis?meyveFis.cumle:d.adim==='cevir'&&d.ikinci?'İkinci yüzü de pişir. Hazır olduğunda spatulayla tabağa al.':CUMLE[d.adim];
+    if(d.sepet&&ingilizce()){
+      const adim=d.adim==='cevir'&&d.ikinci?'ikinci':d.adim;
+      const metin=ingilizceYardim[adim];
+      duyu.textContent=metin;
+      if(document.hidden||!ayar.sesli()||!sesIzni('konusma'))return;
+      void kayitlariBekle(500).then(()=>{
+        if(kapali||sira!==konusmaSirasi||document.hidden||!ayar.sesli()||!sesIzni('konusma'))return;
+        if(kayitVar(metin))void konusKaydi(metin,{cihazSesi:false});
+      });
+      return;
+    }
     duyu.textContent=not;
     if(document.hidden||!ayar.sesli())return;
+    if(meyveFis&&d.sepet)return;
     if(meyveFis)void misafirCumlesi('salata',not);else ayar.soyle(not);
   };
   function kapat() {
     if (kapali) return;
     ocagiDurdur();arkaBirak();document.removeEventListener('visibilitychange',gorunurluk);window.removeEventListener('pagehide',sayfaKapanis);window.removeEventListener('pageshow',sayfaDonus);
-    kapali = true; sil(); sus(); d.aktif = false; yaz(d);
+    kapali = true; sil(); rehber.kapat(); sus(); d.aktif = false; yaz(d);
     geriBirak(); document.removeEventListener('keydown', tus); alan.remove();
     sakli.forEach(s => { s.el.hidden = s.hidden; s.el.inert = s.inert; }); ayar.cikis();
   }
   const geriBirak = geriDinle(() => { kapat(); return true; });
   const tus = (e: KeyboardEvent) => { if(e.key === 'Escape' && !e.repeat) { e.preventDefault(); kapat(); } };
   document.addEventListener('keydown', tus);
-  function gec(adim: Adim) { sil(); mesgul = false; secili = false; d.adim = adim; yaz(d); ciz(); konus(); }
+  function gec(adim: Adim) { sil(); mesgul = false; d.adim = adim; yaz(d); ciz(); konus(); }
   function bas(btn: HTMLButtonElement, is: () => void) { jest(btn, { birak: (yer,_ilk,tik) => {if (tik && icinde(btn, yer, 8)) is();}, klavye: is }); }
   function denetim() {
     const geri = renkli('Siparişlere dön', 'dugme kr-geri', 'geri');
     const sesDugmesi = renkli(ayar.sesli() ? 'Sesi kapat' : 'Sesi aç', 'dugme kr-ses', ayar.sesli() ? 'hoparlor' : 'sessiz');
+    sesDugmesi.setAttribute('aria-pressed',String(ayar.sesli()));
     bas(geri, kapat); bas(sesDugmesi, () => { ayar.sesDegistir(); denetim(); });
-    const fis = dugme('Tarifi dinle', 'kr-fis');
-    const bolum = d.adim === 'karisim' ? 0 : d.adim === 'dok' || d.adim === 'yay' ? 1 : d.adim === 'cevir' ? 2 : d.adim === 'meyve' || d.adim === 'katla' ? 3 : 4;
-    const secim = d.meyve || 'meyve-sepeti';
-    if(istek&&['meyve','katla','servis','son'].includes(d.adim)){
+    // Üst şerit: isteyen müşteri ve istediği meyveler. Dokununca isteğini yeniden söyler.
+    const fis = dugme(istek?.cumle??dil('Sıradaki hareketi göster','Show the next move'), 'kr-fis kr-meyve-fisi', misafirResmi(ayar.misafir??'salata','istek'));
+    if(istek){
       const eslesen=krepDilimEslesmeleri(istek.meyveler,d.parcalar.map(p=>p.meyve));
-      fis.classList.add('kr-meyve-fisi');
-      fis.setAttribute('aria-label',istek.cumle);
       for(const [i,id] of istek.meyveler.entries())fis.append(h('span.kr-istek-dilimi',{'data-tamam':String(eslesen[i])},img(id),...(eslesen[i]?[ikon('onay')]:[])));
-      bas(fis,()=>{duyu.textContent=istek.cumle;ses(()=>void misafirCumlesi('salata',istek.cumle));});
-      ust.replaceChildren(geri,fis,sesDugmesi);return;
-    }
-    ['kavanoz-fis','krep-adim-tava', 'cevir-el', secim, 'krep-adim-tabak'].forEach((id,i) => { const isaret = h('span', {class: i === bolum ? 'simdi' : i < bolum ? 'bitti' : ''},img(id)); fis.append(isaret); });
-    bas(fis, konus); ust.replaceChildren(geri, fis, sesDugmesi);
+    }else fis.append(img(d.meyve||'meyve-sepeti'));
+    bas(fis,()=>{
+      if(istek&&!d.sepet&&!ingilizce()){duyu.textContent=istek.cumle;ses(()=>void misafirCumlesi('salata',istek.cumle));}
+      else konus();
+      rehber.planla();
+    });
+    ust.replaceChildren(geri, fis, sesDugmesi);
   }
   function tezgah(kap: 'tava' | 'tabak') {
     const temel = h('div.kr-tezgah', {'data-kap': kap});
@@ -229,24 +300,39 @@ export function krepAc(kok: HTMLElement, ayar: AtolyeAyar) {
     const kulp = dugme(ad, 'kr-arac', img(varlik)); kulp.dataset.krepArac = varlik;
     const alt = h('div.kr-araclik',{},kulp); govde.append(alt); return kulp;
   }
-  function izi(hedef: HTMLElement, ad: Simge, sinif='') {
-    const isaret = h('span.kr-iz', {class:'kr-iz '+sinif},ikon(ad)); hedef.append(isaret);
-    return isaret;
-  }
-  function surukle(b: HTMLButtonElement, hedef: HTMLElement, basar: (p?: Nokta) => void, sec: () => void) {
+  function surukle(b: HTMLButtonElement, hedef: HTMLElement, basar: (p?: Nokta, sonHareket?:string) => void, sec: () => void, ikinciHedef?:HTMLElement) {
     let ort: Nokta | undefined;
-    const temiz = () => { b.classList.remove('elde'); b.style.transform = ''; hedef.classList.remove('kr-yakin'); ort=undefined; };
+    const hedefler=ikinciHedef?[hedef,ikinciHedef]:[hedef];
+    const temiz = () => {
+      b.classList.remove('elde');
+      b.style.transform = '';
+      hedefler.forEach(el=>el.classList.remove('kr-yakin'));
+      ort=undefined;
+    };
     jest(b, {
       basla: () => { ort = merkez(b); },
-      tasi: (p,ilk) => { if(mesgul || !ort || Math.hypot(p.x-ilk.x,p.y-ilk.y)<6) return; b.classList.add('elde'); b.style.transform='translate('+(p.x-ilk.x)+'px,'+(p.y-ilk.y)+'px)'; hedef.classList.toggle('kr-yakin',icinde(hedef,p,8)); },
-      birak: (p,_ilk,tik) => { temiz(); if(mesgul) return; if(tik) sec(); else if(icinde(hedef,p,8)) basar(p); },
+      tasi: (p,ilk) => {
+        if(mesgul || !ort || Math.hypot(p.x-ilk.x,p.y-ilk.y)<6) return;
+        b.classList.add('elde');
+        b.style.transform='translate('+(p.x-ilk.x)+'px,'+(p.y-ilk.y)+'px)';
+        hedefler.forEach(el=>el.classList.toggle('kr-yakin',icinde(el,p,8)));
+      },
+      birak: (p,_ilk,tik) => {
+        const sonHareket=b.style.transform;
+        temiz();
+        if(mesgul) return;
+        if(tik) sec();
+        else if(hedefler.some(el=>icinde(el,p,8))) basar(p,sonHareket);
+      },
       iptal:temiz, klavye: () => {if(!mesgul)sec();},
     });
   }
-  function secim(b: HTMLButtonElement, yuva: HTMLElement) {
-    secili = true; b.classList.add('kr-secili'); yuva.classList.add('kr-secili-hedef'); ses(efekt.secim);
-  }
   function karistir() {
+    if(d.sepet){
+      const a=h('div.kr-sepet',{'aria-label':dil('Meyve sepetim','My fruit basket')},
+        h('span',{},...siparis(d.sepet).meyveler.map(t=>img(t))),h('strong',{},dil('Meyvelerim','My fruit')));
+      govde.append(a);
+    }
     const temel=h('div.kr-tezgah.kr-karisim', {}, img('karisim-kasesi','kr-tabak'));
     const yuz=h('div.kr-yuz'); temel.append(yuz); govde.append(temel);
     const hazir = d.icerik.length===3;
@@ -256,54 +342,43 @@ export function krepAc(kok: HTMLElement, ayar: AtolyeAyar) {
       d.icerik.forEach(id=>yuz.append(img(id+'-kasede','kr-ham-icerik kr-icerik-'+id)));
     }
     if(hazir) {
-      const firca=img('cirpici','kr-cirpici-elde');
+      const firca=img(d.cirpma?'cirpici-hamurlu':'cirpici','kr-cirpici-elde');
       yuz.append(firca);
-      const cember=dugme('Hamuru çırp','kr-cirp',ikon('karistir')); cember.dataset.krepCirp=''; yuz.append(cember);
-      let aci: number | undefined;
-      let toplam=0;
-      const aciAl=(p:Nokta)=>{const m=merkez(yuz);return Math.atan2(p.y-m.y,p.x-m.x);};
-      const dinlendir=()=>{firca.style.transform='';aci=undefined;toplam=0;};
-      function tur() {
-        if(mesgul || d.cirpma>=2) return;
-        d.cirpma++; yaz(d); ses(efekt.ovala);
-        yuz.querySelectorAll('.kr-ham-icerik,.kr-hamur').forEach(n=>n.remove());
-        const yemek=hamur(yuz,d.cirpma===1?'karisim-once':'karisim-son'); yemek.classList.add('kr-girdap');
-        firca.src=krepResmi('cirpici-hamurlu'); firca.classList.add('kr-vurus');
-        if(d.cirpma===1)sonra(480,()=>{if(d.cirpma===1)firca.classList.remove('kr-vurus');});
-        if(d.cirpma===2){mesgul=true;sonra(520,()=>gec('dok'));}
-      }
-      jest(cember,{
-        basla:p=>{aci=aciAl(p);toplam=0;},
-        tasi:p=>{
-          if(mesgul)return;
-          const an=aciAl(p);
-          if(aci!==undefined){
-            const fark=an-aci;
-            toplam+=Math.atan2(Math.sin(fark),Math.cos(fark));
-            if(Math.abs(toplam)>=Math.PI*1.8){tur();toplam=0;}
-          }
-          aci=an;firca.style.transform='translate('+Math.cos(an)*9+'%,'+Math.sin(an)*9+'%) rotate('+Math.sin(an)*14+'deg)';
+      const cember=dugme('Hamuru çırp','kr-cirp'); cember.dataset.krepCirp=''; yuz.append(cember);
+      cirp({
+        cember,firca,ilk:d.cirpma,
+        goster:(n,vurus)=>{
+          yuz.querySelectorAll('.kr-ham-icerik,.kr-hamur').forEach(el=>el.remove());
+          if(n){
+            const yemek=hamur(yuz,n===1?'karisim-once':'karisim-son');
+            if(n>d.cirpma){ses(efekt.ovala);yemek.classList.add('kr-girdap');}
+          }else for(const id of d.icerik)yuz.append(img(id+'-kasede','kr-ham-icerik kr-icerik-'+id));
+          firca.src=krepResmi(n?'cirpici-hamurlu':'cirpici');
+          firca.classList.toggle('kr-vurus',vurus);
+          if(vurus&&n===1)sonra(480,()=>{if(d.cirpma===1)firca.classList.remove('kr-vurus');});
         },
-        birak:(_p,_ilk,tik)=>{const yeterli=Math.abs(toplam)>Math.PI*.8;dinlendir();if(tik||yeterli)tur();},iptal:dinlendir,klavye:tur,
-      }); return;
+        kaydet:n=>{
+          d.cirpma=n;yaz(d);
+          if(n===2){mesgul=true;sonra(520,()=>gec('dok'));}
+        }
+      });
+      return;
     }
-    let secimId: HamMalzeme | undefined;
-    const yuva=hedef(yuz,'Malzemeyi kâseye koy',()=>{ if(secimId) ekle(secimId); else konus(); });
-    izi(yuva,'asagi');
+    const yuva=hedef(yuz,'Malzemeyi kâseye koy',()=>{const b=raf.querySelector('.kr-ham-malzeme:enabled');if(b)salla(b);});
     const raf=h('div.kr-ham-raf');
-    function ekle(id:HamMalzeme) {
+    function ekle(id:HamMalzeme,p?:Nokta) {
       if(mesgul || d.icerik.includes(id)) return;
       mesgul=true; d.icerik.push(id); yaz(d);
-      const res=id==='yumurta'?'yumurta-kirik':id==='sut'?'sut-sise':'un-olcek';
-      const el=img(res,'kr-ham-ekleniyor'); yuz.append(el);
-      const cikti=img(id+'-kasede','kr-ham-icerik kr-icerik-'+id); yuz.insertBefore(cikti,el);
-      ses(id==='yumurta'?efekt.pof:id==='sut'?efekt.vicik:efekt.yapis);
-      sonra(460,()=>{mesgul=false;ciz();});
+      const b=raf.querySelector<HTMLButtonElement>('[data-krep-icerik="'+id+'"]')!;
+      yuva.hidden=true;
+      kaseyeEkle(yuz,id,b,p,img,sonra,
+        ()=>ses(id==='yumurta'?efekt.pof:id==='sut'?efekt.vicik:efekt.yapis),
+        ()=>{mesgul=false;ciz();});
     }
     for(const [id,ad,nesne] of HAM_MALZEMELER) {
       const b=dugme(ad,'kr-ham-malzeme',img(nesne)); b.dataset.krepIcerik=id;
-      if(d.icerik.includes(id)) { b.disabled=true; b.classList.add('kr-eklendi'); b.append(ikon('onay')); }
-      surukle(b,yuva,()=>ekle(id),()=>{secimId=id;raf.querySelectorAll('.kr-secili').forEach(el=>el.classList.remove('kr-secili'));secim(b,yuva);});
+      if(d.icerik.includes(id)) { b.disabled=true; b.classList.add('kr-eklendi'); }
+      surukle(b,yuva,p=>ekle(id,p),()=>ekle(id));
       raf.append(b);
     }
     govde.append(raf);
@@ -312,8 +387,7 @@ export function krepAc(kok: HTMLElement, ayar: AtolyeAyar) {
   function dok() {
     const {yuz} = tezgah('tava');
     const surahi = arac('Hamur sürahisini tut', 'surahi');
-    const yuva = hedef(yuz, 'Hamuru tavaya dök', () => { if(secili) doldur(); else { secim(surahi,yuva); konus(); } });
-    izi(yuva,'asagi');
+    const yuva = hedef(yuz, 'Hamuru tavaya dök', doldur);
     function doldur() {
       if(mesgul) return; mesgul = true; yuva.hidden=true; surahi.style.visibility='hidden';
       const el = img('surahi-egik','kr-doken'); yuz.append(el);
@@ -321,7 +395,7 @@ export function krepAc(kok: HTMLElement, ayar: AtolyeAyar) {
       sonra(430,()=>{ el.src=krepResmi('surahi-son'); akinti.classList.add('kr-buyudu'); });
       sonra(860,()=>gec('yay'));
     }
-    surukle(surahi,yuva,doldur,()=>secim(surahi,yuva));
+    surukle(surahi,yuva,doldur,doldur);
   }
   function yay() {
     const {temel,yuz} = tezgah('tava');
@@ -329,7 +403,7 @@ export function krepAc(kok: HTMLElement, ayar: AtolyeAyar) {
     const kol = dugme('Tavayı eğ', 'kr-tava-tut'); kol.dataset.krepYay=''; temel.append(kol);
     const yon = YONLER[Math.min(d.yon,2)];
     const rozet = renkli(['Sola eğ','Yukarı eğ','Sağa eğ'][Math.min(d.yon,2)],'kr-yon','ileri');
-    rozet.prepend(img('bez','kr-yon-bez')); rozet.dataset.krepYon=String(d.yon); rozet.style.setProperty('--aci',d.yon===0?'180deg':d.yon===1?'-90deg':'0deg');
+    rozet.dataset.krepYon=String(d.yon); rozet.dataset.canli='yok'; rozet.style.setProperty('--aci',d.yon===0?'180deg':d.yon===1?'-90deg':'0deg');
     govde.append(rozet);
     function eg() {
       if(mesgul) return; mesgul=true; ses(efekt.dalga);
@@ -348,48 +422,52 @@ export function krepAc(kok: HTMLElement, ayar: AtolyeAyar) {
     const taban=hamur(yuz,'hamur-kenar');
     const spatula=arac(d.ikinci?'Krebi spatulayla tabağa al':'Spatulayı tut','spatula');
     if(d.ikinci)spatula.dataset.krepAl='';
-    const rehber=h('div.kr-kizarma',{'aria-label':'Krebin pişme rengi'});
-    for(const n of DERECELER){ const numune=img(poz('krep-pismis',n));numune.dataset.seviye=n;rehber.append(numune); }
-    govde.append(rehber);
     let gosterilen:Derece|undefined, kalkti=false;
     function goster(){
       const seviye=derece(d.isiMs);
       if(gosterilen===seviye)return;
       gosterilen=seviye;alan.dataset.krepIsisi=seviye;
+      if(d.sepet){
+        const mesaj=seviye==='erken'?dil('Altın rengi bekle','Wait for golden brown'):seviye==='iyi'?dil('Tam kıvamında','Golden brown'):dil('Tavadan al','Take it off the pan');
+        duyu.textContent=mesaj;
+      }
       taban.src=krepResmi(poz(kalkti?'krep-kalkis':'krep-pismis',seviye));
-      rehber.querySelectorAll('img').forEach(el=>el.classList.toggle('secili',el.dataset.seviye===seviye));
-      if(seviye==='iyi')ses(efekt.tink);
+      if(seviye==='iyi'){
+        ses(efekt.tink);rehber.planla();
+        taban.classList.add('kr-oldu');
+        if(d.sepet?.length===1&&isiGoster)ocagiDurdur();
+      }
     }
-    goster();if(!d.spatulada)ocagiBaslat(goster);
+    goster();if(!d.spatulada&&!(d.sepet?.length===1&&gosterilen==='iyi'))ocagiBaslat(goster);
     function al(){
       if(mesgul)return;
       ocagiDurdur();d.sonYuz=derece(d.isiMs); yaz(d);
       ses(efekt.pof);gec('meyve');
     }
-    const yuva=hedef(yuz,d.ikinci?'Krebi tavadan tabağa al':'Spatulayı krebin altına sok',()=>{
-      if(secili){if(d.ikinci)al();else kaldir();}else secim(spatula,yuva);
-    });
-    izi(yuva,d.ikinci?'ileri':'asagi');
+    // Çiğken de alınabilir: soluk yüz tabakta ve puanda kalır, el yalnız altın olunca gösterir.
+    const dene=()=>{
+      if(mesgul)return;
+      if(d.ikinci)al();else kaldir();
+    };
+    const yuva=hedef(yuz,d.ikinci?'Krebi tavadan tabağa al':'Spatulayı krebin altına sok',dene);
     function kaldir() {
-      if(mesgul) return; mesgul=true; secili=false; yuva.remove(); spatula.style.visibility='hidden';kalkti=true;
+      if(mesgul) return; mesgul=true; yuva.remove(); spatula.style.visibility='hidden';kalkti=true;
       ocagiDurdur();d.spatulada=true;yaz(d);alan.dataset.krepIsisi=derece(d.isiMs);
       const spat = img('spatula-yan','kr-spatula-altta'); yuz.append(spat);
       taban.src=krepResmi(poz('krep-kalkis',derece(d.isiMs))); taban.classList.add('kr-kalkis');
-      const tut = dugme('Krebi yukarı çevir','kr-kaldir',ikon('asagi')); tut.dataset.krepAt=''; yuz.append(tut);
-      const indir=dugme('Aynı yüzü biraz daha pişir','kr-geri-indir',img('spatula'),ikon('asagi'));govde.append(indir);
-      bas(indir,()=>{if(atildi)return;delete d.spatulada;mesgul=false;yaz(d);ciz();});
+      const tut = dugme('Krebi yukarı çevir','kr-kaldir',ikon('ileri')); tut.dataset.krepAt='';tut.dataset.canli='yok'; yuz.append(tut);
       let atildi=false;
       function at(yukseklik=.47,yan=0) {
         if(atildi) return; atildi=true;
         const ilk=derece(d.isiMs);d.ilkYuz=ilk;d.ikinci=true;d.isiMs=0;delete d.spatulada;yaz(d);
-        tut.remove();indir.remove();ses(efekt.ucus);
+        tut.remove();ses(efekt.ucus);
         taban.style.setProperty('--krep-ucus-y',-yukseklik*100+'%');
         taban.style.setProperty('--krep-ucus-x',yan*100+'%');
         spat.classList.add('kr-kaldirdi');taban.className='kr-hamur kr-ucus';taban.src=krepResmi(poz('krep-hava',ilk));
         sonra(150,()=>{taban.src=krepResmi(poz('krep-havayuksek',ilk));});
         sonra(340,()=>{taban.src=krepResmi(poz('krep-inis',ilk));});
         sonra(590,()=>{taban.className='kr-hamur';spat.remove();ses(efekt.pof);});
-        sonra(800,()=>{mesgul=false;secili=false;ciz();konus();});
+        sonra(800,()=>{mesgul=false;ciz();konus();});
       }
       jest(tut,{birak:(p,ilk,tik)=>{
         if(tik){at();return;}
@@ -398,15 +476,9 @@ export function krepAc(kok: HTMLElement, ayar: AtolyeAyar) {
         at(Math.max(.30,Math.min(.72,(ilk.y-p.y)/boy)),Math.max(-.15,Math.min(.15,(p.x-ilk.x)/yuz.clientWidth)));
       },klavye:()=>at()});
     }
-    surukle(spatula,yuva,()=>{if(d.ikinci)al();else kaldir();},()=>secim(spatula,yuva));
-    if(d.spatulada)kaldir();
+    surukle(spatula,yuva,dene,dene);
+    if(d.spatulada)kaldir();else rehber.planla();
   }
-  function tekrarDoku(){
-    const b=dugme('Taze hamurla yeniden pişir','kr-yeniden',img('surahi'),ikon('tekrar'));b.dataset.krepTekrar='';
-    bas(b,()=>{d.yon=0;d.ikinci=false;d.ilkYuz='iyi';d.sonYuz='iyi';d.isiMs=0;d.kat=0;d.sunum=undefined;d.meyve=undefined;d.parcalar=[];gec('dok');});
-    govde.append(b);
-  }
-
   function tabakParcalari(yuz: HTMLElement) {
     if(!d.meyve) return;
     d.parcalar.forEach((p,i) => {
@@ -416,88 +488,74 @@ export function krepAc(kok: HTMLElement, ayar: AtolyeAyar) {
   }
   function meyve() {
     const {yuz}=tezgah('tabak'); hamur(yuz,poz('krep-pismis',sonDerece(d))); tabakParcalari(yuz);
-    let secimId: Meyve | undefined = d.meyve;
-    let degisecek:number|undefined;
     const liste = h('div.kr-meyvelik');
-    function birak(p?: Nokta) {
-      if(!secimId || mesgul || (d.parcalar.length>=3&&degisecek===undefined)) return;
-      d.meyve=secimId;
-      const i=degisecek??d.parcalar.length;
-      if(degisecek!==undefined)d.parcalar[i]={...d.parcalar[i],meyve:secimId};
-      else{
-        const r=yuz.getBoundingClientRect();
-        const ilkYer = p ? kenaraAl({x:(p.x-r.left)*100/r.width,y:(p.y-r.top)*100/r.height}) : DOLGU[i];
-        const yer = bosYerde(ilkYer,d.parcalar,10) ? ilkYer : DOLGU.find(n=>bosYerde(n,d.parcalar,15)) || ilkYer;
-        d.parcalar.push({ ...yer, meyve: secimId });
+    const sabit=d.sepet?[{x:32,y:39},{x:68,y:39},{x:50,y:70}]:DOLGU;
+    function dilimYeri(ilk:Nokta){
+      const bos=(p:Nokta)=>bosYerde(p,d.parcalar,23);
+      if(!d.sepet)return bos(ilk)?ilk:sabit.find(bos)??ilk;
+      // Kare dokunma alanları en küçük yatay telefonda bile birbirini örtmesin.
+      const pay=Math.max(23,Math.min(30,4450/yuz.getBoundingClientRect().width));
+      const uygun=(p:Nokta)=>d.parcalar.every(n=>Math.max(Math.abs(p.x-n.x),Math.abs(p.y-n.y))>=pay);
+      if(uygun(ilk))return ilk;
+      let enIyi:Nokta|undefined,uzaklik=Infinity;
+      for(let y=19;y<=81;y++)for(let x=19;x<=81;x++){
+        const u=(x-ilk.x)**2+(y-ilk.y)**2;
+        if(u>=uzaklik||(x-50)**2+(y-50)**2>31**2||!uygun({x,y}))continue;
+        uzaklik=u;enIyi={x,y};
       }
+      return enIyi??sabit.find(bos)??ilk;
+    }
+    function birak(secimId:Meyve,p?: Nokta) {
+      if(mesgul || d.parcalar.length>=3) return;
+      // İstenmeyen meyve de krebe konur; müşterinin fişi yalnız öne çıkar.
+      const istenmedi=!!istek&&!istek.meyveler.some((m,i)=>m===secimId&&!krepDilimEslesmeleri(istek.meyveler,d.parcalar.map(q=>q.meyve))[i]);
+      d.meyve=secimId;
+      const i=d.parcalar.length;
+      const r=yuz.getBoundingClientRect();
+      const ilkYer = p ? kenaraAl({x:(p.x-r.left)*100/r.width,y:(p.y-r.top)*100/r.height}) : sabit[i];
+      d.parcalar.push({ ...dilimYeri(ilkYer), meyve: secimId });
       yaz(d); ses(efekt.yapis);
       ciz();
       const son=govde.querySelectorAll('.kr-parca')[i];
       son?.animate([{translate:'-50% -75%'},{translate:'-50% -45%'},{translate:'-50% -50%'}],zaman(220));
+      const fis=ust.querySelector('.kr-fis');
+      if(istenmedi&&fis)void hareket(fis,[{scale:'1'},{scale:'1.18'},{scale:'1'}],420);
     }
-    const yuva=hedef(yuz,'Meyveyi krep üzerine bırak',()=>birak());
-    const rehber = DOLGU[d.parcalar.length];
-    if(rehber) { const nokta=h('i.kr-nokta'); nokta.style.left=rehber.x+'%'; nokta.style.top=rehber.y+'%'; yuz.append(nokta); }
-    if(d.parcalar.length===3){
-      yuva.tabIndex=-1;
-      for(const [i,parca] of d.parcalar.entries()){
-        const ad=MEYVELER.find(m=>m[0]===parca.meyve)![1];
-        const dokun=dugme(ad+' dilimini değiştir','kr-dilim-sec');
-        dokun.dataset.dilim=String(i);dokun.style.left=parca.x+'%';dokun.style.top=parca.y+'%';
-        dokun.setAttribute('aria-pressed','false');
-        bas(dokun,()=>{
-          degisecek=degisecek===i?undefined:i;
-          for(const tus of yuz.querySelectorAll<HTMLButtonElement>('.kr-dilim-sec'))tus.setAttribute('aria-pressed',String(tus.dataset.dilim===String(degisecek)));
-          for(const tus of liste.querySelectorAll('button'))tus.disabled=degisecek===undefined;
-          if(degisecek!==undefined&&dokun.matches(':focus-visible'))liste.querySelector('button')?.focus({preventScroll:true});
-          ses(efekt.secim);
-        });
-        yuz.append(dokun);
-      }
-    }
+    const yuva=hedef(yuz,'Meyveyi krep üzerine bırak',()=>{const b=liste.querySelector('[data-krep-meyve="'+(eksikMeyve()??MEYVELER[0][0])+'"]');if(b)salla(b);});
+    const bos = sabit[d.parcalar.length];
+    if(bos) { const nokta=h('i.sef-halka.sef-sirada.kr-nokta'); nokta.style.left=bos.x+'%'; nokta.style.top=bos.y+'%'; yuz.append(nokta); }
+    // Altı iri seçenek: müşterinin istedikleri ve kalanlardan sırayla.
+    const sunulan=new Set<string>([...(istek?.meyveler??[]),...(d.sepet??[]),...MEYVELER.map(a=>a[0])].filter((m,i,t)=>t.indexOf(m)===i).slice(0,d.sepet?.length===1?3:6));
     for(const [id,ad] of MEYVELER) {
+      if(!sunulan.has(id))continue;
       const b=dugme(ad,'kr-meyve',img(id)); b.dataset.krepMeyve=id;
       b.disabled=d.parcalar.length===3;
-      b.setAttribute('aria-pressed',String(id===secimId));
-      if(d.meyve===id) b.classList.add('kr-secili');
-      surukle(b,yuva,p=>{secimId=id;birak(p);},()=>{
-        secimId=id;
-        if(degisecek!==undefined){birak();return;}
-        for(const tus of liste.querySelectorAll('button')){
-          tus.setAttribute('aria-pressed',String(tus===b));tus.classList.toggle('kr-secili',tus===b);
-        }
-        secim(b,yuva);
-      });
+      surukle(b,yuva,p=>birak(id,p),()=>birak(id));
       liste.append(b);
     }
-    const duzelt=renkli('Son meyve dilimini geri al','kr-dolgu-dugme','geri');
-    duzelt.disabled=!d.parcalar.length;
-    bas(duzelt,()=>{d.parcalar.pop();d.meyve=d.parcalar.at(-1)?.meyve;yaz(d);ses(efekt.secim);ciz();});
-    const onay=renkli('Meyveleri onayla ve krebi katla','kr-dolgu-dugme kr-onay','onay');
-    onay.disabled=d.parcalar.length!==3;
-    bas(onay,()=>{if(d.parcalar.length===3)gec('katla');});
-    govde.append(h('div.kr-meyve-rafi',{},liste),h('div.kr-dolgu-islemleri',{},duzelt,onay));
+    govde.append(h('div.kr-meyve-rafi',{},liste));
+    if(d.parcalar.length===3){mesgul=true;sonra(650,()=>gec('katla'));}
   }
   function katla() {
     const {yuz}=tezgah('tabak');
     const taban=hamur(yuz,poz(d.kat===0?'krep-pismis':'krep-yari',sonDerece(d)),d.kat===0?'':'kr-yarim');
     tabakParcalari(yuz); if(d.kat) yuz.classList.add('kr-ic-dolgu');
-    const sunum=d.kat?'yarim':'acik';
-    const tabagaAl=dugme(d.kat?'Yarım ay krebi tabağa al':'Açık meyveli krebi tabağa al','kr-tabaga-al',
-      karisikTabak(d.parcalar,sonDerece(d),sunum),ikon('ileri'));
-    tabagaAl.dataset.krepSunum=sunum;
-    bas(tabagaAl,()=>{if(mesgul)return;d.sunum=sunum;ses(efekt.yapis);gec('servis');});
-    govde.append(tabagaAl);
-    const kat=dugme(d.kat ? 'Krebi bir daha katla' : 'Krebi ikiye katla','kr-kat',ikon('ileri'));
+    const kat=dugme(d.kat ? 'Krebi bir daha katla' : 'Krebi ikiye katla','kr-kat',ikon('ileri'));kat.dataset.canli='yok'; // canlı katman okun dönüşünü bilmez, basınca yön değişirdi
     kat.classList.toggle('ikinci',!!d.kat); kat.dataset.krepKat=String(d.kat); yuz.append(kat);
-    function kapan() {
-      if(mesgul) return; mesgul=true; kat.remove(); ses(efekt.sayfa);
-      yuz.querySelectorAll('.kr-parca').forEach(el=>el.classList.add('kr-gizlen'));
-      taban.src=krepResmi(poz(d.kat?'kat-iki':'kat-ilk',sonDerece(d))); taban.className='kr-hamur kr-katlanir';
-      sonra(360,()=>{ d.kat++; yaz(d); taban.src=krepResmi(poz(d.kat===1?'krep-yari':'krep-katli',sonDerece(d))); });
-      sonra(730,()=>{if(d.kat===2)gec('servis');else{mesgul=false;ciz();}});
-    }
-    jest(kat,{birak:(p,ilk,tik)=>{if(tik || (d.kat?ilk.x-p.x:p.y-ilk.y)>12)kapan();},klavye:kapan});
+    const kizarma=sonDerece(d);
+    krebiKatla({
+      yuz,taban,kat,parcalar:d.parcalar,kizarma,ikinci:!!d.kat,
+      yari:krepResmi(poz('krep-yari',kizarma)),son:krepResmi(poz('krep-katli',kizarma)),
+      baslat(){
+        if(mesgul||kapali)return false;
+        mesgul=true;ses(efekt.sayfa);return true;
+      },
+      bitir(){
+        if(kapali)return;
+        d.kat++;
+        if(d.kat===2)gec('servis');else{yaz(d);mesgul=false;ciz();}
+      }
+    });
   }
   function servis(bitti: boolean) {
     const sonuc=MEYVELER.find(m=>m[0]===d.meyve)?.[2] || 'cilekli';
@@ -512,21 +570,40 @@ export function krepAc(kok: HTMLElement, ayar: AtolyeAyar) {
       const tamam=renkli('Siparişlere dön','kr-zil kr-tamam','onay');
       tamam.dataset.krepBitti=''; bas(tamam,kapat); govde.append(tamam); return;
     }
-    const zil=dugme('Servis zilini çal','kr-zil kr-servis-zili',img('krep-adim-tabak')); zil.dataset.krepZil=''; govde.append(zil);
-    async function sun() {
+    const zil=dugme('Servis zilini çal','kr-zil kr-servis-zili',servisZili()); zil.dataset.krepZil=''; govde.append(zil);
+    const tepsi=h('img.kr-servis-hedef',{src:servisTepsisi,alt:'',draggable:false});
+    govde.insertBefore(tepsi,tabak);
+    async function sun(_p?:Nokta, sonHareket='') {
       if(mesgul || d.adim!=='servis') return;
-      mesgul=true; let fotograf='krep/'+sonuc;
-      if(ozelCizim) {
-        try { fotograf=await tabakFotografi(d.parcalar,kizarma,d.sunum); }
-        catch { mesgul=false; ses(efekt.hayir); return; }
+      mesgul=true;
+      zil.classList.remove('kr-yakin');
+      const bas=merkez(tabak),son=merkez(tepsi);
+      const tasima=tabak.animate([
+        {transform:sonHareket||'none'},
+        {transform:'translate('+(son.x-bas.x)+'px,'+(son.y-bas.y)+'px) scale(.41)'},
+      ],{duration:zaman(365),easing:'cubic-bezier(.24,.8,.26,1)',fill:'forwards'});
+      let fotograf='krep/'+sonuc;
+      try {
+        const baski=ozelCizim?tabakFotografi(d.parcalar,kizarma,d.sunum):Promise.resolve(fotograf);
+        [fotograf]=await Promise.all([baski,tasima.finished]);
+      } catch {
+        tasima.cancel();
+        mesgul=false;
+        if(!kapali)ses(efekt.hayir);
+        return;
       }
-      if(kapali) return;
-      const tercih=istek&&d.istek!==undefined?{tarifId:'krep' as const,tur:d.istek,meyveler:d.parcalar.map(p=>p.meyve),porsiyon:{kizarma,sunum:d.sunum,parcalar:d.parcalar.map(p=>({...p}))}}:undefined;
+      if(kapali)return;
+      const tercih=istek&&d.istek!==undefined?{tarifId:'krep' as const,tur:d.istek,sepet:d.sepet,meyveler:d.parcalar.map(p=>p.meyve),porsiyon:{kizarma,sunum:d.sunum,parcalar:d.parcalar.map(p=>({...p}))}}:undefined;
       d.servis++; d.adim='son'; yaz(d);
       ayar.teslim(fotograf,krepPuani(),meyvePuani(),puan(kizarma),undefined,tercih);
-      ses(efekt.tink); kapat();
+      ses(efekt.tink);
+      await zil.firstElementChild?.animate([
+        {transform:'rotate(-10deg)'},{transform:'rotate(8deg)'},{transform:'rotate(-4deg)'},{transform:'none'}
+      ],{duration:zaman(240),easing:'ease-out'}).finished.catch(()=>{});
+      if(!kapali)kapat();
     }
-    bas(zil,sun); surukle(tabak,zil,sun,()=>secim(tabak,zil));
+    bas(zil,sun);
+    surukle(tabak,zil,sun,()=>void sun(),tepsi);
   }
   function meyvePuani():1|2|3|undefined{
     if(!istek)return;
@@ -540,12 +617,12 @@ export function krepAc(kok: HTMLElement, ayar: AtolyeAyar) {
   function ciz() {
     govde.replaceChildren(); alan.dataset.krepAdim=d.adim;
     fon.src=krepResmi(d.adim==='karisim' ? 'hazirlik' : d.adim==='servis' || d.adim==='son' ? 'servis-penceresi' : d.adim==='meyve' || d.adim==='katla' ? 'meyve-tezgahi' : 'tezgah'); denetim();
-    if(d.adim==='meyve'||d.adim==='katla'||d.adim==='servis')tekrarDoku();
     switch(d.adim) {
       case 'karisim': karistir(); break; case 'dok': dok(); break; case 'yay': yay(); break; case 'cevir': cevir(); break;
       case 'meyve': meyve(); break; case 'katla': katla(); break;
       case 'servis': servis(false); break; case 'son': servis(true); break;
     }
+    rehber.planla();
   }
   // Devam ettirilen hazırlıkta son meyve veya son katın animasyonu yarıda kapanmış olabilir.
   if(d.adim==='karisim' && d.cirpma===2) d.adim='dok';

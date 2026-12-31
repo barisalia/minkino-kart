@@ -2,7 +2,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
   AD, CIKARTMA_BOYU, DERT_SESI, DONGU, EFEKTLER, ESIK, HASTALAR, HASTA_TUVAL, KAPI, KAYIT_ANAHTARI, KINO_KUTU, KLINIK, KLINIK_DOSYALAR, KOLTUKLAR, OPAK, PANO, PANO_YUVALARI,
-  SIRA_BOYU, SOZLER, SURE, TUVAL, VAKALAR, VAKASI, VAKA_HASTASI, adimAtildi, bekleKaresi, dokunmaKutusu, gelSozu, hastaDurumu, hastaKutusu, hastaninVakasi, odadakiVaka, odaOlcegi, GORUNUR_GENISLIK, iyilestir,
+  SIRA_BOYU, GIZLI_HASTALAR, GORUNEN_HASTALAR, GORUNEN_VAKALAR, GORUNEN_TUM_VAKALAR, MADALYA_KUTU, gizliOyun, levhasi, SOZLER, SURE, TUVAL, VAKALAR, VAKASI, IKINCI_DALGA, VAKA_HASTASI, adimAtildi, bekleKaresi, dokunmaKutusu, gelSozu, hastaDurumu, hastaKutusu, hastaninVakasi, odadakiVaka, odaOlcegi, GORUNUR_GENISLIK, iyilestir,
   kayitOku, kayitYaz, mutluKaresi, panoDolu, secilebilir, sira, vakaKareleri, yuruKaresi, yuruNoktasi, yuruSuresi, type VakaAdi,
 } from '../../doktor/src/klinik/veri';
 import { EN_KUCUK_EKRAN, EN_KUCUK_HEDEF, SAHNE, VAKA_DOSYALAR, sahneOlcegi, type Kutu } from '../../doktor/src/vaka/veri';
@@ -23,6 +23,9 @@ const tum = readFileSync('ekip/senaryo/DOKTOR-K1-PARCALAR.md', 'utf8');
 const brief = tum.slice(tum.indexOf('## Paket Doktor-K1'));
 const icinde = (k: Kutu, d: Kutu = { sol: 0, ust: 0, g: SAHNE.g, y: SAHNE.y }) => k.sol >= d.sol && k.ust >= d.ust && k.sol + k.g <= d.sol + d.g && k.ust + k.y <= d.ust + d.y;
 const hepsi = [...VAKALAR];
+// Arda Öğretmen K1 paketinden sonra gelen konuk (31 Aralık): brief'te yeri, Kino'nun adını söylediği kayıt ve yürüyüş çizimi yok
+const K1_HASTALARI = HASTALAR.filter(h => h !== 'arda');
+const PANO_YUVALARI_SIRASI = [50, 140].flatMap(y => [805, 910, 1025, 1140, 1245].map(x => ({ x, y })));
 
 describe('Paket Doktor-K1: çizim adları, ölçüler ve sayfalar brief\'le birebir', () => {
   it('172 çizim, hepsi bir kez; her ad brief\'te geçer; tuvaller tam', () => {
@@ -42,8 +45,8 @@ describe('Paket Doktor-K1: çizim adları, ölçüler ve sayfalar brief\'le bire
     const adlar = sayfalar.flatMap(m => (m[2].match(/`[^`]+`/g) ?? []).map(s => s.slice(1, -1)));
     expect(adlar.sort()).toEqual([...KLINIK_DOSYALAR].sort());
   });
-  it('yedi hasta, on vaka; boşta döngü 4–6 kare; diziler sıralı ve aynı tuvalde; ikinci dertler kendi kareleriyle', () => {
-    expect(HASTALAR).toHaveLength(7);
+  it('sekiz hasta (sekizincisi Arda Öğretmen), on vaka; boşta döngü 4–6 kare; diziler sıralı ve aynı tuvalde; ikinci dertler kendi kareleriyle', () => {
+    expect(HASTALAR).toHaveLength(8);
     expect(VAKALAR).toHaveLength(10);
     for (const v of VAKALAR) {
       const c = vakaKareleri(v);
@@ -62,15 +65,15 @@ describe('Paket Doktor-K1: çizim adları, ölçüler ve sayfalar brief\'le bire
     for (const ad of ['yildiz', 'pof-1']) { expect(VAKA_DOSYALAR).toContain(ad); expect(tum).toContain('`' + ad + '`'); }
   });
   it('yerleşim sayıları brief\'te yazanlarla aynı', () => {
-    for (const h of HASTALAR) expect(brief, h).toContain(`${AD[h]} (${KOLTUKLAR[h].ayak.x}, ${KOLTUKLAR[h].ayak.y})`);
+    for (const h of K1_HASTALARI) expect(brief, h).toContain(`${AD[h]} (${KOLTUKLAR[h].ayak.x}, ${KOLTUKLAR[h].ayak.y})`);
     expect(brief).toContain(`x ${KAPI.sol}…${KAPI.sol + KAPI.g}, y ${KAPI.ust}…${KAPI.ust + KAPI.y}`);
     expect(brief).toContain(`Eşiği (${ESIK.ayak.x}, ${ESIK.ayak.y})`);
     // Kino B'deki gibi iri: ayakları eşikte, boyu yaklaşık 400 (yönetici, 07:30)
     expect(KINO_KUTU.ust + KINO_KUTU.y).toBe(ESIK.ayak.y); expect(KINO_KUTU.y).toBeGreaterThanOrEqual(400);
     expect(brief).toContain(`x ${PANO.sol}…${PANO.sol + PANO.g}, y ${PANO.ust}…${PANO.ust + PANO.y}`);
-    expect(brief).toContain(`üst sıra y ${PANO_YUVALARI.zipzip.y}, alt sıra y ${PANO_YUVALARI.polly.y}; ikisinde de x ${VAKALAR.slice(0, 5).map(v => PANO_YUVALARI[v].x).join(', ')}`);
+    expect(brief).toContain(`üst sıra y ${PANO_YUVALARI.zipzip.y}, alt sıra y ${PANO_YUVALARI.lokum.y}; ikisinde de x ${GORUNEN_VAKALAR.slice(0, 5).map(v => PANO_YUVALARI[v].x).join(', ')}`);
     expect(tum).toContain('Seçilen ekran B');
-    for (let i = 0; i < 5; i++) expect(PANO_YUVALARI[VAKALAR[i + 5]].x).toBe(PANO_YUVALARI[VAKALAR[i]].x);
+    for (let i = 0; i < 4; i++) expect(PANO_YUVALARI[GORUNEN_VAKALAR[i + 5]].x).toBe(PANO_YUVALARI[GORUNEN_VAKALAR[i]].x);
     expect(brief).toContain('%82'); expect(KOLTUKLAR.mino.olcek).toBe(0.82); expect(brief).toContain('%90'); expect(KOLTUKLAR.zipzip.olcek).toBe(0.9);
     expect(brief).toContain(`kodda ${CIKARTMA_BOYU} boyda`);
   });
@@ -88,7 +91,9 @@ describe('Paket Doktor-K1: çizim adları, ölçüler ve sayfalar brief\'le bire
     expect(PANO.ust + PANO.y).toBeLessThanOrEqual(KAPI.ust + 50); // açık kapının üstü panonun arkasında (Astra 07:33) expect(KINO_KUTU.sol + KINO_KUTU.g / 2).toBeGreaterThan(KAPI.sol); expect(KINO_KUTU.sol + KINO_KUTU.g / 2).toBeLessThan(ESIK.ayak.x);
     expect(ESIK.ayak.x).toBeGreaterThan(KAPI.sol); expect(ESIK.ayak.x).toBeLessThan(KAPI.sol + KAPI.g); expect(ESIK.ayak.y).toBe(KAPI.ust + KAPI.y);
     // dokunma kutuları birbirini çok örtmez (yan yana ya da önlü arkalı iki hasta yanlış seçilmez): kesişim küçük kutunun %25'inden az
+    // (Arda arkada, gizli Pamuk'un boş yerinde)
     for (let i = 0; i < HASTALAR.length; i++) for (let j = i + 1; j < HASTALAR.length; j++) {
+      if (HASTALAR[i] === 'pamuk' && HASTALAR[j] === 'arda') continue;
       const a = dokunmaKutusu(KOLTUKLAR[HASTALAR[i]]), b = dokunmaKutusu(KOLTUKLAR[HASTALAR[j]]);
       const g = Math.max(0, Math.min(a.sol + a.g, b.sol + b.g) - Math.max(a.sol, b.sol)), y = Math.max(0, Math.min(a.ust + a.y, b.ust + b.y) - Math.max(a.ust, b.ust));
       // yakın kadrajda (Astra 07:33) minderler sık: öndeki üstte dokunuşu alır, arkadakinin başı açıkta kalır
@@ -134,7 +139,25 @@ describe('sıra, durum ve kayıt', () => {
     const t = odaOlcegi(844, 390);
     expect(t.s).toBeCloseTo(390 / 1152, 5); expect(t.sol).toBeGreaterThanOrEqual(0);
   });
-  it('pano: on vakanın hepsi iyileşince dolar', () => {
+  it('gizli hasta: Pamuk hiçbir listede yok; pano onsuz dolar, adresi odaya döner; çizimi ve eski kaydı durur', () => {
+    expect(GIZLI_HASTALAR).toEqual(['pamuk']);
+    expect(GORUNEN_HASTALAR).toEqual(['zipzip', 'mino', 'bulut', 'mila', 'polly', 'lokum', 'arda']);
+    expect(GORUNEN_VAKALAR).toHaveLength(9); expect(GORUNEN_TUM_VAKALAR).toHaveLength(16);
+    expect(GORUNEN_TUM_VAKALAR.filter(v => VAKA_HASTASI[v] === 'pamuk')).toEqual([]);
+    expect(panoDolu(GORUNEN_VAKALAR, GORUNEN_VAKALAR)).toBe(true);
+    expect(gizliOyun('hapsu')).toBe(true); expect(gizliOyun('kontrol')).toBe(true);
+    for (const o of ['klinik', 'vaka', 'kanat', 'yok', null]) expect(gizliOyun(o), String(o)).toBe(false);
+    expect(kayitOku(JSON.stringify({ iyilesen: ['zipzip', 'pamuk'] })).iyilesen).toEqual(['zipzip', 'pamuk']);
+  });
+  it('panoda delik yok: görünen çıkartmalar art arda dizilir; onuncu yuvayı madalya örter', () => {
+    const yuvalar = [...PANO_YUVALARI_SIRASI];
+    for (const l of [1, 2] as const) GORUNEN_TUM_VAKALAR.filter(v => levhasi(v) === l).forEach((v, i) => expect(PANO_YUVALARI[v], v).toEqual(yuvalar[i]));
+    // madalyanın yuvarlağı 130'luk çizimin üst 92 pikseli; ortası onuncu yuvanın ortasında
+    const son = yuvalar[9];
+    expect(Math.abs(MADALYA_KUTU.sol + MADALYA_KUTU.g / 2 - son.x)).toBeLessThanOrEqual(3);
+    expect(Math.abs(MADALYA_KUTU.ust + 49 - son.y)).toBeLessThanOrEqual(3);
+  });
+  it('pano: görünen dokuz vakanın hepsi iyileşince dolar', () => {
     expect(panoDolu(hepsi, hepsi.slice(0, 9))).toBe(false);
     expect(panoDolu(hepsi, [...hepsi].reverse())).toBe(true);
     // çizimi gelmemiş vaka varken pano dolmaz (tek çıkartmayla kutlama olmaz)
@@ -159,6 +182,14 @@ describe('hareket', () => {
       const d = DONGU[h];
       expect(new Set(d.kareler)).toEqual(new Set([0, 1, 2, 3, 4]));
       expect(d.kareler).toContain(d.vurgu);
+      const sureler = d.bitis.map((t, i) => t - (d.bitis[i - 1] ?? 0));
+      expect(Math.min(...sureler)).toBeGreaterThanOrEqual(84);
+      expect(sureler[0]).toBeGreaterThan(sureler[d.kareler.indexOf(d.vurgu)]);
+      const bas = 3 * d.toplam - HASTALAR.indexOf(h) * 370;
+      d.bitis.forEach((t, i) => {
+        expect(bekleKaresi(h, bas + t - 1)).toBe(d.kareler[i]);
+        expect(bekleKaresi(h, bas + t)).toBe(d.kareler[(i + 1) % d.kareler.length]);
+      });
       expect(d.ms).toBeGreaterThanOrEqual(150); expect(d.ms).toBeLessThanOrEqual(260);
       const goruldu = new Set<number>();
       for (let an = 0; an < 4000; an += 20) { const k = bekleKaresi(h, an); expect(k).toBeGreaterThanOrEqual(0); expect(k).toBeLessThan(KLINIK.hasta[h].bekle.length); goruldu.add(k); }
@@ -191,12 +222,16 @@ describe('vakalar ve sesler', () => {
   it('her vakanın oyunu giriş yolunda var ve bitince sözleşmesiyle başlar', () => {
     const giris = readFileSync('doktor/src/giris.ts', 'utf8');
     const iskelet = readFileSync('doktor/src/vaka-kit/iskelet.ts', 'utf8');
-    expect(Object.values(VAKASI).sort()).toEqual(['ates', 'bocek', 'boya', 'cingirak', 'disler', 'hapsu', 'kanat', 'karin', 'kuzu', 'vaka']);
-    for (const v of [...Object.values(VAKASI), 'klinik']) expect(giris.includes(`p.get('oyun') === '${v}'`) || giris.includes(`oyun === '${v}'`), v).toBe(true);
-    const klasor: Record<string, string> = { vaka: 'vaka', disler: 'vaka-dis', ates: 'vaka-ates', boya: 'vaka-boya', hapsu: 'vaka-hapsu', kanat: 'vaka-kanat', karin: 'vaka-karin', bocek: 'vaka-bocek', kuzu: 'vaka-kuzu', cingirak: 'vaka-cingirak' };
-    for (const v of Object.values(VAKASI)) {
+    // ilk dalga zorunlu; ikinci dalga (IKINCI_DALGA) vakası klasörü gelince aynı denetime girer
+    const ilk = VAKALAR.map(v => VAKASI[v]), ikinci = IKINCI_DALGA.map(v => VAKASI[v]);
+    expect([...ilk].sort()).toEqual(['ates', 'bocek', 'boya', 'cingirak', 'disler', 'hapsu', 'kanat', 'karin', 'kuzu', 'vaka']);
+    expect(ikinci).toEqual(['hickirik', 'usume', 'sakiz', 'kontrol', 'bal', 'polen', 'arda', 'polly']);
+    const varOlan = [...ilk, ...ikinci.filter(v => existsSync(`doktor/src/vaka-${v}/sahne.ts`))];
+    for (const v of [...varOlan, 'klinik']) expect(giris.includes(`p.get('oyun') === '${v}'`) || giris.includes(`oyun === '${v}'`), v).toBe(true);
+    const klasor: Record<string, string> = { vaka: 'vaka', disler: 'vaka-dis', ates: 'vaka-ates', boya: 'vaka-boya', hapsu: 'vaka-hapsu', kanat: 'vaka-kanat', karin: 'vaka-karin', bocek: 'vaka-bocek', kuzu: 'vaka-kuzu', cingirak: 'vaka-cingirak', hickirik: 'vaka-hickirik', usume: 'vaka-usume', sakiz: 'vaka-sakiz', kontrol: 'vaka-kontrol', bal: 'vaka-bal', polen: 'vaka-polen', arda: 'vaka-arda', polly: 'vaka-polly' };
+    for (const v of varOlan) {
       const k = readFileSync(`doktor/src/${klasor[v]}/sahne.ts`, 'utf8');
-      expect(k, v).toMatch(/export function baslat\(kok: HTMLElement, yas: Yas, secenek: \{ bitince\?: \(\) => void \} = \{\}\)/);
+      expect(k, v).toMatch(/export function baslat\(kok: HTMLElement, yas: Yas, secenek: \{ bitince\?: \(\) => void(; kontrol\?: boolean)?(; onyukle\?: boolean)? \} = \{\}\)/);   // kontrol: kontrol ziyareti (klinik/kontrol.ts); onyukle: oda önyüklemesi (vaka-kit/onyukle.ts)
       expect(k, v).toMatch(/export const eksikCizimler/);
       // geri düğmesi (bekleme odası onu yakalar): vakanın kendisinde ya da iskelette
       expect(k.includes('vk-geri') || (k.includes('vakaBaslat(') && iskelet.includes('vk-geri')), v).toBe(true);
@@ -204,9 +239,10 @@ describe('vakalar ve sesler', () => {
     expect(iskelet).toContain('secenek.bitince?.()');
     for (const v of VAKALAR) expect(HASTALAR).toContain(VAKA_HASTASI[v]);
   });
-  it('Kino\'nun on iki sözü ve sekiz efekt kayıtlı; dert efektleri vakaların klasörlerinde', () => {
-    expect(Object.keys(SOZLER)).toHaveLength(12);
-    for (const h of HASTALAR) expect(SOZLER).toHaveProperty(gelSozu(h));
+  it('Kino\'nun otuz sekiz sözü (dördü ipucu, biri ilk oynayışın yönü, üçü büyük anın, yedisi sıradakinin önerisi, yedisi dünkü sözün hastası, dördü iyileşti ve karşılama çeşidi) ve sekiz efekt kayıtlı; dert efektleri vakaların klasörlerinde', () => {
+    expect(Object.keys(SOZLER)).toHaveLength(40);
+    for (const ad of ['kl-ilk', 'kl-oda-ipucu', 'kl-ipucu-1', 'kl-ipucu-2', 'kl-ipucu-3']) expect(SOZLER, ad).toHaveProperty(ad);
+    for (const h of K1_HASTALARI) expect(SOZLER).toHaveProperty(gelSozu(h));
     for (const ad of [...Object.keys(SOZLER), ...EFEKTLER]) expect(existsSync(`assets/doktor/klinik/ses/${ad}.mp3`), ad).toBe(true);
     const klasorler = readdirSync('assets/doktor', { withFileTypes: true }).filter(d => d.isDirectory() && existsSync(`assets/doktor/${d.name}/ses`));
     const butun = klasorler.flatMap(d => readdirSync(`assets/doktor/${d.name}/ses`));
@@ -215,5 +251,33 @@ describe('vakalar ve sesler', () => {
     const baska = klasorler.filter(d => d.name !== 'klinik').flatMap(d => readdirSync(`assets/doktor/${d.name}/ses`));
     for (const ad of [...Object.keys(SOZLER), ...EFEKTLER]) expect(baska, ad).not.toContain(ad + '.mp3');
     expect(readFileSync('doktor/src/ses.ts', 'utf8')).toContain('assets/doktor/klinik/ses/');
+  });
+});
+
+describe('ilk oynayış', () => {
+  it('hiç iyileşen yokken sırada tek hasta (Zıpzıp, Dikenli Pati); sonra iki', async () => {
+    const v = await import('../../doktor/src/klinik/veri');
+    expect(v.siraBoyu(0)).toBe(1); expect(v.siraBoyu(1)).toBe(v.SIRA_BOYU);
+    expect(v.sira([...v.VAKALAR], [], [...v.VAKALAR], v.siraBoyu(0))).toEqual(['zipzip']);
+    expect(v.hastaDurumu('mino', [...v.VAKALAR], [], [...v.VAKALAR], v.siraBoyu(0))).toBe('bekliyor');
+    expect(v.sira([...v.VAKALAR], ['zipzip'], [...v.VAKALAR], v.siraBoyu(1))).toHaveLength(2);
+  });
+});
+
+describe('yeni minderler (klinik-fon-2)', () => {
+  it('sağ grup sahnede ve iPad görünen eninde; dokunma kutuları 64 pt; yeni minderler birbirine ve Lokum\'unkine değmez', async () => {
+    const v = await import('../../doktor/src/klinik/veri');
+    const s = sahneOlcegi(EN_KUCUK_EKRAN.g, EN_KUCUK_EKRAN.y).s;
+    for (const h of v.HASTALAR) {
+      const d = v.dokunmaKutusu(v.KOLTUKLAR_2[h]);
+      expect(Math.min(d.g, d.y) * s, h).toBeGreaterThanOrEqual(EN_KUCUK_HEDEF);
+    }
+    const m = (h: 'polly' | 'mila' | 'pamuk') => v.MINDERLER_2[h];
+    const minderler = [m('polly'), m('mila'), m('pamuk'), { x: 1007, y: 1075, rx: 202, ry: 45 }];
+    for (const k of minderler.slice(0, 3)) { expect(k.x - k.rx).toBeGreaterThanOrEqual(190); expect(k.x + k.rx).toBeLessThanOrEqual(1858); }
+    for (let i = 0; i < 3; i++) for (let j = i + 1; j < minderler.length; j++) {
+      const a = minderler[i], b = minderler[j];
+      expect(Math.hypot((a.x - b.x) / (a.rx + b.rx), (a.y - b.y) / (a.ry + b.ry)), `${i}/${j}`).toBeGreaterThan(1);
+    }
   });
 });

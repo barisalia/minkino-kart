@@ -1,19 +1,21 @@
 /**
- * Google Play Aileler politikası / Teacher Approved bekçileri (kaynak taraması + saf mantık):
- * - Satın alma ekranı (abonelikEkrani) yalnız ebeveyn kapısının arkasından açılır; kilitli içerik önce çocuğa kilit anı.
- * - Dış bağlantılar (http, mailto, mağaza) yalnız kapının arkasındaki ekranlarda (abonelik ekranı, Ebeveyn Köşesi).
+ * Aile bekçileri (kaynak taraması + saf mantık). Barış'ın 24 Aralık 2026 kararı: soru soran kapı yok, tek dokunuş.
+ * - Hiçbir yerde ebeveyn sorusu yok; "Anne Baba" düğmesi ve kilitli kart doğrudan Premium sayfasını açar.
+ * - Yalnız iki küçük çocuk freni var, ikisi de sorusuz: Uyku odasından çıkış ve resim paylaşma, iki saniye basılı tutulur.
+ * - Satış dürüst: geri sayım ve baskı sözü yok; fiyat, dönem, iptal, gizlilik, koşullar ve geri yükleme sayfada.
+ * - Dış bağlantılar yalnız Premium ve Anne Baba sayfalarında.
  * - Reklam / analitik SDK'sı yok; tek satın alma SDK'sı RevenueCat; ses kaydı yok.
- * - Kilit anının cümlesi kısa, seslendirme listesinde; art arda dokunuşta tekrarlanmaz.
  */
 import { describe, expect, it } from 'vitest';
 import paket from '../../package.json';
 import metinler from '../../content/metinler.json';
 import { tumCumleler } from '../../src/audio/cumleler';
-import { KILIT_SES_ARALIGI, kilitSesiSoylensinMi } from '../../src/abonelik/kilit-ani';
+import { DOKUNUS_KORUMASI_MS, KILIT_SES_ARALIGI, kilitSesiSoylensinMi } from '../../src/abonelik/koruma';
+import { BASILI_TUT_MS } from '../../src/ui/basili-tut';
 
 /** Uygulamaya giren kaynaklar (orman, ses-testi, sunucu uygulama derlemesinde yok) */
 const KAYNAK = import.meta.glob<string>(
-  ['../../{src,uygulama,kartlar,pazar,canlan,macera,film,pasta,dedektif}/**/*.ts', '!../../**/*.d.ts'],
+  ['../../{src,uygulama,kartlar,pazar,canlan,macera,film,pasta,dedektif,alfabe,matematik,ingilizce,doktor,deney,giysin}/**/*.ts', '!../../**/*.d.ts'],
   { eager: true, query: '?raw', import: 'default' },
 );
 const dosyalar = Object.entries(KAYNAK).map(([yol, metin]) => ({ yol: yol.replace('../../', ''), metin }));
@@ -21,63 +23,63 @@ const dosya = (yol: string) => dosyalar.find((d) => d.yol === yol)!.metin;
 /** Sitenin gizlilik ve şartlar sayfaları (mağaza kayıtlarında bağlantısı var) */
 const SAYFA = import.meta.glob<string>(['../../gizlilik/index.html', '../../sartlar/index.html'], { eager: true, query: '?raw', import: 'default' });
 
-describe('satın alma ekranı ebeveyn kapısının arkasında', () => {
-  it('abonelikEkrani yalnız kapı geçildikten sonra çağrılır (kilitliIcerik, Ebeveyn Köşesi, Kartlar ebeveyn ekranı)', () => {
+describe('tek dokunuş: soru yok', () => {
+  it('hiçbir kaynakta ebeveyn kapısı ya da kilit anı ekranı kalmadı', () => {
+    for (const d of dosyalar) expect(d.metin, d.yol).not.toMatch(/ebeveynKapisi|ebeveyn-kapisi|kapi-soru|kilitAniAc|kilit-ani'/);
+    expect(dosyalar.map((d) => d.yol)).not.toContain('src/ui/ebeveyn-kapisi.ts');
+    expect(dosyalar.map((d) => d.yol)).not.toContain('src/abonelik/kilit-ani.ts');
+  });
+
+  it('Premium sayfası yalnız ortak yollardan açılır (kilitliIcerik, anneBabaAc, Anne Baba sayfaları)', () => {
     const cagiranlar = dosyalar.filter((d) => /abonelikEkrani\(/.test(d.metin.replace('export function abonelikEkrani(', ''))).map((d) => d.yol);
     expect(cagiranlar.sort()).toEqual(['src/abonelik/ekran.ts', 'src/screens/ebeveyn.ts', 'uygulama/src/ekranlar.ts']);
-    // kilitliIcerik: önce kilit anı, sonra kapı, en son abonelik
-    const ekran = dosya('src/abonelik/ekran.ts');
-    const govde = ekran.slice(ekran.indexOf('export async function kilitliIcerik'), ekran.indexOf('export function abonelikEkrani'));
-    const [ani, kapi, abone] = ['kilitAniAc(', 'ebeveynKapisiAc(', 'abonelikEkrani('].map((s) => govde.indexOf(s));
-    expect(ani).toBeGreaterThan(0);
-    expect(kapi).toBeGreaterThan(ani);
-    expect(abone).toBeGreaterThan(kapi);
-    // Ebeveyn Köşesi (abonelik düğmesi) menüden yalnız kapıyla açılır
-    const menu = dosya('uygulama/src/ekranlar.ts');
-    expect(menu).toMatch(/if \(await ebeveynKapisiAc\(app\.kok\)\) app\.git\('ayarlar'\)/);
+    expect(dosya('uygulama/src/yatay-menu.ts')).toMatch(/anneBabaDugmesi\(\(\) => void anneBabaAc\(/);
   });
 
   it('kilitli içeriğe giden yollar kilitliIcerik / erisimVarMi üzerinden', () => {
     const cagiranlar = dosyalar.filter((d) => /kilitliIcerik\(/.test(d.metin) && d.yol !== 'src/abonelik/ekran.ts').map((d) => d.yol);
-    expect(cagiranlar.sort()).toEqual(['src/abonelik/kilit.ts', 'uygulama/src/ekranlar.ts']);
+    expect(cagiranlar.sort()).toEqual(['deney/src/giris.ts', 'deney/src/maceralar/main.ts', 'doktor/src/giris.ts', 'src/abonelik/kilit.ts', 'src/screens/temalar.ts']);
   });
 });
 
-describe('dış bağlantılar ebeveyn kapısının arkasında', () => {
-  it('http(s), mailto ve mağaza bağlantıları yalnız abonelik ekranı ve Ebeveyn Köşesi kodunda', () => {
+describe('dış bağlantılar', () => {
+  it('http(s), mailto ve mağaza bağlantıları yalnız Premium ve Anne Baba sayfalarının kodunda', () => {
     const baglantili = dosyalar
       .filter((d) => d.yol !== 'src/kabuk/ayar.ts')
       .filter((d) => /href:\s*[`'"](https?:|mailto:)|GIZLILIK_ADRESI|SARTLAR_ADRESI|ABONELIK_YONETIM|ILETISIM_EPOSTA|window\.open\(/.test(d.metin))
       .map((d) => d.yol);
     expect(baglantili.sort()).toEqual(['src/abonelik/ekran.ts', 'uygulama/src/ekranlar.ts']);
-    // ana menünün kendisinde dış bağlantı yok (hepsi ayarlarEkrani = Ebeveyn Köşesi içinde)
-    const menu = dosya('uygulama/src/ekranlar.ts');
-    const menuGovde = menu.slice(menu.indexOf('export function menuEkrani'), menu.indexOf('export function ayarlarEkrani'));
+    // ana menünün kendisinde dış bağlantı yok (hepsi ayarlarEkrani = Anne Baba sayfası içinde)
+    const menuGovde = dosya('uygulama/src/yatay-menu.ts');
     expect(menuGovde).not.toMatch(/GIZLILIK_ADRESI|SARTLAR_ADRESI|ABONELIK_YONETIM|ILETISIM_EPOSTA|mailto:|https?:\/\//);
   });
 });
 
-describe('paylaşım (sistem paylaşım penceresi) ebeveyn kapısının arkasında', () => {
-  it('navigator.share yalnız kartPaylas içinde; kartPaylas yalnız kapı geçildikten sonra çağrılır', () => {
+describe('iki küçük çocuk freni: iki saniye basılı tutma, sorusuz', () => {
+  it('navigator.share yalnız kartPaylas içinde; kartPaylas yalnız basılı tutulan düğmeden çağrılır', () => {
+    expect(BASILI_TUT_MS).toBe(2000);
     const paylasan = dosyalar.filter((d) => /\.share\(|\.canShare\b/.test(d.metin)).map((d) => d.yol);
     expect(paylasan).toEqual(['canlan/src/kart.ts']);
     const cagiranlar = dosyalar.filter((d) => /kartPaylas\(/.test(d.metin.replace('export async function kartPaylas(', ''))).map((d) => d.yol);
     expect(cagiranlar).toEqual(['canlan/src/ekranlar.ts']);
-    // Kartım düğmesi: önce ebeveyn kapısı, sonra paylaşım
     const ekran = dosya('canlan/src/ekranlar.ts');
-    const govde = ekran.slice(ekran.indexOf("yuvarlakDugme(IKON.paylas, 'Kartım'"), ekran.indexOf("}, 'kucuk cc-kart')"));
-    const [kapi, paylas] = ['if (!(await ebeveynKapisiAc(app.kok))) return;', 'kartPaylas('].map((s) => govde.indexOf(s));
-    expect(kapi).toBeGreaterThan(0);
-    expect(paylas).toBeGreaterThan(kapi);
+    const bas = ekran.indexOf('const kart = basiliTutDugmesi(');
+    expect(bas).toBeGreaterThan(0);
+    expect(ekran.indexOf('kartPaylas(', bas)).toBeGreaterThan(bas);
+    expect(ekran.slice(0, bas)).not.toMatch(/kartPaylas\(/);
+  });
+  it('basılı tutma yalnız Uyku odasından çıkışta ve paylaşmada', () => {
+    const kullanan = dosyalar.filter((d) => /basiliTutDugmesi\(/.test(d.metin) && d.yol !== 'src/ui/basili-tut.ts').map((d) => d.yol);
+    expect(kullanan.sort()).toEqual(['canlan/src/ekranlar.ts', 'uygulama/src/uyku.ts']);
   });
   it('gizlilik politikası Kartım\'ı anlatır (TR + EN); gizlilik ve şartlarda kişisel ad yok, iletişim minkinokids', () => {
     const gizlilik = SAYFA['../../gizlilik/index.html'];
     const sartlar = SAYFA['../../sartlar/index.html'];
     expect(gizlilik).toContain('<h2>Çiz Canlansın: "Kartım"</h2>');
-    expect(gizlilik).toContain('<h2>Draw &amp; Come Alive: "My Card"</h2>');
+    expect(gizlilik).toContain('<h2>Draw It to Life: "My Card"</h2>');
     for (const s of [gizlilik, sartlar]) {
       expect(s.toLowerCase()).not.toContain('barisalidogan');
-      expect(s).toContain('minkinokids@gmail.com');
+      expect(s).toContain('info@minkinokids.com');
     }
   });
 });
@@ -95,10 +97,10 @@ describe('reklam, analitik, üçüncü taraf SDK yok', () => {
   });
 });
 
-describe('kilit anı (çocuğa "Bunu anne-babanla açabilirsin")', () => {
+describe('kilitli kart ("Bunu anne babanla açabilirsin")', () => {
   it('cümle kısa ve seslendirme listesinde (CI seslendirir)', () => {
     const c = metinler.kilit_cocuk;
-    expect(c).toBe('Bunu anne-babanla açabilirsin.');
+    expect(c).toBe('Bunu anne babanla açabilirsin.');
     expect(c.length).toBeLessThanOrEqual(30);
     expect(tumCumleler()).toContain(c);
   });
@@ -109,9 +111,21 @@ describe('kilit anı (çocuğa "Bunu anne-babanla açabilirsin")', () => {
     expect(kilitSesiSoylensinMi(1000 + KILIT_SES_ARALIGI, 1000)).toBe(true);
   });
 
-  it('kilit anında geri sayım, satın alma, fiyat sözü yok', () => {
-    // yorumlar ve import satırları hariç (./abonelik.css stil dosyası)
-    const kod = dosya('src/abonelik/kilit-ani.ts').replace(/\/\*[\s\S]*?\*\/|\/\/.*$|^import .*$/gm, '');
-    expect(kod).not.toMatch(/setInterval|abone|premium|satın|fiyat|ücretsiz|deneme/i);
+  it('çift dokunuşun ikincisi yeni açılan sayfaya geçmez', () => {
+    expect(DOKUNUS_KORUMASI_MS).toBeGreaterThanOrEqual(500);
+    for (const y of ['src/abonelik/ekran.ts', 'src/abonelik/kutlama.ts']) expect(dosya(y), y).toContain('dokunusKorumasi(el)');
+  });
+});
+
+describe('Premium sayfası dürüst', () => {
+  const kod = dosya('src/abonelik/ekran.ts').replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '');
+  it('geri sayım ve baskı sözü yok', () => {
+    expect(kod).not.toMatch(/setInterval|kaçırma|son fırsat|acele|hemen al/i);
+  });
+  it('mağazanın istediği bilgiler sayfada: iptal, geri yükleme, gizlilik, koşullar', () => {
+    for (const x of ['iptal edebilirsin', 'Satın alımları geri yükle', 'GIZLILIK_ADRESI', 'SARTLAR_ADRESI', 'YENILEME_METNI']) expect(kod, x).toContain(x);
+  });
+  it('fiyatlar değişmedi', () => {
+    expect(dosyalar.some((d) => d.yol.startsWith('src/abonelik/') && d.metin.includes('239,99') && d.metin.includes('1.799,99') && d.metin.includes('799,99') && d.metin.includes('5.999,99'))).toBe(true);
   });
 });

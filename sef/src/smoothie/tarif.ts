@@ -53,7 +53,8 @@ export function smoothieOku(veri:Partial<SmoothieKaydi>|undefined){
   if(sonuc.evre==='dok'){
     sonuc.bardak=yuzde(veri.bardak);
     if(veri.evre==='servis'&&sonuc.bardak>=35)sonuc.evre='servis';
-    if(sonuc.evre==='servis'&&typeof veri.buzlu==='boolean')sonuc.buzlu=veri.buzlu;
+    // Servisten aynı bardağı tamamlamaya dönünce buz tercihi de geri gelir.
+    if(sonuc.bardak>=35&&typeof veri.buzlu==='boolean')sonuc.buzlu=veri.buzlu;
   }
   return sonuc;
 }

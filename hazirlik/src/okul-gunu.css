@@ -6,11 +6,16 @@
 .boyun-kolyesi img{height:100%;width:16.6%;object-fit:contain}
 .boyun-kolyesi img:nth-child(3),.boyun-kolyesi img:nth-child(4){translate:0 45%}
 .boyun-kolyesi img:nth-child(2),.boyun-kolyesi img:nth-child(5){translate:0 25%}
-.okul-balon{display:flex;gap:4%;align-items:center;justify-content:center;width:100%;height:100%;padding:8% 10%;background:#fffaf0;border:2.5px solid #181619;border-radius:42% 42% 42% 42% / 50%;box-shadow:0 3px 0 #18161933}
-.okul-balon i{flex:1;height:100%;display:grid;min-width:0}
-.okul-balon img{width:100%;height:100%;object-fit:contain}
+/* Balon ve kartın gövdesi çizimdir; içindekiler çizimin boş yüzüne oturur. */
+.okul-balon,.okul-kart{position:relative;display:block;width:min(100cqw,163.6cqh);aspect-ratio:720/440;pointer-events:none}
+.okul-kart{width:min(100cqw,127.3cqh);aspect-ratio:560/440}
+.okul-balon-zemin{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}
+.okul-balon>span{position:absolute;left:7%;right:7%;top:9%;height:64%;display:flex;gap:3%;align-items:center;justify-content:center}
+.okul-balon i{flex:0 1 32%;height:100%;display:grid;min-width:0;grid-template:minmax(0,1fr)/minmax(0,1fr)}
+.okul-balon img{min-width:0;min-height:0}.okul-balon i img{width:100%;height:100%;object-fit:contain}
 .okul-balon i.verildi{opacity:.28}
-.piece.tamam .okul-balon{background:#d9f2df}
+.okul-kart>span{position:absolute;inset:12% 13% 14% 11%;display:grid;place-items:center;grid-template:minmax(0,1fr)/minmax(0,1fr)}
+.okul-kart>span>*{width:100%;height:100%;object-fit:contain}
 .okul-tabak{position:relative;display:block;width:100%;height:100%}
 .okul-tabak>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .okul-tabak>span{position:absolute;left:14%;right:14%;bottom:34%;height:95%;display:flex;justify-content:center;align-items:flex-end;gap:2%}
@@ -22,17 +27,12 @@
 .piece.caldi>img{animation:okul-cal .36s ease-out;transform-origin:50% 85%}
 .piece.dans.d0 img{animation:okul-dans-a .4s ease-out}
 .piece.dans.d1 img{animation:okul-dans-b .4s ease-out}
-.okul-ip{position:relative;display:block;width:100%;height:100%}
-.okul-ip svg{position:absolute;inset:0;width:100%;height:100%}
+.piece:has(>.okul-ip){container-type:size}
+.okul-ip{position:relative;display:block;width:min(100cqw,214.3cqh);aspect-ratio:900/420}
+.okul-ip>.okul-ip-cizim{position:absolute;inset:0;width:100%;height:100%}
 .okul-ip i{position:absolute;width:19%;aspect-ratio:1;translate:-50% -50%;display:grid}
 .okul-ip i img{width:100%;height:100%;object-fit:contain}
 .okul-ip i.yeni{animation:okul-kon .34s ease-out}
-.okul-kap{position:relative;display:block;width:100%;height:100%}
-.okul-kap>img,.okul-kap>svg{position:absolute;left:0;bottom:0;width:100%;height:62%;object-fit:contain}
-.okul-kap-ornek{position:absolute;left:36%;top:0;width:28%;height:34%;padding:3%;background:#fffaf0;border:2.5px solid #181619;border-radius:22%;display:grid}
-.okul-kap-ornek img{width:100%;height:100%;object-fit:contain}
-.okul-kap-ici{position:absolute;left:14%;right:14%;bottom:24%;height:44%;display:flex;justify-content:center;align-items:flex-end}
-.okul-kap-ici img{height:100%;width:34%;object-fit:contain;margin-inline:-3%}
 .okul-resim{display:block;height:100%;aspect-ratio:1.5;max-width:100%;padding:3%;background:#fffaf0;border:2.5px solid #181619;rotate:-3deg}
 .okul-resim img{width:100%;height:100%;object-fit:cover}
 @keyframes okul-sevin{0%,100%{translate:0 0;rotate:0deg}25%{translate:0 -7%;rotate:-4deg}55%{translate:0 0;rotate:3deg}75%{translate:0 -3%}}
@@ -42,12 +42,8 @@
 @keyframes okul-dans-a{0%,100%{rotate:0deg}50%{rotate:-5deg;translate:0 -3%}}
 @keyframes okul-dans-b{0%,100%{rotate:0deg}50%{rotate:5deg;translate:0 -3%}}
 @media(prefers-reduced-motion:reduce){.piece.kondu,.piece.buyudu>img,.piece.caldi>img,.piece.dans img,.okul-kisi.sevindi .okul-arkadas,.okul-ip i.yeni{animation:none}}
-.okul-ritim{display:flex;gap:5%;width:100%;height:100%;padding:6% 7%;background:#fffaf0;border:2.5px solid #181619;border-radius:999px}
-.okul-ritim i{flex:1;min-width:0;display:grid;border:2.5px dashed #b9a48c;border-radius:50%}
-.okul-ritim i.tamam{border:0}
-.okul-ritim img{width:100%;height:100%;object-fit:contain}
+.piece.okul-ritim{container-type:size}.okul-ritim .okul-balon img{pointer-events:none}.okul-vurus-yeri{opacity:.4;scale:.8}
 .piece.sallan{animation:okul-sallan .4s ease-out}
-.okul-dinle{background:#fff0ca!important}.okul-dinle img{width:70%;height:70%;object-fit:contain}
 @keyframes okul-sallan{0%,100%{translate:0 0}25%{translate:-4% 0}75%{translate:4% 0}}
 
 .kolye-albumu{width:min(82vw,620px,99vh);border:2px solid #2d2420;border-radius:22px;background:#fff0d0;padding:3%}
@@ -57,7 +53,7 @@
 .kolye-album-dizi i{position:absolute;translate:-50% -50%;width:19%;aspect-ratio:1}
 .kolye-albumu img{width:100%;height:100%;object-fit:contain}
 .kolye-kime{position:absolute;right:2%;top:11%;width:19%;height:28%}
-.kolye-album-arac{display:flex;justify-content:flex-end;gap:16px}.kolye-album-arac button{width:64px;height:50px}
+.kolye-album-arac{display:flex;justify-content:flex-end;gap:16px}.kolye-album-arac button{width:64px;height:64px}
 
 .ayna-tepsisi{position:relative;display:block;width:100%;height:100%}.ayna-tepsisi>img{width:100%;height:100%;object-fit:fill}
 .ayna-tepsisi>span{position:absolute;inset:18% 14%;display:flex;align-items:center;justify-content:center}.ayna-tepsisi i{width:30%;height:75%}.ayna-tepsisi i img{width:100%;height:100%;object-fit:contain}.ayna-tepsisi .karsisinda{scale:1.16}

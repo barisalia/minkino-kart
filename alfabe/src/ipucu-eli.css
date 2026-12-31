@@ -1,0 +1,4 @@
+/* Bekleyen el: parmak ucu çizimin %42, %13,5'inde; dönerken ve basarken o nokta yerinde kalır. */
+.ipucu-eli{position:fixed;left:0;top:0;width:clamp(56px,7.4vw,104px);z-index:900;pointer-events:none;user-select:none;transform-origin:42% 13.5%}
+.ipucu-eli[hidden]{display:none}
+.ipucu-eli.ustten{rotate:180deg}

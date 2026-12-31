@@ -5,8 +5,19 @@
   background-size: cover;
   background-position: center 66%;
 }
-.sayfa-bakim:has(.ortam-ev) { background-image: url('../assets/pati-yeni/ortam/ev-cel.webp'); }
-.sayfa-bakim:has(.ortam-bahce) { background-image: url('../assets/pati-yeni/ortam/bahce-cel.webp'); }
+/* Oda üç katmandır: döşeme çizgisi her boyda %59'da kalır, halı ve sepet yerde durur; pencere sola, dolap sağa yaslanır. */
+.sayfa-bakim:has(.ortam-ev) {
+  --taban: url('../assets/pati-yeni/ortam/ev-cel.webp');
+  --pencere: url('../assets/pati-yeni/ortam/ev-cel-pencere.webp');
+  --dolap: url('../assets/pati-yeni/ortam/ev-cel-dolap.webp');
+  --pencere-sol: 1.5%;
+  background-image: var(--pencere), var(--dolap), var(--taban);
+  background-size: auto 42%, auto 43%, cover;
+  background-position: var(--pencere-sol) 14.7%, 100% 28.6%, 50% 59%;
+  background-repeat: no-repeat;
+}
+@media (max-height: 520px) { .sayfa-bakim:has(.ortam-ev) { --pencere-sol: 84px; } }
+.sayfa-bakim:has(.ortam-bahce) { background-image: url('../assets/pati-yeni/ortam/bahce-cel.webp'); background-position: center 64.6%; }
 .sayfa-bakim:has(.ortam-golet) { background-image: url('../assets/pati-yeni/ortam/golet-cel.webp'); }
 .sayfa-bakim .bakim-sahne { background: transparent; }
 .sayfa-bakim:has(.bakim-rafi) .bakim-sahne {
@@ -110,89 +121,47 @@
   pointer-events: none;
 }
 .bakim-rafi .tamam {
-  width: clamp(14px, 2.8dvh, 36px);
+  width: clamp(20px, 4dvh, 44px);
   height: auto;
   aspect-ratio: 1;
+  background: none;
+  border: 0;
 }
-.bakim-rafi .tamam::before {
-  content: '';
-  width: 43%;
-  height: 24%;
-  border: solid currentColor;
-  border-width: 0 0 max(2px,.22vmin) max(2px,.22vmin);
-  transform: translateY(-10%) rotate(-46deg);
-}
+.bakim-rafi .tamam > .od-isaret { width: 100%; height: 100%; }
 .bakim-rafi .porsiyon { padding: 0 .33em; font: 600 clamp(11px, 2.5dvh, 29px)/1.22 Fredoka,sans-serif; }
 .cerceve .bakim-rafi .raf-kulp {
   position: absolute;
   z-index: 1;
-  left: 50%;
-  bottom: calc(100% - var(--kontur));
-  translate: -50% 0;
-  display: grid;
-  place-items: end center;
-  padding: 0;
-  border: 0;
-  width: clamp(64px, 11vw, 160px);
-  height: max(44px, 4.5dvh);
-  min-height: 0;
-  background: none;
-  box-shadow: none;
-  border-radius: 16px 16px 0 0;
+  /* rafın sağ ucunda: ortadayken hayvanın patilerini örtüyordu */
+  right: 1.5%;
+  bottom: calc(100% + 4px);
+  width: 56px;
+  height: 56px;
 }
-.raf-kulp i {
-  display: grid;
-  place-items: center;
-  width: 80%;
-  height: clamp(14px, 2.8dvh, 38px);
-  border-radius: 18px 18px 0 0;
-  border: var(--kontur) solid #835c42;
-  border-bottom: none;
-  background: #ffe0ad;
-}
-.raf-kulp i::before,.raf-yon .raf-ok {
-  content: '';
-  width: .46em;
-  height: .46em;
-  border: solid #75533c;
-  border-width: 0 .13em .13em 0;
-  transform: translateY(-18%) rotate(45deg);
-}
-.raf-kulp i { font-size: clamp(14px, 2.1dvh, 32px); }
+/* Çizilmiş ok sağa bakar: raf açıkken aşağı (kapat), kapalıyken yukarı (aç) */
+.raf-kulp > .od-isaret { width: 50%; height: 50%; rotate: 90deg; }
+.raf-kapali .raf-kulp > .od-isaret { rotate: -90deg; }
 .cerceve .raf-kulp {touch-action:none}
 .cerceve .raf-kapali .raf-kulp:focus-visible {outline:3px solid #284f65;outline-offset:-4px}
 .cerceve .raf-kapali {
   position:absolute;z-index:3;inset:auto 0 max(0px,env(safe-area-inset-bottom));
   display:flex;justify-content:center;pointer-events:none;
 }
-.cerceve .raf-kapali .raf-kulp {
-  display:grid;place-items:center;width:clamp(78px,14vw,152px);height:44px;
-  padding:0;pointer-events:auto;background:#f2c38f;border:2px solid #835c42;
-  border-radius:20px 20px 0 0;box-shadow:inset 0 4px #ffe1b2;
-}
-.raf-kapali .raf-kulp i { width:36%;height:16px;border:0;background:none }
-.raf-kapali .raf-kulp i::before {transform:rotate(225deg)}
-.sayfa-bakim:has(.raf-kapali) .bakim-sahne {margin-bottom:max(46px,env(safe-area-inset-bottom))}
+.cerceve .raf-kapali .raf-kulp { width:60px;height:60px;pointer-events:auto }
+.sayfa-bakim:has(.raf-kapali) .bakim-sahne {margin-bottom:0}
 .cerceve .bakim-rafi.yemek-rafi { background: #f4d5a2; }
 .cerceve .kisa-raf { max-width: min(90%, calc(var(--goz) * 21dvh + 7vw)); }
-.yemek-rafi .raf-ici { grid-template-columns: minmax(44px,.46fr) repeat(calc(var(--goz) - 1), minmax(0,1fr)); }
-.yemek-rafi:has([data-act=canta-ileri]) .raf-ici { grid-template-columns: max(44px,6%) repeat(calc(var(--goz) - 3),minmax(0,1fr)) max(44px,6%) 16%; }
+.yemek-rafi .raf-ici { grid-template-columns: minmax(56px,.46fr) repeat(calc(var(--goz) - 1), minmax(0,1fr)); }
+.yemek-rafi:has([data-act=canta-ileri]) .raf-ici { grid-template-columns: max(56px,6%) repeat(calc(var(--goz) - 3),minmax(0,1fr)) max(56px,6%) 16%; }
 .cerceve .bakim-rafi .erzak { --yuva: #d8eacc; --kenar: #81a182; }
 .cerceve .bakim-rafi .raf-yon {
   display: grid;
   place-items: center;
   align-self: center;
-  width: 100%;
-  height: max(44px, 62%);
-  min-height: 0;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  box-shadow: none;
-  font-size: clamp(24px,4dvh,50px);
+  width: 56px;
+  height: 56px;
+  justify-self: center;
 }
-.raf-yon .raf-ok { transform: rotate(-45deg); }
-.raf-yon .geri-ok { transform: rotate(135deg); }
 .raf-yon:has(.raf-sayfalari) { position: relative; }
 .raf-sayfalari { position: absolute; top: 84%; display: flex; justify-content: center; gap: 3px; }
 .raf-sayfalari i { width: clamp(4px,.65dvh,8px); aspect-ratio: 1; border-radius: 50%; background: #c09a6a; }
@@ -212,19 +181,6 @@
 .cerceve header button.cuzdan { background: #fff1bf; border: 2px solid #78533c; box-shadow: 0 2px #bb8a5e; padding: .14em .65em .14em .32em; }
 .cuzdan-alani .hedef-detay { inset: calc(100% + 8px) 0 auto auto; width: max-content; max-width: min(75vw,29em); }
 .cuzdan-alani .hedef-detay[hidden] { display: none; }
-.cerceve header .gorunum-dugme {
-  display: grid;
-  place-items: center;
-  width: clamp(38px,7.8vh,55px);
-  height: clamp(38px,7.8vh,55px);
-  min-height: 38px;
-  padding: 3px;
-  border: 2px solid #6b5947;
-  border-radius: 50%;
-  background: #fff4d9;
-  box-shadow: 0 3px #c19470;
-}
-.gorunum-dugme img { width: 100%; height: 100%; object-fit: contain; }
 .ses-etiketi { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; white-space: nowrap; }
 .sayfa-bakim .pati-haber:has(.odul-jeton) {
   top: clamp(58px,12dvh,95px);
@@ -307,7 +263,6 @@
   }
   .bakim-rafi .tamam { width: 16px; }
   .yemek-rafi .porsiyon { font-size: 13px; }
-  .bakim-rafi .raf-yon { min-height: 44px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .bakim-rafi .goz img { transition: none; }

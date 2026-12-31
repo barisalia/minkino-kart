@@ -3,7 +3,7 @@
 .co-sahne{--co-murekkep:var(--murekkep,#292c24);--co-yesil:var(--yesil,#176858);position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;
   grid-template-rows:minmax(0,1fr) auto;gap:2.5cqh 3cqw;width:100%;height:100%;padding:3cqh 4cqw;box-sizing:border-box;container-type:size;
   font-family:"Atolye Nunito","Trebuchet MS",system-ui,sans-serif;color:#203e35;
-  background:radial-gradient(ellipse at 50% 30%,#fff8ea 0%,#ffeed6 70%,#fde2bf 100%)}
+  background:#ffeed6}
 .co-kart{position:relative;grid-column:1;grid-row:1;justify-self:center;align-self:center;height:100%;aspect-ratio:800/560;max-width:100%;box-sizing:border-box;
   border:2px solid var(--co-murekkep);border-radius:4cqh;background:#fff;overflow:hidden;display:grid;place-items:center;
   transition:transform .5s cubic-bezier(.3,1.6,.5,1)}
@@ -26,16 +26,9 @@
 .co-soz[data-okundu=true]:not(.co-yanik){color:var(--co-yesil)}
 .co-dilim{display:inline-flex;align-items:baseline}
 .co-son{font:700 max(22px,var(--co-yazi))/1 "Atolye Nunito","Trebuchet MS",system-ui,sans-serif;color:var(--co-murekkep);margin-left:.05em}
-/* Davet yer değiştirmez (hedef kıpırdamasın, küçükler kolay dokunsun): yalnız parıltı. */
-.co-sahne[data-evre=cocuk] .co-soz:not([data-okundu=true]){animation:co-parilti 1.6s ease-in-out infinite}
-/* Oynat düğmesi: Harf kartlarının yeşil yuvarlağı (.at-hece-oyna). Izgarada kendi hücresi, sözcüklerin üstüne binmez. */
-.co-tumu,.co-cikis{display:grid;place-items:center;width:max(44px,14cqh);height:max(44px,14cqh);padding:0;border:2px solid #254b40;border-radius:50%;
-  background:var(--co-yesil);color:#fff8e8;cursor:pointer;transition:background .3s,opacity .3s}
-.co-tumu span,.co-cikis span{display:grid;place-items:center;width:58%;height:58%}
-.co-tumu svg,.co-cikis svg{width:100%;height:100%}
-.co-tumu{grid-column:2;grid-row:2;justify-self:center;align-self:center}
-.co-tumu:disabled{background:#d6ead4;border-color:#9fb8a6;color:#fff8e8;cursor:default}
-.co-tumu:enabled{animation:co-halka 1.2s ease-in-out infinite}
+/* Bitiş düğmesi: Astra'nın ortak takımı (assets/ortak/dugme/onay.webp), kutusu ve rengi çizimde. */
+.co-cikis{display:block;padding:0;border:0;background:none;cursor:pointer}
+.co-cikis img{display:block;width:100%;height:100%}
 .co-sahne[data-evre=canli] .co-kart{animation:co-canlan 1.4s cubic-bezier(.3,1.6,.5,1)}
 .co-sahne[data-evre=canli] .co-resim{animation:co-zipla .7s ease-in-out 2}
 .co-bos,.co-bitti{grid-column:1;grid-row:1/3;align-self:center;justify-self:center;margin:0;padding:3cqh 4cqw;border:2px solid #385447;border-radius:3cqh;background:#fff6df;
@@ -51,41 +44,31 @@
 .co-eksik b{display:grid;place-items:center;min-width:1.5em;height:1.5em;padding:0 .2em;border:1.5px solid #4c4e38;border-bottom-width:3px;border-radius:.3em;background:#ffe39c;color:var(--co-murekkep)}
 .co-cikis{position:absolute;left:50%;bottom:8cqh;translate:-50% 0;width:max(44px,16cqh);height:max(44px,16cqh)}
 /* Okuduğunu yaptır (5+): kart dokunulabilir; hedef düğmesi görünmez, ipucunda ve test yer tutucusunda çokgen belirir. */
-.co-sahne[data-evre=yaptir] .co-kart{cursor:pointer;animation:co-cagri 1.8s ease-in-out infinite}
+.co-sahne[data-evre=yaptir] .co-kart{cursor:pointer}
 .co-bolge{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .co-bolge polygon{fill:transparent;stroke:transparent;stroke-width:.8;vector-effect:non-scaling-stroke}
-.co-ipucu .co-bolge polygon{fill:#ffe39c55;stroke:#f2a516;stroke-width:4;animation:co-ipucu-nabiz 1.2s ease-in-out infinite}
+.co-ipucu .co-bolge polygon{fill:#ffe39c55;stroke:#ff5fa2;stroke-width:4;animation:co-ipucu-nabiz 1.2s ease-in-out infinite}
 .co-kart[data-yer-tutucu=true] .co-bolge polygon{stroke:var(--co-yesil);stroke-width:3;stroke-dasharray:8 6}
 .co-hedef{position:absolute;min-width:44px;min-height:44px;padding:0;border:0;border-radius:2cqh;background:transparent;cursor:pointer}
 .co-hedef:focus-visible{outline:4px solid var(--co-yesil);outline-offset:2px}
 /* Önce → sonra geçişi kısa: karakter yer değiştiren çiftlerde iki gövde üst üste uzun görünmesin. */
 .co-sonra{position:absolute;inset:0;animation:co-belir .28s ease-out both}
 .co-sahne[data-evre=yapildi] .co-kart{animation:co-canlan 1.4s cubic-bezier(.3,1.6,.5,1)}
-.co-sahne[data-evre=yapildi] .co-kart[data-yer-tutucu=true]::after{content:'✓';position:absolute;right:4%;top:4%;display:grid;place-items:center;
-  width:16cqh;height:16cqh;border-radius:50%;background:var(--co-yesil);color:#fff8e8;font:700 10cqh/1 system-ui,sans-serif;animation:co-belir .4s ease-out both}
-/* Öykü sonu anlama: Hangi sayfa? (iki resim) ve Sıraya diz (dört yuva, karışık sayfalar) */
-.co-anlama{grid-column:1/-1;grid-row:1/3;z-index:1;align-self:center;justify-self:center;display:grid;justify-items:center;gap:2.4cqh;width:100%}
+.co-sahne[data-evre=yapildi] .co-kart[data-yer-tutucu=true]::after{content:'';position:absolute;right:4%;top:4%;
+  width:16cqh;height:16cqh;background:url('../../assets/ortak/rozet/tamamlandi.webp') center/contain no-repeat;animation:co-belir .4s ease-out both}
+/* Öykü sonu anlama: Hangi sayfa? (iki resim; üstte okunan cümle) */
+.co-anlama{grid-column:1/-1;grid-row:1/3;z-index:1;align-self:center;justify-self:center;display:grid;justify-items:center;gap:max(20px,2.4cqh);width:100%}
 .co-anlama-baslik{margin:0;font:800 max(20px,6cqh)/1.1 "Atolye Nunito","Trebuchet MS",system-ui,sans-serif;color:var(--co-murekkep)}
 .co-sayfalar{display:flex;justify-content:center;gap:2.4cqw;max-width:100%}
 .co-sayfa{width:min(42cqw,95cqh);aspect-ratio:800/560;padding:0;border:2px solid #385447;border-radius:2.4cqh;background:#fff;overflow:hidden;cursor:pointer}
 .co-sayfa img{width:100%;height:100%;object-fit:cover;display:block}
 .co-sayfa-yer{display:grid;place-items:center;height:100%;padding:1cqh;font:700 max(14px,3.6cqh)/1.2 "Atolye Nunito",system-ui,sans-serif;color:var(--co-murekkep)}
-.co-karisik .co-sayfa{width:min(23.2cqw,54cqh)}
-.co-sahne:is([data-evre=hangi],[data-evre=sirala],[data-evre=sirali]){padding-left:1.5cqw;padding-right:1.5cqw}
-.co-sahne:is([data-evre=sirala],[data-evre=sirali]) .co-sayfalar,.co-yuvalar{gap:1.2cqw}
+.co-sahne:is([data-evre=hangi]){padding-left:1.5cqw;padding-right:1.5cqw}
 /* anlama ekranında Ceren köşede küçük (kartlar ekranın enini kullanır) */
-.co-sahne:is([data-evre=hangi],[data-evre=sirala],[data-evre=sirali]) .co-ceren{position:absolute;right:1.5cqw;bottom:1cqh;width:min(16cqh,12cqw);z-index:2}
-.co-sahne[data-evre=sirala] .co-anlama,.co-sahne[data-evre=sirali] .co-anlama{gap:4cqh}
+.co-sahne:is([data-evre=hangi]) .co-ceren{position:absolute;right:1.5cqw;bottom:1cqh;width:min(16cqh,12cqw);z-index:2}
 .co-sayfa.co-dogru{box-shadow:0 0 0 1.2cqh #7cc45a}
 .co-sayfa.co-parla{animation:co-cagri 1.2s ease-in-out infinite}
-.co-sayfa.co-yerlesti{opacity:.25;cursor:default}
 .co-salla{animation:co-salla .4s}
-.co-yuvalar{display:flex;gap:1.6cqw}
-.co-karisik{gap:1.6cqw}
-.co-yuva{display:grid;place-items:center;width:min(23.2cqw,54cqh);aspect-ratio:800/560;border:2px dashed #9fb8a6;border-radius:2.4cqh;background:#fff6df;overflow:hidden}
-.co-yuva b{font:800 max(18px,6cqh)/1 "Atolye Nunito",system-ui,sans-serif;color:#9fb8a6}
-.co-yuva img{width:100%;height:100%;object-fit:cover}
-.co-yuva.co-okunan{box-shadow:0 0 0 1cqh #ffc137}
 @keyframes co-salla{25%{translate:-1cqw 0}75%{translate:1cqw 0}}
 /* Oku ve bul (oku-bul.ts): üstte büyük sözcük taşı (heceler sırayla yanar), altta iki ya da üç resim; ekranın enini kullanır */
 .co-okubul{grid-column:1/-1;grid-row:1/3;z-index:1;align-self:center;display:grid;justify-items:center;gap:3.5cqh;width:100%}
@@ -117,26 +100,24 @@
    yanlardaki zemin aynı sahnenin bulanık hâlidir (--co-arka, cumle-okuma.ts; yalnız CSS süzgeci, yeni çizim yok).
    Mutlak konumlu Ceren ve düğme 1. ızgara alanına bağlanır: grid-column:2 kalırsa kutuları ekran dışındaki 2. sütuna göre hesaplanır. */
 .co-soz{min-width:64px;min-height:max(64px,13cqh)}
-.co-tumu{width:max(64px,14cqh);height:max(64px,14cqh)}
 @media (orientation:landscape){
-  .co-sahne:is([data-evre=ceren],[data-evre=cocuk],[data-evre=tumu],[data-evre=canli],[data-evre=yaptir],[data-evre=yapildi]){grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);padding:1.2cqh 1.5cqw;overflow:hidden;isolation:isolate}
-  .co-sahne:is([data-evre=ceren],[data-evre=cocuk],[data-evre=tumu],[data-evre=canli],[data-evre=yaptir],[data-evre=yapildi])::before{content:'';position:absolute;inset:-24px;z-index:-1;background:var(--co-arka,none) center/cover no-repeat;filter:blur(22px) saturate(1.05);opacity:.5}
-  .co-sahne:is([data-evre=ceren],[data-evre=cocuk],[data-evre=tumu],[data-evre=canli],[data-evre=yaptir],[data-evre=yapildi]) .co-kart{grid-column:1;grid-row:1;height:100%;z-index:1;box-shadow:0 6px 18px rgba(60,40,20,.18);border-radius:3.2%/4.6%}
-  .co-sahne:is([data-evre=ceren],[data-evre=cocuk],[data-evre=tumu],[data-evre=canli],[data-evre=yaptir],[data-evre=yapildi]) .co-cumle{grid-column:1;grid-row:1;align-self:end;z-index:3;margin-bottom:2.5cqh;padding:1cqh 2cqw;box-shadow:0 4px 0 rgba(56,84,71,.25)}
-  .co-sahne:is([data-evre=ceren],[data-evre=cocuk],[data-evre=tumu],[data-evre=canli],[data-evre=yaptir],[data-evre=yapildi]) .co-ceren{grid-column:1;grid-row:1;position:absolute;right:1cqw;bottom:0;width:min(38cqh,19cqw);z-index:2}
-  .co-sahne:is([data-evre=ceren],[data-evre=cocuk],[data-evre=tumu],[data-evre=canli],[data-evre=yaptir],[data-evre=yapildi]) .co-tumu{grid-column:1;grid-row:1;position:absolute;left:3cqw;bottom:4cqh;z-index:3}
+  .co-sahne:is([data-evre=ceren],[data-evre=cocuk],[data-evre=canli],[data-evre=yaptir],[data-evre=yapildi]){grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);padding:1.2cqh 1.5cqw;overflow:hidden;isolation:isolate}
+  .co-sahne:is([data-evre=ceren],[data-evre=cocuk],[data-evre=canli],[data-evre=yaptir],[data-evre=yapildi])::before{content:'';position:absolute;inset:0;z-index:-1;background:#f2e3c6}
+  .co-sahne:is([data-evre=ceren],[data-evre=cocuk],[data-evre=canli],[data-evre=yaptir],[data-evre=yapildi]) .co-kart{grid-column:1;grid-row:1;height:100%;z-index:1;box-shadow:0 5px 0 rgba(60,40,20,.16);border-radius:3.2%/4.6%}
+  .co-sahne:is([data-evre=ceren],[data-evre=cocuk],[data-evre=canli],[data-evre=yaptir],[data-evre=yapildi]) .co-cumle{grid-column:1;grid-row:1;align-self:end;z-index:3;margin-bottom:2.5cqh;padding:1cqh 2cqw;box-shadow:0 4px 0 rgba(56,84,71,.25)}
+  .co-sahne:is([data-evre=ceren],[data-evre=cocuk],[data-evre=canli],[data-evre=yaptir],[data-evre=yapildi]) .co-ceren{grid-column:1;grid-row:1;position:absolute;right:1cqw;bottom:0;width:min(38cqh,19cqw);z-index:2}
 }
 /* ---------- Kitap (yönetici, 23 Kasım: "Hikâye Defteri slayt gibi olmasın") ----------
    Yatay ekranların hepsinde (iPad de) cümle sayfası kitap düzeninde: resim bütün yüksekliği kaplar, arkasında üst üste kâğıt
    sayfa kenarları (yalnız gölge katmanları). iPad'de Ceren biraz küçülür, resmin köşesine yaslanır. */
 @media (orientation:landscape){
-  .co-sahne:is([data-evre=ceren],[data-evre=cocuk],[data-evre=tumu],[data-evre=canli],[data-evre=yaptir],[data-evre=yapildi]) .co-kart:not([data-gecici=true]){
+  .co-sahne:is([data-evre=ceren],[data-evre=cocuk],[data-evre=canli],[data-evre=yaptir],[data-evre=yapildi]) .co-kart:not([data-gecici=true]){
     box-shadow:0 0 0 .7cqh #fffaf0,0 0 0 calc(.7cqh + 2px) rgba(80,60,30,.38),.6cqh .8cqh 0 calc(.7cqh + 2px) #f3e8cf,
-      1.2cqh 1.6cqh 0 calc(.7cqh + 2px) rgba(80,60,30,.22),1.6cqh 2.2cqh 0 calc(.7cqh + 2px) #efe1c2,0 3cqh 5cqh rgba(60,40,20,.22)}
+      1.2cqh 1.6cqh 0 calc(.7cqh + 2px) rgba(80,60,30,.22),1.6cqh 2.2cqh 0 calc(.7cqh + 2px) #efe1c2,1.6cqh 2.2cqh 0 calc(.7cqh + 4px) rgba(80,60,30,.28)}
 }
 @media (orientation:landscape) and (min-height:451px){
-  .co-sahne:is([data-evre=ceren],[data-evre=cocuk],[data-evre=tumu],[data-evre=canli],[data-evre=yaptir],[data-evre=yapildi]) .co-ceren{width:min(30cqh,13cqw);right:.5cqw}
-  .co-sahne:is([data-evre=ceren],[data-evre=cocuk],[data-evre=tumu],[data-evre=canli],[data-evre=yaptir],[data-evre=yapildi]) .co-kart{height:94%;align-self:start;margin-top:1cqh}
+  .co-sahne:is([data-evre=ceren],[data-evre=cocuk],[data-evre=canli],[data-evre=yaptir],[data-evre=yapildi]) .co-ceren{width:min(30cqh,13cqw);right:.5cqw}
+  .co-sahne:is([data-evre=ceren],[data-evre=cocuk],[data-evre=canli],[data-evre=yaptir],[data-evre=yapildi]) .co-kart{height:94%;align-self:start;margin-top:1cqh}
 }
 /* Sayfa çevirme (cumle-okuma.ts → sayfaCevir): eski sayfa sol kenarından kıvrılıp kalkar (2B), yenisi hafifçe öne gelir.
    Kalkan sayfa yeni kartın üstünde ama cümle şeridinin ve düğmenin altında (z 2 < 3): çocuk cümleyi hep görür, dokunuşu kesilmez. */
@@ -146,13 +127,13 @@
 .co-jole{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;z-index:2;will-change:transform}
 /* Bitiş: okunan öykü kapağı iri kitap, yanında başlık ve sıradaki öyküler. */
 .co-bitti.co-bitti-kitapli{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:3cqw;width:min(76cqw,190cqh);max-width:none;padding:3cqh 3cqw;box-sizing:border-box}
-.co-bitti-kitapli .co-bitti-kitap{width:min(40cqw,calc(58cqh * 1.43))}
+.co-bitti-kitapli .co-bitti-kitap{width:min(40cqw,calc(60cqh * 1.43))}
 .co-bitti-kitap{position:relative;border-radius:2.4cqh;animation:co-kitap-gel .8s cubic-bezier(.3,1.5,.5,1) both;
   box-shadow:0 0 0 .8cqh #fffaf0,0 0 0 calc(.8cqh + 2px) #385447,1cqh 1.2cqh 0 calc(.8cqh + 2px) #f3e8cf,0 3cqh 5cqh rgba(60,40,20,.25)}
 .co-bitti-kitap img{display:block;width:100%;aspect-ratio:800/560;object-fit:cover;border-radius:2.4cqh}
 .co-bitti-rozet{position:absolute;right:-3cqh;top:-3cqh;display:grid;place-items:center;width:max(56px,15cqh);aspect-ratio:1;border-radius:50%;background:#ffd24a;border:2px solid #7a5410;
   color:#fff8e0;font-size:max(28px,8cqh);text-shadow:0 2px 0 #b07a14;animation:co-rozet 1s .45s cubic-bezier(.3,1.8,.5,1) both}
-.co-bitti-yan{display:grid;gap:2cqh;justify-items:center}
+.co-bitti-yan{display:grid;gap:max(20px,2cqh);justify-items:center}
 .co-bitti-kitapli .co-kitaplar{margin-top:0}
 .co-kitap.co-kitap-sonraki{width:max(150px,40cqh);font-size:max(16px,5.4cqh);border-bottom-width:6px}
 @keyframes co-kitap-gel{0%{opacity:0;transform:scale(.6) rotate(-8deg)}60%{opacity:1;transform:scale(1.04) rotate(1.5deg)}100%{opacity:1;transform:none}}
@@ -165,7 +146,59 @@
 .co-ayrac{position:absolute;right:7%;top:-2%;height:34%;z-index:4;pointer-events:none;transform-origin:50% 0;animation:co-ayrac 4s ease-in-out infinite}
 @keyframes co-kose{0%,100%{transform:none}50%{transform:translate(-2%,-2%) rotate(-3deg)}}
 @keyframes co-ayrac{0%,100%{transform:rotate(0)}50%{transform:rotate(2.5deg)}}
-.co-bitti-kitap.co-kapakli{padding:9% 11%;background:var(--kapak) center/100% 100% no-repeat;box-shadow:0 3cqh 5cqh rgba(60,40,20,.25)}
+.co-bitti-kitap.co-kapakli{padding:9% 11%;background:var(--kapak) center/100% 100% no-repeat;box-shadow:0 1.2cqh 0 rgba(60,40,20,.2)}
 .co-bitti-kitap.co-kapakli img:not(.co-bitti-rozet){border-radius:1.2cqh;box-shadow:0 0 0 3px #fffaf0}
 .co-bitti-rozet.co-rozet-resim{background:none;border:0;width:max(70px,20cqh);height:auto}
 @media (prefers-reduced-motion:reduce){.co-kose,.co-ayrac{animation:none}}
+
+/* ---------- Oturtma (26 Kasım) ----------
+   Ceren köşedeyken büstünün kavisli alt kenarı ekranın / sahnenin alt kenarında düz kesilir (havada, belden kesik görünmez):
+   biraz aşağı itilir, kayan kısmı kırpılır (kesik tam kenarda). */
+/* Yalnız Ceren'in sahnenin alt kenarına mutlak yaslandığı evrelerde (köşe büstü); başka yerleşimlere dokunulmaz. */
+.co-sahne:is([data-evre=hangi],[data-evre=okubul]) .co-ceren{bottom:0;transform:translateY(16%);clip-path:inset(0 0 16% 0)}
+@media (orientation:landscape){
+  .co-sahne:is([data-evre=ceren],[data-evre=cocuk],[data-evre=canli],[data-evre=yaptir],[data-evre=yapildi]) .co-ceren{bottom:0;transform:translateY(16%);clip-path:inset(0 0 16% 0)}
+  /* Öykü sonu: Ceren sağ alt köşede, ekranın alt kenarında kesilir (kavisli kesik havada kalmaz). */
+  .co-sahne[data-evre=bitti] .co-ceren{position:absolute;right:1.5cqw;bottom:0;width:min(34cqh,17cqw);transform:translateY(16%);clip-path:inset(0 0 16% 0);z-index:2}
+}
+/* Öykü sonu paneli sahneye sığar (başlığın üstüne taşmaz, kitaplar kesilmez): içte kayar, kitaplar yan yana. */
+.co-bitti{max-height:calc(100% - 2cqh);overflow-y:auto;box-sizing:border-box;overscroll-behavior:contain}
+.co-bitti .co-kitaplar{flex-wrap:wrap;gap:1.4cqw}
+.co-bitti .co-kitap{width:max(92px,18cqh)}
+/* Öykü sonu: "rafa dön" düğmesi sahnenin sağ üst köşesinde (kitapların üstüne binmez); başlık sütuna sığar. */
+.co-sahne:has(.co-bitti) .co-cikis{left:auto;right:2.4cqw;top:2.4cqh;bottom:auto;translate:none}
+.co-bitti-kitapli .co-bitti-yan p{font-size:clamp(20px,6.4cqh,46px);line-height:1.12}
+/* Öykü sonundaki kitap listesi: önerilen kitabın yazısı ötekilerle aynı boyda (taşıp resmin üstüne binmesin); öneri kalın kenarla belli. */
+.co-bitti .co-kitap.co-kitap-sonraki{width:max(92px,18cqh);font-size:max(13px,4cqh)}
+/* Sözcüğün resimdeki yeri: düz sarı halka (koyu kenarlı), açılıp söner; bulanık parıltı değil. */
+.co-yer-halka{position:absolute;width:max(44px,13%);aspect-ratio:1;translate:-50% -50%;border-radius:50%;border:max(4px,.8cqh) solid #ff5fa2;box-shadow:0 0 0 3px #fff,inset 0 0 0 3px #fff;pointer-events:none;z-index:5;animation:co-yer-halka .9s cubic-bezier(.3,1.4,.5,1) forwards}
+@keyframes co-yer-halka{0%{scale:.3;opacity:0}25%{scale:1.05;opacity:1}70%{scale:1;opacity:1}100%{scale:1.15;opacity:0}}
+@media (prefers-reduced-motion:reduce){.co-yer-halka{animation:none;opacity:1}}
+/* Not: köşe büstü kendisi nefes animasyonu (alf-nefes, translate) taşıdığı için aşağı itme transform ile; translate ezilir. */
+
+/* ---------- Anlaşılırlık (14 Aralık, ekip/uygulama/DUZELTME-14.md) ----------
+   Her an ekranda dokunulacak tek şey parlar: sıradaki sözcük, resimde halkalı yer, sıradaki kitap. */
+.co-soz.co-siradaki{background:#fff;outline:4px solid #ff5fa2;outline-offset:1px;border-color:#4c4e38;animation:co-cagri 1.5s ease-in-out infinite}
+.co-hedef{display:grid;place-items:center}
+.co-hedef i{display:block;width:100%;height:100%;min-width:84px;min-height:84px;border-radius:50%;border:max(5px,.9cqh) solid #ff5fa2;box-sizing:border-box;box-shadow:0 0 0 3px #fff,inset 0 0 0 3px #fff;pointer-events:none;animation:co-halka-cagir 1.3s ease-in-out infinite}
+@keyframes co-halka-cagir{50%{scale:1.14}}
+.co-sahne[data-evre=okubul] .co-okubul-soz{cursor:pointer}
+.co-okubul-resim{width:min(29cqw,56cqh)}
+.co-okubul-resimler[data-adet="2"] .co-okubul-resim{width:min(38cqw,56cqh)}
+.co-eksik-ilk{padding:0;border:0;background:none;font:inherit;cursor:pointer}
+.co-bos .co-eksik{align-items:center}
+.co-eksik-ilk b{min-width:max(84px,1.9em);height:max(84px,1.9em);background:#ffd3e6;outline:4px solid #ff5fa2;outline-offset:2px;animation:co-cagri 1.5s ease-in-out infinite}
+.co-bos .co-eksik>b{opacity:.45}
+/* Bitiş: solda okunan kitap, sağda tek sıradaki öykü; panel kutusu yok, hiçbir şey kaymaz. */
+.co-sahne[data-evre=bitti]{grid-template-columns:minmax(0,1fr)}
+.co-bitti{grid-column:1;grid-row:1/3;max-height:none;overflow:visible;border:0;background:none;padding:0;display:grid;justify-items:center;gap:3cqh}
+.co-bitti.co-bitti-kitapli{width:min(88cqw,170cqh);grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:6cqw;padding:0}
+.co-bitti-kitapli .co-bitti-kitap{width:100%}
+.co-bitti-yan{width:100%}
+.co-bitti .co-kitap.co-kitap-sonraki{width:min(34cqw,62cqh);font-size:clamp(18px,5cqh,34px);padding:1.6cqh;box-sizing:border-box}
+.co-sahne:has(.co-bitti) .co-cikis{position:static;justify-self:center;width:clamp(84px,22cqh,132px);height:clamp(84px,22cqh,132px)}
+.co-sahne[data-evre=bos]{grid-template-columns:minmax(0,1fr)}
+.co-sahne[data-evre=bos] .co-bos{max-width:66cqw;box-sizing:border-box}
+.co-sahne[data-evre=bos] .co-ceren{position:absolute;right:1.5cqw;bottom:0;width:min(34cqh,17cqw);transform:translateY(16%);clip-path:inset(0 0 16% 0)}
+@media (prefers-reduced-motion:reduce){.co-hedef i,.co-soz.co-siradaki{animation:none}}
+.co-bitti-kitap.co-kapakli img:not(.co-bitti-rozet){background:#fff8e6}

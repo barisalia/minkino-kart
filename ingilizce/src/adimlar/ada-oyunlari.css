@@ -77,15 +77,47 @@ span.ing-ao-lokum-poz{inset:auto auto 8% 14%;width:26%;height:62%}
 .ing-ao-canta .ing-ao-kap-ici{top:30%;height:34%}
 .ing-ao-kap-parca{width:34%;height:auto;aspect-ratio:1;animation:ing-ao-cik .45s cubic-bezier(.3,1.6,.5,1) both}
 .ing-ao-kap-parca img{width:100%;height:100%;object-fit:contain}
-/* Day and Night: gökyüzü vakte göre; göğe çıkanlar sırayla yan yana, altta ağaç */
-.ing-ao-gok{position:relative;flex:1;min-height:0;width:100%;border:var(--cizgi) solid var(--murekkep);border-radius:calc(3*var(--u));overflow:hidden;transition:background 1s;background:linear-gradient(#8fd3ff,#d7f0ff 70%,#9be08a 70%)}
-.ing-ao-gok[data-vakit="night"]{background:linear-gradient(#1d2a5c,#3b4c8f 70%,#2f6b3a 70%)}
-.ing-ao-gok-yer{position:absolute;left:4%;bottom:2%;width:22%;height:60%}
-.ing-ao-gok-agac img{width:100%;height:100%;object-fit:contain;object-position:50% 100%}
-.ing-ao-gok-sey{position:absolute;top:8%;width:18%;height:auto;aspect-ratio:1;animation:ing-ao-cik .5s cubic-bezier(.3,1.6,.5,1) both}
-.ing-ao-gok-sey[data-sira="0"],.ing-ao-gok-sey[data-sira="1"]{left:32%}
-.ing-ao-gok-sey[data-sira="2"],.ing-ao-gok-sey[data-sira="3"]{left:58%}
-.ing-ao-gok-sey img{width:100%;height:100%;object-fit:contain}
+/* Day and Night: tahtanın içi baştan başa manzara. Fon iki çizim (2400 × 2160, ufuk ve otlar aynı yerde). --g fonun eni, --ust üst
+   kenarı: ufuk hep tahtanın ortasında kalır, uzun telefonda ve iPad'de kenar boş kalmaz. Yazı ile kartlar çimende durur. */
+.ing-ao-gece .ing-masa{container-type:size}
+.ing-ao-gok{position:absolute;inset:0;border-radius:calc(2.4*var(--u));overflow:hidden;container-type:size}
+.ing-ao-gok>*{--g:max(100cqw,125cqh);--ust:calc(var(--ufuk,51cqh) - .4917*var(--g))}
+.ing-ao-gok-fon,.ing-ao-gok-tepe{position:absolute;left:calc(50cqw - var(--g)/2);top:var(--ust);width:var(--g);height:auto;max-width:none;pointer-events:none}
+.ing-ao-gok-tepe{top:calc(var(--ust) + .40417*var(--g))}
+.ing-ao-gok-hal{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%}
+.ing-ao-gok-aksam{opacity:0;transition:opacity 1.3s ease-in-out}
+.ing-ao-gok[data-vakit="night"] .ing-ao-gok-aksam{opacity:1}
+.ing-ao-gok-cisimler,.ing-ao-gok-cimen{position:absolute;inset:0;pointer-events:none}
+.ing-ao-gok-sey{position:absolute;top:4cqh;height:31cqh;width:31cqh;transition:translate 1.2s cubic-bezier(.45,0,.35,1)}
+.ing-ao-gok-sey[data-batti="true"]{translate:0 58cqh}
+.ing-ao-gok-sey[data-kelime="sun"]{left:calc(56cqw - 15.5cqh)}
+.ing-ao-gok-sey[data-kelime="moon"]{left:calc(45cqw - 15.5cqh)}
+.ing-ao-gok-sey[data-kelime="star"]{left:calc(69cqw - 12cqh);top:6cqh;height:24cqh;width:24cqh}
+.ing-ao-gok-agac,.ing-ao-gok-cicek{position:absolute;bottom:calc(100cqh - var(--ufuk,51cqh) - 4cqh);transform-origin:50% 100%}
+.ing-ao-gok-agac{left:calc(15cqw - 19cqh);width:38cqh;height:38cqh}
+.ing-ao-gok-cicek{left:calc(83cqw - 9cqh);width:18cqh;height:27cqh}
+/* yanlış seçilen: gök cismi tepenin arkasından başını uzatır, sallanır, geri düşer; çiçek uykuya devrilip doğrulur */
+/* yıldız küçük, önündeki tepe yüksek: daha yukarı çıkar */
+.ing-ao-gok-saka[data-kelime="star"]{--cik:7cqh}
+.ing-ao-gok-saka{transition:none;animation:ing-ao-gok-saka 1.9s ease-in-out both}
+@keyframes ing-ao-gok-saka{0%{translate:0 58cqh;rotate:0deg}28%{translate:0 var(--cik,15cqh);rotate:0deg}38%{translate:0 calc(var(--cik,15cqh) + 2cqh);rotate:-14deg}48%{rotate:13deg}58%{rotate:-11deg}68%{translate:0 calc(var(--cik,15cqh) + 2cqh);rotate:6deg}76%{translate:0 calc(var(--cik,15cqh) - 4cqh);rotate:0deg}100%{translate:0 58cqh;rotate:24deg}}
+.ing-ao-gok-uyur{animation:ing-ao-gok-uyur 1.9s ease-in-out both}
+@keyframes ing-ao-gok-uyur{0%,100%{rotate:0deg}22%{rotate:-8deg}48%{rotate:66deg}56%{rotate:58deg}76%{rotate:62deg}92%{rotate:-5deg}}
+/* yazı çimende: gündüz koyu, gece açık */
+.ing-ao-gece .ing-ao-yazi{position:relative;margin-top:calc(var(--ufuk,51cqh) + 1*var(--u))!important;font-size:calc(3.6*var(--u));transition:color .15s linear .5s}
+.ing-ao-gece .ing-ao-gok[data-vakit="night"]~.ing-ao-yazi{color:#fffdf5}
+.ing-ao-gece .ing-ao-kartlar{position:relative;box-sizing:border-box;padding-inline:calc(2*var(--u));margin-bottom:calc(1.8*var(--u))}
+/* dokunulacak kartlar beyaz ve pembe hatlı; çocuk beklenirken sırayla parlar */
+.ing-ao-gece .ing-ao-kartlar .ing-secim{padding:calc(.7*var(--u))!important;border:calc(.5*var(--u)) solid #fff!important;box-shadow:0 0 0 calc(.45*var(--u)) #ff5fa2;--gir:ing-gir .45s cubic-bezier(.3,1.5,.6,1) calc(var(--n)*.08s) backwards;animation:var(--gir)}
+/* giriş hareketi listede hep durur: parıltı gelip gidince kart baştan belirmesin */
+.ing-ao-gece .ing-ao-kartlar .ing-secim.ing-salla{animation:var(--gir),ing-salla .6s cubic-bezier(.3,1.4,.5,1)}
+.ing-ao-gece .ing-ao-kartlar[data-bekliyor="true"] .ing-secim:not(.ing-parla){animation:var(--gir),ing-ao-gece-sira 2.7s calc(var(--n)*.9s) ease-in-out infinite}
+@keyframes ing-ao-gece-sira{0%,34%,100%{scale:1;box-shadow:0 0 0 calc(.45*var(--u)) #ff5fa2}17%{scale:1.05;box-shadow:0 0 0 calc(.9*var(--u)) #ff5fa2}}
+.ing-ao-gece .ing-ao-kartlar .ing-secim.ing-parla{animation:var(--gir),ing-ao-gece-parla 1.1s ease-in-out infinite}
+@keyframes ing-ao-gece-parla{50%{scale:1.08;box-shadow:0 0 0 calc(1.1*var(--u)) #ff5fa2}}
+/* üst üste doğruda gelen arkadaş gökte durmaz, ağacın yanında çimene basar */
+.ing:has(.ing-ao-gece) .ing-ma-odul-kutu{inset:auto;left:42%;top:auto;bottom:47%;width:calc(17*var(--u));height:calc(17*var(--u))}
+@media(prefers-reduced-motion:reduce){.ing-ao-gece .ing-ao-kartlar .ing-secim,.ing-ao-gok-saka,.ing-ao-gok-uyur{animation:none!important}.ing-ao-gok-saka{display:none}.ing-ao-gok-aksam,.ing-ao-gok-sey,.ing-ao-gece .ing-ao-yazi{transition:none}}
 /* Big or Small?: aynı resim iki boyda */
 .ing-ao-boy-kartlar{flex:1;height:auto;min-height:0}
 .ing-ao-boy-resim img{width:100%;height:100%;object-fit:contain;transition:scale .2s}

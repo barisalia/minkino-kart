@@ -1,8 +1,9 @@
+import {servisZili} from './servis-zili';
 import {restoranKarakterleri} from './restoran-karakterleri';
 import {dekorRafiniEkle} from './dekor-magazasi';
 import {bitisAdi,bitisIstegi,bitisResmi,corbaBitisiMi} from './corba-bitisi';
-import {bahceGirisi,bostan} from './bostan';
-import {sebzeLavabosu,yikamaIsareti} from './sebze-lavabosu';
+import {bostan} from './bostan';
+import {yikamaIsareti} from './sebze-lavabosu';
 import {citirSalata} from './tarif';
 import { masayiCiz, masaGeri, restoranKapisi, siparisFisindenAc } from './tepsi-masasi';
 import type { ServisKaydi } from './kayit';
@@ -12,7 +13,7 @@ import {dilimIstegi,salatalikOrnegi,sebzeReplik} from './sebze-tercihi';
 import {aktifMenu,bosMasa,menuBul} from './tepsi-fisleri';
 import { salonSaatiniIlerlet } from './salon-saati';
 import {kapidanSalon} from './restoran-salonu';
-import {kilitAc} from './tatli-ekonomi';
+import {kilitAc,tatliKademeler} from './tatli-ekonomi';
 import {tatliDukkan,jetonSimge} from './tatli-dukkan';
 import {tatliResmi} from './tatli-gorsel';
 import {tatliHazirla,type TatliId} from './tatli-atolyesi';
@@ -24,14 +25,17 @@ import './jeton.css';
 import { atolyeTaslaginiSil, eskiAcikMasayiTasi, masaAnahtari } from './atolye-kaydi';
 import './salata-servis.css';
 import '@fontsource/fredoka/latin-600.css';
-import '@fontsource/fredoka/latin-ext-600.css';
 import { h } from '../../src/ui/dom';
 import { anaMenuyeDon } from '../../src/uygulama';
+import { canliDugmeleriBagla } from '../../src/ui/canli-dugme';
 import { geriDinle, ARKA_PLAN_OLAYI } from '../../src/kabuk/yon';
 import { efekt } from '../../src/audio/efekt';
-import { konus, sus } from '../../src/audio/konusma';
-import { sesKokuAyarla, kayitlariHazirla } from '../../src/audio/kayit';
+import { konus, konusuyorMu, sus } from '../../src/audio/konusma';
+import { TEST_MODU } from '../../src/ui/dom';
+import { cevir, ingilizce, metinCevir } from '../../src/dil';
+import { sesKokuAyarla, kayitlariHazirla, kayitVar } from '../../src/audio/kayit';
 import { efektCikisi, sesMotorunuAc, seviyeleriUygula } from '../../src/audio/motor';
+import { sesIzni } from './ses-izni';
 import { DosyaMuzik } from '../../src/audio/dosya-muzik';
 import sabahMuzigi from '../../music/The_Morning_Whisk.mp3?url';
 import { plopSesi } from '../../pazar/src/meyvesuyu-ses';
@@ -42,10 +46,10 @@ import { kesimTahtasi } from './kesim';
 import { kesmeSesi, karistirmaSesi, tezgahiSustur } from './mutfak-ses';
 import {
   TARIFLER, SEBZELER, KESIM_BOYLARI, kesimHedefi, dograndi, KARISTIRMA_HEDEFI, rafaKoy, sebzeFarki, sebzeyiEz, kivamUyuyor, tabakTadimi, siparisBaslat, siradakiIstasyon,
-  malzemeAl, kes, sonKesimiGeriAl, aktar, karistir, servisEt, type Siparis, type MalzemeId, type TarifId,
+  malzemeAl, kes, aktar, karistir, servisEt, type Siparis, type MalzemeId, type TarifId,
 } from './tarif';
 import { defteriAc, kaydet, susSecenekleri, yeniOzelIstek, tezgahSec,tezgahSiparisi,sebzeTaslaginiSil, type Susleme, type SusId, type Ekran } from './kayit';
-import { ikon, resim, kaynak, dugme, type Simge } from './gorsel';
+import { ikon, resim, kaynak, dugme, elResmi, type Simge } from './gorsel';
 import { hareket, jest, merkez, icinde, malzemeTasi, zaman, type Nokta } from './hareket';
 import { misafirResmi, misafirKonus, misafirCumlesi,misafirOzelKonus, sefKonus, restoranSiparisiniSoyle } from './misafir';
 import { pizzaAc, pizzaDevamEdiyor, pizzaDurumu, pizzaResmi, pizzaTabakResmi, pizzaTaslaginiSil } from './firin';
@@ -58,8 +62,20 @@ import replikler from './replikler.json';
 import { kapak, adlar, yeniTarifler, yeniTarifMi, fotografAc, fotografMi, fotografGecerli, type AtolyeAyar, type YeniTarif, type Yemek } from './yemekler';
 import { tezgahlar, type TarifTezgahi } from './tarif-tezgahlari';
 import './style.css';
+import './isaret.css';
+import './yazi-tipi.css';
 import './siparisler.css';
 import './kumandalar.css';
+import './sahne-kadraj.css';
+import { fonHazir, fonlariHazirla, uzunFonKur } from './uzun-fon';
+import { fisTepkisiKur } from './fis-tepkisi';
+import { cizimleriAyniKaredeGoster, grupKlasorleri, ilkEkraniYukle, ilkEkranHazir, ilkFon, kapaklariYukle, onyukle, parcaGrubu, type Grup } from './onyukleme';
+import { sayfaAcildi } from '../../src/ui/gecis';
+import { dokunDaveti } from '../../hazirlik/src/parlat';
+import { kozAc, kozHazir, kozKarti } from './koz/oyun';
+import { gozlemeAc, gozlemeKarti } from './gozleme/oyun';
+import { bahceAc, bahceKarti } from './bahce-ekmegi/oyun';
+import { dikFonHazir } from './bahce-ekmegi/cizim';
 
 const kok = document.querySelector<HTMLElement>('#sef')!;
 const canliDuyuru = document.querySelector<HTMLElement>('#sef-duyuru')!;
@@ -79,6 +95,9 @@ const sahne = h('div.oyun-alani');
 const ust = h('header.ust');
 mutfak.append(dekor, sahne, ust);
 kok.append(mutfak);
+uzunFonKur(kok);
+fisTepkisiKur(kok);
+cizimleriAyniKaredeGoster(kok);
 const rehberiPlanla = mutfakRehberi(mutfak, () => TARIFLER[defter.secili].malzemeler);
 const isim: Record<MalzemeId, string> = {
   domates: 'Domates', havuc: 'Havuç', patates: 'Patates', salatalik: 'Salatalık', marul: 'Marul',
@@ -96,22 +115,24 @@ const eylem = (ad: string, simge: Simge, fn: () => void, sinif = '') => {
   tikla(b, fn);
   return b;
 };
-const ses = (fn: () => void) => { if (!defter.sessiz) fn(); };
+const sesli = () => !defter.sessiz && sesIzni();
+const konusabilir = () => sesli() && sesIzni('konusma');
+const ses = (fn: () => void) => { if (sesli() && sesIzni('efekt')) fn(); };
 let sonCumle = '';
 function soyle(cumle: string) {
   sonCumle = cumle;
   canliDuyuru.textContent = cumle;
-  if (!defter.sessiz) void sefKonus(cumle);
+  if (konusabilir()) void sefKonus(cumle);
 }
 function tercihiDinlet(cumle:string,id:TarifId='corba') {
   sonCumle=cumle;canliDuyuru.textContent=cumle;
   const musteri=t.oynanan===id?menuBul(t.secili)?.misafir:undefined;
-  if(!defter.sessiz)void misafirCumlesi(musteri??id,cumle,sip().servisEdildi?'tesekkur':'istek');
+  if(konusabilir())void misafirCumlesi(musteri??id,cumle,sip().servisEdildi?'tesekkur':'istek');
 }
 function misafirSoyle(id: TarifId, poz: 'istek' | 'tesekkur') {
   sonCumle = replikler[`${id === 'corba' ? 'lokum' : 'mino'}-${poz}`];
   canliDuyuru.textContent = sonCumle;
-  if (!defter.sessiz) void misafirKonus(id, poz);
+  if (konusabilir()) void misafirKonus(id, poz);
 }
 const sonDokunusResmi=(id:SusId,sinif='')=>corbaBitisiMi(id)?bitisResmi(id,sinif):sosMu(id)?sosResmi(id,sinif):resim(dilim(id),sinif);
 function ozelSoyle(istek: SusId) {
@@ -122,7 +143,7 @@ function ozelSoyle(istek: SusId) {
     : (istek === 'domates' ? 'mino-domates' : 'mino-salatalik');
   sonCumle = replikler[anahtar];
   canliDuyuru.textContent = sonCumle;
-  if (!defter.sessiz) void misafirOzelKonus(id, istek);
+  if (konusabilir()) void misafirOzelKonus(id, istek);
 }
 function yonlendir(): string {
   if (defter.ekran === 'siparis') return 'Bugün hangi siparişi hazırlayalım?';
@@ -151,6 +172,7 @@ function istasyonCumlesi(id: string) {
     tamam: 'Afiyet olsun!' } as Record<string,string>)[id];
 }
 let tarifRafi=0;
+let hamurKapat:(()=>void)|undefined;
 let acilanAtolye: YeniTarif | undefined;
 let seciliSebze: MalzemeId | undefined;
 let bekliyor = false;
@@ -175,7 +197,8 @@ const sabirSaati=window.setInterval(()=>{
       const kim=menuBul(id)!.misafir;
       const karakter=restoranKarakterleri[kim];
       const ses=ayrilmaSesleri['../../assets/sef/salon/'+karakter+'-ayril.mp3'];
-      if(ses&&!defter.sessiz)void konus(ses);
+      const veda=cevir(ses??'','See you next time, chef!'),kendisi=ingilizce()?{karakter}:undefined;
+      if(ses&&konusabilir()&&(!kendisi||kayitVar(veda,kendisi)))void konus(veda,kendisi);
     }
   }
   let kayitZamani=salon.kaydet;
@@ -193,6 +216,8 @@ const sabirSaati=window.setInterval(()=>{
 },5000);
 if(import.meta.hot)import.meta.hot.dispose(()=>clearInterval(sabirSaati));
 function pastaneAc(){
+  // Atölyenin kendi kilidi ayrı bir adım değil: kapıdan girilince açılır, çocuk doğrudan ilk tatlıyı görür.
+  if(t.tatliSeviye<0)kilitAc(t);
   t.pastane.acik=true;kaydet(defter);sus();ciz();
 }
 function tepsiKaydet(servis:ServisKaydi){
@@ -224,12 +249,13 @@ function git(hedef: Ekran, anlat = true) {
   if (anlat) soyle(yonlendir());
 }
 function geri() {
+  if(hamurKapat){hamurKapat();return;}
   const pencere=document.querySelector<HTMLDialogElement>('dialog:modal');
   if(pencere){
     pencere.dispatchEvent(new Event('cancel',{cancelable:true}));
     return;
   }
-  if(sahne.querySelector('.araba-geri:disabled,.sirali-geri:disabled,.aile-geri:disabled'))return;
+  if(sahne.querySelector('.sirali-geri:disabled,.aile-geri:disabled'))return;
   if(bostanAcik){bostanAcik=false;ciz();return;}
   if(t.pastane.tezgah){delete t.pastane.tezgah;kaydet(defter);ciz();return;}
   if(t.pastane.acik){t.pastane.acik=false;kaydet(defter);ciz();return;}
@@ -247,14 +273,22 @@ document.addEventListener('keydown', e => {
 });
 function arkaPlan(arkada: boolean) {
   if (arkada) { tezgahiSustur();sus(); muzik.durdur(); }
-  else if (ilkDokunus && !defter.sessiz) muzik.baslat();
+  else if (ilkDokunus && sesli() && sesIzni('muzik')) muzik.baslat();
 }
 document.addEventListener('visibilitychange', () => arkaPlan(document.hidden));
 window.addEventListener(ARKA_PLAN_OLAYI, e => arkaPlan((e as CustomEvent<{arkada: boolean}>).detail.arkada));
 window.addEventListener('pagehide', () => arkaPlan(true));
 sesKokuAyarla('../ses/');
-void kayitlariHazirla();
-const sesiUyandir = () => { ilkDokunus = true; if (!defter.sessiz) { sesMotorunuAc(); muzik.baslat(); } };
+if (sesIzni('konusma')) void kayitlariHazirla();
+const sesiUyandir = () => {
+  ilkDokunus=true;
+  if (!sesli()) return;
+  sesMotorunuAc();
+  // Paylaşılan motorun ilk yumuşak geçişinde kapalı kanaldan tık sızmasın.
+  const e=efektCikisi();
+  if (e && !sesIzni('efekt')) e.gain.setValueAtTime(0,e.context.currentTime);
+  if (sesIzni('muzik')) muzik.baslat();
+};
 document.addEventListener('pointerdown', sesiUyandir, { passive: true });
 document.addEventListener('keydown', sesiUyandir);
 
@@ -270,14 +304,15 @@ function sonraki(): Ekran {
 }
 function ilerle(hedef = sonraki()) {
   const b = eylem(istasyonAdlari[hedef] + ' bölümüne git', 'ileri', () => git(hedef), 'ileri');
-  b.prepend(ikon(hedef === 'siparis' ? 'tekrar' : hedef === 'mutfak' ? 'ev' : hedef));
   b.dataset.git = hedef;
   sahne.append(b);
 }
 function fis() {
   const s = sip();
   const yemek=s.istenenKivam?h('span.fis-kivam',{'data-istenen-kivam':s.istenenKivam},corbaKivamOrnegi(s.istenenKivam)):resim(s.tarifId,'fis-yemek');
-  const b = dugme('Sipariş fişini dinle', 'fis', yemek, h('i.fis-ayir'));
+  // Serviste müşteri zaten pencerede durur; öbür duraklarda tabelada bekler.
+  const masadaki=t.oynanan===s.tarifId?menuBul(t.secili)?.misafir:undefined;
+  const b = dugme('Sipariş fişini dinle', 'fis', ...(defter.ekran==='servis'?[]:[misafirResmi(masadaki??s.tarifId,'istek')]), yemek);
   for (const id of tarif().malzemeler) {
     const alindi = s.alinan.includes(id);
     const durum = h('span.fis-sira', { 'data-alindi': String(alindi) }, id==='salatalik'&&s.salatalikBoyu?salatalikOrnegi(s.salatalikBoyu):resim(id));
@@ -285,7 +320,7 @@ function fis() {
     b.append(durum);
   }
   const istek = defter.ozelIstekler[s.tarifId];
-  if (istek) b.append(h('span.fis-ozel', { 'aria-label': corbaBitisiMi(istek)?bitisIstegi(istek):sosMu(istek)?sosIstegi[istek]:isim[istek] + ' ile süsle' }, sonDokunusResmi(istek), ikon('yildiz')));
+  if (istek) b.append(h('span.fis-ozel', { 'aria-label': corbaBitisiMi(istek)?bitisIstegi(istek):sosMu(istek)?sosIstegi[istek]:isim[istek] + ' ile süsle' }, sonDokunusResmi(istek)));
   tikla(b, () => {
     if(s.salatalikBoyu&&defter.ekran!=='servis')tercihiDinlet(dilimIstegi(s.salatalikBoyu),'salata');
     else if (s.istenenKivam && (defter.ekran==='ocak'||s.istenenKivam==='patates'&&defter.ekran!=='servis')) tercihiDinlet(kivamIstegi(s));
@@ -295,6 +330,7 @@ function fis() {
   return b;
 }
 function sesDegistir() {
+  if (!sesIzni()) return;
   defter.sessiz = !defter.sessiz;
   if (defter.sessiz) {
     tezgahiSustur();sus();muzik.durdur();
@@ -308,7 +344,7 @@ function sesDegistir() {
   else {
     sesiUyandir();
     seviyeleriUygula();
-    if (!acilanAtolye && !kok.querySelector('.firin-oyunu')) {
+    if (!hamurKapat && !acilanAtolye && !kok.querySelector('.firin-oyunu')) {
       if(defter.ekran!=='siparis'&&Object.values(sebzeReplik).includes(sonCumle))tercihiDinlet(sonCumle,defter.secili);
       else soyle(sonCumle || yonlendir());
     }
@@ -317,9 +353,15 @@ function sesDegistir() {
   ustCiz();
 }
 function ustCiz() {
-  const geriDugmesi = eylem(defter.ekran === 'siparis' ? 'Oyun menüsüne dön' : 'Geri', 'geri', geri);
-  const sesDugmesi = eylem(defter.sessiz ? 'Sesi aç' : 'Sesi kapat', defter.sessiz ? 'sessiz' : 'hoparlor', sesDegistir, 'ses-dugmesi');
-  sesDugmesi.setAttribute('aria-pressed', String(!defter.sessiz));
+  ust.inert=bostanAcik&&defter.ekran==='dolap';
+  const geriDugmesi = defter.ekran === 'siparis' ? eylem('Oyun menüsüne dön', 'ev', geri) : eylem('Geri', 'geri', geri);
+  // Geri düğmesi geçişi 260 ms bekletir. O sırada blender sesi sürmesin.
+  if(defter.ekran==='ocak'){
+    geriDugmesi.addEventListener('pointerup',tezgahiSustur);
+    geriDugmesi.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')tezgahiSustur();});
+  }
+  const sesDugmesi = eylem(sesli() ? 'Sesi kapat' : 'Sesi aç', sesli() ? 'hoparlor' : 'sessiz', sesDegistir, 'ses-dugmesi');
+  sesDugmesi.setAttribute('aria-pressed', String(sesli()));
   ust.replaceChildren(geriDugmesi);
   if(t.oynanan===defter.secili&&defter.ekran!=='siparis'&&defter.ekran!=='mutfak'&&!sip().servisEdildi){
     const tepsi=eylem('Hazırlığı sakla ve tepsiye dön','servis',()=>{
@@ -333,9 +375,10 @@ function ustCiz() {
   }
   if (defter.ekran !== 'siparis') ust.append(fis());
   else{
-    const vitrin=dugme('Tatlı atölyesini aç, '+t.jeton+' jeton','musteri-giris tatli-giris',tatliResmi('minik-kek'),jetonSimge(),h('span',{},String(t.jeton)));
-    tikla(vitrin,pastaneAc);
-    ust.append(h('div.restoran-girisleri',{},vitrin));
+    const vitrin=dugme('Tatlı dükkânını aç, '+t.jeton+' jeton','musteri-giris tatli-giris',tatliResmi('minik-kek'),jetonSimge(),h('span',{},String(t.jeton)));
+    tikla(vitrin,()=>void hazirOlunca('tatli',pastaneAc));
+    // İlk tatlıya yetecek jeton birikmeden dükkânda dokunulacak bir şey yok; giriş o zaman gelir.
+    if(t.tatliSeviye>=0||t.jeton>=tatliKademeler[0].fiyat+tatliKademeler[1].fiyat)ust.append(h('div.restoran-girisleri',{},vitrin));
   }
   ust.append(sesDugmesi);
 }
@@ -351,9 +394,52 @@ function tarifTezgahiniAc(tarif:TarifTezgahi,id:string){
   // Raftan açılan tezgâh sessiz başlıyordu: müşteri siparişini kendi kaydıyla bir kez söyler (birinci raftaki kartlar gibi).
   // Tavuk tavası açılışta kendi yönergesini söylüyor; sipariş onu kesmesin.
   const menu=menuBul(id);
-  if(menu&&tarif!=='tavuk'&&!defter.sessiz)void restoranSiparisiniSoyle(menu.misafir,id);
+  if(menu&&tarif!=='tavuk'&&konusabilir())void restoranSiparisiniSoyle(menu.misafir,id);
 }
+const rafKartlari='.siparis-karti,.be-raf,.sef-restoran-kapisi,.tatli-giris';
+const kartinGrubu=(kart:HTMLElement):Grup=>(kart.dataset.tarif??kart.dataset.tezgah) as Grup|undefined??(kart.matches('.tatli-giris')?'tatli':'restoran');
+// Rafta yalnız o an parlayan tarif arkada hazırlanır (kartlar sırayla parlar); dokunulan kart öne geçer.
+mutfak.addEventListener('animationstart',e=>{
+  if(!e.animationName.startsWith('hat-')||!mutfak.hasAttribute('data-raf-ekrani'))return;
+  const kart=(e.target as Element).closest<HTMLElement>(rafKartlari);
+  if(!kart)return;
+  const grup=kartinGrubu(kart);
+  void ilkEkraniYukle(grup).then(()=>onyukle(grup)).then(()=>fonHazir(ilkFon(grup)));
+});
+// Çizimi gelmemiş yer boş açılmasın: dokunuş bekletilir, kaybolmaz; ikinci dokunuş ikinci kez açmaz.
+let kapiBekliyor=false;
+const hazirOlunca=async(grup:Grup,ac:()=>void)=>{
+  if(kapiBekliyor)return;
+  kapiBekliyor=true;
+  try{await Promise.all([ilkEkranHazir(grup),fonHazir(ilkFon(grup))]);}finally{kapiBekliyor=false;}
+  if(defter.ekran==='siparis'&&!t.pastane.acik&&(t.ekran==='kapali'||grup==='tatli')&&!acilanAtolye&&!hamurKapat)ac();
+};
+// Yarım kalan oyuna ya da salona doğrudan dönülünce de çizimler önden gelsin.
+let isitilan='';
+function acikOyunuIsit(){
+  const grup=t.pastane.acik?'tatli':t.oynanan?parcaGrubu(t.oynanan):(t.ekran!=='kapali'?'restoran':defter.ekran!=='siparis'?defter.secili:undefined);
+  // Salonda sıradaki iş, masadaki siparişin tabaklarıdır: onların mutfakları da gelir.
+  const siparis=grup==='restoran'?aktifMenu(t):undefined,anahtar=grup+(siparis?.id??'');
+  if(!grup||anahtar===isitilan)return;
+  isitilan=anahtar;
+  let hepsi=onyukle(grup,true);void ilkEkraniYukle(grup,true);
+  void hepsi.then(()=>fonlariHazirla(grupKlasorleri(grup)));
+  for(const parca of siparis?.parcalar??[]){
+    const tarif=parcaGrubu(parca);
+    hepsi=hepsi.then(()=>ilkEkraniYukle(tarif)).then(()=>onyukle(tarif)).then(()=>fonlariHazirla(grupKlasorleri(tarif)));
+  }
+  // Tarif oynanırken sıradaki iş, sonunda tadacak misafirin çizimleridir.
+  void hepsi.then(()=>onyukle('tadim',true)).then(()=>onyukle('ortak')).then(()=>fonlariHazirla([...grupKlasorleri('restoran'),...grupKlasorleri('ortak')]));
+}
+mutfak.addEventListener('pointerdown',e=>{
+  const kart=(e.target as Element).closest<HTMLElement>(rafKartlari);
+  if(!kart)return;
+  const grup=kartinGrubu(kart);
+  // Önce tarifin kendisi, ardından sonunda tadacak misafir gelir.
+  void onyukle(grup,true).then(()=>onyukle('tadim',true));void ilkEkraniYukle(grup,true);
+},{capture:true,passive:true});
 function siparisler() {
+  isitilan='';
   const fon=h('div.tarif-dukkan-fonu',{'aria-hidden':'true'},
     h('div.tarif-tentesi',{},...Array.from({length:14},()=>h('i'))),
     h('div.tarif-bankosu'));
@@ -363,8 +449,7 @@ function siparisler() {
   const hazir=menu.parcalar.filter(p=>masa?.tabaklar[p]).length;
   const kapi=dugme(siparisSuruyor?'Yarım kalan sipariş tepsisine dön, '+hazir+' tabak hazır':'Restoranı aç','sef-restoran-kapisi',
     kapidanSalon(menu.misafir),
-    h('span.kapi-gun',{},ikon('ebeveyn'),String(t.gun.no)),
-    h('span.kapi-tabela',{},siparisSuruyor?'Devam':'Restoran',ikon(siparisSuruyor?'oyna':'ileri')));
+    h('span.kapi-tabela',{},siparisSuruyor?'Devam':'Restoran'));
   if(siparisSuruyor){
     const fis=h('span.kapi-yarim-fis',{'aria-hidden':'true'});
     for(const p of menu.parcalar){
@@ -373,8 +458,31 @@ function siparisler() {
     }
     kapi.append(fis);
   }
-  tikla(kapi,()=>{restoranKapisi(t,yeniMasaTezgahi);kaydet(defter);sus();ciz();});
+  tikla(kapi,()=>void hazirOlunca('restoran',()=>{restoranKapisi(t,yeniMasaTezgahi);kaydet(defter);sus();ciz();}));
   const kartlar = h('div.siparisler');
+  let hamurBekliyor=false;
+  const hamurAc=async(ac:typeof bahceAc,kart:string,grup:'bahce-ekmegi'|'gozleme'|'koz')=>{
+    if(hamurKapat||hamurBekliyor)return;
+    // Fonun kenarları hazır olmadan açılırsa iPad'de üstte ve altta tarif rafı görünür.
+    hamurBekliyor=true;
+    if(grup==='koz')await kozHazir();
+    else await Promise.all([ilkEkranHazir(grup),fonHazir(ilkFon(grup)),dikFonHazir()]);
+    hamurBekliyor=false;
+    if(!kartlar.isConnected)return;
+    sus();mutfak.inert=true;
+    hamurKapat=ac(kok,{
+      sesli,sesDegistir,soyle,
+      // Restoranın fişi ve bağımsız tezgâhta süren krep her zaman öncelikli.
+      krep:t.oynanan==='krep'||atolyeOzet('krep').suruyor?undefined:(meyveler)=>{
+        hamurKapat?.();
+        void atolyeyiAc('krep',false,meyveler);
+      },
+      cikis:()=>{
+        hamurKapat=undefined;mutfak.inert=false;sus();ciz();
+        sahne.querySelector<HTMLButtonElement>(kart)?.focus({preventScroll:true});
+      },
+    });
+  };
   if(tarifRafi===0){
     for (const id of ['corba', 'salata'] as const) {
       const masa=t.oynanan===id?t.secili:'';
@@ -388,7 +496,12 @@ function siparisler() {
       } else if (defter.tabaklar[id]) {
         b.append(h('span.kart-yildiz', { 'aria-label': 'Hazırlandı' }, ikon('onay')));
       }
-      tikla(b, () => {
+      let aciliyor=false;
+      tikla(b, async () => {
+        // Mutfağın çizimi gelmeden boş renk görünmesin.
+        if(aciliyor)return;aciliyor=true;
+        await Promise.all([ilkEkranHazir(id),fonHazir(ilkFon(id))]);aciliyor=false;
+        if(!b.isConnected)return;
         defter.secili = id;
         tezgahSec(defter,id,masa);
         if (!ilerleme || ilerleme.servisEdildi) {
@@ -433,7 +546,7 @@ function siparisler() {
     pizzaKart.dataset.tarif = 'pizza';
     if (pizza.suruyor) pizzaKart.append(h('span.kart-devam', { 'aria-label': 'Devam eden sipariş' }, ikon('oyna')));
     else if (pizza.servis) pizzaKart.append(h('span.kart-yildiz', { 'aria-label': 'Hazırlandı' }, ikon('onay')));
-    tikla(pizzaKart, firiniAc);
+    tikla(pizzaKart, ()=>void hazirOlunca('pizza',firiniAc));
     kartlar.append(pizzaKart);
     for (const id of yeniTarifler) {
       const b = dugme(adlar[id] + ' siparişi','siparis-karti '+id,
@@ -445,6 +558,7 @@ function siparisler() {
       tikla(b,()=>void atolyeyiAc(id));
       kartlar.append(b);
     }
+    kartlar.append(bahceKarti(()=>void hamurAc(bahceAc,'.be-raf','bahce-ekmegi')));
   }
   if(tarifRafi===1){
     kartlar.dataset.raf='2';
@@ -453,11 +567,21 @@ function siparisler() {
       const kart=dugme(tezgah.ad+' tezgâhını aç','siparis-karti',
         h('span.raf-gorseli',{},siparisKapagi(tarif)),h('span.kart-ad',{},tezgah.ad));
       kart.dataset.tezgah=tarif;
-      tikla(kart,()=>tarifTezgahiniAc(tarif,tezgah.menu));kartlar.append(kart);
+      let acilan=false;
+      tikla(kart,async()=>{
+        if(acilan)return;acilan=true;
+        const yukleniyor=h('div.atolye-yukleniyor',{'aria-label':'Mutfak açılıyor'},siparisKapagi(tarif));
+        // Çizimler çoktan hazırsa bekleme kartı hiç görünmez.
+        const goster=window.setTimeout(()=>{void yukleniyor.querySelector('img')!.decode().then(()=>{if(acilan)mutfak.append(yukleniyor);},()=>{});},700);
+        await Promise.all([ilkEkranHazir(tarif),fonHazir(ilkFon(tarif))]);
+        clearTimeout(goster);yukleniyor.remove();acilan=false;
+        if(kart.isConnected)tarifTezgahiniAc(tarif,tezgah.menu);
+      });kartlar.append(kart);
     }
+    kartlar.append(kozKarti(()=>void hamurAc(kozAc,'.koz-kart','koz')));
+    kartlar.append(gozlemeKarti(()=>void hamurAc(gozlemeAc,'.gz-kart','gozleme')));
   }
-  const rafGez=dugme(tarifRafi?'Önceki tarif rafı':'Sonraki tarif rafı','tarif-raf-oku',
-    h('span.raf-noktalari',{'aria-hidden':true},h('i'),h('i')),ikon(tarifRafi?'geri':'ileri'));
+  const rafGez=dugme(tarifRafi?'Önceki tarif rafı':'Sonraki tarif rafı','tarif-raf-oku',ikon(tarifRafi?'onceki':'sonraki'));
   rafGez.dataset.raf=String(tarifRafi+1);
   tikla(rafGez,()=>{tarifRafi=1-tarifRafi;ciz();sahne.querySelector<HTMLButtonElement>('.tarif-raf-oku')?.focus({preventScroll:true});});
   sahne.append(rafGez);
@@ -515,15 +639,20 @@ function atolyeOzetiniYaz(id:YeniTarif,masa:string,ozet:AtolyeDurumu){
   oturumOzetleri.set(key,ozet);
   try{localStorage.setItem(key,JSON.stringify(ozet));}catch{/* Oturum bellekte. */}
 }
-async function atolyeyiAc(id:YeniTarif,geriYukle=false) {
+async function atolyeyiAc(id:YeniTarif,geriYukle=false,sofraMeyveleri?:AtolyeAyar['sofraMeyveleri']) {
   if(acilanAtolye)return;
   acilanAtolye=id;
   const masa = t.oynanan===id ? t.secili : '';
   sus();
+  let mutfaktaMi=false;
   const yukleniyor=h('div.atolye-yukleniyor',{'aria-label':'Mutfak açılıyor'},h('img',{src:kapak(id),alt:''}));
-  mutfak.append(yukleniyor);
+  // Rafta kalınır; bekleme kartı yalnız çizimler gerçekten gecikirse görünür.
+  const goster=window.setTimeout(()=>void yukleniyor.querySelector('img')!.decode().then(()=>{if(acilanAtolye===id&&!mutfaktaMi)mutfak.append(yukleniyor);},()=>{}),700);
   try {
+    // Tarifin çizimleri gelsin, ama takılan bir dosya çocuğu bekletmesin.
+    const cizimler=Promise.all([ilkEkranHazir(id),fonHazir(ilkFon(id))]);
     const m=await atolyeDosyalari['./'+id+'.ts']();
+    await cizimler;
     const ac=m[id+'Ac'] as (kok:HTMLElement,ayar:AtolyeAyar)=>void;
     const durum=m[id+'Durumu'] as (masa:string)=>AtolyeDurumu;
     const devam=m[id+'DevamEdiyor'] as (masa:string)=>boolean;
@@ -533,10 +662,10 @@ async function atolyeyiAc(id:YeniTarif,geriYukle=false) {
     const oncekiTabak=t.oynanan===id&&t.secili?t.masalar[t.secili]?.tabaklar[id]:undefined;
     const onceki=oncekiTabak&&oncekiTabak!==true&&fotografMi(oncekiTabak)?oncekiTabak:undefined;
     ac(kok,{
-      masa,oncekiServis:atolyeOzet(id,masa).servis,
+      masa,misafir:menuBul(masa||'raf-'+id)?.misafir,sofraMeyveleri,oncekiServis:atolyeOzet(id,masa).servis,
       tekrarMakarnaSosu:onceki?.makarna?.istenenSos,tekrarTercihi:onceki?.tercih,
       cikis:()=>{ozetYaz();aktifKaydi();acilanAtolye=undefined;git('siparis',false);},
-      sesli:()=>!defter.sessiz,sesDegistir,soyle,
+      sesli,sesDegistir,soyle,
       teslim:(resim,puan,istekPuani,pisirmePuani,makarna,tercih)=>{
         defter.gecmis=[...defter.gecmis,{tarifId:id,resim:fotografGecerli(id,resim)?resim:id+'/'+id,puan,istekPuani,pisirmePuani,...(tercih?.tarifId===id?{tercih}:{}),...(id==='makarna'&&makarna?{makarna}:{})}].slice(-8);
         tepsiKaydet(defter.gecmis[defter.gecmis.length-1]);kaydet(defter);ozetYaz();
@@ -547,7 +676,7 @@ async function atolyeyiAc(id:YeniTarif,geriYukle=false) {
     acilanAtolye=undefined;aktifKaydi();
     console.error('Mutfak açılamadı',id,hata);
     soyle('Siparişi tekrar seç.');
-  }finally{yukleniyor.remove();}
+  }finally{mutfaktaMi=true;clearTimeout(goster);yukleniyor.remove();}
 }
 function firiniAc() {
   sus();
@@ -557,7 +686,7 @@ function firiniAc() {
   pizzaAc(kok, {
     tepsiId,tekrarFisi:onceki&&onceki!==true&&onceki.tarifId==='pizza'?onceki.fis:tepsiId?menuBul(tepsiId)?.pizzaFisi:undefined,
     misafir:misafir==='corba'||misafir==='salata'||misafir==='pizza'||misafir==='baba'?misafir:undefined,
-    cikis: () => git('siparis'), sesli: () => !defter.sessiz, sesDegistir, soyle,
+    cikis: () => git('siparis'), sesli, sesDegistir, soyle,
     teslim: pizza => {
       if (defter.gecmis.some(v => v.tarifId === 'pizza' && v.no === pizza.no)) return;
       tepsiKaydet(pizza);
@@ -572,11 +701,16 @@ function istasyonlar() {
   if (onerilen === 'servis') duraklar.push('servis');
   const nav = h('nav.istasyonlar', { 'aria-label': 'Mutfak istasyonları' });
   for (const ist of duraklar) {
-    const b = dugme(istasyonAdlari[ist], 'istasyon', h('span.istasyon-rozeti', {}, ikon(ist)));
-    tikla(b, () => { ses(efekt.secim); git(ist); });
+    const b = dugme(istasyonAdlari[ist], 'istasyon');
+    tikla(b, () => {
+      if(ist===onerilen){ses(efekt.secim);git(ist);return;}
+      // Sırası gelmeyen yer açılmaz; doğru yeri gösteren el zıplar ve cümle yinelenir.
+      ses(efekt.secim);soyle(istasyonCumlesi(onerilen));
+      nav.querySelector('.istasyon-eli')?.animate([{translate:'0 0'},{translate:'0 -38%'},{translate:'0 0'},{translate:'0 -20%'},{translate:'0 0'}],zaman(620));
+    });
     b.dataset.istasyon = ist;
     b.dataset.oneri = String(onerilen === ist);
-    if (onerilen === ist) b.querySelector('.istasyon-rozeti')!.append(h('span.istasyon-belirt', {}, ikon('ileri')));
+    if (onerilen === ist) b.append(h('img.istasyon-eli', {src:elResmi,alt:'',draggable:false}));
     nav.append(b);
   }
   sahne.append(nav);
@@ -598,19 +732,27 @@ function sepet() {
   return b;
 }
 let bostanAcik=false,bostanSirasi=0;
+let sonHasat:MalzemeId|undefined,sonSulama:MalzemeId|undefined;
 function dolap() {
   if(bostanAcik){
     sahne.append(bostan(sip(),bostanSirasi,no=>{bostanSirasi=no;ciz();},id=>{
       const once=sip(),sonra=malzemeAl(once,id);
       if(once===sonra)return;
-      durumYaz({...sonra,bahceden:[...new Set([...(once.bahceden??[]),id])]});ciz();
-    },()=>{bostanAcik=false;ciz();},()=>git('tahta'),()=>!defter.sessiz,id=>{
+      sonHasat=id;durumYaz({...sonra,bahceden:[...new Set([...(once.bahceden??[]),id])]});ciz();
+    },()=>{bostanAcik=false;ciz();},()=>git('tahta'),sesli,id=>{
       const s=sip();if(s.sulanan?.includes(id)||!s.bahceden?.includes(id))return;
-      durumYaz({...s,sulanan:[...(s.sulanan??[]),id]});ses(plopSesi);ciz();
+      sonSulama=id;durumYaz({...s,sulanan:[...(s.sulanan??[]),id]});ses(plopSesi);ciz();
+    },{
+      yeni:sonHasat,sulandi:sonSulama,ses:sesDegistir,anlat:id=>soyle(metinCevir(isim[id])+'!'),
+      iade:id=>{
+        const yeni=rafaKoy(sip(),id);
+        if(yeni===sip())return;
+        durumYaz(yeni);ses(efekt.secim);ciz();
+      }
     }));
+    sonHasat=undefined;sonSulama=undefined;
     return;
   }
-  sahne.append(bahceGirisi(()=>{bostanSirasi=0;bostanAcik=true;ciz();}));
   const hedef = sepet();
   sahne.append(hedef);
   const raf = h('div.raflar', { 'aria-label': 'Sebze rafları' });
@@ -636,7 +778,7 @@ function dolap() {
     raf.append(b);
   }
   sahne.append(raf);
-  if (sip().alinan.length > 0) ilerle('tahta');
+  if (sip().alinan.length === 3) ilerle('tahta');
 }
 function malzemeDiz(
   ids: readonly MalzemeId[], hazir: (id: MalzemeId) => boolean,
@@ -670,15 +812,6 @@ function tahta() {
   }, s.tahtadaki ?? id);
   const tabak = hazirlikTabagi(s);
   sahne.append(tabak);
-  const tahtada=s.tahtadaki??id;
-  if(tahtada&&s.kesimler[tahtada]>0){
-    const geriAl=dugme('Son kesimi geri al','kesim-geri-al',ikon('tekrar'));
-    tikla(geriAl,()=>{
-      if(bekliyor)return;
-      seciliSebze=tahtada;durumYaz(sonKesimiGeriAl(sip(),tahtada));ses(efekt.secim);ciz();
-    });
-    sahne.append(geriAl);
-  }
   if (s.tahtadaki) {
     sahne.append(tahtayiTopla(s,s.tahtadaki,tabak,() => {
       durumYaz({...sip(),tahtadaki: undefined});
@@ -691,19 +824,6 @@ function tahta() {
     tabak.classList.add('tahta-hazir');
     ilerle();
     return;
-  }
-  if(s.tarifId==='salata'&&s.kesimler[id]===0){
-    const yika=dugme(isim[id]+' yıka','lavaboya-git',yikamaIsareti());
-    yika.dataset.temiz=String(s.yikama?.[id]===7);
-    tikla(yika,()=>{
-      if(bekliyor)return;
-      ust.hidden=true;ust.style.display='none';
-      sahne.replaceChildren(sebzeLavabosu(id,sip().yikama?.[id]??0,bits=>{
-        const guncel=sip();
-        if(guncel.tarifId==='salata'&&guncel.alinan.includes(id)&&guncel.kesimler[id]===0)durumYaz({...guncel,yikama:{...guncel.yikama,[id]:bits}});
-      },()=>{ciz();},()=>!defter.sessiz));
-    });
-    sahne.append(yika);
   }
   const hedef=kesimHedefi(s,id);
   const boylar=h('div.kesim-boylari',{role:'group','aria-label':'Parçaların büyüklüğü'});
@@ -721,7 +841,8 @@ function tahta() {
     });
     boylar.append(sec);
   }
-  sahne.append(boylar);
+  // Büyüklük yalnız müşteri bunu istediğinde seçilir; yoksa tek iş çizgiyi kesmektir.
+  if(s.salatalikBoyu&&id==='salatalik')sahne.append(boylar);
   const b = kesimTahtasi(id, isim[id], s.kesimler[id], s.kesitler[id], k => {
     bekliyor = true;
     ses(() => kesmeSesi(id));
@@ -750,7 +871,7 @@ function kaseVeyaOcak() {
   sahne.append(alan);
   const tabaklar = h('div.aktar-tabaklari');
   for (const id of hazir) {
-    const b = dugme(isim[id] + (ocak ? ' tencereye koy' : ' kâseye koy'), 'aktar-tabak', kesikResmi(id, parcalariKur(id,s.kesimler[id],s.kesitler[id])));
+    const b = dugme((ocak ? 'Tencereye ' : 'Kâseye ') + isim[id].toLocaleLowerCase('tr') + ' koy', 'aktar-tabak', kesikResmi(id, parcalariKur(id,s.kesimler[id],s.kesitler[id])));
     b.dataset.aktar = id;
     malzemeTasi(b, alan, () => {
       durumYaz(aktar(sip(), id));
@@ -773,9 +894,15 @@ function kaseVeyaOcak() {
     const p = defter.porsiyonlar[s.tarifId];
     mutfak.dataset.porsiyonlama = 'true';
     mutfak.dataset.porsiyon = String(p.adet);
-    if(ocak&&p.adet===0&&!p.yuklu){
-      blenderTezgahi(sahne,alan,s,blenderSecili,secili=>{blenderSecili=secili;ciz();},
-        id=>{const yeni=sebzeyiEz(sip(),id);durumYaz(yeni);blenderSecili=yeni.ezilen.length<3&&!(yeni.istenenKivam==='patates'&&kivamUyuyor(yeni));ciz();
+    // Blender hep eldedir: taneli istenen çorbayı da çocuk ezebilir, sonucu kâsede ve tadımda görür.
+    if(ocak&&s.istenenKivam&&p.adet===0&&!p.yuklu){
+      // Siparişin istediği ezme bitince blender elde kalıp kepçenin önünü kapatmaz; dokununca sıradaki sebzeyi hemen ezer.
+      const ezilecek=(d:Siparis)=>d.istenenKivam==='puruzsuz'?d.ezilen.length<3:d.istenenKivam==='patates'&&!d.ezilen.includes('patates');
+      blenderTezgahi(sahne,alan,s,blenderSecili&&ezilecek(s),secili=>{
+        if(secili&&!ezilecek(s)){alan.querySelector<HTMLElement>('[data-ez]')?.click();return;}
+        blenderSecili=secili;ciz();
+      },
+        id=>{const yeni=sebzeyiEz(sip(),id);durumYaz(yeni);blenderSecili=ezilecek(yeni);ciz();
           if(!blenderSecili){ses(efekt.tink);soyle(porsiyonIstegi());}},
         id=>ses(()=>blenderSesi(id)));
     }
@@ -795,7 +922,7 @@ function kaseVeyaOcak() {
         kaydet(defter);
         ses(plopSesi);
         ciz();
-        soyle(p.adet === 0 ? 'Bir porsiyon daha.' : 'Yemeğin hazır. Servis edelim.');
+        soyle(p.adet === 0 ? 'Bir kâse daha.' : 'Yemeğin hazır. Servis edelim.');
       },
       yonlendir: () => soyle(porsiyonIstegi()),
     });
@@ -804,12 +931,8 @@ function kaseVeyaOcak() {
   }
   const b = dugme(ocak ? 'Çorbayı karıştır' : 'Salatayı karıştır', 'karistirma');
   const kasik = resim('kasik', 'kasik');
-  const ok = h('span.karisim-yon', {}, ikon('karistir'));
-  b.append(kasik, ok);
+  b.append(kasik);
   alan.append(b);
-  const tic = h('div.derece', { 'aria-label': 'Karıştırma ilerlemesi' });
-  for (let i = 0; i < KARISTIRMA_HEDEFI; i++) tic.append(h('i', { 'data-dolu': String(i < s.karistirma) }));
-  alan.append(tic);
   let yon = 0, sonAci: number | null = null, buJestteTur = false;
   let kasikYolu=0,sonHareket=0,sonHisirti=0;
   const aci = (yer: Nokta) => {
@@ -828,7 +951,6 @@ function kaseVeyaOcak() {
     const oncekiIcerik = icerik;
     icerik = kapIci(yeni);
     oncekiIcerik.replaceWith(icerik);
-    tic.querySelectorAll('i').forEach((nokta,i) => nokta.dataset.dolu = String(i < yeni.karistirma));
     void hareket(icerik, [{ transform: 'rotate(-8deg) scale(.96)' }, { transform: 'rotate(12deg) scale(1.04)' }, { transform: 'rotate(0deg) scale(1)' }], 300);
     if (sonAci === null) {
       void hareket(kasik, [{ translate: '0 0', rotate: '0deg' }, { translate: '-33% -3%', rotate: '-18deg' },
@@ -949,7 +1071,7 @@ function servis() {
     return;
   }
   const secenekler = susSecenekleri(s.tarifId).filter(id=>s.tarifId!=='corba'||corbaBitisiMi(id)||id===ozel||id===sus?.id);
-  seciliSus ??= sus?.id ?? secenekler[0];
+  seciliSus ??= sus?.id;
   let dokuluyor=false;
   let firca:SosNoktasi[]=[],onIz:SVGSVGElement|undefined;
   const sosDolu=(id:SusId)=>sus?.id===id&&(sus.oncekiIzler?.length??0)>=5;
@@ -1022,10 +1144,8 @@ function servis() {
     const birak = () => { kopya?.remove(); kopya = undefined; b.classList.remove('elde'); };
     const sec = () => {
       seciliSus = id;
-      if(id==='sade'){void yerlestir(id);return;}
-      for (const el of secim.querySelectorAll('button')) el.setAttribute('aria-pressed', String(el === b));
-      ses(efekt.secim);
-      void hareket(hedef, [{ scale: '1' }, { scale: '1.04' }, { scale: '1' }], 270);
+      // Dokununca doğrudan tabağa gider; ikinci bir yere dokunmak gerekmez.
+      void yerlestir(id);
     };
     jest(b, {
       tasi: (yer, ilk) => {
@@ -1050,18 +1170,7 @@ function servis() {
   }
   sahne.append(secim);
   if (!sus) return;
-  if(sosMu(sus.id)){
-    const geriAl=dugme('Son sos izini geri al','salata-sos-geri',ikon('tekrar'));
-    tikla(geriAl,()=>{
-      if(dokuluyor)return;
-      const onceki=[...(sus.oncekiIzler??[])],iz=onceki.pop();
-      if(iz)defter.susler[s.tarifId]={id:sus.id,x:sus.x,y:sus.y,iz,...(onceki.length?{oncekiIzler:onceki}:{})};
-      else delete defter.susler[s.tarifId];
-      kaydet(defter);ses(efekt.secim);ciz();
-    });
-    secim.append(geriAl);
-  }
-  const zil = dugme('Servis zilini çal', 'servis-zili', h('span.zil-isaret', {}, ikon('onay')));
+  const zil = dugme('Servis zilini çal', 'servis-zili', servisZili());
   zil.dataset.zil = '';
   tikla(zil, () => {
     const yeni = servisEt(sip());
@@ -1082,6 +1191,8 @@ function ciz() {
   delete mutfak.dataset.porsiyonlama;
   delete mutfak.dataset.porsiyon;
   delete sahne.dataset.kaptanAlinan;
+  // Tarif rafının fonu kodla çizili: 16:9 kutuya sığmasına gerek yok, ekranın tamamını kullanır.
+  mutfak.toggleAttribute('data-raf-ekrani',id==='siparis'&&t.ekran==='kapali'&&!t.pastane.acik);
   mutfak.dataset.tarif = defter.secili;
   mutfak.setAttribute('aria-label', istasyonAdlari[id]);
   if (once !== id) {
@@ -1091,6 +1202,7 @@ function ciz() {
       if(once)void hareket(dekor,[{opacity:.65},{opacity:1}],230);
     }
   }
+  acikOyunuIsit();
   const odak = document.activeElement instanceof HTMLButtonElement && document.activeElement.matches(':focus-visible')
     ? document.activeElement.getAttribute('aria-label') : null;
   sahne.replaceChildren();
@@ -1102,23 +1214,23 @@ function ciz() {
     const tarif=pastane.tezgah;
     if(tarif)sahne.append(pastaneSesleri(tatliHazirla(tarif,(puan,renk,fazlaPisti,sus,tat,sekil,tart,kurabiye,kek,_temel,sutlac)=>{
       vitrineKoy(pastane,tarif,puan,renk,fazlaPisti,sus,tat,sekil,tart,kurabiye,kek,sutlac);kaydet(defter);ses(efekt.dogru);ciz();
-    },geri,{taslak:pastane.taslaklar[tarif],kaydet:taslak=>{pastane.taslaklar[tarif]=taslak;kaydet(defter);},vitrin:true,sesli:()=>!defter.sessiz}),()=>!defter.sessiz));
+    },geri,{taslak:pastane.taslaklar[tarif],kaydet:taslak=>{pastane.taslaklar[tarif]=taslak;kaydet(defter);},vitrin:true,sesli}),sesli));
     else{
       const stok:Partial<Record<TatliId,number>>={};
       for(const [id,tabaklar] of Object.entries(pastane.vitrin))stok[id as TatliId]=tabaklar.length;
       const dukkan=tatliDukkan(t.jeton,t.tatliSeviye,()=>{if(kilitAc(t)){kaydet(defter);ses(efekt.dogru);ciz();}},geri,id=>{
         pastane.tezgah=id;kaydet(defter);ciz();
-      },stok,pastane.vitrin.kurabiye?.at(-1)?.sekil,pastane.vitrin['meyveli-tart']?.at(-1)?.tart,pastane.vitrin.kurabiye?.at(-1)?.kurabiye,pastane.vitrin['minik-kek']?.at(-1)?.kek,pastane.vitrin.dondurma?.at(-1)?.tat,pastane.vitrin['meyveli-tart']?.at(-1)?.fazlaPisti,pastane.vitrin.sutlac?.at(-1)?.sutlac);
+      },stok,pastane.vitrin.kurabiye?.at(-1)?.sekil,pastane.vitrin['meyveli-tart']?.at(-1)?.tart,pastane.vitrin.kurabiye?.at(-1)?.kurabiye,pastane.vitrin['minik-kek']?.at(-1)?.kek,pastane.vitrin.dondurma?.at(-1)?.tat,pastane.vitrin['meyveli-tart']?.at(-1)?.fazlaPisti,pastane.vitrin.sutlac?.at(-1)?.sutlac,pastane.vitrin['minik-kek']?.at(-1)?.fazlaPisti);
       if(t.tatliSeviye>=0){
         dukkan.append(pulDefteriDugmesi(pastane));dekoruKoy(dukkan,t.ustalik,'rozet');
       }
-      dekorRafiniEkle(dukkan,t,()=>kaydet(defter),ciz,()=>!defter.sessiz);
+      dekorRafiniEkle(dukkan,t,()=>kaydet(defter),ciz,sesli);
       sahne.append(dukkan);
     }
     return;
   }
   if(id==='siparis' && t.ekran!=='kapali'){
-    masaTemizle=masayiCiz(sahne,{t,atolye:pastaneAc,tezgahta,yeniMasaTezgahi,yaz:()=>kaydet(defter),ciz,sesli:()=>!defter.sessiz,soyle,ses:sesDegistir,dogru:()=>ses(efekt.dogru),
+    masaTemizle=masayiCiz(sahne,{t,atolye:pastaneAc,tezgahta,yeniMasaTezgahi,yaz:()=>kaydet(defter),ciz,sesli,soyle,ses:sesDegistir,dogru:()=>ses(efekt.dogru),
       yemek:id=>{tarifRafi=0;ciz();sahne.querySelector<HTMLButtonElement>('[data-tarif="'+id+'"]')?.click();},resim:yemekResmi,servis:servisGorseli});
     return;
   }
@@ -1163,6 +1275,12 @@ if(giris==='restoran'||giris==='tepsiler'){
   girisUrl.searchParams.delete('giris');history.replaceState(history.state,'',girisUrl);
 }
 ciz();
+if(mutfak.hasAttribute('data-raf-ekrani'))window.setTimeout(()=>void kapaklariYukle(),1500);
+canliDugmeleriBagla();
+// Raf açılınca ve boş yere dokununca şef sorar; kapı ve tarif kartları sırayla parlar.
+dokunDaveti(mutfak,'.sef-restoran-kapisi,.siparis-karti',{ara:2200,dursun:()=>!mutfak.hasAttribute('data-raf-ekrani'),ses:()=>{if(!konusuyorMu())soyle(replikler.basla)}});
+if(mutfak.hasAttribute('data-raf-ekrani')&&!TEST_MODU)soyle(replikler.basla);
+let acilan:Promise<void>|undefined;
 if (!t.pastane.acik&&t.ekran==='kapali' && (!t.oynanan||t.oynanan==='pizza') && pizzaDevamEdiyor(t.oynanan==='pizza'?t.secili:undefined)) firiniAc();
 else {
   try {
@@ -1170,7 +1288,11 @@ else {
     if(!t.pastane.acik&&t.ekran==='kapali'&&yeniTarifMi(aktif)&&(!t.oynanan||t.oynanan===aktif)){
       const beklenenMasa=t.oynanan===aktif?t.secili:'';
       if(masa===undefined)eskiAcikMasayiTasi(aktif,beklenenMasa);
-      if(masa===undefined||masa===beklenenMasa)void atolyeyiAc(aktif,true);
+      if(masa===undefined||masa===beklenenMasa)acilan=atolyeyiAc(aktif,true);
     }
   } catch { /* Yerel kayıt devre dışı. */ }
 }
+// Raf ya da yarım kalan tarif bütün hâlde görünür: menünün krem perdesi, ilk ekranın resimleri çözülünce açılır.
+// Yazı tipi de beklenir: kart adları sonradan belirmesin.
+const yazilar=new Promise<void>(r=>requestAnimationFrame(()=>r())).then(()=>Promise.race([document.fonts.ready,new Promise(r=>window.setTimeout(r,1200))]));
+void Promise.all([acilan,yazilar]).then(()=>sayfaAcildi(kok));

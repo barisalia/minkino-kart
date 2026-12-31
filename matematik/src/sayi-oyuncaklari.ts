@@ -2,6 +2,8 @@ import { calgiSesi } from '../../src/audio/bando';
 import { sesiAc } from '../../src/audio/ses';
 import { oyunSesi } from '../../alfabe/src/oyun-sesi';
 import { minik, dortYas } from './kayit';
+import { bekleyenEl } from './bekleyen-el';
+import { komikSalla, komikSes, zipla } from './cila';
 import sozler from './sozler.json';
 
 type Sahne = {
@@ -85,7 +87,7 @@ export function sayiKulesi({ kok, img, anlat, say, sonra, dinle, sozBitince }: S
   const saha = document.createElement('div');
   saha.className = 'kule-meydani';
   kok.append(saha);
-  let secili = 0, kilit = false, tutulan = -1;
+  let kilit = false, tutulan = -1;
   const sinir = (v:number, a:number,b:number) => Math.max(a,Math.min(v,b));
   const boya = ['#ac3c30','#196e71','#42579c','#993f69','#427443'];
   function icerik(n: number) {
@@ -94,12 +96,16 @@ export function sayiKulesi({ kok, img, anlat, say, sonra, dinle, sozBitince }: S
       boya[(n - 1) % boya.length] + '"><b>' + n + '</b><span class="kutu-noktalari" aria-hidden="true">' +
       noktalar + '</span></span>';
   }
+  const yatayTelefon = matchMedia('(orientation: landscape) and (max-height: 500px)');
+  let kurulu = '';
   function kur() {
     saha.replaceChildren();
-    secili = 0; tutulan = -1;
+    tutulan = -1;
     const { width:w, height:h } = saha.getBoundingClientRect();
     if (!w || !h) return;
-    const en = Math.min(w*.195,h*.203), boy = en/2.32;
+    kurulu = w+'x'+h;
+    // Telefonda masa bütün ekrandır; kutu parmağa göre irileşir, kule uzayınca aşağıdaki zoom hepsini birlikte küçültür.
+    const en = Math.min(w*.195,h*(yatayTelefon.matches?.26:.203)), boy = en/2.32;
     const sonraki = t.katlar.length + 1;
     const destekX = t.katlar.at(-1) ?? .5;
     const ust = t.taban*h - t.katlar.length*boy;
@@ -119,14 +125,8 @@ export function sayiKulesi({ kok, img, anlat, say, sonra, dinle, sozBitince }: S
       el.className='kule-kutu'; el.innerHTML=icerik(i+1);
       koy(el,x,t.taban*h-i*boy); saha.append(el); katlar.push(el);
     });
-    // Telefon kamerası kulenin üstündeki iki üç katlık boşluğu da oyun yeri sayar (sıradaki kutular oraya konur; telefon-kamera.ts).
-    const kuleYeri=document.createElement('i');
-    kuleYeri.className='tk-alan';
-    const kuleUst=Math.max(h*.04,sy(ust)-eh*3.5);
-    Object.assign(kuleYeri.style,{left:sx(destekX)-ew*.75+'px',width:ew*1.5+'px',top:kuleUst+'px',height:Math.max(eh,sy(t.taban*h)-kuleUst)+'px'});
-    saha.append(kuleYeri);
     if (sonraki === 11) return;
-    const hedef=dugme(saha,'Kutuyu buraya bırak','kule-hedef',sonraki===1 || minik ? String(sonraki) : '');
+    const hedef=dugme(saha,'Kutuyu buraya bırak','kule-hedef',sonraki===1 || minik || dortYas ? String(sonraki) : '');
     koy(hedef,destekX,ust);
     function yerlestir(n:number,x:number,alt:number) {
       if(kilit || n!==sonraki) return;
@@ -171,15 +171,15 @@ export function sayiKulesi({ kok, img, anlat, say, sonra, dinle, sozBitince }: S
         sozBitince(()=>sonra(250,cal));
       }
     }
-    hedef.onclick=()=>{if(secili===sonraki) yerlestir(secili,destekX,ust); else say(sonraki);};
+    hedef.onclick=()=>{const b=saha.querySelector('[data-kutu="'+sonraki+'"]'); say(sonraki); if(b)zipla(b); el.simdi();};
     const gorunenKutu = minik ? 3 : dortYas ? 5 : 10;
     for(let n=sonraki;n<=Math.min(10, sonraki + gorunenKutu - 1);n++){
       const yer=t.yerler[n-1], b=dugme(saha,n+' numaralı kutu','raf-kutusu',icerik(n));
       koy(b,yer.x,yer.y*h); b.style.rotate=yer.aci+'deg'; b.dataset.kutu=String(n);
       let px=0,py=0, tasindi=false;
       function sec(){
-        if(n!==sonraki){anlat(sozler[65]);return;}
-        secili=n; hedef.classList.add('hazir'); b.setAttribute('aria-pressed','true');
+        if(n!==sonraki){yanlisKutu(b);return;}
+        yerlestir(n,destekX,ust);
       }
       b.onpointerdown=e=>{
         if(kilit || tutulan!==-1 || !e.isPrimary || e.button!==0)return;
@@ -199,9 +199,10 @@ export function sayiKulesi({ kok, img, anlat, say, sonra, dinle, sozBitince }: S
         const x=dunyaX(sx(yer.x)+e.clientX-px), alt=dunyaY(sy(yer.y*h)+e.clientY-py)*h;
         const yakinda=Math.abs(alt-ust)<Math.max(30/zoom,boy*.95) && Math.abs(x-destekX)*w<en*1.05;
         if(n===sonraki && (sonraki===1?alt>=.28*h:yakinda)){yerlestir(n,x,alt);return;}
-        if(n!==sonraki && yakinda)anlat(sozler[65]);
+        if(n!==sonraki && yakinda)yanlisKutu(b);
         yer.x=sinir(x,en/(2*w),1-en/(2*w)); yer.y=sinir(alt/h,.32,.94);
         sakla(); kur();
+        if(n===sonraki){oyunSesi('geri');el.simdi();}
       };
       b.onpointercancel=b.onlostpointercapture=()=>{
         if(tutulan===-1)return;
@@ -210,12 +211,19 @@ export function sayiKulesi({ kok, img, anlat, say, sonra, dinle, sozBitince }: S
       b.onclick=e=>{if(!e.detail)sec();};
     }
   }
+  // El sıradaki kutuyu tutup kulenin üstüne götürür.
+  const el = bekleyenEl(kok, () => kilit ? null : ({nereden: saha.querySelector('[data-kutu="'+(t.katlar.length+1)+'"]'), nereye: saha.querySelector('.kule-hedef')}));
+  function yanlisKutu(b:HTMLElement){ komikSes(); komikSalla(b); anlat(sozler[65]); setTimeout(el.simdi,450); }
   kur();
   if (t.katlar.length === 10) sonra(600,bitir);
-  const yenidenBoyutla=()=>{if(!kilit)kur();};
-  window.addEventListener('resize',yenidenBoyutla);
+  // Kutuların yeri px'tir: masa hangi nedenle boy değiştirirse değiştirsin yeniden kurulur.
+  const gozcu=new ResizeObserver(()=>{
+    const {width:w,height:h}=saha.getBoundingClientRect();
+    if(!kilit&&w+'x'+h!==kurulu)kur();
+  });
+  gozcu.observe(saha);
   dinle(()=>anlat(sozler[t.katlar.length===10?64:62]));
   if(!t.katlar.length)anlat(sozler[62]);
-  return ()=>window.removeEventListener('resize',yenidenBoyutla);
+  return ()=>{el.kapat();gozcu.disconnect();};
 }
 

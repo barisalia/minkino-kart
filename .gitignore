@@ -40,6 +40,7 @@ ekip/film/
 # Uygulamaya girmeyen iş dosyaları (repo herkese açık)
 minkino yayınevi/
 minkino sosyal medya/
+minkino uygulama reklamı/
 kino-park/medya/
 # Ekip klasöründeki yeni görsel ve video çalışma dosyaları (uygulamaya assets/ üzerinden girer)
 ekip/**/*.png
@@ -53,3 +54,7 @@ ekip/**/*.wav
 ekip/**/*.zip
 ekip/**/*.pdf
 ekip/**/*.gif
+
+# minkinokids.com sitesi: kendi gizli deposunda tutulur, uygulama reposuna girmez
+minkinokids-site/
+minkinokids-site/hediye-notu/kodlar/

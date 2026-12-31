@@ -22,13 +22,13 @@ async function ac(p: Page, yas: number, kayit: object) {
     localStorage.setItem('minkino-matematik-1-' + o + 'olcu', JSON.stringify(k));
   }, [yas, ONEK[yas], kayit] as const);
   await p.goto('/matematik/?test=1&olcu=1');
-  await p.locator('.tezgah-oyuncak.k2').click({ force: true });
+  await p.locator(':is(.tezgah-oyuncak.k2, .tr-istasyon[data-kose="olcu"])').click({ force: true });
 }
 const kayit = (p: Page, yas: number) => p.evaluate((a) => JSON.parse(localStorage['minkino-matematik-1-' + a]), ONEK[yas] + 'olcu');
 
 for (const yas of [3, 4, 5]) {
   test(yas + ' yaşta Boy Duvarı: tahtalar hayvanın yanına üst üste, boyu kadar; sevinç ve sonuç' + (yas >= 5 ? ', sonra hangisi daha uzun' : ''), async ({ page: p }) => {
-    await ac(p, yas, { adim: 0, yer: 0, secimler: [], misketiGecti: true, surum: 2 });
+    await ac(p, yas, { adim: 0, yer: 0, secimler: [], misketiGecti: true, surum: 4 });
     await expect(p.locator('.bd-sahne')).toBeVisible();
     // Kurdele turu yok: soyut çubuk ve kutular değil, hayvan ve tahta yığını.
     await expect(p.locator('.taslar')).toHaveCount(0);
@@ -43,7 +43,7 @@ for (const yas of [3, 4, 5]) {
         if (n === 1 && BOY[h] > 1 && i === 0) {
           // Yarıda yenilense de konan tahta yerinde kalır.
           await p.reload();
-          await p.locator('.tezgah-oyuncak.k2').click({ force: true });
+          await p.locator(':is(.tezgah-oyuncak.k2, .tr-istasyon[data-kose="olcu"])').click({ force: true });
           await expect(p.locator('.bd-yigin').nth(0).locator('.bd-tahta')).toHaveCount(1);
         }
       }
@@ -64,7 +64,8 @@ for (const yas of [3, 4, 5]) {
   });
 
   test(yas + ' yaşta Kurbağanın Yaprak Yolu: yapraklar uç uca, kurbağa yaprak yaprak zıplar, çiçeğe varır', async ({ page: p }) => {
-    await ac(p, yas, { adim: 3, yer: 0, secimler: [], misketiGecti: true, surum: 2, anlatilan: ['boy-duvari'] });
+    const yaprakAdim = yas < 5 ? 2 : 3;
+    await ac(p, yas, { adim: yaprakAdim, yer: 0, secimler: [], misketiGecti: true, surum: 4, anlatilan: ['boy-duvari'] });
     await expect(p.locator('.yy-sahne')).toBeVisible();
     const n = await p.locator('.yy-yaprak').count();
     expect(n).toBeGreaterThanOrEqual(yas < 4 ? 2 : 4);
@@ -79,23 +80,26 @@ for (const yas of [3, 4, 5]) {
     await expect(p.locator('.yy-yaprak.basildi')).toHaveCount(n, { timeout: 30000 });
     await expect(p.locator('.yy-kurbaga')).toHaveAttribute('data-poz', '5', { timeout: 10000 });
     await expect(p.locator('.basari')).toBeVisible({ timeout: 20000 });
-    await expect.poll(async () => (await kayit(p, yas)).adim, { timeout: 15000 }).toBe(4);
+    await expect.poll(async () => (await kayit(p, yas)).adim, { timeout: 15000 }).toBe(yaprakAdim + 1);
     expect((await kayit(p, yas)).anlatilan).toEqual(expect.arrayContaining(['boy-duvari', 'yaprak-yolu']));
   });
 }
 
-test('Çizimler gelmeden uygulamada (ve olcu parametresi olmadan test kipinde) eski kurdele turu kalır', async ({ page: p }) => {
+test('Uygulamada çizimler yerinde olduğu için Boy Duvarı açılır; olcu parametresi olmadan test kipinde eski kurdele turu kalır', async ({ page: p }) => {
   await yatay(p);
   await p.addInitScript(() => {
     localStorage.setItem('minkino-kartlar-v1', JSON.stringify({ yas: 4, ayarlar: { muzik: false } }));
-    localStorage.setItem('minkino-matematik-1-dort-olcu', JSON.stringify({ adim: 0, yer: 0, secimler: [], surum: 2 }));
+    localStorage.setItem('minkino-matematik-1-dort-olcu', JSON.stringify({ adim: 0, yer: 0, secimler: [], surum: 4 }));
     // Ceren'in Karşılaştır ve ölç dersi (M4 gelince Ölçü tezgâhını açar) bitmiş sayılır.
     localStorage.setItem('minkino-matematik-ceren-olcu-v1', JSON.stringify({ biten: ['buyuk-kucuk', 'uzun-kisa', 'cok-az', 'agir-hafif'], simdi: 'agir-hafif', tanitildi: true, bitti: true }));
   });
-  for (const adres of ['/matematik/', '/matematik/?test=1']) {
-    await p.goto(adres);
-    await p.locator('.tezgah-oyuncak.k2').click({ force: true });
-    await expect(p.locator('.taslar')).toBeVisible();
-    await expect(p.locator('.bd-sahne, .yy-sahne')).toHaveCount(0);
-  }
+  await p.goto('/matematik/');
+  await p.locator(':is(.tezgah-oyuncak.k2, .tr-istasyon[data-kose="olcu"])').click({ force: true });
+  await expect(p.locator('.bd-sahne')).toBeVisible();
+  await expect(p.locator('.taslar')).toHaveCount(0);
+
+  await p.goto('/matematik/?test=1');
+  await p.locator(':is(.tezgah-oyuncak.k2, .tr-istasyon[data-kose="olcu"])').click({ force: true });
+  await expect(p.locator('.taslar')).toBeVisible();
+  await expect(p.locator('.bd-sahne, .yy-sahne')).toHaveCount(0);
 });

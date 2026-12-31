@@ -2,8 +2,8 @@
  * Balon Patlat: resimli balonlar yükselir, Polly bir kelime söyler, çocuk o balonu patlatır.
  * Balonlar yanıt gelene kadar dönüp durur (süre baskısı ve kaybetme yok). Yanlış balona dokununca o resmin adını duyar.
  */
-import { h } from '../../../src/ui/dom';
-import { cizim, dugme, hareket, kelimeResmi, kutla, salla } from '../kit';
+import { h, TEST_MODU } from '../../../src/ui/dom';
+import { cizim, dugme, hareket, ipucuKur, kelimeResmi, kutla, salla } from '../kit';
 import type { Soru } from '../plan';
 import { tik } from '../ses';
 import { resim } from '../varlik';
@@ -28,8 +28,9 @@ export const balonKur: AdimKurucu<'balon'> = (b, a) => {
     hatirlatma = y.sonra(() => { if (!kilit) void y.soyle(`en/w-${soru.hedef.id}`).then(hatirlat); else hatirlat(); }, 5200);
   }
 
-  async function soruGoster() {
+  async function soruGoster(giris?: string) {
     soru = a.sorular[no];
+    if (TEST_MODU) gok.dataset.hedef = soru.hedef.id;
     yanlis = 0; kilit = true;
     balonYaz(yazi, kelimeMetni(soru.hedef).replace('.', '!'));
     const adet = soru.secenekler.length;
@@ -42,15 +43,17 @@ export const balonKur: AdimKurucu<'balon'> = (b, a) => {
       const d = dugme('ing-balon', w.tr, () => void patlat(w.id, d), govde);
       d.dataset.kelime = w.id;
       d.dataset.renk = renk;
-      // balonlar yan yana kulvarlarda, farklı hız ve gecikmeyle yükselir
+      // balonlar yan yana kulvarlarda yükselir ve görünen yerde salınır
       d.style.setProperty('--x', `${((i + 0.5) / adet) * 100}%`);
-      d.style.setProperty('--sure', `${7 + ((i * 1.7 + no) % 3)}s`);
-      d.style.setProperty('--gecikme', `${-(i * 2.3 + (no % 2)) % 6}s`);
+      d.style.setProperty('--yer', `${[20, 25, 18, 23][(i + no) % 4]}%`);
+      d.style.setProperty('--gecikme', `${i * 90}ms`);
       return d;
     }));
-    if (!(await y.soyle(`en/w-${soru.hedef.id}`))) return;
+    if (giris && !(await y.soyle(giris))) return;
     kilit = false;
+    if (!(await y.soyle(`en/w-${soru.hedef.id}`)) || kilit) return;
     hatirlat();
+    ipucuKur(() => (kilit ? null : gok.querySelector(`[data-kelime="${soru.hedef.id}"] .ing-balon-govde`)), 5000, () => { yanlis ||= 1; });
   }
 
   async function patlat(id: string, d: HTMLButtonElement) {
@@ -61,13 +64,16 @@ export const balonKur: AdimKurucu<'balon'> = (b, a) => {
       yanlis++;
       salla(d.firstElementChild!);
       kilit = true;
-      if (!(await y.soyle(`en/w-${id}`, `en/w-${hedef.id}`))) return;
+      if (!(await y.soyle(`en/w-${id}`))) return;
       if (yanlis >= 2) gok.querySelector(`[data-kelime="${hedef.id}"]`)?.classList.add('ing-parla');
       kilit = false;
       hatirlat();
+      // soru yinelenirken kart açık: çocuk doğruyu hemen seçebilir (23 Aralık)
+      void y.soyle(`en/w-${hedef.id}`);
       return;
     }
     kilit = true;
+    ipucuKur(undefined);
     clearTimeout(hatirlatma);
     b.cevap(hedef.id, yanlis === 0);
     tik.yapis();
@@ -86,8 +92,7 @@ export const balonKur: AdimKurucu<'balon'> = (b, a) => {
 
   b.tekrarla(() => { if (!kilit) void y.soyle(`en/w-${soru.hedef.id}`); });
   void (async () => {
-    if (b.ilkKez('balon') && !(await y.soyle('tr/c-balon-giris'))) return;
-    void soruGoster();
+    void soruGoster(b.ilkKez('balon') ? 'tr/c-balon-giris' : undefined);
   })();
   return () => { clearTimeout(hatirlatma); y.kapat(); };
 };

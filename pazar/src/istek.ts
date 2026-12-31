@@ -3,8 +3,8 @@
  * Ürün adları kart kataloğundan (content/kartlar.json), cümle kalıpları content/pazar.json'dan.
  */
 import P from '../../content/pazar.json';
-import { buyukHarfBas, sayiAdi } from '../../src/audio/metin';
-import { kart } from '../../src/engine/katalog';
+import { kaynakSayiAdi } from '../../src/audio/metin';
+import { kaynakKart as kart } from '../../src/engine/katalog';
 import type { Yas } from '../../src/engine/types';
 import { meyveSuyuCumleleri } from './meyvesuyu';
 import { tartCumleleri } from './tart';
@@ -79,9 +79,14 @@ export const urunRengi = (id: string): string | undefined => kart(id)?.renk;
 
 /** Kalıptaki {urun} {sayi} {Sayi} {Renk} yerlerini doldurur. */
 export function doldur(kalip: string, d: { urun?: string; sayi?: number; renk?: string }): string {
+  // Kaynak kalıbı bütünüyle Türkçe kur. İngilizce çoğullar ve sözcük sırası cümle çevrilirken belirlenir.
+  const buyukHarfBas = (s: string) => s.charAt(0).toLocaleUpperCase('tr') + s.slice(1);
   let s = kalip;
   if (d.urun !== undefined) s = s.replaceAll('{urun}', urunAdi(d.urun));
-  if (d.sayi !== undefined) s = s.replaceAll('{Sayi}', buyukHarfBas(sayiAdi(d.sayi))).replaceAll('{sayi}', sayiAdi(d.sayi));
+  if (d.sayi !== undefined) {
+    const sayi = kaynakSayiAdi(d.sayi);
+    s = s.replaceAll('{Sayi}', buyukHarfBas(sayi)).replaceAll('{sayi}', sayi);
+  }
   if (d.renk !== undefined) s = s.replaceAll('{Renk}', buyukHarfBas(d.renk));
   return s;
 }

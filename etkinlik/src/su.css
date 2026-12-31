@@ -1,0 +1,11 @@
+.akan{position:absolute;overflow:hidden}
+.akan>img{position:absolute;left:0;bottom:0;width:100%;animation:su-ak .5s linear infinite}
+@keyframes su-ak{from{transform:translateY(-22%)}to{transform:none}}
+.uyku-sapkasi>img{rotate:180deg}
+.kisi.uyku-sapkasi>img{animation:none;transform-origin:50% 50%}
+.tutulan{isolation:isolate}
+.kisi.kap>img{animation:none}
+.fiskiye{position:absolute;inset:0;pointer-events:none}
+.fiskiye>i{position:absolute;display:block;scale:var(--guc,1);animation:su-fis .19s ease-in-out infinite alternate}
+.fiskiye>i>img{display:block;position:static}
+@keyframes su-fis{from{transform:scale(.94,.88)}to{transform:scale(1.03,1.07)}}

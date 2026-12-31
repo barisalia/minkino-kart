@@ -7,8 +7,9 @@
  */
 import { h, TEST_MODU } from '../../../src/ui/dom';
 import { efektKimligi, type Kelime } from '../icerik';
-import { cikartmaResmi, hareket, hayvanSesi, ipucuKur, kareZipla, kareleriHazirla, kisi, kutla, sesVeAd } from '../kit';
-import { efektCal, tik } from '../ses';
+import { cikartmaResmi, hareket, hayvanSesi, ipucuKur, kareleriHazirla, kareZipla, kutla, pollyKutukte } from '../kit';
+import { dokunDaveti } from '../../../hazirlik/src/parlat';
+import { efektCal, konusuyorMu, sus, tik } from '../ses';
 import { sahneResmi } from '../varlik';
 import { ovgu, yasam, type AdimKurucu } from './ortak';
 
@@ -20,11 +21,11 @@ const GIRISLER = ['sag', 'sol', 'ust', 'alt'] as const;
 export const gecitKur: AdimKurucu<'gecit'> = (b, a) => {
   const y = yasam();
   const hayvanlar = a.hayvanlar;
-  let no = 0, kilit = true, bekliyor = false;
+  let no = 0, kilit = true, bekliyor = false, ilkYonerge = false;
   const sahne = h('div.ing-gecit-sahne');
   const fon = sahneResmi(a.sahne);
   if (fon) sahne.style.backgroundImage = `url("${fon}")`;
-  const polly = kisi('polly', 'ing-gecit-polly');
+  const polly = pollyKutukte('ing-gecit-polly');
   const sira = h('div.ing-gecit-sira');
   const ad = h('p.ing-gecit-ad', { lang: 'en-US' });
   const sayac = h('span.ing-gecit-sayac');
@@ -32,7 +33,6 @@ export const gecitKur: AdimKurucu<'gecit'> = (b, a) => {
   b.alan.replaceChildren(h('div.ing-gecit', {}, sahne, ad));
   let kahraman: HTMLButtonElement | undefined;
 
-  const ziplat = (d: HTMLElement) => { d.classList.remove('ing-zipla'); void d.offsetWidth; d.classList.add('ing-zipla'); };
   // çizilmiş zıplama kareleri (gelmiş hayvanlarda) önceden indirilir
   kareleriHazirla(hayvanlar);
   const sayacYaz = () => { sayac.textContent = `${Math.min(no + 1, hayvanlar.length)} / ${hayvanlar.length}`; };
@@ -51,16 +51,17 @@ export const gecitKur: AdimKurucu<'gecit'> = (b, a) => {
     ad.replaceChildren(); ad.classList.remove('ing-geldi');
     const d = h(`button.ing-gecit-hayvan.ing-kahraman.ing-gecit-golge.ing-giris-${GIRISLER[no % GIRISLER.length]}`, { type: 'button', 'aria-label': 'Kim geldi?' }, cikartmaResmi(w)) as HTMLButtonElement;
     d.dataset.kelime = w.id;
-    d.addEventListener('click', () => void tanit(d, w));
+    d.addEventListener('click', () => void tanit(d, w), { once: true });
     sahne.append(d);
     kahraman = d;
     if (TEST_MODU) sahne.dataset.hedef = w.id;
     tik.yapis();
     // gölge gelir gelmez dokunulabilir (çocuk Polly'nin sorusunu beklemek zorunda değil; dokunuş soruyu keser)
     kilit = false; bekliyor = true;
-    ipucuKur(() => (bekliyor ? kahraman : null), 1800);
+    ipucuKur(() => (bekliyor ? kahraman : null), no === 0 ? 1200 : 1800);
     // ilk gölgede Polly sorar ("Who is it?"); sonrakilerde tempo için yalnız ipucu eli
-    if (no === 0) void y.soyle('en/g-who-is-it');
+    if (no === 0 && !ilkYonerge) void y.soyle('en/g-who-is-it');
+    ilkYonerge = false;
   }
 
   /** Çocuk gölgeye dokundu: renklenir, zıplar, adı söylenir; sonra sıraya geçer */
@@ -68,11 +69,13 @@ export const gecitKur: AdimKurucu<'gecit'> = (b, a) => {
     if (kilit || !bekliyor || d !== kahraman) return;
     kilit = true; bekliyor = false;
     ipucuKur(undefined);
+    // dokunuş o an süren sözü keser (ilk gölgede Ceren'in yönergesi): hayvanın sesi ve adı onun altında kaybolmasın,
+    // "Who is it?" dokunuştan sonra gelmesin (26 Kasım, denetçi)
+    sus();
     tik.sec();
     const renk = RENKLER[no % RENKLER.length];
     d.classList.remove('ing-gecit-golge');
     d.setAttribute('aria-label', `${w.en}, ${w.tr}`);
-    ziplat(d);
     void kareZipla(d, w);
     kutla(d);
     adYaz(w, renk);
@@ -86,12 +89,14 @@ export const gecitKur: AdimKurucu<'gecit'> = (b, a) => {
     // sıraya geç: küçülür, arkada yerini alır; dokununca adını yeniden söyler
     d.classList.remove('ing-kahraman', 'ing-giris-sag', 'ing-giris-sol', 'ing-giris-ust', 'ing-giris-alt');
     d.classList.add('ing-sirada');
-    d.replaceWith(d.cloneNode(true));
-    const sirada = sahne.querySelector<HTMLButtonElement>(`.ing-sirada[data-kelime="${w.id}"]`);
-    if (sirada) {
-      sirada.addEventListener('click', () => { if (kilit) return; tik.dokun(); ziplat(sirada); void kareZipla(sirada, w); void sesVeAd(w, y.soyle, `en/w-${w.id}`); });
-      sira.append(sirada);
-    }
+    d.addEventListener('click', () => {
+      if (!bekliyor || !y.acik) return;
+      tik.dokun();
+      void kareZipla(d, w);
+      adYaz(w, renk);
+      void y.soyle(`en/w-${w.id}`);
+    });
+    sira.append(d);
     kahraman = undefined;
     no++;
     if (no < hayvanlar.length) { void gelsin(); return; }
@@ -102,18 +107,24 @@ export const gecitKur: AdimKurucu<'gecit'> = (b, a) => {
     ad.replaceChildren();
     sayac.textContent = `${hayvanlar.length} / ${hayvanlar.length}`;
     sira.classList.add('ing-hepsi');
-    sira.querySelectorAll<HTMLElement>('.ing-gecit-hayvan').forEach((d, i) => { d.style.setProperty('--gecikme', `${i * 50}ms`); ziplat(d); });
+    sira.querySelectorAll<HTMLElement>('.ing-gecit-hayvan').forEach((d, i) => {
+      y.sonra(() => void kareZipla(d, hayvanlar[i]), i * 50);
+    });
     void hareket('polly', 'sevin');
     if (!(await y.soyle(ovgu()))) return;
     if (!(await y.dur(400))) return;
     b.bitti();
   }
 
+  dokunDaveti(sahne, '.ing-gecit-golge img', { ara: 2100, dursun: () => !bekliyor, ses: () => { if (!konusuyorMu()) void y.soyle(no ? 'en/g-who-is-it' : 'tr/c-gecit-giris'); } });
   b.tekrarla(() => { if (bekliyor) void y.soyle('en/g-who-is-it'); });
   void (async () => {
     if (!hayvanlar.length) { b.bitti(); return; }
-    if (b.ilkKez('gecit') && !(await y.soyle('tr/c-gecit-giris'))) return;
+    // ilk gölge hemen gelir ve dokunulabilir; ilk kez Ceren'in yönergesi onun üstünde çalar (dokunuş sözü keser)
+    const yonerge = b.ilkKez('gecit');
+    ilkYonerge = yonerge;
     void gelsin();
+    if (yonerge) void y.soyle('tr/c-gecit-giris', 'en/g-who-is-it');
   })();
   return () => { ipucuKur(undefined); y.kapat(); };
 };

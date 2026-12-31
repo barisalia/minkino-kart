@@ -1,0 +1,52 @@
+/* Yeni Matematik girişi · Dönen Tepe (1600×960 sahne). Fon 2800×2100: özgün 2080×1110 çizim içinde 360,495 noktasındadır. */
+/* kalip.css burada yok: onun genel img/button kuralları üstte açılan Premium sayfasını dağıtıyordu. Gereken temel yalnız bu ekrana yazılı. */
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+body{margin:0}
+#sahne{width:1600px;height:960px;position:absolute;left:50%;top:50%;transform-origin:0 0;transform:scale(var(--s,.3)) translate(-50%,-50%);touch-action:none}
+#tepe,#yerler,.yer{display:block;position:absolute}
+.yer,.yon-ok{background:none;border:none;padding:0;cursor:pointer}
+#geri{display:block;position:absolute;z-index:20;left:max(15px,env(safe-area-inset-left));top:13px;width:clamp(56px,10.5vh,76px);aspect-ratio:1}
+#geri img,.yon-ok img{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;transition:scale .14s}
+#geri:is(:hover,:active,:focus-visible) img{scale:1.045}
+#anlat{position:fixed;clip-path:inset(100%);width:1px;height:1px}
+/* Fonun da yetmediği dik ekranda üstte gök, altta çimen kendi rengiyle sürer. */
+body{background:linear-gradient(#8fd4ef 50%,#a1cd4c 0)}
+#sahne{cursor:grab}
+#sahne.surukle{cursor:grabbing}
+#tepe{left:-600px;top:-495px;width:2800px;height:2100px;max-width:none;object-fit:fill;pointer-events:none;z-index:1}
+#yerler{inset:0;pointer-events:none;z-index:3}
+/* Çember merkezi (800, 2404), ayak yarıçapı 1695 (tepe zirvesi y=709); yerler 640×560 (ayak çizgisi y=540), yandakiler 0.8 ölçeğe yumuşak iner. */
+.yer{left:480px;top:169px;width:640px;height:560px;transform-origin:320px 2235px;pointer-events:auto;will-change:transform;z-index:2}
+.yer.orta{z-index:4}
+.yer.uzak{pointer-events:none;visibility:hidden}
+.yer .govde{position:absolute;inset:0;display:block;transform-origin:50% 540px;scale:var(--yak,1);transition:scale .18s ease-out}
+#sahne:is(.surukle,.donuyor) .yer .govde{transition:none}
+.yer .govde>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+/* Resimler gelmeden kırık simge ya da geçici kutu görünmez; dosya gelince kendiliğinden belirir. */
+#tepe:not(.hazir),.yer .govde>img:not(.hazir){opacity:0}
+.yer .vurgu:not(.hazir){opacity:0!important;animation:none!important}
+/* Yalnız ortadaki yer kendi siluetinden beyaz ve pembe parlar; yandakiler sakin kalır. */
+.yer:not(.orta) .govde>img{filter:none!important}
+.yer:not(.orta) .vurgu{opacity:0;animation:none}
+.yer.orta .vurgu.hazir{filter:url(#hat);opacity:.5;animation:tepe-parla 1.8s ease-in-out infinite alternate}
+.yer.orta .govde{animation:tepe-nefes 2.8s ease-in-out infinite alternate}
+.yer.orta:is(:hover,:active,:focus-visible) .govde,.yer.orta.aciliyor .govde{scale:calc(var(--yak,1)*1.06);animation:none}
+.yer.orta:is(:hover,:active,:focus-visible) .vurgu.hazir,.yer.orta.aciliyor .vurgu.hazir{opacity:1;animation:none}
+.yer:not(.orta):is(:hover,:active,:focus-visible) .govde{scale:calc(var(--yak,1)*1.025)}
+.yer:enabled:is(:hover,:active,:focus-visible) .govde>img{scale:1}
+/* Hazır ok düğmeleri tepenin yeşilinde, ortadaki yerin altında: yandaki yerlerin üstüne binmez. En az 56 px. */
+.yon-ok{position:fixed;z-index:20;top:calc(50dvh + 350px*var(--s));translate:0 -50%;width:clamp(56px,11.5dvh,84px);aspect-ratio:1}
+#sol-ok{right:calc(50% + 70px*var(--s) + 14px)}
+#sag-ok{left:calc(50% + 70px*var(--s) + 14px)}
+#sahne~.yon-ok img{filter:none}
+#sahne~.yon-ok:is(:hover,:active,:focus-visible) img{scale:1.06}
+@keyframes tepe-parla{from{opacity:.45}to{opacity:1}}
+@keyframes tepe-nefes{from{transform:scale(1,1)}to{transform:scale(1.012,1.02)}}
+@media (prefers-reduced-motion:reduce){
+ .yer.orta .govde,.yer.orta .vurgu.hazir{animation:none}
+}
+
+/* Premium rozeti öbür kilitli kartlardaki gibi (src/abonelik/kilit.ts); çocuğun dokunuşunu almaz. */
+.yer .mk-kilit{left:268px;right:auto;top:415px;width:104px;height:104px;pointer-events:none}
+.yer[data-oyun=misir] .mk-kilit{left:158px;top:375px}
+.yer[data-oyun=kopru] .mk-kilit{left:272px;top:372px}

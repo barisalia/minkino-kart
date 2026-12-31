@@ -1,3 +1,4 @@
+import dersSozleri from './ders-onluk-sozler.json';
 // Matematik · Ceren Öğretmen dersi 5: Sayılar 11–20 (5+ yaş, yol haritası adım 7). Ders iskeletinin üstünde.
 // Onluk ve birlik: çocuk on tek boncuğu çubuğa dizer (birlikte "bir…on"), çubuk bir onluk olur; onluğun yanına birlik
 // ekleyerek on üçü kurar ("on bir, on iki, on üç"); abaküste on altıyı gösterir (üst tel onluk, alt tel birlik; fazla
@@ -39,7 +40,7 @@ function kaydiOku(): OnlukKaydi {
 }
 export const onlukDersiBitti = () => kaydiOku().bitti;
 
-const ses = new DersSesi(sesAdresi, { hizli: HIZLI, okundu: (id) => window.__onlukSesleri?.push(id) });
+const ses = new DersSesi(sesAdresi, { metinler: dersSozleri, hizli: HIZLI, okundu: (id) => window.__onlukSesleri?.push(id) });
 const SIMGE: Record<Gorev, string> = { onluk: 'onluk-cubuk', 'on-uc': 'birlik', abakus: 'abakus-cerceve', yirmi: 'rakam-2' };
 
 export type OnlukDersiBaglami = { kok: HTMLElement; sesiAc: () => void; tekrarDinle: (fn: () => void) => void; bitir: () => void };
@@ -56,7 +57,7 @@ export function onlukDersi(b: OnlukDersiBaglami): () => void {
   dunya.className = 'cd-dunya dk-dunya';
   dunya.innerHTML =
     resimHTML(cizim('boncuk-masasi'), 'cd-sinif', 'boncuk-masasi') +
-    cerenFiguru({ pozlar: POZLAR, pozResmi, agizKareleri, x: 0.005, ust: 0.4, h: 0.6 }) +
+    cerenFiguru({ pozlar: POZLAR, pozResmi, agizKareleri, x: 0.005, ust: 0.435, h: 0.6 }) +
     '<div class="dk-alan" role="group" aria-label="Onluk ve birlik"></div>';
   const ceren = dunya.querySelector<HTMLButtonElement>('.cd-ceren')!;
   const alanEl = dunya.querySelector<HTMLElement>('.dk-alan')!;
@@ -70,6 +71,7 @@ export function onlukDersi(b: OnlukDersiBaglami): () => void {
   b.kok.append(dunya, sira);
 
   const akis = new DersAkisi(ses, b.sesiAc, HIZLI);
+  akis.bosluk(b.kok, dunya);
   const { cerenPoz: poz, birak: cereniBirak } = cerenBagla(ceren, ses, { pozVar: (p) => !!pozResmi(p), sakin, hizli: HIZLI, kapandi: () => akis.kapandi });
   const cerenPoz = (p: Poz) => poz(p);
   const { zipla, salla, ucur } = hareketler(sakin, HIZLI);
@@ -168,7 +170,7 @@ export function onlukDersi(b: OnlukDersiBaglami): () => void {
     isaretle('diz');
     let sayi = bas;
     const tamam = await akis.adim((bitir) => {
-      const bos = akis.bostaIzle(() => { const t = tekler.find((x) => !x.disabled); if (t) zipla(t, 0.4); }, () => yonerge);
+      const bos = akis.bostaIzle(() => { const t = tekler.find((x) => !x.disabled); if (t) zipla(t, 0.4); }, () => yonerge, () => ({ nereden: tekler.find((x) => !x.disabled), nereye: hedefSutun }));
       tekler.forEach((t) => akis.dokununca(t, () => {
         if (t.disabled || sayi >= hedef) return;
         bos.dokundu();
@@ -235,7 +237,11 @@ export function onlukDersi(b: OnlukDersiBaglami): () => void {
     cerenPoz('goster');
     simdikiSoz = yonerge;
     const tamam = await akis.adim((bitir) => {
-      const bos = akis.bostaIzle(() => zipla(teller[durum.ust < 1 ? 0 : 1], 0.15), () => yonerge);
+      const bos = akis.bostaIzle(() => zipla(teller[durum.ust < 1 ? 0 : 1], 0.15), () => yonerge, () => {
+        // Onluk telde boşluğun hemen sağı, sonra birlik teli.
+        const t = teller[durum.ust < 1 ? 0 : 1];
+        return { nereden: t.querySelectorAll('.dk-boncuk')[durum[t.dataset.tel as 'ust' | 'alt']] };
+      });
       let bitti = false;
       teller.forEach((t) => {
         const dokun = (e: PointerEvent | MouseEvent) => {

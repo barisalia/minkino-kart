@@ -4,13 +4,15 @@ import { h } from '../../src/ui/dom';
 import { geriDinle } from '../../src/kabuk/yon';
 import { efekt } from '../../src/audio/efekt';
 import { konus,sus } from '../../src/audio/konusma';
+import { cevir } from '../../src/dil';
 import { dugme, ikon, kaynak } from './gorsel';
-import { icinde, jest, zaman, type Nokta } from './hareket';
+import { icinde, jest, yerindenGel, zaman, type Nokta } from './hareket';
 import { misafirCumlesi, misafirKonus, misafirResmi, sefKonus } from './misafir';
-import { CESITLER, CESIT_BASINA_DILIM, FISLER, ISIM, SIPARISLER, fisCumlesi, fisiOku, pizzaFarki, pizzaMiktarFarki, fisPuani, TARAFLAR, pizzaTarafi, yanlisYaridakiMalzemeler, type Taraf, pizzaToplamPuani, kenaraAl, parcalariOku, pizzaKivami, pizzaPuani, type PizzaFisi, type PizzaMisafiri, type PizzaKivami, type Cesit, type PizzaParcasi, type PizzaTabagi } from './pizza-tabagi';
+import { CESITLER, CESIT_BASINA_DILIM, FISLER, ISIM, SIPARISLER, fisCumlesi, fisiOku, pizzaFarki, pizzaMiktarFarki, fisPuani, TARAFLAR, pizzaTarafi, yanlisYaridakiMalzemeler, type Taraf, pizzaToplamPuani, parcalariOku, pizzaKivami, pizzaPuani, type PizzaFisi, type PizzaMisafiri, type PizzaKivami, type Cesit, type PizzaParcasi, type PizzaTabagi } from './pizza-tabagi';
 import { pizzaDilimResmi } from './pizza-dilimleri';
 import {babaPizzaYorumu} from './baba-pizzasi';
-import { porsiyonKoy,sosAdi,type PizzaSosu } from './pizza-tabagi';
+import { bosYer,porsiyonKoy,sosAdi,type PizzaSosu } from './pizza-tabagi';
+import { hareketRehberi } from './rehber';
 import './firin.css';
 
 const resimler = import.meta.glob<string>('../../assets/sef/firin/*.webp', {
@@ -21,6 +23,7 @@ const resim = (id: string, sinif = '') => h('img', {
   src: CESITLER.includes(id as Cesit)?pizzaDilimResmi(id as Cesit):pizzaResmi(id),
   alt: '', draggable: 'false', class: sinif,
 });
+const buharResmi=new URL('../../assets/sef/tepsi/tavuk/buhar.webp',import.meta.url).href;
 const servisResimleri=import.meta.glob<string>('../../assets/sef/ikon-atolyesi/servis/*.webp',{eager:true,query:'?url',import:'default'});
 const servisSrc=(ad:string)=>servisResimleri['../../assets/sef/ikon-atolyesi/servis/'+ad+'.webp'];
 const servisResmi=(ad:string)=>h('img',{src:servisSrc(ad),alt:'',draggable:false});
@@ -102,6 +105,9 @@ function oku(anahtar=ANAHTAR): Pizza | undefined {
     durum.pismeMs = typeof data.pismeMs==='number'?sayi(data.pismeMs,26500):
       ['hazir','kes','servis','son'].includes(durum.asama)?3400:durum.asama==='pisiyor'
         ?sinir(3400-(sayi((data as {pismeSonu?:number}).pismeSonu,Number.MAX_SAFE_INTEGER)-Date.now()),0,3400):0;
+    // Son tur ile yeni adım arasındaki kısa harekette kapanan oyun bir sonraki adımdan açılır.
+    if(durum.asama==='hamur'&&durum.hamur>=TURLAR)durum.asama='sos';
+    if(durum.asama==='sos'&&durum.sos.length>=SOS_ALANLARI.length)durum.asama='malzeme';
     if (durum.hamur < TURLAR) durum.asama = 'hamur';
     else if (durum.sos.length < SOS_ALANLARI.length) durum.asama = 'sos';
     else if (!durum.ust.length) durum.asama = 'malzeme';
@@ -207,8 +213,7 @@ export function pizzaAc(kok: HTMLElement, ayar: FirinSecenekleri) {
   const duyuru = h('span.yalniz-okuyucu', { 'aria-live': 'polite' });
   alan.append(dekor, govde, ust, duyuru);
   kok.append(alan);
-  let secili: Cesit | undefined;
-  let porsiyon:1|3=p.porsiyon??(p.fis.miktarlar?1:3);
+  const porsiyon:1|3=p.fis.miktarlar?1:3;
   let saat: ReturnType<typeof setTimeout> | undefined;
   let oncekiAn=performance.now(), kayitAni=0;
   let firinAcik=!document.hidden;
@@ -228,7 +233,7 @@ export function pizzaAc(kok: HTMLElement, ayar: FirinSecenekleri) {
   const konusma = (metin: string) => {
     duyuru.textContent = metin;
     if (ayar.sesli() && !document.hidden) {
-      if(metin===CUMLE.kes){void konus(new URL('../../assets/sef/firin/pizza-kes.mp3',import.meta.url).href);return;}
+      if(metin===CUMLE.kes){void konus(cevir(new URL('../../assets/sef/firin/pizza-kes.mp3',import.meta.url).href,metin));return;}
       if (ayar.soyle) ayar.soyle(metin);
       else void sefKonus(metin);
     }
@@ -242,7 +247,7 @@ export function pizzaAc(kok: HTMLElement, ayar: FirinSecenekleri) {
   function kapat() {
     if (gecti) return;
     sureyiAl();gecti = true;
-    clearTimeout(saat);
+    clearTimeout(saat);rehber.kapat();
     sus();
     p.aktif = false;
     yaz(p);
@@ -318,10 +323,11 @@ export function pizzaAc(kok: HTMLElement, ayar: FirinSecenekleri) {
     } else bilet.append(...istek.map(id=>malzemeIsareti(id)));
     if(p.fis.haric)bilet.append(h('span.pz-haric',{'aria-label':ISIM[p.fis.haric]+' istemiyor'},resim(p.fis.haric),h('i',{},ikon('kapat'))));
     tikla(bilet,siparisiOku);
-    const yardim = yuvarlak('Bu adımı dinle', 'hoparlor', () => konusma(CUMLE[p.asama]));
-    ust.replaceChildren(yuvarlak('Siparişlere dön', 'geri', kapat), bilet, yardim);
+    // Fırın başında malzeme listesi gerekmez; yalnız tepsi ve fırın görünür.
+    bilet.hidden=p.asama==='firin'||p.asama==='pisiyor'||p.asama==='hazir';
+    ust.replaceChildren(yuvarlak('Siparişlere dön', 'geri', kapat), bilet);
     if (ayar.sesDegistir) {
-      const sesDugme = yuvarlak(ayar.sesli() ? 'Sesi kapat' : 'Sesi aç', ayar.sesli() ? 'muzik' : 'sessiz', () => {
+      const sesDugme = yuvarlak(ayar.sesli() ? 'Sesi kapat' : 'Sesi aç', ayar.sesli() ? 'hoparlor' : 'sessiz', () => {
         ayar.sesDegistir?.();
         if (!ayar.sesli()) sus();
         ustCiz();
@@ -329,76 +335,34 @@ export function pizzaAc(kok: HTMLElement, ayar: FirinSecenekleri) {
       ust.append(sesDugme);
     }
   }
-  function sayac(suAn: number, hedef: number) {
-    const d = h('div.pz-sayac', { 'aria-hidden': 'true' });
-    for (let i = 0; i < hedef; i++) d.append(h('i', { 'data-dolu': i < suAn ? '1' : '0' }));
-    return d;
-  }
   function sonraki(ad: string, islem: () => void, gorsel:Node = ikon('ileri')) {
     const b = dugme(ad, 'pz-ileri dugme', gorsel);
     tikla(b, islem);
     govde.append(b);
   }
-  function fisSecenekleri() {
-    const secimler=h('nav.pz-siparis-sec',{'aria-label':'Pizza fişini seç'});
-    const tur=(f:PizzaFisi)=>f.yarilar?'yari':f.miktarlar?'sayili':'klasik';
-    const adlar={klasik:'Klasik pizza siparişi',yari:'İki yarılı pizza siparişi',sayili:'Sayılı pizza siparişi'};
-    function fisDegistir(fis:PizzaFisi){
-      p.fis=fis;
-      p.porsiyon=porsiyon=fis.miktarlar?1:3;
-      p.tur=FISLER.indexOf(fis);
-      istek=fis.malzemeler;yaz(p);ciz();siparisiOku();
-    }
-    for(const cesit of ['klasik','yari','sayili'] as const){
-      const adaylar=FISLER.filter(f=>tur(f)===cesit);
-      const fiş=tur(p.fis)===cesit?p.fis:adaylar[p.servis%adaylar.length];
-      const ornek=h('span.pz-ornek-fis',{'data-tip':cesit});
-      if(cesit==='yari')ornek.append(h('i.pz-kart-bolme'));
-      const ornekMalzemeler=fiş.yarilar?[fiş.yarilar.sol[0],fiş.yarilar.sag[0]]:fiş.malzemeler.slice(0,2);
-      for(const id of ornekMalzemeler){
-        const parca=h('span',{},resim(id));
-        if(fiş.miktarlar?.[id])parca.append(h('b',{},String(fiş.miktarlar[id])));
-        ornek.append(parca);
-      }
-      const b=dugme(adlar[cesit],'pz-fis-karti',ornek);
-      b.setAttribute('aria-pressed',String(tur(p.fis)===cesit));
-      tikla(b,()=>{if(tur(p.fis)===cesit)siparisiOku();else fisDegistir(fiş);});
-      secimler.append(b);
-    }
-    const grup=FISLER.filter(f=>tur(f)===tur(p.fis));
-    const sira=grup.findIndex(f=>fisCumlesi(f)===fisCumlesi(p.fis));
-    const gez=h('span.pz-fis-gez',{'role':'group','aria-label':'Aynı türdeki pizza siparişleri'});
-    for(const yon of [-1,1]){
-      const b=dugme(yon<0?'Önceki pizza fişi':'Sonraki pizza fişi','pz-fis-ok',ikon(yon<0?'geri':'ileri'));
-      tikla(b,()=>fisDegistir(grup[(sira+yon+grup.length)%grup.length]));
-      gez.append(b);
-    }
-    secimler.append(gez);
-    return secimler;
-  }
   function hamur() {
     const b = dugme('Merdaneyi ileri geri yuvarla', 'pz-tahta pz-yuvarla');
-    const hamurResmi = resim(p.hamur < 2 ? 'hamur' : 'hamur-acik', 'pz-hamur-resmi');
-    const goruntu = h('span.pz-hamur', {}, hamurResmi);
+    // Yuvarlak hamur ile açılmış hamur üst üste durur; biri ötekine erir, bir karede değişmez.
+    const goruntu = h('span.pz-hamur', {}, resim('hamur', 'pz-hamur-resmi'), resim('hamur-acik', 'pz-hamur-resmi pz-hamur-acik'));
     const merdane = resim('merdane', 'pz-merdane');
     b.append(goruntu, merdane);
     const ipucu = h('span.pz-yol-oku', { 'aria-hidden': 'true' }, ikon('asagi'));
     b.append(ipucu);
-    govde.append(b, sayac(p.hamur, TURLAR));
-    if(!ayar.tepsiId&&!ayar.tekrarFisi&&!p.hamur)govde.append(fisSecenekleri());
+    govde.append(b);
     const tusOdak = () => { if (p.asama === 'hamur') b.focus({ preventScroll: true }); };
     function gor() {
       b.style.setProperty('--aciklik', String(p.hamur / TURLAR));
-      hamurResmi.src = pizzaResmi(p.hamur < 2 ? 'hamur' : 'hamur-acik');
-      govde.querySelector('.pz-sayac')?.replaceWith(sayac(p.hamur, TURLAR));
+      goruntu.dataset.acik = String(p.hamur >= 2);
     }
     let sonY = 0, enUzak = 0, yon = 0;
     function tur() {
       if (p.asama !== 'hamur' || p.hamur >= TURLAR) return;
       p.hamur++;
-      govde.querySelector('.pz-siparis-sec')?.remove();
       yaz(p); gor(); ses(() => efekt.nota(p.hamur));
-      if (p.hamur >= TURLAR) gec('sos');
+      if (p.hamur >= TURLAR) {
+        merdane.classList.add('pz-kalkiyor');
+        setTimeout(() => { if (!gecti && p.asama === 'hamur' && b.isConnected) gec('sos'); }, zaman(300));
+      }
     }
     jest(b, {
       basla: yer => { sonY = yer.y; enUzak = yer.y; yon = 0; b.classList.add('pz-elde'); },
@@ -426,9 +390,9 @@ export function pizzaAc(kok: HTMLElement, ayar: FirinSecenekleri) {
     const katman = h('span.pz-sos-katman',{},kirmizi);
     const pesto=resim('pesto-taban','pz-pesto');katman.append(pesto);
     const kasik = h('img.pz-sos-kasigi', { src: kaynak('nesneler', 'kasik'), alt: '', draggable: 'false' });
-    const iz = h('span.pz-sos-iz', { 'aria-hidden': 'true' });
+    const iz = h('span.sef-halka.sef-sirada.pz-sos-iz', { 'aria-hidden': 'true' });
     b.append(taban, katman, iz, kasik);
-    govde.append(b, sayac(p.sos.length, SOS_ALANLARI.length));
+    govde.append(b);
     const kaseler=h('div.pz-sos-kaseleri',{'role':'group','aria-label':'Pizza sosunu seç'});
     const soslar=['domates','feslegen'] as const;
     function kaseSecimi(){
@@ -448,14 +412,28 @@ export function pizzaAc(kok: HTMLElement, ayar: FirinSecenekleri) {
       });
       kaseler.append(kase);
     }
-    govde.append(kaseler);kaseSecimi();
+    // Sos seçimi yalnız müşteri sos istediyse ekrandadır; yoksa tek iş sosu yaymaktır.
+    if(p.fis.sos)govde.append(kaseler);kaseSecimi();
     const sonrakiIz = () => SOS_ALANLARI.findIndex((_v, i) => !p.sos.includes(i));
-    function gor() {
-      const mask = p.sos.map(i => `radial-gradient(ellipse 27% 27% at ${SOS_ALANLARI[i].x}% ${SOS_ALANLARI[i].y}%, black 96%, transparent 100%)`).join(',');
+    // Sos kaşığın değdiği yerden yayılır; koca bir leke olarak birden belirmez.
+    const yayilma=new Map<number,number>(p.sos.map(i=>[i,0]));
+    let yayKare=0;
+    function yay(){
+      yayKare=0;
+      const simdi=performance.now();let suruyor=false;
+      const mask = p.sos.map(i => {
+        const o=Math.min(1,(simdi-(yayilma.get(i)??0))/zaman(320)),r=27*(1-(1-o)**3);
+        if(o<1)suruyor=true;
+        return `radial-gradient(ellipse ${r}% ${r}% at ${SOS_ALANLARI[i].x}% ${SOS_ALANLARI[i].y}%, black 96%, transparent 100%)`;
+      }).join(',');
       katman.style.maskImage = mask || 'linear-gradient(transparent,transparent)';
+      if(suruyor&&b.isConnected)yayKare=requestAnimationFrame(yay);
+    }
+    function gor() {
+      if(!yayKare)yay();
+      iz.hidden=p.sos.length>=SOS_ALANLARI.length;
       const hedef = SOS_ALANLARI[sonrakiIz()];
       if (hedef) konum(iz, hedef);
-      govde.querySelector('.pz-sayac')?.replaceWith(sayac(p.sos.length, SOS_ALANLARI.length));
     }
     function sur(n: Nokta) {
       if (p.asama !== 'sos') return;
@@ -470,8 +448,8 @@ export function pizzaAc(kok: HTMLElement, ayar: FirinSecenekleri) {
         if (!p.sos.includes(i) && d < uzak) { uzak = d; yakin = i; }
       });
       if (yakin < 0 || uzak > 24) return;
-      p.sos.push(yakin); yaz(p); ses(() => efekt.nota(p.sos.length)); gor();
-      if (p.sos.length === SOS_ALANLARI.length) gec('malzeme');
+      p.sos.push(yakin); yayilma.set(yakin,performance.now()); yaz(p); ses(() => efekt.nota(p.sos.length)); gor();
+      if (p.sos.length === SOS_ALANLARI.length) setTimeout(() => { if (!gecti && p.asama === 'sos' && b.isConnected) gec('malzeme'); }, zaman(360));
     }
     jest(b, {
       basla: yer => sur(yuzde(b, yer)), tasi: yer => sur(yuzde(b, yer)),
@@ -482,60 +460,31 @@ export function pizzaAc(kok: HTMLElement, ayar: FirinSecenekleri) {
   function malzeme() {
     const pizza = dugme('Malzemeyi pizzaya yerleştir', 'pz-tahta pz-diz', pizzaGorseli(p.ust, 'soslu-taban',false,p.sosCesidi));
     if(p.fis.yarilar){
-      pizza.append(h('i.pz-bolme-cizgisi',{'aria-hidden':'true'}));
+      pizza.append(h('i.sef-cizgi.sef-dik.pz-bolme-cizgisi',{'aria-hidden':'true'}));
       for(const taraf of TARAFLAR)pizza.append(h('i.pz-kenar-yari',{'data-taraf':taraf,'aria-hidden':'true'},h('i.pz-yari-isareti')));
     }
-    pizza.setAttribute('aria-description', 'Malzeme seçtikten sonra yön tuşlarıyla yerini seçip Enter tuşuna basabilirsin.');
     const raf = h('div.pz-raf', { role: 'group', 'aria-label': 'Pizza malzemeleri' });
     govde.append(pizza, raf);
-    let hedefNokta = { x: 50, y: 50 };
     let tutulan: PizzaParcasi | undefined;
     const onizleme=h('span.pz-serpme-onizleme',{'aria-hidden':'true'});
     pizza.append(onizleme);
-    function iziGoster(){
-      const dilimler=secili?porsiyonKoy(p.ust,secili,hedefNokta,porsiyon,!!p.fis.yarilar):[];
-      onizleme.replaceChildren(...dilimler.map(d=>dilimResmi(d)));
-    }
+    const iziGoster=()=>onizleme.replaceChildren();
     function kaldir(parca:PizzaParcasi) {
       p.ust=p.ust.filter(v=>v!==parca);
-      secili=undefined; yaz(p); ses(efekt.secim); ciz();
+      yaz(p); ses(efekt.secim); ciz();
     }
-    function birak(cesit: Cesit, n: Nokta, tasinan?:PizzaParcasi) {
+    function birak(cesit: Cesit, n: Nokta, tasinan?:PizzaParcasi, dizili?:PizzaParcasi[]) {
       if(!tasinan && p.ust.filter(v=>v.cesit===cesit).length>=CESIT_BASINA_DILIM)return;
-      const eklenen=tasinan?[{cesit,...kenaraAl(n)}]:porsiyonKoy(p.ust,cesit,n,porsiyon,!!p.fis.yarilar);
+      const eklenen=dizili??(tasinan?[{cesit,...bosYer(p.ust.filter(v=>v!==tasinan),n)}]:porsiyonKoy(p.ust,cesit,n,porsiyon,!!p.fis.yarilar));
       p.ust = [...p.ust.filter(v => v !== tasinan), ...eklenen];
-      secili = undefined;
       yaz(p); ses(efekt.yapis); ciz();
       const resimler=govde.querySelectorAll<HTMLElement>('.pz-diz [data-parca]');
       Array.from(resimler).slice(-eklenen.length).forEach((el,i)=>el.animate(
         [{translate:'0 -18%',opacity:.55},{translate:'0 2%',opacity:1},{translate:'0 0'}],
         {duration:zaman(220),delay:zaman(i*45),easing:'ease-out'}));
     }
-    const sec = (cesit: Cesit) => {
-      secili = cesit;
-      const bos=(n:Nokta)=>p.ust.every(v=>Math.hypot(v.x-n.x,v.y-n.y)>14);
-      hedefNokta=YERLER.find(bos)??{x:50,y:50};
-      raf.querySelectorAll<HTMLButtonElement>('.pz-malzeme').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.cesit === cesit)));
-      for(const simge of olcu.querySelectorAll('img'))simge.src=pizzaDilimResmi(cesit);
-      iziGoster();
-      pizza.classList.add('pz-bekliyor');
-      ses(efekt.secim);
-    };
-    pizza.addEventListener('keydown', e => {
-      if (!secili) return;
-      const yonler: Record<string, Nokta> = {
-        ArrowLeft: { x: -7, y: 0 }, ArrowRight: { x: 7, y: 0 },
-        ArrowUp: { x: 0, y: -7 }, ArrowDown: { x: 0, y: 7 },
-      };
-      const yon = yonler[e.key];
-      if (!yon) return;
-      e.preventDefault();
-      hedefNokta = kenaraAl({ x: hedefNokta.x + yon.x, y: hedefNokta.y + yon.y });
-      iziGoster();
-    });
     jest(pizza, {
       basla: yer => {
-        if (secili) {hedefNokta=kenaraAl(yuzde(pizza,yer));iziGoster();return;}
         const n = yuzde(pizza, yer);
         let mesafe=12;
         for(const d of p.ust){
@@ -544,14 +493,13 @@ export function pizzaAc(kok: HTMLElement, ayar: FirinSecenekleri) {
         }
       },
       tasi: yer => {
-        if(secili){hedefNokta=kenaraAl(yuzde(pizza,yer));iziGoster();return;}
         if (!tutulan) return;
         const el = pizza.querySelector<HTMLElement>(`.pz-parca[data-parca="${p.ust.indexOf(tutulan)}"]`);
-        if (el) konum(el, kenaraAl(yuzde(pizza, yer)));
+        if (el) konum(el, yuzde(pizza, yer));
       },
       birak: (yer, _ilk, tik) => {
-        if (secili && icinde(pizza,yer)) birak(secili, yuzde(pizza, yer));
-        else if (tutulan && !tik) { if(icinde(raf,yer,10)) kaldir(tutulan); else birak(tutulan.cesit, yuzde(pizza, yer),tutulan); }
+        // Pizzanın dışına bırakılan dilim kalkar.
+        if (tutulan && !tik) { if(!icinde(pizza,yer,6)) kaldir(tutulan); else birak(tutulan.cesit, yuzde(pizza, yer),tutulan); }
         tutulan = undefined;
       },
       iptal: () => {
@@ -561,32 +509,41 @@ export function pizzaAc(kok: HTMLElement, ayar: FirinSecenekleri) {
         }
         tutulan = undefined;
       },
-      klavye: () => { if (secili) birak(secili, hedefNokta); },
+      klavye: () => {},
     });
-    if(p.sos.length){
-      const geri=yuvarlak('Sos tezgâhına dön','geri',()=>{secili=undefined;p.sos=[];gec('sos');});
-      geri.classList.add('pz-geri-islem');govde.append(geri);
-    }
-    const olcu=h('div.pz-porsiyon',{'role':'group','aria-label':'Yerleştirilecek dilim sayısı'});
-    const olcuDugmeleri=([1,3] as const).map(adet=>{
-      const simge=h('span.pz-porsiyon-simge',{'data-adet':String(adet),'aria-hidden':'true'});
-      for(let i=0;i<adet;i++)simge.append(resim('domates'));
-      const b=dugme(adet===1?'Tek dilim koy':'Üç dilim serp','pz-olcu',simge);
-      b.setAttribute('aria-pressed',String(porsiyon===adet));
-      tikla(b,()=>{
-        p.porsiyon=porsiyon=adet;yaz(p);
-        for(const el of olcuDugmeleri)el.setAttribute('aria-pressed',String(el===b));
-        iziGoster();ses(efekt.secim);
-      });
-      return b;
-    });
-    olcu.append(...olcuDugmeleri);govde.append(olcu);
-    for (const cesit of CESITLER) {
-      const b = dugme(ISIM[cesit] + ' seç', 'pz-malzeme', resim(cesit));
-      const dilimler=p.ust.filter(v=>v.cesit===cesit);
-      b.disabled=dilimler.length>=CESIT_BASINA_DILIM;
+    // Rafta yalnız altı malzeme durur: müşterinin istedikleri ve birkaç başka seçenek.
+    const raftaki=[...new Set([...istek,...(p.fis.haric?[p.fis.haric]:[]),...p.ust.map(v=>v.cesit),...CESITLER])].slice(0,6);
+    /** Yarım pizzada yalnız dokunulan malzeme kendiliğinden istendiği yarıya gider. */
+    const yariya=(cesit:Cesit):PizzaParcasi[]|undefined=>{
+      const taraf=p.fis.yarilar&&TARAFLAR.find(t=>p.fis.yarilar![t].includes(cesit)&&!p.ust.some(v=>v.cesit===cesit&&pizzaTarafi(v.x)===t));
+      if(!taraf)return undefined;
+      const ikinci=p.ust.some(v=>pizzaTarafi(v.x)===taraf);
+      return (ikinci?[[20,30],[36,46],[20,63]]:[[34,22],[18,46],[34,70]]).map(([x,y])=>({cesit,x:taraf==='sol'?x:100-x,y}));
+    };
+    const koy=(cesit:Cesit)=>{
+      const yarim=yariya(cesit);if(yarim){
+        // Yanlış yarıda kalmış dilimler (eski kayıt) yerini doğru yarıya bırakır.
+        p.ust=p.ust.filter(v=>v.cesit!==cesit||p.fis.yarilar![pizzaTarafi(v.x)].includes(cesit));
+        birak(cesit,yarim[0],undefined,yarim);return;}
+      const konan=p.ust.filter(v=>v.cesit===cesit).length,adet=p.fis.miktarlar?.[cesit];
+      const istenenTaraf=p.fis.yarilar?TARAFLAR.find(t=>p.fis.yarilar![t].includes(cesit)&&!p.ust.some(v=>v.cesit===cesit&&pizzaTarafi(v.x)===t)):undefined;
+      if(konan>=CESIT_BASINA_DILIM||(!adet&&konan>=3&&!istenenTaraf)){
+        // Bu malzeme zaten pizzada: pizzadaki dilimler zıplayıp yerini gösterir.
+        for(const el of pizza.querySelectorAll('[data-parca][data-cesit="'+cesit+'"]'))el.animate([{scale:'1'},{scale:'1.28'},{scale:'1'}],zaman(320));
+        ses(efekt.secim);return;
+      }
+      const bos=(n:Nokta)=>(!istenenTaraf||pizzaTarafi(n.x)===istenenTaraf)&&p.ust.every(v=>Math.hypot(v.x-n.x,v.y-n.y)>14);
+      // Bütün pizzada üç dilim çembere eşit dağılır; her yeni malzeme aralara girer.
+      const kacinci=new Set(p.ust.map(v=>v.cesit)).size,[cap,ilkAci]=([[26,-90],[26,-50],[26,-10],[10,-70],[16,-30]] as const)[kacinci%5];
+      const dizili=porsiyon===3&&!p.fis.yarilar?[0,120,240].map(a=>{
+        const aci=(ilkAci+a)*Math.PI/180;return {cesit,x:50+cap*Math.cos(aci),y:50+cap*Math.sin(aci)};
+      }):undefined;
+      birak(cesit,YERLER.find(bos)??(istenenTaraf?{x:istenenTaraf==='sol'?30:70,y:50}:{x:50,y:50}),undefined,dizili);
+      if(!istek.includes(cesit)||(adet&&konan>=adet))ust.querySelector('.pz-fis .misafir')?.animate([{rotate:'0deg'},{rotate:'-9deg'},{rotate:'8deg'},{rotate:'-6deg'},{rotate:'0deg'}],zaman(520));
+    };
+    for (const cesit of CESITLER.filter(id=>raftaki.includes(id))) {
+      const b = dugme(ISIM[cesit] + ' koy', 'pz-malzeme', resim(cesit));
       b.dataset.cesit = cesit;
-      b.setAttribute('aria-pressed', String(secili === cesit));
       let kopya: HTMLImageElement | undefined;
       const temizle = () => { kopya?.remove(); kopya = undefined; iziGoster(); };
       jest(b, {
@@ -603,20 +560,17 @@ export function pizzaAc(kok: HTMLElement, ayar: FirinSecenekleri) {
         },
         birak: (yer, _ilk, tik) => {
           temizle();
-          if (tik) sec(cesit);
-          else if (icinde(pizza, yer)) birak(cesit, yuzde(pizza, yer));
+          if (tik) koy(cesit);
+          // Sürüklenen malzeme bırakıldığı yere düşer: yanlış yarı da çocuğun seçimidir.
+          else if (icinde(pizza, yer)) birak(cesit, yuzde(pizza, yer));
         },
         iptal: temizle,
-        klavye: () => { sec(cesit); if (secili) pizza.focus({ preventScroll: true }); },
+        klavye: () => koy(cesit),
       });
       const hucre=h('div.pz-raf-hucre',{},b); raf.append(hucre);
-      const sonDilim=dilimler.at(-1);
-      if(sonDilim){
-        const sil=dugme(ISIM[cesit]+' kaldır','pz-geri-al',h('span',{'aria-hidden':'true'},'−'));
-        tikla(sil,()=>kaldir(sonDilim)); hucre.append(sil);
-      }
     }
-    if (p.ust.length > 0) sonraki('Fırına git', () => gec('firin'),servisResmi('firin'));
+    // Eksik malzemeli pizza da fırına gidebilir; el önce eksik malzemeyi gösterir.
+    if (p.ust.length) sonraki('Fırına git', () => gec('firin'),servisResmi('firin'));
   }
   function firin() {
     const firinda = iceride();
@@ -628,21 +582,17 @@ export function pizzaAc(kok: HTMLElement, ayar: FirinSecenekleri) {
     tepsi.classList.toggle('pz-iceride', firinda);
     govde.append(hedef, park, tepsi);
     if (firinda) {
-      const gorev=h('div.pz-firin-kivam',{'aria-label':'Fırında pişme derecesi'});
-      const durumlar=['erken','tam','fazla','yanik'] as const;
-      for(const durum of durumlar){
-        const durak=h('span',{'data-derece':durum},resim(tabanResmi(durum)));
-        if(durum==='tam')durak.append(h('i',{},ikon('onay')));
-        gorev.append(durak);
-      }
-      const imlec=h('i.pz-isi-imleci');gorev.append(imlec);govde.append(gorev);
-      const cik=yuvarlak('Tepsiyi şimdi al','asagi',()=>koy());
-      cik.classList.add('pz-firindan-al');govde.append(cik);
       const vurgula=()=>{
+        const tabanEl=gorunum.querySelector<HTMLImageElement>('.pz-taban')!,renk=pizzaResmi(tabanResmi(kivam));
+        if(tabanEl.src!==renk&&tabanEl.isConnected){
+          // Pizza bir karede renk değiştirmez, yavaşça kızarır.
+          const eski=tabanEl.cloneNode() as HTMLImageElement;tabanEl.after(eski);
+          void eski.animate([{opacity:1},{opacity:0}],{duration:zaman(900),fill:'forwards'}).finished.then(()=>eski.remove(),()=>eski.remove());
+        }
         alan.dataset.kivam=kivam;gorunum.dataset.kivam=kivam;
-        gorunum.querySelector<HTMLImageElement>('.pz-taban')!.src=pizzaResmi(tabanResmi(kivam));
+        tabanEl.src=renk;
+        if(kivam!=='erken'&&!tepsi.querySelector('.pz-buhar'))for(let i=0;i<3;i++)tepsi.append(h('img.pz-buhar',{src:buharResmi,alt:'',draggable:false,style:'--sira:'+i}));
         for(const peynir of gorunum.querySelectorAll<HTMLImageElement>('[data-cesit=peynir]'))peynir.src=pizzaDilimResmi('peynir',kivam!=='erken');
-        for(const el of gorev.querySelectorAll<HTMLElement>('[data-derece]'))el.classList.toggle('pz-derece-etkin',el.dataset.derece===kivam);
       };
       vurgula();
       const zamanlama=()=>{
@@ -651,11 +601,8 @@ export function pizzaAc(kok: HTMLElement, ayar: FirinSecenekleri) {
         const simdi=pizzaKivami(p.pismeMs);
         if(simdi!==kivam){
           kivam=simdi;vurgula();yaz(p);
-          if(kivam==='tam'){p.asama='hazir';alan.dataset.asama='hazir';ses(efekt.tink);konusma(CUMLE.hazir);yaz(p);}
+          if(kivam==='tam'){p.asama='hazir';rehber.planla();alan.dataset.asama='hazir';ses(efekt.tink);konusma(CUMLE.hazir);yaz(p);}
         }
-        const esikler=[0,3400,16500,26500];
-        const i=durumlar.indexOf(kivam),mesafe=i===3?0:(p.pismeMs-esikler[i])/(esikler[i+1]-esikler[i]);
-        imlec.style.left=(12.5+25*Math.min(3,i+mesafe))+'%';
         if(performance.now()-kayitAni>600){kayitAni=performance.now();yaz(p);}
         if(kivam!=='yanik')saat=setTimeout(zamanlama,100);
       };
@@ -663,15 +610,12 @@ export function pizzaAc(kok: HTMLElement, ayar: FirinSecenekleri) {
       zamanlama();
     }
     const varis = firinda ? park : hedef;
-    varis.classList.add('pz-hedef-etkin');
-    if (!firinda) {
-      const don = yuvarlak('Pizza tezgâhına dön', 'geri', () => gec('malzeme'));
-      don.classList.add('pz-geri-islem');
-      govde.append(don);
-    }
+    // Rafa ya da açık kapağa dokunmak da tepsiyi oraya götürür.
+    varis.addEventListener('click',()=>koy());
     function koy() {
       if (firinda) {
         sureyiAl();
+        // Çocuk pizzayı istediği an çıkarır; soluk kalan hamur tabakta, puanda ve tepkide görünür.
         if(ayar.tepsiId==='paylasilan-pizza'&&pizzaKivami(p.pismeMs)==='tam'&&!p.kesim){p.kesim={kesikler:[]};gec('kes');}
         else gec('servis');
         return;
@@ -685,7 +629,7 @@ export function pizzaAc(kok: HTMLElement, ayar: FirinSecenekleri) {
         tepsi.style.translate = `${yer.x-ilk.x}px ${yer.y-ilk.y}px`;
         varis.classList.toggle('pz-yakin', icinde(varis, yer, 16));
       },
-      birak: (yer, _ilk, tik) => { tepsi.style.translate = ''; if (tik || icinde(varis, yer, 16)) koy(); },
+      birak: (yer, _ilk, tik) => { if(tik||icinde(varis,yer,16))koy();else tepsi.style.translate=''; },
       iptal: () => { tepsi.style.translate = ''; }, klavye: koy,
     });
   }
@@ -696,12 +640,10 @@ export function pizzaAc(kok: HTMLElement, ayar: FirinSecenekleri) {
     alan.dataset.kivam=kivam;
     const tabak = h('div.pz-tabak', { 'aria-label': 'Servis tabağı' });
     const pizza = dugme('Pizzayı servis tabağına koy', 'pz-sun', tepsideGoster(pizzaTabakResmi(p.ust,kivam,p.sosCesidi,p.kesim)));
-    const misafir = h('div.pz-misafir', {}, misafirResmi(p.misafir, bitti ? toplam===3?'tesekkur':'tadim' : 'istek'));
+    const misafir = h('div.pz-misafir', {}, misafirResmi(p.misafir, bitti ? toplam===3?'tesekkur':kivam==='tam'?'tadim':'begenmedi' : 'istek'));
     tabak.append(servisResmi('tabak'));
-    const zil=dugme('Servis zilini çal','pz-servis-zili',servisResmi('zil'));
-    zil.disabled=bitti;
-    if(!bitti)tikla(zil,()=>{ses(efekt.tink);ver();});
-    govde.append(misafir,tabak,pizza,zil);
+    if(!bitti)tabak.addEventListener('click',()=>tabagaKoy());
+    govde.append(misafir,tabak,pizza);
     if (bitti) {
       pizza.disabled = true; pizza.classList.add('pz-sunuldu');
       const karnem=h('div.pz-son-ozeti');
@@ -752,17 +694,20 @@ export function pizzaAc(kok: HTMLElement, ayar: FirinSecenekleri) {
       sonraki('Yeni sipariş seç', kapat);
       return;
     }
-    if(p.kesim?.kesikler.length!==2){
-      const kes=dugme('Pizzayı dört dilime kes','pz-paylas-ac',resim('pizza-ruleti'));
-      tikla(kes,()=>{p.kesim??={kesikler:[]};gec('kes');});govde.append(kes);
-    }
     if(kivam==='erken'){
       const sur=dugme('Pizzayı tekrar fırına sür','pz-pisme-sec',resim('firin'),ikon('tekrar'));
       tikla(sur,()=>{oncekiAn=performance.now();firinAcik=!document.hidden;gec('pisiyor');});govde.append(sur);
     }
     if(kivam==='fazla'||kivam==='yanik'){
       const yenile=dugme('Taze pizzayla yeniden başla','pz-pisme-sec',resim('hamur'),ikon('tekrar'));
-      tikla(yenile,()=>{p.hamur=0;p.sos=[];p.sosSecildi=false;p.sosCesidi='domates';p.ust=[];p.pismeMs=0;delete p.kesim;secili=undefined;gec('hamur');});govde.append(yenile);
+      tikla(yenile,()=>{p.hamur=0;p.sos=[];p.sosSecildi=false;p.sosCesidi='domates';p.ust=[];p.pismeMs=0;delete p.kesim;gec('hamur');});govde.append(yenile);
+    }
+    // Pizza tabağa oturur, sofraya öyle gider.
+    function tabagaKoy(){
+      if(pizza.disabled)return;
+      const elde=pizza.getBoundingClientRect();
+      pizza.style.translate='';pizza.classList.add('pz-tabakta');pizza.disabled=true;tabak.classList.remove('pz-yakin');
+      void yerindenGel(pizza,elde,280,true).then(()=>{setTimeout(ver,zaman(220));});
     }
     function ver() {
       if (p.asama !== 'servis' || teslimBekliyor) return;
@@ -779,8 +724,11 @@ export function pizzaAc(kok: HTMLElement, ayar: FirinSecenekleri) {
     }
     jest(pizza, {
       tasi: (yer, ilk) => { pizza.style.translate = `${yer.x-ilk.x}px ${yer.y-ilk.y}px`; tabak.classList.toggle('pz-yakin', icinde(tabak, yer, 12)); },
-      birak: (yer, _ilk, tik) => { pizza.style.translate = ''; if (tik || icinde(tabak, yer, 12)) ver(); },
-      iptal: () => { pizza.style.translate = ''; }, klavye: ver,
+      birak: (yer, _ilk, tik) => {
+        if (!tik && !icinde(tabak, yer, 12)) { pizza.style.translate = ''; return; }
+        tabagaKoy();
+      },
+      iptal: () => { pizza.style.translate = ''; }, klavye: tabagaKoy,
     });
   }
   function ciz() {
@@ -791,8 +739,10 @@ export function pizzaAc(kok: HTMLElement, ayar: FirinSecenekleri) {
     alan.dataset.asama = p.asama;
     const firinda = p.asama === 'firin' || p.asama === 'pisiyor' || p.asama === 'hazir';
     const sunum = p.asama === 'servis' || p.asama === 'son';
+    const oncekiNesne=govde.querySelector<HTMLElement>('.pz-tahta,.pz-tepsi')?.getBoundingClientRect();
     const src = firinda ? pizzaResmi('firin') : sunum ? servisSrc('fon') : pizzaResmi('tezgah');
-    if (src && dekor.getAttribute('src') !== src) dekor.src = src;
+    const ayniMekan=dekor.getAttribute('src')===src;
+    if (src && !ayniMekan) dekor.src = src;
     govde.replaceChildren();
     ustCiz();
     if (p.asama === 'hamur') hamur();
@@ -804,11 +754,39 @@ export function pizzaAc(kok: HTMLElement, ayar: FirinSecenekleri) {
     }
     else if (firinda) firin();
     else servis();
+    rehber.planla();
+    const yeniNesne=govde.querySelector<HTMLElement>('.pz-tahta,.pz-tepsi');
+    if(ayniMekan&&once!==p.asama&&oncekiNesne&&yeniNesne)void yerindenGel(yeniNesne,oncekiNesne,300,true);
     if (klavye) {
       const yeniOdak = once === p.asama && ad ? alan.querySelector<HTMLButtonElement>(`button[aria-label="${CSS.escape(ad)}"]`) : null;
       (yeniOdak ?? govde.querySelector<HTMLButtonElement>('button:not(:disabled)'))?.focus({ preventScroll: true });
     }
   }
+  const merkezi=(el:Element|null|undefined,x=.5,y=.5):Nokta[]=>{
+    if(!el)return [];const r=el.getBoundingClientRect();return [{x:r.left+r.width*x,y:r.top+r.height*y}];
+  };
+  function eksikMalzeme():Cesit|undefined{
+    return istek.find(id=>p.fis.yarilar
+      ?TARAFLAR.some(t=>p.fis.yarilar![t].includes(id)&&!p.ust.some(v=>v.cesit===id&&pizzaTarafi(v.x)===t))
+      :p.ust.filter(v=>v.cesit===id).length<(p.fis.miktarlar?.[id]??1));
+  }
+  function parmakYolu():Nokta[]{
+    const bul=(s:string)=>govde.querySelector<HTMLElement>(s);
+    if(p.asama==='hamur')return [.28,.76,.28,.76].flatMap(y=>merkezi(bul('.pz-yuvarla'),.5,y));
+    if(p.asama==='sos'){
+      const bekleyen=bul('.pz-sos-kaseleri[data-bekliyor=true] [data-sos="'+p.fis.sos+'"]');if(bekleyen)return merkezi(bekleyen);
+      return SOS_ALANLARI.filter((_,i)=>!p.sos.includes(i)).slice(0,3).flatMap(n=>merkezi(bul('.pz-sos'),n.x/100,n.y/100));
+    }
+    if(p.asama==='malzeme'){
+      const eksik=eksikMalzeme();
+      return eksik?[...merkezi(bul('.pz-malzeme[data-cesit='+eksik+']')),...merkezi(bul('.pz-diz'),p.fis.yarilar?(TARAFLAR.find(t=>p.fis.yarilar![t].includes(eksik)&&!p.ust.some(v=>v.cesit===eksik&&pizzaTarafi(v.x)===t))==='sol'?.28:.72):.5)]:merkezi(bul('.pz-ileri'));
+    }
+    if(p.asama==='firin')return [...merkezi(bul('.pz-tepsi')),...merkezi(bul('.pz-firin-hedef'),.5,.75)];
+    if(p.asama==='hazir')return [...merkezi(bul('.pz-tepsi')),...merkezi(bul('.pz-park'),.5,.4)];
+    if(p.asama==='servis')return [...merkezi(bul('.pz-sun')),...merkezi(bul('.pz-tabak'))];
+    return [];
+  }
+  const rehber=hareketRehberi(alan,parmakYolu,()=>!gecti&&p.asama!=='pisiyor'&&p.asama!=='son',()=>p.asama==='malzeme'?siparisiOku():konusma(CUMLE[p.asama]));
   ciz();
   if ((p.asama==='hamur' && !p.hamur)||p.asama==='malzeme')siparisiOku();
   else konusma(CUMLE[p.asama]);

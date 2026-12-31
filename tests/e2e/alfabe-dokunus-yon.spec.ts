@@ -3,13 +3,14 @@ import { test, expect, type CDPSession } from '@playwright/test';
 type Nokta = {x:number; y:number};
 test('dar ekranda Ö harfinin iki noktası da çocuğun defterine dokunur',async({page})=>{
   await page.setViewportSize({width:320,height:640});
-  await page.addInitScript(()=>localStorage.setItem('minkino-alfabe-v1',JSON.stringify({adimlar:{'19':1}})));
+  await page.addInitScript(()=>localStorage.setItem('minkino-alfabe-v1',JSON.stringify({akisSurumu:2,adimlar:{'19':7}})));
   await page.goto('./alfabe/');
   await page.locator('[data-id="19"]').click();
-  const defter=page.locator('.yz-iz svg');
-  // Dar ekranda çocuğun defteri Ceren örneği gösterirken gizlidir (0×0; noktalar o an başlığın altına düşer).
+  // Çocuk harfi "Yaz ve hayvanı çağır" adımında yazar (eski yazma ekranı 14 Aralık'tan beri ders adımı değil).
+  await expect(page.locator('#atolye')).toHaveAttribute('data-adim','7');
+  const defter=page.locator('.hy-defter');
   await expect(defter).toBeVisible({timeout:15000});
-  await expect.poll(()=>defter.locator('.iz').evaluateAll(izler=>izler.slice(1).map(el=>{
+  await expect.poll(()=>defter.locator('.hy-kilavuz path:not(.hy-ornek-iz)').evaluateAll(izler=>izler.slice(1).map(el=>{
     const yol=el as SVGPathElement;
     const p=yol.getPointAtLength(0).matrixTransform(yol.getScreenCTM()!);
     return yol.ownerSVGElement!.contains(document.elementFromPoint(p.x,p.y));
@@ -23,16 +24,17 @@ async function parmak(cdp:CDPSession,tur:'touchStart'|'touchMove'|'touchEnd',nok
   });
 }
 
-test('Parmak kalkmadan telefonu çevirince boyaya çizgi eklenmez ve kutu lokma yutmaz',async({page,context,browserName})=>{
+test('Parmak kalkmadan telefonu çevirince boyaya çizgi eklenmez ve mıknatıs yerine oturmaz',async({page,context,browserName})=>{
   test.skip(browserName!=='chromium','CDP dokunuşu Chromium tarayıcısında doğrulanır.');
-  // boyama ve Obur'un Tabağı 2–3 yaşın dersinde (18 Kasım 2026: ders kısaldı; alfabe/src/main.ts → dersAdimlari)
+  // Boyama ve Mıknatıslar bütün yaşların dersinde (alfabe/src/main.ts → DERS_SIRASI). Obur'un Tabağı artık ders adımı değil;
+  // sürüklerken ekranı çevirme aynı işi yapan mıknatısla sınanır.
   await page.addInitScript(()=>{
     localStorage.setItem('minkino-kartlar-v1',JSON.stringify({yas:3}));
-    localStorage.setItem('minkino-alfabe-v1-yas-2-3',JSON.stringify({adimlar:{'01':6,'02':3}}));
+    localStorage.setItem('minkino-alfabe-v1-yas-2-3',JSON.stringify({akisSurumu:2,adimlar:{'01':6,'02':4}}));
   });
   await page.setViewportSize({width:390,height:844});
   await page.goto('./alfabe/');
-  await page.locator('.at-harf[data-id="01"]').tap();
+  await page.locator(':is(.at-harf,.hr-tas)[data-id="01"]').tap();
   const cdp=await context.newCDPSession(page);
   const noktalar=await page.locator('.boy-zemin').first().evaluate(el=>{
     const yol=el as unknown as SVGPathElement;
@@ -55,21 +57,24 @@ test('Parmak kalkmadan telefonu çevirince boyaya çizgi eklenmez ve kutu lokma 
   await parmak(cdp,'touchEnd');
   expect(await murekkep.innerHTML()).toBe(iz);
   await page.locator('.at-geri').tap();
-  await page.locator('.at-harf[data-id="02"]').tap();
-  const kart=page.locator('.hk-kart[data-kart="02"]');
-  const r=(await kart.boundingBox())!,bas={x:r.x+r.width/2,y:r.y+r.height/2};
+  await page.locator(':is(.at-harf,.hr-tas)[data-id="02"]').tap();
+  await expect(page.locator('#atolye')).toHaveAttribute('data-adim','4');
+  const ilkParca=(await page.locator('.mik-yuva').first().textContent())!;
+  const tas=page.locator('.mik-tas[data-parca="'+ilkParca+'"]').first();
+  await expect(tas).toBeVisible();
+  const r=(await tas.boundingBox())!,bas={x:r.x+r.width/2,y:r.y+r.height/2};
   await parmak(cdp,'touchStart',bas);
   for(let i=1;i<9;i++){await bekle(60);await parmak(cdp,'touchMove',{x:bas.x+2*i,y:bas.y+i});}
-  await expect(page.locator('.hk-tasinan')).toBeVisible();
+  await expect(page.locator('.mik-hayalet')).toBeVisible();
   await page.setViewportSize({width:390,height:844});
   await bekle(280);
-  const kutu=(await page.locator('.hk-kutu').boundingBox())!;
-  await parmak(cdp,'touchMove',{x:kutu.x+kutu.width/2,y:kutu.y+kutu.height*.45});
+  const yuva=(await page.locator('.mik-yuva').first().boundingBox())!;
+  await parmak(cdp,'touchMove',{x:yuva.x+yuva.width/2,y:yuva.y+yuva.height/2});
   await parmak(cdp,'touchEnd');
-  await expect(kart).toBeEnabled();
-  await expect(page.locator('.hk-tasinan,.hk-alindi,.hk-lokmalar img')).toHaveCount(0);
-  await kart.tap();
-  await expect(page.locator('.hk[data-lokma="2"]')).toBeVisible({timeout:12000});
+  await expect(tas).toBeEnabled();
+  await expect(page.locator('.mik-hayalet,.mik-ucan,.mik-dolu,.mik-alindi')).toHaveCount(0);
+  await tas.tap({force:true}); // balıklar hep yüzer, durmalarını bekleme
+  await expect(page.locator('.mik-dolu')).toHaveCount(1,{timeout:12000});
 });
 
 // Söyle adımı (18 Kasım 2026): resim cebini basılı tutma kalktı. Mikrofon açılmazsa çocuğa iki düğme çıkar:
@@ -103,6 +108,7 @@ test('mikrofon açılmazsa Söyle adımı dokunarak sürer, ekran dönünce yard
   await devam.focus();await page.keyboard.press('Space');
   await expect(alan).toHaveAttribute('data-durum','dogru');
   await expect(dolgu).toHaveAttribute('height','132');
-  // Dar ekranda çocuğun defteri Ceren örnek gösterirken gizlidir; görününce ders yazmaya geçmiştir.
-  await expect(page.locator('.yz-iz svg')).toBeVisible({timeout:40000});
+  // Ders yazmaya geçer.
+  await expect(page.locator('#atolye')).toHaveAttribute('data-adim','7',{timeout:40000});
+  await expect(page.locator('.hy-defter')).toBeVisible();
 });

@@ -21,13 +21,21 @@ const dosyalar = new Map<string, string>(Object.entries(dosyaAdresleri));
 const cerenAgiz = import.meta.glob<string>('../../assets/alfabe/ceren-konus/[0-3].webp', { eager: true, query: '?url', import: 'default' });
 const oburHalleri = import.meta.glob<string>('../../assets/alfabe/obur/*.webp', { eager: true, query: '?url', import: 'default' });
 const adaZemini = import.meta.glob<string>('../../assets/ada-arkaplan/*.webp', { eager: true, query: '?url', import: 'default' });
-const dugmeler = import.meta.glob<string>('../../assets/hazirlik/dugmeler/{ev,ileri,dinle,tekrar,tamam}.webp', { eager: true, query: '?url', import: 'default' });
+
+const ortakDugmeler = import.meta.glob<string>('../../assets/ortak/dugme/*.webp', { eager: true, query: '?url', import: 'default' });
+/** Bütün bölümlerin ortak çizilmiş düğmeleri (Astra, 14 Aralık 2026) */
+export const ortakDugme = (ad: string): string => ortakDugmeler[`../../assets/ortak/dugme/${ad}.webp`] ?? '';
 
 /** Geliştirme görünümü: hazır olmayan üniteler ve oyunlar da yer tutucularla açılır */
 export const TASLAK = typeof location !== 'undefined' && new URLSearchParams(location.search).has('taslak');
 
 /** assets/ingilizce/<yol>.webp */
 export const resim = (yol: string): string | undefined => dosyalar.get(`${yol}.webp`);
+/** Küçük basılan çizimin kalın konturlu hâli (tren yükü, şarkı sonu sırası): kucuk/<ad>. Yoksa asıl çizimin yolu döner. */
+export const kucukYol = (yol: string): string => {
+  const kucuk = `kucuk/${yol.slice(yol.lastIndexOf('/') + 1)}`;
+  return resim(kucuk) ? kucuk : yol;
+};
 /** assets/ingilizce/ses/<id>.mp3 */
 export const sesAdresi = (id: string): string | undefined => dosyalar.get(`ses/${id}.mp3`);
 /** Polly'nin Şarkıları: onaylanmış şarkı dosyası (assets/ingilizce/sarki/<id>.mp3) */
@@ -47,13 +55,14 @@ export function kareler(onEk: string): string[] {
 /** Ceren'in konuşma kareleri (Harf Atölyesi ile ortak çizim) */
 export const cerenKonusma = (): string[] => [0, 1, 2, 3].map((i) => cerenAgiz[`../../assets/alfabe/ceren-konus/${i}.webp`]).filter(Boolean);
 /** Obur'un hâlleri (Harf Atölyesi ile ortak çizim): ac, bekle, eksi, tok */
-export const obur = (hal: 'ac' | 'bekle' | 'eksi' | 'tok'): string | undefined => oburHalleri[`../../assets/alfabe/obur/${hal}.webp`];
+export const obur = (hal: 'ac' | 'bekle' | 'eksi' | 'tok' | 'goz-bebegi'): string | undefined => oburHalleri[`../../assets/alfabe/obur/${hal}.webp`];
 export const adaResmi = (ad: 'kasaba-ada' | 'kasaba-deniz'): string | undefined => adaZemini[`../../assets/ada-arkaplan/${ad}.webp`];
-export const dugmeResmi = (ad: 'ev' | 'ileri' | 'dinle' | 'tekrar' | 'tamam'): string | undefined => dugmeler[`../../assets/hazirlik/dugmeler/${ad}.webp`];
 
 export const kelimeResmiAdresi = (w: Kelime): string | undefined => resim(`kelime/${w.id}`);
-/** Kelimenin zıplama kareleri (varsa): kelime/<id>-z0 … z3 */
-export const kelimeKareleri = (w: Kelime): string[] => [0, 1, 2, 3].map((i) => resim(`kelime/${w.id}-z${i}`)).filter((x): x is string => !!x);
+/** Hayvanın hareket karesi: 0 duran çizimin kendisi (kelime/<id>), 1–3 zıplama (kelime/<id>-z1 … z3) */
+export const hayvanKaresi = (id: string, i: number): string | undefined => resim(i ? `kelime/${id}-z${i}` : `kelime/${id}`);
+/** Kelimenin zıplama kareleri; hareketi çizilmemiş kelimede boş */
+export const kelimeKareleri = (w: Kelime): string[] => (hayvanKaresi(w.id, 1) ? [0, 1, 2, 3].map((i) => hayvanKaresi(w.id, i)).filter((x): x is string => !!x) : []);
 
 /** Adanın sahne parçaları: ada/<unite>-set + hareketli parçalar */
 export function adaParcalari(uniteId: string): { ad: string; adres: string }[] {
@@ -179,4 +188,5 @@ export function oyunHazir(tip: 'balon' | 'eksik' | 'eslestir' | 'besle' | 'ogret
 }
 
 /** Ünitenin konuşan resim sahnesi (assets/ingilizce/sahne/<unite>.webp) */
-export const sahneResmi = (uniteId: string): string | undefined => resim(`sahne/${uniteId}`);
+export const sahneResmi = (uniteId: string): string | undefined =>
+  resim(`sahne/${uniteId}`) ?? (uniteId === 'meyve' ? resim('oyun/manav/tezgah') : undefined);

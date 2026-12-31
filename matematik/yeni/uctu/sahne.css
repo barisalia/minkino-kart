@@ -1,0 +1,28 @@
+body{background:linear-gradient(#afe0f6 50%,#f5b790 0)}
+/* Geniş fon 2800×2100; özgün 2720×1530 çizim içinde 40,285 noktasında, sahnedeki yeri ve boyu eskisiyle aynı. */
+#fon{left:-270.588px;top:-309.941px;width:2141.176px;height:1605.882px}
+/* Yalnız 20:9'dan da geniş telefonda, geniş fonun bittiği yerde kendi aynası sürer. */
+#sahne::before{content:"";position:absolute;left:-390.588px;top:-309.941px;width:2381.176px;height:1605.882px;background:url(/assets/matematik/genis/uctu.webp) 120px 0/2141.176px 100% repeat-x;transform:scaleX(-1);pointer-events:none}
+#sahne :is(#arka,#alt,#orta,#on,#ucan){left:0;top:0;width:1600px;height:960px;pointer-events:none}
+#sahne #tahta{left:770px;top:610px;width:0;height:0;rotate:-13deg}
+#sahne button{pointer-events:auto}
+#sahne:not([data-phase]){visibility:hidden}
+#sahne img{object-fit:fill}
+.dost,.parca,#sahne button{transform-origin:var(--ax) var(--ay)}
+.parca img{inset:0;width:100%;height:100%}
+/* Ayağın ön yüzü tahtanın önünde, arka yüzü arkasında kalır. */
+#mesnet-on{clip-path:polygon(50% 18.5%,57% 20%,62% 24%,66% 31%,72% 45%,100% 60%,100% 100%,0 100%,0 60%,28% 45%,34% 31%,38% 24%,43% 20%)}
+/* Gidilecek yer ve boş oturak: beyaz pembe hat yanıp söner. */
+.isik{filter:url(#hat);opacity:0}
+.hedef>.isik{animation:hedef 1.1s ease-in-out infinite}
+@keyframes hedef{0%,100%{opacity:.15}50%{opacity:1}}
+.dost.tutulu{z-index:5}
+/* Oturan hafifçe sallanır, bekleyen nefes alır. */
+.dost.oturan img{animation:otur 1.9s ease-in-out infinite;transform-origin:50% 88%}
+@keyframes otur{0%,100%{rotate:-1.1deg}50%{rotate:1.1deg}}
+.dost.bekler img{animation:nefes 2.3s ease-in-out infinite;transform-origin:50% 100%}
+#sahne .dost .vurgu{animation:none}
+#sahne .dost.sira:enabled .vurgu{animation:isaret .92s ease-in-out}
+@keyframes nefes{0%,100%{transform:scale(1,1)}50%{transform:scale(1.012,.982)}}
+#kus{animation:nefes 1.3s ease-in-out infinite}
+#el{z-index:12}

@@ -6,7 +6,7 @@
 // Bir oturumda 3 zarf, tekrar yok. Yerler fon ölçüsünde (1672 × 941), brief'le birebir.
 // Çizimler (assets/alfabe/posta-kutusu/) gelene kadar durak uygulamada görünmez; test kipinde yer tutucularla oynanır.
 import { TEST_MODU } from '../../src/ui/dom';
-import { IKON } from '../../src/ui/ikonlar';
+import { IKON } from './ikon';
 import { An, azHareket, canlanmaCizimi, isikSac, kabaGore } from './canlanma';
 import { bilinenHarfler } from './cumle-okuma-kurallari';
 import { dersKaydiniOku, dersKaydiniYaz } from './ders-kaydi';
@@ -17,6 +17,8 @@ import { ABC, celdirici, harfleri, postaAdaylari, postaOturumu, pulSesleri, type
 import { resimliSozcukler } from './sozcuk-kaynagi';
 import { yanPanolariKur } from './yan-pano';
 import { bitisKutla } from './cila';
+import { bosBekleyici } from './bos-bekle';
+import { surukleBirak } from './surukle-birak';
 import './posta-kutusu.css';
 
 type Oku = (id: string, sonra?: () => void) => void;
@@ -74,7 +76,7 @@ function kayitOku(): Kayit {
 
 const yuzde = (x: number, y: number) => ({ left: (x / FON.w * 100) + '%', top: (y / FON.h * 100) + '%' });
 
-export function postaKutusuKur(alan: HTMLElement, oku: Oku, biten: string[], bitir: () => void): () => void {
+export function postaKutusuKur(alan: HTMLElement, oku: Oku, biten: string[]): () => void {
   const an = new An();
   let kapali = false;
   const kayit = kayitOku();
@@ -83,6 +85,8 @@ export function postaKutusuKur(alan: HTMLElement, oku: Oku, biten: string[], bit
   // Test kipinde harf süzgeci sözcük bırakmazsa bütün harfler (akış denetlenebilsin).
   if (TEST_MODU && adaylar.length < 3) { bilinen = new Set(ABC); adaylar = postaAdaylari(sozcukler(), bilinen); }
   const oturum = postaOturumu(adaylar, kayit.gorulen);
+  // Resimler önden iner: yeni zarfta bir an önceki sözcüğün resmi kalmasın.
+  oturum.forEach(s => { new Image().src = s.gorsel; });
   kayit.tur++;
 
   const kok = document.createElement('section');
@@ -110,7 +114,17 @@ export function postaKutusuKur(alan: HTMLElement, oku: Oku, biten: string[], bit
     oku(ilk, () => sesler(kalan, sonra));
   };
 
-  let sira = 0, siraUyarisi = false;
+  let sira = 0, siraUyarisi = false, simdiki: PostaSozcugu | undefined;
+  // Sıradaki pul: 5 sn sessizlikte ve her yanlıştan sonra hoplar; zarftaki yeri parlar.
+  const bos = bosBekleyici(() => { if (simdiki) sesler([simdiki.ses]); bos.kur(); }, undefined, () => {
+    const el = sahne.dataset.evre === 'bitti' ? kok.querySelector<HTMLElement>('.pk-yeniden') : siradakiPul();
+    if (!el) return;
+    hopla(el);
+    return { nereden: el, nereye: kok.querySelector('.pk-yuva.pk-siradaki') };
+  });
+  const siradakiPul = () => [...kok.querySelectorAll<HTMLElement>('.pk-pul:not(.pk-yapisti)')].find(b => b.dataset.harf === harfleri(simdiki?.ad ?? '')[sira]);
+  const hopla = (el: HTMLElement) => { if (!azHareket()) an.hareket(el, [{ translate: '0 0' }, { translate: '0 -16px', offset: .3 }, { translate: '0 0', offset: .5 }, { translate: '0 -9px', offset: .72 }, { translate: '0 0' }], { duration: 950, easing: 'ease-out' }); };
+  const yuvaGoster = () => kok.querySelectorAll('.pk-yuva').forEach((y, i) => y.classList.toggle('pk-siradaki', sahne.dataset.evre === 'diz' && i === sira));
   const toplanan: HTMLImageElement[] = [];
 
   function zarfKur(no: number) {
@@ -121,7 +135,7 @@ export function postaKutusuKur(alan: HTMLElement, oku: Oku, biten: string[], bit
     try { dersKaydiniYaz(KAYIT, JSON.stringify(kayit)); } catch { /* kayıt yazılamasa da oyun sürer */ }
     const harf = harfleri(s.ad);
     const pulSesi = pulSesleri(s.ad, cerenKaydiVar, parcaSesi);
-    sira = 0;
+    sira = 0; simdiki = s;
     sahne.dataset.sozcuk = s.id; sahne.dataset.harfler = harf.join(' '); sahne.dataset.evre = 'diz';
     sahne.querySelectorAll('.pk-yuva,.pk-pul').forEach(e => e.remove());
     dede.src = cizim('dede-tutuyor')!; kutu.src = cizim('kutu-kapali')!;
@@ -145,13 +159,17 @@ export function postaKutusuKur(alan: HTMLElement, oku: Oku, biten: string[], bit
     const pullar = pulHarfleri.map((h, i) => {
       const b = document.createElement('button');
       b.type = 'button'; b.className = 'pk-pul'; b.dataset.harf = h;
+      b.style.setProperty('--sira', String(i));
       b.setAttribute('aria-label', h + ' pulu');
       b.innerHTML = '<img src="' + cizim('pul') + '" alt="" draggable="false"><span>' + h + '</span>';
       Object.assign(b.style, yuzde(TEPSI_ORTA + (i - (pulHarfleri.length - 1) / 2) * ara, TEPSI_Y));
+      surukleBirak(b, () => [zarf], () => yapistir(b, s, harf, pulSesi, yuvalar, pullar));
       b.onclick = () => yapistir(b, s, harf, pulSesi, yuvalar, pullar);
       sahne.append(b); return b;
     });
-    durum.textContent = 'Harf pullarını sırayla zarfa yapıştır.';
+    durum.textContent = '';
+    yuvaGoster(); bos.sifirla(); bos.kur();
+    dinle.disabled = false;
     dinle.onclick = () => sesler([s.ses]);
     sesler([no === 0 ? 'posta-giris' : undefined, s.ses]);
   }
@@ -171,6 +189,9 @@ export function postaKutusuKur(alan: HTMLElement, oku: Oku, biten: string[], bit
       durum.textContent = 'Sözcüğü dinle: ' + s.ad.toLocaleLowerCase('tr');
       sesler([siraUyarisi ? undefined : 'posta-sira', s.ses]);
       siraUyarisi = true;
+      const dogru = siradakiPul();
+      if (dogru) an.sonra(540, () => hopla(dogru));
+      bos.kur();
       return;
     }
     b.disabled = true; b.classList.add('pk-yapisti');
@@ -182,7 +203,13 @@ export function postaKutusuKur(alan: HTMLElement, oku: Oku, biten: string[], bit
     const i = sira;
     sira++;
     const tamam = sira === harf.length;
-    if (tamam) pullar.forEach(p => { if (!p.disabled) { p.disabled = true; p.classList.add('pk-kenarda'); } });
+    yuvaGoster(); bos.sifirla();
+    if (!tamam) bos.kur();
+    if (tamam) {
+      // Zarf ve sürpriz kartın sözleri bitene kadar yan paneldeki Dinle de kapanır.
+      dinle.disabled = true;
+      pullar.forEach(p => { if (!p.disabled) { p.disabled = true; p.classList.add('pk-kenarda'); } });
+    }
     an.sonra(azHareket() ? 0 : 400, () => {
       oyunSesi('kutu');
       yuva.classList.add('pk-dolu');
@@ -249,7 +276,7 @@ export function postaKutusuKur(alan: HTMLElement, oku: Oku, biten: string[], bit
       { transform: 'translate(-50%,-50%) scale(1.06) rotate(2deg)', offset: .85 }, { transform: 'translate(-50%,-50%)' }], { duration: 760, easing: 'cubic-bezier(.3,.7,.4,1)' })
       .finished.then(() => {
         const r = kabaGore(sahne, kart);
-        isikSac(an, sahne, r.cx, r.cy, { adet: 8, uzaklik: r.w * .65, boy: Math.max(16, r.w * .16) });
+        isikSac(an, sahne, r.cx, r.cy, { uzaklik: r.w * .65, boy: Math.max(16, r.w * .16) });
         sesler([no === 0 ? 'posta-surpriz' : undefined], () => an.sonra(no === 0 ? 300 : 900, devam));
       }, () => {});
   }
@@ -262,20 +289,19 @@ export function postaKutusuKur(alan: HTMLElement, oku: Oku, biten: string[], bit
     son.className = 'pk-son';
     son.innerHTML = '<p>Dede’nin üç mektubu da yola çıktı!</p><div class="pk-son-kartlar">' +
       toplanan.map(k => '<img src="' + k.src + '" alt="" draggable="false">').join('') + '</div>' +
-      '<div><button type="button" class="at-sec pk-geri">Hece Oyunu</button>' +
-      '<button type="button" class="at-basla pk-yeniden">Yeni mektup ' + IKON.oyna + '</button></div>';
+      '<div><button type="button" class="at-basla pk-yeniden"><span>Yeni mektup</span>' + IKON.oyna + '</button></div>';
     sahne.append(son);
     // Kutlama: pırıltılar, Ceren alkışlar, Dede el sallar.
     dede.src = cizim('dede-salliyor')!;
     bitisKutla(sahne);
-    son.querySelector<HTMLButtonElement>('.pk-geri')!.onclick = bitir;
-    son.querySelector<HTMLButtonElement>('.pk-yeniden')!.onclick = () => { kapat(); kapali = false; birakYeni = postaKutusuKur(alan, oku, biten, bitir); };
+    son.querySelector<HTMLButtonElement>('.pk-yeniden')!.onclick = () => { kapat(); birakYeni = postaKutusuKur(alan, oku, biten); };
+    bos.sifirla(); bos.kur();
     sesler(['good']);
     son.querySelector<HTMLButtonElement>('.pk-yeniden')!.focus({ preventScroll: true });
   }
 
   let birakYeni: (() => void) | undefined;
-  function kapat() { kapali = true; an.durdur(); }
+  function kapat() { kapali = true; bos.kapat(); an.durdur(); }
   if (!oturum.length) {
     sahne.dataset.evre = 'bos';
     zarf.hidden = true;

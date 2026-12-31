@@ -1,0 +1,120 @@
+@import '../kalip.css';
+@import '../kose.css';
+#sahne {inset:0;width:100vw;height:100dvh;transform:none;overflow:clip;--en:min(19.3dvh,15vw);--satir:16.4dvh;--tus:min(16dvh,16vw)}
+#sahne.minik {--en:min(24.6dvh,28vw);--satir:17.6dvh;--tus:min(19dvh,20vw)}
+#fon {inset:0;width:100%;height:100%;object-fit:fill}
+#sahne #zemin,#sahne #yuvalar,#sahne #oklar {display:flex}
+#zemin {inset:auto 0 20.6% 0;justify-content:center;gap:5dvh;height:calc(3 * var(--satir))}
+.minik #zemin {bottom:23%}
+#zemin .alan {position:relative;width:calc(var(--en)*var(--sutun));height:100%}
+.hali {left:-1.18%;width:102.36%;height:105.2%;top:-2.6%;object-fit:fill}
+.uc .hali {width:103.5%;left:-1.75%}
+.esya,.hedef,.iz,.oyuncu,.elde {position:absolute;translate:-50% -100%;object-position:center bottom;pointer-events:none}
+.esya,.hedef {width:calc(var(--en)*.82);height:calc(var(--satir)*.84)}
+.hedef.bekle {height:calc(var(--satir)*1.38);width:var(--en)}
+.esya.legen {height:calc(var(--satir)*.67);margin-top:-1dvh}
+.iz {width:calc(var(--en)*.96);height:calc(var(--satir)*.96);object-fit:fill;opacity:.58}
+.oyuncu {z-index:3;width:auto;max-width:none;height:calc(var(--en)*1.55*var(--oran,1));transform-origin:50% 100%}
+.elde {height:calc(var(--en)*.46);width:auto;z-index:4}
+.esik {height:calc(var(--en)*1.36);width:auto;translate:-50% -100%;z-index:2}
+#serit {top:1.3%;left:50%;translate:-50% 0;width:min(77dvh,70vw);height:13.8%;z-index:5}
+#serit>img {width:100%;height:100%;object-fit:fill}
+#yuvalar {inset:0 2.5%;display:flex}
+#yuvalar button {position:relative;flex:1;height:100%}
+#sahne button img {filter:none;scale:1}
+#yuvalar .yon {inset:22%;width:56%;height:56%;object-fit:contain}
+#yuvalar .isikkare {inset:18% 11%;width:78%;height:64%;object-fit:fill;opacity:0}
+#yuvalar .simdi .isikkare,#yuvalar .secili .isikkare {opacity:1}
+#yuvalar .simdi .yon {filter:brightness(1.25) drop-shadow(0 0 4px white);scale:1.12}
+#yuvalar .salla .yon {animation:salla .68s infinite}
+@keyframes salla {0%,70%,100%{translate:0 0}15%,45%{translate:-14% 0}30%,60%{translate:14% 0}}
+[data-yon=sol] .yon {rotate:180deg}
+[data-yon=yukari] .yon {rotate:-90deg}
+[data-yon=asagi] .yon {rotate:90deg}
+#oklar {bottom:1.2%;left:50%;translate:-50% 0;display:flex;gap:1.8dvh;align-items:center}
+#oklar button {position:relative;width:var(--tus);height:var(--tus)}
+#oklar #git {width:calc(var(--tus)*1.06);height:calc(var(--tus)*1.06)}
+#oklar span {position:absolute;inset:0;transition:translate .14s cubic-bezier(.2,1.6,.6,1);pointer-events:none}
+#oklar .ok>img,#oklar .ok span img:first-child {height:91%;object-fit:fill}
+#sahne #oklar .ok>img {top:9%;filter:brightness(.72)}
+#oklar .ok .yon {width:63%;height:63%;inset:14% 18.5%}
+#oklar button:enabled:is(:active,.bas) span {translate:0 8%;transition-duration:45ms}
+#oklar #git:disabled {opacity:.62}
+#oklar button:enabled:not(.bas):not(:active) {filter:drop-shadow(0 0 1px white) drop-shadow(0 0 2px #ff448a)}
+#oklar button.ipucu {animation:ipucu .86s infinite alternate}
+@keyframes ipucu {to {translate:0 -5%;scale:1.075}}
+#sahne[data-phase=ended] #oklar {display:none}
+/* Başlıktaki altı yuva, çift robotların üst sıraya varışında antenlerin önüne geçmesin. */
+#sahne[data-durak="3"]:is([data-phase=varis],[data-phase=ended]) :is(#serit,#oklar) {visibility:hidden}
+#sahne[data-durak="3"]:is([data-phase=varis],[data-phase=ended]) #zemin {
+  translate:0 3.2dvh;
+  transition:translate .42s ease-out;
+}
+.hedef.anten {
+  z-index:6;
+  width:calc(.39 * var(--en));
+  height:calc(.39 * var(--en));
+  translate:calc(-50% + var(--kayma)) calc(-50% - 1.479 * var(--en));
+  animation:yildizla .9s .48s ease-in-out infinite alternate;
+}
+@keyframes yildizla {
+  from {filter:drop-shadow(0 0 2px #fff8b2)}
+  to {filter:brightness(1.2) drop-shadow(0 0 3px white) drop-shadow(0 0 6px #ffc400);scale:1.1}
+}
+@media (orientation:landscape) and (max-aspect-ratio:17/10) {
+  #serit {left:59.5%;width:min(77dvh,54vw)}
+  /* Boş odada perde, ilk sütundaki antenin ve yıldızın solunda kalsın. */
+  #sahne.minik[data-durak="3"] #fon {
+    --pay:clamp(0px, calc(44dvh - 25vw), 11vw);
+    left:calc(-1 * var(--pay));
+    width:calc(100% + var(--pay));
+  }
+}
+@media (min-aspect-ratio: 17/10) {
+  #sahne:not([data-durak="3"])~#dinle {right:14vw;top:1dvh}
+  /* Komutlar aynı hizada. Üstteki tam sıra, oda ve antenler için boş kalır. */
+  #sahne:not(.minik) {--en:min(28dvh,13.7vw);--satir:16dvh;--tus:min(16dvh,8.4vw)}
+  #sahne.cift {--en:min(29.4dvh,14.6vw);--satir:14.85dvh}
+  /* Mila'nın anteni alt sıradan en üstteki kutuya uzanmasın. */
+  #sahne.cift[data-bolum="6"] {--en:23dvh;--satir:18dvh}
+  #sahne:not(.minik) #serit {left:27%;top:auto;bottom:1.8%;width:min(43vw,93dvh);height:16%}
+  #sahne:not(.minik) #oklar {left:73%;gap:min(.95vw,1.8dvh)}
+  #sahne.minik[data-durak="3"] {--en:25.2dvh;--satir:17.8dvh}
+  #sahne.minik[data-durak="3"] .hedef:not(.anten) {margin-top:-1.4dvh}
+  #son button {width:15dvh}
+}
+@media (orientation:portrait){
+ #fon {object-fit:cover}
+ #sahne,#sahne.minik {--satir:17vw;--en:17vw;--tus:16vw}
+ #sahne.minik {--en:28vw;--satir:24vw;--tus:21vw}
+ #zemin,.minik #zemin {bottom:28%;gap:4vw}
+ #sahne.cift {--en:14.6vw}
+ #oklar {bottom:7%;gap:1vw}
+ #serit {top:12%;width:80vw;height:15vw}
+}
+#sahne #yolNotu {
+  display:flex;align-items:center;justify-content:center;gap:.65dvh;
+  z-index:4;left:50%;translate:-50% 0;top:15.6%;white-space:nowrap;
+  font:800 clamp(16px,3.5dvh,30px)/1.2 system-ui;color:#282248;
+  paint-order:stroke fill;-webkit-text-stroke:.2em white;pointer-events:none
+}
+#yolNotu span {position:relative;width:4.7dvh;height:4.7dvh}
+#yolNotu .yon {inset:0;width:100%;height:100%}
+#sahne #serit[hidden]~#yolNotu {top:3%}
+#sahne.minik[data-piknik="8"] {--en:min(20dvh,28vw)}
+#sahne:not([data-phase=sec]) #yolNotu {visibility:hidden}
+#sahne #el {width:min(11dvh,10vw);--hedef:0 -1.3dvh;pointer-events:none}
+.isaret {translate:-50% -100%;width:calc(var(--en)*.83);height:calc(var(--satir)*.81);object-fit:fill}
+.siraNo {height:calc(var(--satir)*.57);object-fit:contain}
+.isaret.sirada,.esya.sirada {filter:drop-shadow(0 0 .45dvh #fff) drop-shadow(0 0 .3dvh #fa327c)}
+#yuvalar .kopya:not(.simdi,.secili) .yon {opacity:.58}
+#sahne.minik[data-piknik="10"] #oklar .ok .yon {width:40%;height:40%;inset:26% 0 0 12%}
+#sahne.minik[data-piknik="10"] #oklar .ok .ikiz {left:49%}
+#sahne.minik[data-piknik="10"] #oklar .ok:is([data-yon=yukari],[data-yon=asagi]) .yon {left:30%;top:9%}
+#sahne.minik[data-piknik="10"] #oklar .ok:is([data-yon=yukari],[data-yon=asagi]) .ikiz {top:44%}
+@media (min-aspect-ratio:17/10){
+  #sahne.cift[data-piknik] {--en:23dvh;--satir:18dvh}
+  #sahne[data-piknik="8"]:not(.minik)~#dinle {right:max(8vw,env(safe-area-inset-right))}
+  #sahne #yolNotu {top:2%}
+  #sahne.cift[data-piknik] #serit[hidden]~#oklar {left:50%}
+}

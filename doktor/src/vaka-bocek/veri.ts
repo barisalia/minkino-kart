@@ -12,7 +12,9 @@
 //   8 böcek iki arkadaşıyla teşekküre gelir: her birine dokun, kanat çırpıp kalp çizerek uçarlar
 // Çizimler Astra'dan: anahtar kare Paket Doktor-Y9 (CLAUDE-ASTRA-MESAJLAR.md, 22 Kasım 23:55 ve 23 Kasım eki); parça adları,
 // ölçüleri ve kare dizileri ekip/senaryo/DOKTOR-Y7-Y9-PARCALAR.md ile birebirdir. Saf veri ve hesap: DOM yok.
+import type { AletSorusu } from '../vaka-kit/dusunme';
 import { ALETLER as Y1_ALETLER, HUB, SAHNE, VAKA, mercekCapi, type Kutu, type Nokta, type Yas } from '../vaka/veri';
+import { aralik, karistir, oynat as kaydir, type Rast } from '../vaka-kit/cesit';
 
 const dizi = (ad: string, n: number, ilk = 0): string[] => Array.from({ length: n }, (_, i) => `${ad}-${i + ilk}`);
 
@@ -105,6 +107,19 @@ export const ZORLUK: Record<Yas, Zorluk> = {
   '5+': { bulR: 100, bulMs: 700, kacis: 3, yavas: 0.85, yaklasR: 100, yaklasMs: 700, sarsinti: 1.7, bant: 3, salla: 4 },
 };
 
+// ——————————————————————————— her oynayışta değişen ayrıntı (DOKTOR-PLAN madde 11; vaka-kit/cesit.ts)
+export interface BocekCesit {
+  /** böceğin ilk saklandığı tutam */ bocekTutam: number;
+  /** kulak tüyü tutamlarının yeri (±30 px) */ tutamYerleri: Nokta[];
+  /** pencerede selam veren üç böceğin dizilişi */ selamYerleri: Nokta[];
+  /** tüyler aralanınca böceğin kaçtığı yön (0 ya da 1; kacisYeri) */ kacisYonu: number;
+}
+export function bocekCesitSec(r: Rast): BocekCesit {
+  return { bocekTutam: aralik(0, TUTAMLAR.length - 1, r), tutamYerleri: TUTAMLAR.map(p => kaydir(p, 30, r)), selamYerleri: karistir(SELAM_YERLERI, r), kacisYonu: aralik(0, 1, r) };
+}
+/** test kipinde (tohumsuz) sabit seçim */
+export const bocekCesitSabit = (): BocekCesit => ({ bocekTutam: 0, tutamYerleri: [...TUTAMLAR], selamYerleri: [...SELAM_YERLERI], kacisYonu: 0 });
+
 // ——— aletler: çizimde (600 × 600) tutulan yer ve iş yapan uç, 0–1 oran
 export type AletAdi = 'buyutec' | 'yaprak' | 'firca';
 export interface AletOlcu { g: number; y: number; tut: readonly [number, number]; uc: readonly [number, number]; kaldir?: number; }
@@ -130,11 +145,29 @@ export const SOZLER = {
   'bu-gule': 'Güle güle, uğur böceği!',
   'bu-ters': 'Hi hi! Tüylerim dikildi!',
   'bu-firca': 'Tüylerim yumuşacık.',
-  'bu-flap': 'Flap flap! Kulağım uçuyor!',
+  'bu-flap': 'Pır pır! Kulağım uçuyor!',
   'bu-kor': 'Hi hi! Göremiyorum!',
   'bu-selam': 'Arkadaşlarını da getirmiş!',
   'bu-son': 'Ne uğurlu bir gün!',
 } as const;
+/** Her sözün ikinci söyleyişi (`<ad>-2`; her oynayışta biri seçilir, test kipinde hep ilki). Kayıtlar doktor/araclar/ikinci-ses.mts. */
+export const SOZLER_2: Readonly<Record<keyof typeof SOZLER, string>> = {
+  'bu-canta': 'Kulağım gıdıklanıyor! Hi hi!',
+  'bu-buldun': 'Uğur böceği! Ne tatlı!',
+  'bu-kacti': 'Kaçtı! Saklanıyor!',
+  'bu-goz': 'Ay! Koca bir göz!',
+  'bu-sakla': 'Şşş... Ürkmüş.',
+  'bu-yaprak': 'Yaprağın üstüne çıktı!',
+  'bu-gule': 'Hoşça kal, uğur böceği!',
+  'bu-ters': 'Hi hi! Tüylerim kabardı!',
+  'bu-firca': 'Tüylerim pırıl pırıl.',
+  'bu-flap': 'Pır pır! Kulaklarım uçuyor!',
+  'bu-kor': 'Hi hi! Hiçbir şey görmüyorum!',
+  'bu-selam': 'Arkadaşları da gelmiş!',
+  'bu-son': 'Bugün çok uğurlu!',
+};
+/** bu oynayıştaki söyleyiş: ilki ya da ikincisi */
+export const soyleyis = (ad: string, rast: () => number): string => (ad in SOZLER_2 && rast() < 0.5 ? ad + '-2' : ad);
 export type SozAdi = keyof typeof SOZLER;
 export const EFEKTLER = ['u-tikir', 'u-cik', 'u-hisir', 'u-yaprak', 'u-saklan', 'u-vizz', 'u-firca', 'u-flap', 'u-cin', 'u-pervaz'] as const;
 /** Kino'nun hapşırığı (Y6'da kaydedildi: assets/doktor/kanat/ses/k-hapsu) */
@@ -151,7 +184,8 @@ export const bulmaAdimi = (birikim: number, uzaklik: number, yaricap: number, dt
 export const ARALA_BOY = 110;
 export const aralandiMi = (basX: number, simdiX: number): boolean => Math.abs(simdiX - basX) >= ARALA_BOY;
 /** Kaçış: böcek bulunduğu tutamdan başka bir tutama koşar (sırayla, aynı yere dönmez) */
-export const kacisYeri = (simdi: number, tur: number): number => (simdi + 1 + (tur % 2)) % TUTAMLAR.length;
+/** tüyler aralanınca böceğin koştuğu tutam; `yon` her oynayışta değişir (bocekCesitSec → kacisYonu): böcek başka yöne kaçar */
+export const kacisYeri = (simdi: number, tur: number, yon = 0): number => (simdi + 1 + ((tur + yon) % 2)) % TUTAMLAR.length;
 /** hız (px/ms) */
 export const hiz = (yol: number, dt: number): number => yol / Math.max(1, dt);
 /** Yaprak böceğin 300 px yakınında hızlı gelirse böcek büzülür */
@@ -235,3 +269,16 @@ export const KAPANIS = { parlama: 400, kamera: 430, sevinc: 1150 } as const;
 export const KULAK_DUGMESI: readonly [number, number] = [320, 300];
 export const BOCEK_DUGMESI = 240;
 export const TUTAM_DUGMESI = 240;
+
+// ——————————————————————————— 5+ düşünme katmanı (vaka-kit/dusunme.ts): "Hangi alet?" — Kino aleti söylemez, derdi anlatır
+export const DUSUNME_SOZLER = {
+  'kd-bocek-soru': "Bulut'un kulağında minicik bir şey kıpırdıyor. Neyle bakalım?",
+  'kd-bocek-sira-soru': "Böcek hâlâ Bulut'un kulağında. Önce ne yapalım?",
+  'kd-bocek-sira-ipucu': "Önce böceği yavaşça alalım; yoksa fırça onu da süpürür!",
+  'kd-bocek-ipucu': "Küçük şeyleri kocaman gösteren bir alet!",
+} as const;
+export const DUSUNME_5: readonly AletSorusu[] = [
+  { tur: 'alet', asama: 'bul', dogru: 'buyutec', dogruAdi: 'büyüteç', yanlislar: ['yaprak', 'firca'], soru: 'kd-bocek-soru', ipucu: 'kd-bocek-ipucu' },
+  // "Önce hangisi?": böcek kulaktayken fırçalanmaz
+  { tur: 'sira', asama: 'yaprak', sonra: 'firca', dogru: 'yaprak', dogruAdi: 'yaprak', yanlislar: ['firca'], soru: 'kd-bocek-sira-soru', ipucu: 'kd-bocek-sira-ipucu' },
+];

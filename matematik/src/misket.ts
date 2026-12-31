@@ -14,10 +14,11 @@ import {
   type Parca,
   type Tip,
 } from './misket-geometri';
-import { KAYMA, konum, modSimgesi, parkurCiz, rayKullan, yol, stokYerleri, rafY } from './misket-cizim';
+import { KAYMA, konum, parkurCiz, rayKullan, yol, stokYerleri, rafY } from './misket-cizim';
 import { misketiYuvarla, type Yer } from './misket-hareket';
 import { oyunSesi } from '../../alfabe/src/oyun-sesi';
 import { sesiAc } from '../../src/audio/ses';
+import { ISARET } from '../../src/ui/ortak-dugme';
 import './misket.css';
 
 type Mod = 'atolye' | 'serbest';
@@ -80,7 +81,7 @@ export function misketParkuru({ kok, ileri, anlat, sustur, devam }: Sahne) {
     b.dataset.mod = k;
     b.setAttribute('aria-label', adlar[k]);
     b.title = adlar[k];
-    b.innerHTML = modSimgesi(k);
+    b.innerHTML = k === 'atolye' ? ISARET.birlestir : ISARET.kalem;
     b.onclick = () => degistir(k);
     modlar.append(b);
   }
@@ -231,8 +232,10 @@ export function misketParkuru({ kok, ileri, anlat, sustur, devam }: Sahne) {
     svg.dataset.tamam = String(!yuvalar);
     for (const e of svg.querySelectorAll<SVGElement>('.mk-stok'))
       e.setAttribute('aria-pressed', String(e.dataset.tip === secili));
-    for (const e of modlar.querySelectorAll('button'))
+    for (const e of modlar.querySelectorAll('button')) {
       e.setAttribute('aria-pressed', String(e.dataset.mod === mod));
+      e.className = e.dataset.mod === mod ? 'od-yuvarlak-yazi' : 'od-yuvarlak-yazi od-pembe';
+    }
     bul('.mk-geri').setAttribute('aria-disabled', String(!gecmis[mod].length));
     yardimBekle();
   }

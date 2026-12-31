@@ -1,0 +1,93 @@
+/* Sık duran eşyalardaki görünmez 64 px düğme payı komşu eşyayı örtmesin. */
+#sahne[data-deney="batar-yuzer"] .cm-nesne::before {
+  width: 100%; height: 100%;
+}
+#sahne[data-deney="batar-yuzer"] .cm-nesne.cm-sira.cm-surukle {
+  z-index: 10;
+}
+#sahne[data-deney="batar-yuzer"] .cm-nesne.cm-sira.cm-surukle::before {
+  width: max(100%, 62px); height: max(100%, 62px);
+}
+#sahne[data-deney="batar-yuzer"] .cm-nesne:disabled {
+  pointer-events: none;
+}
+#sahne[data-deney="batar-yuzer"] .cm-nesne.cm-dipte {
+  z-index: 6;
+}
+#sahne[data-adim="soy"] .cm-portakal {
+  touch-action: none; cursor: grab;
+}
+.cm-yuzey-izi {
+  z-index: 6; position: absolute;
+  border-radius: 50%; box-sizing: border-box;
+  border: 2px solid #e9fdff;
+  pointer-events: none;
+}
+.cm-karsilastir { z-index: 6; }
+.cm-karsilastir:disabled { pointer-events:none; }
+#sahne[data-deney="batar-yuzer"] .cm-nesne[hidden] { display: none; }
+#sahne[data-deney="batar-yuzer"] .cm-neden-kart { width:11.6% !important; height:20.6% !important; translate:14% 18%; }
+
+/* İki gerçek büyüklükte örnek, bir küçük gözlem tepsisi. */
+.by-tahminde :is(.cm-legen-arka, .cm-legen-on, .cm-su, .cm-su-zemini, .cm-nesne:disabled) { visibility:hidden }
+/* Leğen (14 Aralık): arka çizim suyuyla birlikte bütün; ön çizim yalnız cam kenarı, ön ağız ve suyun ince örtüsü. */
+/* İkinci turda tahminler tamamlanana kadar saydam su dahil tüm leğeni sakla. */
+#sahne[data-deney="batar-yuzer"] .cm-su.cm-sakli {opacity:0}
+.by-tepsi { z-index:7; pointer-events:none }
+.by-kap {
+  position:absolute; background:transparent; border:0; padding:0; isolation:isolate;
+  touch-action:none; animation:none; z-index:8;
+}
+.by-kap>* {position:absolute;pointer-events:none}
+.by-kap .by-cam {inset:0; width:100%; height:100%; z-index:3}
+.by-kap .by-su {
+  inset:27% 1.5% 2.6%; border-radius:0 0 48% 48%/0 0 8% 8%;
+  background:#4dc9f5;
+}
+.by-su::before {
+  content:''; position:absolute; left:0;right:0;top:-8%;height:16%;
+  border:clamp(1px,.15cqw,3px) solid #167ca6;
+  border-radius:50%; background:#adf1ff;
+}
+.by-su::after {
+  content:'';position:absolute;left:5%;top:10%;width:5%;height:56%;
+  border-radius:40%;background:#ffffff88;
+}
+.by-kap .by-ornek {left:24%;top:6%;width:52%;height:53%;z-index:2}
+.by-kap[data-tahmin=batar] .by-ornek {top:42%}
+
+.by-kap:disabled {pointer-events:none; transform-origin:0 0;opacity:1}
+.by-iz {position:absolute;inset:0;z-index:8;pointer-events:none}
+#sahne .by-tekrar {pointer-events:auto;z-index:9;animation:none}
+#sahne .by-tekrar>img {position:absolute;left:41%;bottom:-8%;width:18%;height:auto}
+#sahne .by-tekrar::before, #sahne .by-kap::before {display:none}
+.by-iz .by-kap .by-su::before {border-width:1px}
+.by-iz .by-kap { animation:none }
+.by-kap:enabled:active {translate:0 1.5%}
+.by-kap:focus-visible,.by-tekrar:focus-visible {outline:3px solid #094c87;outline-offset:2px}
+@media (prefers-reduced-motion: no-preference) {
+  .by-kap[data-tahmin=yuzer] .by-ornek {animation:by-suzul 2.2s ease-in-out infinite}
+  .by-kap[data-tahmin=batar]:enabled .by-ornek {animation:by-in .68s ease-out}
+  .by-tekrar>img {animation:by-geri 3s ease-in-out infinite}
+}
+@keyframes by-suzul {50% {translate:0 -5%;rotate:4deg}}
+@keyframes by-in {0% {translate:0 -21%} 75% {translate:0 0} 86% {translate:0 -5%}}
+@keyframes by-geri {10% {rotate:-22deg} 20% {rotate:5deg} 30% {rotate:0deg}}
+
+/* İki dokunuşla denemede hedef leğenin kendisi. El suya işaret eder, teması engellemez. */
+.by-el { z-index: 14; pointer-events: none }
+#sahne .by-suya { z-index: 9; animation: none; touch-action: none }
+#sahne .by-suya::before, #sahne .by-suya::after {
+  content: ''; position: absolute; left: 50%; top: 46%; translate: -50% -50%;
+  width: 27%; height: 13%; border: max(1.5px,.2cqw) solid #fff;
+  border-radius: 50%; box-shadow: 0 .12cqw 0 #1683be;
+}
+#sahne .by-suya::after { width: 14%; height: 6.8% }
+@media (prefers-reduced-motion: no-preference) {
+  #sahne .by-suya::before { animation: by-dalga 1.6s ease-out infinite }
+  #sahne .by-suya::after { animation: by-dalga 1.6s ease-out -.8s infinite }
+  #sahne .by-kap:enabled { animation: by-sec 5s ease-in-out 2.8s infinite }
+}
+@keyframes by-dalga { from { scale: .52 } 55% { opacity: 1 } to { scale: 1.35; opacity: 0 } }
+@keyframes by-sec { 0%,12%,100% { transform: translateY(0) } 6% { transform: translateY(-4.5%) } }
+

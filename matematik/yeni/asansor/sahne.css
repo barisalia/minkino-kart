@@ -1,0 +1,95 @@
+body{background:linear-gradient(#adfad2 50%,#fecea3 0)}
+/* Geniş fon 2800×2100. İki ray (çizimde x 858 ve 1312) kabinin (368…898) ortasına denk gelir, düğme levhasına inmez. */
+.fon{left:-452px;top:-570px;width:2800px;height:2100px;transition:translate .55s ease-in-out}
+#panel{left:0;top:128px;width:330px;height:822px;transition:translate .55s ease-in-out}
+#levha,.tam{inset:0;width:100%;height:100%}
+#kabin{left:368px;top:192px;width:530px;height:760px;transition:translate .55s ease-in-out;transform-origin:50% 0}
+#bina{left:940px;top:5px;width:650px;height:950px;transition:translate .55s ease-in-out}
+#katlar{inset:0;width:100%;height:100%;object-fit:fill}
+#mini{left:45px;transition:top .3s ease-in-out}
+/* Tablette binanın çatısı dinle düğmesinin altında kalır. */
+@media (max-aspect-ratio:2/1){#bina{transform:scale(.88);transform-origin:0 100%}}
+#kemer{left:700px;top:30px;width:860px;height:900px;translate:1300px 0;transition:translate .55s ease-in-out}
+#cerceve{inset:0;width:100%;height:100%}
+#ic{left:46px;top:22px;width:768px;height:838px;object-fit:fill}
+/* Kanatlar yana kayıp kemerin arkasına girer: görünen yer kemer çerçevesinin orta hattıyla sınırlı, dışına taşmaz. */
+#kanatlar{inset:0;clip-path:path("M30 900V375A400 345 0 0 1 830 375V900Z")}
+.kapi{top:40px;width:430px;height:830px;transition:transform .5s ease-in-out}
+/* Orta çizgi yalnız sağ kanat resminde: sol kanat onun aynası. Kapalıyken iki çizgi üst üste gelir, açılırken ikisinin de kenarı konturlu. */
+#kapi-sol{left:5px;scale:-1 1}
+#kapi-sag{left:430px}
+#kemer.acik #isaret{transform:translateX(-436px)}
+/* Aynalı kanatta artı yön soldur. */
+#kemer.acik .kapi{transform:translateX(436px)}
+#isaret{left:140px;top:330px;width:200px;height:200px;transition:transform .5s ease-in-out}
+#dost{left:110px;top:235px;width:640px;height:620px;transform-origin:bottom}
+#dost.paket{left:190px;top:290px;width:480px;height:560px}
+/* Kapı önü: düğmeler ve bina kenara çekilir, kabin sola gelir. */
+#sahne[data-yer="kapi"] #panel{translate:calc(-380px - 50vw/var(--s)) 0}
+#sahne[data-yer="kapi"] #bina{translate:calc(720px + 50vw/var(--s)) 0}
+#sahne[data-yer="kapi"] :is(#kabin,.fon){translate:-330px 0}
+#sahne[data-yer="kapi"] #kemer{translate:0 0}
+/* Kutu yerdeyken Kino kabinin eşikleri arasına sığsın. */
+#sahne[data-poz="2"] #kinolu{transform:scale(.86)}
+/* Yerdeki iki kutu eşikten geniştir: biraz geride durur ki köşeleri eşiğin altında kalmasın. */
+#sahne[data-poz="2"] #kinolu.iki{transform:translateY(-30px) scale(.86)}
+/* Alkışlayan Kino başka kalıptan: boyu ve tabanı ötekilere eşitlenir. */
+#sahne[data-poz="5"] #kino{transform:translateY(-24px) scale(1.08);transform-origin:bottom}
+#kinolu{left:55px;top:81px;width:420px;height:624px;transform-origin:bottom}
+#kino{inset:0;width:100%;height:100%;object-position:bottom}
+#sahne :is(#etiket,#kat){display:flex}
+#etiket{left:125px;top:382px;width:161px;height:126px;align-items:center;justify-content:center;gap:10px}
+#etiket img,#kat img,.yazi img{position:static!important;flex:none}
+#etiket img{height:110px;width:auto}
+#sahne[data-goal="10"] #etiket img{height:78px;margin:0 -9px}
+.benekler{width:56px;display:flex;flex-wrap:wrap;align-content:center;justify-content:center}
+#etiket .benekler img{width:28px;height:28px}
+#sahne[data-poz="2"] #etiket{left:30px;top:471px}
+/* Sipariş edilen iki paketli Kino gelince her benek öbeği kendi paketine oturur. */
+#sahne .iki #etiket{left:0;top:0;width:100%;height:100%;display:block}
+.iki .benekler{position:absolute;width:104px;translate:-50% -50%;left:29.4%;top:71.2%}
+.iki #etiket .benekler img{width:34px;height:34px}
+.iki .benekler+.benekler{left:68.6%}
+#sahne[data-poz="2"] .iki .benekler{left:20%;top:85.5%}
+#sahne[data-poz="2"] .iki .benekler+.benekler{left:79.9%}
+#kat{left:206px;top:35px;width:120px;height:120px;align-items:center;justify-content:center}
+#kat img{height:76px;width:auto}
+#kat.on img{margin:0 -9px}
+#teslim{top:0;left:142px;width:800px;height:137px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#17284e;font:700 36px/1.1 system-ui;text-align:center;pointer-events:none;background:url('/assets/ortak/dugme/tabela-genis.webp') center 52% / 100% 260% no-repeat}
+#teslim span{display:flex;align-items:center;gap:8px;font-size:36px}
+#teslim>span{gap:34px}
+#teslim span img{position:static;width:auto;height:50px}
+#sahne[data-yer=kapi] #teslim{visibility:hidden}
+#sahne[data-act="12"][data-phase="ended"] #kemer{display:none}
+#sahne[data-act="12"][data-phase="ended"] #bina{translate:-165px 0}
+.kat-not{position:absolute;left:164px;translate:0 -50%;display:flex;align-items:center;justify-content:center;width:78px}
+.kat-not img{height:55px;max-width:68px;position:static;margin:0 -5px}
+.kat-not.durak{filter:drop-shadow(0 0 4px #fff) drop-shadow(0 0 7px #ff428a)}
+#sahne:is([data-act="7"],[data-act="9"],[data-act="12"]) #etiket img{width:73px;height:81px}
+#sahne[data-act="11"] #dugmeler button:is(.simdi,[aria-pressed=true]){translate:53px 0}
+#sahne[data-act="11"] #dugmeler button.simdi{scale:1.11}
+#dugmeler{inset:0}
+.yazi{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.yazi img{filter:none!important;height:58%!important;width:auto!important}
+.yazi.ikili img{height:44%!important;margin:0 -3%}
+.oklar{display:flex;flex-direction:column;align-items:center;justify-content:center}
+.oklar span{display:flex}
+.yazi .oklar img{height:var(--ok)!important;margin:calc(var(--ok)*-.07) calc(var(--ok)*-.19)}
+.oklar[data-n="1"]{--ok:110px}
+.oklar[data-n="2"]{--ok:88px}
+.oklar[data-n="3"]{--ok:72px}
+.oklar:is([data-n="4"],[data-n="5"]){--ok:62px}
+/* Fondan da uzun dikey ekranda raylar yukarı doğru sürer. */
+#ray{top:-1070px;clip-path:inset(0 0 1590px)}
+/* Kabin kayınca sağda açılan yeri fonun raysız bölümü doldurur. */
+#yan{left:430px;clip-path:inset(0 0 0 1400px)}
+/* Oyun bitince düğme levhası çekilir, sağ alt köşe "bir daha" düğmesine kalır. */
+#sahne[data-phase="ended"] #panel{translate:calc(-380px - 50vw/var(--s)) 0}
+/* Son kapı açık kalır; "bir daha" düğmesine değmesin diye biraz sola gelir. */
+#sahne[data-phase="ended"] #kemer{translate:-140px 0}
+@media (max-aspect-ratio:2/1){#sahne[data-phase="ended"] #kemer{translate:-108px 0;transform:scale(.88);transform-origin:0 100%}}
+/* Üç bölüm düğmesini kapının yanındaki boşluğa taşı. */
+@media (orientation:landscape){
+ #sahne[data-bolum]~#son{flex-direction:column}
+ #sahne[data-bolum]~#son button{width:clamp(54px,min(16dvh,12vw),120px)}
+}

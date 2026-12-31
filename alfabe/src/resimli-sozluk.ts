@@ -13,7 +13,7 @@ import { An, azHareket, isikSac, kabaGore } from './canlanma';
 import { oyunSesi } from './oyun-sesi';
 import { dersKaydiniOku, dersKaydiniYaz } from './ders-kaydi';
 import { kucukGrup, tamDers } from './yas-grubu';
-import { IKON } from '../../src/ui/ikonlar';
+import { IKON, SUS } from './ikon';
 import './resimli-sozluk.css';
 
 type Oku = (id: string, sonra?: () => void, oynarken?: (saniye: number) => void) => void;
@@ -86,7 +86,7 @@ export function sozlukKur(alan: HTMLElement, baslangic: string, biten: string[],
     const kart = (s: SozlukSozcugu) => '<button type="button" class="sz-kart" data-sozcuk="' + s.id + '" aria-label="' + s.ad + '">' +
       '<span class="sz-resim"><img src="' + s.gorsel + '" alt="" draggable="false"></span><span class="sz-yazi' + (kucukGrup ? '' : ' sz-heceli') + '" style="--k:' + yaziOlcek(s.ad) + '">' + yaziHtml(d, s) + '</span></button>';
     const bos = '<span class="sz-bos" aria-hidden="true"></span>';
-    const harfKutusu = '<div class="sz-harf"><span>' + d.upper + d.lower + '</span>' + (acik ? '' : '<i class="sz-kilit">' + IKON.kilit + '</i>') + '</div>';
+    const harfKutusu = '<div class="sz-harf"><span>' + d.upper + d.lower + '</span>' + (acik ? '' : '<i class="sz-kilit">' + SUS.kilit + '</i>') + '</div>';
     const kartlar = acik ? sozcukler.map(kart) : sozcukler.map(() => bos);
     const sol = [harfKutusu, ...kartlar.slice(0, 3)], sag = kartlar.slice(3, 6);
     kok.dataset.harf = id; kok.dataset.durum = acik ? 'acik' : 'kapali'; kok.dataset.evre = bulBekliyor ? 'bul' : 'dinle';
@@ -94,9 +94,9 @@ export function sozlukKur(alan: HTMLElement, baslangic: string, biten: string[],
     kok.innerHTML = '<div class="sz-ust"><h1>Resimli Sözlük</h1>' +
       (acik ? '<button type="button" class="at-ses sz-dinle" aria-label="Yeniden dinle">' + IKON.hoparlor + '</button>' : '') + '</div>' +
       '<div class="sz-kitap"><div class="sz-sayfalar"><div class="sz-sayfa">' + sol.join('') + '</div><div class="sz-sayfa">' + sag.join('') + '</div></div></div>' +
-      '<div class="sz-kumanda"><button type="button" class="at-geri sz-once" aria-label="Önceki harf: ' + harfAdi(onceki) + '">' + IKON.geri + '<span>' + harfAdi(onceki) + '</span></button>' +
+      '<div class="sz-kumanda"><button type="button" class="at-geri sz-once" aria-label="Önceki harf: ' + harfAdi(onceki) + '">' + IKON.onceki + '<span>' + harfAdi(onceki) + '</span></button>' +
       '<span class="sz-sira">' + (sira + 1) + ' / ' + HARF_SIRASI.length + '</span>' +
-      '<button type="button" class="at-geri sz-sonra" aria-label="Sonraki harf: ' + harfAdi(sonraki) + '"><span>' + harfAdi(sonraki) + '</span>' + IKON.geri + '</button></div>';
+      '<button type="button" class="at-geri sz-sonra" aria-label="Sonraki harf: ' + harfAdi(sonraki) + '"><span>' + harfAdi(sonraki) + '</span>' + IKON.sonraki + '</button></div>';
     kok.querySelector<HTMLButtonElement>('.sz-once')!.onclick = () => { sira = (sira + HARF_SIRASI.length - 1) % HARF_SIRASI.length; ciz(-1); };
     kok.querySelector<HTMLButtonElement>('.sz-sonra')!.onclick = () => { sira = (sira + 1) % HARF_SIRASI.length; ciz(1); };
     if (yon && !azHareket()) an.hareket(kok.querySelector('.sz-sayfalar')!, [{ opacity: 0, transform: 'translateX(' + 4 * yon + '%)' }, { opacity: 1, transform: 'none' }], { duration: 280, easing: 'ease-out' });
@@ -137,7 +137,7 @@ export function sozlukKur(alan: HTMLElement, baslangic: string, biten: string[],
           b.classList.add('sz-bulundu');
           oyunSesi('parilti');
           const r = kabaGore(kok, b);
-          isikSac(an, kok, r.cx, r.cy, { adet: 8, uzaklik: r.w * .6, boy: Math.max(16, r.w * .14) });
+          isikSac(an, kok, r.cx, r.cy, { uzaklik: r.w * .6, boy: Math.max(16, r.w * .14) });
           sustur(); soyle(s, () => oku('good'));
           return;
         }

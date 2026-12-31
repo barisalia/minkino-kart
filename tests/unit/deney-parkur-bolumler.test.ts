@@ -13,7 +13,7 @@ const ANAHTAR: Record<number, string[]> = {
   3: ['klank', 'yay-bas', 'yay-firlat', 'pota', 'domino0', 'domino1', 'domino2', 'zil'],
   4: ['klank', 'musluk', 'kova-al', 'su', 'kova-birak', 'domino0', 'domino1', 'domino2', 'zil'],
   5: ['klank', 'koruk', 'balon-sisir', 'balon-it', 'domino0', 'domino1', 'domino2', 'domino3', 'zil'],
-  6: ['klank', 'boing', 'huni-gir', 'huni-cik', 'kaykay-bin', 'kaykay-dur', 'ucus', 'pota', 'koruk', 'balon-sisir', 'balon-it', 'domino0', 'domino1', 'domino2', 'domino3', 'can'],
+  6: ['klank', 'boing', 'huni-gir', 'huni-cik', 'kaykay-bin', 'kaykay-dur', 'ucus', 'yay-bas', 'yay-firlat', 'pota', 'musluk', 'su', 'kova-al', 'kova-birak', 'koruk', 'balon-sisir', 'balon-it', 'domino0', 'domino1', 'domino2', 'domino3', 'can'],
 };
 
 describe('Top parkuru · bölümler', () => {
@@ -29,7 +29,7 @@ describe('Top parkuru · bölümler', () => {
       expect(r.sonuc).toBe('basari');
       expect(anahtar(r)).toEqual(ANAHTAR[no]);
       const son = r.olaylar.find((o) => o.tur === 'zil' || o.tur === 'can')!.t;
-      expect(son).toBeLessThan(no === 6 ? 12 : 6);
+      expect(son).toBeLessThan(no === 6 ? 16 : 6);
     });
     it(`${no}. bölümde her çekmece parçası gereklidir; yaşların eksik hâli kaçar`, () => {
       const b = bolum(no);

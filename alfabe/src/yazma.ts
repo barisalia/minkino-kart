@@ -1,13 +1,14 @@
 import type harfler from './harfler.json';
 import { izSur } from './cizim';
-import { kalemiGoster } from './ornek-kalem';
+import { kalemiGoster, kalemResimleri } from './ornek-kalem';
+import seciliResmi from '../../assets/ortak/dugme/secili.webp';
 import zamanlar from './yazim-zamanlari.json';
 import { cerenKonusuyor, cerenSustur, cerenYuzu } from './konusma-dersi';
 import { bosBekleyici } from './bos-bekle';
 import { harfYazisi, iziSakla, kalemNo, murekkepler } from './kartlar';
 import { dersKutuTurlari } from './ders-sozcukleri';
 import { resim } from './resimler';
-import { IKON } from '../../src/ui/ikonlar';
+import { IKON } from './ikon';
 import { TEST_MODU } from '../../src/ui/dom';
 import { cerenTepkisi } from './ceren-tepki';
 import { yazmaEfekti } from './a2-kareler';
@@ -62,7 +63,7 @@ function harfCanlanir(kagit: HTMLElement, svg: SVGSVGElement, renk: string, gors
   const kutu = dolgu.getBBox(), alt = kutu.y + kutu.height + 10, ust = kutu.y - 10;
   const dol = (oran: number) => {
     const y = alt - (alt - ust) * oran;
-    perde.setAttribute('y', String(y)); perde.setAttribute('height', String(alt - y));
+    perde.setAttribute('y', String(y)); perde.setAttribute('height', String(Math.max(0, alt - y)));
   };
   const DOLUM = 560;
   let kare = 0;
@@ -156,6 +157,16 @@ function harfCanlanir(kagit: HTMLElement, svg: SVGSVGElement, renk: string, gors
   return () => { cancelAnimationFrame(kare); clearTimeout(cikis); anim?.cancel(); donusler.forEach(a => a.cancel()); };
 }
 
+/** Sözcük kâğıdı: resim üstte, altında sözcük; hedef harfin yerinde iz noktalı yazma kutusu (izSur bu kutuya kurulur). */
+function sozcukKagidi(b: { sozcuk: string; resim?: string }, kucuk: string): string {
+  const harfler = [...b.sozcuk.toLocaleLowerCase('tr')];
+  let yer = harfler.indexOf(kucuk); if (yer < 0) yer = 0;
+  const kutu = (h: string, i: number) => i === yer ? '<div class="yz-iz"></div>' : '<b class="yz-soz-harf" style="--i:' + i + '" aria-hidden="true">' + h + '</b>';
+  return '<section aria-label="Sözcükteki boşluğa ' + kucuk + ' yaz: ' + b.sozcuk + '"><h2>Sen</h2><div class="yz-kagit yz-soz-kagit">' +
+    (b.resim ? '<img class="yz-soz-resim" src="' + b.resim + '" alt="" draggable="false">' : '') +
+    '<div class="yz-soz-satir">' + harfler.map(kutu).join('') + '</div></div></section>';
+}
+
 export function kurulYazma(
   container: HTMLElement,
   letter: (typeof harfler)[number],
@@ -165,8 +176,12 @@ export function kurulYazma(
   seciliKalem = 0,
   kalemSec?: (i: number) => void,
   yaziKaydedildi?: () => void,
+  /** Küçük harf adımı (yönetici, 26 Kasım: "derste aynı iş iki kez olmaz"): Ceren'in örnek kâğıdı yok; çocuk küçük harfi az önce
+   *  Mıknatıslar'da kurduğu sözcüğün boşluğuna yazar. Bitince Ceren sözcüğü okur, resmi kıpırdar. */
+  bosluk?: { sozcuk: string; ses: string; resim?: string },
 ): () => void {
   const harf = small ? letter.lower : letter.upper;
+  const boslukta = small && !!bosluk;
   // Büyük harfte dersin sözcüğü (Balık), küçük harfte Keşfet'in ikinci sözcüğü (bal): iki adım birbirinin tekrarı olmaz.
   const ikinci = small ? dersKutuTurlari(letter)[1]?.hedef : undefined;
   const sozcuk = ikinci?.gorsel
@@ -179,16 +194,16 @@ export function kurulYazma(
   const maskot = small
     ? '<div class="yz-maskot yz-ikili" aria-hidden="true"><img class="yz-anne" src="'+resim(letter.id)+'" alt=""><img class="yz-yavru" src="'+resim(letter.id)+'" alt=""><b>'+letter.upper+' '+letter.lower+'</b></div>'
     : '<div class="yz-maskot" aria-hidden="true"><img src="'+resim(letter.id)+'" alt=""><b>'+letter.upper+'</b></div>';
-  container.innerHTML = '<section class="yz-atolye"><div class="yz-ogretmen">' + cerenYuzu('yz-hoca') + maskot + '</div>' +
+  container.innerHTML = '<section class="yz-atolye' + (boslukta ? ' yz-bosluklu' : '') + '"><div class="yz-ogretmen kursulu">' + cerenYuzu('yz-hoca') + maskot + '</div>' +
     '<div class="yz-masalar"><section aria-label="Ceren’in örneği"><h2>Ceren</h2><div class="yz-kagit"><div class="yz-kalem"></div></div></section>' +
-    '<section aria-label="Senin yazma alanın"><h2>Sen</h2><div class="yz-kagit"><div class="yz-iz"></div></div></section></div>' +
-    '<div class="yz-palet" role="group" aria-label="Albüm kartının kalem rengini seç">' +
-    murekkepler.map((k,i) => '<button type="button" data-kalem="' + i + '" aria-label="' + k.ad + ' kalem" style="--kalem-rengi:' + k.renk + '"><span aria-hidden="true"></span></button>').join('') + '</div>' +
+    (boslukta ? sozcukKagidi(bosluk!, letter.lower) : '<section aria-label="Senin yazma alanın"><h2>Sen</h2><div class="yz-kagit"><div class="yz-iz"></div></div></section>') + '</div>' +
+    '<div class="yz-palet" role="group" aria-label="Kalem rengini seç">' +
+    murekkepler.map((k,i) => '<button type="button" data-kalem="' + i + '" aria-label="' + k.ad + ' kalem"><img class="yz-renk-kalemi" src="' + kalemResimleri[i] + '" alt="" draggable="false"><img class="yz-secili" src="' + seciliResmi + '" alt="" draggable="false"></button>').join('') + '</div>' +
     '<div class="yz-kontrol"><button type="button" class="yz-yine" aria-label="Bir daha göster">' + IKON.goz + '</button>' +
     '<p class="yz-soz" role="status"></p></div></section>';
   const sol = container.querySelector<HTMLElement>('.yz-kalem')!;
   const sag = container.querySelector<HTMLElement>('.yz-iz')!;
-  const kagit = sag.parentElement!;
+  const kagit = sag.closest<HTMLElement>('.yz-kagit')!;
   const yazi = container.querySelector<HTMLElement>('.yz-soz')!;
   const tekrar = container.querySelector<HTMLButtonElement>('.yz-yine')!;
   const defterler = container.querySelector<HTMLElement>('.yz-masalar')!;
@@ -196,7 +211,14 @@ export function kurulYazma(
   let calisiyor=true,tamam=false,basladi=false,sira=0,zaman=0,renk=kalemNo(seciliKalem);
   let kalemiDurdur = () => {}, canlanmayiDurdur = () => {};
   // Ceren gösterdikten sonra çocuk kaleme hiç dokunmazsa Ceren harfi bir kez daha yazıp gösterir.
-  const bos = bosBekleyici(() => { if (calisiyor && !tamam && !basladi) anlat(); });
+  // 5 sn sessizlikte el, sıradaki çizginin üstünde yürür. Harfi yarıda bırakan çocuğa da gösterir.
+  const bos = bosBekleyici(() => {
+    if (!calisiyor || tamam) return;
+    if (basladi) bos.kur(); else anlat();
+  }, undefined, () => {
+    const uc = sag.querySelector('.kalemucu');
+    if (calisiyor && !tamam && uc) return { izle: uc };
+  });
   // Köşedeki resim de keşifteki gibi adını söyler. Ceren konuşurken sözünü kesmez, yalnız zıplar.
   rozet.onclick = () => {
     rozet.classList.remove('yz-maskot-zipla');
@@ -252,11 +274,19 @@ export function kurulYazma(
     cerenTepkisi(ceren(), 'alkis', 1600);
     // Harf tamam: kâğıtta kutlama (pırıltılar; Ceren alkışlar ve sıçrar).
     requestAnimationFrame(() => { if (calisiyor) bitisKutla(kagit); });
-    yazi.textContent=sozcuk.ad+'!';
+    yazi.textContent=(boslukta ? bosluk!.sozcuk : sozcuk.ad)+'!';
     let sesBitti=false,hareketBitti=false,gecildi=false;
     function ilerle(){if(calisiyor&&sesBitti&&hareketBitti&&!gecildi){gecildi=true;complete();}}
     zaman=window.setTimeout(()=>{hareketBitti=true;ilerle();},azHareket()?700:1450);
     sihirliKalem?.classList.add('yz-kalem-gitti');
+    if (boslukta) {
+      // Sözcük tamam: harfler sırayla zıplar, resim kıpırdar; Ceren sözcüğü okur ("at. Birlikte okuyalım: at!").
+      kagit.classList.add('yz-soz-tamam');
+      const r = kagit.querySelector<HTMLElement>('.yz-soz-resim');
+      if (r && !azHareket()) r.animate([{ transform: 'none' }, { transform: 'translateY(-10%) rotate(-6deg) scale(1.08)', offset: .3 }, { transform: 'rotate(5deg)', offset: .6 }, { transform: 'none' }], { duration: 900, iterations: 2 });
+      play(bosluk!.ses, () => { if (calisiyor) play('good', () => { sesBitti = true; ilerle(); }); });
+      return;
+    }
     canlanmayiDurdur = harfCanlanir(kagit, sag.querySelector('svg')!, murekkepler[renk].renk, sozcuk.gorsel, sozcuk.ad, () => {
       if (calisiyor) play(sozcuk.ses,()=>{if(calisiyor)play('good',()=>{sesBitti=true;ilerle();});});
     }, resimli);
@@ -271,6 +301,13 @@ export function kurulYazma(
   // Işık izi: mürekkebin ucu çizgi boyunca ilerledikçe küçük ışıklar parlar (yalnız çizgi üzerinde ilerlerken;
   // mürekkep yalnız doğru yolda uzar). Yeni çizim yok: IKON.yildiz.
   const defter = sag.querySelector<SVGSVGElement>('svg')!;
+  // Dokunmatik tarayıcı, çizgiden hemen sonraki dokunuşu kaydırma sonu sayabiliyor.
+  // Yalnız defterde tek parmakla çizim yapılırken bu hareketi uygulama yönetir.
+  const cizerken = (olay: TouchEvent) => {
+    if (basladi && olay.touches.length === 1 && olay.cancelable) olay.preventDefault();
+  };
+  defter.addEventListener('touchmove', cizerken, { passive: false });
+  defter.addEventListener('pointerup', () => { if (calisiyor && !tamam && basladi) bos.kur(); });
   let sonIsik: DOMPoint | undefined, sonIsikZamani = 0;
   // Sihirli kalem (H1): parmağı, yani mürekkebin ucunu izler; ucu (tuvalde x 90, y 410) mürekkebin üstünde durur.
   let sihirliKalem: HTMLImageElement | undefined;
@@ -316,13 +353,23 @@ export function kurulYazma(
     defterler.dataset.sira='ceren';
     const araliklar = (zamanlar as Record<string,number[][]>)[id];
     let konum = 0;
-    kalemiDurdur = kalemiGoster(sol, harf, true, {araliklar,zaman:()=>konum});
+    // Küçük harfte Ceren’in ayrı kâğıdı kapalı. Örneği çocuğun sözcüğündeki boşlukta,
+    // kendi mürekkebinin arkasında göster. İlk geçerli dokunuş yalnız örneği kaldırır.
+    const ornek = boslukta ? document.createElementNS(svgNS, 'g') : undefined;
+    if (ornek) {
+      ornek.classList.add('yz-soz-ornek');
+      ornek.setAttribute('aria-hidden', 'true');
+      defter.querySelector('.murekkep, .baslangic')?.before(ornek);
+    }
+    const durdur = kalemiGoster(ornek ?? sol, harf, !ornek || !azHareket(), {araliklar,zaman:()=>konum});
+    kalemiDurdur = () => { durdur(); ornek?.remove(); };
     basladi=false;
     const bu=++sira;
     yazi.textContent='';
     play(id, () => {
       if (calisiyor && !tamam && bu===sira) {
         konum=araliklar[araliklar.length-1][1];
+        if (ornek) kalemiDurdur();
         defterler.dataset.sira='sen';
         yazi.textContent = 'Şimdi sen çiz.';
         cerenTepkisi(ceren(), 'kalem-uzat', 1600);
@@ -345,6 +392,7 @@ export function kurulYazma(
   return () => {
     calisiyor = false;
     bos.kapat();
+    defter.removeEventListener('touchmove', cizerken);
     isikGozcusu.disconnect();
     canlanmayiDurdur();
     rozet.onclick = null;

@@ -38,7 +38,7 @@ export function sayiBalonKur(b: AdimBaglami, o: Extract<AdaOyunu2, { ad: 'say10'
     if (TEST_MODU || TASLAK) gok.dataset.hedef = String(siradaki);
     if (!(await y.dur(250)) || !(await y.soyle(soz()))) return;
     bekle(true);
-    ipucuKur(() => (yanlis >= 2 ? balonlar.get(siradaki) : null), 5000);
+    ipucuKur(() => balonlar.get(siradaki), 5000, () => { yanlis ||= 1; });
   }
 
   async function patlat(n: number, d: HTMLButtonElement) {

@@ -41,9 +41,12 @@ export const ERISIM: Record<string, Erisim> = {
   // Menü kartı kilitli; sayfaya doğrudan gelinirse giriş de sorar (doktor/src/giris.ts).
   doktor: 'abonelik',
   'doktor/*': 'abonelik',
-  // Deneyler (Zincirleme Top Parkuru): bütünüyle premium, ücretsiz bölümü yok (Barış 23 Kasım 2026: "tamamlayın, kilitli
-  // bir şekilde açın"). Menü kartı kilitli; sayfaya doğrudan gelinirse giriş de sorar (deney/src/giris.ts).
-  deney: 'abonelik',
+  // Dört maceranın açılış deneyleri ücretsiz. Eski istasyonlar ve devam deneyleri üyelikle açılır.
+  deney: 'ucretsiz',
+  'deney/prizma': 'ucretsiz',
+  'deney/buz-kapak': 'ucretsiz',
+  'deney/sut': 'ucretsiz',
+  'deney/roket': 'ucretsiz',
   'deney/*': 'abonelik',
   'alfabe/harf-01': 'ucretsiz',
   'alfabe/harf-17': 'ucretsiz',
@@ -60,6 +63,8 @@ export const ERISIM: Record<string, Erisim> = {
   // Matematik Atölyesi: Sayı masası ücretsiz; Şekil, Ölçü, Fener premium
   matematik: 'ucretsiz',
   'matematik/sayi': 'ucretsiz',
+  // yeni Matematik: Dolmuş ücretsiz, öbür dördü (misir, uctu, asansor, kopru) premium
+  'matematik/dolmus': 'ucretsiz',
   'matematik/*': 'abonelik',
   // Okula Hazırlanalım: ilk 2 okul günü ücretsiz, sonrası premium
   hazirlik: 'ucretsiz',
@@ -77,6 +82,14 @@ export const ERISIM: Record<string, Erisim> = {
   'kitap/doktor': 'ucretsiz',
   'kitap/kurabiye': 'ucretsiz',
   'kitap/*': 'abonelik',
+  // Etkinlik Kitapları (Barış, 24 Aralık 2026): her yaşın kolay kitabı (Başlangıç) ücretsiz, Tatlı Adımlar ile Minik
+  // Ustalar premium. Menü kartı açıktır; kilit rafta kitabın üstündedir (etkinlik/src/raf.ts)
+  etkinlik: 'ucretsiz',
+  'etkinlik/y2-baslangic': 'ucretsiz',
+  'etkinlik/y3-baslangic': 'ucretsiz',
+  'etkinlik/y4-baslangic': 'ucretsiz',
+  'etkinlik/y5-baslangic': 'ucretsiz',
+  'etkinlik/*': 'abonelik',
   // Video çizgi filmler (izle/, src/video/videolar.ts; Barış 2026-11-10: menüde yalnız Bisiklet): Bisiklet ücretsiz
   'izle/kino-bisiklet': 'ucretsiz',
   'izle/*': 'abonelik',
@@ -150,21 +163,22 @@ interface Kayit {
   zaman: number;
 }
 
-function oku(): Kayit {
+/** Kayıt yoksa (ilk açılış) null: "kapalı olduğu biliniyor" ile "hiç sorulmadı" ayrıdır (Premium kutlaması) */
+function oku(): Kayit | null {
   try {
     const o = JSON.parse(localStorage.getItem(ABONELIK_ANAHTARI) ?? 'null') as Partial<Kayit> | null;
-    return { premium: o?.premium === true, zaman: Number(o?.zaman) || 0 };
+    return o ? { premium: o.premium === true, zaman: Number(o.zaman) || 0 } : null;
   } catch {
-    return { premium: false, zaman: 0 };
+    return null;
   }
 }
 
-let premium = oku().premium;
+let premium = oku()?.premium ?? false;
 
 // ---------------------------------------------------------------- mağaza inceleme kilidi
 
 /**
- * Mağaza inceleme ekibi (Google Play / App Store) satın alamaz, deneme başlatamaz: Ebeveyn Köşesi → "İnceleme kodu"
+ * Mağaza inceleme ekibi (Google Play / App Store) satın alamaz, deneme başlatamaz: Anne Baba sayfası → "İnceleme kodu"
  * ile bu cihazda bütün içerik açılır (kod denetimi: src/abonelik/inceleme.ts). Mağazanın abonelik durumundan
  * bağımsızdır: RevenueCat "premium yok" dese de açık kalır.
  */
@@ -198,9 +212,62 @@ export function incelemeAc() {
 /** Premium erişim var mı: mağazadaki abonelik ya da inceleme kilidi */
 export const premiumMu = () => premium || inceleme;
 
-/** Mağazadan gelen yeni durum: kaydedilir, değiştiyse sayfaya duyurulur (kilit rozetleri yenilenir) */
-export function premiumAyarla(v: boolean) {
+// ---------------------------------------------------------------- "Artık Premium'sun!" kutlaması
+
+/** Kutlama bekliyor işareti: Premium yeni açılınca konur, kutlama gösterilirken silinir (src/abonelik/kutlama.ts) */
+export const KUTLAMA_ANAHTARI = 'minkino-kutlama';
+/** Cihazda hiç kayıt yokken gelen abonelik ancak bu kadar yakında başladıysa "yeni açıldı" sayılır */
+export const YENI_ABONELIK_MS = 3 * 24 * 60 * 60 * 1000;
+
+/** Durum nereden geldi: 'satin-alma' bu cihazda yeni alındı; 'geri-yukle' eski abonelik geri geldi; 'magaza' mağaza bildirdi */
+export type DurumKaynagi = 'satin-alma' | 'geri-yukle' | 'magaza';
+
+/**
+ * Premium yeni mi açıldı (saf; birim testi için). Kutlama yalnız kapalı → açık geçişinde, bir kez:
+ * - Kayıtta zaten açıksa (eski abone, güncellemeden sonraki ilk açılış) kutlanmaz.
+ * - "Satın alımları geri yükle" yeni bir abonelik değildir, kutlanmaz.
+ * - Cihazda hiç kayıt yoksa (yeni kurulum) aboneliğin mağazadaki ilk başlangıcına bakılır: hediye kodunu kullanıp
+ *   uygulamayı yeni kuran kutlanır; eski aboneliğiyle yeni telefona geçen kutlanmaz. Başlangıç bilinmiyorsa kutlanmaz.
+ */
+export function yeniAcildiMi(onceki: boolean | null, yeni: boolean, kaynak: DurumKaynagi, baslangic: number | undefined, simdi: number): boolean {
+  if (!yeni || onceki === true || kaynak === 'geri-yukle') return false;
+  if (kaynak === 'satin-alma') return true;
+  const eski = baslangic !== undefined && simdi - baslangic > YENI_ABONELIK_MS;
+  return onceki === false ? !eski : baslangic !== undefined && !eski;
+}
+
+/** Gösterilmeyi bekleyen kutlama var mı */
+export function kutlamaBekliyorMu(): boolean {
+  try {
+    return premium && localStorage.getItem(KUTLAMA_ANAHTARI) === '1';
+  } catch {
+    return false;
+  }
+}
+
+/** Kutlama gösteriliyor: işaret silinir, bir daha çıkmaz */
+export function kutlamaGosterildi(): void {
+  try {
+    localStorage.removeItem(KUTLAMA_ANAHTARI);
+  } catch {
+    /* gizli sekme */
+  }
+}
+
+/**
+ * Mağazadan gelen yeni durum: kaydedilir, değiştiyse sayfaya duyurulur (kilit rozetleri yenilenir).
+ * `baslangic`: aboneliğin mağazadaki ilk başlangıcı (ms; biliniyorsa).
+ */
+export function premiumAyarla(v: boolean, kaynak: DurumKaynagi = 'magaza', baslangic?: number) {
   const degisti = v !== premium;
+  const kayitli = oku();
+  if (yeniAcildiMi(premium || (kayitli?.premium ?? null), v, kaynak, baslangic, Date.now())) {
+    try {
+      localStorage.setItem(KUTLAMA_ANAHTARI, '1');
+    } catch {
+      /* gizli sekme */
+    }
+  }
   premium = v;
   try {
     localStorage.setItem(ABONELIK_ANAHTARI, JSON.stringify({ premium: v, zaman: Date.now() } satisfies Kayit));

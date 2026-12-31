@@ -4,6 +4,8 @@ import { test, expect, type Page } from '@playwright/test';
 // 5+ akışı gerçek parmak sürüklemeleriyle; 4 ve 2–3 basamakları klavyeyle (her alet Enter'la kendi işini yapar).
 test.beforeEach(async ({ page }, bilgi) => {
   if (bilgi.project.name === 'iphone') await page.setViewportSize({ width: 844, height: 390 });
+  // iPad yatay oynanır; dikeyde vaka gizlidir ve "yan çevir" çıkar (vaka-kit/yerlesim.css)
+  if (bilgi.project.name === 'ipad') await page.setViewportSize({ width: 1024, height: 768 });
 });
 
 type Nokta = { x: number; y: number };
@@ -175,7 +177,7 @@ for (const sahne of ['bahce', 'kapi', 'bekleme', 'once-kuzu', 'diz', 'odul', 'ka
   await expect(kok).toHaveAttribute('data-durum', /eksik|hazir/, { timeout: 30_000 });
   test.skip((await kok.getAttribute('data-durum')) === 'hazir', 'çizimler gelmiş: sahne açık');
   expect(Number(await kok.getAttribute('data-eksik'))).toBeGreaterThan(0);
-  await expect(kok.locator('img')).toHaveCount(0);
+  await expect(kok.locator('img:not(.dr-dugme)')).toHaveCount(0);
   await expect(kok.locator('canvas')).toHaveCount(0);
   await expect(kok.locator('.dk-sahne')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Geri' })).toBeVisible();
@@ -193,7 +195,7 @@ test('vaka: çizimler eksikken açılmaz, ekranda hiçbir görüntü yok', async
   await expect(kok).toHaveAttribute('data-durum', /eksik|hazir/, { timeout: 30_000 });
   test.skip((await kok.getAttribute('data-durum')) === 'hazir', 'çizimler gelmiş: oyun açık');
   expect(Number(await kok.getAttribute('data-eksik'))).toBeGreaterThan(0);
-  await expect(kok.locator('img')).toHaveCount(0);
+  await expect(kok.locator('img:not(.dr-dugme)')).toHaveCount(0);
   await expect(kok.locator('canvas')).toHaveCount(0);
   await expect(kok.locator('.vk-sahne')).toHaveCount(0);
   expect(hatalar).toEqual([]);
@@ -244,7 +246,7 @@ test('diş vakası: çizimler eksikken açılmaz, ekranda hiçbir görüntü yok
   await expect(kok).toHaveAttribute('data-durum', /eksik|hazir/, { timeout: 30_000 });
   test.skip((await kok.getAttribute('data-durum')) === 'hazir', 'çizimler gelmiş: oyun açık');
   expect(Number(await kok.getAttribute('data-eksik'))).toBeGreaterThan(0);
-  await expect(kok.locator('img')).toHaveCount(0);
+  await expect(kok.locator('img:not(.dr-dugme)')).toHaveCount(0);
   await expect(kok.locator('canvas')).toHaveCount(0);
   await expect(kok.locator('.vk-sahne')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Geri' })).toBeVisible();
@@ -300,7 +302,22 @@ async function vakayiOyna(page: Page, ek: { masadan?: boolean; pamuk?: () => Pro
   const olcek = await vaka<number>(page, 'olcek');
   const kopukPikseli = () => page.evaluate(() => { const c = document.querySelector<HTMLCanvasElement>('#doktor .vk-kopuk-tuvali')!; const d = c.getContext('2d')!.getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 16) if (d[i] > 40) n++; return n; });
   expect(await kopukPikseli()).toBe(0);
+  // 5+ "Önce hangisi?" (vaka-kit/dusunme.ts): sargı önce seçilirse kirli yaraya uçar, işe yaramaz, yerine döner; aşama değişmez.
+  // Sprey soruyu çözer. Öbür yaşlarda soru yoktur.
+  type Soru = { asama: string; acik: boolean; cozuldu: boolean; yanlis: number };
+  const soruNe = () => vaka<Soru[]>(page, 'soru');
+  const soruOf = async (a: string) => (await soruNe()).find(x => x.asama === a);
+  const spreySorusu = (await soruOf('sprey'))?.acik === true;
+  if (spreySorusu) {
+    const sg = await nokta('alet', 3);
+    await page.mouse.move(sg.x, sg.y); await page.mouse.down(); await page.mouse.up();
+    await expect.poll(async () => (await soruOf('sprey'))!.yanlis).toBe(1);
+    expect(await kok.getAttribute('data-asama')).toBe('sprey');
+    expect(await vaka<Nokta | null>(page, 'uc'), 'yanlış alet ele alınmaz').toBeNull();
+    await page.waitForTimeout(1800);   // sargı yerine döner
+  }
   await tut(await nokta('alet', 1));
+  if (spreySorusu) await expect.poll(async () => (await soruOf('sprey'))!.cozuldu).toBe(true);
   let kopukGoruldu = 0;
   for (let i = 0; i < S.mikrop; i++) {
     const mk = await nokta('mikrop', i);
@@ -315,6 +332,16 @@ async function vakayiOyna(page: Page, ek: { masadan?: boolean; pamuk?: () => Pro
   }
   expect(kopukGoruldu, 'köpük parmağın yolunda birikir').toBeGreaterThan(200);
   await asama('cimbiz'); await page.mouse.up();
+
+  // 5+ düşünme katmanı ("Hangi alet?"; vaka-kit/dusunme.ts): Kino cımbızı söylemez; yanlış alet (sprey) kola uçar, işe yaramaz,
+  // yerine döner, aşama değişmez. Öbür yaşlarda soru yoktur.
+  if ((await soruOf('cimbiz'))?.acik) {
+    const sp = await nokta('alet', 1);
+    await page.mouse.move(sp.x, sp.y); await page.mouse.down(); await page.mouse.up();
+    await expect.poll(async () => (await soruOf('cimbiz'))!.yanlis).toBe(1);
+    await asama('cimbiz');
+    expect(await vaka<Nokta | null>(page, 'uc'), 'yanlış alet ele alınmaz').toBeNull();
+  } else expect((await soruNe()).every(x => !x.acik)).toBe(true);
 
   // cımbız: diken tutulur, çekilir, tepsiye bırakılır (elin yolu başka bir dikene değerse o çıkar; kalanlar bitene dek sürer)
   await tut(await nokta('alet', 2));
@@ -555,54 +582,29 @@ async function lavaboyuOyna(page: Page, acildi = false) {
   await asama('lavabo-ac');
   // musluk
   await dokun(await alt('lavabo', 'kol'));
-  await asama('lavabo-islat');
-  await expect(kok.locator('.lv-su')).not.toHaveClass(/lv-gizli/);
-  // patiler dinlenirken su aralarından akar: ıslanmaz
-  await page.waitForTimeout(500);
-  expect((await altSayim<{ islak: number }>('lavabo')).islak).toBe(0);
-  // patiler suyun altına götürülür
-  await bas(await alt('lavabo', 'pati'));
-  await page.mouse.move((await alt('lavabo', 'sol-pati-suda')).x, (await alt('lavabo', 'pati')).y, { steps: 6 });
+  // musluk açılınca patiler suyun altında kendiliğinden yıkanır (sürükleme istemez); damlalar gerçekten uçar
   await asama('lavabo-sabun');
-  // su patiye çarpınca damlalar sıçrar (parçacıklar gerçekten uçar)
+  await expect(kok.locator('.lv-su')).not.toHaveClass(/lv-gizli/);
   await expect.poll(async () => (await altSayim<{ damla: number }>('lavabo')).damla, { timeout: 4000 }).toBeGreaterThan(0);
-  await page.mouse.up();
   // sabun patilerde gezdirilir: köpük kabarır
   await bas(await alt('lavabo', 'sabun'));
   for (let k = 0; k < 200 && (await kok.getAttribute('data-asama')) === 'lavabo-sabun'; k++) {
     const hedef = await alt('lavabo', k % 2 ? 'sol-pati' : 'sag-pati');
     await page.mouse.move(hedef.x, hedef.y + 30 * olcek, { steps: 5 });
   }
-  await asama('lavabo-ov');
   await page.mouse.up();
-  expect((await altSayim<{ kopuk: number }>('lavabo')).kopuk).toBeGreaterThan(0);
-  // ovuşturma: patilerin üstünde ileri geri
-  const orta = await alt('lavabo', 'pati');
-  await bas(orta);
-  for (let k = 0; k < 60 && (await kok.getAttribute('data-asama')) === 'lavabo-ov'; k++) await page.mouse.move(orta.x + (k % 2 ? -110 : 110) * olcek, orta.y, { steps: 3 });
-  await asama('lavabo-durula');
-  await page.mouse.up();
-  const kopuklu = (await altSayim<{ kopuk: number; vurus: number; hedef: { ov: number } }>('lavabo'));
-  expect(kopuklu.vurus).toBeGreaterThanOrEqual(kopuklu.hedef.ov);
-  // durulama: önce bir pati, sonra öbürü suyun altına
-  await bas(await alt('lavabo', 'pati'));
-  for (let k = 0; k < 40 && (await kok.getAttribute('data-asama')) === 'lavabo-durula'; k++) {
-    const hedef = await alt('lavabo', k % 2 ? 'sag-pati-suda' : 'sol-pati-suda');
-    await page.mouse.move(hedef.x, hedef.y, { steps: 6 });
-    await page.waitForTimeout(700);
-  }
-  await asama('lavabo-kapat');
-  await page.mouse.up();
-  expect((await altSayim<{ kopuk: number }>('lavabo')).kopuk).toBe(0);
-  expect((await altSayim<{ akan: number }>('lavabo')).akan, 'köpük suyla akıp gider').toBeGreaterThan(0);
-  await dokun(await alt('lavabo', 'kol'));
+  // ovma, durulama ve musluğun kapanması kendiliğinden gider; köpük suyla akar, sıra havluya gelir
   await asama('lavabo-kurula');
+  const yikandi = await altSayim<{ kopuk: number; akan: number }>('lavabo');
+  expect(yikandi.kopuk).toBe(0);
+  expect(yikandi.akan, 'köpük suyla akıp gider').toBeGreaterThan(0);
   await expect(kok.locator('.lv-su')).toHaveClass(/lv-gizli/);
   // havlu
   await bas(await alt('lavabo', 'havlu'));
   const kb = await alt('lavabo', 'kuru-bas');
-  for (let sira = 0; sira < 4 && (await kok.getAttribute('data-asama')) === 'lavabo-kurula'; sira++) for (let x = 0; x <= 620; x += 70) {
-    await page.mouse.move(kb.x + x * olcek, kb.y + (40 + sira * 78) * olcek, { steps: 2 });
+  // kurulama havlunun yoluyla ilerler (yaşa göre 4–6 tam geçiş; a1.ts kuruIlerleme): biten dek gidip gelinir
+  for (let sira = 0; sira < 12 && (await kok.getAttribute('data-asama')) === 'lavabo-kurula'; sira++) for (let x = 0; x <= 620; x += 70) {
+    await page.mouse.move(kb.x + (sira % 2 ? 620 - x : x) * olcek, kb.y + (40 + (sira % 4) * 78) * olcek, { steps: 2 });
     if ((await kok.getAttribute('data-asama')) !== 'lavabo-kurula') break;
   }
   await asama('lavabo-bitti');
@@ -655,13 +657,7 @@ for (const [yas, kip] of [['2-3', 'taslak'], ['5+', 'taslak'], ['4', 'gercek']] 
     const dokun = async (q: Nokta) => { await bas(q); await page.mouse.up(); };
     const olcek = await vaka<number>(page, 'olcek');
 
-    // 1) geliş: Zıpzıp topallayarak gelir; üç dokunuşta sedyeye zıplar
-    if (A.giris) {
-      await asama('gelis');
-      await expect(kok.locator('.vk-zipzip')).toHaveClass(/vk-gizli/);
-      await expect.poll(async () => (await durum()).gelis?.yuruyor, { timeout: 15_000 }).toBe(false);
-      for (let i = 1; i <= 3; i++) { await dokun(await nokta('gelis')); await expect.poll(async () => (await durum()).gelis?.zip, { timeout: 5000 }).toBe(i); await page.waitForTimeout(120); }
-    }
+    // 1) geliş: Zıpzıp topallayarak gelir ve sedyeye kendisi zıplar (dokunuş istemez; test kipinde bir an sürer)
     await asama('giris');
     await expect(kok.locator('.vk-zipzip')).not.toHaveClass(/vk-gizli/);
 
@@ -691,6 +687,22 @@ for (const [yas, kip] of [['2-3', 'taslak'], ['5+', 'taslak'], ['4', 'gercek']] 
       await dokun(await nokta('gogus-dugmesi'));
       await asama('gogus');
       await expect.poll(() => vaka<string[]>(page, 'kurulu')).toEqual(['gogus']);
+      const st = await alt('gogus', 'stetoskop');
+      // denetçi 26 Kasım: ilk ipucu hemen (oyunda 2,5 sn; test kipinde süreler kısalır) ve dokunmak da çalışır:
+      // 2–3 yaşta başlığa kısa bir dokunuş, başlığı kendiliğinden kalbe götürür ve dinletir
+      await expect.poll(async () => (await altSayim<{ ilkTesvik: boolean }>('gogus')).ilkTesvik, { timeout: 8000 }).toBe(true);
+      // ilk ipucunun halkası başlık alınana dek görünür (boşta beklemeden)
+      expect((await altSayim<{ halka: boolean }>('gogus')).halka, 'başlığın halkası görünür').toBe(true);
+      expect(await kok.locator('.gg-ev').evaluate(e => getComputedStyle(e).boxShadow)).not.toBe('none');
+      if (yas === '2-3') {
+        await page.mouse.move(st.x, st.y); await page.mouse.down(); await page.mouse.up();
+        await expect.poll(async () => (await altSayim<{ oto: boolean } | null>('gogus'))?.oto ?? true).toBe(true);
+        await expect.poll(async () => { const g = await altSayim<{ tamam: boolean } | null>('gogus'); return !g || g.tamam; }, { timeout: 15_000 }).toBe(true);
+        await asama('canta');
+        await expect(kok.locator('.vk-gogus')).toHaveCount(0);
+      }
+    }
+    if (A.gogus && yas !== '2-3') {
       const st = await alt('gogus', 'stetoskop');
       await bas(st); await page.mouse.move(st.x + 1, st.y + 1);
       const baslik = await alt('gogus', 'baslik'), kalp = await alt('gogus', 'kalp');
@@ -773,8 +785,10 @@ for (const [yas, kip] of [['2-3', 'taslak'], ['5+', 'taslak'], ['4', 'gercek']] 
     expect(await vaka<string[]>(page, 'kurulu')).toEqual([]);
     if (kip === 'gercek') expect((await resimSayimi()).taslak, 'oyun boyunca geçici çizim yüklenmedi').toBe(0);
     // yeniden oyna: akış baştan başlar
+    // test kipinde geliş yarım saniyeden kısa: aralıklı bakış kaçırabilir, geçen aşamalar kaydedilir
+    await kok.evaluate(k => { const gecen: string[] = []; (window as unknown as { __gecen: string[] }).__gecen = gecen; new MutationObserver(() => gecen.push(k.dataset.asama ?? '')).observe(k, { attributes: true, attributeFilter: ['data-asama'] }); });
     await kok.locator('.vk-tekrar').click({ force: true });
-    await asama(A.giris ? 'gelis' : 'giris');
+    await expect.poll(() => page.evaluate(() => (window as unknown as { __gecen: string[] }).__gecen), { timeout: 20_000 }).toContain(A.giris ? 'gelis' : 'giris');
     expect(hatalar).toEqual([]);
   });
 }

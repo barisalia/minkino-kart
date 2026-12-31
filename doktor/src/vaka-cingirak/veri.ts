@@ -1,8 +1,8 @@
-// Minik Doktor · onuncu vaka: "Mino'nun Kayıp Çıngırağı" (ekip/senaryo/DOKTOR-VAKALAR.md, vaka 10). Mino yürüyünce karnından
+// Minik Doktor · onuncu vaka: "Mino'nun Kayıp Çıngırağı" (ekip/senaryo/DOKTOR-VAKALAR.md, vaka 10). Oyun molasında Mino'nun cebinden
 // "tıngır" sesi geliyor; şaşkın. Çıngıraklı topu önlüğünün cebine koyup unutmuş. Sekiz adım, her birinin kendi el hareketi,
 // animasyonu ve efekti:
-//   1 Mino'yu başından aşağı bastırıp bırak: yay gibi zıplar, her zıplayışta "tıngır" (çok bastırırsan "boing", tavana kadar)
-//   2 stetoskopla kaçan sesi takip et: top giysinin içinde yuvarlanıyor, ses onunla gezer
+//   1 Mino'yu başından aşağı bastırıp bırak: yay gibi zıplar, her zıplayışta "tıngır" (çok bastırırsan daha uzun bir sıçrama)
+//   2 büyüteçle cebin içindeki topu ara: top giysinin içinde yuvarlanıyor, ses onunla gezer
 //   3 cebin fermuarını soldan sağa çek; dişler tek tek açılır (hızlı çekersen sıkışır, biraz geri al)
 //   4 topu cepten yukarı çekip çıkar (hızlı çekersen cep ters döner, kurabiye kırıntıları dökülür)
 //   5 ritim: Mino başını sallarken topa vurduğu anda dokun, tıngır tıngır dans eder (yanlış anda dokununca "tık", Mino şaşırır)
@@ -13,7 +13,9 @@
 // Masada şaka: Mino sevinçle zıplar, boynundan "tıngır"; cebine bakar, kıkırdar.
 // Çizimler Astra'dan: anahtar kare Paket Doktor-Y10 (CLAUDE-ASTRA-MESAJLAR.md, 22 Kasım 23:55 ve 23 Kasım eki); parça adları,
 // ölçüleri ve kare dizileri ekip/senaryo/DOKTOR-Y8-Y10-PARCALAR.md ile birebirdir. Saf veri ve hesap: DOM yok.
+import type { AletSorusu } from '../vaka-kit/dusunme';
 import { HUB, SAHNE, type Kutu, type Nokta, type Yas } from '../vaka/veri';
+import { aralik, karistir, type Rast } from '../vaka-kit/cesit';
 
 const dizi = (ad: string, n: number, ilk = 0): string[] => Array.from({ length: n }, (_, i) => `${ad}-${i + ilk}`);
 
@@ -57,12 +59,11 @@ export const TUVAL: Readonly<Record<string, readonly [number, number]>> = {
 export const OPAK: readonly string[] = [CINGIRAK.fon];
 export const KARE_MS = { tingir: 120, dalga: 160, yuvarlan: 90, ucus: 80, kirinti: 110, yay: 90, toz: 110, ritim: 120, nota: 110, cin: 220, kalp: 200, dans: 180 } as const;
 
-// ——— masa (Zıpzıp'ın yerinde, aynı tuval): Mino sedyede ayakta, patisi yanağında, karnından tıngır
+// Mino oyun halısında. Yıldız önlüğün cebine oturur, çıngırak görünür kalır.
 export const MASA = {
   mino: HUB.zipzip,
-  /** dokunulacak yer cebi, yıldız göğsünden kalkar; tuvalde cep (560, 600), göğüs (560, 470) */
-  cep: { x: HUB.zipzip.sol + 560, y: HUB.zipzip.ust + 600 } as Nokta,
-  gogus: { x: HUB.zipzip.sol + 560, y: HUB.zipzip.ust + 470 } as Nokta,
+  cep: { x: HUB.zipzip.sol + 520, y: HUB.zipzip.ust + 600 } as Nokta,
+  gogus: { x: HUB.zipzip.sol + 520, y: HUB.zipzip.ust + 616 } as Nokta,
   yaklasma: { x: HUB.zipzip.sol + 560, y: HUB.zipzip.ust + 500, olcek: 2.2 },
 } as const;
 
@@ -76,12 +77,19 @@ export const FERMUAR = { bas: { x: 690, y: 640 } as Nokta, son: { x: 1070, y: 64
 export const TOP_CEPTE: Nokta = { x: 880, y: 770 };
 export const TOP_YERI: Nokta = { x: 1330, y: 800 };
 /** sesin giysinin içinde gezdiği yol (elips), ortası ve yarıçapları */
-export const SES_YOLU = { x: 880, y: 760, rx: 190, ry: 110, tur: 4200 } as const;
+export const SES_YOLU = { x: 880, y: 786, rx: 88, ry: 48, tur: 4200 } as const;
 /** Mino'nun patileri (top buraya atılır) ve boynu (tasma) */
 export const PATILER: Nokta = { x: 880, y: 500 };
 export const BOYUN: Nokta = { x: 880, y: 575 };
 /** tasmanın tokası (topun altında) */
 export const TOKA: Nokta = { x: 880, y: 640 };
+/** Karakter çizimindeki dikiş ve patiler. Büyük dokunma kutuları ayrı kalır. */
+export const ONLUK = {
+  cep: { sol: 752, ust: 705, g: 256, y: 155 },
+  fermuar: { bas: { x: 766, y: 728 }, son: { x: 994, y: 728 } },
+  top: { x: 880, y: 716 },
+  patiler: { x: 880, y: 576 },
+} as const;
 /** Mino'nun geri attığı topun düşebileceği üç yer */
 export const DUSME_YERLERI: readonly Nokta[] = [{ x: 560, y: 860 }, { x: 900, y: 880 }, { x: 1260, y: 860 }];
 
@@ -106,13 +114,12 @@ export const ZORLUK: Record<Yas, Zorluk> = {
 };
 
 // ——— aletler: çizimde (600 × 600) tutulan yer ve iş yapan uç, 0–1 oran
-export type AletAdi = 'steto' | 'eldiven' | 'top';
+export type AletAdi = 'buyutec' | 'eldiven' | 'top';
 export interface AletOlcu { g: number; y: number; tut: readonly [number, number]; uc: readonly [number, number]; kaldir?: number; }
 export const ALETLER: Readonly<Record<AletAdi, AletOlcu>> = {
-  /** stetoskop: kulaklıklar üstte (tutulan), dinleme başı altta (450, 470) */
-  steto: { g: 360, y: 360, tut: [300 / 600, 140 / 600], uc: [450 / 600, 470 / 600] },
+  buyutec: { g: 396, y: 396, tut: [.5, .74], uc: [.5, 230 / 600], kaldir: 14 },
   /** yakalama eldiveni: avucun ortası */
-  eldiven: { g: 330, y: 330, tut: [0.5, 490 / 600], uc: [0.5, 250 / 600] },
+  eldiven: { g: 330, y: 330, tut: [0.5, 490 / 600], uc: [0.5, 250 / 600], kaldir: -80 },
   /** top elde (tasmaya götürülürken) */
   top: { g: TOP_BOYU, y: TOP_BOYU, tut: [0.5, 0.5], uc: [0.5, 0.5], kaldir: 60 },
 };
@@ -120,7 +127,7 @@ export const ALETLER: Readonly<Record<AletAdi, AletOlcu>> = {
 /** Mino'nun sözleri (emir yok; assets/doktor/cingirak/ses/). Mino'nun klonu yok: ses kararı Barış'ta, sahne sözsüz de akar. */
 export const SOZLER = {
   'mn-tingir-canta': 'Karnımdan tıngır sesi geliyor!',
-  'mn-boing': 'Boing! Tavana çıktım!',
+  'mn-boing': 'Hop! Tavana çıktım!',
   'mn-dinle': 'Ses kaçıyor! Hi hi!',
   'mn-cep': 'Cebimde mi? Unutmuşum!',
   'mn-sikisti': 'Ay, fermuar sıkıştı!',
@@ -132,6 +139,23 @@ export const SOZLER = {
   'mn-tasma': 'Boynumda çıngırak! Artık kaybolmaz.',
   'mn-tingir-son': 'Tıngır tıngır! Hi hi!',
 } as const;
+/** Her sözün ikinci söyleyişi (`<ad>-2`; her oynayışta biri seçilir, test kipinde hep ilki). Kayıtlar doktor/araclar/ikinci-ses.mts. */
+export const SOZLER_2: Readonly<Record<keyof typeof SOZLER, string>> = {
+  'mn-tingir-canta': 'Karnım tıngır tıngır ediyor!',
+  'mn-boing': 'Hop! Çok yükseldim!',
+  'mn-dinle': 'Ses kaçtı! Hi hi!',
+  'mn-cep': 'Cebimde miydi? Unuttum!',
+  'mn-sikisti': 'Ay! Fermuar takıldı!',
+  'mn-top': 'Topum! Buldun onu!',
+  'mn-ters': 'Hi hi! Kırıntılar döküldü!',
+  'mn-dans': 'Tıngır tıngır! Dans dans!',
+  'mn-yakala': 'Tuttum! Şimdi sıra sende!',
+  'mn-kisa': 'Kaçırdım! Bir daha!',
+  'mn-tasma': 'Çıngırak boynumda! Artık kaybolmaz.',
+  'mn-tingir-son': 'Tıngır! Hi hi hi!',
+};
+/** bu oynayıştaki söyleyiş: ilki ya da ikincisi */
+export const soyleyis = (ad: string, rast: () => number): string => (ad in SOZLER_2 && rast() < 0.5 ? ad + '-2' : ad);
 export type SozAdi = keyof typeof SOZLER;
 export const EFEKTLER = ['c-tingir', 'c-boing', 'c-yay', 'c-zip', 'c-sikis', 'c-pop', 'c-kirinti', 'c-tik', 'c-vuus', 'c-yakala', 'c-sek', 'c-yuvarlan', 'c-toka', 'c-cin'] as const;
 
@@ -156,8 +180,7 @@ export const takipAdimi = (birikim: number, uzaklik: number, yaricap: number, dt
 export const yakinlik = (uc: Nokta, hedef: Nokta): number => Math.max(0, 1 - uzak(uc, hedef) / 600);
 
 /** Fermuar: tutamak fermuar boyunca yalnız ileri gider; ilerleme 0…1 ve açılan diş sayısı */
-export function fermuarIlerleme(p: Nokta, once: number): number {
-  const { bas, son } = FERMUAR;
+export function fermuarIlerleme(p: Nokta, once: number, { bas, son }: { bas: Nokta; son: Nokta } = FERMUAR): number {
   if (Math.abs(p.y - bas.y) > 110) return once;
   const o = (p.x - bas.x) / (son.x - bas.x);
   return Math.max(once, Math.min(1, o));
@@ -169,6 +192,10 @@ export const GERI_AL = 40;
 
 /** Topu çekme: cebin ağzından yukarı uzaklaşma */
 export const cekmeBoyu = (p: Nokta): number => Math.max(0, CEP.ust + 40 - p.y);
+/** 2–3 yaşta çekme 150 px'de biter. Sıfırdan başlayan 60 ms ortalama o sırada
+ * 3,2 px/ms eşiğine ulaşamaz. İlk çekişte gerçek süreyi de hesaba kat. */
+export const hizliCekis = (yukari: number, ms: number, sonHiz: number, esik: number): boolean =>
+  yukari >= 60 && Math.max(sonHiz, yukari / Math.max(1, ms)) > esik;
 
 /** Ritim: Mino başını her VURUS ms'de bir sallar; vuruşa en yakın an */
 export const VURUS = 720;
@@ -192,6 +219,23 @@ export function yayNoktasi(a: Nokta, b: Nokta, t: number, yukseklik = 260): Nokt
 }
 /** Mino'nun geri atışında düşme yeri (sırayla değişir) */
 export const dusmeYeri = (atisNo: number): Nokta => DUSME_YERLERI[(atisNo * 2 + 1) % DUSME_YERLERI.length];
+
+// ——————————————————————————— her oynayışta değişen ayrıntı (DOKTOR-PLAN madde 11; vaka-kit/cesit.ts)
+export interface CingirakCesit {
+  /** Mino'nun geri attığı topun düşeceği yerler (sırası ve ±60 px yana kayma) */ dusmeYerleri: Nokta[];
+  /** Mino kaç kez zıplatılır */ zipla: number;
+  /** ritimde kaç isabet */ ritim: number;
+}
+export function cingirakCesitSec(r: Rast, yas: Yas): CingirakCesit {
+  const Z = ZORLUK[yas];
+  // 5+'ta zıplatma Kino'nun hedefi: üç ya da dört (sözleri ziplaSozleri)
+  const zipla = yas === '5+' ? ZIPLA_HEDEFLERI_5[aralik(0, ZIPLA_HEDEFLERI_5.length - 1, r)] : Z.zipla + aralik(0, 1, r);
+  return { dusmeYerleri: karistir(DUSME_YERLERI, r).map(p => ({ x: Math.round(p.x + (r() * 2 - 1) * 60), y: p.y })), zipla, ritim: Z.ritim + aralik(0, 1, r) };
+}
+/** test kipinde (tohumsuz) sabit seçim: düşme sırası dusmeYeri ile aynı */
+export const cingirakCesitSabit = (yas: Yas): CingirakCesit => ({ dusmeYerleri: [...DUSME_YERLERI], zipla: ZORLUK[yas].zipla, ritim: ZORLUK[yas].ritim });
+/** bu oynayışta atışın düşeceği yer */
+export const dusmeYeriC = (c: CingirakCesit, atisNo: number): Nokta => c.dusmeYerleri[(atisNo * 2 + 1) % c.dusmeYerleri.length];
 export const yakaladiMi = (eldiven: Nokta | null, yer: Nokta, yaricap: number): boolean => !!eldiven && uzak(eldiven, yer) <= yaricap;
 
 /** Toka: basılı tutuldukça halka dolar (0…1) */
@@ -220,8 +264,9 @@ export function basPozu(d: BasDurumu): BasPozu {
   if (d.kikirKalan > 0) return 'kikir';
   if (d.merakKalan > 0) return 'merak';
   if (d.dinliyor) return 'dinle';
-  if (d.kirp) return 'kirp';
-  return ADIMLAR.indexOf(d.asama) >= ADIMLAR.indexOf('cikar') ? 'sevin' : 'uzgun';
+  const iyi = ADIMLAR.indexOf(d.asama) >= ADIMLAR.indexOf('cikar');
+  if (d.kirp && !iyi) return 'kirp';   // göz kırpma çizimi üzgün: top bulununca kullanılmaz
+  return iyi ? 'sevin' : 'uzgun';
 }
 
 export { SAHNE };
@@ -230,3 +275,31 @@ export const CEP_DUGMESI: readonly [number, number] = [320, 280];
 export const TOP_DUGMESI = 220;
 export const TUTAMAK_DUGMESI = 200;
 export const TOKA_DUGMESI = 220;
+
+// ——————————————————————————— 5+ düşünme katmanı (vaka-kit/dusunme.ts): "Hangi alet?" — Kino aleti söylemez, derdi anlatır
+export const DUSUNME_SOZLER = {
+  'kd-cingirak-soru': "Mino'nun karnından tıngır sesi geliyor. Neyle dinleyelim?",
+  'kd-cingirak-ipucu': "Kulağa takılan, uzun hortumlu bir alet lazım!",
+  'kd-cingirak-say-soru': "Mino tam üç kez zıplasın! Birlikte sayalım mı?",
+  'kd-cingirak-say-tam': "Tam üç! Üçte durduk, aferin!",
+  'kd-cingirak-say-fazla': "Hoppala! Dört oldu; Mino yoruldu!",
+  'kd-cingirak-say-soru-dort': "Mino tam dört kez zıplasın! Birlikte sayalım mı?",
+  'kd-cingirak-say-tam-dort': "Tam dört! Dörtte durduk, aferin!",
+  'kd-cingirak-say-fazla-dort': "Hoppala! Beş oldu; Mino yoruldu!",
+} as const;
+// Eski gönderimde kayıtlı konuşma kimlikleri arşivde kalır. Oyun molası
+// dinleme sorusu yerine cebin sesini ve ortak büyüteç ipucunu çalar.
+export const DUSUNME_5: readonly AletSorusu[] = [
+  { tur: 'alet', asama: 'dinle', dogru: 'buyutec', dogruAdi: 'büyüteç', yanlislar: ['eldiven'], soru: 'kd-cingirak-soru', ipucu: 'kd-cingirak-ipucu' },
+];
+
+// 5+ sayma, hedefli (Yönetici 26 Kasım): zıplatma adımında Kino "Mino tam üç kez zıplasın!" der; her zıplayışı çocuk başlatır, Kino
+// konuşta sayar ("Bir!", "İki!", "Üç!"; vaka-kit/sayma.ts sayı sözleri). Çocuk üçte durursa (ZIPLA_DUR_MS boyunca yeni zıplatma yok)
+// küçük ödül; dördüncüyü zıplatırsa Mino komik biçimde yorulur. Sonra akış sürer. 2–3 ve 4 yaşta zıplatma sayısı eskisi gibi.
+// Hedef her oynayışta üç ya da dört (cingirakCesitSec → zipla; belirgin çeşit); sözler hedefe göre.
+export const ZIPLA_HEDEFLERI_5 = [3, 4] as const;
+export const ZIPLA_DUR_MS = 1600;
+export const ziplaSozleri = (hedef: number) => (hedef === 4
+  ? { soru: 'kd-cingirak-say-soru-dort', tam: 'kd-cingirak-say-tam-dort', fazla: 'kd-cingirak-say-fazla-dort' }
+  : { soru: 'kd-cingirak-say-soru', tam: 'kd-cingirak-say-tam', fazla: 'kd-cingirak-say-fazla' });
+export const ZIPLA_SAYMA_SOZLERI = ZIPLA_HEDEFLERI_5.flatMap(h => Object.values(ziplaSozleri(h)));

@@ -17,7 +17,7 @@
 /* ---------- Ölçüler ---------- */
 .pz-kok .tb-ekran {
   --tb-w: min(36vw, 40vh, 400px);
-  --tb-s: max(46px, calc(var(--tb-w) * 0.19));
+  --tb-s: max(64px, calc(var(--tb-w) * 0.19));
 }
 
 /* yatay tablet: tezgâh ekranın alt yarısına sıkışmasın; kantar, yığın ve kompost ~%20 iri */
@@ -316,9 +316,18 @@
 .pz-kok .tb-yuva.tb-tutulan {
   z-index: 20;
 }
+/* boş yuva dokunuşu yutmasın: üstte kalıp altındaki meyveyi örtüyordu (14 Aralık) */
+.pz-kok .tb-yuva.tb-bos {
+  pointer-events: none;
+}
 .pz-kok .tb-yuva.tb-bos > .pz-urun {
   opacity: 0;
   pointer-events: none;
+}
+/* yığında hale öteki meyvelerin arkasında kalıyor: hedef meyve beyaz + pembe hatla parlar */
+.pz-kok .tb-urun.pz-parla .pz-resim,
+.pz-kok .tb-urun.pz-parla img {
+  filter: drop-shadow(0 0 2.5px #fff) drop-shadow(0 0 6px #ff7eb6);
 }
 .pz-kok .tb-yuva.tb-gitti {
   visibility: hidden;
@@ -388,7 +397,7 @@
 }
 .pz-kok .tb-kompost.pz-parla .tb-k-govde img,
 .pz-kok .tb-kompost.pz-parla .tb-k-kapak img {
-  filter: drop-shadow(0 0 8px rgba(255, 230, 100, 0.95)) drop-shadow(0 4px 0 rgba(90, 54, 23, 0.25));
+  filter: drop-shadow(0 0 3px #fff) drop-shadow(0 0 7px #ff7eb6) drop-shadow(0 4px 0 rgba(90, 54, 23, 0.25));
 }
 @keyframes tb-kompost-cag {
   0%, 100% { transform: none; }
@@ -487,7 +496,7 @@
 @media (min-aspect-ratio: 13/10) and (max-height: 540px) {
   .pz-kok .tb-ekran {
     --tb-w: min(32vw, 70vh, 300px);
-    --tb-s: max(46px, calc(var(--tb-w) * 0.18));
+    --tb-s: max(64px, calc(var(--tb-w) * 0.18));
   }
   .pz-kok .tb-ekran .pz-tezgah {
     padding-top: 10px;
@@ -533,7 +542,7 @@
   }
   .pz-kok .pz-acilis .pz-ms-dugme,
   .pz-kok .pz-acilis .tb-dugme {
-    min-height: min(62px, 14.5vh);
+    min-height: 64px;
   }
   .pz-kok .pz-acilis .pz-acilis-dugmeler {
     gap: min(12px, 2.2vh);

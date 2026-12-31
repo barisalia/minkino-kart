@@ -69,7 +69,7 @@ describe('Paket Doktor-Y3: çizim adları, ölçüler ve kare dizileri brief\'le
   it('aletlerin ucu çizimdeki noktada', () => {
     expect(brief).toContain('ucu (300, 60)'); expect(ALETLER.termometre.uc).toEqual([0.5, 60 / 600]);
     expect(brief).toContain('x 272…328, y 190…430'); expect(GOSTERGE).toEqual({ sol: 272, ust: 190, g: 56, y: 240 });
-    expect(brief).toContain('(300, 180) tutulan yer'); expect(ALETLER.bez.tut[1] * 600).toBe(180);
+    expect(brief).toContain('(300, 300) tutulan yer'); expect(ALETLER.bez.tut[1] * 600).toBe(300);
     expect(brief).toContain('Pipetin ucu (190, 60)'); expect(ALETLER.bardak.uc).toEqual([190 / 600, 60 / 600]);
     expect(brief).toContain('Sapın ucu (300, 560) tutulan yer; açık yelpazenin ortası (300, 240)'); expect(ALETLER.yelpaze.tut).toEqual([0.5, 560 / 600]); expect(ALETLER.yelpaze.uc).toEqual([0.5, 240 / 600]);
     expect(ALET_SIRASI).toEqual(['termometre', 'bez', 'torba', 'yelpaze']);
@@ -95,13 +95,14 @@ describe('senaryo: sekiz adım, her adımda el hareketi', () => {
   });
   it('kapanış en çok 2 sn; sözler 8–12, efektler 5–10; adlar Mino\'nunkilerle çakışmaz; emir yok', () => {
     expect(KAPANIS.parlama + KAPANIS.kamera + KAPANIS.sevinc).toBeLessThanOrEqual(2000);
-    const n = Object.keys(SOZLER).length;
+    const n = Object.keys(SOZLER).filter(a => !a.startsWith('b-kt-')).length;   // kontrol ziyaretinin sözleri (b-kt-*) vakanın senaryosuna sayılmaz
     expect(n).toBeGreaterThanOrEqual(8); expect(n).toBeLessThanOrEqual(12);
     expect(EFEKTLER.length).toBeGreaterThanOrEqual(5); expect(EFEKTLER.length).toBeLessThanOrEqual(10);
     for (const e of ORTAK_EFEKTLER) expect(VAKA_EFEKTLER as readonly string[]).toContain(e);
     for (const ad of Object.keys(SOZLER)) expect(Object.keys(DIS_SOZLERI)).not.toContain(ad);
     for (const s of Object.values(SOZLER)) expect(s).not.toMatch(/\b(dokun|sür|tut|salla|koy)\b/i);
     expect(SOZLER['b-ferah']).toBe('Ferahladım! Yünüm de kabardı!');
+    expect(Object.keys(SOZLER).filter(a => a.startsWith('b-kt-'))).toEqual(['b-kt-merhaba', 'b-kt-iyi']);
   });
 });
 
@@ -197,5 +198,17 @@ describe('yüz ifadesi: her adımın kendi tepkisi', () => {
     expect(['ic0', 'ic1', 'ic2']).toContain(basPozu({ ...d, iciyor: true, an: 260 }));
     expect(basPozu({ ...d, iciyor: true, yutkunKalan: 100 })).toBe('yutkun');
     expect(basPozu({ ...d, asama: 'son', urperKalan: 100 })).toBe('gulen');
+  });
+});
+
+describe('kontrol ziyareti (Y3 kısa hâli)', () => {
+  it('sırası salla → ölç (yeşil) → sevinç; 2-3 yaşta salla yok; sağlıklı yüz', async () => {
+    const v = await import('../../doktor/src/vaka-ates/veri');
+    const yol = (yas: '2-3' | '4' | '5+') => { const s: string[] = []; let a: (typeof v.ASAMALAR)[number] = 'giris'; for (let i = 0; i < 10 && a !== 'son'; i++) { s.push(a); a = v.sonrakiAsama(yas, a, true); } return s; };
+    expect(yol('5+')).toEqual(['giris', 'canta', 'salla', 'olc2', 'kutlama']);
+    expect(yol('2-3')).toEqual(v.ZORLUK['2-3'].salla > 0 ? ['giris', 'canta', 'salla', 'olc2', 'kutlama'] : ['giris', 'canta', 'olc2', 'kutlama']);
+    const d = { asama: 'olc2', kikirKalan: 0, serinKalan: 0, urperKalan: 0, sasirKalan: 0, keyifKalan: 0, yutkunKalan: 0, olcuyor: false, iciyor: false, kirp: false, an: 0 } as const;
+    expect(v.basPozu({ ...d, asama: 'salla', saglikli: true })).toBe('serin');
+    expect(v.basPozu({ ...d, asama: 'salla' })).toBe('sicak');
   });
 });

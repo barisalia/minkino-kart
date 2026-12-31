@@ -7,6 +7,11 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { hataTopla } from './yardimci';
 
+test.beforeEach(async ({page}) => {
+  // Yalnız paylaşılan önizlemenin otomatik yenilemesini ayır. Oyun istekleri gerçek sunucuya gider.
+  await page.routeWebSocket(u => u.port === '5173' && u.searchParams.has('token'), () => {});
+});
+
 const adim = (page: Page) => page.locator('.gy-ekran').first().getAttribute('data-adim');
 async function adimBekle(page: Page, beklenen: RegExp, timeout = 20_000) {
   await expect.poll(() => adim(page), { timeout }).toMatch(beklenen);

@@ -102,7 +102,7 @@ describe('Mino Banyo Yapmıyor: oyun mantığı', () => {
     expect(taramaMi(0, -60, 100)).toBe(false);
   });
 
-  it('deneme: 2 yanlışta ya da 12 sn\'de ipucu; her yaşta 2. denemede kabul', () => {
+  it('deneme: 2 yanlışta ya da 6 sn\'de ipucu; her yaşta 2. denemede kabul', () => {
     const d = new Deneme(3);
     expect(d.yanlisEkle()).toBe(false);
     expect(d.kabul).toBe(true);
@@ -112,11 +112,11 @@ describe('Mino Banyo Yapmıyor: oyun mantığı', () => {
     b.yanlisEkle();
     b.yanlisEkle();
     expect(b.kabul).toBe(true);
-    expect(b.tik(11)).toBe(false);
+    expect(b.tik(5)).toBe(false);
     expect(b.tik(1.5)).toBe(true);
     b.hareket();
     expect(b.tik(5)).toBe(false);
-    // kolay mod her yaşta: 2 yanlıştan (3. deneme) ya da 12 sn'lik ipucundan sonra
+    // kolay mod her yaşta: 2 yanlıştan (3. deneme) ya da 6 sn'lik ipucundan sonra
     expect(b.kolay).toBe(true);
     const c = new Deneme(6);
     expect(c.kolay).toBe(false);

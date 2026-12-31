@@ -26,7 +26,13 @@
 .kb-durum{position:absolute;left:0;right:0;top:2%;margin:0;text-align:center;font-weight:700;font-size:max(15px,2.3cqi);color:#4a2812;z-index:3;pointer-events:none}
 .kb-son{position:absolute;inset:0;z-index:7;display:grid;place-content:center;justify-items:center;gap:14px;background:rgba(255,248,232,.84);text-align:center}
 .kb-son p{margin:0;font-weight:700;font-size:max(20px,3.2cqi);color:#4a2812}
-.kb-son div{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.kb-son div{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center}
+/* A ve E tepsisi: Mino'nun istediği kurabiye, başının üstünde hafifçe sallanır. */
+.kb-ornek{position:absolute;left:87%;top:41%;width:8.4%;aspect-ratio:1;translate:-50% -50%;z-index:4;pointer-events:none;animation:kb-ornek 2.4s ease-in-out infinite}
+.kb-ornek img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+@keyframes kb-ornek{0%,100%{rotate:-6deg}50%{rotate:6deg;scale:1.06}}
+.kb-sahne:not([data-evre=sec]) .kb-ornek{display:none}
+@media(prefers-reduced-motion:reduce){.kb-ornek{animation:none}}
 /* Albümün kumanda sırasındaki giriş düğmesi. */
 .ka-kumanda .ka-kurabiye{width:clamp(58px,9vmin,84px);aspect-ratio:1;padding:0;border:2px solid #4a2812;border-radius:50%;background:#fff5e4;overflow:hidden;cursor:pointer;box-shadow:0 3px 0 rgba(74,40,18,.3)}
 .ka-kumanda .ka-kurabiye img{width:100%;height:100%;object-fit:cover;display:block}

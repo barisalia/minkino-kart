@@ -1,22 +1,21 @@
 /**
- * Matematik · Büyükler için (veli sayfası). Ebeveyn kapısının arkasında, çocuğun Matematik'te ne öğrendiği:
+ * Matematik · Anne Baba (veli sayfası). Tek dokunuşla açılır; çocuğun Matematik'te ne öğrendiği:
  * Ceren Öğretmen'le öğrendiği sayılar, dört oyuncağın turları ve hatıraları, beceriler, evde birlikte 1–2 öneri.
  * Çocuk için değil, yazılıdır; çizim yok. Tezgâhın üstünde açılan ayrı bir katmandır: oyunun sahnesini değiştirmez,
  * kayıtları yalnız okur (görünüm modeli: veli-ozet.ts).
  *
- * Bağlama (tezgâhtaki "Büyükler için"): `veliSayfasiAc(kok)` — `kok` oyunun sahnesi (#sahne); sayfa açıkken tıklanmaz.
- * Kapı kapatılırsa hiçbir şey değişmez. "Geri dön", Esc ve Android geri tuşu sayfayı kapatır (`kapaninca` çağrılır).
- * Dönen işlev kapıyı ya da sayfayı sessizce kapatır (sahne değişirken, sayfa gizlenirken).
- * Test kipinde `?test=1&veli=1`: modül yüklenince sayfa (kapıdan başlayarak) açılır.
+ * Bağlama (tezgâhtaki "Anne Baba"): `veliSayfasiAc(kok)` — `kok` oyunun sahnesi (#sahne); sayfa açıkken tıklanmaz.
+ * "Geri dön", Esc ve Android geri tuşu sayfayı kapatır (`kapaninca` çağrılır).
+ * Dönen işlev sayfayı sessizce kapatır (sahne değişirken, sayfa gizlenirken).
+ * Test kipinde `?test=1&veli=1`: modül yüklenince sayfa açılır.
  */
-// Ebeveyn kapısının stilleri .mk-kok altında (ana.css); geçici şeffaf katman kuralı abonelik.css'te (kilit.ts yükler).
 import '../../src/styles/ana.css';
 import './veli.css';
+import { cevir } from '../../src/dil';
 import { menuYasiOku } from '../../src/engine/menu-yas';
 import { katmanAc } from '../../src/kabuk/yon';
 import { h, svg, TEST_MODU } from '../../src/ui/dom';
-import { ebeveynKapisiAc } from '../../src/ui/ebeveyn-kapisi';
-import { IKON } from '../../src/ui/ikonlar';
+import { CIZIM } from '../../src/ui/ortak-dugme';
 import { DURUM_YAZISI, veliOzeti, type BeceriId, type Durum, type VeliOzeti } from './veli-ozet';
 
 export type VeliSecenekleri = {
@@ -52,11 +51,12 @@ const kart = (sinif: string, baslik: string, id: string, sag: Node | null, ...ic
 
 /** Sayfanın kendisi (görünüm modelinden; durum tutmaz). */
 export function veliSayfasi(oz: VeliOzeti, kapat: () => void): HTMLElement {
-  const geri = h('button.mv-geri', { type: 'button', 'aria-label': 'Geri dön' }, svg(IKON.geri), h('span', {}, 'Geri dön'));
+  const geriYazi = cevir('Geri dön', 'Back');
+  const geri = h('button.mv-geri', { type: 'button', 'aria-label': geriYazi }, svg(CIZIM.geri));
   geri.addEventListener('click', kapat);
   const ust = h('header.mv-ust', {},
     geri,
-    h('div.mv-baslik', {}, h('h1', { id: 'mv-baslik', tabindex: '-1' }, 'Büyükler için'), h('p', {}, 'Matematik · ' + oz.yasYazi)),
+    h('div.mv-baslik', {}, h('h1', { id: 'mv-baslik', tabindex: '-1' }, 'Anne Baba'), h('p', {}, 'Matematik · ' + oz.yasYazi)),
   );
 
   const kutu = (deger: string, etiket: string, ad: string) =>
@@ -93,7 +93,19 @@ export function veliSayfasi(oz: VeliOzeti, kapat: () => void): HTMLElement {
       h('span.mv-alt', {}, b.aciklama),
     ))),
   );
+  const domino = oz.domino ? kart('mv-domino', 'Mino’nun Müzikli Dominosu', 'mv-domino-b', null,
+    h('p.mv-alt', {}, oz.domino.bitirilen + ' / ' + oz.domino.toplam + ' ezgiyi eşleştirdi.'),
+    cubuk(oz.domino.bitirilen / oz.domino.toplam),
+    h('p.mv-alt', {}, 'Evde bir elinizle bir, iki veya üç parmak gösterin. Çocuğunuz öbür eliyle aynı sayıyı göstersin. Sonra rolleri değişin.')) : null;
 
+  const su = oz.suOlcusu ? kart('mv-su', 'Su Ölçüsü', 'mv-su-b', null,
+    h('p.mv-alt', {}, cevir(oz.suOlcusu.bitirilen + ' / ' + oz.suOlcusu.toplam + ' deneyde su miktarlarını karşılaştırdı.', 'Compared water levels in '+oz.suOlcusu.bitirilen+' of '+oz.suOlcusu.toplam+' experiments.')),
+    cubuk(oz.suOlcusu.bitirilen / oz.suOlcusu.toplam),
+    h('p.mv-alt', {}, cevir('Aynı bardakla iki kaba birer ölçü su koyun. Biri geniş, biri dar olsun. Suları yeniden iki aynı bardağa döküp birlikte karşılaştırın.','Pour one cup of water into a wide bowl and another into a narrow bowl. Pour each back into matching cups and compare.'))) : null;
+  const paket = oz.paketler ? kart('mv-paket', cevir('Paket Terazisi','Parcel Scales'), 'mv-paket-b', null,
+    h('p.mv-alt', {}, cevir(oz.paketler.bitirilen+' / '+oz.paketler.toplam+' paketi tartıp etiketledi.', 'Weighed and labelled '+oz.paketler.bitirilen+' of '+oz.paketler.toplam+' parcels.')),
+    cubuk(oz.paketler.bitirilen / oz.paketler.toplam),
+    h('p.mv-alt', {}, cevir('Bir eline boş bir kutu verin. Öteki eline birer birer oyuncak küpler koyun. Hangi eli daha ağır hissediyor?', 'Ask your child to hold an empty box in one hand. Add toy blocks one at a time to their other hand. Which hand feels heavier?'))) : null;
   const etiket = (b: BeceriId | 'hepsi') => (b === 'hepsi' ? 'Hepsi bitti' : oz.beceriler.find((x) => x.id === b)!.ad);
   const evde = kart('mv-evde', 'Evde birlikte', 'mv-evde-b', null,
     h('ul.mv-oneriler', {}, ...oz.oneriler.map((o) => h('li', { 'data-beceri': o.beceri },
@@ -124,7 +136,7 @@ export function veliSayfasi(oz: VeliOzeti, kapat: () => void): HTMLElement {
   const icerik = h('div.mv-icerik', {},
     bugun,
     ozet,
-    h('div.mv-kolonlar', {}, h('div.mv-kolon', {}, ders, oyuncaklar), h('div.mv-kolon', {}, evde, zor, beceriler)),
+    h('div.mv-kolonlar', {}, h('div.mv-kolon', {}, ders, oyuncaklar, domino, su, paket), h('div.mv-kolon', {}, evde, zor, beceriler)),
     not,
   );
   return h('div.mv-veli', { role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'mv-baslik', 'data-yol': oz.yol, 'data-bos': String(oz.bos) }, ust, icerik);
@@ -132,12 +144,11 @@ export function veliSayfasi(oz: VeliOzeti, kapat: () => void): HTMLElement {
 
 let acikOlan: (() => void) | undefined;
 
-/** Ebeveyn kapısını, geçilince veli sayfasını açar. Dönen işlev ikisini de sessizce kapatır. */
+/** Veli sayfasını hemen açar (tek dokunuş, sorusuz). Dönen işlev sayfayı sessizce kapatır. */
 export function veliSayfasiAc(kok: HTMLElement, o: VeliSecenekleri = {}): () => void {
-  // Çift dokunuşta ikinci bir kapı açılmaz.
+  // Çift dokunuşta ikinci bir sayfa açılmaz.
   if (acikOlan) return acikOlan;
-  const kapiKatmani = h('div.mk-kok.mk-kilit-katmani');
-  let kapandi = false, kapiAcik = true;
+  let kapandi = false;
   let sayfa: HTMLElement | undefined;
   let birak: (() => void) | undefined;
   let oncekiInert = false;
@@ -152,9 +163,6 @@ export function veliSayfasiAc(kok: HTMLElement, o: VeliSecenekleri = {}): () => 
     if (kapandi) return;
     kapandi = true;
     acikOlan = undefined;
-    // Açık kapı kendi dinleyicisini bıraksın (src/kabuk/yerel.ts da pencereleri böyle kapatır).
-    if (kapiAcik) document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-    kapiKatmani.remove();
     document.removeEventListener('keydown', klavye);
     birak?.();
     if (sayfa) {
@@ -176,20 +184,13 @@ export function veliSayfasiAc(kok: HTMLElement, o: VeliSecenekleri = {}): () => 
     sayfa.querySelector<HTMLElement>('#mv-baslik')?.focus({ preventScroll: true });
   }
 
-  document.body.append(kapiKatmani);
-  void ebeveynKapisiAc(kapiKatmani).then((gecti) => {
-    kapiAcik = false;
-    kapiKatmani.remove();
-    if (kapandi) return;
-    if (gecti) sayfayiAc();
-    else kapat(true);
-  });
+  sayfayiAc();
   acikOlan = () => kapat(false);
   return acikOlan;
 }
 
-// Tezgâhtaki satır gelene dek (ve testlerde): ?test=1&veli=1 sayfa yüklenince kapıyı açar.
-// Modül sayfada iki kez yüklenebilir (main.ts ve test aynı dosyayı başka adresle alırsa): kapı yine bir kez açılır.
+// Tezgâhtaki satır gelene dek (ve testlerde): ?test=1&veli=1 sayfa yüklenince açılır.
+// Modül sayfada iki kez yüklenebilir (main.ts ve test aynı dosyayı başka adresle alırsa): sayfa yine bir kez açılır.
 const acildiIsareti = window as unknown as Record<string, boolean>;
 if (TEST_MODU && new URLSearchParams(location.search).get('veli') === '1' && !acildiIsareti.__matematikVeliAcildi) {
   acildiIsareti.__matematikVeliAcildi = true;

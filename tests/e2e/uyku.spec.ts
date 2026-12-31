@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { hataTopla } from './yardimci';
+import { basiliTut, hataTopla } from './yardimci';
 
 /**
  * Uyku Vakti (uygulama/src/uyku.ts; bayrak UYKU_ACIK kapalı, testte ?uyku=1). Telefon önce: 844×390 ve 390×844 ayrı.
@@ -142,31 +142,23 @@ test.describe('Uyku Vakti menü ve kilit', () => {
   test.use({ viewport: { width: 844, height: 390 }, deviceScaleFactor: 3 });
   test.beforeEach(({}, info) => test.skip(info.project.name !== 'iphone', 'telefon'));
 
-  test('akşam ay lambası; gündüz ve bayrak kapalıyken yok', async ({ page }) => {
+  test('bayrak kapalıyken menüde de Anne Baba sayfasında da uyku girişi yok', async ({ page }) => {
     const hatalar = hataTopla(page);
-    await page.goto('./?test=1&uyku=1&saat=11');
-    await expect(page.locator('.ug-menu')).toBeVisible();
-    await expect(page.locator('.ug-ay-lamba')).toHaveCount(0);
-    // bayrak kapalı (uyku=1 yok): akşam da yok, Ebeveyn Köşesi'nde düğme yok
+    // bayrak kapalı (uyku=1 yok): akşam da yok, Anne Baba sayfası'nde düğme yok
     await page.goto('./?test=1&saat=21');
-    await expect(page.locator('.ug-menu')).toBeVisible();
-    await expect(page.locator('.ug-ay-lamba')).toHaveCount(0);
+    await expect(page.locator('.ym-yan')).toBeVisible();
     await page.goto('./?test=1&saat=21&ekran=ayarlar');
     await expect(page.getByRole('button', { name: 'Uyku vaktini başlat' })).toHaveCount(0);
-    await page.goto('./?test=1&uyku=1&saat=21');
-    await expect(page.locator('.ug-ay-lamba')).toBeVisible();
-    await page.locator('.ug-ay-lamba').click({ force: true });
-    await expect(page.locator('.ug-u-oda')).toBeVisible();
     expect(hatalar).toEqual([]);
   });
 
-  test('Ebeveyn Köşesi: "Uyku vaktini başlat" uyku ekranını açar', async ({ page }) => {
+  test('Anne Baba sayfası: "Uyku vaktini başlat" uyku ekranını açar', async ({ page }) => {
     await page.goto('./?test=1&uyku=1&saat=11&ekran=ayarlar');
     await page.getByRole('button', { name: 'Uyku vaktini başlat' }).click();
     await expect(page.locator('.ug-u-oda')).toBeVisible();
   });
 
-  test('kilit: yeniden açılınca uyuyan oda; ebeveyn kapısı kilidi siler; sabah bir kez Günaydın', async ({ page }) => {
+  test('kilit: yeniden açılınca uyuyan oda; iki saniye basılı tutulan ev düğmesi kilidi siler; sabah menü açılır', async ({ page }) => {
     const hatalar = hataTopla(page);
     // 21:00'de bitmiş ritüel (saat taklidiyle bugünün 21:00'i)
     await page.goto('./?test=1&uyku=1&saat=11');
@@ -177,17 +169,14 @@ test.describe('Uyku Vakti menü ve kilit', () => {
     }, ANAHTAR);
     await page.goto('./?test=1&uyku=1&saat=22');
     await expect(page.locator('.ug-u-oda')).toHaveAttribute('data-adim', 'oda');
-    await expect(page.locator('.ug-menu')).toHaveCount(0);
+    await expect(page.locator('.ym-yan')).toHaveCount(0);
     // bayrak kapalıyken kilit hiç devreye girmez
     await page.goto('./?test=1&saat=22');
-    await expect(page.locator('.ug-menu')).toBeVisible();
-    // sabah 07:00: menü, Günaydın bir kez
+    await expect(page.locator('.ym-yan')).toBeVisible();
+    // sabah 07:00: kilit kalkmış, menü açılır
     await page.goto('./?test=1&uyku=1&saat=7');
-    await expect(page.locator('.ug-menu')).toHaveAttribute('data-gunaydin', '1');
-    await page.goto('./?test=1&uyku=1&saat=7');
-    await expect(page.locator('.ug-menu')).toBeVisible();
-    await expect(page.locator('.ug-menu[data-gunaydin]')).toHaveCount(0);
-    // yeniden kilit, ebeveyn kapısından geçilince menü ve kilit silinir
+    await expect(page.locator('.ym-yan')).toBeVisible();
+    // yeniden kilit, ev düğmesi iki saniye basılı tutulunca menü ve kilit silinir
     await page.evaluate((k) => {
       const d = new Date();
       d.setHours(21, 0, 0, 0);
@@ -195,12 +184,14 @@ test.describe('Uyku Vakti menü ve kilit', () => {
     }, ANAHTAR);
     await page.goto('./?test=1&uyku=1&saat=23');
     await expect(page.locator('.ug-u-oda')).toHaveAttribute('data-adim', 'oda');
+    // kısa dokunuş çıkarmaz
     await page.locator('.ug-u-kapi').click();
-    const soru = page.locator('.ebeveyn-kapisi .kapi-soru');
-    const toplam = (await soru.getAttribute('data-toplam'))!;
-    for (const r of toplam) await page.locator('.ebeveyn-kapisi .tus', { hasText: new RegExp(`^${r}$`) }).click();
-    await page.getByRole('button', { name: 'tamam' }).click();
-    await expect(page.locator('.ug-menu')).toBeVisible();
+    await expect(page.locator('.ug-u-oda')).toBeVisible();
+    // dolma iki saniye sürer (hareketi azaltan ayarda bile): ne kadar tutulacağı görünür
+    expect(await page.locator('.ug-u-kapi').evaluate((e) => { e.classList.add('tutuluyor'); const s = getComputedStyle(e.querySelector('.bt-dolgu')!).transitionDuration; e.classList.remove('tutuluyor'); return s; })).toBe('2s');
+    await basiliTut(page, page.locator('.ug-u-kapi'));
+    await expect(page.locator('.ug-u-oda')).toHaveCount(0);
+    await expect(page.locator('.ym-yan')).toBeVisible();
     expect(await page.evaluate((k) => localStorage.getItem(k), ANAHTAR)).toBeNull();
     expect(hatalar).toEqual([]);
   });

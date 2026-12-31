@@ -1,0 +1,174 @@
+.siparisler .be-raf{position:relative;display:grid;grid-template-rows:minmax(0,1fr) 26%;width:100%;height:100%;background:#ecd0ff;border:max(1.5px,.4cqh) solid #4a3531;border-radius:2.3cqh;box-shadow:0 .7cqh 0 #9a6948;overflow:hidden}
+.be-raf>img{width:100%;height:100%;min-height:0;padding:2%}
+.be-raf>span:first-of-type{display:grid;place-items:center;padding:0 1px;border-top:1px solid #423449;background:#d6a8fb;font-size:clamp(10px,3.05cqh,23px);line-height:1;color:#292139}
+.be-raf .kart-yildiz{background:#e4fff6;padding:.4cqh;border-radius:35%}
+[data-ekran=siparis] .siparisler:has(.be-raf){bottom:max(10.5%,53px)}
+.be-oyun{position:absolute;inset:0;margin:auto;aspect-ratio:16/9;width:min(100%,177.77778dvh);height:auto;container-type:size;isolation:isolate;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;background:#9ff1dc;--be-line:clamp(1.5px,.4cqh,3px) solid #32273c}
+.be-oyun button{touch-action:none}
+.be-oyun [hidden]{display:none!important}
+.be-fon,.be-alan,.be-tam,.be-taban,.be-porselen{position:absolute;inset:0;width:100%;height:100%}
+.be-fon{object-fit:fill}
+.be-alan{isolation:isolate}
+.be-ust{position:absolute;inset:2.5% 1.7% auto;display:flex;justify-content:space-between;align-items:center;pointer-events:none;z-index:12}
+.be-baslik,.be-rozet,.be-fis,.be-tat{background:#fff8da;border:var(--be-line);box-shadow:0 .62cqh #674460}
+.be-baslik{border-radius:8cqh;padding:1.25cqh 3.6cqh;display:flex;gap:2.1cqh;align-items:center;font-size:clamp(14px,4.1cqh,32px);font-weight:550;line-height:1.1;max-width:70%;text-align:center}
+.be-sayac{display:flex;gap:.8cqh}
+.be-sayac:empty{display:none}
+.be-sayac i{width:3.15cqh;aspect-ratio:1;border:var(--be-line);background:#fff;border-radius:50%}
+.be-sayac i[data-dolu="1"]{background:#12cb87}
+.be-rozet{width:max(44px,11.5cqh);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:var(--sef-kumanda-fonu,#a2e8ff);pointer-events:auto;z-index:5}
+.be-rozet .ikon{width:68%;height:68%}
+.be-rozet:active,.be-tat:active{box-shadow:none;transform:translateY(.55cqh)}
+.be-rozet:disabled{opacity:.55}
+.be-tutuldu{z-index:6}
+/* Büyüme düğmenin içindeki çizimde: düğmenin kendisi büyürse taşıma mesafesi de büyür, eşya parmaktan kayar. */
+:is(.be-pay,.be-kalip,.be-eldiven,.be-firina,.be-surahi)>*{transition:scale .14s ease-out}
+.be-tutuldu:is(.be-pay,.be-kalip,.be-eldiven,.be-firina,.be-surahi)>*{scale:1.05}
+.be-parmak,.be-parilti,.be-gecici{position:absolute;z-index:10;width:11cqh;translate:-50% -50%}
+.be-parmak{translate:-27% -10%;width:12.2cqh}
+.be-kase,.be-tahta,.be-surahi,.be-kalip,.be-sus,.be-tepsi,.be-eldiven,.be-firina,.be-firin-yeri,.be-kulp,.be-servis-yeri,.be-sun,.be-mino,.be-yavru,.be-tadimlik{position:absolute;translate:-50% -50%}
+.be-kase,.be-tahta{width:73cqh;aspect-ratio:1;left:36%;top:57%}
+.be-kase.be-ortada,.be-tahta{left:50%}
+.be-kase.be-ortada{top:61%}
+.be-surahi,.be-dok-hedef{width:32cqh;aspect-ratio:1;top:58%;left:76%}
+.be-dok-hedef{position:absolute;top:53%;left:43.25%;translate:-50% -50%;pointer-events:none}
+.be-surahi{transform-origin:center}
+.be-cam{transform-origin:var(--agiz-x) var(--agiz-y)}
+.be-cam img,.be-karisim,.be-hamur img{object-fit:fill}
+.be-ic-cam{background:#aadffa;mask:url('../../../assets/sef/bahce-ekmegi/su-maskesi.webp') center / 100% 100% no-repeat}
+.be-ic-su{position:absolute;left:calc(var(--agiz-x) - 125%);top:var(--agiz-y);width:250%;height:100%;background:#00b1fa;transform-origin:50% 0}
+.be-akan{position:absolute;left:calc(34.7% - 1cqh);top:40.9%;width:6cqh;height:17.7cqh;object-fit:fill}
+.be-damla{position:absolute;left:36%;top:56%;width:3.8cqh;translate:-50% -50%}
+.be-cevir,.be-yuvarla,.be-susle{position:absolute;inset:0;width:100%;height:100%;border-radius:50%}
+.be-karisim{position:absolute;inset:11%;width:78%;height:78%}
+.be-gol{position:absolute;inset:6%;width:88%;height:88%}
+.be-kasik{position:absolute;height:67%;translate:-50% -85%;transform-origin:50% 85%}
+.be-tahta{width:78cqh;top:57.8%}
+.be-hamur,.be-acik,.be-tahta>.be-ekmek,.be-susle>.be-ekmek{position:absolute;display:block;aspect-ratio:1;left:50%;top:50%;translate:-50% -50%}
+.be-merdane{position:absolute;left:50%;translate:-50% -50%;width:115%;pointer-events:none}
+.be-tahta.be-sol{left:39%}
+.be-acik{width:88%}
+.be-kalip{width:22cqh;aspect-ratio:1}
+.be-ekmek{display:block;aspect-ratio:1;position:relative}
+.be-tahta>.be-ekmek{width:78%}
+.be-susle>.be-ekmek{width:86%}
+.be-sus{display:block;aspect-ratio:1;object-fit:contain}
+.be-raf-tat{position:absolute;inset:19% 3% 6% auto;display:grid;grid-template-columns:repeat(2,19cqh);gap:2.4cqh;align-content:center}
+.be-tat{display:grid;place-items:center;width:100%;aspect-ratio:1;border-radius:34%}
+.be-tat>img{width:72%;height:72%}
+.be-tat[aria-pressed=true]{background:#fff48c;outline:.9cqh solid #215ba2}
+.be-fis{position:absolute;top:24%;left:4%;width:20%;display:grid;grid-template-columns:1fr 1fr;gap:1.5cqh;padding:2cqh;border-radius:4cqh}
+.be-fis>span{position:relative;display:grid;place-items:center;border-radius:2.6cqh;height:12cqh;background:#ffe5ba;border:.35cqh solid #ebc786;font-size:7cqh}
+.be-fis>span>img{position:absolute;width:82%;height:82%}
+.be-fis.be-uclu-sira{grid-template-columns:repeat(3,1fr);width:23%;left:2.2%;padding:1.5cqh;gap:1cqh}
+.be-fis>span[data-dolu=evet]{background:#a7f2af;border-color:#4a9b6b}
+.be-fis>span.be-sira{border-color:#245aca;background:#caf7ff;outline:.35cqh solid #245aca}
+.be-fis .ikon{position:absolute;bottom:-5%;right:-5%;width:43%;height:43%}
+.be-geri-al,.be-hazir,.be-album,.be-yine{position:absolute;bottom:10%;left:5%;width:max(44px,14.5cqh)}
+.be-hazir{left:15%;background:#74edaa}
+.be-firina,.be-firin-yeri{width:57cqh;aspect-ratio:1.65;left:78%;top:80%}
+.be-firin-yeri{width:43.32cqh;left:46%;top:45%}
+.be-tepsi{width:100%;height:100%;top:50%;left:50%}
+.be-tepsi>.be-ekmek{position:absolute;left:23%;top:12%;width:45%}
+.be-yavru{width:14%;left:79%;top:61%}
+.be-kapak{position:absolute;left:17.4%;top:23.5%;width:58%;height:56%;object-fit:fill;transform-origin:bottom;transform:perspective(175cqh) rotateX(-104deg)}
+.be-eldiven{left:80%;top:76%;width:25cqh;aspect-ratio:.86}
+.be-kulp{width:50%;height:103%;top:50%;left:96%}
+.be-tut{position:absolute;left:77%;top:16%;width:44%;rotate:-35deg}
+.be-buhar{position:absolute;bottom:70%;left:31%;width:25%;animation:be-buhar 1.9s ease-out infinite}
+@keyframes be-buhar{from{opacity:0;translate:0 12%}42%{opacity:.94}to{translate:0 -55%;opacity:0}}
+.be-mino{left:34%;top:34.6%;height:49.2%;width:37.31cqh;object-position:center bottom}
+.be-oyun[data-fon="bahce"] .be-baslik{translate:7cqw 0}
+.be-servis-yeri,.be-sun{width:49cqh;aspect-ratio:1;left:51%;top:72%}
+.be-sun{left:79%;top:71%}
+.be-tabak{display:block;position:relative;width:100%;aspect-ratio:1}
+.be-tabak>.be-ekmek{position:absolute;width:75%;left:12.5%;top:12.5%}
+.be-tadimlik{width:20%;left:82%;top:75%}
+.be-yine,.be-album{left:auto;right:12%;bottom:17%;width:max(44px,15cqh)}
+.be-album{bottom:39%}
+.be-liste{position:absolute;inset:17% 10% 3%;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,minmax(0,1fr));gap:2cqh;place-items:center}
+.be-kucuk{width:37cqh;aspect-ratio:1}
+.be-buyuk{position:absolute;inset:13% 0 0;width:100%;height:87%;display:grid;place-items:center;background:#ffe4b6}
+.be-buyuk>.be-tabak{width:82cqh}
+.be-buyuk>.ikon{position:absolute;top:6%;right:6%;width:12cqh;height:12cqh}
+@media(prefers-reduced-motion:reduce){.be-buhar{animation:none}}
+.be-tepsi[data-iki=evet] .be-yavru{top:37%}
+.be-tepsi[data-iki=evet] .be-ikinci{top:66%}
+.be-ikili{position:absolute;bottom:9%;left:7.4%;width:37cqh;display:grid;place-items:center;background:#ffe08b;border:var(--be-line);border-radius:4cqh;box-shadow:0 .6cqh #915a43;overflow:hidden;gap:.55cqh}
+.be-ikili span{width:100%;display:flex;justify-content:center;padding:1.3cqh 0 0}
+.be-ikili img{height:14cqh;align-self:end}
+.be-ikili img+img{height:12cqh}
+.be-ikili strong{font-size:clamp(10px,3.4cqh,24px);font-weight:550;line-height:1.22;padding:.85cqh 0;background:#ffd075;width:100%;border-top:.36cqh solid #382534}
+.be-lokum,.be-pay{position:absolute;translate:-50% -50%}
+.be-lokum{left:66%;top:38%;height:42%;width:40cqh;object-position:center bottom}
+.be-pay{top:77%;left:28.6%;width:max(47px,15cqh);aspect-ratio:1;z-index:2}
+.be-pay[data-kime=lokum]{left:71.4%}
+.be-pay>img{width:100%;height:100%}
+.be-sirada{filter:var(--hedef-hatti)}
+.be-alan[data-paylas=evet] .be-servis-yeri{width:43cqh;left:50%;top:76%}
+.be-oyun[data-fon=bahce]:has([data-paylas=evet]) .be-baslik{translate:0;max-width:43%;font-size:3.65cqh}
+.be-alan[data-paylas=evet] .be-mino{left:32%;top:35.5%;width:35.8cqh;height:47.3%}
+.be-alan[data-paylas=evet] .be-lokum{left:68%}
+.be-alan[data-paylas=evet] .be-album{bottom:23%}
+.be-alan[data-paylas=evet] .be-yine{bottom:23%;right:23%}
+@media(prefers-reduced-motion:no-preference){.be-pay img{animation:be-lokma 1.4s 2 ease-in-out}.be-pay:nth-child(even) img{animation-delay:.45s}}
+@keyframes be-lokma{40%{translate:0 -7%}70%{translate:0 0}}
+.be-parmak,.be-parilti,.be-gecici{pointer-events:none}
+.be-es-ac,.be-es-dene{background:#ffc557;border:var(--be-line);border-radius:4cqh;box-shadow:0 .8cqh #915a43;font-size:clamp(13px,3.8cqh,30px);color:#32273c}
+.be-es-ac{position:absolute;width:36cqh;right:3.3%;top:46%;display:grid;gap:1cqh;padding:1.6cqh}
+.be-es-ac>span{display:flex}
+.be-es-ac .be-tabak{width:50%}
+.be-alan[data-es]{background:#90f4db}
+.be-es-ilk,.be-es-ikinci{display:block;position:absolute;width:69cqh;top:14%;left:8.3%;padding:0;aspect-ratio:1;border-radius:50%}
+.be-es-ilk:disabled,.be-es-ikinci:disabled{opacity:1}
+.be-es-ikinci{left:auto;right:8.3%}
+.be-es-ilk .be-tabak,.be-es-ikinci .be-tabak{pointer-events:none}
+.be-es-don{position:absolute;bottom:2%;left:2%}
+.be-es-soru{display:none}
+.be-es-kapali .be-ekmek{visibility:hidden}
+.be-es-kapali .be-es-soru{display:grid;position:absolute;inset:15%;place-items:center;font-size:28cqh;color:#3c66bb}
+.be-es-yer{position:absolute;translate:-50% -50%;aspect-ratio:1;border-radius:50%;border:max(1.5px,.5cqh) dashed #684582;background:#fff1bc}
+.be-es-raf{position:absolute;inset:auto 10% 2.3%;display:flex;align-items:center;justify-content:center;gap:3cqh}
+.be-es-raf .be-tat{grid-template-rows:77% 23%;width:max(44px,14.5cqh)}
+.be-es-raf .be-tat>img{height:91%;width:78%;min-height:0}
+.be-es-raf .be-tat>span{display:flex;justify-content:center;gap:.24cqh}
+.be-es-raf .be-tat i{width:1.75cqh;aspect-ratio:1;border-radius:50%;background:#27636b}
+.be-es-raf .be-tat:disabled{opacity:.52}
+.be-es-dene{padding:2cqh 5cqh;min-height:44px}
+@media(prefers-reduced-motion:no-preference){
+ .be-es-soru{animation:be-soru .3s ease-out}
+ @keyframes be-soru{from{scale:.7}to{scale:1}}
+}
+/* Gövde masanın çizgisine oturur; ayrı çizim takımları (ısırma, sevinme, teşekkür) aynı boyda ve yerde durur. */
+.be-mino,.be-lokum{transform-origin:50% 100%;margin-top:-1.62cqh}
+:is(.be-mino,.be-lokum)[src*="tepki"],:is(.be-mino,.be-lokum)[src*="tesekkur"]{margin-top:-2.2cqh}
+.be-lokum{margin-top:-.95cqh}
+.be-lokum[src*="tepki"],.be-lokum[src*="tesekkur"]{margin-top:-1.5cqh}
+.be-lokum[src*="tesekkur"]{scale:1.05;margin-top:-2.1cqh}
+.be-giden{pointer-events:none}
+
+/* 14 Aralık: yazılı şerit ve kutular yok; malzemeler doğrudan tezgâhta, sonda tek iri ok. */
+.be-ust .be-baslik{position:absolute;width:1px;height:1px;padding:0;border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.be-tat,.be-tat[aria-pressed=true]{border:0;background:none;box-shadow:none;outline:0}
+.be-tat>img{width:100%;height:100%}
+.be-tat{min-width:64px;min-height:64px}
+.be-fis{border:0;background:none;box-shadow:none}
+.be-fis>span,.be-fis>span[data-dolu=evet],.be-fis>span.be-sira{border:0;background:none;outline:0}
+.be-fis>span[data-dolu=hayir]:not(.be-sira) img{opacity:.55}
+.be-hazir{left:7%;bottom:9%;width:max(64px,22cqh)}
+.be-yine{right:4%;bottom:6%;width:max(64px,20cqh)}
+
+/* 23 Aralık: kâse ve tahta duvar çizgisinin önünde, tepsi fırının açık kapağında, tabak sofranın üstünde durur. */
+.be-kase,.be-kase.be-ortada,.be-tahta{width:65cqh;top:65.5%}
+.be-surahi{top:66%}
+.be-dok-hedef{top:61.9%;left:42.45%}
+.be-akan{top:49.8%;left:calc(33.9% - 1cqh)}
+.be-damla{top:64.5%}
+.be-raf-tat{inset:32.5% 3% 3.5% auto}
+.be-firina{left:46%;top:83%;width:48cqh}
+.be-servis-yeri,.be-sun,.be-alan[data-paylas=evet] .be-servis-yeri{width:40cqh;top:78%}
+.be-oyun .be-hedef{filter:var(--hedef-hatti)}
+
+
+/* 25 Aralık: uzun mısır koçanı da öbür malzemelerin boyunda durur, alttaki sıraya taşmaz. */
+:is(.be-raf-tat,.gz-raf) .be-tat>img{height:auto;aspect-ratio:1;object-fit:contain}

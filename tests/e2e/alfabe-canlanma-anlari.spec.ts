@@ -10,22 +10,28 @@ test.beforeEach(async ({ page }, bilgi) => {
   if (bilgi.project.name === 'iphone') await page.setViewportSize({ width: 844, height: 390 });
 });
 
-async function adimiAc(page: Page, adim: number, yas: number, cizimler?: string[]) {
+async function adimiAc(page: Page, adim: number, yas: number, cizimler?: string[], sorgu = '') {
   await page.addInitScript(([adim, yas, cizimler, src]) => {
     if (cizimler) (window as unknown as { __canlanma: Record<string, string> }).__canlanma = Object.fromEntries(cizimler.map(ad => [ad, src]));
     if (sessionStorage.getItem('canlanma-anlari')) return;
     sessionStorage.setItem('canlanma-anlari', '1');
     localStorage.setItem('minkino-kartlar-v1', JSON.stringify({ yas }));
-    localStorage.setItem('minkino-alfabe-v1', JSON.stringify({ adimlar: { '02': adim } }));
+    const grup = yas < 4 ? '-yas-2-3' : yas === 4 ? '-yas-4' : ''; // kayıt yaş grubuna göre ayrı (ders-kaydi.ts)
+    localStorage.setItem('minkino-alfabe-v1' + grup, JSON.stringify({ akisSurumu: 2, adimlar: { '02': adim } }));
   }, [adim, yas, cizimler ?? null, YER_TUTUCU] as const);
-  await page.goto(cizimler ? './alfabe/?test=1' : './alfabe/');
-  await page.locator('.at-harf[data-id="02"]').click();
+  await page.goto(cizimler || sorgu ? './alfabe/?test=1' + sorgu : './alfabe/');
+  await page.locator(':is(.at-harf,.hr-tas)[data-id="02"]').click();
   await expect(page.locator('#atolye')).toHaveAttribute('data-adim', String(adim));
 }
 
 async function harfiBul(page: Page) {
-  await expect(page.locator('.hf-kesif')).toHaveAttribute('data-adim', 'bul', { timeout: 30_000 });
-  await page.locator('.hf-kart:nth-child(2) button[data-hedef="evet"]').click();
+  // 5+ yaşta iki sözcük sorulur; bulma anı ikinci sözcükte oynar.
+  const kesif = page.locator('.hf-kesif');
+  for (const tur of ['1', '2']) {
+    await expect(kesif).toHaveAttribute('data-tur', tur, { timeout: 30_000 });
+    await expect(kesif).toHaveAttribute('data-adim', 'bul', { timeout: 30_000 });
+    await page.locator('.hf-kart:nth-child(2) button[data-hedef="evet"]').click();
+  }
 }
 
 test('Keşfet: büyüteç bulunan harfin üstüne gelir, harf rozete uçar; ders sonraki adıma geçer', async ({ page }) => {
@@ -52,7 +58,8 @@ async function miknatislariYerlestir(page: Page, ara?: (i: number) => Promise<vo
   await expect(page.locator('.mik-tas').first()).toBeVisible({ timeout: 20_000 });
   const parcalar = await page.locator('.mik-yuva').allTextContents();
   for (const [i, parca] of parcalar.entries()) {
-    await page.locator('.mik-tas:not(:disabled)', { hasText: new RegExp('^' + parca + '$') }).first().click();
+    await expect(page.locator('.mik-tepsi')).not.toHaveAttribute('inert', { timeout: 20_000 }); // göl açılınca bas
+    await page.locator('.mik-tas:not(:disabled)', { hasText: new RegExp('^' + parca + '$') }).first().click({ force: true }); // balıklar hep yüzer, durmalarını bekleme
     await ara?.(i);
   }
 }
@@ -61,14 +68,14 @@ test('Mıknatıslar: her parça kıvılcımla kenetlenir, sözcük tamamlanınca
   await adimiAc(page, 4, 6);
   await miknatislariYerlestir(page, async i => { if (i === 1) await expect(page.locator('.mik-levha .cn-isik').first()).toBeAttached({ timeout: 1500 }); });
   await expect(page.locator('.mik-kelime')).toBeVisible({ timeout: 15_000 });
-  await expect(page.locator('.mik-levha i.mik-halka').first()).toBeAttached({ timeout: 2000 });
-  await expect(page.locator('.mik-bitir')).toBeVisible({ timeout: 10_000 });
+  await expect(page.locator('.mik-levha img.mik-halka').first()).toBeAttached({ timeout: 2000 });
+  await expect(page.locator('.mik-okundu')).toBeAttached({ timeout: 10_000 });
 });
 
 test('Mıknatıslar: Astra çizimleri varsa kıvılcım kareleri ve birleşme halkası onlarla oynar', async ({ page }) => {
   await adimiAc(page, 4, 6, ['miknatis/kivilcim-0', 'miknatis/kivilcim-1', 'miknatis/kivilcim-2', 'miknatis/birlesme-halkasi']);
   await miknatislariYerlestir(page, async i => { if (i === 1) await expect(page.locator('.mik-levha img.cn-kare').first()).toBeAttached({ timeout: 1500 }); });
-  await expect(page.locator('.mik-levha img.mik-halka-astra')).toHaveAttribute('src', YER_TUTUCU, { timeout: 15_000 });
+  await expect(page.locator('.mik-levha img.mik-halka')).toHaveAttribute('src', YER_TUTUCU, { timeout: 15_000 });
 });
 
 async function harfiBoya(page: Page) {
@@ -79,17 +86,16 @@ async function harfiBoya(page: Page) {
   await expect(page.locator('.boy-tamam')).toBeAttached();
 }
 
-test('Boyama (2–3 yaş): bitince boya damlaları düşer, harfin üstünde yıldız gökkuşağı açılır; ders sonraki adıma geçer', async ({ page }) => {
+test('Boyama (2–3 yaş): bitince harfin arkasında çizilmiş gökkuşağı açılır; ders sonraki adıma geçer', async ({ page }) => {
   await adimiAc(page, 6, 3);
   await harfiBoya(page);
-  await expect(page.locator('.boy-kagit .boy-damla').first()).toBeAttached({ timeout: 1500 });
-  await expect(page.locator('.boy-kagit .boy-yay-yildizi').first()).toBeAttached({ timeout: 2500 });
-  // Yıldız yayı harfin üstünde açılır: ilk yıldızlar harfin üst kenarından yukarıda.
+  await expect(page.locator('.boy-kagit .boy-gokkusagi')).toBeAttached({ timeout: 2500 });
+  // Yay kâğıdın içindedir ve harfin iki yanından görünür.
   const yay = await page.evaluate(() => {
-    const harf = document.querySelector('.boy-ic')!.getBoundingClientRect();
-    return [...document.querySelectorAll('.boy-yay-yildizi')].map(y => y.getBoundingClientRect().top < harf.top + harf.height * .25);
+    const r = (s: string) => document.querySelector(s)!.getBoundingClientRect(), harf = r('.boy-ic'), kagit = r('.boy-kagit'), y = r('.boy-gokkusagi');
+    return y.left >= kagit.left && y.right <= kagit.right && y.top >= kagit.top && y.left < harf.left && y.right > harf.right;
   });
-  expect(yay.every(Boolean)).toBe(true);
+  expect(yay).toBe(true);
   await expect(page.locator('#atolye')).not.toHaveAttribute('data-adim', '6', { timeout: 15_000 });
 });
 
@@ -105,7 +111,7 @@ test('Boyama: Astra çizimleri varsa fırça parmağı izler, damlalar ve gökku
   await page.mouse.up();
   await expect(page.locator('.boy-firca')).toHaveClass(/boy-firca-gitti/);
   await harfiBoya(page);
-  await expect(page.locator('.boy-kagit img.boy-damla-astra').first()).toHaveAttribute('src', YER_TUTUCU, { timeout: 1500 });
+  await expect(page.locator('.boy-kagit img.boy-damla-astra').first()).toHaveAttribute('src', /^data:image\/png/, { timeout: 1500 });
   await expect(page.locator('.boy-kagit img.boy-gokkusagi')).toHaveAttribute('src', YER_TUTUCU, { timeout: 2500 });
 });
 
@@ -115,42 +121,43 @@ test('Dinle ve söyle: doğru anında resmin ve harfin çevresinde ışıklar pa
     Object.defineProperty(navigator.mediaDevices, 'getUserMedia', { value: async () => { throw new DOMException('İzin yok', 'NotAllowedError'); } });
   });
   // Ses Kutusu (Paket Harf-H14, çizimler 22 Kasım'da geldi): mikrofonsuz yolda yazılı düğme yerine kutuya üç dokunuş.
-  await adimiAc(page, 0, 6);
+  // Kutudaki Kaçak açılınca bu yol yalnız ?kacak=0 ile oynar (yenisini alfabe-kutu-kacagi.spec.ts sınar).
+  await adimiAc(page, 0, 6, undefined, '&kacak=0');
   await expect(page.locator('.alf-soyle')).toHaveAttribute('data-durum', 'dokun', { timeout: 20_000 });
   for (let i = 0; i < 3; i++) await page.locator('.alf-soyle-kart').click();
   await expect(page.locator('.alf-soyle')).toHaveAttribute('data-durum', 'dogru');
   await expect(page.locator('.alf-soyle-kart > .cn-isik').first()).toBeAttached({ timeout: 1500 });
-  await expect(page.locator('#atolye')).toHaveAttribute('data-adim', '1', { timeout: 15_000 });
+  await expect(page.locator('#atolye')).toHaveAttribute('data-adim', '7', { timeout: 15_000 });
 });
 
-test('Ders sonu: kart albüme yapışınca parlar, yıldızlar saçılır, sayaç çocuğun gözü önünde bir artar', async ({ page }) => {
-  // Ses grubu sırasında (harf-sirasi.ts) A'dan sonra N: N dersi bitmiş, kartı henüz albüme yapıştırılmamış (main.ts → sonucGoster; ders-sonu-ani.ts).
+test('Ders sonu: harfin kartı panoda belirir, sayaç bir artar, kendiliğinden haritaya dönülür; albüm yok', async ({ page }) => {
   await page.addInitScript(() => {
     if (sessionStorage.getItem('ders-sonu')) return;
     sessionStorage.setItem('ders-sonu', '1');
     localStorage.setItem('minkino-kartlar-v1', JSON.stringify({ yas: 6 }));
-    localStorage.setItem('minkino-alfabe-v1', JSON.stringify({ akisSurumu: 2, biten: ['01', '17'], bekleyen: ['17'], son: '17', adimlar: {} }));
+    // Eski sürümden kalan "kart bekliyor" kaydı hata vermez, kendiliğinden kapanır.
+    localStorage.setItem('minkino-alfabe-v1', JSON.stringify({ akisSurumu: 2, biten: ['01'], bekleyen: ['01'], son: '17', adimlar: { '17': 8 } }));
   });
-  await page.goto('./alfabe/');
-  await page.locator('.at-harf[data-id="17"]').click();
-  const sayac = page.locator('.at-ilerleme span');
-  await expect(sayac).toHaveText('1 / 29');
-  await page.locator('.ka-cikartma').click();
-  await expect(page.locator('.ka-kitap .ka-parlama')).toBeAttached({ timeout: 1500 });
-  await expect(page.locator('.ka-kitap .cn-isik').first()).toBeAttached({ timeout: 1500 });
-  await expect(sayac).toHaveText('2 / 29', { timeout: 2000 });
-  await expect(page.locator('.ka-kumanda')).toBeVisible();
-  // Ders sonundaki düğme öğrenme sırasındaki sonraki harfi önerir: N'den sonra E.
-  await expect(page.locator('.ka-kumanda .at-basla')).toHaveText(/E harfine geç/);
-  // Rafa dönünce (raf-ani.ts): N'nin onay rozeti damga gibi basılır, kutusu altın halkayla parlar; sıradaki E uyanır ve parlar.
-  await page.locator('.at-geri').click();
-  await expect(page.locator('.at-harf[data-id="17"]')).toHaveClass(/at-yeni-bitti/, { timeout: 2000 });
-  await expect(page.locator('.at-harfler .cn-isik').first()).toBeAttached({ timeout: 2000 });
-  await expect(page.locator('.at-harf[data-id="06"]')).toHaveClass(/at-siradaki/, { timeout: 3000 });
-  await expect(page.locator('.at-harf.at-siradaki')).toHaveCount(1);
+  await page.goto('./alfabe/?test=1&dersSonu=17');
+  await expect(page.locator('.ka-son h1')).toHaveText('N harfini tamamladın!');
+  await expect(page.locator('.ds-pano > span')).toHaveText('Nar');
+  await expect(page.locator('.ka-kitap, .ka-cikartma, .at-album-ac')).toHaveCount(0);
+  await expect(page.locator('.hr-kap')).toBeVisible({ timeout: 8000 });
+  await expect(page.locator('.at-ilerleme span')).toHaveText('2 / 29');
+  const k = await page.evaluate(() => JSON.parse(localStorage.getItem('minkino-alfabe-v1')!));
+  expect([k.biten, k.bekleyen, k.adimlar]).toEqual([['01', '17'], [], {}]);
+  // Haritaya dönünce (harita.ts): N'nin taşına rozet damgası basılır, pırıltı saçılır; sıradaki E parlar.
+  await expect(page.locator('.hr-tas[data-id="17"]')).toHaveClass(/hr-yeni/, { timeout: 2000 });
+  await expect(page.locator('.hr-tas[data-id="17"]')).toHaveAttribute('data-durum', 'biten');
+  await expect(page.locator('.alf-cila-parilti').first()).toBeAttached({ timeout: 2000 });
+  const siradaki = page.locator('.hr-tas[data-durum="siradaki"]');
+  await expect(siradaki).toHaveCount(1);
+  await expect(siradaki).toHaveAttribute('data-id', '06');
+  await expect(siradaki.locator('.hr-parlama')).toBeAttached();
 });
 
-test('Albümde sayfa gerçek kitap gibi çevrilir; dokunulan kart adını söylerken zıplar', async ({ page }) => {
+// 30 Aralık 2026: albümün kapısı kalktı (Barış).
+test.skip('Albümde sayfa gerçek kitap gibi çevrilir; dokunulan kart adını söylerken zıplar', async ({ page }) => {
   // album.ts → cevir/sayfaCevir: eski sayfa omurgadan kalkar (kopyası döner), yeni sayfa öbür yandan iner.
   await page.addInitScript(() => {
     localStorage.setItem('minkino-kartlar-v1', JSON.stringify({ yas: 6 }));
@@ -170,7 +177,7 @@ test('Albümde sayfa gerçek kitap gibi çevrilir; dokunulan kart adını söyle
   expect(await page.locator('.ka-kart').first().evaluate(el => el.getAnimations().length)).toBeGreaterThan(0);
 });
 
-test('Harf rafında sıradaki harf hep hafifçe parlar; az hareket ayarında da yerini gösterir', async ({ page }) => {
+test('Haritada sıradaki taş hep parlar; az hareket ayarında da yerini gösterir', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   // Eski A–Z sırasıyla A ve B bitmiş: B bitmiş görünmeye devam eder, sıradaki ses grubu sırasında N'dir.
   await page.addInitScript(() => {
@@ -178,10 +185,11 @@ test('Harf rafında sıradaki harf hep hafifçe parlar; az hareket ayarında da 
     localStorage.setItem('minkino-alfabe-v1', JSON.stringify({ akisSurumu: 2, biten: ['01', '02'], bekleyen: [], son: '02', adimlar: {} }));
   });
   await page.goto('./alfabe/');
-  await expect(page.locator('.at-harf[data-id="17"]')).toHaveClass(/at-siradaki/);
-  await expect(page.locator('.at-harf[data-id="02"] .at-biten')).toBeAttached();
-  await expect(page.locator('.at-basla')).toHaveText(/N ile başla/);
-  await expect(page.locator('.at-harfler .cn-isik')).toHaveCount(0);
+  await expect(page.locator('.hr-tas[data-id="17"]')).toHaveAttribute('data-durum', 'siradaki');
+  await expect(page.locator('.hr-tas[data-id="17"]')).toHaveAttribute('aria-label', 'N harfi, sıradaki');
+  await expect(page.locator('.hr-tas[data-id="17"] .hr-parlama')).toBeAttached();
+  await expect(page.locator('.hr-tas[data-id="02"]')).toHaveAttribute('data-durum', 'biten');
+  await expect(page.locator('.alf-cila-parilti')).toHaveCount(0);
 });
 
 test('az hareket ayarında büyüteç, kıvılcım ve damlalar yok; Keşfet rozeti yine parlar', async ({ page }) => {

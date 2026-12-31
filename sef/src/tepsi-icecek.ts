@@ -1,7 +1,10 @@
 import { h } from '../../src/ui/dom';
 import { efekt } from '../../src/audio/efekt';
-import { dugme, ikon } from './gorsel';
-import { icinde, jest, merkez, zaman, type Nokta } from './hareket';
+import { dugme } from './gorsel';
+import { hareket, icinde, jest, merkez, zaman, type Nokta } from './hareket';
+import {hareketRehberi} from './rehber';
+import {misafirResmi} from './misafir';
+import type {SiparisMisafiri} from './restoran-karakterleri';
 import { meyveAdi, type Meyve } from './tepsi-fisleri';
 import {sikmaSesi,bardagaDokmeSesi,tezgahiSustur} from './mutfak-ses';
 import './tepsi-icecek.css';
@@ -21,7 +24,7 @@ export function sikmaServisBardagi(meyve:Meyve,miktar:2|3){
   cam.style.setProperty('--meyve-rengi',{'portakal':'#ff9b13','limon':'#ffe45a','kan-portakali':'#e94451'}[meyve]);
   cam.style.setProperty('--doluluk',miktar===2?'44%':'81%');return cam;
 }
-export interface IcecekSiparisi {istenen:Meyve;secili:Meyve;sec:(meyve:Meyve)=>void}
+export interface IcecekSiparisi {misafir?:SiparisMisafiri;istenen:Meyve;secili:Meyve;sec:(meyve:Meyve)=>void}
 const replikler:Record<Meyve,readonly string[]>={
   portakal:['Müşteri portakal suyu istiyor. Meyveni seç ve sıkacağa koy.','Portakalı bastırıp çevir.','Portakal suyunu bardağa dök.'],
   limon:['Müşteri limon suyu istiyor. Meyveni seç ve sıkacağa koy.','Limonu bastırıp çevir.','Limon suyunu bardağa dök.'],
@@ -37,7 +40,7 @@ export function icecekIstasyonu(alan:HTMLElement, adet:number, kaydet:(n:number)
   const sahne=h('div.ps-sahnesi',{'aria-label':'Meyve suyu istasyonu'});
   const masa=h('div.ps-masa'); sahne.append(resim('tezgah','ps-fon'),masa); alan.append(sahne);
   let ilerleme=Number.isFinite(adet)?Math.max(0,Math.min(6,Math.floor(adet))):0;
-  let kapandi=false, isli=false, secili=false, haberVerildi=false;
+  let kapandi=false, isli=false, haberVerildi=false;
   const saatler=new Set<ReturnType<typeof setTimeout>>();
   const sonra=(ms:number,fn:()=>void)=>{const id=setTimeout(()=>{saatler.delete(id);if(!kapandi)fn();},zaman(ms));saatler.add(id);};
   const ses=(f:()=>void)=>{if(sesli() && !document.hidden)f();};
@@ -45,22 +48,26 @@ export function icecekIstasyonu(alan:HTMLElement, adet:number, kaydet:(n:number)
   const tamam=()=>{ if(!kapandi && !haberVerildi){haberVerildi=true;bitti();} };
   function yaz(n:number) {
     if(kapandi || n<=ilerleme)return;
-    ilerleme=n; secili=false; kaydet(n);
+    ilerleme=n; kaydet(n);
   }
   function aktive(b:HTMLButtonElement,fn:()=>void){
     jest(b,{birak:(p,_ilk,tik)=>{if(tik&&icinde(b,p,7)&&!isli)fn();},klavye:()=>{if(!isli)fn();}});
   }
-  function sec(b:HTMLButtonElement,hedef:HTMLButtonElement){
-    if(isli)return;
-    secili=true; b.classList.add('ps-secili'); hedef.classList.add('ps-secili-hedef'); ses(efekt.secim);
-  }
-  function tasi(b:HTMLButtonElement,hedef:HTMLButtonElement,fn:()=>void) {
-    const temiz=()=>{b.style.transform='';b.classList.remove('ps-elde');hedef.classList.remove('ps-yakin');};
+  /** Dokunmak da sürüklemek de aynı işi yapar; dokununca nesne hedefine kendi gider. */
+  function tasi(b:HTMLButtonElement,hedef:HTMLElement,fn:()=>void) {
+    const temiz=()=>{b.style.transform='';b.classList.remove('ps-elde');};
+    const git=()=>{
+      if(isli)return;
+      isli=true;b.classList.add('ps-elde');ses(efekt.secim);
+      const x=merkez(b),y=merkez(hedef);
+      void hareket(b,[{transform:'none'},{transform:'translate('+(y.x-x.x)+'px,'+(y.y-x.y)+'px)'}],320).then(()=>{if(kapandi)return;isli=false;fn();});
+    };
     jest(b,{
-      tasi:(p,ilk)=>{if(isli||Math.hypot(p.x-ilk.x,p.y-ilk.y)<6)return;b.style.transform='translate('+(p.x-ilk.x)+'px,'+(p.y-ilk.y)+'px)';b.classList.add('ps-elde');hedef.classList.toggle('ps-yakin',icinde(hedef,p,14));},
-      birak:(p,_ilk,tik)=>{temiz();if(isli)return;if(tik)sec(b,hedef);else if(icinde(hedef,p,14))fn();},
-      iptal:temiz,klavye:()=>sec(b,hedef),
-    });aktive(hedef,()=>{if(secili)fn();else {sec(b,hedef);konus();}});
+      tasi:(p,ilk)=>{if(isli)return;b.style.transform='translate('+(p.x-ilk.x)+'px,'+(p.y-ilk.y)+'px)';b.classList.add('ps-elde');},
+      birak:(p,_ilk,tik)=>{temiz();if(isli)return;if(tik)git();else if(icinde(hedef,p,30))fn();},
+      iptal:temiz,klavye:git,
+    });
+    return git;
   }
   function toplamGoster(){
     const boncuk=h('div.ps-gosterge',{'aria-label':Math.min(3,Math.max(0,ilerleme-1))+' / 3 sıkma'});
@@ -75,25 +82,23 @@ export function icecekIstasyonu(alan:HTMLElement, adet:number, kaydet:(n:number)
   }
   function hazirla(){
     const grup=sikacak();
-    const portakal=dugme(meyveAdi[meyve]+' yarısını tut','ps-portakal ps-ham',meyveResmi('yarim'));
-    const hedef=dugme(meyve==='portakal'?'Portakalı sıkacağa yerleştir':meyveAdi[meyve]+' yarısını sıkacağa yerleştir','ps-dene',ikon('asagi'));
-    hedef.dataset.icecekHedef='sikacak';portakal.dataset.icecekArac=meyve;grup.append(hedef);
-    masa.append(portakal);
-    const raf=h('div.ps-meyve-rafi',{role:'group','aria-label':'Meyve seçimi'});
+    const raf=h('div.ps-meyve-rafi',{role:'group','aria-label':'Meyveler'});
     for(const id of Object.keys(meyveAdi) as Meyve[]){
-      const b=dugme(meyveAdi[id]+' seç','ps-meyve-sec',resim(nesneAdi(id,'yarim')));
-      b.dataset.meyve=id;b.setAttribute('aria-pressed',String(id===meyve));
-      aktive(b,()=>{if(id===meyve)return;meyve=id;secili=false;siparis?.sec(meyve);ses(efekt.secim);ciz();});
+      const b=dugme(meyveAdi[id]+' yarısını sıkacağa koy','ps-meyve-sec',resim(nesneAdi(id,'yarim')));
+      b.dataset.meyve=id;
+      tasi(b,grup,()=>{
+        if(isli)return;
+        if(meyve!==id){meyve=id;siparis?.sec(id);}
+        ses(efekt.yapis);yaz(1);ciz();konus();
+      });
       raf.append(b);
     }
     masa.append(raf);
-    tasi(portakal,hedef,()=>{if(isli)return;isli=true;ses(efekt.yapis);yaz(1);isli=false;ciz();konus();});
   }
   function sik(){
     const grup=sikacak(), kapak=meyveResmi('kabuk');
     const kapakDugmesi=dugme(replikler[meyve][1].slice(0,-1),'ps-cevir',kapak);
     kapakDugmesi.dataset.icecekCevir='';grup.append(kapakDugmesi);
-    const ok=h('i.ps-donme-oku',{},ikon('karistir'));kapakDugmesi.append(ok);
     masa.append(meyveResmi('portakallar','ps-kase'),toplamGoster());
     let oncekiAci:number|undefined, donus=0, sayilanTur=0,yol=0,sonSes=0,sonHareket=0;
     const gerekliDonus=Math.PI*.8;
@@ -149,34 +154,43 @@ export function icecekIstasyonu(alan:HTMLElement, adet:number, kaydet:(n:number)
     });
   }
   function dok(){
-    const surahi=dugme(meyveAdi[meyve]+' suyu sürahisini tut','ps-surahi',meyveResmi('surahi'));
-    const yarim=ilerleme===6;
-    const bardak=dugme(meyveAdi[meyve]+' suyunu bardağa doldur','ps-bardak',yarim?meyveResmi('yarim-bardak'):resim('bardak'));
+    const surahi=dugme(meyveAdi[meyve]+' suyunu bardağa doldur','ps-surahi',meyveResmi('surahi'));
+    const bardak=dugme(ilerleme===6?'Yarım bardağı tepsiye koy':'Bardağı doldur','ps-bardak',ilerleme===6?meyveResmi('yarim-bardak'):resim('bardak'));
     surahi.dataset.icecekArac='surahi';bardak.dataset.icecekHedef='bardak';masa.append(surahi,bardak);
-    tasi(surahi,bardak,()=>{
-      if(isli)return;isli=true;surahi.style.visibility='hidden';bardak.disabled=true;ses(()=>bardagaDokmeSesi(yarim));
+    // İlk döküş bardağı yarılar. Çocuk sürahiye yine dokunup doldurur ya da bardağa dokunup öyle sunar.
+    const doldurmayaGit=tasi(surahi,bardak,()=>{
+      if(isli)return;isli=true;surahi.style.visibility='hidden';
       const akim=meyveResmi('dokuluyor','ps-dokulen');bardak.append(akim);
+      const yarim=ilerleme===6;
+      ses(()=>bardagaDokmeSesi(yarim));
       sonra(600,()=>{
-        akim.remove();isli=false;
-        // 5 eski sürümde bitmiş bardaktır. Yeni ara durumu ayrı sakla.
-        ilerleme=yarim?5:6;secili=false;kaydet(ilerleme);ciz();
-        if(yarim){miktar?.(3);ses(efekt.tink);sonra(480,tamam);}
-        else if(sesli())soyle('Müşteri dolu bir bardak istedi. Biraz daha dökebilir ya da böyle sunabilirsin.');
+        // 5 eski sürümde bitmiş bardaktır; 6 yarım bardaktır.
+        ilerleme=yarim?5:6;kaydet(ilerleme);
+        akim.remove();isli=false;ciz();
+        if(yarim){miktar?.(3);ses(efekt.tink);sonra(700,tamam);}
+        else{isaret.planla();if(sesli())soyle('Müşteri dolu bir bardak istedi. Biraz daha dökebilir ya da böyle sunabilirsin.');}
       });
     });
-    if(yarim){
-      const sun=dugme('Yarım bardağı tepsiye koy','ps-yarim-sun',meyveResmi('yarim-bardak'),ikon('ileri'));
-      aktive(sun,()=>{miktar?.(2);tamam();});masa.append(sun);
-    }
+    aktive(bardak,()=>{
+      if(ilerleme!==6){doldurmayaGit();return;}
+      isli=true;surahi.style.visibility='hidden';miktar?.(2);ses(efekt.tink);sonra(500,tamam);
+    });
   }
+  /** Bekleyen çocuğa tek hedefi gösterir. */
+  const isaret=hareketRehberi(sahne,()=>{
+    const q=(x:string)=>{const e=masa.querySelector(x);return e?[merkez(e)]:[];};
+    if(ilerleme===0)return [...q('.ps-meyve-sec[data-meyve="'+istenen+'"]'),...q('.ps-sikacak')];
+    if(ilerleme<4)return q('.ps-cevir');
+    return ilerleme===5?[]:[...q('.ps-surahi'),...q('.ps-bardak')];
+  },()=>!isli&&!kapandi,konus);
   function ciz(){
     if(kapandi)return;masa.replaceChildren();sahne.dataset.icecek=String(ilerleme);
     if(ilerleme===0)hazirla();else if(ilerleme<4)sik();else if(ilerleme!==5)dok();else masa.append(meyveResmi('dolu','ps-son'));
-    const fis=dugme(replikler[istenen][0],'ps-istek-fisi',resim(nesneAdi(istenen,'yarim')),ikon('ileri'),resim(nesneAdi(istenen,'dolu')));
+    const fis=dugme(replikler[istenen][0],'ps-istek-fisi',...(siparis?.misafir?[misafirResmi(siparis.misafir,'istek')]:[]),resim(nesneAdi(istenen,'dolu')));
     fis.dataset.istenen=istenen;aktive(fis,()=>{if(sesli())soyle(replikler[istenen][0]);});masa.append(fis);
     sahne.dataset.meyve=meyve;
   }
   ciz();
-  if(ilerleme===5)sonra(80,tamam);else konus();
-  return ()=>{kapandi=true;tezgahiSustur();saatler.forEach(clearTimeout);saatler.clear();sahne.remove();};
+  if(ilerleme===5)sonra(80,tamam);else{konus();isaret.planla();}
+  return ()=>{kapandi=true;isaret.kapat();tezgahiSustur();saatler.forEach(clearTimeout);saatler.clear();sahne.remove();};
 }

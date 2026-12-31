@@ -55,7 +55,7 @@ export const kapiKur: AdimKurucu<'kapi'> = (b, a) => {
     if (!(await y.dur(350)) || !(await cal())) return;
     if (!(await y.soyle('en/g-who-is-it', `en/w-${soru.hedef.id}`))) return;
     kilit = false;
-    ipucuKur(() => (yanlis >= 2 ? kartlar.querySelector(`[data-kelime="${soru.hedef.id}"]`) : null), 5000);
+    ipucuKur(() => kartlar.querySelector(`[data-kelime="${soru.hedef.id}"]`), 5000, () => { yanlis ||= 1; });
   }
 
   async function sec(w: Kelime, d: HTMLButtonElement) {

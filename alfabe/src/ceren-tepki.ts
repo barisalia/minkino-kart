@@ -17,10 +17,21 @@ const kare = (ad: string) => kareler['../../assets/alfabe/ceren-tepki/' + ad + '
 export const gozKirpmaHazir = (var_: (ad: string) => boolean) => GOZ_KARELERI.every(var_);
 const gozVar = () => gozKirpmaHazir((ad) => !!kare(ad));
 
+/**
+ * Açılış: Ceren'in gizli duran on iki karesi (1,5 MB) ilk ekranın çizimlerinin önüne geçmesin. Sayfa açılana kadar tembel dururlar;
+ * main.ts perde açılırken `gizliPozlariGetir` der, hepsi o an iner. Sonradan kurulan Ceren'lerde bekleme yoktur.
+ */
+let acilista = true;
+export const gizliPoz = () => 'hidden fetchpriority="low"' + (acilista ? ' loading="lazy"' : '');
+export function gizliPozlariGetir() {
+  acilista = false;
+  document.querySelectorAll<HTMLImageElement>('.alf-ceren img[loading="lazy"]').forEach((r) => { r.loading = 'eager'; });
+}
+
 /** cerenYuzu'nun içine eklenen katmanlar (kare yoksa boş). */
 export function cerenEkKatmani(): string {
-  const goz = gozVar() ? GOZ_KARELERI.map((ad) => '<img class="alf-ceren-goz" data-goz="' + ad + '" src="' + kare(ad) + '" alt="" draggable="false" hidden>').join('') : '';
-  const pozlar = [...TEPKI_POZLARI, ...A2_POZLARI].filter((ad) => kare(ad)).map((ad) => '<img class="alf-ceren-tepki" data-tepki="' + ad + '" src="' + kare(ad) + '" alt="" draggable="false" hidden>').join('');
+  const goz = gozVar() ? GOZ_KARELERI.map((ad) => '<img class="alf-ceren-goz" data-goz="' + ad + '" src="' + kare(ad) + '" alt="" draggable="false" ' + gizliPoz() + '>').join('') : '';
+  const pozlar = [...TEPKI_POZLARI, ...A2_POZLARI].filter((ad) => kare(ad)).map((ad) => '<img class="alf-ceren-tepki" data-tepki="' + ad + '" src="' + kare(ad) + '" alt="" draggable="false" ' + gizliPoz() + '>').join('');
   return goz || pozlar ? '<span class="alf-ceren-ek" aria-hidden="true">' + goz + pozlar + '</span>' : '';
 }
 
@@ -42,7 +53,7 @@ function kirp() {
   for (const c of document.querySelectorAll<HTMLElement>('.alf-ceren')) {
     if (c.classList.contains('alf-tepkide')) continue;
     const [yari, kapali] = GOZ_KARELERI.map((ad) => c.querySelector<HTMLImageElement>('.alf-ceren-goz[data-goz="' + ad + '"]'));
-    if (!yari || !kapali) continue;
+    if (!yari?.complete || !kapali?.complete) continue;
     const goster = (y: boolean, k: boolean) => { yari.hidden = !y; kapali.hidden = !k; };
     goster(true, false);
     setTimeout(() => goster(false, true), 60);
@@ -66,6 +77,12 @@ export function cerenTepkisi(c: HTMLElement | undefined, ad: Tepki, sure = 1000)
   if (!c || azHareket()) return;
   const poz = c.querySelector<HTMLImageElement>('.alf-ceren-tepki[data-tepki="' + ad + '"]');
   if (!poz) return;
+  // Poz daha inmediyse inince gösterilir; geç kaldıysa hiç gösterilmez, Ceren'in yeri boş kalmaz.
+  if (!poz.complete) {
+    const istendi = performance.now();
+    poz.addEventListener('load', () => { if (performance.now() - istendi < 700) cerenTepkisi(c, ad, sure); }, { once: true });
+    return;
+  }
   stilKoy();
   clearTimeout(zamanlar.get(c));
   c.querySelectorAll<HTMLImageElement>('.alf-ceren-tepki').forEach((p) => { p.hidden = p !== poz; });

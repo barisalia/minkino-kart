@@ -2,6 +2,7 @@
  * Çizilecek resimler: tuvalin 0..1 kare koordinatında basit çizgi şablonları.
  * Her çizgi bir "parçaya" aittir (kuyruk, kanat…). Parçalar hem eksik parça bulmada hem de canlanmada kullanılır.
  */
+import { cevir } from '../../src/dil/tercih';
 import canlan from '../../content/canlan.json';
 
 export type Nokta = [number, number];
@@ -85,7 +86,8 @@ function bulutSekli(): Nokta[] {
   ];
 }
 
-const ad = (id: string) => (canlan.resimler as Record<string, string>)[id] ?? id;
+// Buradaki Bulut bir çizim nesnesi. Aynı adı taşıyan karakterin adı korunur.
+const ad = (id: string) => id === 'bulut' ? cevir(canlan.resimler.bulut, 'Cloud') : (canlan.resimler as Record<string, string>)[id] ?? id;
 
 export const RESIMLER: Resim[] = [
   {
@@ -161,7 +163,7 @@ export const RESIMLER: Resim[] = [
     ],
     canlan: { tepki: 'zipla',
       tum: [{ tip: 'olcek', pivot: [0.5, 0.86], x: 1.05, y: 0.94, hiz: 1.1 }, { tip: 'don', pivot: [0.5, 0.86], aci: 4, hiz: 0.55 }],
-      parca: { cati: [{ tip: 'don', pivot: [0.2, 0.49], aci: -7, hiz: 0.55, faz: 0.2 }] },
+      parca: { cati: [{ tip: 'don', pivot: [0.5, 0.49], aci: -2.5, hiz: 0.55, faz: 0.2 }] },
     },
   },
   {
@@ -197,7 +199,7 @@ export const RESIMLER: Resim[] = [
       { parca: 'govde', n: Array.from({ length: 33 }, (_, i): Nokta => [0.12 + (i / 32) * 0.62, 0.58 + 0.1 * Math.sin((i / 32) * Math.PI * 3)]) },
       { parca: 'bas', n: daire(0.8, 0.56, 0.065), kapali: true },
     ],
-    canlan: { tepki: 'salla', tum: [{ tip: 'dalga', genlik: 0.035, boy: 0.33, hiz: 0.9, eksen: 'x' }], yol: 'suzul' },
+    canlan: { tepki: 'salla', tum: [{ tip: 'dalga', genlik: 0.035, boy: 0.33, hiz: 0.9, eksen: 'x' }], zemin: 0.86 },
   },
   {
     id: 'kardan', ad: ad('kardan'), zorluk: 2, renk: '#3E9DF2', sahne: 'kar',
@@ -293,8 +295,8 @@ export const RESIMLER: Resim[] = [
     canlan: { tepki: 'zipla',
       tum: [{ tip: 'don', pivot: [0.5, 0.8], aci: 6, hiz: 0.6 }],
       parca: {
-        sol_kulak: [{ tip: 'don', pivot: [0.36, 0.38], aci: -10, hiz: 1.3 }],
-        sag_kulak: [{ tip: 'don', pivot: [0.64, 0.38], aci: 10, hiz: 1.3, faz: 0.3 }],
+        sol_kulak: [{ tip: 'don', pivot: [0.36, 0.38], aci: -6, hiz: 1.3 }],
+        sag_kulak: [{ tip: 'don', pivot: [0.64, 0.38], aci: 6, hiz: 1.3, faz: 0.3 }],
         biyik: [{ tip: 'olcek', pivot: [0.5, 0.66], x: 1.1, y: 1, hiz: 2.2 }],
       },
     },
@@ -408,10 +410,10 @@ export const RESIMLER: Resim[] = [
   {
     id: 'ordek', ad: ad('ordek'), zorluk: 2, renk: '#FF8A2B', sahne: 'okyanus',
     cizgiler: [
-      { parca: 'govde', n: daire(0.47, 0.63, 0.23, 0.13), kapali: true },
-      { parca: 'bas', n: daire(0.66, 0.4, 0.1), kapali: true },
-      { parca: 'gaga', n: [[0.745, 0.36], [0.91, 0.415], [0.745, 0.47], [0.745, 0.36]], kapali: true },
-      { parca: 'kanat', n: daire(0.44, 0.61, 0.1, 0.055, 20), kapali: true },
+      { parca: 'govde', n: daire(0.42, 0.63, 0.23, 0.13), kapali: true },
+      { parca: 'bas', n: daire(0.57, 0.43, 0.1), kapali: true },
+      { parca: 'gaga', n: [[0.655, 0.39], [0.82, 0.445], [0.655, 0.5], [0.655, 0.39]], kapali: true },
+      { parca: 'kanat', n: daire(0.39, 0.61, 0.1, 0.055, 20), kapali: true },
     ],
     kucukParcalar: ['gaga'],
     canlan: {
@@ -419,9 +421,9 @@ export const RESIMLER: Resim[] = [
       yol: 'yuz',
       zemin: 0.8,
       parca: {
-        bas: [{ tip: 'don', pivot: [0.64, 0.5], aci: 8, hiz: 0.8 }],
-        gaga: [{ tip: 'don', pivot: [0.64, 0.5], aci: 8, hiz: 0.8 }],
-        kanat: [{ tip: 'olcek', pivot: [0.36, 0.61], x: 1.08, y: 1.2, hiz: 1.6 }],
+        bas: [{ tip: 'don', pivot: [0.55, 0.53], aci: 8, hiz: 0.8 }],
+        gaga: [{ tip: 'don', pivot: [0.55, 0.53], aci: 8, hiz: 0.8 }],
+        kanat: [{ tip: 'olcek', pivot: [0.31, 0.61], x: 1.08, y: 1.2, hiz: 1.6 }],
       },
     },
   },

@@ -1,7 +1,8 @@
 import {efekt,sesiAc} from '../../src/audio/ses';
 import {simge} from './cizim';
+import {okul,okulUrl} from './okul-cizim';
 import {kopruDuragi,tamamla,type KresKaydi} from './kres-kaydi';
-import {otomobil} from './kres-oyuncaklari';
+import {otomobil,tekerY} from './kres-oyuncaklari';
 import './oyuncak-yolu.css';
 
 const tamYol=1000;
@@ -14,55 +15,32 @@ export function yolaCik(k:KresKaydi){
   k.surusKonumu=0;k.kopruIndi=false;k.arabaSuruldu=false;
 }
 
-function agac(x:number,y:number,olcek:number){
-  return '<g transform="translate('+x+' '+y+') scale('+olcek+')"><path fill="#ce9459" d="M-6 0v-36h12V0Z"/><path fill="#88bb79" d="M-3-28c-19 7-30-8-22-21 0-14 11-25 25-22 12-3 23 6 23 19 11 14 0 29-15 25Z"/><path d="M0-24v-16l8-7" fill="none"/></g>';
-}
-function manzara(w:number,bas:number,son:number,garajX:number,garajEn:number){
-  const g=garajEn/210;
-  return '<svg class="yol-manzara" aria-hidden="true" viewBox="0 0 '+w+' 400"><g stroke="#292523" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">'+
-    // Oyuncak masasına oturan ahşap tabanın üst ve ön yüzleri.
-    '<rect x="7" y="240" width="'+(w-14)+'" height="126" rx="25" fill="#d49657"/>'+
-    '<rect x="7" y="228" width="'+(w-14)+'" height="120" rx="24" fill="#a9cd87"/>'+
-    '<path fill="#75cad8" d="M'+(bas+20)+' 228h'+(son-bas-20)+'q-28 28-3 51t-11 69H'+(bas-5)+'q31-32 7-61t18-59Z"/>'+
-    '<path d="M'+(bas+42)+' 317q13 5 28 0m23-6q12 4 24 0" stroke="#458eaa" fill="none"/>'+
-    agac(w*.16,238,.92)+agac(w*.24,232,.58)+
-    '<g transform="translate('+(garajX-garajEn*.5)+' '+(285-154*g)+') scale('+g+')">'+
-    '<path fill="#f9cc89" d="M11 151V48l93-36 94 36v103Z"/>'+
-    '<path fill="#5d7677" d="M28 151V69q0-8 8-8h137q8 0 8 8v82Z"/>'+
-    '<path fill="#f3bd76" d="M25 65V54h160v11Z"/>'+
-    '<path fill="#79bcab" d="M3 49 98 8q6-3 12 0l96 38-4 13-98-38-96 41Z"/>'+
-    '<circle cx="105" cy="43" r="6" fill="#fff0b3"/></g>'+
-    '<path fill="#f6cf87" d="M33 285H'+bas+'v13H33q-9 0-9-6t9-7ZM'+son+' 285H'+(w-31)+'q7 0 7 7t-7 6H'+son+'Z"/>'+
-    '<path fill="#c08d61" d="M'+(bas-16)+' 298h15v24h-15zm'+(son-bas+17)+' 0h15v24h-15Z"/>'+
-    '<g class="yol-kopru" transform="translate('+bas+' 285)"><g class="yol-kanat">'+
-    '<path d="M0 0h'+(son-bas)+'v13H0Z" fill="#eda868"/>'+
-    Array.from({length:5},(_,i)=>'<path d="M'+Math.round((son-bas)*(i+1)/6)+' 1v7" stroke="#a56841"/>').join('')+
-    '</g><circle r="6" fill="#ffda82"/></g></g></svg>';
-}
-
-const kolResmi='<svg viewBox="0 0 70 76" aria-hidden="true" fill="none" stroke="#292523" stroke-width="2.3" stroke-linejoin="round">'+
-  '<path fill="#db9c68" d="M6 60h56l4 9H4Z"/><path d="M11 61V33q0-9 9-9h7q10 0 10 12v25Z" fill="#62b8ac"/>'+
-  '<g class="yol-mandali"><path d="m20 43 24-27 5 5-23 28Z" fill="#f7bd5e"/><circle cx="48" cy="17" r="9" fill="#ffcf55"/></g>'+
-  '<circle cx="23" cy="45" r="5" fill="#fce7a7"/></svg>';
+// Tahta 2000 birim enindedir; yol yüzü yukarıdan 485'te, köprünün milinin ortası (834,485)'te durur.
+const w=2000,h=720,ust=300,yolY=485,arabaEn=340,bas=168,kopruMili=834;
+const kat=(ad:string,x:number,y:number,en:number,boy:number,sinif='',ek='')=>
+  '<img alt="" draggable="false" class="yol-kat '+sinif+'" src="'+okulUrl(ad)+'" style="left:'+x/w*100+'%;top:'+y/h*100+'%;width:'+en/w*100+'%;height:'+boy/h*100+'%;'+ek+'">';
+const garaj=[1343,-272+ust,600,480] as const;
+const arkaplan=kat('yol-tabla',0,ust,w,420)+kat('agac-1',130,ust-195,234,324)+kat('agac-2',395,ust-120,169,234)+kat('yol-cicek',1500,ust+215,180,117)+
+  kat('garaj-arka',...garaj)+kat('kopru',kopruMili-23*.756,yolY-71*.756,484,121,'yol-kanat');
+const onplan=kat('garaj-on',...garaj,'yol-on');
+const kolResmi=okul('kopru-kol','yol-kol-kat')+okul('kopru-kol-sap','yol-kol-kat yol-mandali');
 
 export function oyuncakYolunuAc(alan:HTMLElement,k:KresKaydi,kaydet:()=>void,soyle:(id:string)=>void,rafa:()=>void){
   const dik=matchMedia('(max-aspect-ratio:1/1)').matches;
-  const w=dik?640:960,arabaEn=dik?145:164,bas=arabaEn*.57,son=w-arabaEn*.72;
-  const mesafe=son-bas,kopruBas=bas+mesafe*kopruDuragi/tamYol+arabaEn*.48,kopruSon=w*.665;
+  const son=1643,mesafe=son-bas;
   const masa=document.createElement('section');masa.className='oyuncak-yolu';masa.setAttribute('aria-label','Oyuncak köprüsü ve garaj');alan.append(masa);
   const cerceve=document.createElement('div');cerceve.className='yol-kadraj';masa.append(cerceve);
-  const gorunen=dik?435:w;
-  cerceve.style.aspectRatio=gorunen+' / 400';
-  const tabla=document.createElement('div');tabla.className='yol-tabla';tabla.style.width=w/gorunen*100+'%';tabla.style.aspectRatio=w+' / 400';cerceve.append(tabla);
-  tabla.innerHTML=manzara(w,kopruBas,kopruSon,son,arabaEn*1.23);
+  const gorunen=dik?1010:w;
+  cerceve.style.aspectRatio=gorunen+' / '+h;
+  const tabla=document.createElement('div');tabla.className='yol-tabla';tabla.style.width=w/gorunen*100+'%';tabla.style.aspectRatio=w+' / '+h;cerceve.append(tabla);
+  tabla.innerHTML=arkaplan+onplan;
   function tus(yer:HTMLElement,id:string,ad:string,art:string){
     const b=document.createElement('button');b.type='button';b.dataset.kres=id;b.setAttribute('aria-label',ad);b.innerHTML=art;yer.append(b);return b;
   }
   const araba=tus(tabla,'sur','Arabayı yolda sür',otomobil(undefined,false,k.arabaRengi));araba.className='yol-arabasi';
-  araba.style.width=(arabaEn/w*100)+'%';araba.style.top=((285-101*arabaEn/190)/4)+'%';
+  araba.style.width=(arabaEn/w*100)+'%';araba.style.top=((yolY-103*arabaEn/190)/h*100)+'%';
   const tekerler=araba.querySelectorAll<SVGGElement>('.oto-teker');
   const kol=tus(tabla,'kopru-kolu','Sarı kolu aşağı indir',kolResmi);kol.className='yol-kolu';
-  kol.style.left=(kopruBas/w*100-8)+'%';kol.style.bottom='11%';
   const tekrar=tus(masa,'yeni-tur','Arabayı yeniden sür',simge('yenile'));tekrar.className='yol-tekrar';
   const park=tus(masa,'park','Arabayı oyun odasının rafına park et',simge('tamam'));park.className='yol-park';
   let kare=0,gecis=0,hazir=k.kopruIndi,calisiyor=true,ardindanSur=false,bekleyenKonum:number|undefined;
@@ -77,9 +55,10 @@ export function oyuncakYolunuAc(alan:HTMLElement,k:KresKaydi,kaydet:()=>void,soy
     tabla.style.transform='translateX('+(-kadraj/w*100)+'%)';
     araba.style.left=((bas+yol-arabaEn/2)/w*100)+'%';
     const aci=yol/(18*arabaEn/190)*180/Math.PI;
-    tekerler.forEach(g=>g.setAttribute('transform','rotate('+aci+' '+g.dataset.mil+' 83)'));
+    tekerler.forEach(g=>g.setAttribute('transform','rotate('+aci+' '+g.dataset.mil+' '+tekerY+')'));
     tabla.classList.toggle('kopru-indi',k.kopruIndi);
     tabla.classList.toggle('kol-bekliyor',!k.kopruIndi&&k.surusKonumu===kopruDuragi);
+    tabla.classList.toggle('araba-garajda',k.arabaSuruldu);
     tekrar.hidden=park.hidden=!k.arabaSuruldu;
     kol.disabled=k.kopruIndi;
   }

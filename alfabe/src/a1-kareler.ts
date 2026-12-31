@@ -16,7 +16,7 @@ export const sozcukKareleri = (kaynak: string) => hepsiVarsa([kaynak + '-1', kay
 export const kaynakAdi = (kartId: string) => kartId.replace(/^havuz-/, '');
 
 /** Keşfet efektleri: dalga (harf sesi), yildiz (doğru), pof (yanlış). */
-export const EFEKTLER = { dalga: ['dalga-0', 'dalga-1', 'dalga-2'], yildiz: ['yildiz-0', 'yildiz-1', 'yildiz-2'], pof: ['pof-0', 'pof-1'] } as const;
+export const EFEKTLER = { dalga: ['dalga-0', 'dalga-1'], yildiz: ['yildiz-0', 'yildiz-1', 'yildiz-2'], pof: ['pof-0', 'pof-1'] } as const;
 export const efektKareleri = (ad: keyof typeof EFEKTLER) => hepsiVarsa(EFEKTLER[ad], (a) => al('kesfet-efekt', a));
 /** Keşfet harf tuşları (dokuz parça): dördü de varsa. */
 export const tusKareleri = () => hepsiVarsa(['tus', 'tus-basili', 'tus-bulundu', 'tus-ipucu'], (a) => al('kesfet-efekt', a));

@@ -13,22 +13,28 @@ import { h, TEST_MODU } from '../../../src/ui/dom';
 import type { Kelime } from '../icerik';
 import type { Adim } from '../plan';
 import { cikartmaResmi, dugme, hareket, ipucuKur, kelimeBandi, kelimeResmi, kutla, salla, ucur, ziplat } from '../kit';
-import { tik } from '../ses';
-import { sahneResmi } from '../varlik';
+import { konusmaDuyulur, tik } from '../ses';
+import { ortakDugme, sahneResmi } from '../varlik';
 import { oyunDuzeni, yasam, type AdimKurucu } from './ortak';
 import { yer } from './resim';
 
 export const fenerKur: AdimKurucu<'fener'> = (b, a) => {
   const y = yasam();
-  let sahneNo = 0, no = 0, yanlis = 0, kilit = true;
+  let sahneNo = 0, no = 0, yanlis = 0, kilit = true, resimli = false;
   const soru = () => a.sahneler[sahneNo]?.sorular[no];
-  const tekrarSoz = () => { const w = soru(); if (!kilit && w) void y.soyle(`en/q-${w.id}`); };
+  const tekrarSoz = () => {
+    const w = soru();
+    if (kilit || !w) return;
+    y.yeniAkis();
+    etiket.classList.remove('ing-gorunur');
+    void soruyuHatirlat();
+  };
   const { masa } = oyunDuzeni(b.alan, 'ing-resim-oyunu ing-fener-oyunu', tekrarSoz);
   const sahne = h('div.ing-sahne.ing-fener-sahne');
   const gece = h('div.ing-fener-gece', { 'aria-hidden': 'true' });
   const etiket = h('div.ing-sahne-etiket');
   // fener kavanozu: bulunan her şeyin küçük resmi buraya uçar (bütün oyunun soruları)
-  const kavanoz = h('div.ing-fener-kavanoz', { 'aria-hidden': 'true' });
+  const kavanoz = h('div.ing-fener-kavanoz', { 'aria-label': 'Bulunan kelimeler' });
   const yuvalar: HTMLElement[] = [];
   for (const x of a.sahneler) for (const w of x.sorular) {
     const yuva = h('span.ing-fener-yuva', { 'data-kelime': w.id });
@@ -38,6 +44,32 @@ export const fenerKur: AdimKurucu<'fener'> = (b, a) => {
   masa.append(sahne, kavanoz);
   let nesneler = new Map<string, { d: HTMLElement; resimEl: HTMLElement; w: Kelime }>();
   let bulunanSayisi = 0;
+
+  function ipucuResmi(w: Kelime) {
+    resimli = true;
+    const yuva = yuvalar[bulunanSayisi];
+    const dug = yuva.querySelector('button');
+    if (dug) dug.replaceChildren(cikartmaResmi(w, 'ing-mini-cikartma'));
+    yuva.classList.add('ing-fener-resimli');
+  }
+
+  async function buldugunuDinle(w: Kelime, kart: HTMLElement) {
+    if (kilit || !soru()) return;
+    const guncel = y.yeniAkis();
+    ipucuKur(undefined);
+    etiketGoster(w);
+    void ziplat(kart, w);
+    if (!(await y.soyle(`en/w-${w.id}-yavas`)) || !guncel()) return;
+    etiket.classList.remove('ing-gorunur');
+    await soruyuHatirlat();
+  }
+
+  async function soruyuHatirlat() {
+    const w = soru();
+    if (!w || kilit) return;
+    ipucuKur(() => nesneler.get(w.id)?.resimEl, b.yas === '2-3' ? 6000 : 8000, () => { resimli = true; });
+    await y.soyle(`en/q-${w.id}`);
+  }
 
   /** Fener ışığı: sahnenin yüzdesi olarak konum; yarıçap sahne genişliğine göre (küçüklerde daha geniş) */
   const genislik = b.yas === '2-3' ? 0.25 : b.yas === '4' ? 0.21 : 0.18;
@@ -51,8 +83,33 @@ export const fenerKur: AdimKurucu<'fener'> = (b, a) => {
     if (!r.width) return;
     isik(((e.clientX - r.left) / r.width) * 100, ((e.clientY - r.top) / r.height) * 100);
   };
-  sahne.addEventListener('pointermove', isikOlay);
-  sahne.addEventListener('pointerdown', isikOlay);
+  let arama: { id: number; x: number; y: number; hedef?: string; gezdi: boolean } | undefined;
+  let tikYut = false;
+  sahne.addEventListener('pointerdown', e => {
+    if (!e.isPrimary || e.button !== 0) return;
+    tikYut = false;
+    arama = { id:e.pointerId, x:e.clientX, y:e.clientY, hedef:kilit ? undefined : soru()?.id, gezdi:false };
+    isikOlay(e);
+  });
+  sahne.addEventListener('pointermove', e => {
+    if (!e.isPrimary) return;
+    isikOlay(e);
+    if (arama?.id === e.pointerId && Math.hypot(e.clientX-arama.x, e.clientY-arama.y) > 12) arama.gezdi = true;
+  });
+  sahne.addEventListener('pointerup', e => {
+    if (arama?.id !== e.pointerId) return;
+    const iz = arama; arama = undefined;
+    if (!iz.gezdi) return;
+    tikYut = true;
+    if (kilit || iz.hedef !== soru()?.id) return;
+    const secilen = document.elementFromPoint(e.clientX,e.clientY)?.closest<HTMLElement>('button.ing-nesne');
+    const n = secilen && sahne.contains(secilen) && nesneler.get(secilen.dataset.kelime ?? '');
+    if (n) void dokun(n.w);
+  });
+  sahne.addEventListener('pointercancel', e => { if (arama?.id === e.pointerId) arama = undefined; });
+  sahne.addEventListener('click', e => {
+    if (tikYut && e.detail !== 0) { tikYut = false; e.stopImmediatePropagation(); }
+  }, true);
   const boyut = new ResizeObserver(yaricapAyarla);
   boyut.observe(sahne);
   y.kapaninca(() => boyut.disconnect());
@@ -82,6 +139,7 @@ export const fenerKur: AdimKurucu<'fener'> = (b, a) => {
       const resimEl = kelimeResmi(w);
       const d = dugme('ing-nesne', w.tr, () => void dokun(w), resimEl, h('span.ing-nesne-hit'));
       d.dataset.kelime = w.id;
+      d.addEventListener('focus', () => { if (d.matches(':focus-visible')) isigiGotur(d); });
       d.style.cssText = `left:${sol}%;bottom:${alt}%;width:${gen}%;z-index:${100 - Math.round(alt)}`;
       d.style.setProperty('--n', String(i));
       sahne.append(d);
@@ -96,6 +154,7 @@ export const fenerKur: AdimKurucu<'fener'> = (b, a) => {
     const hedef = soru();
     const n = nesneler.get(w.id);
     if (!hedef || !n) return;
+    y.yeniAkis();
     if (w.id !== hedef.id) {
       if (yanlis === 0) b.hata();
       yanlis++;
@@ -116,7 +175,7 @@ export const fenerKur: AdimKurucu<'fener'> = (b, a) => {
     }
     kilit = true;
     ipucuKur(undefined);
-    b.cevap(hedef.id, yanlis === 0);
+    if (yanlis || !resimli) b.cevap(hedef.id, yanlis === 0);
     n.d.classList.remove('ing-fener-ipucu');
     n.d.classList.add('ing-fener-bulundu');
     isigiGotur(n.d);
@@ -131,7 +190,10 @@ export const fenerKur: AdimKurucu<'fener'> = (b, a) => {
       if (!yuva || !(await y.dur(650))) return;
       await ucur(n.resimEl, yuva, { kucul: 0.2 });
       if (!y.acik) return;
-      yuva.replaceChildren(cikartmaResmi(w, 'ing-mini-cikartma'));
+      const kart = dugme('ing-fener-bulunan', `${w.en}, yavaş dinle`, () => void buldugunuDinle(w, kart),
+        cikartmaResmi(w, 'ing-mini-cikartma'));
+      yuva.replaceChildren(kart);
+      yuva.classList.remove('ing-fener-sirada', 'ing-fener-resimli');
       yuva.classList.add('ing-dolu');
       tik.yapis();
     })();
@@ -165,14 +227,24 @@ export const fenerKur: AdimKurucu<'fener'> = (b, a) => {
   }
 
   async function sor() {
-    yanlis = 0; kilit = true;
+    yanlis = 0; kilit = true; resimli = false;
     const w = soru();
     if (!w) return;
+    const yuva = yuvalar[bulunanSayisi];
+    yuva.classList.add('ing-fener-sirada');
+    const ipucu = dugme('ing-fener-aranan', 'Aranan resmi göster ve yavaş dinle', () => {
+      if (kilit) return;
+      y.yeniAkis();
+      etiket.classList.remove('ing-gorunur');
+      ipucuResmi(w);
+      void y.soyle('en/w-' + w.id + '-yavas');
+    }, h('img.ing-fener-soru', { src: ortakDugme('ipucu'), alt: '', draggable: 'false' }));
+    yuva.replaceChildren(ipucu);
+    if (!konusmaDuyulur()) ipucuResmi(w);
     if (TEST_MODU) sahne.dataset.hedef = w.id;
-    if (!(await y.soyle(`en/q-${w.id}`))) return;
     kilit = false;
     // ipucu eli aranan nesneyi gösterir (kolay olsun: kimse karanlıkta kaybolmasın)
-    ipucuKur(() => nesneler.get(w.id)?.resimEl, b.yas === '2-3' ? 6000 : 8000);
+    await soruyuHatirlat();
   }
 
   b.tekrarla(tekrarSoz);
@@ -189,7 +261,7 @@ export function fenerSesleri(a: Extract<Adim, { tip: 'fener' }>): string[] {
   const idler = new Set<string>(['tr/c-resim-bul', 'en/g-yes', 'en/g-wow']);
   for (const x of a.sahneler) {
     for (const w of x.kelimeler) idler.add(`en/w-${w.id}`);
-    for (const w of x.sorular) { idler.add(`en/q-${w.id}`); idler.add(`en/c-${w.id}`); }
+    for (const w of x.sorular) { idler.add(`en/q-${w.id}`); idler.add(`en/c-${w.id}`); idler.add(`en/w-${w.id}-yavas`); }
   }
   return [...idler];
 }

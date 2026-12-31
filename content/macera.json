@@ -2,13 +2,14 @@
   "aciklama": "Sesli Maceralar: hikâyeli, sesle oynanan bölümler. Cümleler Mino'nun sesiyle (seslendirme) okunur. 'ada' altındakiler Ada'nın sesi (aynı ses, ince ton). Kısa tutun.",
   "baslik": "Sesli Maceralar",
   "bolumler": {
-    "dogumgunu": "Ada'nın Doğum Günü"
+    "dogumgunu": "Mila'nın Doğum Günü"
   },
   "dogumgunu": {
     "merhaba": "Merhaba! Bugün arkadaşımız Ada'nın doğum günü!",
     "arkadaslar": "Arkadaşları da geldi: Can, Elif, Deniz ve Zeynep!",
     "surpriz_plan": "Ada birazdan gelecek. Ona sürpriz bir parti hazırlayalım!",
     "balon_giris": "Önce balonları şişirelim. Balona üfle!",
+    "balon_giris_dokun": "Önce balonları şişirelim.",
     "balon_cizgi": "Yeşile gelince dur, fazla şişirme!",
     "balon_patladi": "Pat! Çok şişti. Bir daha!",
     "balon_asildi": [
@@ -27,6 +28,7 @@
     "sarki_sen": "Şimdi sen söyle!",
     "sarki_bitti": "Ne güzel söyledin!",
     "mum_giris": "Ada dilek tutuyor. Şimdi mumları üfle!",
+    "mum_giris_dokun": "Ada dilek tutuyor.",
     "mum_bitti": "Hepsi söndü! Dileği gerçek olsun!",
     "kes_giris": "Pastayı keselim! Dilini şaklat: tık tık! Her tıkta bir dilim.",
     "kes_bitti": "Herkese bir dilim pasta!",

@@ -1,0 +1,42 @@
+/* Minik Doktor · vakaların hizalı yerleşimi (vaka-kit/yerlesim.ts). Kino ve şerit kendi animasyonlarında translate ve
+   transform kullandığı için kaydırma margin ile yapılır. */
+.vk-alta .vk-kino { margin-top: var(--alt-pay, 0px); }
+/* yakın plandaki Kino: alt pay varsa ona iner; yoksa (telefon) 80 px yukarıda, tezgâh çizgisinde yalnız baş gibi kalmasın (Klinik, telefon %100) */
+.vk-alta .vk-kino-yakin { margin-top: calc(var(--alt-pay, 0px) - max(0px, 80px - var(--alt-pay, 0px))); }
+.vk-alta .vk-serit { margin-left: var(--kirp, 0px); margin-top: calc(var(--alt-pay, 0px) - var(--serit-kaldir, 0px)); }
+/* üste yaslı vakada (Mino diş, iPad) çanta geri düğmesine değiyordu: alttaki pay kadar, en çok 44 px iner */
+.vk-alta .vk-canta { margin-top: min(44px, var(--alt-pay, 0px)); }
+.vk-alta .vk-t-alt { height: calc(var(--alt-pay, 0px) + 2px); }
+.vk-simge { pointer-events: none; }
+.vk-simge > img, .vk-alta .vk-dok-aleti > img { filter: drop-shadow(0 4px 0 rgba(40, 60, 70, .16)); }
+.vk-uzun-fon { pointer-events: none; }
+
+/* daraltılmış şeridin yuvarlak ucu (iskelet.ts seritDaralt): şeridin kendi kenar çizgisiyle aynı kalınlık ve renk */
+.vk-serit-uc { position: absolute; box-sizing: border-box; border-style: solid; border-color: #030503; pointer-events: none; }
+/* yuva boş kalmaz (yönetici, 25 Kasım; Dikenli Pati'de aletler baştan sona yuvasında): sırası gelmemiş ya da kullanılmış alet
+   yuvasında soluk ve dokunulmaz durur. Vakalar şerit düğmesini `hidden` ya da `us-kullanildi` ile işaretler. */
+.vk-alta .vk-dok-aleti[hidden], .vk-alta .vk-dok-aleti.us-kullanildi { display: block !important; opacity: .42; filter: saturate(.3) brightness(1.06); pointer-events: none; }
+/* Y3 ve Y4 şeridi yuvalarını kendisi doldurur (aynı yuvada iki alet sırayla: bez → bardak, çubuk → ayna): gizli düğme gerçekten gizli kalır,
+   soluk görünmez (yoksa çubuğun üstünde soluk ayna durur). Yukarıdaki soluk kural yalnız kit vakaları içindir. */
+.vk-alta .vk-dok-kendi .vk-dok-aleti[hidden] { display: none !important; }
+/* bir vakada aynı yuvayı sırayla paylaşan aletlerden sırası gelmemiş olan tamamen saklı (Y7: stetoskop → kaşık, çerçeve → torba) */
+.vk-alta .vk-dok-aleti.vk-dok-sakli { display: none !important; }
+/* kit genel kuralı (iskelet.ts → yuvaPaylasimi): aynı yuvayı paylaşan aletlerden yalnız biri görünür, öbürleri tamamen saklı */
+.vk-alta .vk-dok-aleti.vk-dok-paylas { display: none !important; }
+/* bütün aletler kullanılınca şerit aşağı çekilir (iskelet.ts → yuvaPaylasimi): son hâli yarım örtmez */
+.vk-dok { transition: translate .35s ease-out; }
+.vk-dok.vk-serit-bitti { translate: 0 calc(100% + 170px); transition: translate .5s ease-in; pointer-events: none; }
+/* 5+ "Hangi alet?" (dusunme.ts): soru açıkken seçenekler tam renkli ve dokunulur (soluk ve saklı kurallarını ezer); yanlış alet uçar */
+.vk-alta .vk-dok-aleti.vk-soru-secenek { display: block !important; opacity: 1 !important; filter: none !important; pointer-events: auto !important; }
+.vk-soru-ucan { position: absolute; pointer-events: none; z-index: 9; object-fit: contain; }
+/* masadaki şerit yalnız gösterir (dokunulmaz): sol kenardan %4 küçük, Kino'nun gösteren parmağı şeridin sağ ucuna binmesin (Klinik, telefon %100) */
+.vk-hub-serit { scale: .96; transform-origin: 0 50%; }
+.vk-duvar-esya, .vk-raf-esya { pointer-events: none; }
+.vk-duvar-esya { transform-origin: 50% 100%; scale: var(--duvar, 0); }
+.vk-hub-uzun { translate: 0 var(--hub-iner, 0px); }
+/* muayene odasının üst duvarı: 4:3 iPad'de çizilmiş uzun fon, daha geniş iPad'de sığan pencere ve saat (masa-fonu.ts) */
+.vk-sahne:not(.vk-tam-pay) .vk-hub-uzun, .vk-tam-pay .vk-hub-duvar { display: none; }
+/* iPad Air / Pro'da raf ekranın üst kenarında kalır, üstüne eşya sığmaz */
+@media (min-aspect-ratio: 7/5) { .vk-raf-esya { display: none; } }
+.vk-duvar-seridi { pointer-events: none; }
+.vk-duvar-seridi[hidden] { display: none; }

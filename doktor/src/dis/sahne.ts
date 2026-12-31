@@ -1,3 +1,6 @@
+import { tepsiyiKur } from '../vaka-kit/tepsi';
+import { masaFonuUzat } from '../vaka-kit/masa-fonu';
+import { tutmaKaldir } from '../vaka-kit/yerlesim';
 // Minik Doktor · "Mino'nun Kurabiyeli Dişleri": masa (yukarıdan) → çanta açılır → Mino'nun ağzına yakın plan: fener
 // ("Aaaa!"), macunu kıllara sürerek sıkma, ileri geri fırçalama, su verme, yanaklara dokunarak çalkalama → masada kutlama.
 // Çizimler Astra'dan (Paket Doktor-Y2, assets/doktor/dis/); biri eksikse ekranda hiçbir görüntü olmaz, yer tutucu yok.
@@ -6,7 +9,7 @@
 import '../vaka/vaka.css';
 import './dis.css';
 import { TEST_MODU } from '../../../src/ui/dom';
-import { IKON } from '../../../src/ui/ikonlar';
+import { GERI_DUGMESI, TEKRAR_DUGMESI } from '../vaka-kit/dugme';
 import { anaMenuyeDon } from '../../../src/uygulama';
 import { efekt, konus, sesleriYukle, sus } from '../ses';
 import { ZIPLAMA_KARELERI, golgeYap, kenarUzat, yildizEtkisi } from '../vaka/etki';
@@ -18,7 +21,6 @@ import {
   type AletAdi, type Asama, type BasPozu, type EfektAdi, type SozAdi,
 } from './veri';
 
-const TEKRAR_DUGMESI = new URL('../../../assets/hazirlik/dugmeler/tekrar.webp', import.meta.url).href;
 const disDosyalar = import.meta.glob<string>('../../../assets/doktor/dis/*.webp', { eager: true, query: '?url', import: 'default' });
 const ortakDosyalar = import.meta.glob<string>('../../../assets/doktor/vaka/*.webp', { eager: true, query: '?url', import: 'default' });
 const sorgu = new URLSearchParams(location.search);
@@ -71,8 +73,8 @@ export function baslat(kok: HTMLElement, yas: Yas, secenek: { bitince?: () => vo
   kok.replaceChildren();
   kok.dataset.oyun = 'dis';
   cevirUyarisi(kok);
-  const geri = el('button', 'vk-geri'); geri.type = 'button'; geri.setAttribute('aria-label', 'Geri'); geri.innerHTML = IKON.geri;
-  geri.addEventListener('click', () => anaMenuyeDon());
+  const geri = el('button', 'vk-geri'); geri.type = 'button'; geri.setAttribute('aria-label', 'Geri'); geri.innerHTML = GERI_DUGMESI;
+  geri.addEventListener('click', () => { if (kok.dataset.klinik !== 'vaka') anaMenuyeDon(); });
   kok.append(geri);
   const eksik = eksikCizimler();
   if (eksik.length) { kok.dataset.durum = 'eksik'; kok.dataset.eksik = String(eksik.length); console.info('Diş vakası: ' + eksik.length + ' çizim bekleniyor (Paket Doktor-Y2):', eksik.join(', ')); return; }
@@ -127,7 +129,6 @@ function kur(kok: HTMLElement, yas: Yas, secenek: { bitince?: () => void }, cozu
     return r;
   });
   const hubSerit = el('div', 'vk-katman vk-serit'); koy(hubSerit, HUB.serit);
-  hubSerit.append(resim(ORTAK.serit));
   // şeritte üç macun tüpü yatık durur (ağzı sağda), dördüncü yuvada yıldız
   const yatikTup = (ad: string, i: number) => { const r = resim(ad, 'vk-yuva-aleti ds-yatik'); const [x, y] = SERIT_YUVALARI[i]; ortala(r, { x, y }, 110, 220); return r; };
   DIS.macunlar.forEach((ad, i) => hubSerit.append(yatikTup(ad, i)));
@@ -137,8 +138,10 @@ function kur(kok: HTMLElement, yas: Yas, secenek: { bitince?: () => void }, cozu
   const agizDugmesi = el('button', 'vk-katman vk-kol-dugmesi'); agizDugmesi.type = 'button'; agizDugmesi.setAttribute('aria-label', 'Mino\'nun ağzı'); ortala(agizDugmesi, MASA.agiz, AGIZ_DUGMESI[0], AGIZ_DUGMESI[1]); agizDugmesi.hidden = true;
   const yagmurKati = el('div', 'vk-katman vk-yagmur');
   const hubYildizlari = yildizlar.havuz(yagmurKati, 40);
+  tepsiyiKur(hubSerit);
   hub.append(resim(ORTAK.hubFon, 'vk-fon'), minoY.kutu, canta, hubSerit, ...(kinoY ? [kinoY.kutu] : []), agizDugmesi, yagmurKati);
   kenarUzat(hub, [[cozulmus.get(ORTAK.hubFon), TAM]]);
+  masaFonuUzat(hub);
 
   // ——————————————————————————— yakın plan
   const yakin = el('div', 'vk-gorunum vk-yakin vk-altta');
@@ -221,7 +224,6 @@ function kur(kok: HTMLElement, yas: Yas, secenek: { bitince?: () => void }, cozu
   });
   // alet şeridi: fener ve üç macun tüpü; fırçalamadan sonra bardak gelir
   const dok = el('div', 'vk-katman vk-serit vk-dok'); koy(dok, AGIZ.serit);
-  dok.append(resim(ORTAK.serit));
   const yuvaya = (r: HTMLElement, i: number, g: number, y: number) => { const [x, yy] = SERIT_YUVALARI[i]; ortala(r, { x, y: yy }, g, y); };
   const dokDugmesi = (ad: string, etiket: string, i: number, g: number, y: number, sinif = '') => {
     const b = el('button', 'vk-dok-aleti ' + sinif); b.type = 'button'; b.setAttribute('aria-label', etiket);
@@ -233,6 +235,7 @@ function kur(kok: HTMLElement, yas: Yas, secenek: { bitince?: () => void }, cozu
   // tüpün dokunma kutusu çizimden geniş (küçük telefonda da en az 64 px); çizim içinde ortalanır
   const dokTupler = DIS.macunlar.map((ad, i) => dokDugmesi(ad, ['Naneli macun', 'Portakallı macun', 'Sade macun'][i], i + 1, TUP_DUGMESI[0], TUP_DUGMESI[1], 'ds-tup'));
   const dokBardak = dokDugmesi(DIS.bardakDolu, 'Su bardağı', 3, DOK_ALET_BOYU, DOK_ALET_BOYU); dokBardak.hidden = true;
+  tepsiyiKur(dok);
   const elKati = el('div', 'vk-katman vk-el');
   // eldeki aletler: baştan kurulu ve boyalı bekler
   interface Tutulan { alet: AletAdi; kaynak: HTMLElement; kutu: HTMLDivElement; g: number; y: number; tut: readonly [number, number]; uc: readonly [number, number]; kaldir: number; parmak: Nokta; id: number;
@@ -336,7 +339,7 @@ function kur(kok: HTMLElement, yas: Yas, secenek: { bitince?: () => void }, cozu
 
   // ——————————————————————————— elde tutulan alet
   let tutulan: Tutulan | null = null;
-  const ucNoktasi = (t: Tutulan, parmak = t.parmak): Nokta => ({ x: parmak.x - t.tut[0] * t.g + t.uc[0] * t.g, y: parmak.y - t.kaldir - t.tut[1] * t.y + t.uc[1] * t.y });
+  const ucNoktasi = (t: Tutulan, parmak = t.parmak): Nokta => ({ x: parmak.x - t.tut[0] * t.g + t.uc[0] * t.g, y: parmak.y - tutmaKaldir(S, t, t.kaldir) - t.tut[1] * t.y + t.uc[1] * t.y });
   /** aleti, ucu verilen noktaya gelecek biçimde çizer: elde bir parça büyük ve gittiği yöne hafifçe yatık; ikisi de ucun çevresinde */
   const ucaCiz = (t: Tutulan, uc: Nokta) => {
     const x = uc.x - t.uc[0] * t.g, y = uc.y - t.uc[1] * t.y, don = `rotate(${t.egim.toFixed(2)}deg) scale(${ELDE_OLCEK})`;

@@ -1,0 +1,6 @@
+/* Fredoka'nın dosyasında Ş, ş, Ğ, ğ, İ yok; bu harfler incecik bir sistem yazısıyla çıkıyordu.
+ * Yalnız o harfler, aynı yuvarlak hattaki Nunito'nun kalın hâlinden gelir. */
+@font-face{font-family:'Sef Turkce';font-style:normal;font-display:block;font-weight:200 1000;
+  src:url('../../assets/alfabe/yazi/Nunito.ttf') format('truetype');
+  unicode-range:U+011E-011F,U+0130,U+015E-015F}
+:root{font-family:'Fredoka','Sef Turkce',ui-rounded,system-ui,sans-serif;font-weight:850}

@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
-import { hataTopla } from './yardimci';
+import { basiliTut, hataTopla } from './yardimci';
 
 type Nokta = [number, number];
 
@@ -40,6 +40,9 @@ async function ciz(page: Page, id: string, o: { olcek?: number; kay?: Nokta; tit
   }
 }
 
+/** Windows tarayıcısı paylaşma penceresi açıp bekler; testte kart her zaman oyunun kendi penceresinde açılır. */
+const paylasmaYok = (p: Page) => p.addInitScript(() => Object.defineProperty(navigator, 'canShare', { value: () => false, configurable: true }));
+
 /** Sonuç sahnesinde (çizim koordinatında) bir noktaya dokun. */
 async function sahneyeDokun(page: Page, x: number, y: number) {
   const r = (await page.locator('.cc-sonuc .cc-canli').boundingBox())!;
@@ -48,19 +51,39 @@ async function sahneyeDokun(page: Page, x: number, y: number) {
 
 async function sihirliBoyaVeCanlandir(page: Page) {
   await expect(page.locator('.cc-boya-cubugu')).toBeVisible();
-  await page.getByRole('button', { name: 'Sihirli boya' }).click();
   await page.getByRole('button', { name: 'Canlandır' }).click();
   await expect(page.locator('.cc-sahne.canli')).toBeVisible();
 }
 
-/** Ebeveyn kapısını doğru cevapla geçer (test modunda toplam data-toplam'da). */
-async function kapiyiGec(page: Page) {
-  const soru = page.locator('.ebeveyn-kapisi .kapi-soru');
-  await expect(soru).toBeVisible();
-  for (const r of (await soru.getAttribute('data-toplam'))!) await page.locator('.ebeveyn-kapisi .tus', { hasText: new RegExp(`^${r}$`) }).click();
-  await page.getByRole('button', { name: 'tamam' }).click();
-  await expect(page.locator('.ebeveyn-kapisi')).toHaveCount(0);
-}
+test('Yıldız Rotası kendi çizdiğim roketi rengi ve çizgileriyle uçurur', async ({page}) => {
+  const hatalar = hataTopla(page);
+  await page.routeWebSocket(u => u.port === '5173' && u.searchParams.has('token'), () => {});
+  await page.goto('./canlan/?test=1&yas=5&ekran=ciz&resim=roket&mod=kopya');
+  await expect(page.locator('.cc-kagit .ms-tuval')).toBeVisible();
+  await ciz(page, 'roket', { titreme: .003, kay: [.01, .01] });
+  await page.getByRole('button', { name: 'Bitti' }).click();
+  await sihirliBoyaVeCanlandir(page);
+  const yol = '.cc-canli .cc-cizgi';
+  const n = await page.locator('.cc-sonuc ' + yol).count();
+  expect(n).toBeGreaterThan(3);
+  await page.locator('.yr-git').tap();
+  await expect(page.locator('.yr-benim ' + yol)).toHaveCount(n);
+  await expect(page.locator('.yr-benim .cc-boya-resim').first()).toBeAttached();
+  const ilk = await page.locator('.yr-roket').boundingBox();
+  await page.locator('.yr-yon[data-yon="2"]').tap();
+  await page.locator('.yr-firla').tap();
+  await expect(page.locator('.yr-ekran')).toHaveAttribute('data-adim', '1');
+  const son = await page.locator('.yr-roket').boundingBox();
+  expect(son!.x).toBeGreaterThan(ilk!.x);
+  await page.locator('.yr-ust .yr-yuvarlak').first().tap();
+  await page.locator('.yr-kart').tap();
+  await expect(page.locator('.yr-ekran')).toHaveAttribute('data-adim', '1');
+  await expect(page.locator('.yr-benim ' + yol)).toHaveCount(n);
+  expect(hatalar).toEqual([]);
+});
+
+/** "Kartım": iki saniye basılı tutulur, parmak kalkınca açılır */
+const kartimiAc = (page: Page) => basiliTut(page, page.locator('.cc-kart'));
 
 /** Kâğıtta (0..1) gerçek dokunmatik parmaklar: CDP ile çok parmaklı dokunuş (Chromium). */
 async function parmaklar(page: Page) {
@@ -98,6 +121,7 @@ async function bittiyse(page: Page) {
 }
 
 test('Çiz Canlansın: açılış → liste → 3 yaş yol modunda top → yıldız → canlanma', async ({ page }, info) => {
+  await paylasmaYok(page);
   const hatalar = hataTopla(page);
   const p = info.project.name;
   await page.goto('./canlan/?test=1&yas=3');
@@ -166,15 +190,11 @@ test('Çiz Canlansın: açılış → liste → 3 yaş yol modunda top → yıld
   // Nasıl çizdim? ve kart
   await page.getByRole('button', { name: 'Nasıl çizdim?' }).click();
   await expect(page.locator('.cc-tekrar-katman')).toBeAttached();
-  // Kartım: paylaşım uygulamadan çıktığı için önce ebeveyn kapısı; kapatılırsa kart açılmaz
-  await page.getByRole('button', { name: 'Kartım' }).click();
-  await expect(page.locator('.ebeveyn-kapisi')).toBeVisible();
-  await page.screenshot({ path: `tests/screens/${p}-39b-canlan-kart-kapi.png` });
-  await page.locator('.ebeveyn-kapisi').getByRole('button', { name: 'Kapat' }).click();
-  await expect(page.locator('.ebeveyn-kapisi')).toHaveCount(0);
+  // Kartım: kısa dokunuş açmaz, iki saniye basılı tutulunca açılır (sorusuz)
+  await page.locator('.cc-kart').click();
+  await page.waitForTimeout(400);
   await expect(page.locator('.cc-kart-pencere')).toHaveCount(0);
-  await page.getByRole('button', { name: 'Kartım' }).click();
-  await kapiyiGec(page);
+  await kartimiAc(page);
   const kartResmi = page.locator('.cc-kart-pencere img');
   await expect(kartResmi).toBeVisible({ timeout: 10000 });
   await page.waitForTimeout(300);
@@ -184,8 +204,7 @@ test('Çiz Canlansın: açılış → liste → 3 yaş yol modunda top → yıld
   await expect(page.locator('.cc-kart-pencere')).toHaveCount(0);
   await expect(page.locator('.cc-sonuc')).toBeVisible();
   expect(await geriTusu(page)).toBe(false);
-  await page.getByRole('button', { name: 'Kartım' }).click();
-  await kapiyiGec(page);
+  await kartimiAc(page);
   await expect(kartResmi).toBeVisible({ timeout: 10000 });
   await page.getByRole('button', { name: 'Tamam' }).click();
   await expect(page.locator('.cc-kart-pencere')).toHaveCount(0);
@@ -495,11 +514,13 @@ test('Çiz Canlansın: noktada "Tamamla" kaldığı şekilden devam eder, eski �
   expect(hatalar).toEqual([]);
 });
 
-test('Çiz Canlansın: Kartım kapısı ve kart penceresi telefonda (844×390, 390×844, DPR 3)', async ({ browser }, info) => {
+test('Çiz Canlansın: basılı tutulan Kartım ve kart penceresi telefonda (844×390, 390×844, DPR 3)', async ({ browser }, info) => {
   test.skip(info.project.name !== 'iphone', 'telefon boyları tek projede');
+  test.setTimeout(240_000);
   for (const vp of [{ width: 844, height: 390 }, { width: 390, height: 844 }]) {
     const ctx = await browser.newContext({ viewport: vp, deviceScaleFactor: 3, isMobile: true, hasTouch: true, locale: 'tr-TR', baseURL: info.project.use.baseURL });
     const page = await ctx.newPage();
+    await paylasmaYok(page);
     const hatalar = hataTopla(page);
     await page.goto('./canlan/?test=1&yas=3&ekran=ciz&resim=balik&mod=iz');
     await expect(page.locator('.cc-yol')).toBeVisible();
@@ -508,17 +529,11 @@ test('Çiz Canlansın: Kartım kapısı ve kart penceresi telefonda (844×390, 3
     await expect(page.locator('.cc-sonuc')).toBeVisible();
     await page.getByRole('button', { name: 'Canlandır' }).click();
     await expect(page.locator('.cc-sahne.canli')).toBeVisible();
-    await page.getByRole('button', { name: 'Kartım' }).click();
-    const kapi = page.locator('.ebeveyn-kapisi');
-    await expect(kapi).toBeVisible();
-    // kapı ekrana sığar: onay ve kapat düğmeleri görünür alanda
-    for (const el of [kapi.getByRole('button', { name: 'tamam' }), kapi.getByRole('button', { name: 'Kapat' })]) {
-      const b = (await el.boundingBox())!;
-      expect(b.y).toBeGreaterThanOrEqual(0);
-      expect(b.y + b.height).toBeLessThanOrEqual(vp.height + 1);
-    }
-    await page.screenshot({ path: `tests/screens/canlan-kart-kapi-${vp.width}x${vp.height}.png` });
-    await kapiyiGec(page);
+    const d = (await page.locator('.cc-kart').boundingBox())!;
+    expect(d.x).toBeGreaterThanOrEqual(0);
+    expect(d.x + d.width).toBeLessThanOrEqual(vp.width + 1);
+    expect(d.y + d.height).toBeLessThanOrEqual(vp.height + 1);
+    await kartimiAc(page);
     const pencere = page.locator('.cc-kart-pencere');
     await expect(pencere.locator('img')).toBeVisible({ timeout: 10000 });
     await expect(pencere).toContainText('Resmi basılı tutup kaydedebilirsin.');

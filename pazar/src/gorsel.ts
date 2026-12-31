@@ -2,12 +2,31 @@
  * Pazar görselleri: mevcut setler (hayvanlar, meyveler) + pazar seti (assets/pazar). Mino canlı çizim (src/mino).
  * Pazar'ın kullandığı her çizimin var olduğunu birim testi denetler (tests/unit/pazar.test.ts): yer tutucu yok.
  */
-import { h } from '../../src/ui/dom';
+import { h, TEST_MODU } from '../../src/ui/dom';
 
 const RESIMLER = import.meta.glob<string>(
   ['../../assets/hayvanlar/*.webp', '../../assets/meyveler/*.webp', '../../assets/pazar/*.webp'],
   { eager: true, query: '?url', import: 'default' },
 );
+const HAYVAN_ANIM = (() => {
+  const ham = import.meta.glob<string>('../../assets/hayvanlar/anim/*-z[0-3].webp', {
+    eager: true,
+    query: '?url',
+    import: 'default',
+  });
+  const gecici = new Map<string, string[]>();
+  for (const [yol, url] of Object.entries(ham)) {
+    const es = /\/([^/]+)-z([0-3])\.webp$/.exec(yol);
+    if (!es) continue;
+    const d = gecici.get(es[1]) ?? [];
+    d[Number(es[2])] = url;
+    gecici.set(es[1], d);
+  }
+  const harita = new Map<string, string[]>();
+  for (const [ad, d] of gecici) if (d.length === 4 && d.every(Boolean)) harita.set(ad, d);
+  return harita;
+})();
+const hayvanAnimDurdur = new WeakMap<HTMLElement, () => void>();
 
 /** 'meyveler/elma', 'pazar/sepet' … → adres */
 export const adres = (yol: string) => RESIMLER[`../../assets/${yol}.webp`] ?? '';
@@ -72,6 +91,56 @@ export function boing(e: HTMLElement) {
   void e.offsetWidth;
   e.classList.add('pz-boing');
   window.setTimeout(() => e.classList.remove('pz-boing'), 700);
+}
+
+/**
+ * Tek resimli (iskeletsiz) düz 2D hayvan müşterilerini 4 karelik gerçek zıplama/sevinç sprite'larıyla
+ * canlandırır (assets/hayvanlar/anim/<ad>-z[0-3].webp). İskeletli karakterlere (<svg>) dokunmaz.
+ */
+export function hayvanCanlandir(kap: HTMLElement | null | undefined, ad: string, tekrar = 2): void {
+  if (!kap || TEST_MODU || AZ) return;
+  const kareler = HAYVAN_ANIM.get(ad);
+  if (!kareler) return;
+  const img = kap.querySelector<HTMLImageElement>('img.pz-resim');
+  if (!img) return;
+  hayvanAnimDurdur.get(kap)?.();
+  img.dataset.asilSrc ??= img.src;
+  let iptal = false;
+  let z = 0;
+  const bitir = () => {
+    iptal = true;
+    clearTimeout(z);
+    if (img.dataset.asilSrc) img.src = img.dataset.asilSrc;
+    hayvanAnimDurdur.delete(kap);
+  };
+  hayvanAnimDurdur.set(kap, bitir);
+  Promise.all(
+    kareler.map(
+      (src) =>
+        new Promise<void>((coz) => {
+          const im = new Image();
+          im.onload = () => coz();
+          im.onerror = () => coz();
+          im.src = src;
+        }),
+    ),
+  ).then(() => {
+    if (iptal || !img.isConnected) return;
+    const sira: number[] = [];
+    for (let t = 0; t < tekrar; t++) sira.push(0, 1, 2, 3);
+    let i = 0;
+    const adim = () => {
+      if (iptal || !img.isConnected) return;
+      if (i >= sira.length) return bitir();
+      img.src = kareler[sira[i++]];
+      z = window.setTimeout(adim, 120);
+    };
+    adim();
+  });
+}
+
+export function hayvanCanlandirDurdur(kap: HTMLElement | null | undefined): void {
+  if (kap) hayvanAnimDurdur.get(kap)?.();
 }
 
 /** Uçuşan küçük parıltılar (x, y: 0..1, kaba göre) */

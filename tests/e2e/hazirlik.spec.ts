@@ -10,7 +10,10 @@ test('Sabah boyunca kıyafet, sandviç sırası ve meyve korunur',async({page})=
    await hedef.click();
    await expect.poll(kayit).not.toEqual(once);
  };
- await dokun('basla');await dokun('sari');await dokun('mutfaga');
+ await dokun('basla');await dokun('sari');
+ await dokun('pabuc-sag');await dokun('pabuc-sol');
+ expect((await kayit()).pabuclar).toEqual({sol:'sag',sag:'sol'});
+ await dokun('pabuc-sol');await dokun('mutfaga');
  await expect(page.locator('[data-action=ekmek]')).toHaveCount(0);
  await dokun('domates');await dokun('geri-al');
  await expect(page.locator('[data-action=domates]')).toBeVisible();
@@ -27,11 +30,13 @@ test('Sabah boyunca kıyafet, sandviç sırası ve meyve korunur',async({page})=
  expect(kismi).toBeGreaterThan(0);expect(kismi).toBeLessThan(1);
  await page.reload();expect((await kayit()).su).toBe(kismi);
  await musluk.click();await dokun('matara-kapat');
- await dokun('cebe');await dokun('cantaya');
+ await dokun('cebe');await dokun('ordek-koy');await dokun('ordek-cikar');
+ expect((await kayit()).mataraCepte).toBe(true);await dokun('cantaya');
  const kapak=await page.locator('[data-action=cantayi-kapat]').boundingBox();
  const orta=kapak!.x+kapak!.width/2, ust=kapak!.y+kapak!.height*.2;
  await page.mouse.move(orta,ust);await page.mouse.down();
  await page.mouse.move(orta,ust+kapak!.height*.4,{steps:6});await page.mouse.up();
+ await page.locator('[data-yol="bahce"]').tap();
  await page.locator('[data-kres="kapi-zili"]').tap();
  await expect(page.locator('[data-id=sari]')).toBeVisible();
  await expect(page.locator('.sinif-arkadaslari')).toHaveCount(0);
@@ -42,7 +47,7 @@ test('Sabah boyunca kıyafet, sandviç sırası ve meyve korunur',async({page})=
  await expect(page.locator('[data-id=tok-sari]')).toBeVisible();
  await dokun('bir-yudum');await dokun('meyve-isir');
  await dokun('kalani-sakla');await page.reload();
- await expect(page.locator('[data-id=sandvic-gozu] svg')).toBeVisible();
+ await expect(page.locator('[data-id=sandvic-gozu] .artan-sandvic')).toBeVisible();
  await dokun('okul-kutusu-kapat');
  await expect.poll(()=>page.locator('[data-action=kutuyu-kaldir] img').evaluate(e=>(e as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
  await expect(page.locator('.sinif-arkadaslari')).toHaveCount(0);
@@ -53,11 +58,11 @@ test('Sabah boyunca kıyafet, sandviç sırası ve meyve korunur',async({page})=
  const kose=async(id:string)=>{await page.locator('[data-kres="'+id+'"]').tap()};
  await dokun('derse-gir');expect((await kayit()).sahne).toBe('anasinifi');
  await kose('mino');
- await expect(page.locator('[data-kres=istek-mino] img')).toHaveCount(2);
+ await expect(page.locator('[data-kres=istek-mino] .okul-balon>span img')).toHaveCount(2);
  for(let i=0;i<2;i++){await kose('sepet-0');await kose('tabak-mino')}
  await kose('arkadas-mino');
- for(let i=0;i<3;i++){await kose('sepet-2');await kose('tabak-zipzip')}
- await kose('arkadas-zipzip');expect((await kayit()).pay).toEqual([2,3]);
+ for(let i=0;i<4;i++){await kose('sepet-1');await kose('tabak-zipzip')}
+ await kose('arkadas-zipzip');expect((await kayit()).pay).toEqual([2,4]);
  await kose('sinifa');await kose('saksi');await kose('tohum');await kose('sula');await page.reload();
  await kose('pencere');await kose('saga');await kose('muzik');
  await expect(page.locator('[data-action^="cal-"]')).toHaveCount(0);
@@ -82,7 +87,7 @@ test('Sabah boyunca kıyafet, sandviç sırası ve meyve korunur',async({page})=
  for(const esya of plan){await kose('duzen-'+esya);await kose('kutu-'+kutular[esya])}
  await expect(page.locator('.kres-duzen-dolgu i')).toHaveCount(plan.length);
  await kose('vedaya');
- await kose('yolda-kino');await expect(page.locator('[data-kres=eve-gir]')).toHaveClass(/zil-hazir/);await kose('eve-gir');
+ await kose('yolda-kino');await expect(page.locator('[data-kres=eve-gir]')).toHaveClass(/zil-hazir/,{timeout:12_000});await kose('eve-gir');
  await kose('ev-aski');await kose('hatirla-kolye');expect((await kayit()).kres.anlatilan).toBe('kolye');await kose('ev-hatira');
  await kose('yeni-gun');
  expect(await kayit()).toMatchObject({sahne:'oda',pay:[0,0],kolye:[],toplanan:[]});
@@ -98,7 +103,7 @@ test('Elma ile önce meyve yenebilir, tekrar açınca aynı lokmadan sürer',asy
  const button=(key:string)=>page.locator('[data-action="'+key+'"]');
  await expect(page.locator('[data-id=tok-yesil]')).toBeVisible();
  await button('meyve-isir').dragTo(page.locator('[data-id=agiz]'),{targetPosition:{x:1,y:1},force:true});
- await expect(page.locator('[data-id=artan-meyve] svg')).toBeVisible();
+ await expect(page.locator('[data-id=artan-meyve] img')).toBeVisible();
  await page.reload();
  await expect(button('meyve-isir')).toHaveCount(0);
  await button('bir-yudum').click();
@@ -152,7 +157,7 @@ test('Defter parmak izini saklar, aralıklı çizgiyi ve ters yönde yuvarlağı
 test('Sınıf dersinde sayma, şekil çizme ve örüntü aynı defterde tamamlanır',async({page})=>{
   test.setTimeout(120_000);
   await page.goto('./hazirlik/?ders=sinif');
-  await page.getByRole('button',{name:'Ceren ile derse başla'}).tap();
+  await page.getByRole('button',{name:'Ceren Öğretmen ile derse başla'}).tap();
   const tus=(k:string)=>page.locator('[data-et="'+k+'"]');
   const masa=page.locator('.et-masa');
   const durum=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('minkino-hazirlik-etkinlik-v1')!).ders);
@@ -267,7 +272,7 @@ test('Defterde harf ve serbest resim dokunarak yazılır ve yeniden açıldığ�
   test.setTimeout(90_000);
   await page.setViewportSize({width:390,height:844});
   await page.goto('./hazirlik/?ders=defter');
-  await page.getByRole('button',{name:'Ceren ile derse başla'}).tap();
+  await page.getByRole('button',{name:'Ceren Öğretmen ile derse başla'}).tap();
   const tus=(id:string)=>page.locator('[data-et="'+id+'"]');
   const kalem=await page.context().newCDPSession(page);
   async function ciz(pts:number[][]){
@@ -294,7 +299,7 @@ test('Defterde harf ve serbest resim dokunarak yazılır ve yeniden açıldığ�
 test('Panoya yalnız iki farklı boyalı ve ipli balon asılır; masadaki çizim düzeltilebilir',async({page})=>{
   test.setTimeout(100_000);
   await page.setViewportSize({width:390,height:844});await page.goto('./hazirlik/?ders=pano');
-  await page.getByRole('button',{name:'Ceren ile derse başla'}).tap();
+  await page.getByRole('button',{name:'Ceren Öğretmen ile derse başla'}).tap();
   const t=(v:string)=>page.locator('[data-pano="'+v+'"]'),masa=page.locator('.pano-atolye'),tuval=page.locator('.pano-tuval');
   const durum=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('minkino-hazirlik-pano-v1')!).ders.pano);
   const kalem=await page.context().newCDPSession(page);
@@ -331,7 +336,7 @@ test('Önceki sürümde biten balon defterinden sınıf dersine geçilir',async(
     sahne:'resim',renk:'sari',ic:['peynir'],paket:true,meyve:'elma',
     izler:[{asama:'cizgi',renk:2,noktalar:[[183,145],[177,243]]}],
   })));
-  await page.reload();await page.getByRole('button',{name:'Ceren ile saymaya başla'}).tap();
+  await page.reload();await page.getByRole('button',{name:'Ceren Öğretmen ile saymaya başla'}).tap();
   await expect(page.locator('.et-masa')).toHaveAttribute('data-tur','meyve');
   await expect(page.locator('.sira-kino .kare').first()).toHaveAttribute('src',/kino-sari/);
   const kayit=await page.evaluate(()=>JSON.parse(localStorage.getItem('minkino-hazirlik-ders-v1')!));
@@ -341,7 +346,7 @@ test('Önceki sürümde biten balon defterinden sınıf dersine geçilir',async(
 test('Öğretmen resim konusunu verir ve tamamlanınca yeni bir örnek asar',async({page})=>{
   test.setTimeout(90_000);
   await page.goto('./hazirlik/?ders=pano');
-  await page.getByRole('button',{name:'Ceren ile derse başla'}).tap();
+  await page.getByRole('button',{name:'Ceren Öğretmen ile derse başla'}).tap();
   const tus=(id:string)=>page.locator('[data-pano="'+id+'"]');
   const masa=page.locator('.pano-atolye'),tuval=page.locator('.pano-tuval');
   await expect(page.locator('[data-pano^=konu-]')).toHaveCount(0);
@@ -358,7 +363,7 @@ test('Öğretmen resim konusunu verir ve tamamlanınca yeni bir örnek asar',asy
   }
   // Önceki sürümden trafik ışığı ödevini sürdüren çocuğun kaydı.
   await page.evaluate(()=>{const k='minkino-hazirlik-pano-v1',s=JSON.parse(localStorage.getItem(k)!);s.ders.pano.konu='isik';localStorage.setItem(k,JSON.stringify(s))});
-  await page.reload();await expect(page.locator('.pano-ornek img').first()).toHaveAttribute('alt','Trafik ışığı örneği');
+  await page.reload();await expect(page.locator('.pano-ornek-resim').first()).toHaveAttribute('alt','Trafik ışığı örneği');
   await ciz(300,90,2);await ciz(300,195,1);await ciz(300,300,0);
   await tus('goster').tap();await expect(masa).toHaveAttribute('data-durum','inceleme');await tus('onar').tap();
   for(const [y,renk] of [[90,0],[300,2]]){
@@ -367,17 +372,17 @@ test('Öğretmen resim konusunu verir ve tamamlanınca yeni bir örnek asar',asy
   }
   await tus('goster').tap();await expect(masa).toHaveAttribute('data-durum','kazandi');
   await tus('yenile').tap();
-  await expect(page.locator('.pano-ornek img').first()).toHaveAttribute('alt','Balon şenliği örneği');
+  await expect(page.locator('.pano-ornek-resim').first()).toHaveAttribute('alt','Balon şenliği örneği');
 });
 test('Müzik dersinin ardından öğretmen çizim ödevi verir ve üçgen dersine dönülür',async({page})=>{
   await page.goto('./hazirlik/?ders=sinif');
-  await page.getByRole('button',{name:'Ceren ile derse başla'}).tap();
+  await page.getByRole('button',{name:'Ceren Öğretmen ile derse başla'}).tap();
   await page.evaluate(()=>{
     const k='minkino-hazirlik-etkinlik-v1',s=JSON.parse(localStorage.getItem(k)!);
     Object.assign(s.ders,{tur:3,secim:0,isaret:[0,1,2],onay:true});localStorage.setItem(k,JSON.stringify(s));
   });
   await page.reload();await page.locator('[data-et=ileri]').tap();
-  await expect(page.locator('.pano-ornek img')).toBeVisible();
+  await expect(page.locator('.pano-ornek-resim')).toBeVisible();
   await expect(page.locator('[data-pano^=konu-]')).toHaveCount(0);
   await page.reload();await page.locator('[data-pano=goster]').tap();await page.locator('[data-pano=gec]').tap();
   await page.locator('[data-pano=defter]').tap();await expect(page.locator('.et-masa')).toHaveAttribute('data-tur','ucgen');
@@ -385,12 +390,12 @@ test('Müzik dersinin ardından öğretmen çizim ödevi verir ve üçgen dersin
 
 test('Telefonda öğretmenin çizimini izler ve fırçayla kapalı şeklin içini boyar',async({page})=>{
   await page.setViewportSize({width:390,height:844});await page.goto('./hazirlik/?ders=pano');
-  await page.getByRole('button',{name:'Ceren ile derse başla'}).tap();
+  await page.getByRole('button',{name:'Ceren Öğretmen ile derse başla'}).tap();
   const t=(id:string)=>page.locator('[data-pano="'+id+'"]');
   const c=page.locator('.pano-kagit canvas').first(),r=(await c.boundingBox())!;
   const hareket=(x:number,y:number)=>page.mouse.move(r.x+x*r.width/600,r.y+y*r.height/400);
   for(let i=0;i<=40;i++){const a=2*Math.PI*i/40;await hareket(250+65*Math.cos(a),180+65*Math.sin(a));if(!i)await page.mouse.down()}await page.mouse.up();
-  await page.getByRole('button',{name:'Ceren çizerek göstersin'}).tap();
+  await page.getByRole('button',{name:'Ceren Öğretmen çizerek göstersin'}).tap();
   await expect(page.getByRole('dialog')).toBeVisible();await t('ornek-tekrar').tap();await t('ornek-kapat').tap();
   await t('renk-3').tap();await hareket(250,180);await page.mouse.down();await hareket(410,180);await page.mouse.up();
   const renk=(x:number)=>c.evaluate((el:HTMLCanvasElement,x)=>Array.from(el.getContext('2d')!.getImageData(x,180,1,1).data),x);
@@ -457,7 +462,7 @@ async function sergiKartlari(page:Page,bas=0,son=3){
 test('Sergide çocuk sayar, altı işareti yazar ve el yazısı doğru rafa gider',async({page})=>{
   test.setTimeout(90_000);
   await page.setViewportSize({width:390,height:844});
-  await page.goto('./hazirlik/?ders=yazi');await page.getByRole('button',{name:'Ceren ile derse başla'}).tap();
+  await page.goto('./hazirlik/?ders=yazi');await page.getByRole('button',{name:'Ceren Öğretmen ile derse başla'}).tap();
   await sergiKartlari(page);
   await expect(page.locator('.et-masa')).toHaveAttribute('data-asama','sergi');
   await page.reload();await expect(page.locator('.sergi-raf-sirasi.etiketli')).toHaveCount(3);
@@ -465,7 +470,7 @@ test('Sergide çocuk sayar, altı işareti yazar ve el yazısı doğru rafa gide
   await expect(page.locator('.et-masa')).toHaveAttribute('data-tur','harf');
 });
 test('Yazıda ters hareket ödevi bitirmez ve yarım çizgi yeniden açılır',async({page})=>{
-  await page.goto('./hazirlik/?ders=yazi');await page.getByRole('button',{name:'Ceren ile derse başla'}).tap();
+  await page.goto('./hazirlik/?ders=yazi');await page.getByRole('button',{name:'Ceren Öğretmen ile derse başla'}).tap();
   await page.locator('[data-sergi=ses-0]').tap();
   await sergiCiz(page,0,1,true);await expect(page.locator('.et-masa')).toHaveAttribute('data-asama','harf');
   await sergiCiz(page,0,.45);
@@ -477,7 +482,7 @@ test('A sorusu sesli açılır, çocuk meyveyi dinler ve parmağıyla etikete ta
   await page.setViewportSize({width:390,height:844});
   await page.goto('./hazirlik/?ders=yazi');
   const soru=page.waitForRequest(r=>r.url().includes('yazi_armut_ses'));
-  await page.getByRole('button',{name:'Ceren ile derse başla'}).tap();
+  await page.getByRole('button',{name:'Ceren Öğretmen ile derse başla'}).tap();
   await soru;await expect(page.locator('#sahne')).toHaveAttribute('data-ses-oynuyor','evet');
   for(const n of ['0','1'])await page.waitForFunction(
     i=>document.querySelector<HTMLElement>('#sahne')?.dataset.duyulan===i,n,{timeout:14_000});
@@ -503,7 +508,7 @@ test('A sorusu sesli açılır, çocuk meyveyi dinler ve parmağıyla etikete ta
 test('Çocuk A harfini hafif eğri ve parmağını kaldırarak yazabilir',async({page})=>{
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.setViewportSize({width:320,height:568});
-  await page.goto('./hazirlik/?ders=yazi');await page.getByRole('button',{name:'Ceren ile derse başla'}).tap();
+  await page.goto('./hazirlik/?ders=yazi');await page.getByRole('button',{name:'Ceren Öğretmen ile derse başla'}).tap();
   await page.getByRole('button',{name:'Armut seç',exact:true}).tap();
   await expect(page.locator('.sergi-yon-oku')).toBeVisible();
   await serbestParmak(page,[[67,182],[73,157],[89,141],[95,110]]);
@@ -513,7 +518,7 @@ test('Çocuk A harfini hafif eğri ve parmağını kaldırarak yazabilir',async(
   await expect(page.locator('.et-masa')).toHaveAttribute('data-asama','say');
 });
 test('Eski sergide asılan lale ve çocuğun kendi limon kartı korunur',async({page})=>{
-  await page.goto('./hazirlik/?ders=yazi');await page.getByRole('button',{name:'Ceren ile derse başla'}).tap();
+  await page.goto('./hazirlik/?ders=yazi');await page.getByRole('button',{name:'Ceren Öğretmen ile derse başla'}).tap();
   await page.evaluate(()=>{
     const key='minkino-hazirlik-yazi-v1',s=JSON.parse(localStorage.getItem(key)!);
     const iz=[[[80,53],[80,175],[150,175]]];
@@ -536,7 +541,7 @@ async function serbestParmak(page:Page,noktalar:number[][]){
 }
 test('Mino için boş kâğıda iki ve A yazar, eksik köprüyü tamamlayıp kendi kartını saklar',async({page})=>{
   test.setTimeout(90_000);
-  await page.goto('./hazirlik/?ders=yazi');await page.getByRole('button',{name:'Ceren ile derse başla'}).tap();
+  await page.goto('./hazirlik/?ders=yazi');await page.getByRole('button',{name:'Ceren Öğretmen ile derse başla'}).tap();
   await sergiKartlari(page);
   const t=(id:string)=>page.locator('[data-sergi="'+id+'"]');await t('istek').tap();
   await expect(page.locator('.sergi-rehber')).toHaveCount(0);

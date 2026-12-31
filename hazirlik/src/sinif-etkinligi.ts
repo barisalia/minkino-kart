@@ -1,3 +1,4 @@
+import yumurta from '../../assets/matematik/yeni-sekiller/yumurta.webp';
 import { sergiyiAc,sergiTahtasi,sergiEtiketi } from './sergi';
 import { sergiSozu } from './sergi-defteri';
 import {besteAc,besteIkonu} from './bando-bestesi';
@@ -10,6 +11,8 @@ import { efekt } from '../../src/audio/efekt';
 import { oyuncagiOynat } from './sinif-oyuncaklari';
 import { anaMenuyeDon } from '../../src/uygulama';
 import { simge } from './cizim';
+import { ISARET } from '../../src/ui/ortak-dugme';
+import { okul,okulKat,kap } from './okul-cizim';
 import type { Sabah } from './model';
 import './sinif-etkinligi.css';
 import './sergi.css';
@@ -17,14 +20,11 @@ import './sergi.css';
 const dosyalar=import.meta.glob<string>('../../assets/hazirlik/etkinlik/*.webp',{eager:true,query:'?url',import:'default'});
 const fonlar=import.meta.glob<string>('../../assets/hazirlik/ders-ekranlari/*.webp',{eager:true,query:'?url',import:'default'});
 export const ekranFonu=(ad:string)=>fonlar['../../assets/hazirlik/ders-ekranlari/'+ad+'.webp'];
-const sanat=(ad:string)=>'<img alt="" draggable="false" src="'+dosyalar['../../assets/hazirlik/etkinlik/'+ad+'.webp']+'">';
+const sanat=(ad:string)=>'<img alt="" draggable="false" src="'+(ad==='sergi-egg'?yumurta:dosyalar['../../assets/hazirlik/etkinlik/'+ad+'.webp'])+'">';
 const nesne=(set:string,i:number)=>sanat(set+'-'+i);
+const isaret='<span class="et-tik">'+ISARET.onay+'</span>';
 const svg=(v:string,ic:string)=>'<svg aria-hidden="true" viewBox="0 0 '+v+'">'+ic+'</svg>';
-const isaret=svg('28 28','<circle cx="14" cy="14" r="12" fill="#fbefc4" stroke="#262523" stroke-width="1.4"/><path d="m8 14 4 4 8-9" fill="none" stroke="#326859" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>');
-const adetler:Record<number,number[][]>={1:[[20,20]],2:[[12,28],[28,12]],3:[[10,30],[20,20],[30,10]],4:[[11,11],[29,11],[11,29],[29,29]],5:[[10,10],[30,10],[20,20],[10,30],[30,30]]};
-const noktalar=(n:number)=>svg('40 40',adetler[n].map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="3.5" fill="currentColor"/>').join(''));
-const sekil=(ad:string)=>svg('100 90','<g fill="none" stroke="currentColor" stroke-width="3.6" stroke-linejoin="round">'+(ad==='yuvarlak'?'<circle cx="50" cy="44" r="31"/>':ad==='ucgen'?'<path d="M50 10 90 77H10Z"/>':'<rect x="18" y="12" width="65" height="65"/>')+'</g>');
-const sepet=svg('250 110','<g fill="none" stroke="#2d2622" stroke-width="2.4" stroke-linejoin="round"><path d="M40 55C55-10 180-10 209 55l-6 3C175 2 69 1 47 58Z" fill="#e8ae67"/><path d="m20 58 12 35q2 7 12 7h160q8 0 11-8l13-34Z" fill="#e6ac62"/><path d="M38 79h173m-139-14 4 31m85-31-4 31" stroke="#94632e" stroke-width="1.8"/><rect x="17" y="52" width="215" height="12" rx="6" fill="#f5c881"/></g>');
+const sekilAdi=(ad:string)=>ad==='yuvarlak'?'daire':ad;
 const buton=(id:string,ad:string,ic:string,cls='',oz='')=>'<button type="button" class="'+cls+'" data-et="'+id+'" aria-label="'+ad+'" '+oz+'>'+ic+'</button>';
 const kartSirasi=[[3,0,4,2,5,1],[5,2,0,3,1,4],[4,1,5,0,3,2]];
 function cizimAsamasi(d:DersDefteri){
@@ -55,9 +55,9 @@ function tahta(d:DersDefteri){
   if(!e||e.tur==='album')return '<svg viewBox="0 0 360 285" aria-hidden="true">'+kagittakiIzler(d.resim)+'</svg>';
   if(e.tur==='yazi')return sergiTahtasi(d.sergi,sanat);
   if(e.tur==='pano')return panoTahtasi(d.pano.konu);
-  if(e.tur==='sekil')return sekil(e.set);
-  if(e.tur==='buyume')return svg('100 90','<g stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round"><circle cx="50" cy="45" r="16"/><path d="M50 14v7m0 48v7M19 45h7m48 0h7M28 23l5 5m34 34 5 5M28 67l5-5m34-34 5-5"/></g>');
-  if(e.tur==='ritim')return svg('100 90','<g fill="currentColor"><ellipse cx="32" cy="62" rx="10" ry="7"/><ellipse cx="65" cy="54" rx="10" ry="7"/><path d="M38 62V29l36-9v34h-4V30l-28 7v25Z"/></g>');
+  if(e.tur==='sekil')return okul('tebesir-'+sekilAdi(e.set));
+  if(e.tur==='buyume')return okul('gunes');
+  if(e.tur==='ritim')return ISARET.nota;
   if(e.set==='harf')return svg('360 285','<path class="harf-ornek" pathLength="1" d="'+sekilYolu('harf')+'" stroke="currentColor" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" fill="none"/>');
   if(e.set==='resim')return nesne('bahce',1);
   if(e.tur==='sira')return '';
@@ -65,7 +65,7 @@ function tahta(d:DersDefteri){
 }
 export const dersTahtasi=(d:DersDefteri)=>'<div class="et-tahta">'+tahta(d)+'</div>';
 const defterEv=(d:DersDefteri,tamam=false)=>'<svg class="ev-kagidi" viewBox="0 0 360 285" aria-label="Çizdiğin ev" role="img">'+
-  (tamam?'<path d="M91 259h175" fill="none" stroke="#88ad77" stroke-width="4" stroke-linecap="round"/><rect x="139" y="159" width="28" height="30" rx="1" fill="#c2e9e4" stroke="#3e5550" stroke-width="2"/><path d="M153 159v30m-14-15h28" stroke="#3e5550" stroke-width="2"/><path d="M195 256v-57q0-3 3-3h19q3 0 3 3v57" fill="#efbc7f" stroke="#6f5346" stroke-width="2"/>':'')+
+  (tamam?['cimen','pencere','kapi'].map(p=>okulKat('ev-'+p,0,0,360,285)).join(''):'')+
   '<g class="murekkep">'+kagittakiIzler(d.izler)+'</g></svg>';
 type DefterSayfasi='ucgen'|'kare'|'harf'|'resim';
 function izDefteri(s:Sabah,asama:DefterSayfasi){
@@ -76,8 +76,8 @@ function izDefteri(s:Sabah,asama:DefterSayfasi){
   const kilavuz=serbest?'':'<path d="'+sekilYolu(asama)+'" fill="none" stroke="#a7b4a6" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 9"/><circle cx="'+bas[0]+'" cy="'+bas[1]+'" r="7" fill="#75b79b"/>';
   const ad=harf?'Mino’nun M harfi':serbest?'Mino için bahçe resmi':'Şekil çizme sayfası';
   return '<div class="et-cizim"><svg class="et-kagit" viewBox="0 0 360 285" aria-label="'+ad+'" role="img">'+kilavuz+'<g class="murekkep">'+kagittakiIzler(izler)+'</g><g class="yeni-iz" fill="none" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></svg><div class="et-boyalar">'+
-    boyalar.map((r,i)=>buton('boya-'+i,renkler[i]+' kalem',svg('40 40','<path d="m9 30 3-10L29 3l8 8-17 17-11 4Z" fill="'+r+'" stroke="#211f20" stroke-width="1.7"/><path d="m9 32 3-12 8 8Z" fill="#ecc89a" stroke="#211f20" stroke-width="1.5"/>'),'et-kalem','aria-pressed="'+(s.boya===i)+'"')).join('')+
-    buton('sil-son','Bu şeklin son çizgisini sil',svg('40 40','<path d="M5 25 22 7q2-2 4 0l9 8q2 2 0 4L20 35H14l-9-7Z" fill="#ea9d91" stroke="#242024" stroke-width="1.7"/><path d="m5 25 7-7 14 13-6 4h-6l-9-7Z" fill="#f8e3bd" stroke="#242024" stroke-width="1.7"/>'),'et-kalem')+(kart?buton('kart-bitti',harf?'Resim sayfasına geç':'Kartı Mino’ya ver',simge('ileri'),'et-kalem kart-ileri',yeterli(izler,asama)?'':'disabled'):'')+'</div></div>';
+    boyalar.map((_,i)=>buton('boya-'+i,renkler[i]+' kalem',okul('kalem-'+i),'et-kalem','aria-pressed="'+(s.boya===i)+'"')).join('')+
+    buton('sil-son','Bu şeklin son çizgisini sil',simge('silgi'),'et-kalem')+(kart?buton('kart-bitti',harf?'Resim sayfasına geç':'Kartı Mino’ya ver',simge('ileri'),'et-kalem kart-ileri',yeterli(izler,asama)?'':'disabled'):'')+'</div></div>';
 }
 interface Baglar{okulaDon?:()=>void;ses:(ad:string,son?:()=>void)=>void;sesiDurdur:()=>void;kaydet:()=>void;dokun:()=>void;bastan:()=>void;nota:(n:number)=>void}
 export function etkinligiAc(bolum:HTMLElement,s:Sabah,is:Baglar){
@@ -103,10 +103,6 @@ export function etkinligiAc(bolum:HTMLElement,s:Sabah,is:Baglar){
     }});return;
   }
   if(e()?.tur==='pano'){
-    for(const [koltuk,renk] of [['mino','#efba53'],['zipzip','#7db2d5']]){
-      const kagit=bolum.querySelector('.sira-'+koltuk+' .sira svg');
-      kagit?.insertAdjacentHTML('beforeend','<g stroke="#343031" stroke-width=".8" fill="'+renk+'"><ellipse cx="99" cy="19" rx="5" ry="3"/><ellipse cx="116" cy="19" rx="4" ry="3"/><path d="m99 22 2 3m15-3 2 4"/></g>');
-    }
     for(const [sinif,soz] of [['.ders-ceren',()=>panoSozu(d.pano)],['.sira-mino',()=>d.pano.konu==='balon'?'mino_pano':'mino_bul'],['.sira-zipzip',()=>d.pano.konu==='balon'?'zip_pano':'zip_harf']] as const){
       bolum.querySelector<HTMLButtonElement>(sinif)!.onclick=()=>{is.dokun();konus(soz())};
     }
@@ -156,13 +152,13 @@ export function etkinligiAc(bolum:HTMLElement,s:Sabah,is:Baglar){
     const ders=e();
     if(ders.tur==='buyume'||ders.tur==='ritim')return oykuyuGoster();
     if(ders.tur==='say'){
-      if(d.secim===null)return '<div class="et-ornek secim-ornek">'+(ders.set==='meyve'?'<div class="et-sepet">'+sepet+'</div>':'')+[0,1,2].map(i=>nesne(ders.set,i)).join('')+'</div>';
+      if(d.secim===null)return '<div class="et-ornek secim-ornek">'+(ders.set==='meyve'?'<div class="et-sepet">'+kap('sepet-arka','sepet-on',[0,1,2].map(i=>nesne(ders.set,i)).join(''))+'</div>':[0,1,2].map(i=>nesne(ders.set,i)).join(''))+'</div>';
       return '<div class="et-sayilanlar">'+Array.from({length:ders.adet!},(_,i)=>{
         const sira=d.isaret.indexOf(i)+1;
         return buton('say-'+i,ders.adlar[d.secim!]+' say '+(i+1),nesne(ders.set,d.secim!)+'<i>'+(sira||'')+'</i>','et-sayilan '+(sira?'sayildi':''),sira?'disabled':'');
       }).join('')+'</div>';
     }
-    if(ders.tur==='sekil')return '<div class="et-sekil"><span>'+sekil(ders.set)+'</span>'+[0,1,2].map((_,i)=>'<i>'+(d.isaret[i]!==undefined?nesne(ders.set,d.isaret[i]):'')+'</i>').join('')+'</div>';
+    if(ders.tur==='sekil')return '<div class="et-sekil"><span>'+okul('sekil-'+sekilAdi(ders.set))+'</span>'+[0,1,2].map((_,i)=>'<i>'+(d.isaret[i]!==undefined?nesne(ders.set,d.isaret[i]):'')+'</i>').join('')+'</div>';
     const desen=ders.dizi!;
     const bosluklar=ders.bosluklar!;
     const boncuklar=Array.from({length:desen.length*3},(_,i)=>{
@@ -176,9 +172,9 @@ export function etkinligiAc(bolum:HTMLElement,s:Sabah,is:Baglar){
     const ders=e();
     if(ders.tur==='buyume'||ders.tur==='ritim')return atolyedekiSecenekler();
     if(ders.tur!=='say'||d.secim===null)return palet();
-    if(ders.adet===2&&d.isaret.length!==ders.adet)return '<div class="et-say-izleri">'+Array.from({length:ders.adet},(_,i)=>'<i class="'+(i<d.isaret.length?'dolu':'')+'"></i>').join('')+'</div>';
+    if(ders.adet===2&&d.isaret.length!==ders.adet)return '<div class="et-say-izleri">'+Array.from({length:ders.adet},(_,i)=>'<i>'+(i<d.isaret.length?ISARET.yildizDolu:ISARET.yildiz)+'</i>').join('')+'</div>';
     const n=ders.adet!,secimler=n===2?[2,3,1]:n===3?[2,4,3]:[5,4,3];
-    return '<div class="et-cevaplar">'+secimler.map(i=>buton('adet-'+i,i+' nokta','<b>'+i+'</b>'+noktalar(i),'et-zar et-sayi-karti')).join('')+'</div>';
+    return '<div class="et-cevaplar">'+secimler.map(i=>buton('adet-'+i,i+' tane',okul('kart','okul-balon-zemin')+'<b>'+i+'</b><span>'+Array.from({length:i},()=>nesne(ders.set,d.secim!)).join('')+'</span>','et-zar et-sayi-karti')).join('')+'</div>';
   }
   function goster(){
     const ders=e()?.tur==='album'?undefined:e(),kart=ders?.tur==='defter',asama=kart?(ders.set==='harf'?'harf':'resim'):cizimAsamasi(d);
@@ -233,7 +229,7 @@ export function etkinligiAc(bolum:HTMLElement,s:Sabah,is:Baglar){
       const sayilan=masa.querySelector<HTMLElement>('.et-sayilanlar')!;
       sayilan.querySelector('.et-artan')?.remove();
       sayilan.querySelectorAll('.et-sayilan i').forEach((nokta,i)=>nokta.classList.toggle('et-eksik',i>=cevap));
-      if(cevap>e().adet!)sayilan.insertAdjacentHTML('beforeend','<i class="et-artan" aria-hidden="true"></i>');
+      if(cevap>e().adet!)sayilan.insertAdjacentHTML('beforeend','<i class="et-artan" aria-hidden="true">'+ISARET.yildiz+'</i>');
     }
     konus(id);
   }

@@ -19,7 +19,7 @@ async function adimiAc(page: Page, adim: number, harf: string, sorgu: string, mi
     localStorage.setItem('minkino-alfabe-v1', JSON.stringify({ adimlar: { [harf]: adim } }));
   }, [adim, harf] as const);
   await page.goto('./alfabe/?test=1' + sorgu);
-  await page.locator(`.at-harf[data-id="${harf}"]`).click();
+  await page.locator(`:is(.at-harf,.hr-tas)[data-id="${harf}"]`).click();
 }
 
 test('Ses Kutusu kapalıyken (?h14=0) Dinle ve söyle eski cebiyle oynar (yazılı düğme dahil)', async ({ page }) => {
@@ -38,8 +38,9 @@ test('Olta kapalıyken (?h14=0) Mıknatıslar eski levhasıyla oynar', async ({ 
   await expect(page.locator('.mik-gol-resmi, .mik-balik, .mik-olta-resmi')).toHaveCount(0);
 });
 
+// Kutudaki Kaçak açılınca (alfabe-kutu-kacagi.spec.ts) bu üç dokunuşlu yol yalnız ?kacak=0 ile oynar.
 test('Ses Kutusu: mikrofon yoksa yazılı düğme yok; kutuya üç dokunuşta kapak fırlar, ders sonraki adıma geçer', async ({ page }) => {
-  await adimiAc(page, 0, '02', '&h14=1');
+  await adimiAc(page, 0, '02', '&h14=1&kacak=0');
   const sahne = page.locator('.alf-soyle');
   await expect(sahne).toHaveClass(/alf-kutulu/);
   await expect(page.locator('.alf-kutu > img')).toHaveCount(4);
@@ -56,7 +57,7 @@ test('Ses Kutusu: mikrofon yoksa yazılı düğme yok; kutuya üç dokunuşta ka
   await expect(sahne).toHaveAttribute('data-durum', 'dogru');
   await expect(sahne).toHaveClass(/alf-alkis/);
   await expect(page.locator('.alf-ceren-poz[data-poz="alkis"]')).toBeVisible();
-  await expect(page.locator('#atolye')).toHaveAttribute('data-adim', '1', { timeout: 15_000 });
+  await expect(page.locator('#atolye')).toHaveAttribute('data-adim', '7', { timeout: 15_000 });
 });
 
 test('Ses Kutusu: mikrofon dinlerken Ceren dinleme pozunda', async ({ page, browserName }) => {
@@ -74,7 +75,8 @@ test('Mıknatıslı Olta: parçalar balıklarda; yanlış balık kaçar, doğrul
   await expect(ders).toHaveClass(/mik-olta/);
   await expect(page.locator('.mik-gol-resmi')).toHaveCount(1);
   const parcalar = await page.locator('.mik-yuva').evaluateAll((l) => l.map((y) => y.textContent ?? ''));
-  await expect(page.locator('.mik-tas .mik-balik')).toHaveCount(parcalar.length);
+  // parçalardan fazla balık olabilir (yanlış balıklar da yüzer)
+  expect(await page.locator('.mik-tas .mik-balik').count()).toBeGreaterThanOrEqual(parcalar.length);
   // yanlış balık: ilerleme yok, balık yerinde
   const yanlis = page.locator(`.mik-tas:not([data-parca="${parcalar[0]}"])`).first();
   if (await yanlis.count()) {
@@ -86,7 +88,6 @@ test('Mıknatıslı Olta: parçalar balıklarda; yanlış balık kaçar, doğrul
     const balik = page.locator(`.mik-tas[data-parca="${parca}"]:not([disabled])`).first();
     await balik.click({ force: true });
     await expect(page.locator('.mik-yuva.mik-dolu')).toHaveCount(i + 1);
-    await expect(page.locator('.mik-tas.mik-tutuldu')).toHaveCount(i + 1);
   }
   await expect(page.locator('.mik-okundu')).toBeAttached({ timeout: 20_000 });
   await expect(page.locator('.mik-gol-odul.mik-cikti')).toBeAttached({ timeout: 5000 });

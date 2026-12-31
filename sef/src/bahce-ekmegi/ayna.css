@@ -1,0 +1,26 @@
+.be-ay-ac,.be-ay-firin,.be-ay-ornek{display:grid;place-items:center;gap:1.3cqh;background:#baf8dc;border:var(--be-line);border-radius:4cqh;box-shadow:0 .7cqh #915a43;color:#292439;font-size:clamp(13px,4cqh,26px);line-height:1.14}
+.be-ay-ac{position:absolute;width:36cqh;left:3.3%;top:46%;padding:1.6cqh}
+.be-ay-ac>.be-tabak{width:20cqh}
+.be-ay-tahta,.be-ay-tahta>.be-ekmek,.be-ay-yuva,.be-ay-ornek,.be-ay-geri,.be-ay-firin,.be-ay-yon{position:absolute;translate:-50% -50%}
+.be-ay-tahta{top:56.5%;left:50%;width:82cqh;aspect-ratio:1}
+.be-ay-tahta>.be-ekmek{width:86%;top:50%;left:50%}
+.be-ay-yuva{width:20%;min-width:44px;aspect-ratio:1;border:var(--be-line);border-style:dashed;border-radius:50%;background:#fff7d8}
+.be-ay-yuva:disabled{opacity:.4}
+.be-ay-yuva.be-ay-bul{background:#b4f4f5}
+.be-ay-yuva.be-ay-yakin{background:#9ff4a9;border-style:solid}
+.be-ay-cizgi{position:absolute;left:50%;top:6%;bottom:6%;border-left:clamp(1.5px,.58cqh,3px) dashed #7e3c29}
+.be-ay-ornek{top:44%;left:13%;width:32cqh;height:34cqh;padding:0}
+.be-ay-ornek>.be-tabak{width:27cqh}
+.be-ay-ornek>.ikon{position:absolute;left:auto;bottom:-6%;right:-6%;width:10cqh;height:10cqh;background:#ffe988;border:var(--be-line);border-radius:50%;padding:1.6cqh}
+.be-ay-geri{top:82%;left:13%}
+.be-ay-firin{left:13%;top:43%;width:35cqh;height:36cqh;background:#9ef8a4;padding:1.9cqh 1.05cqh}
+.be-ay-firin>img{width:79%;height:15.6cqh;object-fit:contain}
+.be-ay-firin>.ikon{width:7cqh;height:7cqh}
+.be-ay-yon{top:33%;left:50%;width:8.5cqh;aspect-ratio:1;pointer-events:none}
+.be-ay-yon>.ikon{display:block;width:100%;height:100%}
+.be-ay-raf{position:absolute;right:3.3%;top:56%;translate:0 -50%;display:grid;grid-template-columns:repeat(2,max(44px,15cqh));gap:3cqh}
+.be-ay-raf .be-tat.be-ay-kullanildi{background:#d8ebe7}
+.be-ay-raf .be-ay-kullanildi>img{opacity:.6}
+.be-ay-raf .be-tat:disabled{opacity:.56}
+.be-oyun [data-es=ayna] button:focus-visible,.be-ay-ac:focus-visible{outline:3px solid #214a90;outline-offset:2px}
+.be-alan:not([data-es=ayna]) .be-ay-ac{z-index:1}

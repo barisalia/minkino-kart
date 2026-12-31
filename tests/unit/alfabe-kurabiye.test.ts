@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { existsSync } from 'node:fs';
-import { CIFTLER, farkSesi, harfCizgileri, harfSesi, isteSesi, siradakiTepsi, tepsiHarfleri, uygunCiftler } from '../../alfabe/src/kurabiye-secim';
+import { benzerCift, CIFTLER, farkSesi, harfCizgileri, harfSesi, ILK_CIFT, isteSesi, oyunCiftleri, siradakiTepsi, tepsiHarfleri, uygunCiftler } from '../../alfabe/src/kurabiye-secim';
 
 // Mino'nun Harf Kurabiyesi: saf kurallar (alfabe/src/kurabiye-secim.ts).
 const kayit = (id: string) => existsSync('assets/alfabe/ses/' + id + '.mp3');
@@ -12,6 +12,16 @@ describe('Mino’nun Harf Kurabiyesi', () => {
     expect(uygunCiftler(harfler('oucs'))).toEqual([]);
     expect(uygunCiftler(harfler('ıi')).map(c => c.join(''))).toEqual(['Iİ']);
     expect(uygunCiftler(harfler('abcçdefgğhıijklmnoöprsştuüvyz'))).toHaveLength(7);
+  });
+  it('benzer çift yoksa ilk günden açık A ve E ile oynanır; oyun hiçbir çocukta boş açılmaz', () => {
+    for (const b of ['', 'a', 'aneti']) expect(oyunCiftleri(harfler(b))).toEqual([ILK_CIFT]);
+    expect(oyunCiftleri(harfler('oö'))).toEqual([['O', 'Ö']]);
+    expect([0, 1, 2].map(n => siradakiTepsi(oyunCiftleri(harfler('')), n)!.hedef)).toEqual(['A', 'E', 'A']);
+    expect(benzerCift('A', 'E')).toBe(false);
+    expect(benzerCift('Ö', 'O')).toBe(true);
+    // Benzer olmayan harfin çizgileri kurabiyenin üstünde hayalet olarak belirmez; iki harfin de sesi kayıtlı.
+    expect(harfCizgileri('A', 'E').hayalet).toEqual([]);
+    for (const h of ILK_CIFT) expect(kayit(harfSesi(h)), h).toBe(true);
   });
   it('tepsiler çiftler arasında döner, her turda aranan harf çiftin öbürüne geçer', () => {
     const c = uygunCiftler(harfler('oöuü'));

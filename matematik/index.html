@@ -2,13 +2,21 @@
 <html lang="tr">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover, user-scalable=no" />
     <meta name="theme-color" content="#ffddad" />
     <title>Minkino · Matematik</title>
   </head>
   <body>
     <main id="sahne" aria-label="Matematik"></main>
-    <div class="telefonu-cevir" role="img" aria-label="Oynamak için telefonu yan çevir"><span aria-hidden="true">↷</span></div>
-    <script type="module" src="./src/main.ts"></script>
+    <div class="telefonu-cevir" role="img" aria-label="Oynamak için telefonu yan çevir"><img src="/assets/ortak/telefonu-cevir.webp" alt="" draggable="false" /></div>
+    <script type="module">
+      const query = new URLSearchParams(location.search)
+      if (query.get('yeni') === 'robot') {
+        query.delete('yeni')
+        location.replace('./yeni/robot/?' + query)
+      } else {
+        import('./src/main.ts')
+      }
+    </script>
   </body>
 </html>

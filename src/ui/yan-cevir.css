@@ -1,0 +1,11 @@
+/* "Yan çevir" uyarısı: yatay oynanan tek sahneli oyunlar (yan-cevir.ts). Yatayda görünmez. */
+.yan-cevir { display: none; }
+@media (orientation: portrait) {
+  .yan-cevir { display: block; position: fixed; inset: 0; z-index: 900; background: #fff4dd; touch-action: none; }
+  .yan-cevir > img.yan-cevir-resim { position: absolute; inset: 0; margin: auto; width: min(62vw, 380px); height: auto; max-width: none; object-fit: contain; pointer-events: none; }
+  .yan-cevir > button.yan-cevir-ev { --cd: clamp(64px, 11vmin, 92px); position: absolute; top: max(14px, env(safe-area-inset-top)); left: max(14px, env(safe-area-inset-left)); right: auto; bottom: auto; z-index: 1; }
+  @media (prefers-reduced-motion: no-preference) {
+    .yan-cevir > img.yan-cevir-resim { animation: yan-cevir-yatir 3s ease-in-out infinite; }
+    @keyframes yan-cevir-yatir { 0%, 15% { rotate: -32deg; } 45%, 85% { rotate: 0deg; } 100% { rotate: -32deg; } }
+  }
+}

@@ -1,41 +1,59 @@
 /** Sesli Maceralar ekranları: açılış (bölüm seçimi), büyükler (mikrofon izni), bölüm */
+import { cevir, metinCevir } from '../../src/dil';
 import M from '../../content/macera.json';
-import { efekt, KINO_SESI, tekrarSoyle } from '../../src/audio/ses';
+import A from '../../content/macera-anlatici.json';
+import { efekt, konus, konusuyorMu, KINO_SESI, MACERA_SESI, tekrarSoyle } from '../../src/audio/ses';
 import { karakterCumleleri, normal } from '../../src/audio/cumleler';
 import { durum } from '../../src/engine/ilerleme';
-import { kilitli } from '../../src/engine/erisim';
+
 import { erisimVarMi, kilitleriKur } from '../../src/abonelik/kilit';
 import { h, svg, TEST_MODU } from '../../src/ui/dom';
-import { IKON } from '../../src/ui/ikonlar';
 import { sesDugmesi, yuvarlakDugme } from '../../src/ui/ortak';
 import type { Ekran, Uygulama } from '../../src/uygulama';
+import { dokunDaveti } from '../../hazirlik/src/parlat';
 import { kulak } from './kulak';
 import { dogumGunu, dokunma, type BolumArayuz } from './dogumgunu';
-import { adres, resim } from './gorsel';
+
 import BN from '../../content/macera-banyo.json';
 import { banyoBolumu } from './banyo';
-import { banyoAdres } from './banyo-gorsel';
-import { MINO_SVG } from '../../src/mino/mino-svg';
-import { KINO_ISKELET } from './banyo-karakter';
+
+
+
 import E from '../../content/macera-ege.json';
 import { egeUyuyor } from './ege';
-import { Ege } from './ege-bebek';
+
 import EL from '../../content/macera-elektrik.json';
 import { elektrikKesildi } from './elektrik';
-import { FENER_SVG } from './elektrik-cizim';
+
 import SL from '../../content/macera-salincak.json';
 import { salincakKimin } from './salincak';
-import { kartSalincakSvg } from './salincak-cizim';
+
 import { adimBasladi } from './ipucu-sira';
+import { posta } from './posta';
+import { kaldiginYer, sessizDevam } from './ara';
 
 /** Oynanacak bölüm (açılışta seçilir; test/önizlemede ?bolum=banyo | ?bolum=ege) */
-type BolumAdi = 'dogumgunu' | 'banyo' | 'ege' | 'elektrik' | 'salincak';
+type BolumAdi = 'dogumgunu' | 'banyo' | 'ege' | 'elektrik' | 'salincak' | 'posta';
 const BOLUM_PARAM = new URLSearchParams(location.search).get('bolum');
-let secilenBolum: BolumAdi = BOLUM_PARAM === 'banyo' || BOLUM_PARAM === 'ege' || BOLUM_PARAM === 'elektrik' || BOLUM_PARAM === 'salincak' ? BOLUM_PARAM : 'dogumgunu';
-const PARK_UZAK = Object.values(import.meta.glob<string>('../../assets/film/park/arka-uzak.webp', { eager: true, query: '?url', import: 'default' }))[0] ?? '';
-const KINO_RESIM = import.meta.glob<string>('../../assets/karakter-iskelet/*.svg', { eager: true, query: '?url', import: 'default' });
-
+let secilenBolum: BolumAdi = BOLUM_PARAM === 'banyo' || BOLUM_PARAM === 'ege' || BOLUM_PARAM === 'elektrik' || BOLUM_PARAM === 'salincak' || BOLUM_PARAM === 'posta' ? BOLUM_PARAM : 'dogumgunu';
+import evResmi from '../../assets/macera14/ev/ev.webp';
+import salincakResmi from '../../assets/macera14/ev/salincak-dik.webp';
+import kopukResmi from '../../assets/canlan/sahne-sus/kabarcik.webp';
+import kalpResmi from '../../assets/canlan/kalp.webp';
+import yildizResmi from '../../assets/macera/uyku/yildiz.webp';
+import balonResmi from '../../assets/macera/dogumgunu/balon.webp';
+import postaResmi from '../../assets/macera14/ev/posta.webp';
+import bahceFon from '../../assets/macera-ates/bahce.webp';
+import bahceDikey from '../../assets/macera-ates/bahce-dikey.webp';
+import { CIZIM } from '../../src/ui/ortak-dugme';
+import kulakResmi from '../../assets/macera/isaret/kulak.webp?url';
+import elResmi from '../../assets/ingilizce/ui/el.webp?url';
+import mikrofonResmi from '../../assets/macera/isaret/mikrofon.webp?url';
 const IZIN_ANAHTAR = 'minkino-macera-izin';
+function dokunmayaGec() {
+  kulak.mikrofonsuz();
+  try { localStorage.removeItem(IZIN_ANAHTAR); } catch { /* gizli sekme */ }
+}
 const izinVar = () => {
   try {
     return localStorage.getItem(IZIN_ANAHTAR) === '1';
@@ -44,99 +62,123 @@ const izinVar = () => {
   }
 };
 
-const KULAK_SVG =
-  '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13 20a11 11 0 0 1 22 0c0 8-7 8-7 15a6 6 0 0 1-11 3"/><path d="M19 21a5 5 0 0 1 10 0c0 3-3 4-3 7"/></svg>';
-
 // ---------------------------------------------------------------- Açılış
 export function acilisEkrani(app: Uygulama): Ekran {
-  const oyna = h('button.dugme.mc-oyna', { type: 'button' }, svg(IKON.oyna), 'Oyna');
-  const kart = h(
-    'button.mc-bolum-kart',
-    { type: 'button', 'aria-label': M.bolumler.dogumgunu },
-    h('span.mc-bolum-resim', { style: `--resim:url("${adres('parti-sahne/oda')}")` }, resim('parti/pasta', 'mc-bk-pasta'), resim('parti/ada', 'mc-bk-ada'), resim('orman-esya/balon', 'mc-bk-balon')),
-    h('b', {}, M.bolumler.dogumgunu),
-  );
   const basla = (bolum: BolumAdi = 'dogumgunu') => {
-    // abonelikli bölüm (yalnız uygulamada): ebeveyn kapısı → abonelik ekranı
+    // abonelikli bölüm (yalnız uygulamada): Premium sayfası
     if (!erisimVarMi(`macera/${bolum}`, app.kok)) return;
-    secilenBolum = bolum;
-    efekt.secim();
-    if (!durum.i.yas) app.git('yas', { sonra: 'izin' });
-    else if (kulak.acik || kulak.durum === 'yok' || TEST_MODU) app.git('bolum');
-    else app.git('izin');
+    const gir=()=>{
+      secilenBolum = bolum;
+      efekt.secim();
+      if (!durum.i.yas) app.git('yas', { sonra: 'izin' });
+      else if (sessizDevam(bolum) || kulak.acik || kulak.durum === 'yok' || TEST_MODU) app.git('bolum');
+      else app.git('izin');
+    };
+    if (bolum==='posta') kaldiginYer(app.kok,bolum,gir);
+    else gir();
   };
-  // ana menüden yeni bölüme gelindiyse (?bolum=salincak) büyük Oyna düğmesi de onu açar
-  // uygulamada o bölüm kilitliyse büyük Oyna düğmesi ücretsiz bölümü ("Elektrikler Kesildi!") açar
-  oyna.addEventListener('click', () => {
-    const b: BolumAdi = BOLUM_PARAM === 'salincak' ? 'salincak' : 'dogumgunu';
-    basla(kilitli(`macera/${b}`) ? 'elektrik' : b);
+  // Evin 1088×1061 çizimindeki odalar ve her odanın kendi hareketli ayrıntısı.
+  const ODALAR: [BolumAdi, string, string, string, number, number, number, number][] = [
+    ['banyo','bn-bolum-kart',BN.baslik,kopukResmi,5.147,28.935,44.669,33.553],
+    ['ege','eg-bolum-kart',E.baslik,kalpResmi,50.919,28.935,44.669,33.553],
+    ['elektrik','el-bolum-kart',EL.baslik,yildizResmi,5.147,63.619,44.669,33.553],
+    ['dogumgunu','mc-bolum-kart',M.bolumler.dogumgunu,balonResmi,50.919,63.619,44.669,33.553],
+  ];
+  const BAHCE: [BolumAdi, string, string, string][] = [
+    ['salincak','sl-bolum-kart',SL.baslik,salincakResmi],
+    ['posta','ps-kart',cevir('Kino’nun Sesli Postası','Kino’s Sound Mail'),postaResmi],
+  ];
+  // Sıra: göz soldan sağa, yukarıdan aşağı gezsin; her parça sırayla parlar.
+  const SIRA: BolumAdi[] = ['posta','banyo','ege','salincak','dogumgunu','elektrik'];
+  const sira = (ad: BolumAdi) => SIRA.indexOf(ad);
+  const ev = h('div.mc-ev', {}, h('img.mc-ev-resim', { src: evResmi, alt: '', draggable: 'false' }));
+  const odaDugmeleri = ODALAR.map(([ad, sinif, isim, ayrinti, x, y, en, boy]) => {
+    const etiket = metinCevir(isim);
+    const kesit = h('span.mc-kesit', { 'aria-hidden': 'true' });
+    Object.assign(kesit.style, {
+      backgroundImage: 'url("'+evResmi+'")',
+      backgroundSize: 10000/en+'% '+10000/boy+'%',
+      backgroundPosition: x*100/(100-en)+'% '+y*100/(100-boy)+'%',
+    });
+    const d = h('button.mc-yer.mc-oda', {
+      type:'button', 'data-bolum':ad, 'aria-label':etiket, onclick:()=>basla(ad),
+      style:`left:${x}%;top:${y}%;width:${en}%;height:${boy}%;--sira:${sira(ad)}`,
+    }, kesit, h('img.mc-ayrinti', { src: ayrinti, alt: '', draggable: 'false' }),
+    h('i.mc-cerceve', { 'aria-hidden': 'true' }));
+    d.classList.add(sinif);
+    ev.append(d);
+    return d;
   });
-  kart.addEventListener('click', () => basla());
-  // Mino Banyo Yapmıyor! (küçük kart: banyoda Mino ile Kino)
-  const kinoUrl = KINO_RESIM[`../../assets/karakter-iskelet/${KINO_ISKELET}.svg`] ?? '';
-  const banyoKart = h(
-    'button.bn-bolum-kart',
-    { type: 'button', 'aria-label': BN.baslik },
-    h(
-      'span.bn-bk-resim',
-      { style: `--resim:url("${banyoAdres('arkaplan')}")` },
-      h('span.bn-bk-mino', { html: MINO_SVG }),
-      kinoUrl ? h('img.bn-bk-kino', { src: kinoUrl, alt: '', draggable: 'false' }) : null,
-      banyoAdres('kuvet-on') ? h('img.bn-bk-kuvet', { src: banyoAdres('kuvet-on'), alt: '', draggable: 'false' }) : null,
-    ),
-    h('b', {}, BN.baslik),
-  );
-  banyoKart.addEventListener('click', () => {
-    basla('banyo');
+  const bahceDugmeleri = BAHCE.map(([ad, sinif, isim, resim]) => {
+    const etiket = metinCevir(isim);
+    const d = h('button.mc-yer.mc-bahce', {
+      type:'button', 'data-bolum':ad, 'aria-label':etiket, onclick:()=>basla(ad), style:`--sira:${sira(ad)}`,
+    },
+    h('img.mc-parilti-resim', { src: resim, alt: '', draggable: 'false', 'aria-hidden': 'true' }),
+    h('img.mc-bahce-resim', { src: resim, alt: '', draggable: 'false' }));
+    d.classList.add(sinif, 'mc-'+ad);
+    return d;
   });
-  // Bölüm 2: Şşş, Ege Uyuyor! (küçük kart: uyuyan Ege)
-  const egeResim = new Ege();
-  egeResim.ifade('uyuyor');
-  egeResim.durum('uyku');
-  const egeKart = h('button.eg-bolum-kart', { type: 'button', 'aria-label': E.baslik }, h('span.eg-bk-resim', { style: `--resim:url("${adres('parti-sahne/oda')}")` }, egeResim.el), h('span.eg-bk-yazi', {}, h('small', {}, 'Bölüm 2'), h('b', {}, E.baslik)));
-  egeKart.addEventListener('click', () => basla('ege'));
-  // Elektrikler Kesildi! (yeni bölüm; karanlık salon, fener ışığında korkmuş Kino)
-  const elKart = h(
-    'button.el-bolum-kart',
-    { type: 'button', 'aria-label': EL.baslik, 'data-bolum': 'elektrik' },
-    h('span.el-bk-resim', { style: `--resim:url("${adres('parti-sahne/oda')}")` }, kinoUrl ? h('img.el-bk-kino', { src: kinoUrl, alt: '', draggable: 'false' }) : null, h('span.el-bk-fener', { html: FENER_SVG })),
-    h('span.el-bk-yazi', {}, h('small', {}, 'Yeni bölüm'), h('b', {}, EL.baslik)),
-  );
-  elKart.addEventListener('click', () => basla('elektrik'));
-  // Bölüm 5: Salıncak Kimin? (yeni bölüm; parkta salıncak, sallanan Kino)
-  const slKart = h(
-    'button.sl-bolum-kart',
-    { type: 'button', 'aria-label': SL.baslik, 'data-bolum': 'salincak' },
-    h('span.sl-bk-resim', { style: `--resim:url("${PARK_UZAK}")` }, h('span.sl-bk-salincak', { html: kartSalincakSvg() }), kinoUrl ? h('img.sl-bk-kino', { src: kinoUrl, alt: '', draggable: 'false' }) : null),
-    h('span.sl-bk-yazi', {}, h('small', {}, 'Yeni bölüm'), h('b', {}, SL.baslik)),
-  );
-  slKart.addEventListener('click', () => basla('salincak'));
-  const baslik = h('div.mc-logo', { role: 'img', 'aria-label': M.baslik }, ...M.baslik.split(' ').map((k, i) => h(`span.k${i}`, {}, k)));
-  // uygulamada abonelikli bölümlerde kilit rozeti (web sitesinde hiçbiri kilitli değil)
-  const kilitBirak = kilitleriKur([
-    [kart, 'macera/dogumgunu'],
-    [banyoKart, 'macera/banyo'],
-    [egeKart, 'macera/ege'],
-    [elKart, 'macera/elektrik'],
-    [slKart, 'macera/salincak'],
-  ]);
-  // uygulamada açık (ücretsiz) bölüm en üstte: çocuğun ilk gördüğü oynanabilir olsun, kilitliler baskın olmasın
-  // (sıralama kararlı; web sitesinde ve abonelikte sıra aynı kalır)
-  const bolumKartlari = (
-    [
-      [slKart, 'salincak'],
-      [kart, 'dogumgunu'],
-      [elKart, 'elektrik'],
-      [egeKart, 'ege'],
-      [banyoKart, 'banyo'],
-    ] as [HTMLElement, BolumAdi][]
-  )
-    .sort((a, b) => Number(kilitli(`macera/${a[1]}`)) - Number(kilitli(`macera/${b[1]}`)))
-    .map(([k]) => k);
+  const fon = h('img.mc-harita',{src:bahceFon,alt:'',draggable:'false'}) as HTMLImageElement;
+  const sahne = h('div.mc-mahalle', {},
+    fon,
+    ...bahceDugmeleri, ev,
+    h('div.ust-cubuk.mc-sag-ust', {}, app.secenekler.cikis ? yuvarlakDugme(CIZIM.ev, 'Minkino’ya dön', () => app.secenekler.cikis?.(), 'kucuk cizili') : h('div'), sesDugmesi()));
+  // Yerleşim: yatayda ev ortada, posta solda, salıncak sağda; dikeyde ev üstte, bahçe altta.
+  const yerlestir = () => {
+    const W = sahne.clientWidth, H = sahne.clientHeight;
+    if (!W || !H) return;
+    const koy = (el: HTMLElement, x: number, y: number, w: number, hh: number) =>
+      Object.assign(el.style, { left: x+'px', top: y+'px', width: w+'px', height: hh+'px' });
+    const [sal, pos] = bahceDugmeleri;
+    const dik = W < H;
+    sahne.classList.toggle('dik', dik);
+    const fonAdres = dik ? bahceDikey : bahceFon;
+    if (fon.getAttribute('src') !== fonAdres) fon.src = fonAdres;
+    const pay = 20;
+    if (!dik) {
+      // Ayaklı salıncak ve posta aynı çim çizgisine basar.
+      const evH = Math.min(H*0.95, W*0.6*1061/1088), evW = evH*1088/1061;
+      koy(ev, (W-evW)/2, H-evH-H*0.015, evW, evH);
+      const yan = (W-evW)/2;
+      const en = Math.min(H*0.49, yan-pay-4);
+      const x = (yan+pay-en)/2, taban = H-Math.max(pay,H*0.055);
+      koy(sal, W-x-en, taban-en*372/416, en, en*372/416);
+      koy(pos, x, taban-en*294/403, en, en*294/403);
+    } else {
+      // dik: ev üstte, hemen altında bahçe (posta · ayaklı salıncak); ikisi birlikte dikeyde ortalanır
+      const ust = Math.min(96, H*0.1), evW = Math.min(W*0.96, (H*0.6)*1088/1061), evH = evW*1061/1088;
+      const A = H-ust-evH-H*0.02-pay;
+      const olc = (sw: number, w: number, hh: number) => Math.min(sw/w, A/hh);
+      const gS = olc(W*0.44, 416, 372), gP = olc(W*0.4, 403, 294);
+      const bahceH = Math.max(372*gS, 294*gP);
+      const bos = Math.max(0, A-bahceH);
+      const evY = ust + bos*0.35;
+      koy(ev, (W-evW)/2, evY, evW, evH);
+      const taban = evY+evH+H*0.02+bahceH;
+      const ara = (W-2*pay-416*gS-403*gP)/3;
+      koy(sal, W-pay-ara-416*gS, taban-372*gS, 416*gS, 372*gS);
+      koy(pos, pay+ara, taban-294*gP, 403*gP, 294*gP);
+    }
+  };
+  const gozcu = new ResizeObserver(yerlestir);
+  gozcu.observe(sahne);
+  const duraklar = [...odaDugmeleri, ...bahceDugmeleri];
+  const sor = () => { if (!konusuyorMu()) void konus(A.menu[0], MACERA_SESI.ceren); };
+  const soran = window.setTimeout(sor, 500);
+  // Boş yere dokununca parlama sırası baştan başlar ve soru yinelenir
+  sahne.addEventListener('click', (e) => {
+    if ((e.target as Element).closest('button,dialog')) return;
+    sahne.classList.add('mc-bastan'); void sahne.offsetWidth; sahne.classList.remove('mc-bastan');
+    sor();
+  });
+  const kilitBirak = kilitleriKur(duraklar.map(d=>[d,'macera/'+d.dataset.bolum]));
   return {
-    el: h('div.mc-acilis', { style: `--resim:url("${adres('parti-sahne/oda')}")` }, h('div.mc-acilis-arka'), h('div.ust-cubuk.mc-sag-ust', {}, app.secenekler.cikis ? yuvarlakDugme(IKON.geri, 'Minkino’ya dön', () => app.secenekler.cikis?.(), 'kucuk') : h('div'), sesDugmesi()), h('div.mc-acilis-ic', {}, baslik, ...bolumKartlari, oyna)),
+    el: sahne,
     kapat() {
-      egeResim.kapat();
+      clearTimeout(soran);
+      gozcu.disconnect();
+      app.kok.querySelector<HTMLDialogElement>('.mc-mola')?.remove();
       kilitBirak();
     },
   };
@@ -144,13 +186,16 @@ export function acilisEkrani(app: Uygulama): Ekran {
 
 // ---------------------------------------------------------------- Büyükler: mikrofon izni
 export function izinEkrani(app: Uygulama): Ekran {
-  const durumYazi = h('p.mc-izin-durum');
-  const ac = h('button.dugme', { type: 'button' }, svg(KULAK_SVG), 'Mikrofonu aç');
-  const dokun = h('button.ince-dugme', { type: 'button' }, 'Mikrofonsuz oyna (dokunarak)');
+  let ayrildi = false;
+  const durumYazi = h('p.mc-izin-durum',{role:'status'});
+  const ac = h('button.od-genis.od-pembe', { type: 'button' }, h('img.od-isaret', { src: mikrofonResmi, alt: '', draggable: 'false' }), 'Mikrofonu aç') as HTMLButtonElement;
+  const dokun = h('button.od-genis', { type: 'button' }, h('img.od-isaret', { src: elResmi, alt: '', draggable: 'false' }), 'Mikrofonsuz oyna (dokunarak)');
   ac.addEventListener('click', async () => {
     ac.setAttribute('disabled', '');
-    durumYazi.textContent = 'Bir saniye sessiz olalım: ortamın sesini ölçüyorum…';
-    if (await kulak.ac()) {
+    durumYazi.textContent = metinCevir('Bir saniye sessiz olalım: ortamın sesini ölçüyorum…');
+    const hazir = await kulak.ac();
+    if (ayrildi) return;
+    if (hazir) {
       try {
         localStorage.setItem(IZIN_ANAHTAR, '1');
       } catch {
@@ -158,42 +203,57 @@ export function izinEkrani(app: Uygulama): Ekran {
       }
       app.git('bolum');
     } else {
-      durumYazi.textContent = 'Mikrofon açılamadı. Tarayıcı ayarlarından izin verebilir ya da parmakla oynayabilirsiniz.';
+      durumYazi.textContent = metinCevir('Mikrofon açılamadı. Tarayıcı ayarlarından izin verebilir ya da parmakla oynayabilirsiniz.');
       ac.removeAttribute('disabled');
     }
   });
   dokun.addEventListener('click', () => {
-    kulak.mikrofonsuz();
+    dokunmayaGec();
     app.git('bolum');
   });
-  return {
-    el: h(
+  // Çocuğun önünde duvar gibi yazı durmaz: üstte iki resimli düğme, el sırayla parlar (dokunarak hemen oynanır).
+  // Mikrofon açıklaması eksiksiz ve izin sorulmadan önce, hemen altında (ekip/uygulama/PAKET-PLANI.md → İzinler).
+  const el = h(
       'div.mc-izin',
       {},
-      h('div.ust-cubuk', {}, yuvarlakDugme(IKON.geri, 'Geri', () => app.git('acilis')), h('div'), h('div')),
+      h('div.ust-cubuk', {}, yuvarlakDugme(CIZIM.geri, 'Geri', () => app.git('acilis'), 'kucuk cizili'), h('div'), h('div')),
       h(
         'div.mc-izin-kart',
         {},
+        h('div.mc-izin-secim', {}, dokun, ac),
+        durumYazi,
         h('h2', {}, 'Büyükler için'),
         h('p', {}, 'Bu oyun nefesle, sesle ve alkışla oynanır. Bunun için mikrofon gerekir.'),
         h('ul', {}, h('li', {}, 'Ses kaydedilmez, telefondan dışarı çıkmaz; her an işlenip silinir.'), h('li', {}, 'Kelimeler değil, sesin şekli dinlenir: üfleme, alkış, ince-kalın ses, sessizlik.'), h('li', {}, 'Her adım parmakla da oynanabilir.')),
-        // inceleme ekipleri ve Türkçe bilmeyen büyükler için (mağaza: izin isteği büyüğe açıklanmalı)
-        h('p.mc-izin-en', { lang: 'en' }, 'For grown-ups: this game listens for blowing, voice and clapping. Sound is processed instantly on this device and is never recorded, stored or sent. Every step can also be played by touch.'),
-        ac,
-        durumYazi,
-        dokun,
       ),
-    ),
+    );
+  dokunDaveti(el, '.mc-izin-secim button:first-child', { ilk: 400, ara: 1900, dursun: () => ayrildi || ac.disabled });
+  return {
+    el,
+    kapat() {
+      ayrildi = true;
+      if (kulak.durum === 'aciliyor') kulak.kapat();
+    },
   };
 }
 
 // ---------------------------------------------------------------- Bölüm
 export function bolumEkrani(app: Uygulama): Ekran {
   const bolum = secilenBolum;
+  const omur = new AbortController();
   const yazi = h('span.mc-yazi');
   let sonYazi = '';
-  // Tekrar dinle: Kino'nun cümlesi Kino'nun sesiyle (kendi sesi ya da kalın ton), diğerleri Mino tonuyla
-  const kinoCumleleri = new Set(karakterCumleleri().kino);
+  // Tekrar dinle: cümle, ilk söyleyenin sesiyle yinelenir (anne ve Mila kendi cümlelerinde, gerisi bölümün anlatıcısı)
+  const soyleyen = karakterCumleleri();
+  const kinoCumleleri = new Set(soyleyen.kino);
+  const ceren = bolum === 'posta' || bolum === 'dogumgunu';
+  const sesi = (t: string) => {
+    const n = normal(t);
+    if (bolum === 'dogumgunu' && soyleyen['lokumun-arkadasi']?.includes(n)) return MACERA_SESI.mila;
+    if (bolum === 'ege' && soyleyen.anne?.includes(n)) return MACERA_SESI.anne;
+    if (!ceren && kinoCumleleri.has(n)) return KINO_SESI;
+    return ceren ? MACERA_SESI.ceren : MACERA_SESI.mino;
+  };
   // şarkı / tekerleme sözü seslendirilmez (kayıt yok): hoparlör cihaz sesiyle şarkının üstüne okumasın
   // (alt yazıda tek satır ya da art arda iki satır birlikte görünür)
   const sarkiSatirlari = new Set(
@@ -201,12 +261,18 @@ export function bolumEkrani(app: Uygulama): Ekran {
   );
   const sarkiSozu = (t: string) => sarkiSatirlari.has(normal(t));
   const tekrarDinle = () => {
-    if (!sarkiSozu(sonYazi)) void tekrarSoyle(sonYazi, kinoCumleleri.has(normal(sonYazi)) ? KINO_SESI : { ton: 1.12 });
+    if (bolum === 'posta') void tekrarSoyle(sonYazi, { ...MACERA_SESI.ceren, cihazSesi: false });
+    else if (!sarkiSozu(sonYazi)) void tekrarSoyle(sonYazi, sesi(sonYazi));
   };
-  const balon = h('div.baslik-balon.mc-altyazi', {}, yuvarlakDugme(IKON.hoparlor, 'Tekrar dinle', tekrarDinle, 'kucuk'), yazi);
+  const balon = h('div.baslik-balon.mc-altyazi', {}, yuvarlakDugme(CIZIM.dinle, 'Tekrar dinle', tekrarDinle, 'kucuk'), yazi);
   const noktalar = h('div.mc-ilerleme');
   const ipucu = h('div.mc-ipucu');
-  const kulakEl = h('div.mc-kulak', {}, h('i.mc-kulak-halka'), svg(KULAK_SVG));
+  const kulakEl = bolum === 'posta'
+    ? h('button.mc-kulak.mc-mik-kapat', {
+      type:'button', 'data-durum':'yok', onclick:dokunmayaGec,
+      'aria-label':cevir('Mikrofonu kapat ve dokunarak devam et','Turn off the microphone and keep playing by touch'),
+    }, h('i.mc-kulak-halka'), svg(CIZIM.mikrofonKapali))
+    : h('div.mc-kulak', {}, h('img', { src: kulakResmi, alt: '', draggable: 'false' }));
   const dugmeYeri = h('div.mc-dugme-yeri');
   const sahneKok = h('div.mc-sahne-kok');
   const el = h(
@@ -214,7 +280,7 @@ export function bolumEkrani(app: Uygulama): Ekran {
     // Ege ve banyo yatay ekranda sahneyi ortada dikey bir bantta oynatır, yazılar yanlara geçer (macera.css)
     { 'data-bolum': bolum },
     sahneKok,
-    h('div.ust-cubuk.mc-ust', {}, yuvarlakDugme(IKON.geri, 'Çık', () => app.git('acilis')), h('div.orta', {}, balon), noktalar),
+    h('div.ust-cubuk.mc-ust', {}, yuvarlakDugme(CIZIM.geri, 'Çık', () => app.git('acilis')), h('div.orta', {}, balon), noktalar),
     h('div.mc-alt', {}, kulakEl, ipucu),
     dugmeYeri,
   );
@@ -223,7 +289,7 @@ export function bolumEkrani(app: Uygulama): Ekran {
   const ui: BolumArayuz = {
     yazi(t) {
       sonYazi = t;
-      yazi.textContent = t;
+      yazi.textContent = metinCevir(t);
       balon.classList.remove('yeni');
       void balon.offsetWidth;
       balon.classList.add('yeni');
@@ -236,11 +302,9 @@ export function bolumEkrani(app: Uygulama): Ekran {
     },
     dugme(etiket) {
       return new Promise<void>((coz) => {
-        const b = h('button.dugme.mc-buyuk-dugme', { type: 'button' }, etiket);
-        b.addEventListener('pointerdown', (e) => {
-          e.stopPropagation();
-          coz();
-        });
+        const b = h('button.od-genis.mc-buyuk-dugme', { type: 'button' }, etiket);
+        b.addEventListener('pointerdown', (e) => e.stopPropagation());
+        b.addEventListener('click', () => coz());
         dugmeCoz = coz;
         dugmeYeri.replaceChildren(b);
       });
@@ -257,19 +321,21 @@ export function bolumEkrani(app: Uygulama): Ekran {
   };
   // dokunma: her adımın parmak karşılığı
   const hedefDugme = (e: Event) => !!(e.target as Element).closest?.('button');
-  let basili = false;
+  let basili: number | null = null;
   el.addEventListener('pointerdown', (e) => {
-    if (hedefDugme(e)) return;
-    basili = true;
-    if (bolum === 'dogumgunu') dokunma?.bas();
+    if (bolum !== 'dogumgunu' || hedefDugme(e) || basili !== null || !e.isPrimary || e.button !== 0) return;
+    basili = e.pointerId;
+    el.setPointerCapture(e.pointerId);
+    dokunma?.bas();
   });
-  const birak = () => {
-    if (!basili) return;
-    basili = false;
-    if (bolum === 'dogumgunu') dokunma?.birak();
+  const birak = (e: PointerEvent) => {
+    if (basili !== e.pointerId) return;
+    basili = null;
+    dokunma?.birak();
   };
   el.addEventListener('pointerup', birak);
   el.addEventListener('pointercancel', birak);
+  el.addEventListener('lostpointercapture', birak);
   // kulak göstergesi
   let raf = requestAnimationFrame(function d() {
     const durumK = kulak.acik ? (kulak.dinliyor ? 'dinliyor' : 'bekliyor') : 'yok';
@@ -279,22 +345,23 @@ export function bolumEkrani(app: Uygulama): Ekran {
   });
 
   void (async () => {
-    if (!kulak.acik && izinVar() && kulak.durum !== 'yok' && !TEST_MODU) {
-      // mikrofon ayarı (bir an): ebeveyn için durum yazısı, görev değil
-      ipucu.textContent = 'Bir saniye sessiz olalım…';
-      ipucu.classList.add('acik');
-      await kulak.ac();
-      ipucu.textContent = '';
-      ipucu.classList.remove('acik');
-    }
     // Ege ve banyo sahnenin ölçüsünü kurulurken okur: ekran sayfaya eklensin (yatay ekranda sahne dar bir bant,
     // pencerenin eni değil)
     if (bolum !== 'dogumgunu') await Promise.resolve();
-    await (bolum === 'salincak' ? salincakKimin : bolum === 'elektrik' ? elektrikKesildi : bolum === 'ege' ? egeUyuyor : bolum === 'banyo' ? banyoBolumu : dogumGunu)(sahneKok, ui);
     if (kapandi) return;
-    const tekrar = h('button.dugme', { type: 'button', style: '--r:var(--sari)' }, svg(IKON.tekrar), 'Bir daha');
-    const cik = h('button.dugme', { type: 'button', style: '--r:var(--yesil)' }, svg(IKON.ev), 'Ana sayfa');
-    tekrar.addEventListener('click', () => app.git('bolum'));
+    if (bolum === 'posta') await posta(sahneKok, ui, omur.signal);
+    else if (bolum === 'dogumgunu') await dogumGunu(sahneKok, ui, omur.signal);
+    else await (bolum === 'salincak' ? salincakKimin : bolum === 'elektrik' ? elektrikKesildi : bolum === 'ege' ? egeUyuyor : banyoBolumu)(sahneKok, ui);
+    if (kapandi) return;
+    kulak.kapat();
+    const tekrar = h('button.yuvarlak', { type: 'button', 'aria-label': metinCevir('Bir daha') }, svg(CIZIM.yeniden));
+    const cik = h('button.yuvarlak', { type: 'button', 'aria-label': metinCevir('Ana sayfa') }, svg(CIZIM.geri));
+    // Önceki izinden yola çıkıp boş sahnede tarayıcıyı bekleme.
+    // Mikrofon seçilmişse dokunma seçeneği yeni istek boyunca da ulaşılabilir.
+    tekrar.addEventListener('click', () => {
+      if (!TEST_MODU && kulak.durum !== 'yok' && izinVar()) app.git('izin');
+      else app.git('bolum');
+    });
     cik.addEventListener('click', () => app.git('acilis'));
     dugmeYeri.replaceChildren(h('div.mc-son', {}, tekrar, cik));
   })();
@@ -303,9 +370,10 @@ export function bolumEkrani(app: Uygulama): Ekran {
     el,
     kapat() {
       kapandi = true;
+      omur.abort();
       dugmeCoz?.();
       cancelAnimationFrame(raf);
-      kulak.dinle(null);
+      kulak.kapat();
     },
   };
 }

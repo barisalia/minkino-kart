@@ -19,7 +19,7 @@ describe('Deneyler · bilim doğru', () => {
     for (const [id, s] of Object.entries(metin)) {
       expect(s.toLocaleLowerCase('tr'), id).not.toMatch(/ağır olan batar|ağır olduğu için|hafif olduğu için/);
     }
-    expect(metin['by-agir']).toBe('Bir şey, kendi büyüklüğündeki sudan ağırsa batar, hafifse yüzer.');
+    expect(metin['by-agir']).toBe('Bir şey suya göre ağırsa batar, suya göre hafifse yüzer.');
   });
   it('sonuç cümlesi gözlemi söyler ve nesnenin sonucuyla aynı', () => {
     for (const n of [...NESNELER, 'portakal-kabuklu', 'portakal-soyulmus'] as const) {

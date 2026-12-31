@@ -43,9 +43,15 @@ function yukle(c: BaseAudioContext, url: string): Promise<AudioBuffer | null> {
   let p = tampon.get(url);
   if (!p) {
     p = fetch(url)
-      .then((r) => r.arrayBuffer())
+      .then((r) => {
+        if (!r.ok) throw new Error();
+        return r.arrayBuffer();
+      })
       .then((b) => c.decodeAudioData(b))
-      .catch(() => null);
+      .catch(() => {
+        tampon.delete(url);
+        return null;
+      });
     tampon.set(url, p);
   }
   return p;
@@ -75,7 +81,10 @@ export class DosyaMuzik {
     this.calisiyor = true;
     const c = sesMotorunuAc();
     const kanal = muzikCikisi();
-    if (!c || !kanal) return;
+    if (!c || !kanal) {
+      this.calisiyor = false;
+      return;
+    }
     // müzik kanalı ayara uysun (sessize alınmışsa 0)
     muzikAyarUygula();
     // ses bağlamı dokunuşsuz açılmadıysa ilk dokunuşta aç
@@ -90,7 +99,10 @@ export class DosyaMuzik {
     }
     const url = this.url;
     void yukle(c, url).then((b) => {
-      if (!b || !this.calisiyor || baglam() !== c) return;
+      if (!b || !this.calisiyor || baglam() !== c) {
+        if (!b || baglam() !== c) this.durdur();
+        return;
+      }
       const kanallar = Array.from({ length: b.numberOfChannels }, (_, i) => b.getChannelData(i));
       const [bas, son] = donguBolgesi(kanallar);
       const basSn = bas / b.sampleRate;

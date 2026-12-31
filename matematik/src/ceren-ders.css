@@ -336,15 +336,18 @@ span.cd-masa { height: var(--masa-h); }
   height: auto;
   translate: none;
 }
-/* iPad ve geniş ekranda on rakamlık sıra 56 px, aralık 8 px: 64 px'lik dokunma halkaları komşusuna binmez. */
-.cd-sira { --r: clamp(56px, min(5vw, 7vh), 68px); gap: 8px; }
+/* iPad ve geniş ekranda on rakamlık sıra en az 64 px, aralık 8 px (bağımsız denetim 26 Kasım: 56 px idi; rakamın kendisi de
+   parmak boyunda). Dokunma halkaları komşusuna binmez. */
+.cd-sira { --r: clamp(64px, min(5vw, 7vh), 68px); gap: 8px; }
+.cd-sira-rakam { flex: 0 0 auto; }
 /* Telefonda on rakamlık sıra iri: her rakam 52 px, aralık 12 px (dokunma halkaları birbirine binmez); dünya biraz aşağı
    iner, sıra Ceren'in boynuzlarının üstünde kalır. */
 @media (orientation: landscape) and (max-height: 500px) {
-  .cd-sira { --r: 52px; gap: 12px; top: 4px; }
+  /* 64 px, aralık 4 px: on rakam ev ve ses düğmelerinin arasına sığar (sıra ortada). */
+  .cd-sira { --r: 64px; gap: 4px; top: 10px; left: 50%; }
   #sahne[data-ekran='ceren']:has(.cd-sira) { --odak: 0.05; }
   /* Sayılan nesneler telefonda %25 iri (tabanı yerinde; komşuyla aralık korunur). */
-  .cd-nesne, .cd-kaynak { scale: 1.25; }
+  .cd-nesne, .cd-kaynak, .cd-iz { scale: 1.25; transform-origin: 50% 100%; }
 }
 /* Ceren boşta nefes alır (KALITE-KURALLARI 7: donuk "çıkartma" karakter olmaz); göz katmanları yalnız konuşma karesinde. */
 .cd-ceren > .cd-poz.gorunur { display: block; }
@@ -354,3 +357,47 @@ span.cd-masa { height: var(--masa-h); }
   .cd-ceren.cd-canli { animation: cd-nefes 2.8s ease-in-out infinite alternate; transform-origin: 50% 100%; }
 }
 @keyframes cd-nefes { from { scale: 1; } to { scale: 1.012 1.022; } }
+
+/* On adet 64 px hedef tek sıraya sığmadığında sayılar beşerli iki satırdır.
+   Duvarın üst bölümünü şeride ayır. Parmakla yazma ve masadaki nesneler altta kalır. */
+@media (orientation: landscape) and (max-width: 830px) and (max-height: 500px) {
+  #sahne[data-ekran='ceren']:has(.cd-sira-rakam:nth-child(10)) {
+    --raf: 140px;
+    --w: min(100vw, calc((var(--h) - var(--raf)) / .47));
+    background: #fdecd5;
+  }
+  #sahne[data-ekran='ceren']:has(.cd-sira-rakam:nth-child(10)) .cd-dunya {
+    top: var(--raf);
+    left: calc((100vw - var(--w)) / 2);
+    border-radius: 10px 10px 0 0;
+  }
+  .cd-sira:has(.cd-sira-rakam:nth-child(10)) {
+    top: 4px;
+    left: 50%;
+    display: grid;
+    grid-template-columns: repeat(5, 64px);
+    gap: 4px 6px;
+  }
+  .cd-sira:has(.cd-sira-rakam:nth-child(10)) .cd-sira-rakam {
+    display: grid;
+    place-items: center;
+    transform: none;
+  }
+  .cd-sira:has(.cd-sira-rakam:nth-child(10)) .cd-sira-resim { width: 77%; height: 77%; }
+  .cd-sira:has(.cd-sira-rakam:nth-child(10)) .simdi .cd-sira-resim { width: 92%; height: 92%; }
+}
+
+/* ----- 14 Aralık: işin nedeni ekranda. Kino masanın yanında sepetiyle bekler; sayılan nesneler sepetine gider. ----- */
+.cd-kino { position: absolute; left: -1%; top: 50.5%; height: 49%; aspect-ratio: 5 / 6; z-index: 5; pointer-events: none; transform-origin: 50% 100%; }
+.cd-kino img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; }
+.cd-kino .sevinc, .cd-kino.sevindi img:first-child { visibility: hidden; }
+.cd-kino.sevindi .sevinc { visibility: visible; }
+.cd-sepet { position: absolute; left: 14.5%; top: 66%; width: 13%; height: auto; z-index: 4; pointer-events: none; transform-origin: 50% 100%; }
+/* Dikey tablette dünyanın solu kırpılır: Kino ile sepeti görünen şeride kayar. */
+@media (orientation: portrait) {
+  .cd-kino { left: 18%; top: 73.5%; height: 26%; }
+  .cd-sepet { left: 20%; top: 60%; width: 9%; }
+}
+.cd-yol { fill: none; stroke: #fffdf6; stroke-width: 18; stroke-dasharray: 30 38; stroke-linecap: round; stroke-linejoin: round; opacity: 0.85; }
+image.cd-parmak { stroke: none; }
+.cd-iz { position: absolute; height: var(--nesne-h); aspect-ratio: 1; object-fit: contain; object-position: center bottom; translate: -50% -100%; opacity: 0.28; pointer-events: none; }

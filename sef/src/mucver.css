@@ -8,10 +8,15 @@
 .mucver-oyunu [hidden] { display:none!important; }
 .mucver-oyunu button { touch-action:none; }
 .mv-ust { z-index:8; }
+.mucver-oyunu:is([data-asama="firina"],[data-asama="pisiyor"],[data-asama="cikar"]) .mv-ust {
+  top:max(env(safe-area-inset-top),.5cqh);height:clamp(38px,6.8cqh,52px);
+}
+.mucver-oyunu:is([data-asama="firina"],[data-asama="pisiyor"],[data-asama="cikar"]) .mv-fis {
+  min-height:36px;padding:.25cqh 1.1cqw;
+}
 .mv-fis {position:absolute;left:50%;translate:-50% 0;height:100%;min-height:44px;display:flex;align-items:center;gap:1cqw;
   padding:.45cqh 1.4cqw;background:var(--sef-kumanda-fonu, #fff8e5);border:.36cqh solid #392d32;border-radius:1.7cqh;box-shadow:0 .5cqh #937155;}
 .mv-fis img {height:100%;width:8cqh;object-fit:contain;}
-.mv-fis i {height:72%;border-left:.3cqh dashed #b19d81;}
 .mv-yon,.mv-malzeme-ok,.mv-harman-ok,.mv-bos-yer {position:absolute;display:grid;place-items:center;color:#453c35;background:var(--sef-kumanda-fonu, #fff8dc);border:.36cqh solid #47372e;border-radius:50%;
   width:6cqh;height:6cqh;padding:.7cqh;pointer-events:none;box-shadow:0 .35cqh #a68964;}
 .mv-yon {left:66%;top:46%;animation:mv-indir 1.6s ease-in-out infinite;}
@@ -51,7 +56,7 @@
 .mv-bekliyor .mv-bos-yer {background:#95e0aa;animation:mv-indir 1.4s infinite;}
 .mv-dok {position:absolute;width:31%;height:45%;pointer-events:none;}
 .mv-tasinan {position:fixed;height:auto;z-index:36;object-fit:contain;transform:translate(-38%,-66%);pointer-events:none;}
-.mv-elde {opacity:.25;}
+.mv-elde {opacity:0;}
 .mv-raf {position:absolute;left:24%;top:40%;width:52%;height:24%;border-radius:2cqh;}
 .mv-firin-oku {position:absolute;left:46%;top:0;width:7cqh;height:7cqh;padding:1.1cqh;rotate:180deg;border-radius:50%;background:var(--sef-kumanda-fonu, #fff4bf);border:.35cqh solid #432f33;color:#432f33;pointer-events:none;}
 .mv-firin-tepsi {position:absolute;left:22%;top:62%;width:54%;height:30%;touch-action:none;}
@@ -102,3 +107,23 @@
 .mv-harc-malzeme.mv-kabak-aktar {left:48%;top:24%;width:13%;height:16%;border:1.6px solid #44352d;border-radius:50%;background:var(--sef-kumanda-fonu, #fff3d2);padding:1cqh;}
 .mv-kabak-aktar .mv-malzeme-ok {rotate:57deg;right:-1.2cqw;top:70%;}
 .mv-koftesi,.mv-tabak-mucver,.mv-spatula-lokma {scale:var(--mv-genislik,1) var(--mv-yukseklik,1);}
+
+/* 14 Aralık: adım başına tek hedef, kutusuz eşlikçiler. */
+.mv-fis{gap:.8cqw}.mv-fis .misafir{width:auto}
+.mv-harc-malzeme.mv-kabak-aktar{visibility:hidden}
+.mv-sik{left:10%;top:14%;width:30%;height:46%}
+.mv-suzme-kabi{left:13%;top:62%;width:25%;height:24%}
+.mv-sus{border:0;background:none;box-shadow:none;width:100%;min-height:64px;padding:0}
+.mv-sus:disabled{opacity:1}
+.mv-susler{width:22%;left:4%}
+.mucver-oyunu:is([data-asama="firina"],[data-asama="pisiyor"],[data-asama="cikar"]) .mv-fis{display:none}
+
+/* 23 Aralık: yumurta gerçek boyunda; tepsi, tabak ve eşlikçiler pencerenin değil tezgâhın üstünde. */
+.mv-harc-malzeme[data-ekle="2"]>img{position:absolute;left:21%;top:24%;width:58%;height:58%;object-fit:contain}
+.mv-rende-alan{top:18.5%;height:74%}
+.mv-sus .mv-yogurt-kabi{left:2%;top:24%;width:70%;height:76%}
+.mv-sus:has(.mv-yogurt-kabi)>img:last-child{left:36%;top:0;width:64%;height:68%}
+.mv-servis-tepsisi{top:33%}.mv-servis-tabagi{top:39%}
+.mv-son-tabak{top:31%}
+.mv-susler{top:26%}
+

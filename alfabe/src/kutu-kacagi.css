@@ -1,0 +1,54 @@
+/* Kutudaki Kaçak (kutu-kacagi.ts). Ceren masanın arkasında, kutu ve eşyalar masanın üstünde tek sırada.
+   --taban: eşyaların oturduğu çizgi (sahnenin üstünden); --masa-yuzey: bu çizgi masa çiziminin üst kenarından ne kadar aşağıda.
+   Yerler görünen kenara göre betikte ölçülür; burada yalnız gözler (hücreler) var. */
+.alf-soyle.kk{--taban:86cqh;--masa-boy:calc(100cqw*7/24);--masa-yuzey:.2;--kutu-en:min(25cqw,46cqh);--esya-boy:min(36cqh,18cqw);--ceren:min(74cqh,42cqw);
+  overflow:hidden;overflow:clip;container-type:size;background:#dcc6f4 url('../../assets/alfabe/oda/zemin.webp') 50% 0/cover no-repeat}
+.kk .alf-soyle-hoca{left:0;top:auto;bottom:calc(100cqh - var(--taban) + var(--masa-boy)*var(--masa-yuzey) - var(--ceren)*.07 - 3.5cqh);width:auto;height:var(--ceren);aspect-ratio:1}
+.kk-sahne{position:absolute;inset:0;pointer-events:none;opacity:0}
+/* Dik tutulan tablette üst yarı boş kalmasın: Ceren büyür, kutunun arkasından bakar. */
+@media(orientation:portrait){.alf-soyle.kk{--ceren:min(56cqh,68cqw)}}
+/* Ceren masayla birlikte görünür; masasız, yarım gövdeyle durmaz. */
+.kk:not(.kk-hazir) .alf-soyle-hoca{visibility:hidden}
+.kk.kk-hazir>.kk-sahne{opacity:1}
+/* Sıçrarken gövdesinin alt kenarı masanın arkasından çıkmaz: yukarı kaymaz, tabanından uzar. */
+.kk .alf-ceren.alf-ceren-sicra{animation-name:kk-ceren-sicra}
+.alf-kutulu.kk.alf-alkis .alf-ceren-poz[data-poz=alkis]{transform-origin:50% 94%;animation-name:kk-ceren-sicra}
+@keyframes kk-ceren-sicra{0%,100%{transform:none}35%{transform:scale(1.02,1.05)}65%{transform:scale(1.01,.985)}}
+.kk-masa{position:absolute;left:0;width:100%;height:var(--masa-boy);top:calc(var(--taban) - var(--masa-boy)*var(--masa-yuzey))}
+.kk-sira{position:absolute;left:1.2%;right:1.2%;top:0;height:var(--taban);display:grid;align-items:end;column-gap:.7cqw;
+  grid-template-columns:repeat(var(--sol),minmax(0,1fr)) var(--kutu-en) repeat(var(--sag),minmax(0,1fr))}
+.kk-goz{position:relative;height:max(64px,var(--esya-boy))}
+.kk-kutu-goz{height:var(--kutu-en)}
+.kk img{user-select:none;-webkit-user-drag:none;max-width:none;max-height:none}
+/* Tek temas gölgesi: eşya havadayken yok, masaya değince var. */
+.kk-golge{position:absolute;left:50%;bottom:0;width:var(--golge,80%);aspect-ratio:4;translate:-50% 50%;opacity:0;transition:opacity .1s}
+.kk-oturdu>.kk-golge,.kk-kutu-goz>.kk-golge{opacity:1}
+/* Parmakla kaldırılan eşyanın gölgesi masada kalmaz. */
+.kk-oturdu:has(>.suruklenen)>.kk-golge{opacity:0}
+/* Katlar: açık kapak 1, kutunun içi 2, içteki eşya 3, ön yüz 4, kapalı kapak 6; hepsi masadaki (7) ve uçan (8) eşyanın altında. */
+.kk-kutu,.kk-esya{position:absolute;inset:0;padding:0;border:0;background:none;pointer-events:auto;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.kk-kutu{transform-origin:50% 100%;isolation:isolate}
+.kk-icte{position:absolute;inset:0;z-index:3;transform-origin:50% 100%;pointer-events:none}
+.kk-uc{position:absolute;left:50%;bottom:0;transform-origin:50% 100%}
+.kk-uc>img{position:absolute;object-fit:contain}
+.kk-uc[hidden]{display:none}
+.kk-kat{position:absolute;display:block;transform-origin:50% 90%;pointer-events:none}
+.kk-kat>img{position:absolute;inset:0;width:100%;height:100%}
+.kk-arka{z-index:2}.kk-on{z-index:4}.kk-kapak{z-index:6}
+.kk-kapak.kk-acik{z-index:1}
+.kk-kapak>img{transition:transform .26s cubic-bezier(.3,1.45,.5,1)}
+.kk-kat>.kk-firlat{visibility:hidden}
+.kk-kat>.kk-firlat.kk-gorunur{visibility:visible}
+.kk-sisiyor .kk-arka>img,.kk-sisiyor .kk-on>img:first-child{visibility:hidden}
+.kk-harf{position:absolute;translate:-50% -50%;line-height:1;font-weight:800;color:#00594f}
+.kk-esya{z-index:7;transform-origin:50% 100%;pointer-events:none}
+.kk-esya:not(:disabled){pointer-events:auto}
+.kk-esya.kk-ucan{z-index:8}
+.kk-ic{position:absolute;inset:0;display:block;transform-origin:50% 100%;transition:scale .12s}
+.kk-ic>img{position:absolute;object-fit:contain}
+.kk-esya:not(:disabled):active .kk-ic,.kk-kutu:active{scale:1.07}
+.kk .suruklenen{cursor:grabbing}
+/* Söz ve mikrofon satırı: üstte, eşyaların yolunun dışında. */
+.kk .alf-soyle-alt{position:absolute;z-index:9;top:3%;bottom:auto;left:50%;width:auto;min-height:0;translate:-50% 0}
+.kk .alf-yine{z-index:9}
+@media(prefers-reduced-motion:reduce){.kk-kapak>img,.kk-ic{transition:none}}

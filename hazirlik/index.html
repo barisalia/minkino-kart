@@ -1,1 +1,15 @@
-<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#f6ce9b"><title>Okula Hazırlanalım · Minkino</title></head><body><main id="oyun" aria-label="Okula Hazırlanalım"><div id="fon"></div><div id="sahne"></div><nav id="kontrol"></nav></main><script type="module" src="./src/main.ts"></script></body></html>
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no"><meta name="theme-color" content="#f6ce9b"><title>Okula Hazırlanalım · Minkino</title>
+<link rel="preload" as="image" href="../assets/hazirlik/oda.webp">
+<link rel="preload" as="image" href="../assets/hazirlik/aski-sari.webp">
+<link rel="preload" as="image" href="../assets/hazirlik/pijama.webp">
+<style>
+  html, body { margin: 0; background: #fff4dd; }
+  /* Yavaş açılışlarda sahne hazır olana kadar menü logosu. */
+  #fon:not([data-name])::before {
+    content: ""; position: fixed; inset: 0; pointer-events: none;
+    background: url('../assets/uygulama/logo-minkino-asil.webp') center / min(46vw, 420px) auto no-repeat;
+    animation: ilk-logo .25s .55s ease-out both;
+  }
+  @keyframes ilk-logo { from { opacity: 0; } }
+</style>
+</head><body><main id="oyun" aria-label="Okula Hazırlanalım"><div id="fon"></div><div id="sahne"></div><nav id="kontrol"></nav></main><script type="module" src="./src/main.ts"></script></body></html>

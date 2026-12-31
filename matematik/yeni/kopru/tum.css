@@ -1,0 +1,4 @@
+/* Sıra önemli: ortak düzen, oyunun sahnesi, köşeler. Ayrı bağlanınca derleme sırayı bozuyor (26 Aralık). */
+@import '../kalip.css';
+@import './sahne.css';
+@import '../kose.css';

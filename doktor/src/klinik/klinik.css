@@ -1,5 +1,5 @@
 /* Minik Doktor · bekleme odası (Doktor-K1). Görüntünün kendisi Astra'nın çizimleri; burada yalnız yerleşim ve CSS etkileri
-   (sıradakinin ışık halkası, kapının açılışı, panonun parlaması, geçiş perdesi, kutlama konfetisi). */
+   (sıradakinin ışık hattı, kapının açılışı, panonun parlaması, geçiş perdesi, kutlama konfetisi). */
 #doktor[data-oyun="klinik"] { position: fixed; inset: 0; overflow: hidden; overflow: clip; background: #fbe3c8; touch-action: none; user-select: none; -webkit-user-select: none; }
 @media (orientation: portrait) and (max-width: 600px) { #doktor[data-oyun="klinik"] { visibility: hidden; } }
 /* bekleme odasından açılan vakada "yeniden oyna" yok: vaka bitince oyun bekleme odasına döner */
@@ -8,24 +8,50 @@
 .kl-oda > .kl-pano, .kl-oda > .kl-etki, .kl-oda > .kl-konfeti { pointer-events: none; }
 .kl-etki, .kl-konfeti { z-index: 3000; }
 .kl-pano { z-index: 5; }
+.kl-gozluk { display:none; border:0; background:none; padding:0; z-index:700; cursor:pointer; }
+#doktor:is([data-asama="bekleme"],[data-asama="doldu"]) .kl-gozluk { display:block; pointer-events:auto; }
+.kl-oda .kl-gozluk > img { display:block; margin:auto; width:67%; height:100%; object-fit:contain; pointer-events:none; }
+/* Polly'nin geniş dokunma kutusunun saydam köşesi ördeği kapatmasın. */
+.kl-pompa { display:none; border:0; background:none; padding:0; z-index:2501; cursor:pointer; }
+#doktor:is([data-asama="bekleme"],[data-asama="doldu"]) .kl-pompa { display:block; pointer-events:auto; }
+.kl-oda .kl-pompa > img { display:block; margin:auto; width:74%; height:100%; object-fit:contain; pointer-events:none; }
 .kl-kapi { z-index: 4; opacity: 0; pointer-events: none; transition: opacity .18s ease-out; }
 .kl-kapi.kl-acik { opacity: 1; }
 .kl-kino { z-index: 620; pointer-events: none; transform-origin: 50% 100%; }
 
 .kl-hasta { left: 0; top: 0; transform-origin: 50% 100%; pointer-events: none; will-change: transform; }
-.kl-hasta-resmi { position: absolute; inset: 0; transform-origin: 50% 100%; }
-.kl-hasta-dugme { z-index: 2500; border-radius: 40%; }
-/* sıradaki hastanın yumuşak ışık halkası (ayaklarının altında ve arkasında) */
-.kl-halka { position: absolute; left: 6%; right: 6%; bottom: -4%; height: 34%; border-radius: 50%; opacity: 0; transform-origin: 50% 70%;
-  background: radial-gradient(closest-side, rgba(255, 246, 196, .95), rgba(255, 222, 120, .55) 62%, rgba(255, 222, 120, 0)); transition: opacity .3s ease-out; }
-.kl-hasta.kl-sirada .kl-halka { opacity: 1; animation: kl-halka 1.6s ease-in-out infinite; }
-.kl-hasta.kl-sirada .kl-hasta-resmi { filter: drop-shadow(0 0 14px rgba(255, 236, 150, .9)); }
-@keyframes kl-halka { 0%, 100% { scale: 1; } 50% { scale: 1.12; } }
+/* temas gölgesi: hasta minderine oturur, ayağının altında yumuşak koyu leke (yönetici 26 Kasım: Mila havada duruyordu). Hastayla birlikte yürür. */
+.kl-hasta::before { content: ''; position: absolute; left: 24%; width: 52%; bottom: -15px; height: 30px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(ellipse at center, rgba(90, 45, 30, .30) 0%, rgba(90, 45, 30, .16) 50%, rgba(90, 45, 30, 0) 72%); }
+/* Arda solda oturur, kavanoz sağa taşar (veri.ts HASTA_KAYMA): gölge altında */
+.kl-hasta[data-hasta="arda"]::before { left: calc(24% - 60px); }
+.kl-kino.kl-sag > :is(img, .kl-onluk) { transform: scaleX(-1); }
+/* odada tek iş: sırası gelmeyen hasta, karne kitabı ve çanta hasta beklerken görünmez (sahne.ts TEK_IS) */
+.kl-hasta { transition: opacity .35s ease-out; }
+.kl-ilk-yerlesim .kl-hasta { transition: none; }
+.kl-hasta.kl-sakli, .kl-tek-is :is(.kl-karne-kitap, .kl-canta) { opacity: 0; visibility: hidden; }
+.kl-hasta-dugme.kl-sakli, .kl-tek-is :is(.kl-karne-dugme, .kl-canta-dugme) { display: none; }
+.kl-hasta-resmi { position: absolute; inset: 0; transform-origin: 50% 100%; transition: scale .16s ease-out, filter .18s ease-out; }
+.kl-hasta-dugme { z-index: 2500; border-radius: 0; }  /* köşeler patilerde: yuvarlak köşe isabeti keserdi; kimin dokunulduğunu piksel maskesi seçer */
+/* sıradaki hastanın işareti (KULLANICI-KURALLARI): kendi siluetinden sırayla yanan beyaz+pembe hat */
+.kl-hasta.kl-sirada .kl-hasta-resmi {
+  animation: kl-hasta-sira 4.8s ease-in-out infinite;
+  animation-delay: calc(var(--sira, 0) * 1.6s);
+}
+.kl-hasta.kl-sirada.kl-odak .kl-hasta-resmi {
+  animation: none; scale: 1.04;
+  filter: drop-shadow(6px 0 0 #fff) drop-shadow(-6px 0 0 #fff) drop-shadow(0 6px 0 #fff) drop-shadow(0 -6px 0 #fff) drop-shadow(0 0 6px #ff5fa2) drop-shadow(0 0 14px #ff5fa2);
+}
+@keyframes kl-hasta-sira {
+  0%, 34%, 100% { filter: none; }
+  8%, 24% { filter: drop-shadow(6px 0 0 #fff) drop-shadow(-6px 0 0 #fff) drop-shadow(0 6px 0 #fff) drop-shadow(0 -6px 0 #fff) drop-shadow(0 0 6px #ff5fa2) drop-shadow(0 0 14px #ff5fa2); }
+}
 
 .kl-cikartma { opacity: 0; transform-origin: 50% 50%; }
 .kl-cikartma.kl-asili { opacity: 1; }
 .kl-pano.kl-dolu .kl-cikartma.kl-asili { animation: kl-parla .7s ease-in-out 4 alternate; }
-@keyframes kl-parla { from { filter: drop-shadow(0 0 0 rgba(255, 236, 150, 0)); } to { filter: drop-shadow(0 0 22px rgba(255, 236, 150, 1)); } }
+/* pano dolunca çıkartmalar keskin altın konturla yanıp söner (bulanık hale yok) */
+@keyframes kl-parla { from { filter: none; } to { filter: drop-shadow(3px 0 0 #ff5fa2) drop-shadow(-3px 0 0 #ff5fa2) drop-shadow(0 3px 0 #ff5fa2) drop-shadow(0 -3px 0 #ff5fa2); } }
 .kl-ucan { z-index: 3001; will-change: transform; }
 
 /* geçiş perdesi: kapıdan geçince sıcak bir ışıkla kararır, vaka ya da oda onun altından açılır */
@@ -36,7 +62,7 @@
 .kl-konfet { position: absolute; left: 0; top: 0; width: 22px; height: 34px; border-radius: 6px; will-change: transform; }
 
 @media (prefers-reduced-motion: reduce) {
-  .kl-hasta.kl-sirada .kl-halka { animation: none; }
+  .kl-hasta.kl-sirada .kl-hasta-resmi { animation: none; }
   .kl-pano.kl-dolu .kl-cikartma.kl-asili { animation: none; }
 }
 
@@ -44,3 +70,102 @@
 .kl-sahne.kl-ortu { z-index: 60; pointer-events: none; }
 .kl-kapi-isigi { z-index: 2400; opacity: 0; pointer-events: none; border-radius: 50%;
   background: radial-gradient(closest-side, rgba(255, 252, 240, 1), rgba(255, 246, 222, 1) 38%, rgba(255, 236, 200, .9) 62%, rgba(255, 232, 190, 0)); }
+
+/* büyüyen oda (1.2): kazanılan eşyalar, sıradakinin gölgesi ve yıldız yuvaları, dev çanta */
+.kl-esya, .kl-canta { pointer-events: none; transform-origin: 50% 100%; }
+/* sıradaki eşya: Astra'nın çiziminin soluk, yumuşak nefes alan gölgesi ("seni bekliyor") */
+.kl-esya.kl-golge { filter: grayscale(1) brightness(1.35) contrast(.55); opacity: .32; animation: kl-golge 2.4s ease-in-out infinite; }
+@keyframes kl-golge { 0%, 100% { opacity: .26; } 50% { opacity: .4; } }
+.kl-esya-dugme { z-index: 2300; border-radius: 30%; }
+.kl-canta-dugme { z-index: 2350; border-radius: 30%; }
+.kl-yildiz-sirasi { z-index: 2200; display: flex; gap: 8px; pointer-events: none; }
+.kl-yildiz-yuva { width: 64px; height: 64px; filter: grayscale(1) brightness(1.5); opacity: .45; transition: filter .3s ease-out, opacity .3s ease-out; }
+.kl-yildiz-yuva.kl-dolu { filter: drop-shadow(3px 0 0 #ff5fa2) drop-shadow(-3px 0 0 #ff5fa2) drop-shadow(0 3px 0 #ff5fa2) drop-shadow(0 -3px 0 #ff5fa2); opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .kl-esya.kl-golge { animation: none; } }
+
+/* ikinci levha (ikinci dalga): ilk pano dolunca onun üstüne iner; görünmezken yer kaplamaz */
+.kl-pano-2 { opacity: 0; pointer-events: none; }
+.kl-pano-2.kl-gorunur { opacity: 1; }
+.kl-gece { z-index: 2900; pointer-events: none; background: radial-gradient(ellipse at 50% 20%, rgba(40, 40, 110, .55), rgba(20, 20, 70, .72)); }
+.kl-hediye { z-index: 2950; pointer-events: none; transform-origin: 50% 90%; }
+.kl-yildiz-sirasi[hidden], .kl-esya[hidden], .kl-canta[hidden] { display: none; }
+
+/* sağlık karnesi kitabı ve Kino'nun önlüğündeki rozetler */
+.kl-karne-kitap { pointer-events: none; transform-origin: 50% 100%; }
+.kl-karne-kitap[hidden] { display: none; }
+.kl-karne-dugme { z-index: 2350; border-radius: 30%; }
+.kl-onluk { position: absolute; inset: 0; pointer-events: none; }
+.kl-onluk-rozet { position: absolute; filter: drop-shadow(0 2px 0 rgba(40, 40, 60, .2)); }
+
+/* "Yarın kim gelecek?" (gun.ts): kapının camında yarınki hastanın koyu, yumuşak kenarlı silüeti; cam kırpar, Kino önünde durur */
+.kl-cam { overflow: hidden; border-radius: 22px; padding: 0; border: 0; background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.kl-cam[hidden] { display: none; }
+/* bekleme karesi 420 × 460, baş tuvalin üstünde: 220 × 241'de baş ~110 px; kulaklar camın üst kenarının hemen altında, Kino'nun sağında */
+.kl-silu { position: absolute; left: 96px; top: 0; width: 180px; height: 197px; pointer-events: none; transform: translateY(150px); transform-origin: 50% 60%;
+  filter: brightness(0) blur(0.9px); opacity: .72; }
+
+/* Anne Baba: sağ üst köşede (telefonda sahnenin dışındaki payda, iPadde saatin üstünde boş duvarda; solda ilk yardım dolabının üstüne
+   biniyordu). Uzun kapsül odanın üst bandındaki eşyalara binerdi: aynı düğme takımının yuvarlağı, yazısı iki satır. */
+#doktor[data-oyun="klinik"] > .vk-geri {
+  top: calc(env(safe-area-inset-top, 0px) + 16px); left: calc(env(safe-area-inset-left, 0px) + 16px);
+}
+.kl-buyukler.od-yuvarlak-yazi { position: absolute; z-index: 30; top: calc(env(safe-area-inset-top, 0px) + 16px); right: calc(env(safe-area-inset-right, 0px) + 16px);
+  width: 84px; height: 84px; padding: 0 14px 6px; font-size: 18px; line-height: 1.02; cursor: pointer; }
+/* öbür "Anne Baba" düğmeleriyle aynı yazı (src/styles/ana.css → Fredoka Tam); o dosya bu sayfada yüklü değil */
+@font-face { font-family: 'Fredoka Tam'; font-weight: 600; font-display: swap; src: url('../../../node_modules/@fontsource/fredoka/files/fredoka-latin-600-normal.woff2') format('woff2'); }
+#doktor .kl-buyukler.od-yuvarlak-yazi { font: 600 19px/1.02 'Fredoka Tam', ui-rounded, system-ui, sans-serif; }
+/* İngilizcede tek uzun sözcük ("Parents"): çember büyür, yazı iç çizgiye değmez */
+html[lang="en"] #doktor .kl-buyukler.od-yuvarlak-yazi { width: 98px; height: 98px; padding: 0 0 7px; font-size: 18px; }
+#doktor:not([data-oyun="klinik"]) .kl-buyukler, #doktor[data-asama="cagri"] .kl-buyukler, #doktor[data-asama="donus"] .kl-buyukler { display: none; }
+/* Oturtma (26 Kasım): yerde duran dev çanta ve karne kitabının altında tek, yumuşak temas gölgesi (çizimin tabanında, alfa ölçümü) */
+.kl-canta::before, .kl-karne-kitap::before { content: ''; position: absolute; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(90, 50, 40, .28), rgba(90, 50, 40, .2) 70%, rgba(90, 50, 40, 0)); }
+.kl-canta::before { left: 8%; width: 84%; top: calc(184 / 205 * 100% - 14px); height: 28px; }
+.kl-karne-kitap::before { left: 20%; width: 64%; top: calc(144 / 150 * 100% - 12px); height: 24px; }
+
+.kl-acilis {
+  position: absolute;
+  left: 0; top: 0;
+  width: 2048px; height: 1152px;
+  transform-origin: 0 0;
+  z-index: 90;
+}
+.kl-yukleniyor {
+  position: absolute;
+  inset: -100%;
+  background: #fff4dd;
+  display: grid;
+  place-items: center;
+}
+.kl-yukleniyor > img { width: 620px; height: auto; }
+#doktor .kl-yukleniyor button:has(> img.dr-dugme) {
+  position: absolute; top: calc(50% + 185px); width: 168px; height: 168px; cursor: pointer;
+}
+#doktor > .kl-acilis ~ .vk-geri {
+  position: absolute; z-index: 91; top: calc(env(safe-area-inset-top, 0px) + 12px);
+  left: calc(env(safe-area-inset-left, 0px) + 14px);
+  cursor: pointer;
+}
+#doktor > .kl-acilis ~ .kl-buyukler { visibility: hidden; }
+.kl-oda::before {
+  content: ""; pointer-events: none; position: absolute;
+  width: var(--kl-cevre-en); aspect-ratio: 1536 / 1024;
+  left: 50%; top: 624px; transform: translate(-50%, calc(-542 / 1024 * 100%));
+  background: url('./oda-cevre.webp') center / contain no-repeat;
+}
+
+/* büyük anın kalıcı eşyası (sahne.ts madalyaGelsin): panonun sağ alt köşesinden sarkan altın madalya; kancadan sallanır */
+.kl-madalya { z-index: 6; object-fit: contain; object-position: 50% 0; transform-origin: 50% 0; pointer-events: none; }
+.kl-madalya[hidden] { display: none; }
+
+/* Aynı hasır sepet yakında da açılır. Simgenin tamamı klinikte tek hedeftir. */
+.kl-oyun-isareti { display:none; position:absolute; bottom:0; right:4%; width:142px; height:144px; pointer-events:none; }
+.kl-oyun-isareti::before { content:''; position:absolute; left:12%; right:12%; bottom:-4px; height:18px; border-radius:50%; background:rgba(90, 45, 30, .24); }
+.kl-oyun .kl-oyun-isareti { display:block; }
+.kl-oyun-isareti::after { content:''; position:absolute; bottom:0; left:0; width:100%; height:46%; background:center bottom / contain no-repeat url('../../../assets/uyku/oyuncak-sepeti.webp'); }
+.kl-oyuncak { position:absolute; top:0; left:15%; width:70%; height:70%; object-fit:contain; }
+.kl-hasta[data-hasta="mino"] .kl-oyun-isareti { bottom: 2%; right: -16%; width: 126px; height: 128px; }
+@media (prefers-reduced-motion: no-preference) {
+  .kl-sirada .kl-oyuncak { animation:kl-sepetten 2.8s ease-in-out infinite; }
+}
+@keyframes kl-sepetten { 0%, 42%, 100% { translate:0 0; } 20% { translate:0 -18px; } }

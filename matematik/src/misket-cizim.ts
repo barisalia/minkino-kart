@@ -12,6 +12,7 @@ import {
   type Nokta,
   type Parca,
 } from './misket-geometri';
+import geriAlDugmesi from '../../assets/ortak/dugme/geri-al.webp?url';
 
 const m = (v: number) => Number(v.toFixed(2));
 /**
@@ -32,27 +33,6 @@ export const konum = (p: Parca) => {
   const n = pim(p.kat, p.goz);
   return `translate(${n.x} ${n.y}) scale(${yon(p.kat)} 1)`;
 };
-
-// Aynı ray profili rafta, pistte ve bu iki kumandanın çiziminde okunur.
-export function modSimgesi(mod: 'atolye' | 'serbest') {
-  const resim = mod === 'atolye'
-    ? `<path d="M13 26v15h8V29m24 6v6h7v-5" fill="#efb85e"/>
-       <path d="M8 41h49v4H8z" fill="#547e87"/>
-       <path d="M8 20h5l1 4 36 9 5-3 2 4-6 6-41-10q-3-1-3-4z" fill="#ff7861"/>
-       <path d="m14 24 36 9 5-3" fill="none"/>
-       <circle cx="24" cy="16" r="8.5" fill="#347ee6"/>
-       <path d="M20 14q1-3 4-3" fill="none" stroke="white" stroke-width="2.8"/>`
-    : `<path d="m7 34 12 1 1 4 11 1 2-4 22 2v7L7 42z" fill="#35b8ae"/>
-       <path d="m10 36 7 .6m19 3 15 1" fill="none" stroke="#a2eee0" stroke-width="1.9"/>
-       <g transform="rotate(36 32 22)">
-         <rect x="28" y="13" width="8" height="22" rx="3" fill="#ffc052"/>
-         <path d="M29 20h6" fill="none"/>
-         <path d="M19 9h20q4 0 4 4v3q0 3-4 3h-4l-2-2h-9l-1 2h-4q-2 0-2-3v-4q0-3 2-3z" fill="#fc806c"/>
-         <path d="M20 10v8m20-7v6" fill="none" stroke-width="1.6"/>
-       </g>
-       <path d="m18 26 3 2m-5 3 4 .3" fill="none" stroke="#935730" stroke-width="2.4"/>`;
-  return `<svg viewBox="0 0 64 50" aria-hidden="true"><g stroke="#221d22" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${resim}</g></svg>`;
-}
 
 function kanal(merkez: Nokta[], renk: string, yuvarlak = false) {
   const d = yol(merkez);
@@ -186,8 +166,7 @@ export function parkurCiz() {
   </g>
   <g class="mk-kumanda mk-geri" role="button" tabindex="0" data-is="geri" aria-label="Son ray değişikliğini geri al">
     <rect x="962" y="503" width="107" height="93" fill="transparent"/>
-    <rect x="974" y="515" width="83" height="69" rx="21" fill="#fff5d7" stroke="#765646" stroke-width="2.5"/>
-    <path d="M997 543l13 -12v8h9c15 0 21 15 11 24q1 -12 -12 -12h-8v7z" fill="#61bcb4" stroke="#352834" stroke-width="2.8" stroke-linejoin="round"/>
+    <image href="${geriAlDugmesi}" x="969" y="503" width="94" height="94"/>
   </g>
   <g class="mk-rehber" pointer-events="none" aria-hidden="true"></g>
   <g class="mk-oniz" pointer-events="none"></g>

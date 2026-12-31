@@ -17,7 +17,7 @@ async function adimiAc(page: Page, yas: number, adim: number, harf: string, sorg
     localStorage.setItem(anahtar as string, JSON.stringify({ adimlar: { [harf as string]: adim } }));
   }, [yas, anahtar, adim, harf] as const);
   await page.goto('./alfabe/?test=1' + sorgu);
-  await page.locator(`.at-harf[data-id="${harf}"]`).click();
+  await page.locator(`:is(.at-harf,.hr-tas)[data-id="${harf}"]`).click();
 }
 
 /** Harfin bütün yollarını fırçayla boyar (alfabe-boyama-hece.spec.ts ile aynı yol) */
@@ -69,15 +69,14 @@ test('Harf yüzü kapalıyken (?h15=0) 2–3 yaş boyamasında harfin yüzü aç
   await expect(page.locator('.boy-yuz')).toHaveCount(0);
 });
 
-test('Harf uyanır: boyanan harfin gözleri ve ağzı açılır, dokununca ağız açılır, ders sonra ilerler', async ({ page }) => {
+test('Harf uyanır: boyanan harfin yüzü açılır, dokununca sevinir, ders sonra ilerler', async ({ page }) => {
   await adimiAc(page, 3, 6, '01', '&h15=1');
   await harfiBoya(page);
   await expect(page.locator('.boy-tamam')).toBeVisible();
-  await expect(page.locator('.boy-yuz')).toHaveCount(2, { timeout: 5000 });
+  await expect(page.locator('.boy-yuz')).toHaveCount(1, { timeout: 5000 });
   await expect(page.locator('.boy')).toHaveClass(/boy-uyandi/);
-  const agiz = page.locator('.boy-agiz');
-  const once = await agiz.getAttribute('src');
+  const yuz = page.locator('.boy-yuz');
   await page.locator('.boy-kagit').click({ position: { x: 20, y: 20 } });
-  await expect.poll(() => agiz.getAttribute('src')).not.toBe(once);
+  await expect(yuz).toHaveAttribute('src', /yuz-sevinc/);
   await expect(page.locator('#atolye')).toHaveAttribute('data-adim', '8', { timeout: 20_000 });
 });

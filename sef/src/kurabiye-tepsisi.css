@@ -21,19 +21,17 @@
 .kb-bas{touch-action:none;border-radius:30%}
 .kb-bas img{width:100%;height:100%;object-fit:contain}
 .kb-secimler{display:flex;flex-direction:column;position:absolute;left:0;top:50%;translate:0 -50%;gap:1.4cqh}
-.kb-sec,.kb-torba,.kb-geri{display:grid;place-items:center;position:relative;border:2px solid #472f30;border-radius:2.6cqh;background:var(--sef-kumanda-fonu, #fff5dd);box-shadow:0 .65cqh #b98b64;padding:1cqh;touch-action:manipulation}
+.kb-sec,.kb-torba{display:grid;place-items:center;position:relative;border:2px solid #472f30;border-radius:2.6cqh;background:var(--sef-kumanda-fonu, #fff5dd);box-shadow:0 .65cqh #b98b64;padding:1cqh;touch-action:manipulation}
 .kb-sec{width:clamp(42px,12cqh,86px);height:clamp(42px,12cqh,86px)}
 .kb-sec .kb-tane{width:100%;height:100%}
 .kb-sec[aria-pressed=true],.kb-torba[aria-pressed=true]{background:#b5e5c9;border-color:#3e634e;box-shadow:0 .65cqh #679878}
 .kb-editor{display:block;position:relative;aspect-ratio:1;width:min(43cqh,55%);padding:0;background:none;border:0;touch-action:none;cursor:crosshair}
 .kb-editor>.kb-tane{width:100%;height:100%}
-.kb-geri{position:absolute;right:0;bottom:3%;width:clamp(44px,10cqh,66px);aspect-ratio:1;border-radius:50%;padding:1.8cqh}
-.kb-geri .ikon{width:100%;height:100%}.kb-geri:disabled{opacity:.45}
 .kb-torbalar{display:flex;gap:1.5cqh}
 .kb-torba{width:clamp(48px,16cqh,100px);height:clamp(44px,14cqh,86px)}
 .kb-torba img{width:100%;height:100%;object-fit:contain}
-.kb-torba:active,.kb-sec:active,.kb-geri:active{translate:0 .5cqh}
-.kb-fis{display:inline-grid;flex:0 0 auto;place-items:center;height:85%;width:clamp(32px,8cqh,64px);border-left:2px dashed #ba976f;padding-left:1cqh}.kb-fis img{display:block;object-fit:contain;width:100%;height:100%}
+.kb-torba:active,.kb-sec:active{translate:0 .5cqh}
+.kb-fis{display:inline-grid;flex:0 0 auto;place-items:center;height:85%;width:clamp(32px,8cqh,64px)}.kb-fis img{display:block;object-fit:contain;width:100%;height:100%}
 .kb-tane[hidden],.tatli-katlari>.tatli-susu[hidden]{display:none}
 .restoran-lokma.kb-lokma{width:10cqh;height:10cqh}
 .restoran-lokma.kb-lokma>.kb-tane{position:absolute;left:-50%;top:-50%;width:100%;height:100%}
@@ -80,8 +78,6 @@
 .tatli-tezgahi[data-tatli=kurabiye][data-adim="3"] .ta-firin-istasyonu[data-evre=fazla] .ta-firin-kumanda{background:#ffb09a}
 .kb-bas{z-index:2;cursor:grab}
 .kb-bas[data-engel]{filter:drop-shadow(0 1px 0 #ad3e34) drop-shadow(1px 0 0 #ad3e34);background:#ffbca980;box-shadow:inset 0 0 0 2px #a44939}
-.kb-bas[data-engel=kenar]{border:2px dashed #a44939;box-shadow:none}
-.kb-cakisti{outline:2px dashed #9e403c;border-radius:45%}
 
 .tepsi-istek>.kb-fis{flex:0 0 auto;width:clamp(32px,8cqh,64px);height:65%}
 /* The biscuit cluster keeps its own wide frame inside the square order icon. */

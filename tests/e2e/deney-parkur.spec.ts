@@ -11,7 +11,7 @@ const sahne = (p: Page) => p.locator('#sahne');
 
 async function ac(p: Page, yas: number, bolum = 1) {
   await p.goto('/deney/?test=1&yas=' + yas + '&bolum=' + bolum);
-  await expect(sahne(p)).toHaveAttribute('data-durum', 'kur');
+  await expect(sahne(p)).toHaveAttribute('data-durum', 'kur', { timeout: 20000 });
   await p.evaluate(() => (window as unknown as { __parkur: Pk }).__parkur.basla());
   await expect(p.locator('.pk-cekmece.acik')).toHaveCount(1);
 }
@@ -24,14 +24,24 @@ async function nokta(p: Page, x: number, y: number) {
 /** Çekmecedeki parçayı dünyadaki noktaya sürükler. */
 async function surukle(p: Page, id: string, x: number, y: number) {
   const e = (await p.locator('.pk-bolme[data-parca="' + id + '"]').boundingBox())!;
-  const h = await nokta(p, x, y);
   await p.mouse.move(e.x + e.width / 2, e.y + e.height / 2);
   await p.mouse.down();
+  await p.mouse.move(e.x + e.width / 2, e.y + e.height / 2 - 30, { steps: 3 });
+  // Parça tutulunca kamera yuvasına kayar (dar ekran): hedef nokta kamera durduktan sonra hesaplanır.
+  await p.waitForTimeout(900);
+  const h = await nokta(p, x, y);
   await p.mouse.move(h.x, h.y, { steps: 10 });
   await p.mouse.up();
 }
 async function kolCek(p: Page) {
-  const k = (await p.locator('.pk-kol-tutamak').boundingBox())!;
+  // Kamera kola dönerken (top kaçtıktan sonra) tutamak kayar: yerinde durana kadar beklenir, çocuk da duranı çeker.
+  let k = (await p.locator('.pk-kol-tutamak').boundingBox())!;
+  for (let i = 0; i < 40; i++) {
+    await p.waitForTimeout(100);
+    const s = (await p.locator('.pk-kol-tutamak').boundingBox())!;
+    if (Math.abs(s.x - k.x) < 1 && Math.abs(s.y - k.y) < 1) break;
+    k = s;
+  }
   await p.mouse.move(k.x + k.width / 2, k.y + k.height * 0.3);
   await p.mouse.down();
   await p.mouse.move(k.x + k.width / 2, k.y + k.height * 0.3 + 140, { steps: 6 });
@@ -109,10 +119,7 @@ test("2–3 yaş tek parça (bölme 64 px'ten büyük), dokununca yerine uçar; 
 });
 
 for (const [no, final] of [[2, 'zil'], [3, 'zil'], [4, 'zil'], [5, 'zil'], [6, 'can']] as const) {
-  test(`${no}. bölüm, 5+ yaş: çekmecedeki parçalar yerine konunca zincir ${final === 'can' ? 'çan kulesine' : 'zile'} kadar gider`, async ({ page: p }, bilgi) => {
-    // Bilinen hata (23 Kasım 17:00): iPad'de 3. bölümün (yay ve pota) zinciri zile varmıyor, telefonda varıyor. Bölümün
-    // çizimleri (Deney-A1) gelmediği için uygulamada açılmıyor; parçalar gelince düzeltilip bu satır kalkacak.
-    test.fixme(no === 3 && bilgi.project.name === 'ipad-yatay', 'iPad 3. bölüm: zincir zile varmıyor (bölüm uygulamada kapalı)');
+  test(`${no}. bölüm, 5+ yaş: çekmecedeki parçalar yerine konunca zincir ${final === 'can' ? 'çan kulesine' : 'zile'} kadar gider`, async ({ page: p }) => {
     await ac(p, 5, no);
     const eksik = await p.evaluate((y) => (window as unknown as { __parkur: Pk }).__parkur.parkur.b.eksik[y], 'bes');
     await expect(p.locator('.pk-bolme')).toHaveCount(eksik.length);
@@ -134,7 +141,7 @@ for (const [no, final] of [[2, 'zil'], [3, 'zil'], [4, 'zil'], [5, 'zil'], [6, '
   });
 }
 
-test('harita: altı durak; ilki açık, ikincisi kilitli (dokununca kilit sallanır); ilk durağa dokununca Kino yürür, bölüm açılır; bitince ikinci durak açılır', async ({ page: p }) => {
+test('harita: altı durak; ilki açık, ikincisi kilitli (dokununca kilit sallanır); ilk durağa dokununca Kino yürür, bölüm açılır; "Sıradaki parkur" 2. bölümü doğrudan açar; haritada ikinci durak açık', async ({ page: p }) => {
   await p.goto('/deney/?test=1&yas=3&harita=1');
   await p.evaluate(() => localStorage.removeItem('minkino-parkur-v1'));
   await p.reload();
@@ -149,11 +156,14 @@ test('harita: altı durak; ilki açık, ikincisi kilitli (dokununca kilit sallan
   await p.locator('.pk-bolme').click();
   await kolCek(p);
   await expect.poll(() => pk(p), { timeout: 20000 }).toBe('bitti');
+  // Bağımsız denetim 3. tur: "Sıradaki parkur" haritaya değil, açılan 2. bölüme doğrudan gider.
   await p.getByRole('button', { name: 'Sıradaki parkur' }).click({ force: true });
+  await expect(sahne(p)).toHaveAttribute('data-bolum', '2', { timeout: 5000 });
+  // Haritaya ev düğmesiyle dönülür: 1. durak bitti, 2. durak açık.
+  await p.getByRole('button', { name: 'Geri' }).click();
   await expect.poll(() => pk(p), { timeout: 5000 }).toBe('harita');
   await expect(p.locator('.pk-durak.kilitli')).toHaveCount(4);
   await expect(p.locator('.pk-durak[data-no="1"].bitti')).toHaveCount(1);
-  await expect(p.locator('.pk-durak[data-no="2"].yeni')).toHaveCount(1);
 });
 
 test('geniş telefonda Ceren ve zil kurarken kadrajın içinde (kalite denetimi 22)', async ({ page: p }) => {

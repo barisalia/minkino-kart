@@ -22,7 +22,7 @@ const q = (soru: string, cevap: string, digerleri: string[], sayfa: number): Mas
 export const MASAL_SORULARI: Record<string, readonly MasalSorusu[]> = {
   ciftlik: [q('What big animal does Kino see?', 'cow', ['horse', 'sheep'], 1), q('What small animal does Kino see?', 'duck', ['cat', 'mouse'], 2)],
   renkler: [q("What color is Kino's balloon?", 'red', ['blue', 'yellow'], 0), q("What color is Polly's balloon?", 'blue', ['green', 'red'], 1)],
-  sayilar: [q('What does Kino see?', 'duck', ['cow', 'cat'], 0), q('How many ducks at the end?', 'three', ['one', 'two'], 2)],
+  sayilar: [q('What does Kino see?', 'duck', ['cow', 'cat'], 0), q('How many ducks are there at the end?', 'three', ['one', 'two'], 2)],
   yiyecekler: [q('What does Kino eat?', 'apple', ['banana', 'bread'], 1), q('What does Kino drink?', 'milk', ['water', 'cheese'], 2)],
   oyuncaklar: [q('What is in the box?', 'ball', ['doll', 'drum'], 1), q('What else is in the box?', 'robot', ['kite', 'teddy-bear'], 2)],
   ailem: [q('Where is Dad?', 'dad', ['mom', 'sister'], 1), q('Where is Grandma?', 'grandma', ['grandpa', 'teacher'], 2)],
@@ -31,14 +31,14 @@ export const MASAL_SORULARI: Record<string, readonly MasalSorusu[]> = {
   odam: [q('Who is hiding?', 'cat', ['dog', 'mouse'], 0), q('Where is the cat?', 'box', ['bed', 'chair'], 3)],
   tasitlar: [q('What does Kino ride first?', 'bus', ['car', 'plane'], 0), q('What goes on the water?', 'boat', ['train', 'truck'], 2), q('Who does Kino visit?', 'grandma', ['teacher', 'friend'], 3)],
   hareketler: [q('What does Kino do first?', 'run', ['swim', 'clap'], 0), q('What does Kino do at the end?', 'sleep', ['jump', 'dance'], 3)],
-  vahsi: [q('What big animal does Kino see?', 'elephant', ['lion', 'giraffe'], 1), q('What can the frog do?', 'jump', ['swim', 'sleep'], 3)],
+  vahsi: [q('What big animal does Kino see?', 'elephant', ['lion', 'giraffe'], 1), q('What can the frog do?', 'jump', ['dance', 'clap'], 3)],
   meyve: [q('What does Kino pick first?', 'carrot', ['potato', 'corn'], 1), q('What red food does Kino pick?', 'tomato', ['banana', 'lemon'], 2)],
   hava: [q('What comes after the big cloud?', 'rain', ['snow', 'wind'], 2), q('What does Kino see at the end?', 'rainbow', ['moon', 'snow'], 3)],
   doga: [q('Where does Kino walk?', 'river', ['mountain', 'grass'], 0), q('What does Kino see at night?', 'moon', ['sun', 'rainbow'], 2)],
   okul: [q('Who does Kino say hello to?', 'teacher', ['mom', 'grandpa'], 3)],
   sayilar2: [q('What does Kino see in the sky?', 'star', ['sun', 'cloud'], 1)],
   // Masal 2.0 · Kino at the Lake (adimlar/masal2-veri.ts); sayfa: göl masalının sayfası
-  gol: [q('What big animal does Kino see?', 'cow', ['horse', 'sheep'], 1), q("What color is Kino's hat?", 'blue', ['red', 'yellow'], 0), q("Who has Kino's hat?", 'duck', ['cat', 'dog'], 3)],
+  gol: [q('What big animal does Kino see?', 'cow', ['horse', 'sheep'], 1), q("What color is Kino's hat?", 'blue', ['red', 'yellow'], 0), q('What did Kino see in the lake?', 'duck', ['cat', 'dog'], 3)],
   // Masal 2.0 v2 · Kino at the Lake, güçlü hâli (ekip/ingilizce/MASAL-GOL-V2.md)
   gol2: [q("What color is Kino's hat?", 'blue', ['red', 'yellow'], 0), q('Who has a banana?', 'duck', ['frog', 'cow'], 3), q('What does the frog have?', 'leaf', ['hat', 'banana'], 4)],
   // Masal 2.0 · Lokum at the Beach (Renkler adası)

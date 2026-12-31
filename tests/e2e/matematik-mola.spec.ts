@@ -17,7 +17,7 @@ async function ac(p: Page, adres = '/matematik/?test=1&mola=1') {
     localStorage.setItem('minkino-matematik-1-dort-sayi', JSON.stringify({ adim: 2, yer: 0, secimler: [], kuleTamam: true, surum: 2 }));
   });
   await p.goto(adres);
-  await p.locator('.tezgah-oyuncak.k0').click({ force: true });
+  await p.locator(':is(.tezgah-oyuncak.k0, .tr-istasyon[data-kose="sayi"])').click({ force: true });
 }
 const adim = (p: Page) => p.evaluate(() => JSON.parse(localStorage['minkino-matematik-1-dort-sayi']).adim);
 async function hizliGozler(p: Page) {
@@ -47,7 +47,7 @@ test('tur bitince mola: oyuncak, turların yıldızları, Ceren sorar; "Tezgâha
   await tezgah.click();
   await expect(p.locator('#sahne')).toHaveAttribute('data-ekran', 'menu');
   expect(await adim(p)).toBe(3);
-  await p.locator('.tezgah-oyuncak.k0').click({ force: true });
+  await p.locator(':is(.tezgah-oyuncak.k0, .tr-istasyon[data-kose="sayi"])').click({ force: true });
   await expect(p.locator('.mola')).toHaveCount(0);
   await expect(p.locator('#sahne')).not.toHaveAttribute('data-ekran', 'menu');
 });

@@ -1,0 +1,311 @@
+/* Türkçe · ders sahnesi (14 Aralık): iPad'de ders ekranı boş ve durgundu (Ceren köşede küçük, yazı ufak, geniş boş alan).
+   Dersler artık Ceren'in sınıfında geçer (odanın Astra zemini), Ceren sol yanda büyük, oyun yüzeyi kalan alanı doldurur.
+   Yalnız düzen; akış ve sınıf adları değişmez. main.ts en son yükler. */
+
+/* ---------- Keşfet: her boyda ---------- */
+/* Yönerge Ceren'in konuşma balonu: okunur boy, ucu Ceren'e bakar. */
+.hf-kesif .hf-yon { position: relative; box-sizing: border-box; flex: 1 1 auto; min-width: 0; margin: 0; padding: .34em .8em .4em; display: grid; place-items: center; background: #fffdf6; border: 2px solid #343b31; border-radius: 18px; color: #1f4b3f; font-weight: 700; text-wrap: balance; }
+.hf-kesif .hf-yon::before { content: ''; position: absolute; left: -11px; top: 50%; width: 17px; height: 17px; translate: 0 -50%; rotate: 45deg; background: #fffdf6; border: solid #343b31; border-width: 0 0 2px 2px; border-radius: 0 0 0 5px; }
+/* Konuşulan kart öne gelir: genişler, resmi büyür; sıra çocuktayken hedef kart büyük kalır. */
+.hf-kesif .hf-kartlar { display: flex; }
+.hf-kesif .hf-kart { grid-template-columns: minmax(0, 1fr); container-type: inline-size; flex: 1 1 0; transition: flex-grow .42s cubic-bezier(.3, 1.2, .5, 1), background-color .25s; animation: hf-kart-gel .5s cubic-bezier(.3, 1.4, .5, 1) backwards; }
+.hf-kesif .hf-kart:nth-child(2) { animation-delay: .14s; }
+@keyframes hf-kart-gel { from { opacity: 0; translate: 0 9%; scale: .92; } }
+/* İki kart aynı kart: zemini, kenarı bir; dokunulacak yeri yalnız beyaz ve pembe hat gösterir (23 Aralık). */
+.hf-kesif .hf-kart { background: #fffcf4; border-color: #a39273; }
+.hf-kesif[data-adim=bul] .hf-kart:nth-child(2) { flex-grow: 1.4; }
+.hf-kesif[data-adim=bul] .hf-kart.hf-uzun:nth-child(2) { flex-grow: 2.3; }
+.hf-kesif .hf-kart .hf-sozcuk { flex-wrap: nowrap; }
+.hf-kesif .hf-kart.hf-okunuyor .hf-resim { scale: 1.05; }
+.hf-kesif .hf-kart .hf-resim { transition: scale .3s cubic-bezier(.3, 1.4, .5, 1); }
+.hf-kesif[data-adim=bulundu] .hf-kart { flex-grow: 1; }
+@media (prefers-reduced-motion: reduce) { .hf-kesif .hf-kart { animation: none; transition: none; } }
+
+/* ---------- iPad ve geniş ekran ---------- */
+@media (orientation: landscape) and (min-height: 501px) {
+  :root { --sahne-boy: min(960px, 100svh - 72px - 1.6vh); }
+  body .at-sahne { width: min(1340px, calc(100% - 24px)); height: var(--sahne-boy); margin-bottom: 8px; }
+  /* Sınıf: pencere sol üstte, duvar panosu oyun yüzeyinin arkasında. */
+  body .at-sahne-kesif, body .at-sahne-4 { background: #dcc6f4 url('../../assets/alfabe/oda/zemin.webp') left top / cover no-repeat; }
+  body .at-sahne-kesif .hf-kesif { background: none; }
+  /* Sağda düz ders panosu (Keşfet'teki .hf-pano ile aynı renk ve çizgi): duvar panosunun çizgileri araya girmez. */
+  body .at-sahne-4 .at-oyun { --sutun: calc(var(--sahne-boy) * .42); background: linear-gradient(90deg, transparent calc(var(--sutun) - 3px), #343b31 0 var(--sutun), #ffe9cd 0); }
+
+  /* Keşfet */
+  /* Sütun, zemindeki duvar panosunun başladığı yere kadar (çizimin 400/941'i): panonun kenarı görünmez. */
+  .hf-kesif { grid-template-columns: calc(var(--sahne-boy) * .42) minmax(0, 1fr); }
+  .hf-kesif .hf-hoca { overflow: hidden; z-index: 1; }
+  .hf-kesif .hf-hoca .alf-ceren { width: 112%; left: -6%; bottom: -1%; max-height: none; }
+  /* Sağda baştan sona ders panosu: duvar panosunun çizgileri kartların arasından görünmesin. */
+  .hf-kesif .hf-pano { margin: 0; padding: 16px 16px 16px 24px; border: 0; border-left: 3px solid #343b31; border-radius: 0; background: #ffe9cd; gap: 16px; }
+  .hf-kesif .hf-ust { order: 0; gap: 16px; justify-content: flex-start; align-items: stretch; padding-right: 84px; box-sizing: border-box; }
+  .hf-kesif .hf-harf { flex: none; font-size: 72px; line-height: 1.16; }
+  .hf-kesif .hf-ses { width: 68px; height: 68px; border-radius: 50%; }
+  .hf-kesif .hf-ses svg { width: 36px; height: 36px; }
+  .hf-kesif .hf-yon { font-size: clamp(25px, 2.7vw, 34px); line-height: 1.16; }
+  .hf-kesif .hf-kartlar { gap: 16px; padding: 0; }
+  .hf-kesif .hf-kart { border-width: 3px; border-radius: 26px; padding: 10px 10px 14px; box-shadow: 0 6px 0 rgba(95, 62, 34, .2); }
+  .hf-kesif .hf-resim { padding: 0; }
+  .hf-kesif .hf-resim > img:not(.hf-dalga-efekt) { width: 98%; height: 100%; max-height: min(58svh, 470px); }
+  .hf-kesif .hf-yazi { min-height: 68px; padding: 2px 4px 2px; }
+  .hf-kesif .hf-hucre { font-size: min(58px, 100cqw / var(--n) / .88); line-height: 1.15; }
+  .hf-kesif .hf-kart:nth-child(2) .hf-hucre, .hf-kesif[data-adim=bul] .hf-kart:nth-child(2) .hf-hucre { flex-basis: 84px; min-height: 84px; font-size: min(54px, 100cqw / var(--n) * .74); }
+}
+
+/* ---------- Telefon yatay ---------- */
+@media (orientation: landscape) and (max-height: 500px) {
+  .hf-kesif { grid-template-columns: 25% minmax(0, 1fr); background: #dcc6f4 url('../../assets/alfabe/oda/zemin.webp') left top / auto 168% no-repeat; }
+  .hf-kesif .hf-hoca { overflow: hidden; z-index: 1; }
+  .hf-kesif .hf-hoca .alf-ceren { width: 110%; left: -5%; bottom: -1%; max-height: none; }
+  .hf-kesif .hf-pano { margin: 0; padding: 8px 10px; border: 0; border-left: 2px solid #343b31; border-radius: 0; background: #ffe9cd; gap: 8px; }
+  .hf-kesif .hf-ust { gap: 14px; justify-content: flex-start; align-items: stretch; padding-right: 66px; box-sizing: border-box; min-height: 56px; }
+  .hf-kesif .hf-harf { flex: none; font-size: 40px; display: grid; grid-auto-flow: column; align-items: center; }
+  .hf-kesif .hf-yon { font-size: clamp(17px, 2.5vw, 22px); line-height: 1.12; padding-block: .2em; }
+  .hf-kesif .hf-ses { width: 56px; height: 56px; border-radius: 50%; }
+  .hf-kesif .hf-kartlar { gap: 10px; padding: 0; }
+  .hf-kesif .hf-kart { padding: 6px 8px; border-radius: 18px; }
+  .hf-kesif .hf-resim img { max-height: 40svh; }
+  .hf-kesif .hf-hucre { font-size: min(34px, 100cqw / var(--n) / .86); }
+  .hf-kesif .hf-kart:nth-child(2) .hf-hucre, .hf-kesif[data-adim=bul] .hf-kart:nth-child(2) .hf-hucre { font-size: min(34px, 100cqw / var(--n) * .74); }
+  /* Tuşlu kart, her tuş en az 56 px kalacak kadar geniştir (tuş 57 + ara 6, kart kenarı 20); yedi harfte Ceren'in sütunu biraz daralır. */
+  .hf-kesif .hf-kart:first-child { min-width: 110px; }
+  .hf-kesif .hf-kart:nth-child(2) { min-width: min(calc(var(--n) * 63px + 22px), calc(100% - 120px)); }
+  .hf-kesif[data-adim] .hf-kart:nth-child(2) button.hf-hucre.hf-hucre { margin-inline: 3px; }
+  .hf-kesif:has(.hf-uzun:nth-child(2)) { grid-template-columns: 20% minmax(0, 1fr); }
+}
+/* İki sözcüklü örnek ad (oyuncak ayı): kart yeterince genişse tek satır, resme yer kalır. */
+@container (min-width: 200px) {
+  .hf-kesif .hf-iki-sozcuk .hf-yazi { flex-direction: row; justify-content: center; gap: 0 14px; }
+  .hf-kesif .hf-iki-sozcuk .hf-yazi .hf-hucre { font-size: min(34px, 100cqw / var(--t) / .9); }
+  .hf-kesif .hf-iki-sozcuk .hf-sozcuk { width: auto; }
+}
+
+/* ---------- iPad: öbür adımlar ---------- */
+@media (orientation: landscape) and (min-height: 501px) {
+  /* Dinle ve söyle: kart sağ yarıyı doldurur, harfler kartın enine yayılır, kutu altında oturur. */
+  .alf-soyle.kursulu .alf-soyle-hoca { width: 46%; left: -3%; }
+  .alf-soyle-ders { left: 43%; right: 2.4%; top: 3.5%; bottom: 3.5%; gap: 14px; }
+  .alf-soyle .alf-soyle-kart, .alf-kutulu .alf-soyle-kart { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); justify-items: center; row-gap: 2%; padding: 3% 5%; border-width: 3px; border-radius: 34px; box-shadow: 0 6px 0 rgba(95, 62, 34, .2); }
+  .alf-soyle-kart svg { max-height: none; }
+  .alf-soyle .alf-soyle-kart :is(.alf-kutu, .alf-resim-cebi) { width: auto; height: 100%; max-width: 78%; margin: 0; align-self: end; }
+  /* Harf burada kutunun tam üstünde: çıkan resim harfi örtmeyecek kadar yükselir. */
+  .alf-kutulu[data-durum=dogru] .alf-ses-nesnesi { animation-name: alf-kutudan-cik-alcak; }
+  .alf-soyle-alt { min-height: 84px; }
+  .alf-soyle[data-durum=dinliyor] .alf-soyle-durum, .alf-soyle[data-durum=yardim] .alf-soyle-durum { font-size: clamp(24px, 2.6vw, 32px); padding: .3em .8em; border: 2px solid #343b31; border-radius: 18px; font-weight: 700; }
+  .alf-soyle-dugmeler button { width: 84px; height: 84px; padding: 18px; }
+  .alf-soyle-dugmeler .alf-yardim { min-height: 72px; font-size: 26px; }
+  .alf-yine { top: 5%; right: 4%; width: 68px; z-index: 3; }
+
+  /* Mıknatıslar: solda resim ve Ceren, sağda iri levha ve taşlar. */
+  body .at-sahne-4 .at-oyun { padding: 18px 18px 18px 0; display: block; position: relative; }
+  body .at-sahne-4 .mik-ders:not(.mik-olta) { height: 100%; box-sizing: border-box; padding-left: 35%; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, .95fr) minmax(0, 1fr) minmax(0, .8fr); gap: 16px; align-content: stretch; justify-items: stretch; }
+  body .at-sahne-4 .mik-ders:not(.mik-olta) .mik-sozcuk { width: 100%; height: 100%; justify-content: center; gap: 26px; font-size: clamp(52px, 6.4vw, 88px); background: #fff8e9; border: 3px solid var(--mik-ink); border-radius: 30px; box-shadow: 0 6px 0 rgba(95, 62, 34, .2); }
+  body .at-sahne-4 .mik-ders:not(.mik-olta) .mik-ornek { min-height: 0; }
+  body .at-sahne-4 .mik-ders:not(.mik-olta) .mik-ipucu-resim { width: auto; height: 88%; max-width: 50%; aspect-ratio: 1; }
+  body .at-sahne-4 .mik-ders:not(.mik-olta) .mik-ses { width: 48px; height: 48px; }
+  body .at-sahne-4 .mik-ders:not(.mik-olta) .mik-levha { width: 100%; height: 100%; min-height: 0; gap: 16px; }
+  body .at-sahne-4 .mik-ders:not(.mik-olta) .mik-tepsi { gap: 22px; background: #f4e3c2; border: 3px solid #c9a46e; border-radius: 30px; box-shadow: inset 0 -7px 0 #e2c592; box-sizing: border-box; padding-bottom: 7px; }
+  body .at-sahne-4 .mik-ders:not(.mik-olta) :is(.mik-yuva, .mik-tas), body .mik-hayalet { min-width: clamp(84px, 11vw, 136px); height: clamp(92px, 11.6vw, 142px); font-size: clamp(56px, 7.4vw, 92px); }
+  body .at-sahne-4 .mik-ceren { position: absolute; left: -4%; bottom: -1%; width: 41%; height: auto; aspect-ratio: 1; }
+  body .at-sahne-4 .mik-ceren .alf-ceren { width: 100%; height: 100%; }
+
+  /* Yazma: defterler sahnenin boyunca; altta iri göz düğmesi, kalemler ve Ceren. */
+  body .at-sahne:is(.at-sahne-1, .at-sahne-2) { padding: 16px 18px 0; background: #ffe9cd; }
+  body .at-sahne .yz-atolye { height: 100%; display: grid; grid-template: minmax(0, 1fr) 158px / 1fr auto 1fr; align-self: stretch; }
+  body .at-sahne .yz-masalar { grid-area: 1 / 1 / 2 / 4; min-height: 0; gap: 18px; grid-template-rows: minmax(0, 1fr); }
+  body .at-sahne .yz-masalar section { position: relative; height: 100%; min-height: 0; }
+  body .at-sahne .yz-masalar h2 { position: absolute; z-index: 1; top: 12px; left: 22px; margin: 0; font-size: 26px; font-weight: 700; pointer-events: none; }
+  body .at-sahne .yz-masalar .yz-kagit { height: 100%; border-width: 3px; box-sizing: border-box; border-radius: 30px; box-shadow: 0 6px 0 rgba(95, 62, 34, .2); }
+  body .at-sahne .yz-atolye .yz-kontrol { grid-area: 2 / 1; width: auto; margin: 0; align-self: center; }
+  body .at-sahne .yz-atolye .yz-yine { width: 92px; height: 92px; border-radius: 50%; padding: 18px; }
+  body .at-sahne .yz-atolye .yz-palet { grid-area: 2 / 2; margin: 0; align-self: center; gap: 10px; padding: 8px 18px; background: #fffaf0; border: 3px solid #343b31; border-radius: 30px; }
+  body .at-sahne .yz-atolye .yz-palet button { width: 88px; height: 88px; }
+  body .at-sahne .yz-atolye .yz-ogretmen { height: 218px; right: 14px; }
+  /* Küçük harf: resim solda iri, sözcük sağda kâğıdın boyunca. */
+  body .at-sahne .yz-kagit.yz-soz-kagit { flex-direction: row; justify-content: center; gap: 5%; --satir: min(84cqh, 44cqw); }
+  body .at-sahne .yz-kagit.yz-soz-kagit:has(.yz-soz-harf ~ .yz-soz-harf) { --satir: min(84cqh, 33cqw); }
+  body .at-sahne .yz-kagit.yz-soz-kagit:has(.yz-soz-harf ~ .yz-soz-harf ~ .yz-soz-harf) { --satir: min(84cqh, 28cqw); gap: 3%; }
+  body .at-sahne .yz-kagit.yz-soz-kagit:has(.yz-soz-harf ~ .yz-soz-harf ~ .yz-soz-harf ~ .yz-soz-harf) { --satir: min(84cqh, 23cqw); }
+  body .at-sahne .yz-kagit.yz-soz-kagit > .yz-soz-resim { height: min(62cqh, 36cqw); max-height: none; max-width: 36cqw; }
+}
+
+/* ---------- iPad: Resimde bul, Hayvanı çağır, Obur ---------- */
+@media (orientation: landscape) and (min-height: 501px) {
+  /* Resim ekranın enine yayılır; artan yükseklik soru çubuğunun olur (resmin üstünde ve altında boş bant yok). */
+  .at-sahne-8 .rb { grid-template-rows: minmax(76px, 1fr) auto; background: #fffaf0; }
+  .at-sahne-8 .rb-space { container-type: inline-size; justify-items: center; }
+  .at-sahne-8 .rb-art { width: min(100cqw, (var(--sahne-boy) - 80px) * 1.7778); }
+  .rb-bar { padding-inline: 24px; gap: 22px; }
+  .rb-bar strong { font-size: clamp(30px, 3.5vw, 46px); }
+  .rb-bar button { width: 72px; height: 68px; padding: 14px; border-radius: 22px; }
+  .rb-stars i { width: 52px; }
+
+  .boy-dinle { width: 68px; height: 68px; border-radius: 50%; }
+  .boy-dinle svg { width: 36px; height: 36px; }
+  .hy h2 { font-size: clamp(32px, 3.4vw, 44px); }
+  .hy-yazi { font-size: clamp(24px, 2.5vw, 32px); }
+  .hy .hy-dinle { width: 68px; height: 68px; padding: 16px; }
+  .hy-aktor span { font-size: clamp(20px, 2vw, 28px); }
+
+  .at-sahne-3 .hk { width: 100%; height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; padding: 18px 24px 14px; }
+  .at-sahne-3 .hk h1 { font-size: clamp(34px, 4vw, 52px); }
+  .at-sahne-3 .hk-dinle { width: 68px; height: 68px; border-radius: 50%; }
+  .at-sahne-3 .hk-dinle svg { width: 36px; height: 36px; }
+  .at-sahne-3 .hk-masa { width: 100%; height: 100%; min-height: 0; margin: 0; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 28px; }
+  .at-sahne-3 .hk:not([data-asama=son]) .hk-sol { height: 92%; place-items: stretch; align-content: stretch; grid-template-rows: minmax(0, 1fr); }
+  .at-sahne-3 .hk-kartlar { max-width: none; height: 100%; min-height: 0; grid-auto-rows: minmax(0, 1fr); align-content: stretch; gap: 16px; }
+  .at-sahne-3 .hk-kart { align-self: stretch; aspect-ratio: auto; height: auto; min-height: 0; padding: 6%; border-width: 3px; border-radius: 26px; }
+  .at-sahne-3 .hk-istasyon { width: min(100%, 58svh); }
+  .at-sahne-3 .hk-etiket { font-size: clamp(44px, 5.4vw, 72px); }
+}
+
+/* ---------- Dik ekran: Ceren sol üstte küçük, balon onun yanında ---------- */
+@media (orientation: portrait) {
+  .hf-kesif .hf-ust { gap: 12px; align-items: stretch; padding: 0 58px 0 78px; box-sizing: border-box; }
+  .hf-kesif .hf-harf { flex: none; align-self: center; }
+  .hf-kesif .hf-yon { font-size: clamp(15px, 3vw, 26px); line-height: 1.15; }
+  .hf-kesif .hf-kartlar { flex-direction: column; }
+}
+
+/* Yazma alanı kod ile odaklanınca tarayıcının sert siyah çerçevesi çıkıyordu: klavye için yumuşak, defter gibi kesikli çizgi. */
+.yz-iz svg:focus { outline: none; }
+.yz-iz svg:focus-visible { outline: 3px dashed #a9cfbf; outline-offset: -5px; border-radius: 22px; }
+
+/* ---------- Obur'un bitişi: kazanılan resimler büyük kartlarda; dokununca adını söyler ---------- */
+@media (orientation: landscape) {
+  .at-sahne-3 .hk[data-asama=son] .hk-sol { display: grid; align-items: center; height: 100%; }
+  .at-sahne-3 .hk[data-asama=son] .hk-anlatim { width: 100%; }
+  .at-sahne-3 .hk-bitmis-tabak { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 14px; width: 100%; height: auto; padding: 14px 14px 20px; box-sizing: border-box; background: #b4dcc4; border: 2px solid #477b63; border-radius: 26px; }
+  .at-sahne-3 .hk-bitmis-tabak button { width: 100%; height: min(38svh, 300px); min-height: 0; padding: 8%; background: #fffaf0; border: 3px solid #4b4a3c; border-radius: 22px; display: grid; place-items: center; }
+  .at-sahne-3 .hk-bitmis-tabak img { width: 100%; height: 100%; max-width: none; max-height: none; min-height: 0; object-fit: contain; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .at-sahne-3 .hk-bitmis-tabak { gap: 10px; padding: 10px 10px 14px; border-radius: 20px; }
+  .at-sahne-3 .hk-bitmis-tabak button { height: 44svh; border-width: 2px; border-radius: 16px; }
+  /* Üst çubuk 64 px: hayvan sahnesi onun altından ekranın dibine kadar, kaydırma yok. */
+  .at-sahne-7 .hy-oyun { height: calc(100svh - 78px); }
+  .at-sahne-7 .at-oyun.hy { margin-bottom: 0; }
+}
+
+/* Telefonda Obur'un tur noktaları ekranın altında kesiliyordu: Obur ile tepsi biraz kısalır, noktalar görünür. */
+@media (orientation: landscape) and (max-height: 450px) {
+  body .at-sahne-3 .hk:not([data-asama=son]) .hk-masa { height: calc(100svh - 138px); }
+  body .at-sahne-3 .hk:not([data-asama=son]) .hk-kartlar { height: calc(100svh - 154px); }
+  body .at-sahne-3 .hk:not([data-asama=son]) .hk-istasyon { max-width: min(calc(100svh - 162px), 280px); }
+}
+
+/* iPad: geri düğmesi de 64 px (telefonda zaten öyle; kalite.css). Çubuk büyümez, sahne yerinde kalır. */
+@media (orientation: landscape) and (min-height: 501px) {
+  .at-ust .at-geri { min-height: 64px; min-width: 64px; padding: 5px 18px 5px 12px; border-radius: 22px; font-size: 20px; box-sizing: border-box; }
+  .at-ust { padding-block: 8px 0; }  /* düğme üst kenardan en az 8 px içeride (26 Aralık) */
+}
+
+/* Mıknatıslar: resmin rengi kaçmış; her doğru parça rengin bir kısmını geri getirir (miknatis.ts → rengiGetir). */
+.mik-ders .mik-ipucu-resim { filter: grayscale(calc(1 - var(--mik-renk-orani, 0))) opacity(calc(.45 + .55 * var(--mik-renk-orani, 0))); transition: filter .6s ease-out; }
+.mik-tepsi .mik-tas.mik-ipucu { outline: 5px solid #ff5fa2; outline-offset: 4px; }
+
+/* Sözcük kurulunca boş tepsi kalkar, rengi gelen resim büyür; altında kurulan sözcük durur. */
+.mik-ders:not(.mik-olta):has(.mik-okundu) .mik-tepsi { display: none; }
+.mik-ders:not(.mik-olta):has(.mik-okundu) .mik-sozcuk { font-size: 0 !important; gap: 0 !important; opacity: 1; }
+.mik-ders:not(.mik-olta):has(.mik-okundu) .mik-ses { display: none; }
+.mik-ornek { position: relative; }
+@media (orientation: landscape) and (min-height: 501px) {
+  body .at-sahne-4 .mik-ders:not(.mik-olta):has(.mik-okundu) { grid-template-rows: minmax(0, 2fr) minmax(0, 1fr); }
+}
+@media (orientation: landscape) and (max-height: 450px) {
+  body .at-sahne-4 .mik-ders:not(.mik-olta):has(.mik-okundu) .mik-levha { grid-row: 1 / -1; }
+  body .at-sahne-4 .mik-ders:not(.mik-olta):has(.mik-okundu) .mik-ipucu-resim { height: 88%; max-width: 92%; }
+}
+
+/* Hayvan çağırma: gelecek hayvanın gölgesi çayırda ayakta bekler, her çizgide belirginleşir; harf yazılınca kendisi gelir. */
+.hy-gizli.hy-ayakta { height: 84%; bottom: 3%; }
+.hy-gizli.hy-ayakta .hy-golge { max-width: 62%; transform: none; filter: brightness(0) opacity(calc(.26 + .34 * var(--golge, 0))); transition: filter .5s; }
+@media (orientation: landscape) and (min-height: 501px) {
+  .at-sahne-7 .hy-oyun:not(.hy-bulusma) { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); }
+}
+
+/* Yavru sırası: gelen hayvan sola çekilir, yavrunun gölgesi sağda küçük durur; ikisi üst üste binmez. */
+.hy-man:has(.hy-ayakta:not([hidden])) .hy-oyuncular:not(.hy-beraber) { justify-content: flex-start; }
+.hy-man:has(.hy-buyuk) .hy-gizli.hy-ayakta { height: 50%; justify-content: flex-end; right: 5%; }
+.hy-man:has(.hy-buyuk) .hy-gizli.hy-ayakta .hy-golge { max-width: 34%; }
+.hy-bulusma .hy-gizli { display: none; }
+
+/* Adım sonu: tek iş kalır, o da iri ve ortada. */
+@media (orientation: landscape) and (min-height: 501px) {
+  .at-sahne-7 .hy .hy-bulusma, .at-sahne-7 .hy-bulusma { width: 100%; max-width: none; }
+  .hy-bulusma .hy-man { max-height: none; aspect-ratio: auto; flex: 1 1 0; }
+  .hy-bulusma .hy-alt { position: relative; padding-right: 190px; min-height: 130px; }
+  .hy .hy-bulusma .hy-devam { position: absolute; right: 24px; top: 50%; margin: -46px 0 0; width: 140px; height: 92px; border-radius: 28px; border-width: 3px; }
+  .hy .hy-bulusma .hy-devam svg { width: 52px; height: 52px; }
+  .at-sahne-3 .hk-devam { min-height: 84px; padding: 10px 28px; border-radius: 28px; }
+  .at-sahne-3 .hk-devam img { width: 84px; height: 60px; }
+  .at-sahne-3 .hk-devam svg { width: 46px; height: 46px; }
+}
+
+/* Telefonda hayvan çağırma: harf yolu kâğıdın bütün boyunu kullanır, düğmeler yanına dizilir. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .at-sahne-7 .hy-oyun:not(.hy-bulusma) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); }
+  .at-sahne-7 .hy-kagit:not([hidden]) { display: grid; grid-template: auto 1fr / minmax(0, 1fr) auto; gap: 8px; }
+  .at-sahne-7 .hy-kagit h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .at-sahne-7 .hy-kagit .hy-defter { grid-area: 1 / 1 / 3 / 2; width: 100%; height: 100%; min-height: 0; margin: 0; }
+  .at-sahne-7 .hy-kagit .hy-bas { grid-area: 1 / 2; }
+  .at-sahne-7 .hy-kagit .hy-arac { grid-area: 2 / 2; flex-direction: column; justify-content: flex-end; }
+  /* Devam düğmesi başlığın sağında, dinle düğmesinin yanında durur: ayrı satır olunca hayvanın sahnesi incecik kalıyordu. */
+  .at-sahne-7 .hy-oyun:not(.hy-bulusma) .hy-alt { position: relative; }
+  .at-sahne-7 .hy-oyun:not(.hy-bulusma) .hy-baslik-satir:not(:has(~ .hy-devam[hidden])) h2 { padding-right: 84px; }
+  .hy .hy-oyun:not(.hy-bulusma) .hy-devam { position: absolute; right: 80px; top: 4px; margin: 0; }
+  .at-sahne-7 .hy-bulusma { width: 100%; max-width: none; }
+  .at-sahne-7 .hy-bulusma .hy-man { max-height: none; aspect-ratio: auto; flex: 1 1 0; }
+  .at-sahne-7 .hy-bulusma .hy-alt { position: relative; padding-right: 120px; }
+  /* Enli sahnede denizin kumu görünsün: ıstakoz ailesi suyun ortasında asılı kalıyordu. */
+  .hy-bulusma .hy-mekan[data-mekan=deniz] { background-position: center bottom; }
+  .hy .hy-bulusma .hy-devam { position: absolute; right: 14px; top: 50%; margin: -32px 0 0; width: 96px; height: 64px; border-radius: 20px; }
+}
+@keyframes alf-kutudan-cik-alcak { 0% { transform: translateY(-18%) scale(1); } 55% { transform: translateY(-70%) scale(1.2) rotate(-5deg); } 100% { transform: translateY(-60%) scale(1.15) rotate(0); } }
+
+/* ---------- Harfi Keşfet, 25 Aralık ----------
+   Harf rozetinde İ, Ö, Ü'nün noktaları kutunun üst çizgisine biniyordu. */
+.hf-kesif .hf-harf { line-height: 1.08; padding-top: .13em; padding-bottom: .04em; }
+/* Dik tablet: ders ekranın dibine iner (altta 170 piksel boş kalıyordu); Ceren okunur boyda, dinle düğmesi yazının üstüne binmez. */
+@media (orientation: portrait) and (min-width: 600px) {
+  body .at-sahne { width: calc(100% - 24px); height: calc(100svh - 92px); margin-bottom: 0; }
+  .at-sahne-7 .hy-oyun { height: calc(100svh - 96px); }
+  .hf-kesif .hf-hoca { left: 16px; top: 14px; width: 168px; height: 168px; }
+  .hf-kesif .hf-ust { min-height: 164px; align-items: center; gap: 16px; padding: 0 92px 0 178px; }
+  .hf-kesif .hf-harf { font-size: 64px; }
+  .hf-kesif .hf-yon { min-height: 92px; font-size: 26px; }
+  .hf-kesif .hf-resim > img:not(.hf-dalga-efekt) { max-height: 25svh; }
+  .hf-kesif .hf-hucre { font-size: 48px; }
+  .hf-kesif .hf-kart:nth-child(2) .hf-hucre, .hf-kesif[data-adim=bul] .hf-kart:nth-child(2) .hf-hucre { flex-basis: 84px; min-height: 84px; font-size: 46px; }
+}
+/* Yatay tablet: canlanan resim kartının çizgisini aşmasın. */
+@media (orientation: landscape) and (min-height: 501px) { .hf-kesif .hf-resim > img:not(.hf-dalga-efekt) { width: 90%; }
+  /* Yedi harfli sözcükte (dinozor) tuşlar 43 piksele iniyordu. */
+  .hf-kesif .hf-kart:nth-child(2) { min-width: min(calc(var(--n) * 66px + 26px), calc(100% - 220px)); }
+}
+/* Dik tablette "Resimde bul": resim sınıfın duvar panosunda asılı durur; altı üstü boş yeşil kalıyordu. */
+@media (orientation: portrait) and (min-width: 600px) {
+  .at-sahne-8 .rb-space { place-items: end center; background: #dcc6f4 url('../../assets/alfabe/oda/zemin.webp') 52.4% 100% / 183% auto no-repeat; }
+  .at-sahne-8 .rb-art { width: 91cqw; margin-bottom: 37cqw; box-sizing: border-box; outline: 3px solid #274942; border-radius: 4px; }
+  .rb-stars i { width: 42px; }
+  .rb-hit { stroke: transparent; stroke-width: 14px; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+  .rb-bar strong { font-size: 30px; }
+}
+
+/* Dik tablette "Yaz ve hayvanı çağır" (25 Aralık): defter yandaki dar sütunda kalıyor, harf küçücük çiziliyordu. Sahne üstte,
+   defter altta bütün enini alır. Buluşmada hayvanlar sahneyi doldurur, devam düğmesi dinle düğmesinin yanında durur. */
+@media (orientation: portrait) and (min-width: 600px) {
+  .at-sahne-7 .hy-oyun:not(.hy-bulusma) { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, .82fr) minmax(0, 1fr); gap: 14px; }
+  .at-sahne-7 .hy-oyun .hy-alt { position: relative; flex: none; min-height: 104px; padding: 14px 116px 14px 20px; }
+  .at-sahne-7 .hy-oyun .hy-dinle { position: absolute; right: 20px; top: 50%; margin: -38px 0 0; }
+  .at-sahne-7 .hy-oyun .hy-yazi { font-size: 24px; margin-top: 6px; }
+  .at-sahne-7 .hy-aktor span { font-size: 22px; }
+  .at-sahne-7 .hy-oyun h2 { font-size: 30px; }
+  .at-sahne-7 .hy-kagit { padding: 14px 18px; }
+  .at-sahne-7 .hy-defter { margin: 10px 0; }
+  .at-sahne-7 .hy-bulusma { width: 100%; }
+  .at-sahne-7 .hy-bulusma .hy-man { aspect-ratio: auto; max-height: none; flex: 1 1 0; }
+  .at-sahne-7 .hy-bulusma .hy-alt { position: relative; flex: none; padding-right: 250px; min-height: 140px; }
+  .at-sahne-7 .hy-bulusma .hy-dinle { position: absolute; right: 158px; top: 50%; margin: -38px 0 0; }
+  .hy .hy-bulusma .hy-devam { position: absolute; right: 20px; top: 50%; margin: 0; translate: 0 -50%; }
+}

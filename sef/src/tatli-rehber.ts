@@ -1,7 +1,8 @@
 import { konus, konusmaMotorunuAc } from '../../src/audio/konusma';
 import { dugme, ikon } from './gorsel';
 import type { TatliId } from './tatli-atolyesi';
-import type cumleler from './tatli-rehber-replikleri.json';
+import {cevir} from '../../src/dil';
+import cumleler from './tatli-rehber-replikleri.json';
 import './tatli-rehber.css';
 
 const adimlar:Record<TatliId,readonly (keyof typeof cumleler)[]>={
@@ -13,7 +14,7 @@ const adimlar:Record<TatliId,readonly (keyof typeof cumleler)[]>={
 };
 const sesler=import.meta.glob<string>('../../assets/sef/tatli-rehber/*.mp3',{eager:true,query:'?url',import:'default'});
 export async function tatliAdiminiDinle(ad:keyof typeof cumleler){
-  const url=sesler['../../assets/sef/tatli-rehber/'+ad+'.mp3'];
+  const url=cevir(sesler['../../assets/sef/tatli-rehber/'+ad+'.mp3'],cumleler[ad]);
   if(url){konusmaMotorunuAc();await konus(url);}
 }
 

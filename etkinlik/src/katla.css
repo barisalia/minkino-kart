@@ -1,0 +1,8 @@
+.kt-yaratik,.kt-ic{position:absolute;width:0;height:0}
+.kt-ic{left:0;top:0;transform-origin:0 0}
+.kt-ic>canvas,.kt-yaratik>.yer-golge{position:absolute}
+/* Yalnız kenarı parlar: büyürse uzun kâğıdın başı ekrandan taşar, dert hareketi de durur. Gölge parlamaz. */
+.sahne .kt-yaratik .kt-ic.sira{animation:kt-cagir 1.1s ease-in-out}
+@keyframes kt-cagir{25%,70%{filter:drop-shadow(0 calc(var(--hat)*-1) 0 #fff) drop-shadow(calc(var(--hat)*.87) calc(var(--hat)*.5) 0 #fff) drop-shadow(calc(var(--hat)*-.87) calc(var(--hat)*.5) 0 #fff) drop-shadow(0 calc(var(--hat)*-1) 0 #ff2f86) drop-shadow(calc(var(--hat)*.87) calc(var(--hat)*.5) 0 #ff2f86) drop-shadow(calc(var(--hat)*-.87) calc(var(--hat)*.5) 0 #ff2f86)}}
+/* Kapının deliği ve ipin tavandan çıktığı yer: taşan görünmez. */
+.kt-delik{position:absolute;overflow:hidden}

@@ -53,3 +53,20 @@ describe('Hide & Seek with Mino · oda ve sesler', () => {
     for (const w of ['in', 'on', 'under', 'next-to']) expect(metinler.some((s) => s.id === 'en/w-' + w)).toBe(true);
   });
 });
+
+// 26 Kasım (denetçi): saklanan karakterin çizimi sorulan karakterle aynı olmalı. Soru ve cevap sözleri Mino'yu söyler; her saklanma
+// yerinin çizimi Mino'nun çizimidir (adı mino- ile başlar, dosyası var). Çizimlerin kendisi %100 boyda gözle denetlendi: hepsi
+// Mino'nun modeli (turuncu kedi, pembe içli kulak, beyaz uçlu kuyruk, mavi giysi).
+describe('Hide & Seek · saklanan karakter ile söz eşleşmesi', () => {
+  it('soru ve cevap sözleri Mino der; her saklanma yerinin çizimi Mino\'nun', () => {
+    const metinler = saklambacSesMetinleri();
+    expect(metinler.find((s) => s.id === 'en/g-where-is-mino')?.metin).toBe('Where is Mino?');
+    for (const [id, y] of Object.entries(YERLER) as [YerId, (typeof YERLER)[YerId]][]) {
+      if (!y.mino) continue;
+      expect(y.mino, id).toMatch(/^mino-/);
+      expect(existsSync(`assets/ingilizce/oyun/saklambac/${y.mino}.webp`), y.mino).toBe(true);
+      expect(metinler.find((s) => s.id === `en/g-mino-${id}`)?.metin, id).toMatch(/^Mino is /);
+    }
+    expect(existsSync('assets/ingilizce/oyun/saklambac/mino-buldum.webp')).toBe(true);
+  });
+});

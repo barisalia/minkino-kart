@@ -12,8 +12,12 @@ export function tavaKaydiniOku(v?:TavaKaydi):TavaKaydi|undefined{
 }
 const cizimler=import.meta.glob<string>('../../assets/sef/tepsi/tavuk/{tabak,pisti,fazla,yanik}.webp',{eager:true,query:'?url',import:'default'});
 export function tavukParcasi(k:TavukRengi){return cizimler['../../assets/sef/tepsi/tavuk/'+({1:'yanik',2:'fazla',3:'pisti'}[k])+'.webp'];}
+const susler=import.meta.glob<string>('../../assets/sef/{durum/{marul,domates},mucver/limon}.webp',{eager:true,query:'?url',import:'default'});
+/** Tabak siparişteki gibi yeşillik, domates ve limonla gelir; tavada ve sofrada aynı yerde dururlar. */
+export const tavukSusleri=()=>(['durum/marul','durum/domates','mucver/limon'] as const).map(ad=>
+  h('img.tv-sus',{src:susler['../../assets/sef/'+ad+'.webp'],alt:'',draggable:false,'data-sus':ad.split('/')[1]}));
 export function tavukPorsiyonu(parcalar:TavukCifti){
-  const tabak=h('span.tv-servis-tabagi',{role:'img','aria-label':'Pişirdiğin iki fileto'},h('img.tv-porsiyon-zemini',{alt:'',src:cizimler['../../assets/sef/tepsi/tavuk/tabak.webp'],draggable:false}));
-  for(const k of parcalar)tabak.append(h('img.tv-porsiyon-fileto',{src:tavukParcasi(k),alt:({1:'Yanmış',2:'Fazla kızarmış',3:'Kızarmış'}[k])+' fileto','data-pisme':k,draggable:false}));
+  const tabak=h('span.tv-servis-tabagi',{role:'img','aria-label':'Pişirdiğin iki parça tavuk'},h('img.tv-porsiyon-zemini',{alt:'',src:cizimler['../../assets/sef/tepsi/tavuk/tabak.webp'],draggable:false}),...tavukSusleri());
+  for(const k of parcalar)tabak.append(h('img.tv-porsiyon-fileto',{src:tavukParcasi(k),alt:({1:'Yanmış',2:'Fazla kızarmış',3:'Kızarmış'}[k])+' tavuk','data-pisme':k,draggable:false}));
   return tabak;
 }

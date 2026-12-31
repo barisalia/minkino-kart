@@ -1,5 +1,5 @@
 /**
- * Mağaza inceleme kodu: Google Play / App Store inceleme ekibi satın alamaz, deneme başlatamaz. Ebeveyn Köşesi →
+ * Mağaza inceleme kodu: Google Play / App Store inceleme ekibi satın alamaz, deneme başlatamaz. Anne Baba sayfası →
  * "İnceleme kodu" → kod doğruysa bu cihazda bütün içerik açılır (src/engine/erisim.ts → incelemeAc).
  *
  * Repo herkese açık: kodun kendisi hiçbir yere yazılmaz, yalnız normalleştirilmiş hâlinin SHA-256 özeti durur.
@@ -10,7 +10,7 @@ import { efekt } from '../audio/ses';
 import { incelemeAc } from '../engine/erisim';
 import { h, svg, TEST_MODU } from '../ui/dom';
 import { sinifOynat } from '../ui/hareket';
-import { IKON } from '../ui/ikonlar';
+import { ISARET } from '../ui/ortak-dugme';
 
 /** Normalleştirilmiş inceleme kodunun SHA-256 özeti (onaltılık) */
 export const INCELEME_OZETI = 'cf2fbeb743b7327684c667daf1287b77b6f1e3a9dae24fc91deab5e6c1e1a6da';
@@ -44,7 +44,7 @@ function beklenenOzet(): string {
 }
 
 /**
- * İnceleme kodu penceresi (ebeveyn kapısından sonra, Ebeveyn Köşesi'nde). Kod doğruysa kilit açılır, nazik bir
+ * İnceleme kodu penceresi (Anne Baba sayfasında). Kod doğruysa kilit açılır, nazik bir
  * "açıldı" yazısı görünür ve true döner; kapatılırsa false. Yanlış kodda yalnız yumuşak sallanma (kod hakkında yazı yok).
  */
 export function incelemeKoduAc(kok: HTMLElement): Promise<boolean> {
@@ -65,7 +65,7 @@ export function incelemeKoduAc(kok: HTMLElement): Promise<boolean> {
     const kapat = h('button.ince-dugme.ik-kapat', { type: 'button' }, 'Kapat');
     const govde = h('div.ik-govde', {}, girdi, h('div.ik-dugmeler', {}, kapat, tamam));
     const pencere = h('div.pencere.ik-pencere', {}, h('h2', {}, 'İnceleme kodu'), govde);
-    const perde = h('div.perde.kapi-perde.ik-perde', { role: 'dialog', 'aria-modal': 'true', 'aria-label': 'İnceleme kodu' }, pencere);
+    const perde = h('div.perde.ik-perde', { role: 'dialog', 'aria-modal': 'true', 'aria-label': 'İnceleme kodu' }, pencere);
 
     const bitir = () => {
       document.removeEventListener('keydown', klavye);
@@ -92,7 +92,7 @@ export function incelemeKoduAc(kok: HTMLElement): Promise<boolean> {
       efekt.dogru();
       const tamamKapat = h('button.dugme.ik-tamam', { type: 'button' }, 'Tamam');
       tamamKapat.addEventListener('click', bitir);
-      govde.replaceChildren(h('p.ik-basari', { role: 'status' }, svg(IKON.onay, 'ik-onay'), 'Tüm içerik açıldı (inceleme)'), h('div.ik-dugmeler', {}, tamamKapat));
+      govde.replaceChildren(h('p.ik-basari', { role: 'status' }, svg(ISARET.onay, 'ik-onay'), 'Tüm içerik açıldı (inceleme)'), h('div.ik-dugmeler', {}, tamamKapat));
       tamamKapat.focus();
     };
     tamam.addEventListener('click', () => void dene());

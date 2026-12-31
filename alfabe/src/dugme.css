@@ -1,0 +1,33 @@
+/* Ortak düğme takımı (ikon.ts). Çizimin kendisi düğmedir: kabın kodla çizilmiş kutusu, rengi ve gölgesi kalkar, yazısı yalnız
+   ekran okuyucuya kalır (okuma bilmeyen çocuk simgeden tanır). :not(#_) yalnız öncelik içindir: düğmelerin eski, ekrana özel
+   ölçü kuralları çok ve dağınık. En küçük dokunma boyu 64 piksel. */
+:is(button,a):has(> img.at-dg):not(#_){--dg:64px;box-sizing:border-box;width:var(--dg);height:var(--dg);min-width:0;min-height:0;aspect-ratio:auto;padding:0;border:0;border-radius:50%;background:none;box-shadow:none}
+:is(button,a):has(> img.at-dg):not(#_, [data-cd]):active{scale:.93}
+:is(button,a):not(#_) > img.at-dg{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none}
+:is(button,a):not(#_) > img.at-dg ~ span:not(.cd-sahne, .cd-dokun),:is(button,a):not(#_) > span:has(~ img.at-dg){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* Resimli kartların köşesindeki işaret */
+:is(span,i):has(> img.at-dg):not(#_){padding:0;border:0;background:none;box-shadow:none}
+:is(span,i):not(#_) > img.at-dg{display:block;width:100%;height:100%;object-fit:contain}
+/* Sıradaki adıma götüren düğme ekrandaki en büyük düğmedir. */
+:is(.at-basla,.yt-basla,.ho-ileri,.hy-devam,.hk-devam,.rb-next):has(> img.at-dg):not(#_){--dg:clamp(84px,17svh,128px)}
+/* Yatay tablette soru çubuğu 80 piksel: devam düğmesi çubuğun içinde bütün görünür, altı üstü kesilmez. */
+@media(orientation:landscape) and (min-height:501px){.rb-bar .rb-next:has(> img.at-dg):not(#_){--dg:74px}}
+/* Albümdeki sözlük düğmesi: takımın çizilmiş albüm düğmesi (≥64 px), köşede durur. */
+.ka-album .ka-kitap .ka-sozluk-ac:has(> img.at-dg):not(#_){--dg:64px;position:absolute;top:6%}
+@media(orientation:landscape) and (max-height:500px){.hy-oyun:not(.hy-bulusma) .hy-devam:has(> img.at-dg):not(#_){--dg:72px}}
+@media (min-height:551px){:is(button,a):has(> img.at-dg):not(#_){--dg:76px}}
+/* Üst satır 68 pikseldir ve sahneler boyunu ona göre alır: buradaki düğme 64 pikselde kalır ve altında satır boşluğu bırakmaz; yoksa sayfa kayar (14 Aralık). */
+.at-ust .at-geri:has(> img.at-dg):not(#_){--dg:64px;vertical-align:top}
+/* Bitişteki büyük düğme altındaki evlere ve taşlara değmez (14 Aralık). */
+.he-son .at-basla:has(> img.at-dg):not(#_){--dg:min(clamp(72px,17svh,112px),calc(var(--masa) - 8px))}
+.he-son:has(img.at-dg){bottom:4px}
+.hk-son .at-basla:has(> img.at-dg):not(#_){--dg:clamp(76px,13svh,104px)}
+.hk-son:has(img.at-dg){padding-bottom:8px}
+/* Dik iPad: üst satır eski boyunda kalsın, sayfa kaymasın (14 Aralık). */
+@media(orientation:portrait) and (min-height:551px){.at-ust:has(.at-geri > img.at-dg){padding-block:6px}}
+/* Mikrofon açıkken yanan işaret de takımın mikrofonu (düğme değil, dokunulmaz). */
+.alf-mik-isaret:has(> img.at-dg):not(#_){width:60px;height:60px}
+/* Çizim defterinin iki aracı kâğıdın altında 64 pikselde kalır. */
+.hy-arac>button:has(> img.at-dg):not(#_),.hy-ornek:has(> img.at-dg):not(#_){--dg:64px}
+/* Kapalı düğme dolu kalır, yalnız rengi solar (ortak takımla aynı). */
+:is(button,a):not(#_):disabled > :is(img.at-dg,.cd-sahne){filter:grayscale(.9) contrast(.62) brightness(1.22)}

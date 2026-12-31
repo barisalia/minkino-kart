@@ -1,0 +1,149 @@
+/* Yatay telefonda yedi resim ve Oyna düğmesi aynı ekrana sığar. */
+@media (orientation:landscape) and (max-height:540px) {
+  .mc-kok .mc-acilis:has(.ps-kart) .mc-acilis-ic {
+    grid-template-columns:repeat(4,minmax(0,1fr)); width:min(96vw,1020px);
+    padding:max(12px,var(--ust)) 0 12px;
+  }
+  .mc-kok .mc-acilis:has(.ps-kart) .mc-logo {translate:none; min-height:56px; justify-content:center;}
+  .mc-kok .mc-acilis:has(.ps-kart) .mc-sag-ust .yuvarlak {width:50px;height:50px;}
+  .mc-kok .mc-acilis:has(.ps-kart) .mc-acilis-ic > button:not(.mc-oyna) {
+    flex-direction:column; gap:4px; justify-content:center; padding:5px; text-align:center;
+    min-width:0; border-radius:19px; line-height:1;
+  }
+  .mc-kok .mc-acilis:has(.ps-kart) .mc-acilis-ic > button:not(.mc-oyna) > :first-child {
+    width:clamp(42px,min(15vw,calc(30vh - 48px)),100px); border-radius:13px;
+  }
+  .mc-kok .mc-acilis:has(.ps-kart) .mc-acilis-ic > button:not(.mc-oyna) b {
+    display:block; font-size:clamp(13px,min(2.3vw,4.4vh),20px);line-height:1.04;
+  }
+  .mc-kok .mc-acilis:has(.ps-kart) .mc-acilis-ic > button small {display:none;}
+  .mc-kok .mc-acilis:has(.ps-kart) .mc-oyna {
+    position:static; grid-area:auto; min-height:52px; width:92%; padding:4px; font-size:min(4vw,1.6rem);
+  }
+}
+@media (orientation:landscape) and (min-height:541px) and (max-height:820px) {
+  .mc-kok .mc-acilis:has(.ps-kart) .mc-oyna {margin:0; flex-basis:calc(50% - 8px); align-self:center;}
+  .mc-kok .mc-acilis:has(.ps-kart) .mc-acilis-ic {padding-bottom:18px;}
+}
+@media (orientation:portrait) and (max-width:689px) {
+  .mc-kok .mc-acilis:has(.ps-kart) .mc-acilis-ic {gap:clamp(10px,1.4vh,14px);}
+  .mc-kok .mc-acilis:has(.ps-kart) .mc-acilis-ic > button:not(.mc-oyna) > :first-child {width:clamp(42px,calc(11vh - 33px),83px);}
+  .mc-kok .mc-acilis:has(.ps-kart) .mc-acilis-ic > button:not(.mc-oyna) {padding-block:4px;}
+  .mc-kok .mc-acilis:has(.ps-kart) .mc-logo .k0 {font-size:clamp(24px,7.2vw,45px);}
+  .mc-kok .mc-acilis:has(.ps-kart) .mc-logo .k1 {font-size:clamp(28px,8.4vw,57px);}
+}
+@media (orientation:portrait) and (max-height:710px) {
+  .mc-kok .mc-acilis:has(.ps-kart) .mc-acilis-ic > button small {display:none;}
+  .mc-kok .mc-acilis:has(.ps-kart) .mc-oyna {min-height:44px;font-size:1.15rem;}
+}
+@media (orientation:portrait) and (max-height:610px) {
+  .mc-kok .mc-acilis:has(.ps-kart) .mc-acilis-ic {padding:12px 0 15px;gap:8px;}
+  .mc-kok .mc-acilis:has(.ps-kart) .mc-acilis-ic > button:not(.mc-oyna) {padding-block:2px;box-shadow:0 3px 0 var(--kontur);}
+  .mc-kok .mc-acilis:has(.ps-kart) .mc-acilis-ic > button:not(.mc-oyna) > :first-child {width:39px;}
+  .mc-kok .mc-acilis:has(.ps-kart) .mc-sag-ust .yuvarlak {width:46px;height:46px;}
+}
+@media (orientation:portrait) and (min-width:690px), (orientation:landscape) and (min-height:821px) {
+  .mc-kok .mc-acilis:has(.ps-kart) .mc-oyna {grid-column:auto; align-self:center;}
+}
+
+.ps-alan {position:absolute;inset:0;container-type:size;isolation:isolate;overflow:hidden;touch-action:none;user-select:none;background:#95e5fc;}
+.ps-alan * {box-sizing:border-box;}
+.ps-alan img {display:block;pointer-events:none;object-fit:contain;}
+.ps-alan button {display:block;background:none;border:0;padding:0;touch-action:none;position:relative;color:inherit;}
+.ps-alan button:focus-visible {outline:4px solid #7347c4;border-radius:13%;}
+.ps-alan button:disabled {opacity:1;}
+.ps-alan .ps-fon,.ps-masa {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+.ps-alan .ps-kino {position:absolute;bottom:18%;left:2.5%;width:min(22cqw,39cqh);height:50%;object-position:center bottom;}
+.ps-sepet {position:absolute;bottom:18%;right:3%;width:min(22cqw,38cqh);display:flex;justify-content:center;align-items:flex-end;isolation:isolate;pointer-events:none;}
+.ps-hasir {width:100%;}
+.ps-birikim {position:absolute;bottom:43%;height:89%;width:34%;}
+.ps-birikim:nth-child(2) {left:5%;rotate:-13deg;}
+.ps-birikim:nth-child(4) {right:5%;rotate:14deg;}
+.ps-alan .ps-zarf {position:absolute;width:min(34cqw,49cqh);left:50%;top:25%;margin-left:max(-17cqw,-24.5cqh);z-index:2;touch-action:none;}
+.ps-zarf>img:first-child {width:100%;}
+.ps-pul {position:absolute;left:5.4%;top:20%;width:31%;height:58%;}
+.ps-pul-elde {position:absolute;z-index:9;translate:-50% -65%;width:clamp(50px,min(20cqw,23cqh),136px);background:#fffef6;border:2px solid #693a1d;border-radius:12%;}
+.ps-alan .golge {filter:brightness(0) opacity(.68);}
+.ps-kalpler {position:absolute;display:flex;justify-content:center;align-items:center;pointer-events:none;}
+.ps-kalpler img {width:33%;aspect-ratio:1;}
+.ps-zarf>.ps-kalpler {left:42%;width:55%;top:0;height:100%;}
+.ps-zarf>.ps-kalpler.ucgen img:nth-child(2) {translate:0 -52%;}
+.ps-zarf>.ps-kalpler.ucgen img:not(:nth-child(2)) {translate:0 48%;}
+.ps-sira {position:absolute;left:24%;right:24%;bottom:10%;height:35%;display:flex;align-items:flex-end;justify-content:space-evenly;}
+.ps-dost,.ps-ev,.ps-yer {width:33%;height:100%;min-width:0;}
+.ps-dost img {width:100%;height:100%;object-position:center bottom;}
+.ps-dost[data-dost=ordek] img {height:82%;margin-top:auto;position:absolute;bottom:0;}
+.ps-sira .ps-ev {height:auto;width:min(32%,29cqh);aspect-ratio:1.277;}
+.ps-ahirsirt {width:100%;height:100%;}
+.ps-kapilar {position:absolute;display:flex;left:25.4%;width:48.7%;top:49.9%;height:49.6%;perspective:500px;}
+.ps-kapilar img {width:50%;height:100%;object-fit:fill;transform-origin:left;transition:transform .52s;}
+.ps-kapilar img+img {transform-origin:right;}
+.ps-ev.acik .ps-kapilar img:first-child {transform:rotateY(-126deg);}
+.ps-ev.acik .ps-kapilar img+img {transform:rotateY(126deg);}
+.ps-ev>.ps-kalpler {left:15%;top:-31%;width:70%;height:30%;background:#fff8da;border:2px solid #4f2e1f;border-radius:55px;}
+.ps-ev>.ps-kalpler img {height:98%;}
+.ps-alan .elde {z-index:7;pointer-events:none;}
+.ps-alan .ustunde {filter:drop-shadow(0 0 7px #ffff80);}
+.ps-koy.yakin {height:60%;bottom:10%;}
+.ps-koy.yakin .ps-ev {width:min(100%,68cqh);}
+.ps-ev .ps-zarf {position:absolute;top:57%;left:50%;width:33%;margin-left:-16.5%;pointer-events:none;}
+.ps-konuk {position:absolute;bottom:-5%;width:46%;left:27%;animation:ps-bonjour .65s ease-out both;pointer-events:none;}
+.ps-hediye {position:absolute;width:23%;height:37%;left:64%;bottom:-7%;animation:ps-cik .54s ease-out;}
+.ps-konuk,.ps-hediye {z-index:1;}
+.ps-alan.piknik .ps-sepet {bottom:8%;}
+.ps-sofra {position:absolute;left:24%;width:52%;bottom:24%;height:48%;}
+.ps-ortu {position:absolute;width:100%;height:59%;bottom:0;object-fit:fill!important;}
+.ps-sofra .ps-sira {inset:0;height:100%;}
+.ps-alan .ps-yer {display:flex;flex-direction:column;align-items:center;justify-content:flex-end;}
+.ps-davetli {width:100%;height:70%;object-position:center bottom;}
+.ps-pay {width:60%;height:26%;margin-bottom:4%;pointer-events:none;}
+.ps-alan .sakli {visibility:hidden;}
+.ps-alan .ps-ikram {position:absolute;bottom:3%;height:min(19%,20cqw);aspect-ratio:1;left:50%;margin-left:max(-9.5cqh,-10cqw);}
+.ps-ikram img {height:100%;width:100%;}
+.mc-kok .mc-bolum[data-bolum=posta] .mc-dugme-yeri {bottom:max(14px,var(--alt));}
+@media (max-width:410px) {
+  .mc-kok .mc-bolum[data-bolum=posta] .mc-son {gap:8px;flex-wrap:nowrap;}
+}
+.mc-kok .mc-bolum[data-bolum=posta] .mc-alt {left:auto;right:var(--yan);transform:none;}
+@keyframes ps-bonjour {
+  0%,30% {scale:.65;opacity:0;}
+  50% {opacity:1;}
+  100% {scale:1;opacity:1;}
+}
+@keyframes ps-cik {0% {translate:-48% -12%;scale:.2;} 50% {translate:-12% -50%;}100% {translate:0 0;scale:1;}}
+@media (max-height:540px) {
+  .mc-kok .mc-bolum[data-bolum=posta] .mc-altyazi {font-size:clamp(14px,4.6vh,19px);padding:3px 10px 3px 4px;}
+  .mc-kok .mc-bolum[data-bolum=posta] .mc-altyazi .yuvarlak {width:44px;height:44px;}
+}
+/* Yatay telefon: evin kalp tabelası üstteki yönergeye değmez; ev biraz küçülür ve yere yaklaşır. */
+@media (orientation:landscape) and (max-height:540px) {
+  .ps-koy.yakin {bottom:6%;height:58%;}
+  .ps-koy.yakin .ps-ev {width:min(100%,64cqh);}
+}
+@media (orientation:landscape) and (max-height:370px) {
+  .ps-koy.yakin .ps-ev {width:min(100%,62cqh);}
+  .mc-kok .mc-bolum[data-bolum=posta] .mc-ilerleme {gap:3px;}
+  .mc-kok .mc-bolum[data-bolum=posta] .mc-ilerleme i {width:18px;}
+}
+@media (orientation:portrait) {
+  .ps-alan .ps-kino {left:2%;bottom:48%;height:26%;width:24%;}
+  .ps-alan .ps-sepet,.ps-alan.piknik .ps-sepet {right:1%;bottom:49%;width:23%;}
+  .ps-alan .ps-zarf {top:29%;width:48%;margin-left:-24%;}
+  .ps-sira {left:2%;right:2%;bottom:24%;height:23%;}
+  .ps-koy.yakin {height:40%;bottom:9%;}
+  .ps-koy.yakin .ps-ev {width:min(80%,42cqh);}
+  .ps-ev .ps-zarf {width:36%;top:56%;margin-left:-18%;}
+  .ps-sofra {width:94%;left:3%;height:30%;bottom:18%;}
+  .ps-alan .ps-ikram {bottom:5%;}
+}
+@media (orientation:portrait) and (min-aspect-ratio: 2/3) {
+  .ps-alan .ps-zarf {top:23%;}
+  .ps-alan .ps-ev .ps-zarf {top:56%;}
+  .ps-sira {bottom:14%;height:29%;}
+  .ps-koy.yakin {bottom:6%;}
+  /* Dikey tablette Kino ve lokomotif, iki yandaki konukların başına değmesin. */
+  .ps-sofra {bottom:21%;height:24%;}
+}
+@media (prefers-reduced-motion:reduce) {
+  .ps-alan * {animation:none!important;transition:none!important;}
+}

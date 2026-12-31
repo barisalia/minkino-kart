@@ -12,7 +12,6 @@ import restoranReplikleri from './restoran-replikleri.json';
 import {kurabiyeTepsisiniOku,type KurabiyeTepsisi} from './kurabiye-tepsisi';
 import {tartIsteginiOku,tartDiziliminiOku,type TartDilimi,type TartIstegi} from './tart-tarifi';
 import { pestoFisi,kirmiziFis,misirliFis,bolusmeFisi,type PizzaFisi } from './pizza-tabagi';
-import type {ArabaYolu} from './arabali-servis';
 import {kumpirFisleri,kumpirFisiniOku,kumpirOku,kumpirPuani,type KumpirFisi,type KumpirTaslak} from './kumpir-tarifi';
 import {mantiOku,mantiPuan,type Manti} from './manti-tarifi';
 import {citirSalata} from './tarif';
@@ -117,7 +116,7 @@ export const menuBul=(id:string)=>menuler.find(m=>m.id===id)??rafMenuleri.find(m
 export const yanMi=(id:Parca):id is 'tavuk'|'icecek'=>id==='tavuk'||id==='icecek';
 export type Yan = 'tavuk'|'icecek';
 type YanTezgah = {tavaKaydi?:TavaKaydi;tavukParcalari?:TavukCifti;adim:Record<Yan,number>; tavukPuani:Yildiz; icecekPuani:Yildiz; icecekMeyvesi:Meyve; icecekMiktari:2|3;smoothie?:SmoothieKaydi};
-export type Masa=YanTezgah & {servisKoltugu?:number;beklemeSn?:number;servisHatali?:boolean;teslimAlan?:Menu['misafir'];pizzaCeyrekleri?:number[];sutlacIstegi?:SutlacDeseni;sutlacServisi?:SutlacPorsiyonu;siraliMasada?:boolean;sunumSirasi?:0|1;aileServisi?:('omlet'|'icecek')[];aileMasada?:boolean;tadilan?:Partial<Record<Parca,number>>;menemenTaslagi?:Menemen;menemenServisi?:Menemen;menemenPuan?:Yildiz;durumTaslagi?:Durum;durumServisi?:Durum;durumPuan?:Yildiz;omletTaslagi?:Omlet;omletServisi?:Omlet;omletPuan?:Yildiz;arabada?:boolean;araba?:ArabaYolu;mantiTaslagi?:Manti;mantiServisi?:Manti;mantiPuani?:Yildiz;kumpirFisi?:KumpirFisi;kumpirTaslagi?:KumpirTaslak;kumpirServisi?:KumpirTaslak;kumpirPuan?:Yildiz;simitTaslagi?:SimitTaslak;simitServisi?:SimitTaslak;simitPuan?:Yildiz;smoothieBuzIstegi?:boolean;tostTaslagi?:TostTaslak;tostServisi?:TostTaslak;tostPuani?:Yildiz;piknik?:PiknikKaydi;piknikte?:boolean;tabaklar:Partial<Record<Parca,ServisKaydi|true>>; tekrar?:Partial<Record<Yan,YanTezgah>>; sunuldu:boolean;tatliPuani?:Yildiz;hazirlamaPuani?:Yildiz;tatliTabagi?:TabakRengi;tatliSusu?:string;tartIstegi?:TartIstegi;tartDilimleri?:TartDilimi[];kurabiyeIstegi?:KurabiyeSekli;kekFisi?:KekFisi;kekServisi?:KekPorsiyonu;kurabiyeSekli?:KurabiyeSekli;kurabiyeTepsisi?:KurabiyeTepsisi;dondurmaTadi?:DondurmaTadi;dondurmaIstegi?:DondurmaTadi;susIstegi?:string;tatliFazlaPisti?:boolean;tatliTaslagi?:TatliTaslagi;odenen?:number;sonKazanc?:number};
+export type Masa=YanTezgah & {servisKoltugu?:number;beklemeSn?:number;pizzaCeyrekleri?:number[];sutlacIstegi?:SutlacDeseni;sutlacServisi?:SutlacPorsiyonu;siraliMasada?:boolean;sunumSirasi?:0|1;aileServisi?:('omlet'|'icecek')[];aileMasada?:boolean;tadilan?:Partial<Record<Parca,number>>;menemenTaslagi?:Menemen;menemenServisi?:Menemen;menemenPuan?:Yildiz;durumTaslagi?:Durum;durumServisi?:Durum;durumPuan?:Yildiz;omletTaslagi?:Omlet;omletServisi?:Omlet;omletPuan?:Yildiz;mantiTaslagi?:Manti;mantiServisi?:Manti;mantiPuani?:Yildiz;kumpirFisi?:KumpirFisi;kumpirTaslagi?:KumpirTaslak;kumpirServisi?:KumpirTaslak;kumpirPuan?:Yildiz;simitTaslagi?:SimitTaslak;simitServisi?:SimitTaslak;simitPuan?:Yildiz;smoothieBuzIstegi?:boolean;tostTaslagi?:TostTaslak;tostServisi?:TostTaslak;tostPuani?:Yildiz;piknik?:PiknikKaydi;piknikte?:boolean;tabaklar:Partial<Record<Parca,ServisKaydi|true>>; tekrar?:Partial<Record<Yan,YanTezgah>>; sunuldu:boolean;tatliPuani?:Yildiz;hazirlamaPuani?:Yildiz;tatliTabagi?:TabakRengi;tatliSusu?:string;tartIstegi?:TartIstegi;tartDilimleri?:TartDilimi[];kurabiyeIstegi?:KurabiyeSekli;kekFisi?:KekFisi;kekServisi?:KekPorsiyonu;kurabiyeSekli?:KurabiyeSekli;kurabiyeTepsisi?:KurabiyeTepsisi;dondurmaTadi?:DondurmaTadi;dondurmaIstegi?:DondurmaTadi;susIstegi?:string;tatliFazlaPisti?:boolean;tatliTaslagi?:TatliTaslagi;odenen?:number;sonKazanc?:number};
 const bosYan=():YanTezgah=>({adim:{tavuk:0,icecek:0},tavukPuani:3,icecekPuani:3,icecekMeyvesi:'portakal',icecekMiktari:3});
 export function yanHazirlaniyor(m:YanTezgah,p:Yan){
   return m.adim[p]>0||(p==='icecek'&&(!!m.smoothie?.meyveler.length||!!m.smoothie?.denemeler?.length));
@@ -169,7 +168,7 @@ export function tadimSonucu(masa:Masa, istenen:readonly Parca[]) {
   const tamPuan=istenen.length*3;
   const ortalama=(toplam-gecikme)/istenen.length;
   const yildiz:Yildiz=toplam-gecikme===tamPuan?3:ortalama>=2?2:1;
-  return {tabaklar,toplam:masa.servisHatali?1:toplam-gecikme,tamPuan,yildiz:masa.servisHatali?1 as const:yildiz};
+  return {tabaklar,toplam:toplam-gecikme,tamPuan,yildiz};
 }
 export type SofraAni = {menuId:string;gun:number;sira:number;masa:Masa};
 export async function sofraKopyasi(masa:Masa){
@@ -192,7 +191,7 @@ export async function sofraKopyasi(masa:Masa){
     }catch{/* An unreadable historical picture still has a recipe cover. */}
     tabak.resim=tabak.tarifId+'/'+tabak.tarifId;
   }));
-  const aktar=['beklemeSn','teslimAlan','servisHatali','sutlacServisi','sutlacIstegi','menemenServisi','menemenPuan','durumServisi','durumPuan','omletServisi','omletPuan','kumpirFisi','kumpirServisi','kumpirPuan','mantiServisi','mantiPuani','simitServisi','simitPuan','tostServisi','tostPuani','tatliPuani','hazirlamaPuani','tatliTabagi','tartIstegi','tartDilimleri','kurabiyeSekli','kurabiyeTepsisi','kekServisi','kekFisi','kurabiyeIstegi','dondurmaIstegi','dondurmaTadi','tatliSusu','susIstegi','tatliFazlaPisti','icecekMeyvesi','icecekMiktari','icecekPuani','tavukPuani','tavukParcalari','smoothie','smoothieBuzIstegi','piknik'] as const;
+  const aktar=['beklemeSn','sutlacServisi','sutlacIstegi','menemenServisi','menemenPuan','durumServisi','durumPuan','omletServisi','omletPuan','kumpirFisi','kumpirServisi','kumpirPuan','mantiServisi','mantiPuani','simitServisi','simitPuan','tostServisi','tostPuani','tatliPuani','hazirlamaPuani','tatliTabagi','tartIstegi','tartDilimleri','kurabiyeSekli','kurabiyeTepsisi','kekServisi','kekFisi','kurabiyeIstegi','dondurmaIstegi','dondurmaTadi','tatliSusu','susIstegi','tatliFazlaPisti','icecekMeyvesi','icecekMiktari','icecekPuani','tavukPuani','tavukParcalari','smoothie','smoothieBuzIstegi','piknik'] as const;
   for(const ad of aktar)if(masa[ad]!==undefined)Object.assign(servis,{[ad]:structuredClone(masa[ad])});
   return servis;
 }
@@ -265,7 +264,6 @@ function normalMenu(t:Tepsiler){
   return sirali.find(m=>{const p=menuTatlisi(m)!;return p!==onceTatli&&t.pastane.vitrin[p]?.length;})??sirali[0];
 }
 export function servisKazanci(m:Masa,parcalar:readonly Parca[]){
-  if(m.servisHatali)return 1;
   const bonus=m.susIstegi&&m.susIstegi===m.tatliSusu&&parcalar.some(p=>tatliMi(p)&&m.tabaklar[p])?1:0;
   const salata=m.tabaklar.salata;
   const taze=parcalar.includes('salata')&&salata&&salata!==true&&salata.tarifId==='salata'&&citirSalata(salata.salata)?1:0;
@@ -407,21 +405,12 @@ export function tepsileriOku(k:Partial<Tepsiler>|undefined,oku:(s:ServisKaydi)=>
     if(Number.isFinite(eski.beklemeSn))masa.beklemeSn=Math.max(0,Math.min(300,Math.floor(eski.beklemeSn!)));
     if(Number.isInteger(eski.servisKoltugu)&&eski.servisKoltugu!>=0&&eski.servisKoltugu!<6)masa.servisKoltugu=eski.servisKoltugu;
     masa.sunuldu=eski.sunuldu===true&&m.parcalar.some(p=>!!masa.tabaklar[p]);
-    if(masa.sunuldu&&eski.servisHatali===true){
-      masa.servisHatali=true;
-      if(eski.teslimAlan&&menuler.some(menu=>menu.misafir===eski.teslimAlan))masa.teslimAlan=eski.teslimAlan;
-    }
     if(!masa.sunuldu&&m.parcalar.length===2&&tatliMi(m.parcalar[1])&&m.parcalar.every(p=>masa.tabaklar[p])){
       masa.siraliMasada=eski.siraliMasada===true;masa.sunumSirasi=eski.sunumSirasi===1?1:0;
     }
     if(m.id==='aile-kahvaltisi'&&!masa.sunuldu&&Array.isArray(eski.aileServisi)){
       masa.aileServisi=[...new Set(eski.aileServisi.filter(p=>(p==='icecek'||p==='omlet')&&masa.tabaklar[p]))];
       masa.aileMasada=eski.aileMasada===true&&m.parcalar.some(p=>masa.tabaklar[p]);
-    }
-    if(!masa.sunuldu&&eski.araba&&m.parcalar.every(p=>masa.tabaklar[p])){
-      const x=eski.araba.x;
-      masa.araba={x:Number.isFinite(x)?Math.max(13,Math.min(86,x)):14,yuklu:eski.araba.yuklu===true};
-      masa.arabada=eski.arabada===true;
     }
     if(m.id==='bahce-tabagi'&&Array.isArray(eski.piknik?.esya)){
       const uygun=new Set<string>(['pecete',...m.parcalar.filter(p=>masa.tabaklar[p])]);

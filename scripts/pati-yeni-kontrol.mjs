@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {mkdir} from 'node:fs/promises';
 import {chromium} from '@playwright/test';
 
-const browser = await chromium.launch({channel: 'msedge', headless: true});
+const browser = await chromium.launch({channel: 'msedge', headless: true, args: ['--mute-audio']});
 const page = await browser.newPage({viewport: {width: 844, height: 390}, reducedMotion: 'reduce'});
 const url = (process.env.PATI_TEST_URL || 'http://127.0.0.1:5182') + '/pati/index.html';
 const store = 'pati-yeni-ilerleme-v1';
@@ -90,11 +90,7 @@ async function brush() {
 async function playBall() {
   await openTools();
   await click('use', 'oyun');
-  for (let i = 0; i < 3; i++) {
-    const ball = page.locator('.hedef-' + i);
-    await ball.click();
-    await ball.waitFor({state: 'detached'});
-  }
+  await page.locator('.elde-oyuncak').click();
   await score('oyun', 10);
 }
 async function buyEquipment(id, price) {
@@ -124,35 +120,27 @@ async function serve(id, action, points) {
   if (!await page.locator('.yemek-rafi').isVisible()) await click('use', 'mama');
   await page.locator('[data-act=food][data-food="' + id + '"]').click();
   await click('give');
+  await page.waitForFunction(([key, food]) => !JSON.parse(localStorage.getItem(key)).canta[food], [store, id]);
   await page.waitForFunction(() => document.querySelector('.bakim-rafi [data-act=use]') && !document.querySelector('.bakim-rafi fieldset:disabled'));
   await score(action, points);
 }
-
-async function throwDisc() {
-  await openDog();
-  await openTools();
-  const coins = (await saved()).para;
-  await click('use', 'frizbi');
-  for (const hit of [false, true, true]) {
-    // Use the visible release meter. Aim at the centre of the green band
-    // for two throws and release on the far left for one intentional miss.
-    await page.waitForFunction(wantHit => {
-      const button = document.querySelector('.firlat');
-      if (!button || button.disabled) return false;
-      const strip = document.querySelector('.atis-seridi').getBoundingClientRect();
-      const band = document.querySelector('.atis-seridi i').getBoundingClientRect();
-      const needle = document.querySelector('.atis-seridi em').getBoundingClientRect();
-      const x = needle.left + needle.width / 2;
-      return wantHit
-        ? Math.abs(x - (band.left + band.width / 2)) < band.width * .15
-        : x < strip.left + strip.width * .05;
-    }, hit);
-    await page.getByRole('button', {name: 'Fırlat', exact: true}).click();
+/** Gece olunca ay düğmesi uyanık dostları sırayla açar; herkes yatınca gün biter. */
+async function endDay() {
+  const {gun, para} = await saved();
+  await page.evaluate(key => { const d = JSON.parse(localStorage.getItem(key)); d.sabah = Date.now() - 181000; localStorage.setItem(key, JSON.stringify(d)); }, store);
+  await page.goto(url);
+  await page.locator('#pati[data-vakit=gece]').waitFor();
+  await click('gece');
+  for (let i = 0; i < 5 && !await page.locator('.gelir-listesi').count(); i++) {
+    await click('yatir');
+    await page.locator('.hareket-uyu').waitFor();
+    await click('gece');
   }
-  await page.locator('.frizbi-kontrol').waitFor({state: 'detached'});
-  await score('frizbi', 7);
-  await wallet(coins);
-  assert.ok((await saved()).hayvanlar.kopek.bakimlar.includes('frizbi'));
+  const income = Number((await control('uyu').innerText()).match(/\+(\d+)/)[1]);
+  await click('uyu');
+  await wallet(para + income);
+  assert.equal((await saved()).gun, gun + 1);
+  return income;
 }
 
 await mkdir(screenshots, {recursive: true});
@@ -168,38 +156,41 @@ try {
   await control('bakima-don').waitFor();
 
   await openDog();
-  await click('bowl');
+  await click('use', 'mama');
   assert.equal(await page.locator('[data-act=food]').count(), 0, 'Boş çantada tüketilecek yiyecek olmamalı');
-  const preferred=await page.locator('[data-istek]').getAttribute('data-istek');
+  const preferred = await page.locator('[data-istek]').getAttribute('data-istek');
+  const ordinary = preferred === 'biskuvi' ? 'tavuk' : 'biskuvi';
+  // Mama kabından açılan raf yalnız köpeğin yemeklerini gösterir, istediği başta ve kalplidir.
   await click('erzak');
-  assert.equal(await page.locator('.urun-kart').first().getAttribute('data-key'),preferred);
-  assert.equal(await page.locator('.urun-kart:has(.rafta-istek)').count(),1);
+  assert.equal(await page.locator('.urun-kart').first().getAttribute('data-key'), preferred);
+  assert.equal(await page.locator('.urun-kart:has(.rafta-istek)').count(), 1);
+  assert.equal(await control('urun-al', 'kedi-lokmasi').count(), 0);
   await snap('market');
-  assert.equal(await page.locator('[data-act=urun-al]').count(),20);
-  const ordinary=preferred==='biskuvi'?'tavuk':'biskuvi';
-  await click('urun-al', preferred);
-  await control('urun-al',preferred).locator('.rafta-stok').waitFor();
-  assert.equal(await control('urun-al',preferred).locator('.rafta-stok').textContent(),'×1');
+  // Seçilen yemekle sofraya kendiliğinden dönülür.
   await click('urun-al', ordinary);
+  await page.locator('.yemek-rafi [data-food="' + ordinary + '"]').waitFor();
+  await serve(ordinary, 'mama', 5);
+  await click('use', 'mama');
+  await click('erzak');
+  await click('urun-al', preferred);
+  await page.locator('.yemek-rafi [data-food="' + preferred + '"]').waitFor();
+  await serve(preferred, 'mama', 10);
+  await wallet(5);
 
+  // Ona göre olmayan yemek ana mağazadan alınırsa mide ağrısı yapar, şurup iyileştirir.
   const wrong = 'kedi-lokmasi';
+  await page.goto(url);
+  await click('magaza');
+  await click('raf-tab', 'yiyecek');
+  assert.equal(await page.locator('[data-act=urun-al]').count(), 20);
   await click('urun-al', wrong);
   await wallet(4);
-  const bag = (await saved()).canta;
-  for (const item of [preferred, ordinary, wrong]) assert.equal(bag[item], 1);
-  await click('don-sofra');
-  await serve(ordinary, 'mama', 5);
-  await serve(preferred, 'mama', 10);
+  await openDog();
   await serve(wrong, 'yanlis', -5);
-  const eaten = await saved();
-  assert.equal(eaten.canta[preferred] || 0, 0);
-  assert.equal(eaten.canta[ordinary] || 0, 0);
-  assert.equal(eaten.canta[wrong] || 0, 0);
-  assert.equal(eaten.hayvanlar.kopek.hastaGun,1);
-  await control('tedavi').waitFor();
-  await page.goto(url);await click('gece');assert.match(await page.locator('.gelir-listesi').innerText(),/Hasta.*0 puan/s);
-  await openDog();await click('drawer');await click('tedavi');
+  assert.equal((await saved()).hayvanlar.kopek.hastaGun, 1);
+  await click('tedavi');
   await wallet(1);
+  assert.equal((await saved()).hayvanlar.kopek.hastaGun, 0);
 
   await brush();
   await wash();
@@ -208,12 +199,9 @@ try {
   await openDog();
   await playBall();
   await wallet(1);
-  await page.goto(url);
-  await click('gece');
-  await click('uyu');
-  // 10 food − 5 unsuitable + 5 brushing + 10 washing + 10 playing.
-  await wallet(28);
-  assert.equal((await saved()).gun, 2);
+  const income = await endDay();
+  // Bakım 35: 10 yemek − 5 + 5 tarama + 10 yıkama + 10 oyun + 5 uyku. Gelir: 18 bakım + 10 yaşam + 2 tür.
+  assert.equal(income, 30);
   const beforeAdoption = (await saved()).para;
   await page.goto(url);
   await click('magaza');await click('raf-tab','hayvan');
@@ -228,8 +216,6 @@ try {
   assert.equal(await page.locator('header h1').textContent(), 'Gümüş Tekir');
   await snap('bakim');
 
-  // Use the free care game to earn a permanent piece of equipment.
-  await openDog();await openTools();await click('use','uyku');await page.waitForFunction(k=>JSON.parse(localStorage.getItem(k)).hayvanlar.kopek.bakimlar.includes('uyku'),store);await page.goto(url);await click('gece');await click('uyu');
   await buyEquipment('kurdele', 4);
   await openDog();
   await openTools();
@@ -239,8 +225,6 @@ try {
   assert.equal((await saved()).canta.kurdele, 1);
   assert.ok((await saved()).hayvanlar.kedi, 'Dost ve eşya sahipliği aynı kayıtta kalmalı');
   assert.ok((await saved()).hayvanlar.kopek.kurdele);
-  await buyEquipment('frizbi', 6);
-  await throwDisc();
   await page.clock.install();
   await openDog();
   const beforeTime = await saved();
@@ -253,7 +237,7 @@ try {
   assert.deepEqual(afterTime.defter, beforeTime.defter);
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 844);
   assert.deepEqual(errors, []);
-  console.log('Yatay telefonda yiyecek seçimi, stok, banyo tepkileri, günlük puan ve tek seferlik tahsilat, sahiplenme, papyon ve frizbi doğrulandı.');
+  console.log('Yatay telefonda yiyecek seçimi, stok, mide ağrısı ve şurup, banyo tepkileri, top oyunu, günlük puan, tek seferlik tahsilat, sahiplenme ve papyon doğrulandı.');
 } finally {
   await browser.close();
 }

@@ -5,21 +5,26 @@
 //      ikisi; öbürleri yerinde gelir).
 //  3–4 · Renk ve köpük: kurallar karisim.ts'te (renkler kolbada karışır; sirke karbonatla buluşunca köpürür).
 //  5 · İkinci tur: çocuk seçer: başka bir renk ya da kocaman volkan (dev volkan, köpük daha büyük).
-//  6 · Temizlik ve ödül: sünger köpük birikintilerini siler; deney defterine çıkartma yapışır.
+//      Üçüncü turda öbür seçenek kendiliğinden gelir: çocuk hem yeni rengi hem kocaman volkanı görür.
+//  6 · Şenlik, temizlik ve ödül: kraterden çıkan baloncuklar patlatılır, sünger birikintileri siler, köpük kutlaması.
 import { tur as renkTuru, type Hedef, type Karisim, type Yas } from './karisim';
 
-export type Asama = 'hazirlik' | 'malzeme' | 'deney' | 'secim' | 'temizlik' | 'odul' | 'bitti';
+export type Asama = 'hazirlik' | 'malzeme' | 'deney' | 'secim' | 'senlik' | 'temizlik' | 'odul' | 'bitti';
 export type HazirlikAdimi = 'onluk' | 'gozluk' | 'ortu';
 export const HAZIRLIK: readonly HazirlikAdimi[] = ['onluk', 'gozluk', 'ortu'];
 export type Malzeme = 'volkan' | 'kolba' | 'kavanoz' | 'sepet';
 export const MALZEMELER: readonly Malzeme[] = ['volkan', 'kolba', 'kavanoz', 'sepet'];
 export type Secim = 'renk' | 'dev';
 
-/** Yaşa göre çekmeceden konan malzemeler (gerisi yerinde gelir). */
+/**
+ * Çocuğun yerine koyduğu malzeme (gerisi kendiliğinden, kendi tepkisiyle gelir). Bağımsız denetim 3. tur: dört malzemeyi aynı
+ * yerden aynı dokunuşla koymak (~16 sn) aynı işin dört kez yapılmasıydı (madde: derste aynı iş iki kez olmaz). Her yaşta yalnız
+ * volkan: kolba çınlar, kavanoz pufler (Kino hapşırır), kasa şıngırdar; sonra Lokum volkanı getirir, çocuk koyar: güm.
+ */
 export const CEKMECEDE: Record<Yas, readonly Malzeme[]> = {
-  minik: ['volkan', 'sepet'],
-  dort: ['volkan', 'kolba', 'kavanoz', 'sepet'],
-  bes: ['volkan', 'kolba', 'kavanoz', 'sepet'],
+  minik: ['volkan'],
+  dort: ['volkan'],
+  bes: ['volkan'],
 };
 /** Köpük birikintisi sayısı (temizlik): 2–3 yaşta 2, büyüklerde 3; dev volkanda bir fazla. */
 export const birikintiSayisi = (yas: Yas, dev: boolean) => (yas === 'minik' ? 2 : 3) + (dev ? 1 : 0);
@@ -30,15 +35,16 @@ export class Senaryo {
   asama: Asama = 'hazirlik';
   readonly giyilen = new Set<HazirlikAdimi>();
   readonly konan = new Set<Malzeme>();
-  /** Turlar: 1. tur hedefi, 2. tur seçime göre. */
+  /** Turlar: 1. tur hedefi, 2. tur seçime göre, 3. tur öbür seçenek. */
   tur = 1;
   secim: Secim | null = null;
   /** Temizlikte birikintilerin kalan oranı (1 dolu, 0 temiz). */
   birikinti: number[] = [];
   readonly hedefler: (Hedef | null)[];
-  constructor(readonly yas: Yas, tekrar = 0) {
+  /** tekrar: kaçıncı oynayış (hedef sırası döner); yapilan: çocuğun daha önce köpürttüğü renkler (yenileri öne alınır). */
+  constructor(readonly yas: Yas, tekrar = 0, yapilan: readonly string[] = []) {
     for (const m of MALZEMELER) if (!CEKMECEDE[yas].includes(m)) this.konan.add(m);
-    this.hedefler = renkTuru(yas, tekrar).hedefler;
+    this.hedefler = renkTuru(yas, tekrar, yapilan).hedefler;
   }
   /** "Bir daha": önlük, gözlük, örtü ve malzemeler yerinde kalır; doğrudan deney. */
   hazirlikAtla() {
@@ -67,14 +73,21 @@ export class Senaryo {
   /** O turun hedefi: 1. turda yaşın ilk hedefi; 2. turda "başka renk" yaşın ikinci hedefi, "kocaman volkan" o renk üç ölçek. */
   hedef(): Hedef | null {
     if (this.tur === 1) return this.hedefler[0] ?? null;
-    const h2 = this.hedefler[1] ?? null;
+    const h2 = this.hedefler[this.tur - 1] ?? null;
     if (this.secim === 'dev') return h2 ? { renk: h2.renk, boy: 3 } : null;
     return h2;
   }
-  /** Köpük oldu: hedef tuttuysa tur biter (1. turdan sonra seçim, 2. turdan sonra temizlik). */
+  /** Köpük oldu: hedef tuttuysa tur biter (1. turdan sonra seçim, 2. turdan sonra öbür seçenek, 3. turdan sonra baloncuk şenliği). */
   kopurdu(tuttu: boolean) {
     if (this.asama !== 'deney' || !tuttu) return false;
     if (this.tur === 1) { this.asama = 'secim'; return true; }
+    if (this.tur === 2) { this.tur = 3; this.secim = this.secim === 'dev' ? 'renk' : 'dev'; return true; }
+    this.asama = 'senlik';
+    return true;
+  }
+  /** Baloncuklar bitti: temizlik. */
+  senlikBitti() {
+    if (this.asama !== 'senlik') return false;
     this.asama = 'temizlik';
     this.birikinti = Array.from({ length: birikintiSayisi(this.yas, this.secim === 'dev') }, () => 1);
     return true;

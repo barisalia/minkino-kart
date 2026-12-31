@@ -9,8 +9,9 @@ describe('Matematik tur sırası: aynı iş iki kez olmasın, gereksiz uzamasın
     for (const k of KOSELER) {
       const sira = SIRALAR[yol][k];
       const turler = sira.map((n, i) => turTuru(k, n, i, sira.length));
-      it(yol + ' · ' + k + ': 6–10 tur, her tür en çok iki kez, arka arkaya hiç', () => {
-        expect(sira.length).toBeGreaterThanOrEqual(6);
+      it(yol + ' · ' + k + ': en çok 10 tur, her tür en çok iki kez, arka arkaya hiç', () => {
+        // 14 Aralık: 2–4 yaşta Ölçü ve Fener'in nedeni görünmeyen turları kalktı, dört eski tur kaldı (ek turlar arkasında).
+        expect(sira.length).toBeGreaterThanOrEqual(yol !== 'bes' && (k === 'olcu' || k === 'fener') ? 4 : 6);
         expect(sira.length).toBeLessThanOrEqual(10);
         expect(sira.length).toBeLessThan(ESKI_SON);
         // 0–15 eski tur numaraları; Sayı masasında 16–17 Hızlı Gözler.

@@ -13,7 +13,8 @@
 .urun-kart button:disabled{background:#eee3cb;color:#816d57;box-shadow:none;cursor:default}
 .cerceve .market-alt{position:absolute;inset:auto 5% 2%;background:none;border:0;box-shadow:none;min-height:0;padding:0;justify-content:center}
 .market-alt .cantaya-don{position:absolute;right:0}
-.takili-papyon{position:absolute;z-index:2;left:50%;top:61%;translate:-50% -50%;width:17%;height:13%;object-fit:contain;pointer-events:none}.turu-kedi,.turu-tavsan{left:49%;top:62%}
+.papyon-yeri{position:absolute;z-index:4;pointer-events:none}
+.papyon-yeri>.takili-papyon{position:absolute;left:var(--papyon-x);top:var(--papyon-y);width:var(--papyon-en);height:auto;max-width:none;transform:translateX(-50%);pointer-events:none}
 .frizbi-kontrol{position:absolute;bottom:2%;left:50%;translate:-50% 0;background:#fff2d6;border:2px solid #9a7657;border-radius:18px;display:flex;align-items:center;gap:8px;padding:4px 9px;z-index:3;white-space:nowrap;font-size:clamp(12px,2.5vh,18px);color:#513c2f}
 .atis-seridi{position:relative;width:clamp(70px,15vw,170px);height:15px;border-radius:10px;background:#e4caaa;border:1.5px solid #937759}.atis-seridi i{position:absolute;top:0;bottom:0;width:40%;background:#87c789;border-radius:8px}.atis-seridi em{position:absolute;inset:-4px auto -4px 0;width:4px;background:#583b32;border-radius:4px}
 .frizbi-kontrol button{min-height:31px;padding:.14em .6em;background:#ffd29d;border-color:#8c6c50}
@@ -29,6 +30,9 @@
 .rafta-istek,.rafta-stok{position:absolute;top:3px;pointer-events:none}
 .rafta-istek{left:4px;width:clamp(15px,3.8dvh,28px);aspect-ratio:1}.rafta-istek .arac{width:100%;height:100%;object-fit:contain}
 .rafta-stok{right:4px;padding:1px 4px;border:1px solid #618e78;border-radius:9px;background:#d8f0db;color:#284a3e;font:600 clamp(10px,2.4dvh,15px)/1 Fredoka,sans-serif}
+/* Sol üstü dolu yiyeceklerde istek kalbi sağ boşlukta durur; sayı fiyatın yanına iner. */
+.urun-kart:is([data-key=kabak],[data-key=armut]) .rafta-istek{left:auto;right:4px}
+.urun-kart:is([data-key=kabak],[data-key=armut]) .rafta-istek+.rafta-stok{top:auto;bottom:5px;right:4px}
 .cantaya-eklendi{animation:urun-alindi .45s ease-out}
 @keyframes urun-alindi{30%{border-color:#397855;background:#d4ecd5}}
 @media(prefers-reduced-motion:reduce){.cantaya-eklendi{animation:none}}
@@ -38,15 +42,14 @@
 .donanim{position:absolute;inset:28% 4% 3%;display:grid;grid-template-rows:25% minmax(0,1fr);gap:2%}
 .donanim-hedef,.donanim-raf{display:flex;justify-content:center;align-items:center;gap:2%}
 .donanim-hedef button{padding:2px 12px}.donanim-portre{height:100%;aspect-ratio:1;container-type:size}
-.donanim-portre>.kopek{width:100%;height:100%}.donanim-hedef b{background:#fff2da;border-radius:12px;padding:.12em .6em}
+.donanim-hedef b{background:#fff2da;border-radius:12px;padding:.12em .6em}
 .cerceve .donanim-kart{width:min(26%,30dvh);height:100%;display:grid;grid-template-rows:minmax(0,1fr) auto auto auto;gap:2px;justify-items:center;background:#fff3de;border-radius:18px;padding:5px;font-size:clamp(13px,3.1dvh,24px)}
 .donanim-kart>.arac{width:95%;height:100%;object-fit:contain}.donanim-kart small{font-size:.8em;color:#36594d}.donanim-kart:disabled{color:#564d43}
-.cerceve .haftalik-sofra{background:#ffddb2}.haftalik-sofra small{position:absolute;right:0;bottom:0;color:#357454;background:#fff6d3;border-radius:50%;padding:0 .2em}.haftalik-sofra:disabled{opacity:.55}
+.haftalik-sofra small{position:absolute;right:0;bottom:0;color:#357454;background:#fff6d3;border-radius:50%;padding:0 .2em}
 .sofra-sevinci:after{content:'';position:absolute;pointer-events:none;right:11%;top:24%;height:20%;width:24%;background:url('../assets/pati-yeni/ortam/kalp.webp') center/contain no-repeat;animation:sofra-kalp 1.45s both}
 @keyframes sofra-kalp{0%{scale:.2;opacity:0}25%,60%{scale:1;opacity:1}100%{translate:0 -80%;opacity:0}}
 .oda-yuvasi{position:absolute;bottom:14%;left:4%;width:24%;height:31%;pointer-events:none}.oda-yuvasi .arac{width:100%;height:100%;object-fit:contain}
 .rig>.giyili,.kukla-ic>.giyili{position:absolute;pointer-events:none;z-index:2;left:48%;translate:-50% 0;top:59%;width:32%;height:14%;object-fit:fill}
-.rig>.giyili-yelek,.kukla-ic>.giyili-yelek{width:35%;height:22%}
 :is(.tur-geko,.tur-kaplumbaga) .giyili{left:46%;top:64%}
 .pati-market .market-ust .mekan-sec{flex-wrap:nowrap;gap:4px;padding:2px 5px}
 .cerceve .pati-market .mekan-sec button{width:clamp(47px,13dvh,86px);height:clamp(32px,9dvh,62px);min-height:0;display:grid;place-items:center;padding:2px 6px;border-radius:14px}
@@ -69,18 +72,15 @@
 }
 @media(prefers-reduced-motion:reduce){.cerceve button:enabled:active{outline:2px solid #624d3b;outline-offset:-3px}.sofra-sevinci:after{animation:none}}
 .cerceve .bakim-sahne .yatak{position:absolute;left:4%;bottom:18%;width:23%;height:26%;padding:0;border:0;background:none;box-shadow:none;opacity:1;pointer-events:auto}
-.cerceve .bakim-sahne.ortam-bahce .yatak,.cerceve .bakim-sahne.ortam-golet .yatak{left:73%}
+.cerceve .bakim-sahne.ortam-bahce .yatak{left:9%}.cerceve .bakim-sahne.ortam-bahce:not(.hareket-uyu) .yatak{z-index:3}.cerceve .bakim-sahne.ortam-bahce .yatak:disabled{pointer-events:none}.cerceve .bakim-sahne.ortam-golet .yatak{left:73%}
 .yatak .arac{width:100%;height:100%;object-fit:contain}
 .cerceve .yatak.hedef-yatak{outline:3px dashed #337652;outline-offset:2px;border-radius:38%}
 .cerceve .bakim-sahne.hareket-uyu .yatak{left:32%;bottom:13%;width:36%;height:31%;pointer-events:none}
 .cerceve .bakim-sahne.hareket-uyu .buyuk{left:50%;bottom:23%;width:min(32%,43dvh);height:41%;transform-origin:50% 90%}
 .bakim-sahne.hareket-uyu .platform{visibility:hidden}
-.sevgi-kalbi{position:absolute;z-index:4;right:10%;top:16%;width:14%;object-fit:contain;pointer-events:none}
 @media(prefers-reduced-motion:no-preference){
- .sevgi-kalbi{animation:oksama-kalp .72s ease-out both}
- @keyframes oksama-kalp{0%{scale:.4;opacity:.1}24%{scale:1.13;opacity:1}75%{scale:1}100%{translate:6px -16px;opacity:0}}
  .hareket-uyu .buyuk{animation:yatak-yerles .48s ease-out}
  @keyframes yatak-yerles{0%{transform:translateY(-10%) rotate(-4deg)}70%{transform:scale(1.03,.95)}}
 }
-.yatak-kenari{position:absolute;left:32%;bottom:13%;width:36%;height:31%;clip-path:inset(68% 0 0);z-index:2;pointer-events:none}
+.yatak-kenari{position:absolute;left:32%;bottom:13%;width:36%;height:31%;z-index:2;pointer-events:none}
 .yatak-kenari img{width:100%;height:100%;object-fit:contain}

@@ -1,0 +1,329 @@
+/* Sesli Maceralar Bölüm 1: Mila'nın Doğum Günü — Düz 2D Minkino kadro, yeşil/pembe UI ve beyaz+pembe hedef hatları.
+   Yalnız .mc-bolum[data-bolum='dogumgunu'] ve .dg-sahne altında çalışır; öbür bölümlere dokunmaz. */
+
+/* ---------------------------------------------------------------- Düz 2D Karakterler */
+.mc-kok .dg-sahne .dg-oy-govde {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  overflow: visible;
+}
+.mc-kok .dg-sahne .dg-oy-resim {
+  display: block;
+  width: calc(100% * var(--poz-w, 1));
+  max-width: none;
+  height: auto;
+  pointer-events: none;
+  -webkit-user-drag: none;
+  filter: drop-shadow(0 5px 4px rgba(45, 30, 15, 0.16));
+}
+.mc-kok .dg-sahne .mc-mino {
+  /* 540×700 tuvalin saydam payını da kadraja al. */
+  width:min(calc(var(--w) * var(--b)), 21vw);
+  left:max(calc(var(--x) * 1%), min(calc(15 * var(--b)), 10.5vw) + 16px);
+  bottom:16px;
+}
+.mc-kok .dg-sahne .dg-mino-resim {
+  display: block;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+  -webkit-user-drag: none;
+  filter: drop-shadow(0 5px 4px rgba(45, 30, 15, 0.16));
+}
+.mc-kok .dg-sahne .mc-oyuncu.comeldi .mc-oy-hareket {
+  translate: 0 3%;
+  scale: 1 1;
+}
+/* Kapı, masa, pasta, hediye: temiz düz 2D gölge */
+.mc-kok .dg-sahne .mc-kapi::before {
+  background: #fff6c8;
+  box-shadow: none;
+  border: 3px solid #111111;
+}
+.mc-kok .dg-sahne .mc-oda {background-position:center bottom;background-size:100% 100%}
+.mc-kok .dg-sahne .dg-pencere,
+.mc-kok .dg-sahne .dg-raf {position:absolute;height:auto;pointer-events:none}
+.mc-kok .dg-sahne .dg-pencere {left:29%;bottom:45%;width:min(21vw,30vh);transform:translateX(-50%)}
+.mc-kok .dg-sahne .mc-dunya > .mc-balon-dokun {bottom:54%}
+.mc-kok .dg-sahne .mc-mumlar .mc-balon-dokun {left:105%;bottom:5%}
+.mc-kok .dg-sahne .dg-raf {right:28%;bottom:50%;width:min(17vw,23vh);transform:translateX(50%)}
+.mc-kok .dg-sahne .mc-flama {
+  width: min(calc(var(--w) * 1%), 85vh);
+  top: max(106px, 13%);
+  bottom: auto;
+}
+@media (aspect-ratio < 4/5) {
+  .mc-kok .dg-sahne .dg-pencere {left:23%;bottom:58%;width:min(36vw,26vh)}
+  .mc-kok .dg-sahne .dg-raf {right:32%;bottom:61%;width:min(22vw,17vh)}
+  .mc-kok .dg-sahne .mc-kapi {width:min(19vw,13vh)}
+}
+@media (aspect-ratio > 9/5) {
+  .mc-kok .dg-sahne .dg-pencere {left:27%;width:27vh;bottom:52%}
+  .mc-kok .dg-sahne .dg-raf {right:27%;width:22vh;bottom:49%}
+}
+@media (orientation:landscape) and (max-height:580px) {
+  .mc-kok .dg-sahne .mc-flama {top:max(96px, 22%);width:min(31vw, 68vh)}
+}
+/* Düz 2D mumlar ve alevler (pastanın kremasına oturur, Mila'nın dilek yüzünü kapatmaz) */
+.mc-kok .dg-sahne .mc-mumlar {
+  left: 25%;
+  right: 25%;
+  top: -4%;
+  height: 30%;
+}
+.mc-kok .dg-sahne .mc-mum {
+  width: 7.5%;
+}
+.mc-kok .dg-sahne .mc-alev {
+  bottom: 92%;
+  width: 155%;
+  margin-left: -77.5%;
+  filter: none;
+}
+/* Kısa yatay ekranda ilerleme yıldızları masanın üstüne düşmesin, sağ üstte temiz dursun */
+@media (orientation: landscape) and (max-height: 580px) {
+  .mc-kok .mc-bolum[data-bolum='dogumgunu']:has(.mc-balon:not(.asili)) .mc-ilerleme {
+    top: auto !important;
+    left: auto !important;
+    right: auto !important;
+    transform: none !important;
+    position: static !important;
+    padding: 2px 0 !important;
+  }
+}
+
+/* ---------------------------------------------------------------- Yeşil / Pembe Ortak UI (sıfır sarı düğme!) */
+.mc-kok .mc-bolum[data-bolum='dogumgunu'] .mc-ust {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(8px, 1.4vw, 16px);
+}
+.mc-kok .mc-bolum[data-bolum='dogumgunu'] .mc-ust > button.yuvarlak {
+  flex: none;
+  width: clamp(50px, 6.2vw, 66px);
+  height: clamp(50px, 6.2vw, 66px);
+}
+.mc-kok .mc-bolum[data-bolum='dogumgunu'] .mc-ust > .orta {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  justify-content: center;
+}
+.mc-kok .mc-bolum[data-bolum='dogumgunu'] .mc-altyazi {
+  background: #ffffff;
+  border: 3px solid #231f20;
+  border-radius: 22px;
+  box-shadow: 0 4px 0 rgba(35, 31, 32, 0.22);
+  color: #231f20;
+  font-weight: 700;
+  font-size: clamp(0.86rem, 2.0vw, 1.24rem);
+  line-height: 1.2;
+  padding: 10px 16px 12px 12px;
+  gap: 8px;
+  max-width: 100%;
+}
+.mc-kok .mc-bolum[data-bolum='dogumgunu'] .mc-altyazi > button.yuvarlak.kucuk {
+  width: 50px !important;
+  height: 50px !important;
+  min-width: 50px !important;
+  min-height: 50px !important;
+}
+/* Karaoke: sarı yerine yeşil/pembe Minkino paleti */
+.mc-kok .dg-sahne .mc-karaoke {
+  background: #ffffff;
+  border: 3px solid #231f20;
+  box-shadow: 0 6px 0 rgba(35, 31, 32, 0.22);
+}
+.mc-kok .dg-sahne .mc-hece {
+  background: #eef6f0;
+  color: #231f20;
+}
+.mc-kok .dg-sahne .mc-hece.tepe {
+  background: #ffd6e8;
+}
+.mc-kok .dg-sahne .mc-hece.simdi {
+  background: #ff6da8;
+  color: #ffffff;
+}
+.mc-kok .dg-sahne .mc-hece.iyi {
+  background: #a5e6b6;
+}
+.mc-kok .dg-sahne .mc-top {
+  background: #43d17a;
+  border-color: #231f20;
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  .mc-kok .mc-bolum[data-bolum='dogumgunu'] .mc-ust > button.yuvarlak {
+    width: 48px;
+    height: 48px;
+    min-width: 48px !important;
+    min-height: 48px !important;
+  }
+  .mc-kok .mc-bolum[data-bolum='dogumgunu'] .mc-altyazi {
+    font-size: clamp(0.8rem, 1.85vw, 1rem);
+    padding: 3px 13px 3px 5px;
+    gap: 6px;
+  }
+  .mc-kok .mc-bolum[data-bolum='dogumgunu'] .mc-altyazi > button.yuvarlak.kucuk {
+    width: 44px !important;
+    height: 44px !important;
+    min-width: 44px !important;
+    min-height: 44px !important;
+  }
+  .mc-kok .mc-bolum[data-bolum='dogumgunu'] .mc-ilerleme {
+    gap: 3px;
+  }
+}
+
+/* ---------------------------------------------------------------- Düz 2D Pasta Kesme Yakın Çekimi */
+.mc-kok .dg-sahne .mc-kesim {
+  background: rgba(36, 46, 82, 0.56);
+  backdrop-filter: none;
+}
+.mc-kok .dg-sahne .mc-kd.kesik {
+  filter: drop-shadow(0 0 1px #111111);
+}
+.mc-kok .dg-sahne .mc-kd.kalkti {
+  filter: drop-shadow(0 0 1px #111111) drop-shadow(0 5px 0 #fff7e6) drop-shadow(0 7px 0 #ff9cc0);
+}
+.mc-kok .dg-sahne .mc-avatar {
+  border: 3px solid #111111;
+  background-color: #fff6e8;
+  box-shadow: none;
+}
+.mc-kok .dg-sahne .mc-kesim-yer[data-konuk='ada'] { --portre: 122%; --goz: 8%; }
+.mc-kok .dg-sahne .mc-kesim-yer[data-konuk='can'] { --portre: 124%; --goz: 10%; }
+.mc-kok .dg-sahne .mc-kesim-yer[data-konuk='elif'] { --portre: 126%; --goz: 6%; }
+.mc-kok .dg-sahne .mc-kesim-yer[data-konuk='deniz'] { --portre: 124%; --goz: 8%; }
+.mc-kok .dg-sahne .mc-kesim-yer[data-konuk='zeynep'] { --portre: 122%; --goz: 8%; }
+.mc-kok .dg-sahne .mc-kesim-yer[data-konuk='mino'] { --portre: 132%; --goz: 12%; }
+.mc-kok .dg-sahne .mc-avatar.mino {
+  background: var(--resim) 50% var(--goz, 12%) / var(--portre, 132%) auto no-repeat, #ffe9cf;
+}
+.mc-kok .dg-sahne .mc-kesim-yer:focus-visible {
+  outline: 4px solid #ff5fa2;
+}
+.mc-kok .dg-sahne .mc-kesim-yer.bekliyor .mc-avatar {
+  outline: 4px solid #ff5fa2;
+}
+.mc-kok .dg-sahne .mc-kesim-yer.bekliyor .mc-kesim-tabakcik {
+  filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #fff) drop-shadow(0 0 5px #ff6fae);
+}
+
+/* ---------------------------------------------------------------- 15 Aralık Ana Kuralı: Dokunulacak yer belli olur
+   Yalnız aktif etkileşim hedefinde beyaz + pembe dış hat + hafif nefes; süs öğeleri asla parlamaz. */
+@keyframes dg-hedef-nefes {
+  0%, 100% { scale: 1; }
+  50% { scale: 1.04; }
+}
+.mc-kok .dg-sahne[data-dg-gorev='balon'] .mc-balon:not(.asili) .mc-balon-govde {
+  filter:
+    hue-rotate(var(--ton, 0deg))
+    drop-shadow(4px 0 0 #ffffff)
+    drop-shadow(-4px 0 0 #ffffff)
+    drop-shadow(0 4px 0 #ffffff)
+    drop-shadow(0 -4px 0 #ffffff)
+    drop-shadow(0 0 6px #ff5fa2)
+    drop-shadow(0 0 14px #ff5fa2);
+  animation: dg-hedef-nefes 2s ease-in-out infinite;
+}
+.mc-kok .dg-sahne[data-dg-gorev='mumlar'] .mc-mumlar {
+  filter:
+    drop-shadow(3px 0 0 #ffffff)
+    drop-shadow(-3px 0 0 #ffffff)
+    drop-shadow(0 3px 0 #ffffff)
+    drop-shadow(0 -3px 0 #ffffff)
+    drop-shadow(0 0 6px #ff5fa2)
+    drop-shadow(0 0 14px #ff5fa2);
+}
+.mc-kok .mc-bolum[data-bolum='dogumgunu']:has(.dg-sahne[data-dg-gorev='surpriz']) .mc-buyuk-dugme {
+  filter:
+    drop-shadow(4px 0 0 #ffffff)
+    drop-shadow(-4px 0 0 #ffffff)
+    drop-shadow(0 4px 0 #ffffff)
+    drop-shadow(0 -4px 0 #ffffff)
+    drop-shadow(0 0 8px #ff5fa2)
+    drop-shadow(0 0 16px #ff5fa2);
+  animation: dg-hedef-nefes 1.8s ease-in-out infinite;
+}
+.mc-kok .dg-sahne[data-dg-gorev='kesim'] .mc-kesim-yer[data-dg-parla='1']:not(.dolu) {
+  filter:
+    drop-shadow(3px 0 0 #ffffff)
+    drop-shadow(-3px 0 0 #ffffff)
+    drop-shadow(0 3px 0 #ffffff)
+    drop-shadow(0 -3px 0 #ffffff)
+    drop-shadow(0 0 6px #ff5fa2)
+    drop-shadow(0 0 14px #ff5fa2);
+  animation: dg-hedef-nefes 2s ease-in-out infinite;
+}
+.mc-kok .dg-sahne[data-dg-gorev='kesim'] .mc-kesim-yer:not(.dolu):is(:hover, :active) {
+  filter:
+    drop-shadow(4px 0 0 #ffffff)
+    drop-shadow(-4px 0 0 #ffffff)
+    drop-shadow(0 4px 0 #ffffff)
+    drop-shadow(0 -4px 0 #ffffff)
+    drop-shadow(0 0 8px #ff5fa2)
+    drop-shadow(0 0 16px #ff5fa2);
+  animation-play-state: paused;
+  scale: 1.06;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mc-kok .dg-sahne[data-dg-gorev='balon'] .mc-balon:not(.asili) .mc-balon-govde,
+  .mc-kok .mc-bolum[data-bolum='dogumgunu']:has(.dg-sahne[data-dg-gorev='surpriz']) .mc-buyuk-dugme,
+  .mc-kok .dg-sahne[data-dg-gorev='kesim'] .mc-kesim-yer[data-dg-parla='1']:not(.dolu) {
+    animation: none !important;
+  }
+}
+
+/* ---------------------------------------------------------------- Saklanma: Mino da tam saklanır (yarım yüzü alt kenarda kesik kalıyordu) */
+.mc-kok .dg-sahne .mc-mino.sakli {
+  transform: translate(-50%, 135%);
+}
+
+/* Şarkı satırlarını ikişerli yerleştir, ortada Mila'nın şapkasına yer kalsın. */
+@media (min-width: 700px) and (min-height: 541px) {
+  .mc-kok .dg-sahne .mc-karaoke {
+    display: grid;
+    grid-template-columns: auto auto;
+    width: max-content;
+    max-width: 96vw;
+    gap: 4px 20px;
+    padding: 14px 12px 8px;
+  }
+  .mc-kok .dg-sahne .mc-satir {min-height:40px;gap:3px}
+  .mc-kok .dg-sahne .mc-hece {padding-inline:6px}
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  .mc-kok .mc-bolum[data-bolum='dogumgunu'] .dg-sahne .mc-karaoke {
+    top: calc(var(--ust) + 85px);
+    width: max-content;
+    max-width: 96vw;
+    padding: 9px 12px 5px;
+    display: grid;
+    grid-template-columns: auto auto;
+    column-gap: clamp(18px, 100vw - 540px, 23vw);
+    row-gap: 2px;
+    background: none;
+    box-shadow: none;
+    border: 0;
+  }
+  .mc-kok .mc-bolum[data-bolum='dogumgunu'] .dg-sahne .mc-satir {
+    min-height: 34px;
+    gap: 2px;
+  }
+  .mc-kok .mc-bolum[data-bolum='dogumgunu'] .dg-sahne .mc-hece {
+    font-size: 17px;
+    line-height: 1.2;
+    padding: 2px 6px;
+  }
+  .mc-kok .mc-bolum[data-bolum='dogumgunu']:has(.dg-sahne[data-dg-gorev='surpriz']) .mc-dugme-yeri {
+    bottom: 8px;
+  }
+  .mc-kok .mc-bolum[data-bolum='dogumgunu']:has(.dg-sahne[data-dg-gorev='surpriz']) .mc-buyuk-dugme {
+    font-size: 1.35rem;
+    min-height: 64px;
+    margin: 0;
+  }
+}

@@ -1,39 +1,44 @@
+import {kagitAdlari} from './kres-oyuncaklari';
+import {okulUrl} from './okul-cizim';
 type Nokta=[number,number];
-const kagitSekilleri:Nokta[][]=[
-  [[13,16],[158,16],[158,101],[13,101]],
-  [[12,75],[84,13],[157,75],[157,93],[12,93]],
-  [[85,9],[149,60],[85,104],[21,60]],
-];
+/** Katların tutma köşesi ve buluşma yeri (700×700 kâğıt tuvalinde). 0: alt köşe üste, 1: iki yan köşe tepeye, 2: elmas yanlara açılır. */
+export const katNoktalari:[Nokta,Nokta][]=[[[350,689],[350,11]],[[689,520],[350,175]],[[530,350],[680,350]]];
+/** Katlanan kâğıt bir sonraki çizimin yerine kayar (tuvalin yüzdesi) */
+export const katKaymasi=[0,-23.4,0];
+let no=0;
+const duz=(asama:number,renk:number,arka=false)=>'<image href="'+okulUrl(asama===0&&arka?'kagit-arka-'+renk:'kagit-'+asama+'-'+renk)+'" width="700" height="700"'+(asama===0?' transform="rotate(45 350 350)"':'')+'/>';
+export const kagitCizimi=(asama:number,renk:number)=>'<svg class="kres-kat-kagidi" viewBox="0 0 700 700" role="img" aria-label="'+kagitAdlari[renk]+' kâğıt">'+duz(asama,renk)+'</svg>';
 
-// Sürüklenen köşe ile ilk yerinin orta dikmesi kat izidir.
-export function kagidiKat(svg:SVGSVGElement,asama:number,bas:Nokta,son:Nokta){
-  const grup=svg.querySelector('g')!;
-  let yuz=svg.querySelector<SVGGElement>('.kres-katlanma');
-  if(!yuz){
-    yuz=document.createElementNS('http://www.w3.org/2000/svg','g');
-    yuz.setAttribute('class','kres-katlanma');svg.append(yuz);
+/** Kâğıt parmağın altında gerçekten katlanır: köşe ile parmağın orta dikmesi kat çizgisidir, kanat aynı çizimin yansımasıdır. */
+export function kagidiKat(svg:SVGSVGElement,asama:number,renk:number,son:Nokta|null){
+  const bas=katNoktalari[asama][0];
+  if(!son||Math.hypot(son[0]-bas[0],son[1]-bas[1])<3){svg.innerHTML=duz(asama,renk);return}
+  if(asama===2){
+    const o=Math.max(0,Math.min(1,(son[0]-bas[0])/150));
+    svg.innerHTML='<g transform="translate(350 350) scale('+(1+.62*o)+' '+(1-.3*o)+') translate(-350 -350)">'+duz(2,renk)+'</g>';return;
   }
-  const dx=son[0]-bas[0],dy=son[1]-bas[1],boy=Math.hypot(dx,dy);
-  if(boy<2){grup.style.visibility='';yuz.replaceChildren();return}
-  const nx=dx/boy,ny=dy/boy,mx=(bas[0]+son[0])/2,my=(bas[1]+son[1])/2;
-  const uzak=(p:Nokta)=>(p[0]-mx)*nx+(p[1]-my)*ny;
-  const sekil=kagitSekilleri[asama];
-  function parcala(yon:number){
-    const parca:Nokta[]=[];
-    for(let i=0;i<sekil.length;i++){
-      const a=sekil[i],b=sekil[(i+1)%sekil.length],u=uzak(a),v=uzak(b);
-      if(yon*u>=0)parca.push(a);
-      if(u*v<0){const t=u/(u-v);parca.push([a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])])}
-    }
-    return parca;
-  }
-  const yuzey=parcala(1),kanat=parcala(-1).map(p=>{const u=uzak(p);return [p[0]-2*u*nx,p[1]-2*u*ny] as Nokta});
-  if(!kanat.length||!yuzey.length)return;
-  const dolgu=grup.querySelector('[fill]:last-child')?.getAttribute('fill')||'#f9bc81';
-  function ciz(p:Nokta[],renk:string){
-    const alan=document.createElementNS('http://www.w3.org/2000/svg','polygon');
-    alan.setAttribute('points',p.map(([x,y])=>x.toFixed(2)+','+y.toFixed(2)).join(' '));
-    alan.setAttribute('fill',renk);alan.setAttribute('stroke','#24201d');alan.setAttribute('stroke-width','2.2');alan.setAttribute('stroke-linejoin','round');return alan;
-  }
-  grup.style.visibility='hidden';yuz.replaceChildren(ciz(yuzey,dolgu),ciz(kanat,'#fff7db'));
+  const kanat=(a:Nokta,b:Nokta)=>{
+    const dx=b[0]-a[0],dy=b[1]-a[1],boy=Math.hypot(dx,dy),nx=dx/boy,ny=dy/boy,mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,k=mx*nx+my*ny;
+    // Kat çizgisinin iki yanı: kalan yüz ve kalkan kanat
+    const yari=(yon:number)=>[[-900,0],[900,0],[900,1800],[-900,1800]].map(([u,v])=>(mx-ny*u+nx*v*yon).toFixed(1)+','+(my+nx*u+ny*v*yon).toFixed(1)).join(' ');
+    return {id:'kat-'+(++no),kalan:yari(1),kalkan:yari(-1),yansit:[1-2*nx*nx,-2*nx*ny,-2*nx*ny,1-2*ny*ny,2*k*nx,2*k*ny].map(n=>n.toFixed(4)).join(' ')};
+  };
+  const ayna=(p:Nokta):Nokta=>[700-p[0],p[1]];
+  const kanatlar=asama===1?[kanat(ayna(bas),ayna(son)),kanat(bas,son)]:[kanat(bas,son)];
+  svg.innerHTML='<defs>'+kanatlar.map(k=>'<clipPath id="'+k.id+'a"><polygon points="'+k.kalan+'"/></clipPath><clipPath id="'+k.id+'b"><polygon points="'+k.kalkan+'"/></clipPath>').join('')+'</defs>'+
+    '<g class="kat-yuz">'+kanatlar.reduce((ic,k)=>'<g clip-path="url(#'+k.id+'a)">'+ic+'</g>',duz(asama,renk))+'</g>'+
+    kanatlar.map(k=>'<g class="kat-yuz"><g transform="matrix('+k.yansit+')"><g clip-path="url(#'+k.id+'b)">'+duz(asama,renk,true)+'</g></g></g>').join('');
+}
+/** Parmak bırakınca ya da kâğıda dokununca kat kendiliğinden tamamlanır */
+export function katiBitir(svg:SVGSVGElement,asama:number,renk:number,son:Nokta|null,sonra:()=>void,bekle=false){
+  const [bas,hedef]=katNoktalari[asama],ilk=son??bas;
+  if(bekle){sonra();return}
+  const sure=son?260:620,t0=performance.now();
+  const kare=(t:number)=>{
+    if(!svg.isConnected)return;
+    const f=Math.min(1,Math.max(0,(t-t0)/sure)),e=f*f*(3-2*f),yay=asama<2?Math.sin(Math.PI*e)*(son?0:60):0;
+    kagidiKat(svg,asama,renk,[ilk[0]+(hedef[0]-ilk[0])*e+yay,ilk[1]+(hedef[1]-ilk[1])*e]);
+    if(f<1)requestAnimationFrame(kare);else sonra();
+  };
+  requestAnimationFrame(kare);
 }

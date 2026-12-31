@@ -1,6 +1,8 @@
 /**
  * "Nasıl çizdim?" tekrarı ve paylaşılabilir resim kartı.
  */
+import { cevir, metinCevir } from '../../src/dil';
+import kalemResmi from '../../assets/alfabe/kelime/kalem.webp';
 import type { Cizgi } from '../../src/ui/tuval';
 import { yolD } from './canlandir';
 import { uzunluk } from './puan';
@@ -12,45 +14,111 @@ const sv = <K extends keyof SVGElementTagNameMap>(ad: K, a: Record<string, strin
   return e;
 };
 
-/** Çocuğun çizimini çizdiği sırayla, hızlıca yeniden çizer (kâğıdın üstünde), sonra kaybolur. */
-export function tekrarOynat(sahne: HTMLElement, cizgiler: Cizgi[]): Promise<void> {
-  sahne.querySelector('.cc-tekrar-katman')?.remove();
+/** Kâğıt koordinatlarında ham çizgiler ve çocuğun boyadığı gerçek maskeler. */
+export function tekrarOynat(sahne: HTMLElement, cizgiler: Cizgi[], sinyal: AbortSignal): Promise<void> {
   const s = sv('svg', { viewBox: '0 0 1 1', class: 'cc-tekrar-katman', 'aria-hidden': 'true' });
-  s.append(sv('rect', { x: 0, y: 0, width: 1, height: 1, class: 'cc-tekrar-kagit' }));
-  const L = cizgiler.map((c) => Math.max(0.02, uzunluk(c.noktalar)));
-  const toplam = L.reduce((a, b) => a + b, 0);
-  const SURE = Math.min(4.5, 1.2 + toplam * 0.9);
-  let gecikme = 0.3;
-  cizgiler.forEach((c, i) => {
-    const sure = (L[i] / toplam) * SURE;
-    const p = sv('path', {
-      d: yolD(c.noktalar),
-      fill: 'none',
-      stroke: c.renk,
-      'stroke-width': c.kalinlik,
-      'stroke-linecap': 'round',
-      'stroke-linejoin': 'round',
-      pathLength: 1,
-      class: 'cc-tekrar-cizgi',
-      style: `animation-duration:${sure.toFixed(2)}s;animation-delay:${gecikme.toFixed(2)}s`,
-    });
-    gecikme += sure + 0.12;
-    s.append(p);
+  s.append(sv('rect', { width: 1, height: 1, class: 'cc-tekrar-kagit' }));
+  // Hareketli parçaların dönüşümlerini taşımadan yalnız boya yüzeylerini al.
+  const renkler = Array.from(sahne.querySelectorAll('.cc-canli .cc-boya-resim'), (resim) => {
+    const iz = resim.cloneNode(true) as SVGImageElement;
+    iz.setAttribute('class', 'cc-tekrar-boya');
+    iz.setAttribute('opacity', '0');
+    s.append(iz);
+    return iz;
   });
+  const uzun = cizgiler.map((c) => Math.max(0.02, uzunluk(c.noktalar)));
+  const toplam = uzun.reduce((a, b) => a + b, 0);
+  const sure = Math.min(4300, 1200 + toplam * 900);
+  let zaman = 100;
+  const yollar = cizgiler.map((c, i) => {
+    const p = sv('path', {
+      d: yolD(c.noktalar), fill: 'none', stroke: c.renk,
+      'stroke-width': c.kalinlik, 'stroke-linecap': 'round', 'stroke-linejoin': 'round',
+      pathLength: 1, class: 'cc-tekrar-cizgi',
+    });
+    s.append(p);
+    const bas = zaman;
+    const ms = uzun[i] / toplam * sure;
+    zaman += ms + Math.min(100, 650 / cizgiler.length);
+    return { p, bas, ms, boy: p.getTotalLength() };
+  });
+  const kalem = sv('image', { href: kalemResmi, width: .29, height: .29, x: -.145, y: -.024 });
+  const renkMs = Math.min(350, 1250 / Math.max(1, renkler.length));
+  const bitis = zaman + renkler.length * renkMs + 850;
+  s.append(kalem);
   sahne.append(s);
-  return new Promise((coz) =>
-    setTimeout(() => {
-      s.classList.add('bitti');
-      setTimeout(() => {
-        s.remove();
-        coz();
-      }, 600);
-    }, (gecikme + 1) * 1000),
-  );
+  return new Promise((coz) => {
+    let kare = 0, bas = performance.now(), parmak = -1, tutulanAn = 0;
+    function kapat() {
+      cancelAnimationFrame(kare);
+      sinyal.removeEventListener('abort', kapat);
+      s.remove();
+      coz();
+    }
+    function goster(t: number) {
+      let uc = false;
+      for (const { p, bas, ms, boy } of yollar) {
+        const oran = Math.max(0, Math.min(1, (t - bas) / ms));
+        p.style.strokeDashoffset = String(1 - oran);
+        p.style.visibility = oran ? 'visible' : 'hidden';
+        if (t >= bas && t <= bas + ms + 100) {
+          const { x, y } = p.getPointAtLength(oran * boy);
+          // Uç çizgiden ayrılmadan kâğıdın sağ kenarına yaklaştıkça içeri eğilir.
+          const aci = -143 - 74 * Math.max(0, Math.min(1, (x - .58) / .32));
+          kalem.setAttribute('transform', `translate(${x} ${y}) rotate(${aci})`);
+          uc = true;
+        }
+      }
+      kalem.style.visibility = uc ? 'visible' : 'hidden';
+      renkler.forEach((iz, i) => {
+        iz.setAttribute('opacity', String(Math.max(0, Math.min(1, (t - zaman) / renkMs - i))));
+      });
+      s.style.opacity = String(Math.min(1, (bitis + 420 - t) / 420));
+    }
+    function ilerle(an: number) {
+      if (an - bas >= bitis + 420 || !s.isConnected) return kapat();
+      goster(an - bas);
+      kare = requestAnimationFrame(ilerle);
+    }
+    function sar(e: PointerEvent) {
+      if (parmak !== e.pointerId) return;
+      const r = s.getBoundingClientRect();
+      const t = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * (bitis - 620);
+      tutulanAn = t;
+      goster(t);
+    }
+    s.addEventListener('pointerdown', (e) => {
+      e.stopPropagation();
+      if (parmak !== -1) return;
+      parmak = e.pointerId;
+      s.setPointerCapture(parmak);
+      cancelAnimationFrame(kare);
+      sar(e);
+    });
+    s.addEventListener('pointermove', sar);
+    s.addEventListener('lostpointercapture', (e) => {
+      if (parmak !== e.pointerId) return;
+      parmak = -1;
+      bas = performance.now() - tutulanAn;
+      kare = requestAnimationFrame(ilerle);
+    });
+    sinyal.addEventListener('abort', kapat, { once: true });
+    kare = requestAnimationFrame(ilerle);
+  });
+}
+
+/** Adresi veri adresine çevirir. */
+export async function veriAdresi(url: string): Promise<string> {
+  const b = await (await fetch(url)).blob();
+  return new Promise((coz) => {
+    const o = new FileReader();
+    o.onload = () => coz(String(o.result));
+    o.readAsDataURL(b);
+  });
 }
 
 /** Canlı SVG'yi (o anki kareyle) bağımsız bir resme çevirir: sınıf stilleri özniteliğe yazılır. */
-function svgResmi(kaynak: SVGSVGElement, boyut: number): Promise<HTMLImageElement> {
+async function svgResmi(kaynak: SVGSVGElement, boyut: number): Promise<HTMLImageElement> {
   const k = kaynak.cloneNode(true) as SVGSVGElement;
   k.setAttribute('xmlns', NS);
   k.setAttribute('width', String(boyut));
@@ -58,7 +126,7 @@ function svgResmi(kaynak: SVGSVGElement, boyut: number): Promise<HTMLImageElemen
   k.removeAttribute('class');
   k.querySelectorAll('.cc-hayalet').forEach((e) => e.remove());
   // kartta resim düz duruşunda: hareket dönüşümleri sıfırlanır (sahnedeki yeri kalır)
-  k.querySelectorAll('.cc-tum, .cc-tepki, [data-parca], .cc-yer > g').forEach((e) => e.removeAttribute('transform'));
+  k.querySelectorAll('.cc-tum, .cc-tepki, [data-parca], .cc-kenar, .cc-yer > g').forEach((e) => e.removeAttribute('transform'));
   k.querySelectorAll('.cc-alt').forEach((e) => {
     e.setAttribute('stroke', '#fff');
     e.setAttribute('opacity', '0.95');
@@ -69,6 +137,11 @@ function svgResmi(kaynak: SVGSVGElement, boyut: number): Promise<HTMLImageElemen
     e.setAttribute('stroke-linejoin', 'round');
   });
   k.querySelectorAll('.cc-golge').forEach((e) => e.setAttribute('fill', 'rgba(40,20,0,0.18)'));
+  // resim olarak çizilen SVG dışarıdan dosya yükleyemez: süslerin çizimi içine gömülür
+  await Promise.all(Array.from(k.querySelectorAll('image'), async (e) => {
+    const u = e.getAttribute('href');
+    if (u && !u.startsWith('data:')) await veriAdresi(u).then((v) => e.setAttribute('href', v), () => e.remove());
+  }));
   const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(k)], { type: 'image/svg+xml' }));
   return resimYukle(url).finally(() => setTimeout(() => URL.revokeObjectURL(url), 1000));
 }
@@ -161,13 +234,13 @@ export async function kartYap(o: { svg: SVGSVGElement; sahneUrl?: string; baslik
   x.lineJoin = 'round';
   x.lineWidth = 16;
   x.strokeStyle = '#5a3617';
-  x.strokeText(o.baslik, W / 2, 1240);
+  x.strokeText(metinCevir(o.baslik), W / 2, 1240);
   x.fillStyle = '#FF8A2B';
-  x.fillText(o.baslik, W / 2, 1240);
+  x.fillText(metinCevir(o.baslik), W / 2, 1240);
   x.font = '600 30px Fredoka, system-ui, sans-serif';
   x.fillStyle = 'rgba(90,54,23,0.6)';
   x.textAlign = 'right';
-  x.fillText(`Minkino · ${new Date().toLocaleDateString('tr-TR')}`, W - 60, H - 34);
+  x.fillText(`Minkino · ${new Date().toLocaleDateString(cevir('tr-TR', 'en-US'))}`, W - 60, H - 34);
   return new Promise((coz) => c.toBlob((b) => coz(b!), 'image/png'));
 }
 

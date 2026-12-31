@@ -1,7 +1,7 @@
 /**
  * Bölüm 5: Salıncak Kimin? (senaryo: ekip/senaryo/salincak.md, 7 sahne)
  * Parkta tek büyük salıncak var. Tek hedef: "Herkes binsin, kimse üzülmesin." 1 ters binen Kino'yu çevir, "Hop!"
- * diye it (5-6: halka parlayınca) → 2 herkese aynı sayı: salıncak her gelişinde alkışla say (3-4: 5, 5-6: 10), Can'ın
+ * diye it (5-6: salıncağın hattı parlayınca) → 2 herkese aynı sayı: salıncak her gelişinde alkışla say (3-4: 5, 5-6: 10), Can'ın
  * yüzü açılır → 3 Kino inmiyor: sus (ya da basılı tut), salıncak yavaşlayıp dursun; Kino bekleme çizgisinde
  * ("Beklemek zor…") → 4 beklerken kaydırak: uzun "vııı" ile kay, kuma gömül (2 kayış) → 5 nazlı Mino: yumuşacık it;
  * yüksek seste tüyleri kabarır, fuları Kino'nun kafasına uçar → 6 bebek salıncağında sıkışan Kino'yu çek, Ege'yi
@@ -18,63 +18,46 @@
  * çekimde: kimse ve salıncağın A ayakları kenarda yarım kalmaz (yarım kalacaksa çekim genişler ya da tamamen dışarıda).
  * Salıncak: iki zincirli sarkaç (oturak yatay kalır), fizik salincak-mantik.ts → Sarkac.
  */
-import '../../src/karakter/karakter.css';
 import './salincak.css';
 import SL from '../../content/macera-salincak.json';
-import { KINO_SESI, konus } from '../../src/audio/ses';
+import { KINO_SESI, konus, MACERA_SESI } from '../../src/audio/ses';
 import { muzikBaslat, muzikDurdur } from '../../src/audio/muzik';
 import { DosyaMuzik } from '../../src/audio/dosya-muzik';
 import { KayitCalar, sarkiTablosu } from '../../src/audio/sarki-kayit';
 import { durum } from '../../src/engine/ilerleme';
 import { h, sure, TEST_MODU } from '../../src/ui/dom';
+import '../../src/ui/ortak-dugme.css';
 import { konfetiPatlat } from '../../src/ui/konfeti';
 import { SessizlikSayaci, seviye, type Ozellik } from '../../ses-testi/src/analiz';
 import { Alkis, sesVar } from './gorev';
 import { kulak } from './kulak';
-import { YandanKarakter } from '../../src/karakter/yandan';
 import type { BolumArayuz } from './dogumgunu';
 import { Sahne } from './sahne';
-import { Kisi } from './banyo-karakter';
-import { fularSvg } from './banyo-gorsel';
-import { Ege, egeGenislik } from './ege-bebek';
+import { kare, Kisi } from './banyo-karakter';
 import { SesSeviyesi } from './ege-seviye';
 import { kikir as egeKikir } from './ege-ses';
 import { Ipucu, parmak } from './ege-surukle';
 import { balonGoster } from './elektrik-efekt';
-import { Anne, Cocuk, cocukGenislik, MINO_W } from './salincak-karakter';
+import { isikIzi } from './isik-izi';
+import { cevir as dilde } from '../../src/dil';
+import { Anne, Cocuk, cocukGenislik, LOKUM_W, MINO_W, SalincakLokum } from './salincak-karakter';
 import {
   ASKI,
-  bankSvg,
   BANK,
-  beklemeCizgisiSvg,
   CERCEVE,
   CERCEVE_KUTU,
-  cerceveSvg,
   cimenYeri,
   KAYDIRAK,
-  kaydirakArkaSvg,
-  kaydirakOnSvg,
   kaymaNoktasi,
-  kelepceSvg,
   KOVA,
-  kovaArkaSvg,
-  kovaOnSvg,
   KUME_AYRI_ORAN,
-  KUME_ORAN,
   KUM,
-  kumArkaSvg,
-  kumOnSvg,
-  kumYiginSvg,
   MERDIVEN,
   OTURAK,
-  oturakSvg,
   PARK,
   PARK_ORAN,
   cimenKaynakEni,
-  PARK_RESIM,
-  YILDIZ_SVG,
   ZINCIR,
-  zincirSvg,
 } from './salincak-cizim';
 import {
   canYuzu,
@@ -114,45 +97,39 @@ const KN_ = SL.kino;
 const B = SL.balon;
 const I = SL.ipucu;
 const IPTAL = Symbol('iptal');
-const PARK_DOSYA = import.meta.glob<string>('../../assets/film/park/*.webp', { eager: true, query: '?url', import: 'default' });
-const park = (ad: string) => PARK_DOSYA[`../../assets/film/park/${ad}.webp`] ?? '';
-const ISKELET = import.meta.glob<string>(['../../assets/karakter-iskelet/kino.svg', '../../assets/karakter-iskelet/ege.svg'], { eager: true, query: '?url', import: 'default' });
+/** Sahne kapan?rken e?zamanl? kamera ve y?r?y?? g?revlerinin do?al iptalini i?le. */
+function arkada(gorev: Promise<unknown>) {
+  void gorev.catch(hata => { if (hata !== IPTAL) throw hata; });
+}
+const PARK_DOSYA = import.meta.glob<string>('../../assets/macera/salincak/*.webp', { eager: true, query: '?url', import: 'default' });
+const park = (ad: string) => PARK_DOSYA[`../../assets/macera/salincak/${ad}.webp`] ?? '';
+/** Park eşyasının çizimi: tuvali eski kalıpla aynı, yerini kapsayıcısı verir */
+const esya = (ad: string) => h('img.sl-esya', { src: park(ad), alt: '', draggable: 'false' });
 const kutu = (el: Element) => () => el.getBoundingClientRect();
 const merkezi = (r: DOMRect): [number, number] => [r.left + r.width / 2, r.top + r.height / 2];
 
-/** Dikey ön çimen çiziminde (arka-on-dikey, 1536×2752) çimenin üst kenarı, ortada (üstten oran) */
-const ON_DIKEY_KENAR = 0.767;
-/** Dünyanın eni (b); park katmanlarının yerleşimi salincak-cizim.ts → PARK */
-const WB = 400;
-/** Zeminin (v = 0) altında kalan çimen payı (b); dünyanın üstü uzak katmanın (gök) üst kenarı */
-const ALT_PAY = 20;
-const UZAK_H = PARK.uzak.w / PARK_ORAN;
+/** Dünyanın eni ve boyu (b): salıncak direği (86 b) ekran boyunun ~2/3'ünü kaplar */
+const WB = 360;
+/** Zeminin (v = 0) altında kalan çimen payı (b) */
+const ALT_PAY = 12;
+const HB_HEDEF = 148;
 const ORTA_H = PARK.orta.w / PARK_ORAN;
-/**
- * Boylar tek tablodan (src/karakter/boy.ts; salincak-karakter.ts → MINO_W): Mino ve Kino çiziminin kutusu (b), çocuklar
- * Mino'nun ~1.35 katı, oturan Ege Mino'dan biraz büyük. KISI_K: Mino / Kino'nun eski tasarıma (24 b) göre ölçeği;
- * EGE_K: Ege'nin (ve bebek oturağının, kucağın) eski tasarıma (14 b) göre ölçeği.
- */
 const KISI_W = MINO_W;
 const KISI_K = KISI_W / 24;
 const CAN_W = cocukGenislik('can');
 const ADA_W = cocukGenislik('ada');
-const EGE_W = egeGenislik(KISI_W);
+const EGE_W = LOKUM_W;
 const EGE_K = EGE_W / 14;
-/** Kino oturunca kalçası kutunun altından bu kadar yukarıda (b); yan görünüşte göbek (ters binince) */
-const KINO_OTURMA = 3.3 * KISI_K;
+/** Kino oturunca kalçası tahtaya oturur, bacakları ve ayakkabıları tahta önünden sarkar */
+const KINO_OTURMA = 8.4;
 const KINO_GOBEK = 10.6 * KISI_K;
-/** Mino oturunca */
-const MINO_OTURMA = 1.6 * KISI_K;
-/** Bebek Ege oturunca */
+/** Mino oturunca kalçası tahtaya oturur, patileri önden sarkar ve zinciri tutar */
+const MINO_OTURMA = 8.4;
+/** Kino kaydırak tepesinde otururken alt hiza */
+const KINO_KAYDIRAK_OTURMA = 2.6;
+/** Lokum oturunca */
 const EGE_OTURMA = 1.7 * EGE_K;
-/**
- * Bebek oturağının zinciri: oturak Ege'yle büyüdü; alt kenarı zeminden 4 b yukarıda kalsın (oturağın üstü bağlantının
- * 5.4 b üstünde, altı KOVA.h - 5.4 altında), Ege'nin başı barın altında kalsın
- */
-const ZINCIR_BEBEK = CERCEVE.bar - 4 - (KOVA.h - 5.4) * EGE_K;
-/** Ödül kartındaki oturan Kino çiziminin adresi (bir kez üretilir) */
-const KINO_OTURAN: { url: Promise<string> | null } = { url: null };
+const ZINCIR_BEBEK = 54;
 /** Test modunda fizik daha hızlı akar (bekleme kısalsın) */
 const FIZIK = TEST_MODU ? 2.6 : 1;
 
@@ -169,109 +146,82 @@ export async function salincakKimin(kok: HTMLElement, ui: BolumArayuz): Promise<
   // bebek oturağı ve kucak Ege'yle orantılı (salincak.css → --kova)
   sahne.el.style.setProperty('--kova', EGE_K.toFixed(4));
   kok.append(sahne.el);
-  const W = sahne.el.clientWidth || innerWidth;
-  const H = sahne.el.clientHeight || innerHeight;
-  // yatay ekranda çekim alçak ve geniş: uzak katman (gök, tepeler) biraz aşağıda, ufuk ekranın üst kısmında kaybolmasın
-  const uzak = W / H > 1.3 ? PARK.uzakYatay : PARK.uzak;
-  const HB = uzak.alt + UZAK_H + ALT_PAY;
-  const bPx = Math.max(W / WB, H / HB);
-  const Wd = WB * bPx;
-  const Hd = HB * bPx;
+  let W = sahne.el.clientWidth || innerWidth;
+  let H = sahne.el.clientHeight || innerHeight;
+  const ekranTuru = () => {
+    const dikey = W / H < 0.8;
+    const dar = dikey && W < 600;
+    return { dikey, dar, tabletDikey: dikey && !dar, yatayTel: W / H > 1.3 && H < 500 };
+  };
+  let { dikey, dar, tabletDikey, yatayTel } = ekranTuru();
+  // Parkın öğeleri başlangıçtaki dünya yüksekliğine göre yüzdeyle yerleştirilir.
+  const HB = yatayTel ? 166 : HB_HEDEF;
   const dunya = sahne.dunya;
-  Object.assign(dunya.style, { width: `${Wd}px`, height: `${Hd}px`, right: 'auto', bottom: 'auto' });
-  sahne.el.style.setProperty('--b', `${bPx.toFixed(3)}px`);
+  const dunyaOlcekle = () => {
+    const bPx = Math.max(W / WB, H / HB);
+    const Wd = WB * bPx, Hd = HB * bPx;
+    Object.assign(dunya.style, { width: `${Wd}px`, height: `${Hd}px`, right: 'auto', bottom: 'auto' });
+    sahne.el.style.setProperty('--b', `${bPx.toFixed(3)}px`);
+    return { bPx, Wd, Hd };
+  };
+  let { bPx, Wd, Hd } = dunyaOlcekle();
   const bX = (n: number) => (n / WB) * 100;
   const bY = (n: number) => (n / HB) * 100;
   /** Konum: u (dünyanın ortasından b), v (dünyanın altından b) */
   const X = (u: number) => 50 + bX(u);
   const Y = (v: number) => bY(v + ALT_PAY);
-  const dikey = W / H < 0.8;
-  /** Dar dikey ekran (telefon): çekimler tek odaklı ve yakın; Can yakın çekim penceresinde */
-  const dar = dikey && W < 600;
-  /** Dikey tablet (3:4): çekimler yakın (~1.5), zemin ekranın altına oturur; üstte boş gök kalmaz */
-  const tabletDikey = dikey && !dar;
-  /** Alçak yatay telefon */
-  const yatayTel = W / H > 1.3 && H < 500;
 
-  // park katmanları (salincak-cizim.ts → PARK): uzak (gök, bulutlar, tepeler, evler; kaydırınca yavaş kayar) · orta
-  // (iki büyük ağaç ve çit; çizili küçük salıncak kırpılır) · kenar çalıları (ön katmanın köşe kümeleri, ağaçların
-  // dibinde; çizili bankı ve tahterevalliyi örter) · ön çimen (ön katmanın çimeni; üst kenarı eşyaların arkasında)
+  // park katmanları: uzak gök + tepeler (tam dünya boyu, cover), orta ağaçlar + çit, ön çimen
   const katman = (sinif: `div.${string}`, ad: string, k: { w: number; alt: number }, hh: number) =>
     h(sinif, { style: `background-image:url("${park(ad)}");left:${X(-k.w / 2)}%;width:${bX(k.w)}%;bottom:${Y(k.alt)}%;height:${bY(hh)}%` });
-  const gok = katman('div.sl-gok', 'arka-uzak', uzak, UZAK_H);
+  const gok = h('div.sl-gok', { style: `background-image:url("${park('arka-uzak')}");left:0;width:100%;bottom:0;height:100%` });
   const orta = katman('div.sl-orta', 'arka-orta', PARK.orta, ORTA_H);
   const cy = cimenYeri(ALT_PAY);
-  // ön çimen şeridi resmin altından (y0 → 1) eşit ölçekle kesilir (esnemez): dünyanın eni kadar şerit için kaynak eni
-  // şeridin oranından gelir (ortada, x0-x1 aralığının biraz dışına taşar; kenarlar köşe öbeklerinin arkasında kalır)
-  const { y0 } = PARK_RESIM.cimenKaynak;
   const cimenEn = cimenKaynakEni(WB, cy.boy);
   const cimen = h('div.sl-cimen', {
-    style: `background-image:url("${park('arka-on')}");background-size:${(100 / cimenEn).toFixed(3)}% ${100 / (1 - y0)}%;bottom:${Y(cy.alt)}%;height:${bY(cy.boy)}%`,
+    style: `background-image:url("${park('cimen')}");background-size:${(100 / cimenEn).toFixed(3)}% 100%;bottom:${Y(cy.alt)}%;height:${bY(cy.boy)}%`,
   });
-  /**
-   * Köşe kümesi (çalı, lale, mantar, taş): w eni (b); dünyada u ortası, v altı. Ayrı çizim (film/park/kume-sol,
-   * kume-sag: şeffaf, ortak tuval, alta hizalı) varsa o, kendi oranında; yoksa ön katmanın köşesinden kesilir.
-   */
   const kume = (yon: 'sol' | 'sag', u: number, v: number, w: number, ek = '') => {
-    const { kume: kk } = PARK_RESIM;
-    const ayri = park(`kume-${yon}`);
-    const e = ayri
-      ? h(`div.sl-kume.sl-kume-ayri.${yon}${ek}`, { style: `background-image:url("${ayri}");aspect-ratio:${KUME_AYRI_ORAN.toFixed(4)}` })
-      : h(`div.sl-kume.${yon}${ek}`, {
-          style: `background-image:url("${park('arka-on')}");background-size:${100 / kk.w}% ${100 / (1 - kk.y0)}%;aspect-ratio:${KUME_ORAN.toFixed(4)}`,
-        });
+    const e = h(`div.sl-kume.${yon}${ek}`, { style: `background-image:url("${park(`kume-${yon}`)}");aspect-ratio:${KUME_AYRI_ORAN.toFixed(4)}` });
     e.style.setProperty('--x', String(X(u)));
     e.style.setProperty('--y', String(Y(v)));
     e.style.setProperty('--w', String(w));
     return e;
   };
-  // kenar çalıları: ağaçların dibinde, ön çimenin arkasında (altları çimenin kenarında kalır)
-  const CALI = { w: 104, alt: 40 };
-  /**
-   * Dar dikey ekranda (telefon) ön çimen kendi dikey çiziminden (assets/film/park/arka-on-dikey, 1536×2752, gök
-   * şeffaf; ekip/illustrator/netlik-isle.cjs): ekranın eni kadar, kamera kaydırsa da yakınlaşsa da ekranda aynı boyda
-   * kalır (DPR 3'te kaynak pikselinin altında; yatay şerit dikeyde 1.56 kat büyüyordu). Çimenin üst kenarı (çizimde
-   * ortada y = ON_DIKEY_KENAR) dünyanın çimen çizgisine (v = PARK.cimenUst) bağlı; çizimin altı dip yeşiliyle uzar
-   * (salincak.css). Köşe çalıları çizimin kendisi (ekranın köşelerinde, ön planda).
-   */
-  const onDikeyUrl = dar ? park('arka-on-dikey') : '';
-  const onDikey = onDikeyUrl ? h('div.sl-on-dikey', { style: `background-image:url("${onDikeyUrl}")` }) : null;
-  dunya.append(gok, orta, kume('sol', -WB / 2 + CALI.w * 0.42, CALI.alt, CALI.w), kume('sag', WB / 2 - CALI.w * 0.42, CALI.alt, CALI.w), onDikey ?? cimen);
-  // ön çiçek öbekleri: yalnız kenarlarda, düzenli (karakterlerin yürüdüğü orta boş kalır)
+  dunya.append(gok, orta, cimen);
+  // ön çiçek öbekleri: yalnız en dış alt köşelerde (Mila ve banktan uzak)
   for (const [yon, u, v, w] of [
-    ['sol', -176, -4, 58],
-    ['sag', 176, -4, 58],
-    ['sol', -118, 8, 36],
-    ['sag', 118, 6, 40],
+    ['sol', -176, -12, 34],
+    ['sag', 176, -12, 34],
   ] as const) {
     const e = kume(yon, u, v, w, '.on');
     e.style.zIndex = '2';
     dunya.append(e);
   }
 
-  // ================================================================ yerleşim (b)
-  const ZEMIN = 44;
-  const CER_Y = 52;
+  // ================================================================ yerleşim (b) — her karakter tek başına okunur
+  const ZEMIN = 18;
+  const CER_Y = 20;
   const BAR_Y = CER_Y + CERCEVE.bar;
-  const BANK_YER = { x: -104, y: 50 };
+  const BANK_YER = { x: -86, y: 20 };
   const BANK_OTURAK = BANK_YER.y + BANK.oturak;
-  const ANNE_YER = { x: BANK_YER.x - 15, y: BANK_YER.y - 0.5 };
-  const CAN_BANK = { x: BANK_YER.x + 18 };
-  const ADA_YER = { x: -150, y: ZEMIN + 2 };
-  const MINO_YER = { x: -60, y: ZEMIN - 5 };
-  const CIZGI = { x: ASKI.buyuk, y: ZEMIN - 2.5, w: 48 };
-  const BEKLE = { x: ASKI.buyuk - 14, y: ZEMIN - 7 };
-  const KAYDIRAK_SOL = 92;
-  const KAYDIRAK_Y = 52;
-  const KUM_YER = { x: KAYDIRAK_SOL + 70, y: 43 };
+  const ANNE_YER = { x: BANK_YER.x - 14, y: BANK_YER.y - 0.5 };
+  const CAN_BANK = { x: BANK_YER.x + 15 };
+  const ADA_YER = { x: -129, y: ZEMIN - 4 };
+  const MINO_YER = { x: -50, y: ZEMIN - 10 };
+  const CIZGI = { x: ASKI.buyuk, y: ZEMIN - 8.2, w: 38 };
+  const BEKLE = { x: ASKI.buyuk - 12, y: ZEMIN - 10 };
+  const KAYDIRAK_SOL = 64;
+  const KAYDIRAK_Y = 20;
+  const KUM_YER = { x: KAYDIRAK_SOL + 68, y: 12 };
 
   // ================================================================ eşyalar
   const koy = (el: HTMLElement, u: number, v: number, w: number, z: number) => sahne.koy(el, { x: X(u), y: Y(v), w, z });
-  const bank = koy(h('div.sl-bank', { 'data-el': 'bank', html: bankSvg() }), BANK_YER.x, BANK_YER.y - 1.2, BANK.w, 6);
+  const bank = koy(h('div.sl-bank', { 'data-el': 'bank' }, esya('bank')), BANK_YER.x, BANK_YER.y - 1.2, BANK.w, 6);
   // bekleme çizgisi (yerde, salıncağın önünde)
-  koy(h('div.sl-cizgi', { 'data-el': 'cizgi', html: beklemeCizgisiSvg() }), CIZGI.x, CIZGI.y, CIZGI.w, 3);
+  koy(h('div.sl-cizgi', { 'data-el': 'cizgi' }, esya('bekleme-cizgisi'), h('img.sl-cizgi-pati', { src: park('pati-izi'), alt: '' }), h('img.sl-cizgi-pati.sag', { src: park('pati-izi'), alt: '' })), CIZGI.x, CIZGI.y, CIZGI.w, 3);
   // salıncak çerçevesi (arka), oturaklar (sarkaç), kelepçeler (ön)
-  koy(h('div.sl-cerceve', { 'data-el': 'cerceve', html: cerceveSvg() }), 0, CER_Y - CERCEVE_KUTU.alt, CERCEVE_KUTU.w, 5);
+  koy(h('div.sl-cerceve', { 'data-el': 'cerceve' }, esya('cerceve')), 0, CER_Y - CERCEVE_KUTU.alt, CERCEVE_KUTU.w, 5);
   // kadraj koruması: salıncağın iki A ayağı (görünmez işaret; kutunun %10'u kenarlardan kırpılır diye geniş) ya tamamen
   // görünür ya hiç görünmez; iskele kenarda kesik kalmaz
   const AYAK = { u: (CERCEVE.disAyak + CERCEVE.icAyak) / 2 + 1.2, w: (CERCEVE.disAyak - CERCEVE.icAyak + 8) / 0.8 };
@@ -285,37 +235,56 @@ export async function salincakKimin(kok: HTMLElement, ui: BolumArayuz): Promise<
     L: number;
     kap: HTMLElement;
     zincirler: HTMLElement[];
+    /** zincirin oturağa değen son boğumları (oturakla birlikte parlar, beyaz hat onları örtmez) */
+    uclar: HTMLElement[];
     binek: HTMLElement;
     binici: HTMLElement;
     golge: HTMLElement;
     /** oturağın dokunma alanı (oturak + binen) */
     alan: HTMLElement;
-    halka: HTMLElement;
     /** sürtünme çarpanı (sus, fren) */
     surt: number;
   }
   const BINICI = { w: 40, h: 46 };
+  /** Zincirin oturaktan binenin patisine kadarki payı (b) */
+  const ZINCIR_UC = 7;
   function sarkacKur(ad: 'buyuk' | 'bebek'): SarkacDom {
     const L = ad === 'buyuk' ? ZINCIR.buyuk : ZINCIR_BEBEK;
     const ara = ad === 'buyuk' ? OTURAK.zincirAra : KOVA.zincirAra * EGE_K;
-    const zincirler = [-1, 1].map((s) => h('div.sl-zincir', { style: `left:calc(${(s * ara) / 2 - 1} * var(--b));height:calc(${L} * var(--b))`, html: zincirSvg(L) }));
-    const oturak = ad === 'buyuk' ? h('div.sl-oturak', { html: oturakSvg() }) : h('div.sl-kova.arka', { html: kovaArkaSvg() });
-    const onParca = ad === 'bebek' ? h('div.sl-kova.on', { html: kovaOnSvg() }) : null;
+    const zincirCiz = (sinif: string, ek = '') =>
+      [-1, 1].map((s) => h(`div.${sinif}`, { style: `left:calc(${(s * ara) / 2 - 1} * var(--b));height:calc(${L} * var(--b));${ek}` }, esya('zincir')));
+    const zincirler = zincirCiz('sl-zincir');
+    // uçlar ile asıl zincirin arası: beyaz hattın üst kenarını örten iki boğum, binenin önünde
+    const ekler = ad === 'buyuk' ? zincirCiz('sl-zincir.ek', `clip-path:inset(calc(${L - ZINCIR_UC - 2.6} * var(--b)) 0 calc(${ZINCIR_UC - 0.3} * var(--b)) 0)`) : [];
+    const uclar =
+      ad === 'buyuk'
+        ? [-1, 1].map((s) => {
+            const img = esya('zincir');
+            img.style.marginTop = `calc(${ZINCIR_UC - L} * var(--b))`;
+            return h('div.sl-zincir.uc', { style: `left:calc(${(s * ara) / 2 - 1} * var(--b));top:calc(${-ZINCIR_UC} * var(--b));height:calc(${ZINCIR_UC} * var(--b))` }, img);
+          })
+        : [];
+    const oturak = ad === 'buyuk' ? h('div.sl-oturak', {}, esya('oturak')) : h('div.sl-kova.arka', {}, esya('kova-arka'));
+    const onParca = ad === 'bebek' ? h('div.sl-kova.on', {}, esya('kova-on')) : null;
     // (binen: oturağın üst çizgisine oturur; bebek oturağında kovanın içine)
     const binici = h('div.sl-binici', { style: `left:calc(${-BINICI.w / 2} * var(--b));width:calc(${BINICI.w} * var(--b));height:calc(${BINICI.h} * var(--b));top:calc(${-BINICI.h + (ad === 'buyuk' ? 0.7 : 2.8 * EGE_K)} * var(--b))` });
-    const halka = h('i.sl-halka');
     const alan = h('div.sl-alan', { 'data-el': ad === 'buyuk' ? 'salincak' : 'bebek-salincak', style: ad === 'buyuk' ? '' : `--aw:${(20 * EGE_K).toFixed(1)};--ah:${(26 * EGE_K).toFixed(1)}` });
-    const binek = h('div.sl-binek', { style: `top:calc(${L} * var(--b))` }, halka, oturak, binici, ...(onParca ? [onParca] : []), alan);
-    const kap = h('div.sl-sarkac', { 'data-sarkac': ad, style: `left:${X(ASKI[ad])}%;bottom:${Y(BAR_Y)}%` }, ...zincirler, binek);
+    const binek = h('div.sl-binek', { style: `top:calc(${L} * var(--b))` }, ...uclar, oturak, binici, ...(onParca ? [onParca] : []), alan);
+    const kap = h('div.sl-sarkac', { 'data-sarkac': ad, style: `left:${X(ASKI[ad])}%;bottom:${Y(BAR_Y)}%` }, ...zincirler, binek, ...ekler);
     kap.style.zIndex = '7';
     dunya.append(kap);
     const golge = koy(h('div.sl-oturak-golge'), ASKI[ad], CER_Y - 0.6, ad === 'buyuk' ? 22 : 14, 5);
-    koy(h('div.sl-kelepce', { html: kelepceSvg() }), ASKI[ad] - ara / 2, BAR_Y - 2.6, 2.6, 8);
-    koy(h('div.sl-kelepce', { html: kelepceSvg() }), ASKI[ad] + ara / 2, BAR_Y - 2.6, 2.6, 8);
-    return { ad, s: new Sarkac(), L, kap, zincirler, binek, binici, golge, alan, halka, surt: 1 };
+    koy(h('div.sl-kelepce', {}, esya('kelepce')), ASKI[ad] - ara / 2, BAR_Y - 2.6, 2.6, 8);
+    koy(h('div.sl-kelepce', {}, esya('kelepce')), ASKI[ad] + ara / 2, BAR_Y - 2.6, 2.6, 8);
+    return { ad, s: new Sarkac(), L, kap, zincirler: [...zincirler, ...ekler], uclar, binek, binici, golge, alan, surt: 1 };
   }
   const BUYUK = sarkacKur('buyuk');
   const BEBEK = sarkacKur('bebek');
+  /** Kim biniyorsa o salıncak önde: boş olan, binenin kolunun ve yüzünün önünden geçmez */
+  const oneAl = (sk: SarkacDom) => {
+    for (const o of [BUYUK, BEBEK]) o.kap.style.zIndex = o === sk ? '8' : '7';
+  };
+  oneAl(BUYUK);
   BEBEK.s.enBuyuk = 0.3;
   const sarkacCiz = (d: SarkacDom) => {
     const a = d.s.aci;
@@ -323,6 +292,7 @@ export async function salincakKimin(kok: HTMLElement, ui: BolumArayuz): Promise<
     const dx = Lp * Math.sin(a);
     const dy = -Lp * (1 - Math.cos(a));
     for (const z of d.zincirler) z.style.transform = `rotate(${(-a).toFixed(4)}rad)`;
+    for (const z of d.uclar) z.style.transform = `rotate(${(-a * 1.18).toFixed(4)}rad)`;
     d.binek.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) rotate(${(a * 0.18).toFixed(4)}rad)`;
     const yuk = 1 - Math.cos(a);
     d.golge.style.transform = `translateX(${dx.toFixed(1)}px) scale(${(1 - yuk * 2.2).toFixed(3)})`;
@@ -330,11 +300,18 @@ export async function salincakKimin(kok: HTMLElement, ui: BolumArayuz): Promise<
   };
 
   // kaydırak ve kum havuzu
-  const kaydirakArka = koy(h('div.sl-kaydirak', { 'data-el': 'kaydirak', html: kaydirakArkaSvg() }), KAYDIRAK_SOL + KAYDIRAK.w / 2, KAYDIRAK_Y, KAYDIRAK.w, 5);
-  const kaydirakOn = koy(h('div.sl-kaydirak.on', { html: kaydirakOnSvg() }), KAYDIRAK_SOL + KAYDIRAK.w / 2, KAYDIRAK_Y, KAYDIRAK.w, 8);
-  const kumArka = koy(h('div.sl-kum', { 'data-el': 'kum', html: kumArkaSvg() }), KUM_YER.x, KUM_YER.y, KUM.w, 6);
-  const kumOn = koy(h('div.sl-kum.on', { html: kumOnSvg() }), KUM_YER.x, KUM_YER.y, KUM.w, 9);
+  const kaydirakArka = koy(h('div.sl-kaydirak', { 'data-el': 'kaydirak' }, esya('kaydirak-arka')), KAYDIRAK_SOL + KAYDIRAK.w / 2, KAYDIRAK_Y, KAYDIRAK.w, 5);
+  const kaydirakOn = koy(h('div.sl-kaydirak.on', {}, esya('kaydirak-on')), KAYDIRAK_SOL + KAYDIRAK.w / 2, KAYDIRAK_Y, KAYDIRAK.w, 8);
+  const kumArka = koy(h('div.sl-kum', { 'data-el': 'kum' }, esya('kum-arka')), KUM_YER.x, KUM_YER.y, KUM.w, 6);
+  const kumOn = koy(h('div.sl-kum.on', {}, esya('kum-on')), KUM_YER.x, KUM_YER.y, KUM.w, 9);
   void kumArka;
+  // kum yığını: kulak ve kuyruk tepenin arkasında kıpırdar; ilk gömülüşte beklemesin diye önceden yüklenir
+  const yiginResimleri = ['kum-kulak', 'kum-kuyruk', 'kum-yigin'].map((ad) => {
+    const r = esya(ad) as HTMLImageElement;
+    r.classList.add(`sl-${ad}`);
+    void r.decode?.().catch(() => undefined);
+    return r;
+  });
   /** Kayma yolundaki nokta (b; dünya) */
   const kaymaB = (t: number) => {
     const p = kaymaNoktasi(t);
@@ -351,7 +328,7 @@ export async function salincakKimin(kok: HTMLElement, ui: BolumArayuz): Promise<
     koy(h('div.sl-isaret', { 'data-el': 'kaydirak-son' }), son.u, son.v, 4, 1);
   }
 
-  // ================================================================ karakterler
+  // ================================================================ karakterler (güncel 2D Minkino)
   const MN = new Kisi('mino');
   const KN = new Kisi('kino');
   MN.el.dataset.el = 'mino';
@@ -359,12 +336,8 @@ export async function salincakKimin(kok: HTMLElement, ui: BolumArayuz): Promise<
   const CAN = new Cocuk('can');
   const ADA = new Cocuk('ada');
   const ANNE = new Anne();
-  const EGE = new Ege();
+  const EGE = new SalincakLokum();
   const egeKap = h('div.sl-ege', { 'data-el': 'ege' }, EGE.el);
-  // Kino'nun yan görünüşü (koşarken, ters binince): gövde katmanında önden çizimin yerine
-  const kinoYan = new YandanKarakter('kino');
-  const kinoYanKap = h('div.sl-kino-yan', {}, kinoYan.el);
-  KN.gov.append(kinoYanKap);
   sahne.koy(MN.el, { x: X(MINO_YER.x), y: Y(MINO_YER.y), w: KISI_W, z: 12 });
   sahne.koy(KN.el, { x: X(WB / 2 + 30), y: Y(ZEMIN - 2), w: KISI_W, z: 11 });
   sahne.koy(CAN.el, { x: X(-WB / 2 - 30), y: Y(ZEMIN), w: CAN_W, z: 9 });
@@ -374,7 +347,7 @@ export async function salincakKimin(kok: HTMLElement, ui: BolumArayuz): Promise<
   ANNE.el.style.setProperty('--w', ANNE.genislik.toFixed(2));
   CAN.koy(X(-WB / 2 - 30), Y(ZEMIN));
   ADA.koy(X(ADA_YER.x), Y(ADA_YER.y));
-  // Ege annenin kucağında
+  // Lokum annenin kucağında
   const egeKucakta = () => {
     ANNE.kucak.append(egeKap);
     egeKap.classList.add('kucakta');
@@ -391,34 +364,8 @@ export async function salincakKimin(kok: HTMLElement, ui: BolumArayuz): Promise<
       return git(x, y, ...a);
     };
   }
-  await Promise.all([KN.hazir(), CAN.hazir(), ADA.hazir(), EGE.hazir()]);
+  await Promise.all([KN.hazir(), MN.hazir(), KN.takimCoz('sallan'), KN.takimCoz('kaydirak'), MN.takimCoz('sallan'), CAN.hazir(), ADA.hazir(), ANNE.hazir(), EGE.hazir()]);
 
-  // Kino'nun ek duruşu: oturma (govde-oturma), kalkık kollar (kol-*-yukari), kulakların salıncakla savrulması
-  const kn = { otur: false, yukSol: 0, yukSag: 0, kulak: 0, kulakSal: 0 };
-  {
-    const kar = KN.kar!;
-    const eski = kar.ekHareket;
-    kar.ekHareket = (p, t) => {
-      eski?.(p, t);
-      const otur = kn.otur && !!kar.parcaG('govde-oturma');
-      kar.ek('govde-oturma', otur);
-      kar.ek('kuyruk-oturma', otur);
-      kar.gizle('govde', otur);
-      kar.gizle('kuyruk', otur);
-      const ks = kn.yukSol >= 30 && !!kar.parcaG('kol-sol-yukari');
-      const kg = kn.yukSag >= 30 && !!kar.parcaG('kol-sag-yukari');
-      kar.ek('kol-sol-yukari', ks);
-      kar.ek('kol-sag-yukari', kg);
-      kar.gizle('kol-sol', ks);
-      kar.gizle('kol-sag', kg);
-      p.yukSol = ks ? kn.yukSol : 0;
-      p.yukSag = kg ? kn.yukSag : 0;
-      // kulaklar: salıncağın hızına göre savrulur (pervane); durunca bir süre kendi kendine sallanır
-      const k = kn.kulak + kn.kulakSal * Math.sin(t * 13);
-      p.kulakSol += k;
-      p.kulakSag += k;
-    };
-  }
   /** Kino'nun bedeni: 'on' önden, 'yan' yan görünüş (koşu), 'ters' karnının üstünde (yan görünüş yatık) */
   let kinoBedenSon: 'on' | 'yan' | 'ters' = 'on';
   const kinoBeden = (b: 'on' | 'yan' | 'ters') => {
@@ -426,20 +373,10 @@ export async function salincakKimin(kok: HTMLElement, ui: BolumArayuz): Promise<
     if (b !== kinoBedenSon && KN.el.isConnected)
       KN.el.animate([{ scale: '0.9 1.07', transformOrigin: '50% 100%' }, { scale: '1.04 0.97', transformOrigin: '50% 100%', offset: 0.6 }, { scale: '1 1', transformOrigin: '50% 100%' }], { duration: sure(240), easing: 'ease-out' });
     kinoBedenSon = b;
-    KN.el.classList.toggle('sl-yandan', b !== 'on');
     KN.el.classList.toggle('sl-ters', b === 'ters');
   };
   const kinoKos = async (u: number, v: number, ms: number) => {
-    const dx = X(u) - KN.x;
-    if (Math.abs(dx) < bX(4)) return KN.git(X(u), Y(v), ms);
-    kinoYan.yon = dx < 0 ? -1 : 1;
-    kinoBeden('yan');
-    const yolCizim = (Math.abs(dx) / 100) * Wd / Math.max(1, kinoYanKap.offsetWidth || KISI_W * bPx * 1.45) * 2048;
-    kinoYan.yuru(Math.min(4.2, Math.max(1.2, yolCizim / 900 / Math.max(0.2, sure(ms) / 1000))));
     await KN.git(X(u), Y(v), ms, 0, 'linear');
-    kinoYan.dur();
-    await bekle(140);
-    kinoBeden('on');
   };
 
   // ================================================================ akış altyapısı
@@ -468,8 +405,6 @@ export async function salincakKimin(kok: HTMLElement, ui: BolumArayuz): Promise<
         if (g > 0.3 && Math.abs(sk.s.aci) < 0.03 && Math.abs(eskiHiz) > 0.8) S.vuus(g / EN_BUYUK_ACI);
       }
     }
-    // Kino binerken kulakları salıncakla savrulur
-    if (KN.el.parentElement === BUYUK.binici) kn.kulak = Math.max(-8, Math.min(20, -BUYUK.s.hiz * 9));
     if (!sessizOyun && !TEST_MODU) {
       kusZaman -= dt;
       if (kusZaman < 0) {
@@ -523,34 +458,48 @@ export async function salincakKimin(kok: HTMLElement, ui: BolumArayuz): Promise<
     else delete sahne.el.dataset.slHedef;
   };
 
+  /** İçerik dosyasındaki eski adların (Can, Ege) yerine kadronun adları */
+  const yeniAdMetin = (t: string): string => {
+    if (t === M.can_bitti) return dilde("Zıpzıp'ın sırası bitti. Şimdi Mino!", "Zıpzıp's turn is over. Now it's Mino's turn!");
+    if (t === M.ege) return dilde('Lokum minicik. Fısıltıyla it: hop…', 'Lokum is tiny. Push with a whisper: hop…');
+    return t;
+  };
   const mSoyle = async (t: string) => {
     if (kapandi || ui.kapandiMi()) throw IPTAL;
-    ui.yazi(t);
-    await konus(t, { ton: 1.12 });
+    const metin = yeniAdMetin(t);
+    ui.yazi(metin);
+    MN.konus(true);
+    try {
+      await konus(metin, MACERA_SESI.mino);
+    } finally {
+      MN.konus(false);
+    }
     if (kapandi || ui.kapandiMi()) throw IPTAL;
   };
   const kSoyle = async (t: string) => {
     if (kapandi || ui.kapandiMi()) throw IPTAL;
     ui.yazi(t);
-    MN.mino!.agizSus = true;
     KN.konus(true);
     try {
       await konus(t, KINO_SESI);
     } finally {
       KN.konus(false);
-      MN.mino!.agizSus = false;
     }
     if (kapandi || ui.kapandiMi()) throw IPTAL;
   };
   const balonKatman = h('div.el-balonlar.sl-balonlar');
   sahne.el.append(balonKatman);
+  const sonBalon = new WeakMap<HTMLElement, HTMLElement>();
   /** Konuşma balonu (seslendirilmez): kişinin başının üstünde */
   const balon = (hedef: Kisiler | Anne | HTMLElement, yazi: string, ms = 1300) => {
     const el = hedef instanceof Kisi ? hedef.kap : hedef instanceof Cocuk ? hedef.kap : hedef instanceof Anne ? hedef.gov : hedef;
     const r = el.getBoundingClientRect();
     // çocuklarda kutunun üstü boş: başın tepesine
     const ust = hedef instanceof Cocuk ? 1 - hedef.tepeOran : hedef instanceof Kisi ? 0.06 : 0;
-    return balonGoster(balonKatman, r, yazi, ms, ust);
+    sonBalon.get(el)?.remove();
+    const yeni = balonGoster(balonKatman, r, yazi, ms, ust);
+    sonBalon.set(el, yeni);
+    return yeni;
   };
   const konfeti = (el: Element, adet = 50) => {
     const [x, y] = merkezi(el.getBoundingClientRect());
@@ -601,39 +550,22 @@ export async function salincakKimin(kok: HTMLElement, ui: BolumArayuz): Promise<
     gok.style.transitionDuration = d;
     gok.style.transform = `translateX(${((-kamT[0] * (1 - PARALAKS)) / kamZ).toFixed(1)}px)`;
     sahne.el.dataset.kamera = kamZ.toFixed(2);
-    onDikeyKoy();
   };
-  /**
-   * Dikey ön çimen kameranın o anki dönüşümünü (geçiş sürerken de) akışın kare döngüsünde izler: ekranda sabit en, üst
-   * kenarı dünyanın çimen çizgisinde. Dünyanın içinde durur (eşyalar ve kişiler önünde, uzak katmanlar arkasında kalsın).
-   */
-  const onDikeyKoy = () => {
-    if (!onDikey) return;
-    const t = getComputedStyle(dunya).transform;
-    const m = t && t !== 'none' ? new DOMMatrixReadOnly(t) : new DOMMatrixReadOnly();
-    const z = m.a || 1;
-    const en = W;
-    const boy = (en * 2752) / 1536;
-    const kenarY = Hd * (1 - Y(PARK.cimenUst) / 100);
-    // dünya koordinatında sol üst: ekranın sol kenarı, kenar çizgisi çizimdeki kenarla çakışır; ölçek 1/z
-    const x = -m.e / z;
-    const y = kenarY - (ON_DIKEY_KENAR * boy) / z;
-    onDikey.style.width = `${en}px`;
-    onDikey.style.height = `${boy}px`;
-    onDikey.style.transform = `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px) scale(${(1 / z).toFixed(5)})`;
-  };
-  if (onDikey) tikler.add(onDikeyKoy);
   kamUygula(0);
   /** Güvenli alan (px): üstte düğme ve yazı, altta ipucu (arayüzden ölçülür) */
-  const GUVEN = { ust: dikey ? 104 : 72, alt: dikey ? 84 : 56 };
-  {
+  // (alçak yatay telefonda çekim bütün boyu kullanır: çocuklar küçücük kalmasın; barın üstü yazının arkasına girebilir)
+  const guvenliAlan = () => {
+    if (yatayTel) return { ust: 22, alt: 12 };
+    const pay = { ust: dikey ? 104 : 72, alt: dikey ? 84 : 56 };
     const bolum = kok.closest('.mc-bolum');
     const sr = sahne.el.getBoundingClientRect();
     const ust = bolum?.querySelector('.mc-ust')?.getBoundingClientRect();
     const alt = bolum?.querySelector('.mc-alt')?.getBoundingClientRect();
-    if (ust && ust.height) GUVEN.ust = Math.max(GUVEN.ust * 0.8, ust.bottom - sr.top + 10);
-    if (alt && alt.height) GUVEN.alt = Math.max(GUVEN.alt * 0.8, sr.bottom - alt.top + 6);
-  }
+    if (ust && ust.height) pay.ust = Math.max(pay.ust * 0.8, ust.bottom - sr.top + 10);
+    if (alt && alt.height) pay.alt = Math.max(pay.alt * 0.8, sr.bottom - alt.top + 6);
+    return pay;
+  };
+  let GUVEN = guvenliAlan();
   /** Ekran noktası → dünya pikseli (ölçeksiz) */
   const dunyaPx = (cx: number, cy: number): [number, number] => {
     const r = dunya.getBoundingClientRect();
@@ -664,9 +596,11 @@ export async function salincakKimin(kok: HTMLElement, ui: BolumArayuz): Promise<
    * Dünya ekranı her zaman örter. Kadraj koruması: bir kişi kenarda yarım kalacaksa önce onu tamamen dışarıda
    * bırakacak kaydırma denenir (istenen bölge içeride kalıyorsa), olmazsa çekim onu da içine alacak kadar genişler.
    */
-  const cekB = (lb: number, rb: number, altb: number, ustb: number, zmax = 2, ms = 1100) => {
+  let sonPlan: [number, number, number, number, number] | undefined;
+  const kadrajla = (lb: number, rb: number, altb: number, ustb: number, zmax: number, ms: number) => {
     // dar dikey ekranda en çok bu kadar yakın: ufuk ekranın üst üçte biriyle ortası arasında kalsın
     if (dar) zmax = Math.min(zmax, 2.2);
+    if (yatayTel) ustb = Math.min(ustb, altb + 88);
     let l = X(lb);
     let r = X(rb);
     // dar dikey ekran: çekim biraz geniş (yakındaki salıncak, çocuklar ve anne kadraja girsin, daha az yakınlık)
@@ -752,8 +686,25 @@ export async function salincakKimin(kok: HTMLElement, ui: BolumArayuz): Promise<
     kamZ = c.z;
     kamT = [c.tx, c.ty];
     kamUygula(ms);
+  };
+  const cekB = (lb: number, rb: number, altb: number, ustb: number, zmax = 2, ms = 1100) => {
+    sonPlan = [lb, rb, altb, ustb, zmax];
+    kadrajla(...sonPlan, ms);
     return bekle(ms * 0.9);
   };
+
+  // Yerleştirilmiş parkın yüzde koordinatlarını koru. Sahne değişince aynı planı
+  // yeniden kadrajla, hikâyenin zamanlayıcısını ve devam eden görevi başlatma.
+  const boyutIzle = new ResizeObserver(() => {
+    const w = sahne.el.clientWidth, h = sahne.el.clientHeight;
+    if (!w || !h || kapandi || (w === W && h === H)) return;
+    W = w;
+    H = h;
+    ({ dikey, dar, tabletDikey, yatayTel } = ekranTuru());
+    ({ bPx, Wd, Hd } = dunyaOlcekle());
+    GUVEN = guvenliAlan();
+    if (sonPlan) kadrajla(...sonPlan, 0);
+  });
 
   // ================================================================ serbest dokunma (her an): tepki
   let sonSerbest = 0;
@@ -807,6 +758,7 @@ export async function salincakKimin(kok: HTMLElement, ui: BolumArayuz): Promise<
   };
   const bin = async (k: Kisi | Cocuk, sk: SarkacDom, alt: number) => {
     k.el.classList.add('sl-binen');
+    oneAl(sk);
     const p = binYer(alt);
     await atla(k.el, sk.binici, p.x, p.y, 620, 34, 2);
     otur(k, true);
@@ -826,10 +778,10 @@ export async function salincakKimin(kok: HTMLElement, ui: BolumArayuz): Promise<
   };
   const otur = (k: Kisi | Cocuk, acik: boolean) => {
     if (k === KN) {
-      kn.otur = acik;
-      kn.yukSol = kn.yukSag = acik ? 38 : 0;
-    } else if (k === MN) void MN.mino!.otur(acik);
-    else if (k instanceof Cocuk) {
+      KN.takim(acik ? 'sallan' : null);
+    } else if (k === MN) {
+      MN.takim(acik ? 'sallan' : null);
+    } else if (k instanceof Cocuk) {
       k.otur(acik);
       k.zincir(acik && k.el.parentElement === BUYUK.binici);
     }
@@ -843,6 +795,7 @@ export async function salincakKimin(kok: HTMLElement, ui: BolumArayuz): Promise<
 
   // ================================================================ akış
   try {
+    boyutIzle.observe(sahne.el);
     fonAc();
     await sahne1();
     await sahne2();
@@ -854,6 +807,7 @@ export async function salincakKimin(kok: HTMLElement, ui: BolumArayuz): Promise<
   } catch (e) {
     if (e !== IPTAL) throw e;
   } finally {
+    boyutIzle.disconnect();
     cancelAnimationFrame(raf);
     fon.durdur();
     kulak.dinle(null);
@@ -867,17 +821,16 @@ export async function salincakKimin(kok: HTMLElement, ui: BolumArayuz): Promise<
     ADA.kapat();
     ANNE.kapat();
     EGE.kapat();
-    kinoYan.kapat();
     (canYakin as Cocuk | null)?.kapat();
     // menünün genel müziği geri gelsin (banyo / ege gibi)
     muzikBaslat();
   }
 
   // ================================================================ çekimler (her ekran için)
-  /** Salıncak yakın (büyük oturak ve binen) */
-  function cekSalincak(ms = 1000, zmax = 2.4) {
-    // dikeyde sol A ayağı ve büyük salıncak (tablette bebek oturağı da); kadraj koruması ayakları kesik bırakmaz
-    return dar ? cekB(-86, 6, ZEMIN - 10, BAR_Y + 6, zmax, ms) : dikey ? cekB(-88, 34, ZEMIN - 10, BAR_Y + 6, zmax, ms) : cekB(-70, 30, ZEMIN - 10, BAR_Y + 6, zmax, ms);
+  /** Salıncak yakın (büyük oturak, binen, bank ve Mila eksiksiz tek kadrajda) */
+  function cekSalincak(ms = 1000, zmax = 1.6) {
+    // dikey tablet: bankın ucu ve üstündekiler solda ince bir dilim kalmasın, sağdaki A ayağı bütün görünsün
+    return dar ? cekB(-62, 10, ZEMIN - 12, BAR_Y + 14, zmax, ms) : dikey ? cekB(-57.5, 44, ZEMIN - 12, BAR_Y + 14, zmax, ms) : cekB(-144, 48, ZEMIN - 12, BAR_Y + 26, 1.3, ms);
   }
   /**
    * Salıncağı frenler: en az `ms` sürtünmeyle yavaşlar, iyice durulana kadar (en çok 1.5 sn daha) bekler, sonra durur
@@ -895,15 +848,14 @@ export async function salincakKimin(kok: HTMLElement, ui: BolumArayuz): Promise<
   }
   /** Bank ve salıncak birlikte */
   function cekBankSalincak(ms = 1000) {
-    return dar ? cekB(-128, -60, ZEMIN - 10, 96, 2.4, ms) : cekB(-140, 22, ZEMIN - 12, BAR_Y + 8, 2.2, ms);
+    return dar ? cekB(-116, -54, ZEMIN - 12, BAR_Y - 12, 1.8, ms) : cekB(-144, 48, ZEMIN - 12, BAR_Y + 26, 1.3, ms);
   }
 
   // ================================================================ 1: Ters binen Kino
   async function sahne1() {
     ui.ilerleme(0, 7);
-    // park: geniş plan; Can biraz geriden gelir, bankta beklemeye oturur
-    // (dikey tablette bank ve Ada yakın: geniş planın boş göğü yerine karakterler büyük)
-    void (tabletDikey ? cekB(-168, -30, ZEMIN - 12, BAR_Y + 20, 1.6, 0) : cekB(dar ? -150 : -175, dar ? -60 : 60, ZEMIN - 12, BAR_Y + 20, dar ? 2 : 1.6, 0));
+    // park: yakın geniş plan — Mila, bank (Anne + Lokum + Zıpzıp), Mino ve salıncak direği (~2/3 ekran boyu) tek kadrajda
+    arkada((tabletDikey ? cekB(-144, -10, ZEMIN - 12, BAR_Y + 22, 1.4, 0) : cekB(dar ? -136 : -144, dar ? -52 : 48, ZEMIN - 12, BAR_Y + 26, dar ? 1.8 : 1.3, 0)));
     ADA.selam(1600);
     void balon(ADA, B.selam, 1200);
     await bekle(500);
@@ -913,28 +865,24 @@ export async function salincakKimin(kok: HTMLElement, ui: BolumArayuz): Promise<
     await CAN.git(X(CAN_BANK.x), Y(canBankY), 320, false);
     CAN.katman = 8;
     // Kino koşarak gelir: "Salıncak! Benim!"
-    void cekB(tabletDikey ? -118 : -130, dar ? -2 : tabletDikey ? 20 : 40, ZEMIN - 12, BAR_Y + 10, tabletDikey ? 1.6 : 2, 900);
+    arkada(cekB(tabletDikey ? -118 : -130, dar ? -2 : tabletDikey ? 20 : 40, ZEMIN - 12, BAR_Y + 10, tabletDikey ? 1.6 : 2, 900));
     S.patiler(8, 0.09);
-    const kos = kinoKos(ASKI.buyuk + 26, ZEMIN - 2, 1300);
-    await bekle(400);
-    void kSoyle(KN_.benim).catch(() => undefined);
-    await kos;
+    await Promise.all([
+      kinoKos(ASKI.buyuk + 26, ZEMIN - 2, 1300),
+      bekle(400).then(() => arkada(kSoyle(KN_.benim))),
+    ]);
     // karnının üstüne biner, patileri havada
     KN.katman = 2;
     kinoBeden('ters');
-    kinoYan.yon = 1;
     await atla(KN.el, BUYUK.binici, 50, (-KINO_GOBEK / BINICI.h) * 100, 520, 30, 2);
     KN.el.classList.add('sl-binen');
     S.pat();
-    kinoYan.yuru(2.6);
     BUYUK.s.genlikYap(0.06);
-    void cekSalincak(900);
-    MN.mino!.ifade('saskin', 1800);
-    MN.tepki('sasir');
+    arkada(cekSalincak(900));
+    MN.tepki('sasir', 1.8);
     await bekle(500);
     await mSoyle(M.ters);
     await kinoCevir();
-    kinoYan.dur();
     void balon(KN, B.guzel, 1500);
     KN.kinoIfade('heyecan', 1500);
     await bekle(700);
@@ -964,6 +912,7 @@ export async function salincakKimin(kok: HTMLElement, ui: BolumArayuz): Promise<
         return new DOMRect(r.left + r.width * 0.9, r.top - r.height * 0.2, 1, 1);
       });
       let bas: [number, number] | null = null;
+      let etkinParmak: number | null = null;
       let yol = 0;
       let son: [number, number] = [0, 0];
       const cevir = async () => {
@@ -972,6 +921,8 @@ export async function salincakKimin(kok: HTMLElement, ui: BolumArayuz): Promise<
       };
       const dokun = (e: PointerEvent) => {
         e.stopPropagation();
+        if (!e.isPrimary || e.button !== 0 || etkinParmak !== null) return;
+        etkinParmak = e.pointerId;
         bas = [e.clientX, e.clientY];
         son = bas;
         yol = 0;
@@ -982,7 +933,7 @@ export async function salincakKimin(kok: HTMLElement, ui: BolumArayuz): Promise<
         }
       };
       const hareket = (e: PointerEvent) => {
-        if (!bas) return;
+        if (!bas || etkinParmak !== e.pointerId) return;
         yol += Math.hypot(e.clientX - son[0], e.clientY - son[1]);
         son = [e.clientX, e.clientY];
         // parmakla çevrilirken Kino biraz döner
@@ -992,10 +943,12 @@ export async function salincakKimin(kok: HTMLElement, ui: BolumArayuz): Promise<
           void cevir();
         }
       };
-      const birak = () => {
-        if (!bas) return;
+      const birak = (e: PointerEvent) => {
+        if (!bas || etkinParmak !== e.pointerId) return;
+        etkinParmak = null;
         bas = null;
         KN.gov.style.rotate = '';
+        if (e.type !== 'pointerup') return;
         // tek dokunuş: Kino kıpırdar, "Hı?" (3. denemede o da çevirir)
         if (kabulMu(yanlis)) return void cevir();
         yanlis++;
@@ -1004,19 +957,23 @@ export async function salincakKimin(kok: HTMLElement, ui: BolumArayuz): Promise<
         void balon(KN, B.hi, 800);
       };
       const hedefler = [BUYUK.alan, KN.kap];
+      BUYUK.alan.classList.add('cevirme');
       hedefler.forEach((el) => {
         el.addEventListener('pointerdown', dokun);
         el.addEventListener('pointermove', hareket);
         el.addEventListener('pointerup', birak);
         el.addEventListener('pointercancel', birak);
+        el.addEventListener('lostpointercapture', birak);
       });
       return () => {
         bitir(ip);
+        BUYUK.alan.classList.remove('cevirme');
         hedefler.forEach((el) => {
           el.removeEventListener('pointerdown', dokun);
           el.removeEventListener('pointermove', hareket);
           el.removeEventListener('pointerup', birak);
           el.removeEventListener('pointercancel', birak);
+          el.removeEventListener('lostpointercapture', birak);
         });
         ui.ipucu(null);
         durumYaz(null);
@@ -1053,7 +1010,7 @@ export async function salincakKimin(kok: HTMLElement, ui: BolumArayuz): Promise<
     });
   }
 
-  /** "Hop!": her ses (ya da dokunuş) bir itiş; 5-6 yaşta salıncak yanına gelince (halka parlarken) */
+  /** "Hop!": her ses (ya da dokunuş) bir itiş; 5-6 yaşta salıncak yanına gelince (hattı pembe parlarken) */
   function hopGorevi(): Promise<void> {
     durumYaz('hop', ayar.hopSayisi);
     ui.ipucu(mik() ? (ayar.hopPencere ? I.hop_halka : I.hop) : ayar.hopPencere ? I.hop_halka : I.hop_dokun);
@@ -1064,13 +1021,14 @@ export async function salincakKimin(kok: HTMLElement, ui: BolumArayuz): Promise<
       let yanlis = 0;
       let mesgul = false;
       const ip = ipucu(kutu(BUYUK.alan));
+      let hopBalonu: HTMLElement | undefined;
       const dene = () => {
         if (mesgul) return;
         const pencere = !ayar.hopPencere || itisPenceresi(BUYUK.s, 0.4) || kabulMu(yanlis);
         if (!pencere) {
           yanlis++;
           ip.yanlis();
-          void balon(KN, B.hi, 700);
+          if (!hopBalonu?.classList.contains('acik')) balon(KN, B.hi, 700);
           KN.kinoOynat('bak', 600, 1);
           return;
         }
@@ -1078,19 +1036,23 @@ export async function salincakKimin(kok: HTMLElement, ui: BolumArayuz): Promise<
         ip.ilerle();
         BUYUK.s.it(artis);
         S.hop(n / ayar.hopSayisi);
-        void balonGoster(balonKatman, BUYUK.alan.getBoundingClientRect(), B.hop, 600, 0.9);
+        // İkinci itişte Kino'nun sözünü ikinci bir balonla kapatma.
+        // Hareketli oturağın ortasına gelen balon yüzü örtüyordu.
+        if (!hopBalonu?.classList.contains('acik') || n === 2) {
+          hopBalonu?.remove();
+          hopBalonu = n === 2 ? balon(KN, B.agaclar, 1300) : balon(KN, B.hop, 600);
+        }
         KN.kinoOynat('coskulu', 700);
-        if (n === 2) void balon(KN, B.agaclar, 1300);
         sahne.el.dataset.slHedef = String(ayar.hopSayisi - n);
         if (n >= ayar.hopSayisi) {
           mesgul = true;
           setTimeout(coz, sure(900));
         }
       };
-      // halka: salıncak sağ uca yakınken parlar (5-6)
+      // 5-6: itme zamanı gelince (sağ uca yakınken) salıncağın hattı pembe parlar ve salıncak büyür
       const kapat = tik(() => {
         const acikMi = ayar.hopPencere && itisPenceresi(BUYUK.s, 0.4) && BUYUK.s.genlik > 0.05;
-        BUYUK.halka.classList.toggle('acik', ayar.hopPencere && (acikMi || BUYUK.s.genlik <= 0.05));
+        if (ayar.hopPencere) sahne.el.dataset.slSimdi = acikMi || BUYUK.s.genlik <= 0.05 ? '1' : '0';
         sahne.el.dataset.slPencere = !ayar.hopPencere || itisPenceresi(BUYUK.s, 0.4) ? '1' : '0';
       });
       // mikrofon: herhangi bir ses ("Hop!"): sessizlikten sonra başlayan ses bir itiş
@@ -1111,6 +1073,7 @@ export async function salincakKimin(kok: HTMLElement, ui: BolumArayuz): Promise<
         }
       });
       const bas = (e: PointerEvent) => {
+        if (!e.isPrimary || e.button !== 0) return;
         e.stopPropagation();
         dene();
       };
@@ -1119,7 +1082,7 @@ export async function salincakKimin(kok: HTMLElement, ui: BolumArayuz): Promise<
         kapat();
         kulak.dinle(null);
         bitir(ip);
-        BUYUK.halka.classList.remove('acik');
+        delete sahne.el.dataset.slSimdi;
         delete sahne.el.dataset.slPencere;
         BUYUK.alan.removeEventListener('pointerdown', bas);
         ui.ipucu(null);
@@ -1139,7 +1102,7 @@ export async function salincakKimin(kok: HTMLElement, ui: BolumArayuz): Promise<
       canYakin = new Cocuk('can');
       canYakin.otur(true);
       canYakin.uzgun(1);
-      yakinEl = h('div.sl-yakin', { 'data-el': 'can-yakin', style: `background-image:url("${park('arka-uzak')}")` }, h('div.sl-yakin-bank', { html: bankSvg() }), canYakin.el);
+      yakinEl = h('div.sl-yakin', { 'data-el': 'can-yakin', style: `background-image:url("${park('arka-uzak')}")` }, h('div.sl-yakin-bank', {}, esya('bank')), canYakin.el);
       canYakin.el.classList.add('sl-yakin-can');
       sahne.el.append(yakinEl);
       yakinEl.style.top = `${GUVEN.ust + 4}px`;
@@ -1186,14 +1149,20 @@ export async function salincakKimin(kok: HTMLElement, ui: BolumArayuz): Promise<
     yakinAc(true);
     await cekSalincakVeBank(1000);
     await mSoyle(ayar.sayi === 5 ? M.say_5 : M.say_10);
-    const rozet = h('div.sl-rozet.ekran', { 'data-el': 'sayi' }, h('span.sl-rozet-yildiz', { html: YILDIZ_SVG }), h('b', {}, ''));
+    const rozet = h('div.sl-rozet', { 'data-el': 'sayi' }, h('img.sl-rozet-yildiz', { src: park('yildiz-dolu'), alt: '' }), h('b', {}, '0'));
+    // Beşlik çerçeve: küçükler tek sıra, büyükler iki sıra ile onluğu tamamlar.
+    const taneler = Array.from({length:ayar.sayi}, () => h('i', {}, h('img', { src: park('yildiz-bos'), alt: '' }), h('img.dolu', { src: park('yildiz-dolu'), alt: '' })));
+    const cetvel = h('div.sl-beslik', {role:'progressbar','aria-label':'Sallanışlar','aria-valuemin':0,'aria-valuemax':ayar.sayi,'aria-valuenow':0}, ...taneler);
+    taneler[0].classList.add('sirada');
+    rozet.append(cetvel);
     rozetKoy(rozet);
     await sesliGorev(() => saymaGorevi(rozet));
     pompa();
-    // son sayıda Can ayağa fırlar: "Sıra bende!"
+    // son sayıda Zıpzıp ayağa fırlar: "Sıra bende!"
     canHep((c) => {
       c.uzgun(0);
-      c.sevin(1400);
+      c.otur(false);
+      c.sevin(1800);
     });
     void CAN.zipla(20, 700);
     if (canYakin) void canYakin.zipla(20, 700);
@@ -1227,6 +1196,7 @@ export async function salincakKimin(kok: HTMLElement, ui: BolumArayuz): Promise<
       let yanlis = 0;
       const ip = ipucu(kutu(BUYUK.alan));
       const yazi = rozet.querySelector('b')!;
+      const cetvel = rozet.querySelector<HTMLElement>('.sl-beslik')!;
       const alkis = () => {
         if (sayac.sayi >= hedef) return;
         let sayildi = sayac.alkis();
@@ -1247,12 +1217,16 @@ export async function salincakKimin(kok: HTMLElement, ui: BolumArayuz): Promise<
         ip.ilerle();
         const n = sayac.sayi;
         yazi.textContent = String(n);
+        cetvel.setAttribute('aria-valuenow', String(n));
+        cetvel.children[n - 1].className = 'sayildi';
+        cetvel.children[n]?.classList.add('sirada');
         rozet.classList.remove('pat');
         void rozet.offsetWidth;
         rozet.classList.add('pat');
         S.nota(60 + [0, 2, 4, 5, 7, 9, 11, 12, 14, 16][n - 1]);
         ui.yazi(sayiSoyle(n));
-        void konus(sayiSoyle(n), { ton: 1.12 });
+        MN.konus(true);
+        void konus(sayiSoyle(n), MACERA_SESI.mino).finally(() => MN.konus(false));
         canHep((c) => {
           c.say();
           c.uzgun(canYuzu(n, hedef));
@@ -1269,6 +1243,7 @@ export async function salincakKimin(kok: HTMLElement, ui: BolumArayuz): Promise<
       kulak.dinle((o) => a.kare(o));
       const kapatA = tik(() => a.tik());
       const bas = (e: PointerEvent) => {
+        if (!e.isPrimary || e.button !== 0) return;
         e.stopPropagation();
         S.sak();
         alkis();
@@ -1298,7 +1273,6 @@ export async function salincakKimin(kok: HTMLElement, ui: BolumArayuz): Promise<
     void CAN.git(X(CAN_BANK.x), Y(ZEMIN), 300, false).then(() => CAN.git(X(canBekle.x), Y(canBekle.y), 1400));
     S.hop(0.7);
     // oturaktan kalkmaz: oturuşu bozulmadan kollar havaya, minik bir hop (salıncakla birlikte sallanır)
-    kn.yukSol = kn.yukSag = 150;
     KN.kinoOynat('coskulu', 900);
     await KN.gov.animate([{ scale: '1 1' }, { scale: '1.08 0.9', offset: 0.3 }, { scale: '0.96 1.05', offset: 0.65 }, { scale: '1 1' }], { duration: sure(480), easing: 'ease-out' }).finished.catch(() => undefined);
     BUYUK.s.genlikYap(0.34);
@@ -1307,25 +1281,16 @@ export async function salincakKimin(kok: HTMLElement, ui: BolumArayuz): Promise<
     CAN.uzgun(0.9);
     await bekle(400);
     // "inmem!": başını iki yana sallar
-    void KN.kar?.oynat('hayir', 900);
+    KN.tepki('hayir', 0.9);
     await mSoyle(M.inmiyor);
     await sesliGorev(() => susGorevi());
-    // salıncak durdu; Kino'nun kulakları bir süre daha kendi kendine sallanır
+    // salıncak durdu: Kino bir an bakakalır, sonra iner, bekleme çizgisinin arkasına geçer; Can biner
     BUYUK.s.durdur();
-    kn.kulakSal = 16;
-    const kulakDur = tik((dt) => {
-      kn.kulakSal = Math.max(0, kn.kulakSal - dt * 5);
-    });
-    await bekle(1800);
-    kulakDur();
-    kn.kulakSal = 0;
-    // Kino kollarını indirir, iner, bekleme çizgisinin arkasına geçer; Can biner
-    kn.yukSol = kn.yukSag = 0;
-    await bekle(250);
+    KN.ifade('sasir', 900);
+    await bekle(1500);
     await in_(KN, BEKLE.x, BEKLE.y, 13);
     KN.katman = 13;
     KN.kinoIfade('uzgun');
-    kn.kulak = -6;
     await bin(CAN, BUYUK, CAN.kalcaOran * CAN_W - 0.3);
     CAN.uzgun(0);
     CAN.ifade('mutlu', 1500);
@@ -1334,7 +1299,6 @@ export async function salincakKimin(kok: HTMLElement, ui: BolumArayuz): Promise<
     await kSoyle(KN_.zor);
     await mSoyle(M.bekleyen);
     KN.kinoIfade(null);
-    kn.kulak = 0;
     ui.ilerleme(3, 7);
   }
 
@@ -1358,7 +1322,7 @@ export async function salincakKimin(kok: HTMLElement, ui: BolumArayuz): Promise<
         BUYUK.s.it(SES_ITISI);
         S.hop(0.6);
         KN.kinoOynat('coskulu', 700);
-        void MN.mino?.ifade('kararsiz', 1400);
+        MN.ifade('kararsiz', 1400);
         if (performance.now() - sonSevinc > 5000) {
           sonSevinc = performance.now();
           void kSoyle(KN_.yasasin).catch(() => undefined);
@@ -1432,38 +1396,33 @@ export async function salincakKimin(kok: HTMLElement, ui: BolumArayuz): Promise<
     const kamKay = () => (dar ? cekB(KAYDIRAK_SOL + 2, KUM_YER.x + 22, ZEMIN - 10, KAYDIRAK_Y + 62, 2.2, 1000) : cekB(KAYDIRAK_SOL - 30, KUM_YER.x + 28, ZEMIN - 12, KAYDIRAK_Y + 68, 2, 1000));
     void kamKay();
     await kinoKos(alt.u - 4, ZEMIN - 1, sira ? 900 : 1500);
-    // merdiven: yan görünüşle basamak basamak tırmanır
+    // merdiven: basamak basamak tırmanır
     KN.katman = 6;
-    kinoYan.yon = 1;
-    kinoBeden('yan');
-    kinoYan.yuru(2.2);
     const ust = merdivenB(1);
     await KN.git(X(ust.u - 3), Y(ust.v - 2), sira ? 900 : 1300, 0, 'linear');
-    kinoYan.dur();
-    // tepede oturur (önden), kollar havada
+    // tepede oturur (önden-sağa oturma pozu), kollar havada
     const bas = kaymaB(0);
-    await KN.git(X(bas.u), Y(bas.v - KINO_OTURMA + 0.5), 360, 6);
+    await KN.git(X(bas.u), Y(bas.v - KINO_KAYDIRAK_OTURMA), 360, 6);
     kinoBeden('on');
-    kn.otur = true;
-    kn.yukSol = kn.yukSag = 150;
+    KN.takim('kaydirak');
     KN.katman = 7;
     KN.kinoIfade('heyecan');
     await bekle(300);
     await sesliGorev(() => kaymaGorevi());
     // uçup kuma gömülür
     const son = kaymaB(1);
-    kn.yukSol = kn.yukSag = 160;
     S.vizz(0.3);
     await KN.git(X(KUM_YER.x), Y(KUM_YER.y + 6), 460, 10, 'linear');
     // kuma dalar: basılıp aşağı batar (birden kaybolmaz), yığın aynı anda kabarır
     S.puf();
     const dal = KN.gov.animate([{ translate: '0 0', scale: '1 1', opacity: 1 }, { translate: '0 45%', scale: '1.15 0.5', opacity: 0 }], { duration: sure(200), easing: 'ease-in', fill: 'forwards' });
-    const yigin = koy(h('div.sl-yigin', { 'data-el': 'yigin', html: kumYiginSvg() }), KUM_YER.x, KUM_YER.y + 5.5, 26, 8);
+    const yigin = koy(h('div.sl-yigin', { 'data-el': 'yigin' }, ...yiginResimleri), KUM_YER.x, KUM_YER.y + 5.5, 26, 8);
     kumSac(KUM_YER.x, KUM_YER.y + 10, 14);
     void balonGoster(balonKatman, yigin.getBoundingClientRect(), B.puf, 900, 0.2);
     void son;
     await dal.finished.catch(() => undefined);
     KN.el.classList.add('sl-gizli');
+    KN.takim(null);
     dal.cancel();
     await bekle(1300);
     // kumdan fırlar, silkelenir: kum Mino'ya sıçrar
@@ -1472,8 +1431,6 @@ export async function salincakKimin(kok: HTMLElement, ui: BolumArayuz): Promise<
     KN.el.classList.remove('sl-gizli');
     // kumdan fırlarken büyüyerek çıkar (birden belirmez)
     KN.gov.animate([{ translate: '0 45%', scale: '1.1 0.5', opacity: 0 }, { translate: '0 -6%', scale: '0.92 1.1', opacity: 1, offset: 0.6 }, { translate: '0 0', scale: '1 1', opacity: 1 }], { duration: sure(320), easing: 'ease-out' });
-    kn.otur = false;
-    kn.yukSol = kn.yukSag = 0;
     KN.katman = 12;
     KN.kinoIfade(null);
     await KN.git(X(KUM_YER.x - 12), Y(ZEMIN - 6), 520, 14);
@@ -1505,7 +1462,7 @@ export async function salincakKimin(kok: HTMLElement, ui: BolumArayuz): Promise<
       const yerlestir = () => {
         const p = kaymaB(ilerleme);
         KN.el.style.setProperty('--x', String(X(p.u)));
-        KN.el.style.setProperty('--y', String(Y(p.v - KINO_OTURMA + 0.5)));
+        KN.el.style.setProperty('--y', String(Y(p.v - KINO_KAYDIRAK_OTURMA)));
         KN.gov.style.rotate = `${(p.aci * 0.35).toFixed(1)}deg`;
       };
       kulak.dinle((o) => {
@@ -1598,7 +1555,7 @@ export async function salincakKimin(kok: HTMLElement, ui: BolumArayuz): Promise<
     const x = r.left + (X(u) / 100) * r.width - sr.left;
     const y = r.top + (1 - Y(v) / 100) * r.height - sr.top;
     for (let i = 0; i < adet; i++) {
-      const t = h('i.sl-kum-tane', { style: `left:${x}px;top:${y}px` });
+      const t = h('img.sl-kum-tane', { src: park('kum-yigin'), alt: '', style: `left:${x}px;top:${y}px` });
       sahne.on.append(t);
       const a = (yon ? (yon < 0 ? Math.PI : 0) : -Math.PI / 2) + (Math.random() - 0.5) * (yon ? 1.4 : 2.4);
       const g = (40 + Math.random() * 70) * kamZ;
@@ -1627,7 +1584,7 @@ export async function salincakKimin(kok: HTMLElement, ui: BolumArayuz): Promise<
       return CAN.git(X(CAN_BANK.x), Y(BANK_OTURAK - CAN.kalcaOran * CAN_W + 0.4), 300, false);
     }).then(() => (CAN.katman = 8));
     // Kino bekleme çizgisinin arkasında
-    void kinoKos(BEKLE.x + 34, BEKLE.y, 1400).then(() => (KN.katman = 13));
+    arkada(kinoKos(BEKLE.x + 34, BEKLE.y, 1400).then(() => (KN.katman = 13)));
     await MN.git(X(ASKI.buyuk - 8), Y(ZEMIN - 1), 1500, 0, undefined, true);
     MN.katman = 2;
     await bin(MN, BUYUK, MINO_OTURMA);
@@ -1683,12 +1640,10 @@ export async function salincakKimin(kok: HTMLElement, ui: BolumArayuz): Promise<
         S.hop(1);
         S.pof();
         MN.pofuduk(1);
-        MN.mino!.ifade('saskin', 1600);
         await fularUcur().catch(() => undefined);
         await mSoyle(M.yumusak).catch(() => undefined);
-        // salıncak durulur, tüyler iner, fular döner
+        // salıncak durulur, fular döner; boynuna konunca tüyleri de iner
         await frenle(sk, 1200, 5).catch(() => undefined);
-        MN.pofuduk(0);
         await fularGeri().catch(() => undefined);
         mesgul = false;
       };
@@ -1736,8 +1691,8 @@ export async function salincakKimin(kok: HTMLElement, ui: BolumArayuz): Promise<
     MN.fular(false);
     S.firr();
     const sr = sahne.el.getBoundingClientRect();
-    const w = MN.kap.getBoundingClientRect().width * 0.42;
-    fularEl = h('div.sl-fular', { html: fularSvg('kirmizi'), style: `left:${fx - sr.left}px;top:${fy - sr.top}px;width:${w}px` });
+    const w = MN.kap.getBoundingClientRect().width * 0.46;
+    fularEl = h('img.sl-fular', { src: kare('fular-mino'), alt: '', style: `left:${fx - sr.left}px;top:${fy - sr.top}px;width:${w}px` });
     sahne.el.append(fularEl);
     const k = KN.kap.getBoundingClientRect();
     const hx = k.left + k.width * 0.5 - sr.left;
@@ -1757,14 +1712,16 @@ export async function salincakKimin(kok: HTMLElement, ui: BolumArayuz): Promise<
     fularEl.remove();
     fularEl = null;
     // Kino'nun kafasında (kafa katmanında: kafayla döner)
-    KN.ekle('kafa', 'sl-kino-fular', `<g transform="translate(700 70) rotate(-8 200 150) scale(3)">${fularSvg('kirmizi').replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '')}</g>`);
+    const basta = KN.ekle('sl-kino-fular', park('fular-basta'), { x: 962, y: 262, w: 672, h: 341 });
+    basta.animate([{ translate: '0 -90px', scale: '0.9' }, { translate: '0 12px', scale: '1.05', offset: 0.6 }, { translate: '0 0', scale: '1' }], { duration: sure(260), easing: 'ease-out' });
     S.pat();
+    // başındaki kırmızı şeye bakakalır, sonra poz verir
+    KN.kinoOynat('kulakDik', 700);
+    await bekle(700);
     KN.kinoOynat('sevin', 1200);
     KN.kinoIfade('heyecan', 1600);
     void balon(KN, B.ben_mino, 1600);
-    MN.gozSik(true);
     await bekle(1500);
-    MN.gozSik(false);
   }
   /** Fular Kino'nun kafasından süzülüp Mino'nun boynuna döner (birden kaybolup belirmez); Kino biraz bozulur */
   async function fularGeri() {
@@ -1774,8 +1731,8 @@ export async function salincakKimin(kok: HTMLElement, ui: BolumArayuz): Promise<
     const [mx, my] = MN.fularEkran();
     const x0 = k.left + k.width * 0.5 - sr.left;
     const y0 = k.top + k.height * 0.08 - sr.top;
-    const w = MN.kap.getBoundingClientRect().width * 0.42;
-    const el = h('div.sl-fular', { html: fularSvg('kirmizi'), style: `left:${x0}px;top:${y0}px;width:${w}px` });
+    const w = MN.kap.getBoundingClientRect().width * 0.46;
+    const el = h('img.sl-fular', { src: kare('fular-mino'), alt: '', style: `left:${x0}px;top:${y0}px;width:${w}px` });
     sahne.el.append(el);
     eski.forEach((e) => e.remove());
     S.firr();
@@ -1794,6 +1751,7 @@ export async function salincakKimin(kok: HTMLElement, ui: BolumArayuz): Promise<
       )
       .finished.catch(() => undefined);
     MN.fular(true);
+    MN.pofuduk(0);
     void el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: sure(120), fill: 'forwards' }).finished.then(() => el.remove(), () => el.remove());
     MN.tepki('duzelt');
   }
@@ -1823,16 +1781,15 @@ export async function salincakKimin(kok: HTMLElement, ui: BolumArayuz): Promise<
       );
     }
     ANNE.katman = 10;
-    const anneYol = ANNE.git(X(ASKI.bebek + 20), Y(ZEMIN - 1), 2600);
+    const anneYol = ANNE.git(X(ASKI.bebek + 25), Y(ZEMIN - 1), 2600);
     // bu arada Kino bebek oturağına kendisi girer, sıkışır
     // (dikeyde bebek salıncağı ve sağ A ayağı: anne ayağın önünde, ayak kesik kalmasın; telefonda büyük oturak tam dışarıda, tablette tam içeride)
-    void (dar ? cekB(-10.5, 85.5, ZEMIN - 12, BAR_Y + 4, 2.4, 1000) : dikey ? cekB(-40, 86, ZEMIN - 12, BAR_Y + 4, 2.4, 1000) : cekB(ASKI.buyuk - 10, ASKI.bebek + 36, ZEMIN - 12, BAR_Y + 4, 2.4, 1000));
+    arkada((dar ? cekB(-10.5, 85.5, ZEMIN - 12, BAR_Y + 4, 2.4, 1000) : dikey ? cekB(-40, 86, ZEMIN - 12, BAR_Y + 4, 2.4, 1000) : cekB(ASKI.buyuk - 10, ASKI.bebek + 36, ZEMIN - 12, BAR_Y + 4, 2.4, 1000)));
     await kinoKos(ASKI.bebek - 12, ZEMIN - 2, 1100);
     KN.katman = 2;
     KN.el.classList.add('sl-sikisik');
     await bin(KN, BEBEK, 5.2);
-    kn.otur = true;
-    kn.yukSol = kn.yukSag = 0;
+    KN.ifade('sasir');
     BEBEK.s.genlikYap(0.05);
     void KN.titre(600);
     void balon(KN, B.yardim, 1500);
@@ -1873,10 +1830,10 @@ export async function salincakKimin(kok: HTMLElement, ui: BolumArayuz): Promise<
     await bekle(400);
     await mSoyle(M.ege);
     await sesliGorev(() => fisiltiGorevi());
-    EGE.ifade('kahkaha', 1800);
-    EGE.oynat('kahkaha', 1400);
+    EGE.ifade('kahkaha', 2400);
+    EGE.oynat('kahkaha', 1600);
     egeKikir(0.9);
-    void ANNE.sevin();
+    void ANNE.sevin(2600);
     void balon(ANNE, B.cok_guzel, 1300);
     await bekle(1500);
     ui.ilerleme(6, 7);
@@ -1978,10 +1935,10 @@ export async function salincakKimin(kok: HTMLElement, ui: BolumArayuz): Promise<
         }
         yanlis++;
         ip.yanlis();
-        void ANNE.yavasIsaret();
-        void ANNE.balon(B.sss, 1300);
-        EGE.ifade('saskin', 1300);
-        void balon(egeKap, B.ooo, 1000);
+        void ANNE.yavasIsaret(1800);
+        void ANNE.balon(B.sss, 1500);
+        EGE.ifade('saskin', 1800);
+        void balon(egeKap, B.ooo, 1200);
         await bekle(1100).catch(() => undefined);
         mesgul = false;
       };
@@ -2020,7 +1977,7 @@ export async function salincakKimin(kok: HTMLElement, ui: BolumArayuz): Promise<
     otur(CAN, false);
     CAN.katman = 12;
     await CAN.git(X(CAN_BANK.x), Y(ZEMIN), 300, false);
-    void cekB(ASKI.buyuk - 46, ASKI.bebek + 14, ZEMIN - 12, BAR_Y + 4, 2.2, 1000);
+    arkada(cekB(ASKI.buyuk - 46, ASKI.bebek + 14, ZEMIN - 12, BAR_Y + 4, 2.2, 1000));
     await CAN.git(X(-90), Y(ZEMIN - 4), 1500);
     CAN.selam(1200);
     void balon(CAN, B.bekledin, 2600);
@@ -2033,12 +1990,15 @@ export async function salincakKimin(kok: HTMLElement, ui: BolumArayuz): Promise<
     await cekB(ASKI.buyuk - 40, ASKI.bebek + 26, ZEMIN - 12, BAR_Y + 6, 2.2, 900);
     await mSoyle(M.iki);
     await sesliGorev(() => tekerleme());
-    // final: herkes el sallar, Ada zıplar, anne gülümser
+    // final: iki salıncak yan yana tatlıca sallanır (çarpışmaz); herkes sevinir, anne alkışlar, Lokum kıkırdar
+    BUYUK.s.genlikYap(Math.min(BUYUK.s.genlik, 0.14));
+    BEBEK.s.genlikYap(Math.min(BEBEK.s.genlik, 0.1));
     await (dar ? cekB(-100, ASKI.bebek + 22, ZEMIN - 14, BAR_Y + 10, 1.8, 1200) : cekB(-165, ASKI.bebek + 34, ZEMIN - 12, BAR_Y + 14, 1.4, 1200));
-    canHep((c) => c.sevin(1400));
-    ADA.sevin(1600);
+    canHep((c) => c.sevin(0));
+    ADA.sevin(0);
     void ADA.zipla(22, 700).then(() => ADA.zipla(18, 600));
-    void ANNE.sevin();
+    void ANNE.sevin(0);
+    EGE.ifade('kahkaha', 0);
     MN.tepki('zipla');
     KN.kinoOynat('sevin', 1200);
     konfeti(BUYUK.binek, 50);
@@ -2049,7 +2009,7 @@ export async function salincakKimin(kok: HTMLElement, ui: BolumArayuz): Promise<
     odulKarti();
     await bekle(2600);
     // bitiş düğmeleri altta çıkar: sahne yukarı kalksın, yüzler açık kalsın
-    void (dar ? cekB(-100, ASKI.bebek + 22, ZEMIN - 60, BAR_Y + 6, 1.8, 900) : cekB(-165, ASKI.bebek + 34, ZEMIN - 42, BAR_Y + 10, 1.4, 900));
+    arkada((dar ? cekB(-100, ASKI.bebek + 22, ZEMIN - 60, BAR_Y + 6, 1.8, 900) : cekB(-165, ASKI.bebek + 34, ZEMIN - 42, BAR_Y + 10, 1.4, 900)));
   }
 
   /**
@@ -2110,20 +2070,35 @@ export async function salincakKimin(kok: HTMLElement, ui: BolumArayuz): Promise<
       for (let deneme = 0; ; deneme++) {
         durumYaz('dinle', ti);
         ui.yazi(SL.sarki[ti] ?? '');
-        await gorev<void>((coz) => {
-          const zaman = t.vuruslar.map((ms) => setTimeout(() => ikisiniIt(0.05), sure(ms - t.basMs)));
-          if (calar && !TEST_MODU) void calar.cal('sozlu', t.basMs, t.bitMs).then(() => coz());
-          else {
-            kulak.sustur(t.bitMs - t.basMs + 350);
-            t.vuruslar.forEach((ms, i) => zaman.push(setTimeout(() => S.nota(67 + i * 5), sure(ms - t.basMs))));
-            zaman.push(setTimeout(coz, sure(t.bitMs - t.basMs)));
-          }
-          return () => {
-            zaman.forEach(clearTimeout);
-            calar?.durdur();
-          };
-        });
-        const zamanlar = await alkisBekle(t.vuruslar.length, ti);
+        // Kaydın vurgu anlarını iki salıncağa paylaştır. Çocuğun cevabında
+        // aynı boncuklar dolar, ilk vuruş gerçek kayıt aralığını başlatır.
+        const iz = isikIzi(t.vuruslar.length, dilde('Tekerlemenin vuruşları', 'Beats in the rhyme'));
+        iz.el.classList.add('sl-ritim');
+        iz.el.style.setProperty('--ara', t.ara+'ms');
+        sahne.el.append(iz.el);
+        let zamanlar: number[];
+        try {
+          await gorev<void>((coz) => {
+            const zaman = t.vuruslar.map((ms, i) => setTimeout(() => {
+              ikisiniIt(0.05);
+              iz.goster(i, i === 0 ? BUYUK.alan : BEBEK.alan);
+            }, sure(ms - t.basMs)));
+            if (calar && !TEST_MODU) void calar.cal('sozlu', t.basMs, t.bitMs).then(() => coz());
+            else {
+              kulak.sustur(t.bitMs - t.basMs + 350);
+              t.vuruslar.forEach((ms, i) => zaman.push(setTimeout(() => S.nota(67 + i * 5), sure(ms - t.basMs))));
+              zaman.push(setTimeout(coz, sure(t.bitMs - t.basMs)));
+            }
+            return () => {
+              zaman.forEach(clearTimeout);
+              calar?.durdur();
+            };
+          });
+          iz.el.classList.add('sende');
+          zamanlar = await alkisBekle(t.vuruslar.length, ti, iz.yanit);
+        } finally {
+          iz.el.remove();
+        }
         const sonuc = yankiSonuc(zamanlar, t.vuruslar.length, t.ara, !kucukMu(yas) && !TEST_MODU);
         if (sonuc === 'dogru' || kabulMu(deneme)) break;
         KN.kinoOynat('bak', 900, 1);
@@ -2155,14 +2130,15 @@ export async function salincakKimin(kok: HTMLElement, ui: BolumArayuz): Promise<
   }
 
   /** Alkış (mikrofon) ya da salıncaklara dokunma: seri bitince (1.4 sn sessizlik) alkış zamanları (ms) döner */
-  function alkisBekle(n: number, tur: number): Promise<number[]> {
+  function alkisBekle(n: number, tur: number, yanit: (adet: number) => void): Promise<number[]> {
     durumYaz('alkis', `${n}/${tur}`);
     ui.ipucu(mik() ? I.alkis : I.alkis_dokun);
     return gorev<number[]>((coz) => {
-      if (!TEST_MODU) setTimeout(() => coz(Array.from({ length: n }, (_, i) => i * 600)), 25000); // takılırsa kendiliğinden geçer
+      const emniyet = TEST_MODU ? undefined : setTimeout(() => coz(Array.from({ length: n }, (_, i) => i * 600)), 25000);
       const a = new Alkis(kulak.ayar);
       const ip = ipucu(kutu(BUYUK.alan));
-      a.onAlkis = () => {
+      a.onAlkis = (adet) => {
+        yanit(adet);
         ip.ilerle();
         BUYUK.s.it(0.1);
         BEBEK.s.it(0.06);
@@ -2173,15 +2149,26 @@ export async function salincakKimin(kok: HTMLElement, ui: BolumArayuz): Promise<
       };
       a.onSeri = (z) => coz(z.map((s) => s * 1000));
       const bas = (e: PointerEvent) => {
+        if (!e.isPrimary || e.button !== 0) return;
         e.stopPropagation();
         S.sak();
         a.dokun();
       };
       for (const el of [BUYUK.alan, BEBEK.alan]) el.addEventListener('pointerdown', bas);
       kulak.dinle((o) => a.kare(o));
-      const kapat = tik(() => a.tik());
+      // İki salıncak sırayla beyaz+pembe parlasın (aynı anda ikisi değil, göz gezsin)
+      let parlaSure = 0;
+      sahne.el.dataset.slParla = 'buyuk';
+      const kapat = tik((dt) => {
+        a.tik();
+        parlaSure += dt;
+        const hedef = Math.floor(parlaSure / 1.2) % 2 === 0 ? 'buyuk' : 'bebek';
+        if (sahne.el.dataset.slParla !== hedef) sahne.el.dataset.slParla = hedef;
+      });
       return () => {
+        clearTimeout(emniyet);
         kapat();
+        delete sahne.el.dataset.slParla;
         kulak.dinle(null);
         bitir(ip);
         for (const el of [BUYUK.alan, BEBEK.alan]) el.removeEventListener('pointerdown', bas);
@@ -2192,56 +2179,30 @@ export async function salincakKimin(kok: HTMLElement, ui: BolumArayuz): Promise<
   }
 
   /**
-   * Kino'nun oturuş çizimi (iskeletin oturma gövdesi ve kuyruğu açık): kart için tek seferlik resim adresi. (Bölüm
-   * akışı bu satırlardan önce çalıştığı için işlev bildirimi ve modül düzeyinde önbellek; let/const TDZ'ye düşer.)
-   */
-  function kinoOturan(kaynak: string): Promise<string> {
-    return (KINO_OTURAN.url ??= fetch(kaynak)
-      .then((r) => r.text())
-      .then((svg) => {
-        const ac = (id: string, gorunur: boolean) => {
-          const re = new RegExp(`<g id="${id}"( display="none")?`);
-          return (s: string) => s.replace(re, `<g id="${id}"${gorunur ? '' : ' display="none"'}`);
-        };
-        const s = [ac('govde', false), ac('kuyruk', false), ac('govde-oturma', true), ac('kuyruk-oturma', true)].reduce((t, f) => f(t), svg);
-        return URL.createObjectURL(new Blob([s], { type: 'image/svg+xml' }));
-      })
-      .catch(() => kaynak));
-  }
-
-  /**
-   * Ödül kartının resmi: sahnedeki salıncağın küçüğü, aynı çizimlerle (çerçeve, zincirler, ahşap oturak, bebek
-   * oturağı). Kino ahşap oturakta oturur, Ege bebek oturağının içinde; yerleri oyundaki binişle aynı ölçüden (b).
+   * Ödül kartının resmi: sahnedeki salıncağın küçüğü, güncel 2D Kino ve Lokum ile.
    */
   function kartSahnesi(): HTMLElement[] {
-    const kino = ISKELET['../../assets/karakter-iskelet/kino.svg'] ?? '';
-    const ege = ISKELET['../../assets/karakter-iskelet/ege.svg'] ?? '';
-    // çerçeve SVG'si resmin %96'sı genişlikte, altı %2 yukarıda; viewBox eni (2·dış ayak + 6) b, zemin 1.5 b yukarıda
+    const kino = park('kino-sallan');
+    const ege = park('lokum-kikir') || park('lokum-otur');
     const kutuEn = 2 * CERCEVE.disAyak + 6;
     const hx = 96 / kutuEn;
     const vy = hx * 1.6;
     const zemin = 2 + 1.5 * vy;
     const kutu = (u: number, alt: number, w: number, ek = '') => `left:${(50 + (u - w / 2) * hx).toFixed(2)}%;bottom:${(zemin + alt * vy).toFixed(2)}%;width:${(w * hx).toFixed(2)}%;${ek}`;
     const parcalar: HTMLElement[] = [];
-    const zincir = (u: number, L: number) => h('div.sl-odul-parca', { style: kutu(u, CERCEVE.bar - L, 2, `height:${(L * vy).toFixed(2)}%`), html: zincirSvg(L) });
-    // büyük salıncak: zincirler, oturak, oturan Kino (oyundaki gibi oturağın önünde)
+    const zincir = (u: number, L: number) => h('div.sl-odul-parca', { style: kutu(u, CERCEVE.bar - L, 2, `height:${(L * vy).toFixed(2)}%`) }, esya('zincir'));
     const ucB = CERCEVE.bar - ZINCIR.buyuk;
     for (const s of [-1, 1]) parcalar.push(zincir(ASKI.buyuk + (s * OTURAK.zincirAra) / 2, ZINCIR.buyuk));
     const oturakH = (OTURAK.w * (OTURAK.h * 10 + 8)) / (OTURAK.w * 10);
-    parcalar.push(h('div.sl-odul-parca', { style: kutu(ASKI.buyuk, ucB + 1.2 - oturakH, OTURAK.w), html: oturakSvg() }));
-    if (kino) {
-      const img = h('img.sl-odul-parca', { alt: '', style: kutu(ASKI.buyuk, ucB - 0.7 - KINO_OTURMA, KISI_W) }) as HTMLImageElement;
-      void kinoOturan(kino).then((u) => (img.src = u));
-      parcalar.push(img);
-    }
-    // bebek oturağı: zincirler, arka, Ege, ön (bacak delikli)
+    parcalar.push(h('div.sl-odul-parca', { style: kutu(ASKI.buyuk, ucB + 1.2 - oturakH, OTURAK.w) }, esya('oturak')));
+    if (kino) parcalar.push(h('img.sl-odul-parca', { src: kino, alt: '', style: kutu(ASKI.buyuk, ucB - 0.7 - KINO_OTURMA, KISI_W) }));
     const ucE = CERCEVE.bar - ZINCIR_BEBEK;
     for (const s of [-1, 1]) parcalar.push(zincir(ASKI.bebek + (s * KOVA.zincirAra * EGE_K) / 2, ZINCIR_BEBEK));
     const kovaW = KOVA.w * EGE_K;
     const kovaAlt = ucE + 5.4 * EGE_K - kovaW * (140 / 160);
-    parcalar.push(h('div.sl-odul-parca', { style: kutu(ASKI.bebek, kovaAlt, kovaW), html: kovaArkaSvg() }));
+    parcalar.push(h('div.sl-odul-parca', { style: kutu(ASKI.bebek, kovaAlt, kovaW) }, esya('kova-arka')));
     if (ege) parcalar.push(h('img.sl-odul-parca', { src: ege, alt: '', style: kutu(ASKI.bebek, ucE - (2.8 + 1.7) * EGE_K, EGE_W) }));
-    parcalar.push(h('div.sl-odul-parca', { style: kutu(ASKI.bebek, kovaAlt, kovaW), html: kovaOnSvg() }));
+    parcalar.push(h('div.sl-odul-parca', { style: kutu(ASKI.bebek, kovaAlt, kovaW) }, esya('kova-on')));
     return parcalar;
   }
 
@@ -2249,7 +2210,7 @@ export async function salincakKimin(kok: HTMLElement, ui: BolumArayuz): Promise<
     const kart = h(
       'div.sl-odul',
       { 'data-el': 'odul' },
-      h('div.sl-odul-resim', { style: `background-image:url("${park('arka-uzak')}")` }, h('div.sl-odul-salincak', { html: kartSalincak() }), ...kartSahnesi()),
+      h('div.sl-odul-resim', { style: `background-image:url("${park('arka-uzak')}")` }, h('div.sl-odul-salincak', {}, esya('cerceve')), ...kartSahnesi()),
       h('b', {}, SL.kart),
     );
     sahne.el.append(kart);
@@ -2260,13 +2221,9 @@ export async function salincakKimin(kok: HTMLElement, ui: BolumArayuz): Promise<
     konfetiPatlat(kok, kx, ky, 50);
     setTimeout(() => kart.classList.add('gidiyor'), sure(2400));
   }
-  function kartSalincak() {
-    return cerceveSvg();
-  }
 
   void bank;
   void kaydirakArka;
   void kaydirakOn;
   void kumOn;
-  void yatayTel;
 }

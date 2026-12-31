@@ -7,7 +7,9 @@
 //   9 el aynasını tut: Mino parlak dişlerini görür, poz verir.
 // Çizimler Astra'dan: Paket Doktor-Y2 (yeni); parça adları, ölçüleri ve kare dizileri ekip/senaryo/DOKTOR-Y2-PARCALAR.md ile
 // birebirdir. Saf veri ve hesap: DOM yok, birim testleri buradan sınar. Eski kısa hâl doktor/src/dis/ içinde (klinik onu açar).
+import type { AletSorusu } from '../vaka-kit/dusunme';
 import { HUB, type Kutu, type Nokta, type Yas } from '../vaka/veri';
+import { aralik, karistir, type Rast } from '../vaka-kit/cesit';
 
 const dizi = (ad: string, n: number): string[] => Array.from({ length: n }, (_, i) => `${ad}-${i}`);
 export const TATLAR = ['nane', 'portakal', 'muz'] as const;
@@ -31,7 +33,8 @@ export const DISLER = {
   macun: TATLAR.map(t => 'macun-' + t), macunSikik: TATLAR.map(t => `macun-${t}-sikik`),
   isikHalka: dizi('isik-halka', 2), disIsik: dizi('dis-isik', 2), nota: dizi('nota', 3),
   serit: TATLAR.map(t => dizi('serit-' + t, 3)), burunMacun: 'burun-macun',
-  kopuk: dizi('dis-kopuk', 4), baloncuk: dizi('baloncuk', 3), baloncukPat: dizi('baloncuk-pat', 2),
+  /** ağızdaki köpük: lavabonun kopurme-3 bulutu, kare tuvalde (dis-kopuk çizimleri küçülünce yırtık kâğıt gibi duruyordu, 23 Aralık) */
+  kopuk: ['kopuk-agiz'], baloncuk: dizi('baloncuk', 3), baloncukPat: dizi('baloncuk-pat', 2),
   bardakSu: dizi('bardak-su', 3), pufSu: dizi('puf-su', 3), ipPit: dizi('ip-pit', 2), disParilti: dizi('dis-parilti', 3),
   yansima: 'ayna-yansima', gulusKalp: dizi('gulus-kalp', 2), kurabiye: 'kurabiye', kurabiyeIsirik: 'kurabiye-isirik',
 } as const;
@@ -56,12 +59,12 @@ export const TUVAL: Readonly<Record<string, readonly [number, number]>> = {
 export const OPAK: readonly string[] = [DISLER.fon];
 export const KARE_MS = { kikir: 140, halka: 160, parla: 110, isik: 120, nota: 200, baloncuk: 150, pat: 90, su: 90, puf: 110, pit: 90, parilti: 110, kalp: 200 } as const;
 
-// ——— masa: Mino, Zıpzıp'ın yerinde durur (aynı tuval, aynı kutu); tuvalde baş merkezi (575, 300), ağız (575, 372)
+// ——— masa: Mino, Zıpzıp'ın yerinde durur (aynı tuval, aynı kutu); tuvalde baş merkezi (478, 310), burun (478, 345), ağız (478, 380): Astra'nın onaylı masa karelerinden ölçüldü (25 Kasım; brief'te 575 idi)
 export const MASA = {
   mino: HUB.zipzip,
-  agiz: { x: HUB.zipzip.sol + 575, y: HUB.zipzip.ust + 372 } as Nokta,
-  gogus: { x: HUB.zipzip.sol + 575, y: HUB.zipzip.ust + 560 } as Nokta,
-  yaklasma: { x: HUB.zipzip.sol + 575, y: HUB.zipzip.ust + 340, olcek: 2.3 },
+  agiz: { x: HUB.zipzip.sol + 478, y: HUB.zipzip.ust + 380 } as Nokta,
+  gogus: { x: HUB.zipzip.sol + 478, y: HUB.zipzip.ust + 560 } as Nokta,
+  yaklasma: { x: HUB.zipzip.sol + 478, y: HUB.zipzip.ust + 345, olcek: 2.3 },
 } as const;
 export const AGIZ_DUGMESI: readonly [number, number] = [330, 224];
 
@@ -94,11 +97,44 @@ export function disBul(p: Nokta, pay = 18): number {
 const elipste = (p: Nokta, e: { x: number; y: number; rx: number; ry: number }): boolean => ((p.x - e.x) / e.rx) ** 2 + ((p.y - e.y) / e.ry) ** 2 <= 1;
 export const gidiktaMi = (p: Nokta): boolean => elipste(p, AGIZ.gidik);
 export const yuzdeMi = (p: Nokta): boolean => elipste(p, AGIZ.yuz);
+/** Gülüş: el aynası yüzün yanında, yanağın dışında tutulur (yüzü kapatmasın; Mino gülüşünü yandan görür). İki yan: sol koltuk
+ *  başlığının önü ve sağda havlunun önü. Aynanın camının merkezi bu dairelerden birine girince sayılır. */
+export const AYNA_YANI: readonly Nokta[] = [{ x: 250, y: 470 }, { x: 1470, y: 470 }];
+export const AYNA_YANI_YARICAP = 240;
+export const aynaYanindaMi = (p: Nokta): boolean => AYNA_YANI.some(q => Math.hypot(p.x - q.x, p.y - q.y) <= AYNA_YANI_YARICAP);
+/** yüzün hangi yanı daha yakın (işaret oraya konur) */
+export const yakinAynaYani = (p: Nokta): Nokta => (Math.abs(p.x - AYNA_YANI[0].x) <= Math.abs(p.x - AYNA_YANI[1].x) ? AYNA_YANI[0] : AYNA_YANI[1]);
 /** Kurabiye kırıntıları: dişlerin üstünde ve aralarında yedi yer (yaşa göre ilk N'i). */
 export const KIRINTILAR: readonly (Nokta & { cesit: number })[] = [
   { x: 700, y: 650, cesit: 0 }, { x: 1010, y: 640, cesit: 1 }, { x: 860, y: 800, cesit: 2 }, { x: 780, y: 620, cesit: 1 },
   { x: 960, y: 810, cesit: 0 }, { x: 640, y: 790, cesit: 2 }, { x: 1080, y: 660, cesit: 0 },
 ];
+
+// ——————————————————————————— her oynayışta değişen ayrıntı (DOKTOR-PLAN madde 11; vaka-kit/cesit.ts)
+/** dişin kutusu (üst sıra 0…5, alt sıra 6…11): fırçanın sildiği alan */
+export function disKutusu(d: number): Kutu {
+  const s = d < SIRA_DISI ? AGIZ.ust : AGIZ.alt, g = s.g / SIRA_DISI;
+  return { sol: s.sol + g * (d % SIRA_DISI), ust: s.ust, g, y: s.y };
+}
+export const kirintiDisinda = (k: Nokta, d: number) => { const b = disKutusu(d); return k.x >= b.sol - 10 && k.x <= b.sol + b.g + 10 && k.y >= b.ust - 60 && k.y <= b.ust + b.y + 60; };
+export interface DisCesit {
+  /** kırıntıların yedi adaydan seçilen yerleri */ kirintiYerleri: number[];
+  /** her kırıntının çeşidi (dört çizim) */ kirintiCesit: number[];
+  /** baştan temiz gelen dişler (üstünde kırıntı olmayanlardan; fırçalanacak dişler o kadar azalır) */ temizDisler: number[];
+}
+export function disCesitSec(r: Rast, kirinti: number, temiz: number): DisCesit {
+  const kirintiYerleri = karistir(KIRINTILAR.map((_, i) => i), r).slice(0, kirinti);
+  const kirintiCesit = kirintiYerleri.map(() => Math.floor(r() * 4) % 4);
+  // 5+'ta da bir iki diş baştan parlak gelebilir (belirgin çeşit; fırçalanacak diş 12'den 10–11'e iner)
+  const enCok = Math.min(3, Math.max(2, DIS_SAYISI - temiz));
+  const adaylar = karistir(Array.from({ length: DIS_SAYISI }, (_, d) => d), r).filter(d => !kirintiYerleri.some(i => kirintiDisinda(KIRINTILAR[i], d)));
+  const temizDisler = enCok > 0 ? adaylar.slice(0, aralik(1, enCok, r)).sort((a, b) => a - b) : [];
+  return { kirintiYerleri, kirintiCesit, temizDisler };
+}
+/** test kipinde (tohumsuz) akış testlerinin beklediği sabit seçim: ilk kırıntılar, kendi çeşitleri, bütün dişler kirli */
+export const disCesitSabit = (kirinti: number): DisCesit => ({
+  kirintiYerleri: KIRINTILAR.slice(0, kirinti).map((_, i) => i), kirintiCesit: KIRINTILAR.slice(0, kirinti).map(k => k.cesit), temizDisler: [],
+});
 export const AYNA_YARICAPI = 110;
 /** Fırçanın durduğu havlu (fonda sağda) ve fırça oradayken kılların üst yüzü (macun buraya sürülür). */
 export const HAVLU = { firca: { x: 1730, y: 540 } as Nokta, fircaBoyu: 460 } as const;
@@ -175,7 +211,7 @@ export function ipAdimi(v: IpVurusu, y: number): IpVurusu {
 // ——— aletler: tuvalde (600 × 600; macun 300 × 600) tutulan yer ve iş yapan uç, 0–1 oran
 export type AletAdi = 'ayna' | 'firca' | 'bardak' | 'ip' | 'elAynasi' | `macun-${Tat}`;
 export interface AletOlcu { g: number; y: number; tut: readonly [number, number]; uc: readonly [number, number]; kaldir?: number; }
-const tup: AletOlcu = { g: 180, y: 360, tut: [0.5, 200 / 600], uc: [0.5, 570 / 600], kaldir: 0 };
+const tup: AletOlcu = { g: 180, y: 360, tut: [0.5, 200 / 600], uc: [0.5, 526 / 600], kaldir: 0 };
 export const ALETLER: Readonly<Record<AletAdi, AletOlcu>> = {
   ayna: { g: 400, y: 400, tut: [0.5, 480 / 600], uc: [0.5, 130 / 600] },
   firca: { g: HAVLU.fircaBoyu, y: HAVLU.fircaBoyu, tut: [450 / 600, 290 / 600], uc: [160 / 600, 230 / 600] },
@@ -195,6 +231,57 @@ export const SOZLER = {
   'mn-kirinti': 'Kurabiyem orada kalmış!', 'mn-tin': 'Dişlerim şarkı söylüyor!', 'mn-macun': 'Mis gibi kokuyor!', 'mn-burun': 'Burnuma macun geldi!',
   'mn-kopuk': 'Köpük köpük oldum!', 'mn-su': 'Glu glu glu!', 'mn-puf': 'Pfff!', 'mn-ip': 'Bir tane daha çıktı!', 'mn-parlak': 'Dişlerim pırıl pırıl!', 'mn-son': 'Bir kurabiye... Sonra yine fırça!',
   'kn-say': 'Bir, iki, üç... Sayalım!', 'kn-aferin': 'Tertemiz oldu!',
+  'kn-dis': 'Benim dişlerimi de sayar mısın?', 'kn-dis-hi': 'Hi hi! Dişim gıdıklandı!',
 } as const;
+/** Her sözün ikinci söyleyişi (`<ad>-2`; her oynayışta biri seçilir, test kipinde hep ilki). Kayıtlar doktor/araclar/ikinci-ses.mts. */
+export const SOZLER_2: Readonly<Record<keyof typeof SOZLER, string>> = {
+  'kn-dis': 'Şimdi benim dişlerim! Aaa!',
+  'kn-dis-hi': 'Hi hi! Orası gıdıklanıyor!',
+  'mn-mmm': 'I-ıh! Açmam ki!',
+  'mn-canta': 'Doktor çantası geldi!',
+  'mn-gidik': 'Hi hi! Orası gıdıklanıyor!',
+  'mn-aaa': 'Aaaaa!',
+  'mn-kirinti': 'Kurabiye kırıntısı! Hi hi!',
+  'mn-tin': 'Tın tın! Dişlerim çalıyor!',
+  'mn-macun': 'Macun ne güzel kokuyor!',
+  'mn-burun': 'Ay! Burnum macunlandı!',
+  'mn-kopuk': 'Ağzım köpük dolu!',
+  'mn-su': 'Glu glu!',
+  'mn-puf': 'Pfff!',
+  'mn-ip': 'Bir kırıntı daha çıktı!',
+  'mn-parlak': 'Dişlerim parlıyor!',
+  'mn-son': 'Kurabiye yerim, sonra fırçalarım!',
+  'kn-say': 'Hadi sayalım! Bir, iki, üç...',
+  'kn-aferin': 'Pırıl pırıl oldu!',
+};
+export const soyleyis = (ad: string, rast: () => number): string => (ad in SOZLER_2 && rast() < 0.5 ? ad + '-2' : ad);
 /** Efektler: eski kısa hâlin altı kaydı (assets/doktor/dis/ses/) ve Dikenli Pati'ninkiler. Yeni hareketlerin efektleri kayıt bekliyor. */
 export const EFEKTLER = ['d-blup', 'd-fener', 'd-fircala', 'd-fist', 'd-isilti', 'd-likir', 'e-tingir', 'e-pit', 'e-his', 'l-su', 'p-sip', 'z-kikir'] as const;
+
+/** Kontrol ziyareti sözleri (DOKTOR-PLAN madde 4; sağlıklı, neşeli): vakanın asıl söz listesinden ayrı. */
+export const KONTROL_SOZLER: Readonly<Record<string, string>> = {
+  'mn-kt-merhaba': 'Dişlerim nasıl doktor? Bakar mısın?', 'mn-kt-canta': 'Bu kez hiç ağrımıyor! Aaa!', 'mn-kt-son': 'Kontrol tamam! Dişlerim pırıl pırıl!',
+};
+export const KONTROL_SOZLER_2: Readonly<Record<string, string>> = {
+  'mn-kt-merhaba': 'Merhaba doktor! Dişlerime bakar mısın?', 'mn-kt-canta': 'Hiç acımıyor, söz! Aaa!', 'mn-kt-son': 'Bravo bana! Dişlerim tertemiz!',
+};
+
+/**
+ * Uzatma "Kino'nun dişini say" (DOKTOR-Y5-Y10-UZATMA; Doktor-Uzatma çizimleri, 25 Kasım 15:49): dişler sayılınca Kino da "aaa" diye ağzını
+ * açar; çocuk Kino'nun dişine iki kez dokunur, Kino kıkırdar, Mino güler. Çizimler (`kino-agiz-ac`, `kino-agiz-gidik`; 640 × 620, Kino'nun
+ * yakın plan tuvaliyle aynı) gelmedikçe adım atlanır (iskelet → secmeli). Ölçüler Kino'nun tuvalinde.
+ */
+export const KINO_DIS = { ac: 'kino-agiz-ac', gidik: 'kino-agiz-gidik', tuval: [640, 620] as const, agiz: { x: 330, y: 268 } as Nokta, dugme: [240, 220] as const, dokunma: 2 } as const;
+
+// ——————————————————————————— 5+ düşünme katmanı (vaka-kit/dusunme.ts): "Hangi alet?" — Kino aleti söylemez, derdi anlatır
+export const DUSUNME_SOZLER = {
+  'kd-dis-soru': "Ağzında köpük kaldı. Neyle çalkalasın?",
+  'kd-dis-sira-soru': "Mino'nun dişlerinde kırıntı saklanıyor. Önce ne yapalım?",
+  'kd-dis-sira-ipucu': "Önce ağzın içine bir bakalım; kirli yeri görmeden fırçalanmaz!",
+  'kd-dis-ipucu': "Köpüğü su götürür. Su nerede durur?",
+} as const;
+export const DUSUNME_5: readonly AletSorusu[] = [
+  { tur: 'alet', asama: 'su', dogru: 'bardak', dogruAdi: 'bardak', yanlislar: ['ip', 'elAynasi'], soru: 'kd-dis-soru', ipucu: 'kd-dis-ipucu' },
+  // "Önce hangisi?": kirli yeri görmeden fırçalanmaz
+  { tur: 'sira', asama: 'ayna', sonra: 'firca', dogru: 'ayna', dogruAdi: 'ayna', yanlislar: ['firca'], soru: 'kd-dis-sira-soru', ipucu: 'kd-dis-sira-ipucu' },
+];

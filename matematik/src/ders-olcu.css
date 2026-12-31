@@ -46,3 +46,48 @@
 .do-nesne[data-nesne='tuy'] > .cd-iskelet { left: 25%; right: 25%; top: 30%; bottom: 40%; }
 
 .do-hatira { left: 60%; }
+.do-istek{position:absolute;bottom:2.5%;left:30%;right:4%;width:fit-content;max-width:65%;margin-inline:auto;padding:.22em .7em;border:2px solid #303a37;border-radius:2em;background:#fff7d7;color:#293d42;font:800 clamp(14px,2cqw,32px)/1.2 system-ui;z-index:3;pointer-events:none}
+.do-istek:empty{display:none}
+.do-sira .ds-sira-sekil{width:clamp(44px,5.5vw,72px);padding:4px;background:#fff7dc;border:1.5px solid #3d4942;border-radius:.7em}
+.do-sira .ds-sira-sekil.simdi{scale:1;outline:2px solid #526c43;outline-offset:1px}
+.do-atolye button {
+  min-height:48px;
+  border:2px solid #372f30;
+  border-radius:.85em;
+  background:#fff5d9;
+  color:#263b43;
+  font:800 clamp(13px,1.7cqw,23px)/1.15 system-ui;
+  padding:.35em .7em;
+  touch-action:manipulation;
+}
+.do-sira[hidden], .do-atolye button[hidden] { display:none; }
+.do-atolye { position:absolute; left:34%; right:6%; top:27%; bottom:18%; display:grid; align-content:center; gap:1.1cqw; }
+.do-atki-secim { display:grid; gap:1cqw; }
+.do-atki-secim button { display:flex; justify-content:flex-start; align-items:center; gap:1cqw; text-align:start; }
+.do-atki-secim img { width:49%; max-height:10dvh; object-fit:contain; }
+.do-olcum { background:#fff5d9; border:2px solid #3c433d; border-radius:1.6cqw; padding:0 2% 3%; }
+.do-olcum > img { display:block; width:100%; height:auto; }
+.do-cetvel { display:grid; grid-template-columns:repeat(4,1fr); margin-left:4.4444%; width:88.3333%; }
+.do-cetvel button { padding:0; min-width:0; border-radius:0; margin:0; background:#f8e2ae; opacity:1; }
+.do-cetvel button.sirada { background:#ffed93; border:2px dashed #434748; }
+.do-cetvel button.dolu { background:#ffc853; color:#303934; }
+.do-atki-tuslar { display:flex; gap:1cqw; justify-content:center; }
+.do-atolye .do-geri-al { width:64px; height:64px; padding:0; border:0; background:none; }
+.do-geri-al img { width:100%; height:100%; object-fit:contain; }
+.do-geri-al:disabled { filter:grayscale(.9) contrast(.62) brightness(1.22); }
+@media (orientation:portrait) and (min-width:600px) {
+  #sahne[data-ekran='ceren']:has(.do-dunya) {
+    --w:120vw; --odak:.62;
+    --zemin-basi:calc((var(--h) - var(--w)*.5625)*var(--odak) + var(--w)*.5625);
+    background:linear-gradient(to bottom,#d7b8f2 var(--zemin-basi),#fdb590 var(--zemin-basi));
+  }
+  .do-dunya { left:-10vw; }
+  .do-dunya .cd-ceren { left:8% !important; }
+  .do-dunya .do-mezura-sec {left:11%;}
+  .do-dunya .do-atolye {right:12%;}
+}
+@media (min-aspect-ratio:2/1) {
+  .do-dunya .do-istek { bottom:calc(2dvh + (var(--w) * .5625 - var(--h)) * .82); }
+  .do-dunya .do-atolye { top:22%; bottom:25%; }
+  .do-atolye .do-olcum > img { margin-block:-4%; }
+}

@@ -1,0 +1,12 @@
+/* Açılışta vaka.css'ten önce yüklenir; `#doktor ~` oradaki `.vk-cevir { display: none }` kuralını sıradan bağımsız geçer. */
+/* iPad dikey (768–1100 px): Minik Doktor yatay oynanır. Telefondaki "yan çevir" uyarısı (vaka.css, < 600 px) iPad dikeyde de
+   çıkar; yoksa sahne üste yaslanıp altta ~570 px boş kalıyordu (Harf'ın bulgusu, 25 Kasım). Ses ve boşta hareketler de susar
+   (DIKEY_SORGU). */
+@media (orientation: portrait) and (width >= 600px) and (width <= 1100px) {
+  #doktor[data-oyun] { visibility: hidden; }
+  #doktor .vk-geri { visibility: visible; }
+  #doktor ~ .vk-cevir { display: block; position: fixed; inset: 0; margin: auto; width: min(58vw, 340px); height: fit-content; z-index: 40; }
+  #doktor ~ .vk-cevir img { display: block; width: 100%; }
+  @media (prefers-reduced-motion: no-preference) { #doktor ~ .vk-cevir { transform-origin: 40% 80%; animation: vk-tableti-yatir 2.4s ease-in-out infinite; } }
+}
+@keyframes vk-tableti-yatir { 0%, 20%, 100% { rotate: 0deg; } 55%, 75% { rotate: 24deg; } }

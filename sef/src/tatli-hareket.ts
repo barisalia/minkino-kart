@@ -40,11 +40,12 @@ export function izIsle(tur:Iz,once:HTMLElement,sonra:HTMLElement,resim:Cizim,bit
   if(sekil)tus.dataset.kurabiyeSekli=sekil;
   const susleme=tur==='burgu'||tur==='yildiz'||tur==='tart-krema';
   once.classList.add('ta-iz-once');sonra.classList.add('ta-iz-son');
-  const rehber=izCiz(yol,'ta-iz-rehber'),krem=izCiz([],'ta-iz-krema');
+  const krem=izCiz([],'ta-iz-krema');
   const alet=resim(aletler[tur],'ta-iz-aleti');
-  const nokta=h('i.ta-sonraki-nokta',{'aria-hidden':true});
-  tus.append(rehber.svg,krem.svg,nokta,alet);
-  let sirada=0,tutulan:number|undefined;
+  tus.append(krem.svg,alet);
+  tus.dataset.el=tur==='cirp'?'22,50 50,21 78,50 50,79 22,50':'50,28 50,76 50,28';
+  const serbest=tur==='merdane'||tur==='cirp';
+  let sirada=0,tutulan:number|undefined,onceki:Nokta|undefined,alinan=0,oynadi=false;
   function konum(el:HTMLElement,p:Nokta){el.style.left=p[0]+'%';el.style.top=p[1]+'%';}
   function ciz(){
     const iler=sirada/yol.length;
@@ -53,8 +54,7 @@ export function izIsle(tur:Iz,once:HTMLElement,sonra:HTMLElement,resim:Cizim,bit
       tus.disabled=true;tus.dataset.bitti='true';
       window.setTimeout(()=>{if(tus.isConnected)bitir();},330);return;
     }
-    const p=yol[sirada];konum(nokta,p);konum(alet,sirada?yol[sirada-1]:p);
-    rehber.line.setAttribute('points',yol.slice(Math.max(0,sirada-1)).map(p=>p.join(',')).join(' '));
+    if(tutulan===undefined)konum(alet,sirada?yol[sirada-1]:yol[0]);
     if(susleme)krem.line.setAttribute('points',yol.slice(0,sirada).map(p=>p.join(',')).join(' '));
     tus.dataset.iz=String(sirada);
   }
@@ -63,15 +63,26 @@ export function izIsle(tur:Iz,once:HTMLElement,sonra:HTMLElement,resim:Cizim,bit
     const p:Nokta=[100*(e.clientX-r.left)/r.width,100*(e.clientY-r.top)/r.height];
     if(sirada>=yol.length)return;
     konum(alet,p);
-    if(Math.hypot(p[0]-yol[sirada][0],p[1]-yol[sirada][1])<(tur==='merdane'?23:14)){sirada++;ciz();}
+    if(serbest){
+      // Çocuk nasıl sürerse sürsün hareketin kendisi sayılır; noktaları sırayla tutturmak gerekmez.
+      if(onceki)alinan+=Math.hypot(p[0]-onceki[0],p[1]-onceki[1]);
+      onceki=p;if(alinan>6)oynadi=true;
+      if(alinan>=24){alinan=0;sirada++;ciz();}
+      return;
+    }
+    if(Math.hypot(p[0]-yol[sirada][0],p[1]-yol[sirada][1])<14){sirada++;ciz();}
   }
   tus.onpointerdown=e=>{
     if(!e.isPrimary||tutulan!==undefined)return;
-    tutulan=e.pointerId;tus.setPointerCapture(e.pointerId);tus.classList.add('ta-temas');yakala(e);
+    tutulan=e.pointerId;onceki=undefined;oynadi=false;tus.setPointerCapture(e.pointerId);tus.classList.add('ta-temas');yakala(e);
   };
   tus.onpointermove=e=>{if(tutulan===e.pointerId)yakala(e);};
   const birak=()=>{tutulan=undefined;tus.classList.remove('ta-temas');};
-  tus.onpointerup=birak;tus.onpointercancel=birak;
+  tus.onpointerup=()=>{
+    if(tutulan===undefined)return;
+    birak();
+    if(serbest&&!oynadi&&sirada<yol.length){sirada=Math.min(yol.length,sirada+2);ciz();}
+  };tus.onpointercancel=birak;
   tus.onclick=e=>{if(e.detail===0&&sirada<yol.length){sirada++;ciz();}};
   ciz();return tus;
 }
@@ -104,42 +115,40 @@ export function basVeDoldur(ad:string,komut:'kalip'|'dok',zemin:HTMLElement,arac
   return tus;
 }
 
-export function pisir(yiyecek:HTMLElement,pismis:HTMLElement,resim:Cizim,sonucuKaydet:(fazla:boolean)=>()=>void,tepsiYolu='sef/firin/tepsi',kayitliSure:number|undefined,kaydet:(ms:number)=>void){
+/** Fırın çalar, tepsi tam kıvamındadır; çocuk bekletirse kızarır. Çiğken de alınabilir. */
+const PISTI=2300,FAZLA=7800,SON=9000,YERLESME=700;
+export type Pisme='cig'|'tam'|'fazla';
+export function pisir(yiyecek:HTMLElement,pismis:HTMLElement,resim:Cizim,sonucuKaydet:(pisme:Pisme)=>()=>void,tepsiYolu='sef/firin/tepsi',kayitliSure:number|undefined,kaydet:(ms:number)=>void,yanikResmi?:string){
   const alan=h('div.ta-firin-istasyonu');
   const firin=resim('sef/firin/firin','ta-firin-resim');
   const tepsi=resim(tepsiYolu,'ta-firin-tepsi');
   const yemek=dugme('Tatlı tepsisini fırın rafına sür','ta-firin-yemek',tepsi,yiyecek,pismis);pismis.hidden=true;
-  const tus=dugme('Tepsiyi fırına koy','ta-firin-kumanda',ikon('ileri'));
-  const gosterge=h('div.ta-pisme-saati',{role:'meter','aria-label':'Tatlı fırını','aria-valuemin':0,'aria-valuemax':100,'aria-valuenow':0},h('i'),h('b'));
+  yemek.dataset.el='50,45 50,-35';
   const buhar=h('span.ta-firin-buhar',{'aria-hidden':true},h('i'),h('i'),h('i'));
   const bildirim=h('span.ta-duyuru',{'role':'status'});
-  alan.append(firin,yemek,buhar,gosterge,tus,bildirim);
+  alan.append(firin,yemek,buhar,bildirim);
   let calisiyor=false,cekildi=false,gorunurSure=kayitliSure??0,baslangic:number|undefined,kare=0;
   let sonYazilan=kayitliSure??-1,arkada=false;
   let izlemeyiBirak=()=>{},arkayiBirak=()=>{};
-  const sure=()=>Math.min(9000,gorunurSure+(baslangic===undefined?0:Math.max(0,performance.now()-baslangic)));
+  const sure=()=>Math.min(SON,gorunurSure+(baslangic===undefined?0:Math.max(0,performance.now()-baslangic)));
   function sakla(ms:number){
     const tam=Math.floor(ms);if(tam!==sonYazilan){sonYazilan=tam;kaydet(tam);}
   }
   function goster(zaman:number){
-    const oran=Math.min(1,zaman/9000);
-    gosterge.style.setProperty('--ibre',String(oran));
-    gosterge.setAttribute('aria-valuenow',String(Math.round(oran*100)));
-    if(zaman>=2300){
-      const evre=zaman>7800?'fazla':'hazir';
-      if(alan.dataset.evre!==evre){
-        alan.dataset.evre=evre;yiyecek.hidden=true;pismis.hidden=false;
-        bildirim.textContent=evre==='hazir'?'Fırın çaldı, tepsiyi alabilirsin.':'Tepsi fazla pişti.';
-        gosterge.setAttribute('aria-valuetext',evre==='hazir'?'Tam kıvamında':'Fazla pişti');
-        if(evre==='hazir')alan.dispatchEvent(new Event('pastane-firin-hazir',{bubbles:true}));
-      }
-    }
+    if(zaman<PISTI)return;
+    const evre=zaman>FAZLA?'fazla':'hazir';
+    if(alan.dataset.evre===evre)return;
+    alan.dataset.evre=evre;yiyecek.hidden=true;pismis.hidden=false;
+    if(evre==='fazla'&&yanikResmi&&pismis instanceof HTMLImageElement)pismis.src=yanikResmi;
+    yemek.dataset.el='50,40 50,150';
+    bildirim.textContent=evre==='hazir'?'Fırın çaldı, tepsiyi alabilirsin.':'Tepsi fazla pişti.';
+    if(evre==='hazir')alan.dispatchEvent(new Event('pastane-firin-hazir',{bubbles:true}));
   }
   function ilerle(){
     if(!alan.isConnected||cekildi||document.hidden||arkada)return;
     const ms=sure();goster(ms);
-    if(ms-sonYazilan>=500||ms===9000)sakla(ms);
-    if(ms<9000)kare=window.setTimeout(ilerle,50);
+    if(ms-sonYazilan>=500||ms===SON)sakla(ms);
+    if(ms<SON)kare=window.setTimeout(ilerle,50);
   }
   function duraklat(){if(!calisiyor||cekildi)return;clearTimeout(kare);gorunurSure=sure();baslangic=undefined;sakla(gorunurSure);}
   function gorunurlukDegisti(){
@@ -156,25 +165,23 @@ export function pisir(yiyecek:HTMLElement,pismis:HTMLElement,resim:Cizim,sonucuK
   }
   function kumanda(){
     if(!calisiyor){
-      calisiyor=true;alan.dataset.evre='pisiyor';tus.setAttribute('aria-label','Tepsiyi fırından çıkar');
+      calisiyor=true;alan.dataset.evre='pisiyor';delete yemek.dataset.el;
       yemek.setAttribute('aria-label','Tatlı tepsisini raftan kendine çek');
-      gosterge.setAttribute('aria-valuetext','Pişiyor');goster(gorunurSure);sakla(gorunurSure);
+      goster(gorunurSure);sakla(gorunurSure);
       document.addEventListener('visibilitychange',gorunurlukDegisti);
       window.addEventListener('pagehide',duraklat);window.addEventListener('pageshow',gorunurlukDegisti);
       arkayiBirak=arkaPlanDinle(v=>{arkada=v;gorunurlukDegisti();});
       izlemeyiBirak=sahnedenAyrilinca(alan,()=>{duraklat();bitirSaat();});
-      tus.replaceChildren(ikon('el'));gorunurlukDegisti();return;
+      gorunurlukDegisti();return;
     }
     if(cekildi)return;
     const zaman=sure();
-    if(zaman<2300){
-      alan.classList.remove('ta-erken');void alan.offsetWidth;alan.classList.add('ta-erken');return;
-    }
-    sakla(zaman);cekildi=true;bitirSaat();tus.disabled=true;yemek.disabled=true;alan.classList.add('ta-cikti');
-    const sonrakiAdimiGoster=sonucuKaydet(zaman>7800);
+    // Tepsi daha rafa yerleşirken gelen ikinci dokunuş sayılmaz; sonrasında ne kadar piştiyse öyle çıkar.
+    if(zaman<YERLESME)return;
+    sakla(zaman);cekildi=true;bitirSaat();yemek.disabled=true;alan.classList.add('ta-cikti');
+    const sonrakiAdimiGoster=sonucuKaydet(zaman<PISTI?'cig':zaman>FAZLA?'fazla':'tam');
     window.setTimeout(()=>{if(alan.isConnected)sonrakiAdimiGoster();},350);
   }
-  tus.onclick=kumanda;
   function rafHedefi(x:number,y:number){
     const r=alan.getBoundingClientRect(),sol=(x-r.left)/r.width,ust=(y-r.top)/r.height;
     return sol>.22&&sol<.76&&(calisiyor?ust>.69:ust>.29&&ust<.69);

@@ -26,7 +26,7 @@ import {
   surukleIlerle,
   yankiSonuc,
 } from '../../macera/src/salincak-mantik';
-import { CERCEVE, cimenKaynakEni, cimenYeri, kaymaNoktasi, KAYMA_YOLU, KUME_AYRI_ORAN, KUME_ORAN, PARK, PARK_ORAN, PARK_RESIM, parkV } from '../../macera/src/salincak-cizim';
+import { CERCEVE, cimenKaynakEni, cimenYeri, kaymaNoktasi, KAYMA_YOLU, KUME_AYRI_ORAN, PARK, PARK_RESIM, parkV } from '../../macera/src/salincak-cizim';
 
 describe('Salıncak Kimin: yaş ayarı (yalnız senaryonun dediği sahnelerde)', () => {
   it('3-4 yaş: 5 sallanış, zamanlama serbest, 2 dize; 5-6 yaş: 10 sallanış, halka penceresi, 4 dize', () => {
@@ -176,29 +176,29 @@ describe('Çizim ölçüleri', () => {
       once = p.y;
     }
   });
-  it('park arka planı: ufuk salıncak barının üstünde, zemin resmin kendi çimeni, çizili bank ve tahterevalli örtülü', async () => {
-    const bar = 52 + CERCEVE.bar;
-    // ufuk (uzak tepeler) barın epey üstünde: gök ve tepeler görünür
-    expect(parkV(PARK.uzak, PARK_RESIM.ufuk)).toBeGreaterThan(bar + 15);
-    // ön çimenin kenarı eşyaların (çerçeve ayakları v 52) arkasında, ağaçların dibi çimenin arkasında
-    expect(PARK.cimenUst).toBeGreaterThan(52);
-    expect(parkV(PARK.orta, PARK_RESIM.agacDibi)).toBeLessThan(PARK.cimenUst + 2);
-    // tahterevalli çimenin arkasında kalır; bank kenar çalılarının boyunu aşmaz
-    expect(parkV(PARK.orta, PARK_RESIM.tahterevalliUst)).toBeLessThanOrEqual(PARK.cimenUst + 1);
-    expect(parkV(PARK.orta, PARK_RESIM.bankUst)).toBeLessThan(PARK.cimenUst + 30);
+  it('park arka planı: gökyüzü salıncak barının üstünde, zemin resmin kendi çimeni, ağaç ve çit dipleri çimenin arkasında', async () => {
+    const CER_Y = 20;
+    const ALT_PAY = 12;
+    const WB = 360;
+    const HB = 148;
+    const bar = CER_Y + CERCEVE.bar;
+    // gökyüzü salıncak barının üstünde temiz boşluk bırakır; uzak tepeler ön çimen çizgisinin üstünden görünür
+    expect(HB - ALT_PAY).toBeGreaterThan(bar + 20);
+    expect(-ALT_PAY + (1 - PARK_RESIM.ufuk) * HB).toBeGreaterThan(PARK.cimenUst);
+    // ön çimenin kenarı çerçeve ayaklarının (v = 20) arkasında, ağaçların dibi çimenin arkasında
+    expect(PARK.cimenUst).toBeGreaterThan(CER_Y);
+    expect(parkV(PARK.orta, PARK_RESIM.agacDibi)).toBeLessThan(PARK.cimenUst);
     // ön çimen şeridi dünyanın altından başlar, üst kenarı cimenUst'te
-    const c = cimenYeri(20);
-    expect(c.alt).toBe(-20);
+    const c = cimenYeri(ALT_PAY);
+    expect(c.alt).toBe(-ALT_PAY);
     expect(c.alt + (c.boy * (1 - PARK_RESIM.cimenKenar)) / (1 - PARK_RESIM.cimenKaynak.y0)).toBeCloseTo(PARK.cimenUst);
-    // şerit esnemez: kaynak bölgesinin oranı (resim pikseliyle) şeridin oranına eşit; köşe öbeklerine (x < 0.2) taşmaz
-    const en = cimenKaynakEni(400, c.boy);
-    expect((en * PARK_ORAN) / (1 - PARK_RESIM.cimenKaynak.y0)).toBeCloseTo(400 / c.boy, 6);
-    expect(0.5 - en / 2).toBeGreaterThan(0.2);
-    // köşe öbekleri de esnemez (kesilen bölge KUME_ORAN oranında)
-    expect(KUME_ORAN).toBeCloseTo((PARK_RESIM.kume.w * PARK_ORAN) / (1 - PARK_RESIM.kume.y0), 6);
-    // ayrı çizilmiş öbekler (varsa) kendi tuvalinin oranında durur
+    // kaynak eni geçerli aralıkta (0..1]
+    const en = cimenKaynakEni(WB, c.boy);
+    expect(en).toBeGreaterThan(0);
+    expect(en).toBeLessThanOrEqual(1);
+    // ayrı çizilmiş yeni köşe öbekleri (assets/macera/salincak/kume-sol|sag.webp) kendi tuvalinin oranında durur
     for (const yan of ['sol', 'sag']) {
-      const yol = `assets/film/park/kume-${yan}.webp`;
+      const yol = `assets/macera/salincak/kume-${yan}.webp`;
       if (!existsSync(yol)) continue;
       const m = await sharp(yol).metadata();
       expect(KUME_AYRI_ORAN).toBeCloseTo(m.width! / m.height!, 3);

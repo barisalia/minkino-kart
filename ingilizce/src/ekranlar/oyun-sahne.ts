@@ -5,7 +5,7 @@
  * ekran açılır (taslakta yer tutucuyla).
  */
 import { h } from '../../../src/ui/dom';
-import { salla } from '../kit';
+import { ipucuKur, salla } from '../kit';
 import { sahneKur, type SahneNesnesi } from '../sahne-ekran';
 
 const p = (ad: string) => `sahne-oyun/${ad}`;
@@ -18,25 +18,26 @@ const YERLER: readonly { oyun: keyof ParkOyunlari; id: string; ad: string; kutu:
   { oyun: 'fener', id: 'magara', ad: 'Fener Avı', kutu: [50, 120, 500, 360], n: 3, dokunus: [[1, 180], [2, 180], [0, 80]] },
   { oyun: 'bahce', id: 'kapi', ad: 'Hayvanat Bahçesi', kutu: [555, 85, 470, 390], n: 3, dokunus: [[1, 220], [2, 320]] },
   { oyun: 'saklambac', id: 'ev', ad: 'Hide & Seek', kutu: [1068, 95, 408, 380], n: 3, dokunus: [[1, 200], [2, 360]] },
-  { oyun: 'renkli', id: 'sovale', ad: 'Renkli Kino', kutu: [1540, 88, 412, 420], n: 3, dokunus: [[1, 200], [2, 320]] },
+  { oyun: 'renkli', id: 'sovale', ad: 'Renkli Kino', kutu: [1540, 62, 400, 395], n: 3, dokunus: [[1, 200], [2, 320]] },
   { oyun: 'bilmece', id: 'sapka', ad: 'Polly’s Riddles', kutu: [50, 495, 590, 505], n: 3, dokunus: [[1, 200], [2, 300]] },
-  { oyun: 'farkli', id: 'tezgah', ad: 'Odd One Out', kutu: [760, 490, 490, 475], n: 3, dokunus: [[1, 220], [2, 260]] },
-  { oyun: 'gunluk', id: 'cark', ad: 'Günün Tekrarı', kutu: [1335, 495, 680, 515], n: 3, dokunus: [[1, 200], [2, 260]] },
+  { oyun: 'farkli', id: 'tezgah', ad: 'Odd One Out', kutu: [738, 516, 490, 475], n: 3, dokunus: [[1, 220], [2, 260]] },
+  { oyun: 'gunluk', id: 'cark', ad: 'Günün Tekrarı', kutu: [1365, 535, 645, 485], n: 3, dokunus: [[1, 200], [2, 260]] },
 ];
 
 export function oyunSahnesi(oyunlar: ParkOyunlari): { kok: HTMLElement; birak(): void } | null {
   const nesneler: SahneNesnesi[] = [];
   for (const y of YERLER) {
     const o = oyunlar[y.oyun];
-    if (!o) { nesneler.push({ id: y.id, kareler: [p(`${y.id}-0`)], kutu: y.kutu }); continue; }
+    // oyunu henüz gelmeyen yer parkta durmaz: dokununca hiçbir şey olmuyordu (14 Aralık)
+    if (!o) continue;
     // kilitli oyunda yer canlanmaz: sallanır, Ceren söyler
     nesneler.push(o.acik
       ? { id: y.id, kareler: kareler(y.id, y.n), kutu: y.kutu, ad: y.ad, tikla: o.ac, dokunus: y.dokunus }
       : { id: y.id, kareler: kareler(y.id, y.n), kutu: y.kutu, ad: `${y.ad}, kilitli`, tikla: () => {} });
   }
   nesneler.push(
-    { id: 'ceren', kareler: kareler('ceren-yuru', 4), kutu: [575, 740, 225, 365] },
-    { id: 'zipzip', kareler: kareler('zipzip', 3), kirp: p('zipzip-kirp'), kutu: [1140, 775, 265, 330], ad: 'Zıpzıp', tikla: () => {}, canlilik: 'nefes', dokunus: [[1, 420], [2, 600], [0, 0]] },
+    { id: 'ceren', kareler: kareler('ceren-yuru', 4), kutu: [560, 740, 225, 365] },
+    { id: 'zipzip', kareler: kareler('zipzip', 3), kirp: p('zipzip-kirp'), kutu: [1180, 775, 265, 330], ad: 'Zıpzıp', tikla: () => {}, canlilik: 'nefes', dokunus: [[1, 420], [2, 600], [0, 0]] },
   );
   const sahne = sahneKur('ing-oyun-sahne', p('oyun-fon'), nesneler);
   if (!sahne.hazir) { sahne.birak(); return null; }
@@ -56,5 +57,10 @@ export function oyunSahnesi(oyunlar: ParkOyunlari): { kok: HTMLElement; birak():
   let canli = true;
   const yuru = async () => { while (canli) { if (!(await sahne.nesne('ceren')!.oyna([[0, 170], [1, 170], [2, 170], [3, 170]]))) return; } };
   void yuru();
-  return { kok: sahne.kok, birak() { canli = false; sahne.birak(); } };
+  // ne açık belli olsun: bekleyen çocuğa el açık bir oyunu gösterir
+  const acikYer = YERLER.find((y) => oyunlar[y.oyun]?.acik);
+  const acikEl = acikYer && sahne.nesne(acikYer.id)?.el;
+  if (acikEl) acikEl.dataset.elY = '0.25'; // altındaki adı örtmesin
+  if (acikYer) ipucuKur(() => sahne.nesne(acikYer.id)?.el, 5000);
+  return { kok: sahne.kok, birak() { canli = false; ipucuKur(undefined); sahne.birak(); } };
 }

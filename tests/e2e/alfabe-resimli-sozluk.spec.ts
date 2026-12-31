@@ -2,6 +2,8 @@ import { test, expect, type Page } from '@playwright/test';
 
 // Resimli Sözlük (alfabe/src/resimli-sozluk.ts): Harf Albümü'nde her kartın "Sözlük" düğmesi harfin sözlük sayfasını açar.
 // Bitmiş harfin sayfası açık, bitmemişinki kapalı. 4 ve 5+ hecelerle ve "bul" anıyla; 2–3 yaş yalnız dokun-dinle.
+// 30 Aralık 2026: albüm ve içindeki sözlük haritadan kalktı (Barış); kod duruyor ama kapısı yok, bu yüzden sınanmaz.
+test.skip(true, 'Albümün kapısı kalktı (30 Aralık 2026)');
 test.beforeEach(async ({ page }, bilgi) => {
   if (bilgi.project.name === 'iphone') await page.setViewportSize({ width: 844, height: 390 });
 });

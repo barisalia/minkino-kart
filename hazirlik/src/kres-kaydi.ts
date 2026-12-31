@@ -1,8 +1,8 @@
 import {sayfalar,type ResimSayfasi} from './boyama-sayfalari';
-import {mutfagiOku,yeniMutfak,type MeyveMutfagi} from './meyve-tarifi';
+import {hayvaniOku,yeniHayvan,type MeyveHayvan} from './meyve-hayvan-kaydi';
 import {kupaKazandi,gosteriOku,yeniGosteri,sahneAnisiniOku,type SahneAnisi,type Gosteri,type GosteriSonucu} from './gosteri-kaydi';
 import {ilkGolet,goletiOku,type GoletKaydi} from './golet-kaydi';
-export const koseler=['blok','boyahane','su-masasi','kagit','bahce','paylas','muzik','kolye','pano','harf','beslenme','lavabo','oyku','cember','beste','serbest-resim','cicekci','meyve-mutfagi','gosteri'] as const;
+export const koseler=['blok','boyahane','su-masasi','kagit','bahce','paylas','muzik','kolye','pano','harf','beslenme','lavabo','oyku','cember','beste','serbest-resim','cicekci','meyve-hayvan','gosteri'] as const;
 export type Kose=typeof koseler[number];
 export type Boya='sari'|'mavi'|'kirmizi';
 export type BoyaIzi=[number,number][];
@@ -10,7 +10,7 @@ export type Karisim='yesil'|'mor'|'turuncu';
 export type SuNesnesi='tas'|'yaprak'|'kup'|'kayik';
 export const suNesneleri:SuNesnesi[]=['tas','yaprak','kup','kayik'];
 export const renkler:Boya[]=['sari','mavi','kirmizi'];
-export const kresSahneleri=['okul-kapisi','anasinifi','oyun-odasi','golet','yelken-parkuru','blok','boyahane','kendi-resmim','su-masasi','kagit','bahce','paylas','meyve-mutfagi','gosteri','cicekci','lavabo','oyku','cember','toplan','ev-yolu','veda'] as const;
+export const kresSahneleri=['okul-kapisi','anasinifi','oyun-odasi','golet','yelken-parkuru','blok','boyahane','kendi-resmim','su-masasi','kagit','bahce','paylas','meyve-hayvan','gosteri','cicekci','lavabo','oyku','cember','toplan','ev-yolu','veda'] as const;
 export type KresSahnesi=typeof kresSahneleri[number];
 
 export type CemberKisi='ceren'|'mino'|'zipzip'|'kino';
@@ -20,7 +20,7 @@ export interface KresKaydi {
   damga:number|null;parkur:{rota:number;adim:number;x:number;y:number};
   golet:GoletKaydi;
   buket:BuketKaydi;
-  meyveMutfagi:MeyveMutfagi;
+  meyveHayvan:MeyveHayvan;
   gosteri:Gosteri;eveYol:number;evKarsilama:'kapi'|'ani'|'goster'|'pano'|'kapanis'|'sarilma';evHareketi:0|1|null;
   evAlbumu:{gun:number;dal:'sarki'|'dans';puan:number;siir?:true;ani?:SahneAnisi}[];evKupasi:boolean;bugununKupasi:SahneAnisi|null;
   beste:Beste; serbestResim:{hamleler:Hamle[];arac:Arac;renk:number;sayfa:ResimSayfasi;taslaklar:Partial<Record<ResimSayfasi,Hamle[]>>};
@@ -40,7 +40,7 @@ export interface KresKaydi {
   kolyeHatira:number[]; hediye?:'mino'|'zipzip';
 }
 export const yeniKres=():KresKaydi=>({
-  damga:null,parkur:{rota:0,adim:0,x:15,y:73},golet:ilkGolet(),buket:{tur:0,cicekler:[],asama:'topla',teslim:0},meyveMutfagi:yeniMutfak(),gosteri:yeniGosteri(),eveYol:0,evKarsilama:'kapi',evHareketi:null,evAlbumu:[],evKupasi:false,bugununKupasi:null,
+  damga:null,parkur:{rota:0,adim:0,x:30,y:77},golet:ilkGolet(),buket:{tur:0,cicekler:[],asama:'topla',teslim:0},meyveHayvan:yeniHayvan(),gosteri:yeniGosteri(),eveYol:0,evKarsilama:'kapi',evHareketi:null,evAlbumu:[],evKupasi:false,bugununKupasi:null,
   beste:{vuruslar:[],tempo:1},serbestResim:{hamleler:[],arac:'firca',renk:0,sayfa:'bos',taslaklar:{}},
   arabaRengi:0,surusKonumu:0,kopruIndi:false,
   anlatilan:null,duzenPlani:[],duzenBitti:[],konusanlar:[],limanKitabi:false,limanSayfa:0,limanSon:null,kolyeAyna:false,kolyeAlbumu:[],oykuSayfa:0,oykuIzlendi:false,oykuDizi:[],gun:1,biten:[],oncekiGun:null,tabaklar:[[],[]],servis:[false,false],elYikama:0,ovma:0,tekneParcalari:[],tekneKuruluyor:false,kalip:[],araba:[],arabaSuruldu:false,arabaRafta:false,
@@ -54,6 +54,9 @@ function sirala<T>(v:unknown,izin:readonly T[]):T[]{
 export function kresOku(a?:Partial<KresKaydi>):KresKaydi {
   const k=yeniKres();
   if(!a)return k;
+  // Eski meyve köşesini bitiren çocuğun günü yeni oyunda da bitmiş sayılır.
+  const tasi=(b:unknown)=>Array.isArray(b)?b.map(i=>i==='meyve-mutfagi'?'meyve-hayvan':i) as Kose[]:[];
+  a={...a,biten:tasi(a.biten),...((a.anlatilan as string)==='meyve-mutfagi'?{anlatilan:'meyve-hayvan' as Kose}:{}),...(a.oncekiGun?{oncekiGun:{...a.oncekiGun,biten:tasi(a.oncekiGun.biten)}}:{})};
   k.tekneParcalari=sirala(a.tekneParcalari,[0,1,2]);k.tekneKuruluyor=a.tekneKuruluyor===true;
   k.damga=[0,1,2].includes(a.damga!)?a.damga!:null;
   if(a.parkur){k.parkur={rota:int(a.parkur.rota,5),adim:int(a.parkur.adim,4),x:Math.max(8,int(a.parkur.x,92)),y:Math.max(15,int(a.parkur.y,86))}}
@@ -64,7 +67,7 @@ export function kresOku(a?:Partial<KresKaydi>):KresKaydi {
     if(Array.isArray(b.sonBuket))k.buket.sonBuket=b.sonBuket.filter(i=>Number.isInteger(i)&&i>=0&&i<6).slice(0,5);
     if(k.buket.cicekler.length===buketAdedi(k.buket.tur)&&['say','ver','hediye'].includes(b.asama))k.buket.asama=b.asama;
   }
-  k.beste=besteyiOku(a.beste);k.meyveMutfagi=mutfagiOku(a.meyveMutfagi);
+  k.beste=besteyiOku(a.beste);k.meyveHayvan=hayvaniOku(a.meyveHayvan);
   k.gosteri=gosteriOku(a.gosteri);
   const kupa=sahneAnisiniOku(a.bugununKupasi);
   k.bugununKupasi=kupaKazandi(kupa)?kupa:kupaKazandi(k.gosteri.sonAni)?k.gosteri.sonAni:null;

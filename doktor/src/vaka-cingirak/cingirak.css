@@ -1,7 +1,7 @@
 /* Minik Doktor · "Mino'nun Kayıp Çıngırağı". Ortak kurallar vaka.css ve vaka-kit/iskelet.css içinde; buradakiler bu vakaya özgü (cn-…). */
 #doktor[data-oyun="cingirak"] { position: fixed; inset: 0; overflow: hidden; background: #fbc4a6; touch-action: none; user-select: none; -webkit-user-select: none; }
 #doktor[data-oyun="cingirak"]:not([data-asama="giris"]):not([data-asama="canta"]):not([data-asama="son"]) { background: #ffe3a3; }
-.cn-govde { pointer-events: none; transform-origin: 50% 92%; will-change: transform; }
+.cn-govde { pointer-events: none; transform-origin: 50% 92%; }   /* sürekli ayrı katman değil: bellek darken bu tam ekran katman düşüyor, Mino saniyelerce kayboluyordu */
 .cn-govde > .cn-top-cep { pointer-events: auto; }
 .cn-cep > img, .cn-dolu { position: absolute; inset: 0; width: 100%; height: 100%; }
 .cn-top-cep > img { transform-origin: 50% 100%; }
@@ -10,12 +10,78 @@
 .cn-ucan-top { will-change: transform; }
 .cn-top, .cn-top-cep, .cn-tutamak, .cn-toka { border-radius: 50%; }
 /* tokanın dolan halkası */
-.cn-halka { position: absolute; inset: -8px; border-radius: 50%; pointer-events: none; --dolu: 0;
-  background: conic-gradient(rgba(255, 214, 90, .85) calc(var(--dolu) * 360deg), rgba(255, 255, 255, 0) 0); -webkit-mask: radial-gradient(circle, transparent 62%, #000 64%); mask: radial-gradient(circle, transparent 62%, #000 64%); }
+.cn-halka { position: absolute; inset: -4px; pointer-events: none; --dolu: 0; }
+.cn-halka::before, .cn-halka::after { content: ''; position: absolute; inset: 0; background: url('../../../assets/doktor/kuzu/yama-secim-isigi.webp') 50% 50% / 100% 100% no-repeat; }
+.cn-halka::before { filter: brightness(0) invert(1); }
+.cn-halka::after { -webkit-mask: conic-gradient(#000 calc(var(--dolu) * 360deg), transparent 0); mask: conic-gradient(#000 calc(var(--dolu) * 360deg), transparent 0); }
 .cn-top[hidden], .cn-top-cep[hidden], .cn-tutamak[hidden], .cn-toka[hidden], .cn-golge[hidden], .cn-dalga[hidden], .cn-sikisti[hidden], .cn-top-boyun[hidden] { display: none; }
-.cn-mino.vk-sirada, .cn-top.vk-sirada, .cn-top-cep.vk-sirada, .cn-tutamak.vk-sirada, .cn-toka.vk-sirada { animation: vk-sirada 1s ease-in-out infinite; }
-.cn-mino.vk-sirada { animation: cn-bastir 1.1s ease-in-out infinite; }
-@keyframes cn-bastir { 0%, 100% { box-shadow: inset 0 0 0 0 rgba(255, 240, 160, 0); } 50% { box-shadow: inset 0 -30px 60px rgba(255, 240, 160, .35); } }
-@media (prefers-reduced-motion: reduce) { .cn-mino.vk-sirada, .cn-top.vk-sirada, .cn-top-cep.vk-sirada, .cn-tutamak.vk-sirada, .cn-toka.vk-sirada { animation: none; } }
+.vk-bosta :is(.cn-mino,.cn-tempo).vk-sirada { animation: cn-bastir 1.1s ease-in-out infinite; }
+/* başa bastırma işareti: başın çevresinde tek, keskin çizgili halka nabız gibi belirir (iç ışık geçişi yok; madde 23) */
+.cn-mino.vk-sirada, .cn-tempo.vk-sirada { border-radius: 50%; }
+@keyframes cn-bastir { 0%, 100% { box-shadow: inset 0 0 0 7px rgba(255, 95, 162, 0); } 50% { box-shadow: inset 0 0 0 7px rgba(255, 95, 162, .95); } }
+@media (prefers-reduced-motion: reduce) { .vk-bosta :is(.cn-mino,.cn-tempo).vk-sirada { animation: none; box-shadow: inset 0 0 0 6px #ff5fa2; } }
 @media (orientation: portrait) and (width < 600px) { #doktor[data-oyun="cingirak"] { visibility: hidden; } }
 .cn-top.vk-kalkti > .cn-dolu { opacity: .001; }
+.cn-tutulan-top { pointer-events: none; }
+.cn-tasma-bagli { clip-path: inset(0 0 calc(100% - 659px) 0); }
+.vk-sahne .cn-top-cep > img { inset: 0; margin: auto; width: 77%; height: 77%; }
+.vk-sahne .cn-top > .cn-dolu { inset:0; margin:auto; width:170px; height:170px; }
+.cn-vurus-halkasi {
+  position: absolute;
+  inset: -4%;
+  pointer-events: none;
+  background: url('../../../assets/doktor/kuzu/yama-secim-isigi.webp') 50% 50% / 100% 100% no-repeat;
+  opacity: .75;
+  transform: scale(var(--ritim-olcek, 1));
+  will-change: transform;
+}
+.cn-vurus-halkasi.cn-vur { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .cn-vurus-halkasi { transform: none; } }
+
+.cn-mercek { position: absolute; left: 27%; top: 15.3%; width: 46%; height: 46%; border-radius: 50%; overflow: hidden; pointer-events: none; background: #acf4ff38; }
+.vk-tutulan .cn-ipucu-top { position:absolute; left:15%; top:15%; width:70%; height:70%; }
+
+.cn-ayaklar { position:absolute; left:367px; top:133px; width:1000px; height:940px; clip-path:inset(74% 34% 8% 38%); }
+
+.cn-pati-golgesi { position:absolute; left:756px; top:956px; width:248px; height:39px; border-radius:50%; background:#42396755; pointer-events:none; }
+
+/* Sepet çekildiğinde sap da kadrajın dışına çıkar. Eldiven havadayken
+   gölgeyi ve Mino'nun yere basan patilerini açık bırak. */
+#doktor[data-oyun="cingirak"] .vk-dok { margin-left:var(--kirp, 0px); }
+#doktor[data-oyun="cingirak"] .vk-dok :is(.dr-tepsi i:nth-of-type(1),[data-yuva="0"]) { margin-inline-start:-44px; }
+#doktor[data-oyun="cingirak"] .vk-dok :is(.dr-tepsi i:nth-of-type(2),[data-yuva="1"]) { margin-inline-start:-105px; }
+#doktor[data-oyun="cingirak"] .vk-dok-aleti::before { inset:-16px 9px; }
+@media (max-height:368px), (max-width:655px) {
+  .vk-sahne :is(.cn-tutamak,.cn-top-cep,.cn-top,.cn-toka)::before {
+    content:''; position:absolute; width:232px; height:232px; left:50%; top:50%; translate:-50% -50%;
+  }
+}
+#doktor[data-oyun="cingirak"][data-asama="yakala"] .vk-dok:has(.vk-kalkti) { translate: 0 calc(100% + 170px); }
+.cn-dusunce {
+  position:absolute; left:1265px; top:112px; box-sizing:border-box;
+  display:flex; align-items:center; justify-content:center; gap:5px;
+  width:260px; height:230px; padding-bottom:18px; color:#273552; pointer-events:none;
+}
+.cn-dusunce img { position:relative; width:115px; height:115px; }
+.cn-dusunce .cn-balon { position:absolute; inset:0; width:100%; height:100%; }
+.cn-isaret { font:900 88px/1 system-ui; }
+#doktor[data-asama="canta"] .cn-dusunce,
+#doktor[data-asama="kutlama"] .cn-dusunce,
+#doktor[data-asama="son"] .cn-dusunce { display:none; }
+.cn-yon { position:absolute; pointer-events:none; }
+.cn-yon-ok { display:block; width:100%; height:100%; object-fit:contain; }
+.cn-sayac:not([hidden]) {
+  position:absolute; left:1530px; top:404px; translate:-50% 0;
+  display:flex; gap:13px; pointer-events:none;
+}
+.cn-adim {
+  display:grid; place-items:center; width:74px; height:74px;
+  background:#effbf8; border:5px solid #184744; border-radius:50%;
+}
+.cn-adim img { width:80px; height:80px; margin:-3px; visibility:hidden; }
+.cn-adim.cn-tamam { background:#fff6d1; }
+.cn-tamam img { visibility:visible; }
+@media (prefers-reduced-motion:no-preference) {
+  .cn-yon { animation:cn-yon 1.35s ease-in-out infinite; }
+  @keyframes cn-yon { 0%,100% { transform:translateX(-8px); } 55% { transform:translateX(8px); } }
+}

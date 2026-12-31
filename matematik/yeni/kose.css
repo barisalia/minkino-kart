@@ -1,0 +1,8 @@
+/* Beş oyunda da "bir daha" düğmesi sağ alt köşededir; oyunlar sonunda o köşeyi boş bırakır. Parlayan tek düğme odur. */
+#son{inset:auto max(15px,env(safe-area-inset-right)) max(10px,1.6dvh) auto;padding:0}
+#son button{width:clamp(84px,18dvh,140px)}
+/* Sahne, ekrandan geniş fonuyla birlikte sabit gövdenin içinde kırpılır; kaydırılacak yer kalmaz. Eski WebView `clip` bilmez: kalip.ortak.js geri alır. */
+html{overflow:hidden;height:100%}
+body{position:fixed;left:0;top:0;right:0;bottom:0;height:auto;overflow:hidden;overflow:clip}
+/* Geri ve dinle sakin durur. */
+#sahne~#geri img,#sahne~#dinle:enabled img{filter:none}

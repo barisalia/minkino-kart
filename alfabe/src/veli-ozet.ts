@@ -1,11 +1,12 @@
-// Harf Atölyesi · Büyükler için (veli sayfası): kayıtlardan görünüm modeli. DOM'suz ve saf; birim testleri buradan sınar.
+// Harf Atölyesi · Anne Baba (veli sayfası): kayıtlardan görünüm modeli. DOM'suz ve saf; birim testleri buradan sınar.
 // Kayıtlar yalnız okunur (yazılmaz); her biri yaş ekiyle durur (ders-kaydi.ts: 5+ düz, 4 `-yas-4`, 2–3 `-yas-2-3`):
 //   minkino-alfabe-v1 { biten, son, adimlar }      · harf dersleri (main.ts → Ilerleme)
 //   minkino-hece-evleri-v1 { biten }               · Hece Evleri anahtarları (hece-evleri.ts)
 //   minkino-hece-pano-kelimeler-v1 { sozler }      · Pano'da kurulan sözcükler (hece-pano-kaydi.ts)
 //   minkino-hece-gorulen-sozcukler-v1 { kez }      · Trambolin'de kurulan sözcükler (hece-oyunu.ts)
 //   minkino-cumle-okuma-v1 { okunan }              · Ceren'le oku: okunan cümleler (cumle-okuma.ts)
-//   minkino-alfabe-gunluk-v1 { gunler, yanlis }   · günlük (gunluk.ts; yaş eki YOK): günde biten adım, harf başına yanlış
+//   minkino-alfabe-gunluk-v1 { gunler, yanlis }   · günlük (gunluk.ts): günde biten adım, harf başına yanlış
+import { TEKRAR_ANAHTARI, TEKRAR_ESIGI, gunFarki, tekrarHarfi } from './tekrar-kurali';
 import dersler from './harfler.json';
 import heceVerisi from './hece-evleri-veri.json';
 import { GUNLUK_ANAHTARI, gunKodu } from './gunluk';
@@ -32,6 +33,8 @@ export type Oneri = { beceri: BeceriId | 'hepsi'; metin: string; resim?: 'evde-h
 
 /** Harfler öğrenme sırasıyla (harf-sirasi.ts: beş ses grubu); `grup` 0…4. */
 export type HarfOzeti = { id: string; buyuk: string; kucuk: string; grup: number; durum: 'ogrendi' | 'yarim' | 'sirada' | 'bekliyor' };
+/** Harf harf ilerleme (veli sayfası): durum, kaç kez yanlış dokundu, zorlandı mı (Ceren'in tekrarı eşiği), son tekrar. */
+export type HarfIlerlemesi = HarfOzeti & { yanlis: number; zorlandi: boolean; sonTekrar?: string };
 export type BeceriOzeti = { id: BeceriId; ad: string; aciklama: string; durum: Durum; yazi: string; oran?: number };
 // ---------------------------------------------------------------- Bugün Evde 1 Dakika (danışman CEVAP-06, ilk 10'un 5. maddesi)
 /** Her harfin akşam evde bir dakikalık oyunu: o sesle başlayan gerçek ev eşyaları (ders kimliği → ipucu). Çilek yok. */
@@ -91,6 +94,10 @@ export type VeliOzeti = {
   zorlananlar: string[];
   /** En son öğrendiği harfe göre akşam evde bir dakikalık oyun; ilerleme yoksa başlangıç. */
   bugun: BugunEvde;
+  /** Harf harf ilerleme, öğrenme sırasıyla (tekrar-kurali.ts ve gunluk.ts'ten). */
+  ilerleme: HarfIlerlemesi[];
+  /** Bugün Ceren'in tekrarında bekleyen harf (büyük); yoksa yok. */
+  bugunTekrar?: string;
 };
 export type VeliGirdisi = { yas: number | null; oku: (anahtar: string) => string | null; simdi?: number };
 
@@ -111,7 +118,7 @@ function harfDurumlari(ham: unknown) {
 }
 
 /** Evde birlikte: harfin, hecenin, sözcüğün, cümlenin o anki düzeyine göre kısa bir oyun. */
-function oneriler(o: Omit<VeliOzeti, 'oneriler' | 'beceriler' | 'bugun'>): Oneri[] {
+function oneriler(o: Omit<VeliOzeti, 'oneriler' | 'beceriler' | 'bugun' | 'ilerleme' | 'bugunTekrar'>): Oneri[] {
   const liste: Oneri[] = [];
   const h = o.sonHarf;
   // Harfin "ev eşyası bul" oyunu en üstteki Bugün Evde kartında; burada yinelenmez. 2–3 yaşta yalnız başka bir iş: harfi havada çizmek.
@@ -142,6 +149,11 @@ function oneriler(o: Omit<VeliOzeti, 'oneriler' | 'beceriler' | 'bugun'>): Oneri
 }
 
 /** Kayıtlar → veli sayfasının görünüm modeli (saf: aynı girdiye aynı sonuç). */
+/** Son tekrarın günü, velinin okuyacağı biçimde. */
+export function gunOnce(gun: string, bugun: string) {
+  const n = gunFarki(gun, bugun);
+  return n <= 0 ? 'bugün' : n === 1 ? 'dün' : n + ' gün önce';
+}
 export function veliOzeti(g: VeliGirdisi): VeliOzeti {
   const grup = yasGrubuOf(g.yas);
   const oku = (a: string) => json(g.oku, grupAnahtari(a, grup));
@@ -160,8 +172,7 @@ export function veliOzeti(g: VeliGirdisi): VeliOzeti {
   const cumle = Array.isArray(okunan) ? new Set(okunan.filter((x) => typeof x === 'string')).size : 0;
   const cumleVar = grup !== '2-3';
 
-  // Günlük yaştan bağımsız tek kayıttır (gunluk.ts): yaş eki eklenmez.
-  const gunlukHam = json(g.oku, GUNLUK_ANAHTARI);
+  const gunlukHam = oku(GUNLUK_ANAHTARI);
   const gunluk = nesne(gunlukHam);
   const simdi = g.simdi ?? Date.now();
   const GUN_ADI = ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'];
@@ -180,6 +191,21 @@ export function veliOzeti(g: VeliGirdisi): VeliOzeti {
     .slice(0, 6)
     .map(([id]) => HARFLER.find((h) => h.id === id)!.buyuk);
 
+  const tekrarHam = nesne(nesne(oku(TEKRAR_ANAHTARI)).harfler);
+  const yanlislar = nesne(gunluk.yanlis);
+  const bugunKodu = gunKodu(new Date(simdi));
+  const ilerleme: HarfIlerlemesi[] = harfler.map((x) => {
+    const yanlis = pozitif(yanlislar[x.id]) ? (yanlislar[x.id] as number) : 0;
+    const son = nesne(tekrarHam[x.id]).son;
+    return { ...x, yanlis, zorlandi: yanlis >= TEKRAR_ESIGI, sonTekrar: typeof son === 'string' && /^\d{4}-\d\d-\d\d$/.test(son) ? gunOnce(son, bugunKodu) : undefined };
+  });
+  const bekleyen = Array.isArray(nesne(oku('minkino-alfabe-v1')).bekleyen) ? (nesne(oku('minkino-alfabe-v1')).bekleyen as unknown[]).filter((x): x is string => typeof x === 'string') : [];
+  const bugunTekrarId = tekrarHarfi({
+    biten: ders.biten, bekleyen,
+    yanlis: Object.fromEntries(ilerleme.map((x) => [x.id, x.yanlis])),
+    kayit: { harfler: Object.fromEntries(Object.entries(tekrarHam).map(([id, v]) => [id, nesne(v) as { bitis?: string; son?: string; taban?: number }])) },
+    bugun: bugunKodu,
+  });
   const ogrenilen = ders.biten.length;
   const anahtar = anahtarlar.filter((a) => a.alindi).length;
   const sonId = ders.biten[ders.biten.length - 1];
@@ -216,5 +242,5 @@ export function veliOzeti(g: VeliGirdisi): VeliOzeti {
   const bugun: BugunEvde = sonH
     ? { harf: sonH.id, baslik: `“${sonH.buyuk}” harfini öğrendi`, metin: EVDE_HARF[sonH.id] }
     : { baslik: 'Başlarken', metin: EVDE_BASLANGIC };
-  return { ...temel, beceriler, oneriler: oneriler(temel), bugun };
+  return { ...temel, beceriler, oneriler: oneriler(temel), bugun, ilerleme, bugunTekrar: HARFLER.find((h) => h.id === bugunTekrarId)?.buyuk };
 }

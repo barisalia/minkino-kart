@@ -1,0 +1,21 @@
+.ing-abc-vagon{position:relative;display:block;min-height:44px;min-width:44px;isolation:isolate;padding:0;color:#172a30;font-weight:900;line-height:1}
+.ing-abc-vagon .ing-abc-sasi{position:absolute;left:0;bottom:0;width:100%;aspect-ratio:5/3;display:block;z-index:-1;pointer-events:none;background:var(--vagon-turuncu) center bottom/100% 100% no-repeat}
+.ing-abc-vagon>b,.ing-abc-vagon>small,.ing-abc-vagon>.ing-abc-soz-yazi{
+  position:absolute;bottom:0;left:0;width:100%;aspect-ratio:5/3;padding-bottom:16%;display:grid;place-items:center;font-weight:950;pointer-events:none}
+.ing-abc-vagon>.ing-abc-soz-yazi{display:flex;align-items:center;justify-content:center}
+.ing-abc-vagon>img{position:absolute;bottom:0;left:9%;width:82%;height:auto;aspect-ratio:1;object-fit:contain;object-position:center bottom;translate:0 calc(var(--abc-pay,0%) - 69.5%);pointer-events:none}
+.ing-abc-vagon.ing-abc-dene{color:#952809}
+.ing-abc-vagon.ing-abc-ortulu :is(.ing-abc-soz-yazi,small){visibility:hidden}
+.ing-abc-vagon.ing-abc-ortulu::after{content:'?';position:absolute;inset:auto 0 0;aspect-ratio:5/3;box-sizing:border-box;padding-bottom:16%;display:grid;place-items:center;color:#78542d;font-size:1.35em}
+.ing-abc-ses-tasi em{font-style:normal;color:#155874;font-size:1.6em}
+.ing-abc-vagon:focus-visible{outline-offset:1px;outline:3px dashed #174e91;border-radius:10%}
+.ing-abc-hat{position:relative;display:flex;align-items:end;justify-content:center}
+.ing-abc-hat::before{content:"";position:absolute;pointer-events:none;left:-6%;width:112%;--ray:clamp(8px,2.1vh,22px);box-sizing:border-box;height:var(--ray);border:0 solid transparent;border-width:var(--ray) calc(2.41*var(--ray)) 0;border-image:var(--abc-ray) 83 200 0/var(--ray) calc(2.41*var(--ray)) 0 round;top:calc(100% - .12*var(--ray))}
+@media(prefers-reduced-motion:no-preference){
+  .ing-abc-vagon.ing-abc-dogru .ing-abc-sasi{animation:ing-abc-yay .38s ease-out}
+  @keyframes ing-abc-yay{30%{translate:0 3%}65%{translate:0 -5%}}
+}
+/* vagon çizimi: sıra rengi, doğruda yeşil, yanlışta mercan */
+.ing-abc-vagon:nth-of-type(2) .ing-abc-sasi{background-image:var(--vagon-turkuaz)}
+.ing-abc-vagon:nth-of-type(3) .ing-abc-sasi,.ing-abc-vagon.ing-abc-dene .ing-abc-sasi{background-image:var(--vagon-mercan)}
+.ing-abc-vagon:is(.ing-abc-dogru,.ing-parla,.ing-abc-ipucu,[aria-pressed=true]) .ing-abc-sasi{background-image:var(--vagon-yesil)}

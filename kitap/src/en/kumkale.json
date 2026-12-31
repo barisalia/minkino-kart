@@ -1,0 +1,188 @@
+{
+  "id": "kumkale",
+  "baslik": "Kino Builds a Sandcastle",
+  "kapak": {
+    "renk": "#90D9D7",
+    "tarif": "A blue boat sails past a castle topped with four white shells.",
+    "satirlar": [
+      { "kim": "anlatici", "metin": "Kino Builds a Sandcastle." }
+    ]
+  },
+  "sayfalar": [
+    {
+      "no": 1,
+      "ad": "A boat needs a captain",
+      "tarif": "Kino pushes a blue boat across the sand.",
+      "renk": "#90D9D7",
+      "satirlar": [
+        { "kim": "anlatici", "metin": "While Dad opened the beach umbrella, Kino put his blue boat on the sand. He pushed it once, then again. The nose of the boat dug into the sand. Behind him, he heard Lokum." },
+        { "kim": "lokum", "metin": "Can I be the captain, Kino?" },
+        { "kim": "kino", "metin": "Of course! I’ll build you a harbor with a castle. And you’ll be the first to sail the boat." }
+      ]
+    },
+    {
+      "no": 2,
+      "ad": "Four white shells",
+      "tarif": "Lokum holds a green mold and four shells.",
+      "renk": "#90D9D7",
+      "satirlar": [
+        { "kim": "anlatici", "metin": "Lokum brought her green sand mold in one hand and four shells in the other. Three fit in her palm. She held the fourth in place with her chin." },
+        { "kim": "lokum", "metin": "A delivery from the captain!" },
+        { "kim": "kino", "metin": "One shell for each tower. That way your boat will know the harbor when it comes home from sea." }
+      ]
+    },
+    {
+      "no": 3,
+      "ad": "A line in the sand",
+      "tarif": "Lokum draws a line with a shell.",
+      "renk": "#90D9D7",
+      "satirlar": [
+        { "kim": "anlatici", "metin": "With the tip of his shovel, Kino drew a big circle in the sand. Lokum slid a shell from the sea toward the circle. It left a thin line behind it." },
+        { "kim": "lokum", "metin": "Should the boat come in this way?" },
+        { "kim": "kino", "metin": "Towers first, Captain!" },
+        { "kim": "anlatici", "metin": "As Kino made room for a tower, his knee rubbed out Lokum’s line. Lokum picked up the shell and set it beside her." }
+      ]
+    },
+    {
+      "no": 4,
+      "ad": "A runaway bucket",
+      "tarif": "Water splashes onto Kino’s feet.",
+      "renk": "#90D9D7",
+      "satirlar": [
+        { "kim": "baba", "metin": "Let’s get the sand a little wet for those towers." },
+        { "kim": "anlatici", "metin": "Kino filled his bucket at the water’s edge. As he ran back, water splashed all over his feet. Splish, splish, splash! By the time he reached the umbrella, there was barely a sip left." },
+        { "kim": "lokum", "metin": "Kino washed his feet!" },
+        { "kim": "kino", "metin": "My bucket ran faster than I did! I’ll try dry sand instead." }
+      ]
+    },
+    {
+      "no": 5,
+      "ad": "A pile of dry sand",
+      "tarif": "The sand spills out in a low mound.",
+      "renk": "#90D9D7",
+      "satirlar": [
+        { "kim": "anlatici", "metin": "Kino filled the bucket with dry sand, turned it upside down and lifted it. Whoosh! Sand spilled out on both sides. He tried again. This time all he got was a flat little hill." },
+        { "kim": "kino", "metin": "Dad, my bucket won’t make a tower!" },
+        { "kim": "anlatici", "metin": "He peered inside the bucket. There wasn’t a hole in the bottom. So where had the tower gone?" }
+      ]
+    },
+    {
+      "no": 6,
+      "ad": "The secret of two little taps",
+      "tarif": "Kino lifts the bucket straight up.",
+      "renk": "#90D9D7",
+      "satirlar": [
+        { "kim": "anlatici", "metin": "Dad brought some water and dampened the sand. Kino packed the damp sand into the bucket, pressing it down firmly with his palm." },
+        { "kim": "baba", "metin": "Now turn it over. Tap the bottom twice with your shovel. Then lift it straight up with both hands." },
+        { "kim": "anlatici", "metin": "Tap, tap! Kino lifted the bucket. Underneath stood a tower." },
+        { "kim": "kino", "metin": "Look, Dad! It stayed up this time!" }
+      ]
+    },
+    {
+      "no": 7,
+      "ad": "Four towers, four white flags",
+      "tarif": "Lokum puts a shell on each tower.",
+      "renk": "#90D9D7",
+      "satirlar": [
+        { "kim": "anlatici", "metin": "Kino made three more towers. He joined all four with walls of damp sand. Lokum used her green mold to make a little gate in the front wall. Then she put a shell on each tower." },
+        { "kim": "lokum", "metin": "Look, Kino! I gave them hats!" },
+        { "kim": "kino", "metin": "From far away they look like four white flags!" }
+      ]
+    },
+    {
+      "no": 8,
+      "ad": "What’s the captain waiting for?",
+      "tarif": "Lokum’s boat rests on dry sand by the gate.",
+      "renk": "#90D9D7",
+      "satirlar": [
+        { "kim": "kino", "metin": "Your harbor’s ready, Captain!" },
+        { "kim": "anlatici", "metin": "Lokum set her boat in front of the gate. Its sail fluttered in the breeze, but the boat didn’t move. Lokum looked from the castle to the sea." },
+        { "kim": "lokum", "metin": "Kino, the towers are here. When’s the sea coming?" },
+        { "kim": "anlatici", "metin": "For the first time, Kino looked at the castle from where Lokum sat. Four lovely towers. But not a drop of water in the harbor." }
+      ]
+    },
+    {
+      "no": 9,
+      "ad": "Two shovels",
+      "tarif": "Kino and Mino dig a moat around the castle.",
+      "renk": "#90D9D7",
+      "satirlar": [
+        { "kim": "anlatici", "metin": "Mino came over with a blue shovel. Kino pointed to the boat on the dry sand." },
+        { "kim": "kino", "metin": "I promised Lokum a harbor. Can you give me a hand?" },
+        { "kim": "mino", "metin": "I’ll dig on the left. You dig on the right. We’ll meet in the middle!" },
+        { "kim": "anlatici", "metin": "Two shovels worked their way around the castle. When the tips met, they made a sound both friends loved. Click!" }
+      ]
+    },
+    {
+      "no": 10,
+      "ad": "Still no water",
+      "tarif": "A little wave stops short of the moat.",
+      "renk": "#90D9D7",
+      "satirlar": [
+        { "kim": "anlatici", "metin": "Kino and Mino put down their shovels and waited. A little wave rolled in, stopped and slipped back out. The moat was still dry." },
+        { "kim": "kino", "metin": "Should we dig all the way around again?" },
+        { "kim": "mino", "metin": "If we go around the same spot twice, will we get any closer to the sea?" },
+        { "kim": "anlatici", "metin": "Lokum was already crouching where the water had stopped. She borrowed a shell from the first tower." }
+      ]
+    },
+    {
+      "no": 11,
+      "ad": "Following the shell",
+      "tarif": "A trickle of water follows Lokum’s shell.",
+      "renk": "#90D9D7",
+      "satirlar": [
+        { "kim": "anlatici", "metin": "Lokum pulled the shell toward her across the wet sand. A tiny trickle of water crept along the trail it left behind. Kino crouched down, too." },
+        { "kim": "lokum", "metin": "Look, Kino. The water followed me all this way." },
+        { "kim": "kino", "metin": "You showed me this path this morning! I sat on it. Could you draw it again?" },
+        { "kim": "anlatici", "metin": "This time Kino rested his shovel on his knees. He watched Lokum draw her line all the way to the end." }
+      ]
+    },
+    {
+      "no": 12,
+      "ad": "The harbor entrance",
+      "tarif": "The friends open a channel between the sea and the moat.",
+      "renk": "#90D9D7",
+      "satirlar": [
+        { "kim": "anlatici", "metin": "One end of the line reached the sea. The other reached the moat. Only one scoop of sand stood in the way." },
+        { "kim": "kino", "metin": "Captain, is this where the entrance goes?" },
+        { "kim": "lokum", "metin": "Right there!" },
+        { "kim": "anlatici", "metin": "Mino widened the sides. Kino lifted the last scoop of sand from the middle. As the next wave rolled in, water slipped gently through the gap. Lokum put the shell back on its tower." }
+      ]
+    },
+    {
+      "no": 13,
+      "ad": "The first voyage",
+      "tarif": "Captain Lokum launches the blue boat.",
+      "renk": "#90D9D7",
+      "satirlar": [
+        { "kim": "anlatici", "metin": "Kino picked up the boat and reached for the water. Then he stopped. He handed the boat carefully to Lokum with both hands." },
+        { "kim": "kino", "metin": "Remember who was going to sail first?" },
+        { "kim": "lokum", "metin": "Captain Lokum!" },
+        { "kim": "anlatici", "metin": "Lokum gave the back of the boat a tiny push. The blue boat glided past the towers with their white shells. It sailed through the narrow entrance without anyone lifting it." }
+      ]
+    },
+    {
+      "no": 14,
+      "ad": "A harbor in a bucket",
+      "tarif": "Kino and Lokum tap the bucket as Dad closes the umbrella.",
+      "renk": "#90D9D7",
+      "satirlar": [
+        { "kim": "anlatici", "metin": "That evening, four shells, one shovel and one boat fit into the bucket. The castle stayed on the beach. As Dad folded the umbrella, he turned to Kino." },
+        { "kim": "baba", "metin": "If you built another harbor tomorrow, where would you start?" },
+        { "kim": "kino", "metin": "First I’d ask the captain where the entrance goes." },
+        { "kim": "lokum", "metin": "And I’d remind you to tap twice for the towers!" },
+        { "kim": "anlatici", "metin": "Lokum tapped the bucket. Tap! Kino answered with his shovel. Tap!" }
+      ]
+    }
+  ],
+  "arkaKapak": "Four towers are ready. Four white flags are in place. So why is Captain Lokum’s boat still sitting on the sand?",
+  "ebeveyn": {
+    "baslik": "Let’s remember together",
+    "sorular": [
+      "Why didn’t the water come when Kino and Mino dug a moat?",
+      "What did Lokum show them with her shell?",
+      "What promise to Lokum did Kino keep at the end?"
+    ],
+    "not": "Press dry sand into one small cup and damp sand into another. Turn them over and look at the shapes together."
+  }
+}

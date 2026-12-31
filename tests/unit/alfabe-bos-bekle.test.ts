@@ -61,3 +61,20 @@ it('arka plandaki sekmede süre saymaz, sayfa açılınca yeniden bekler', () =>
   vi.advanceTimersByTime(12_000);
   expect(hatirlat).toHaveBeenLastCalledWith(1);
 });
+
+it('hedef 5 sn sonra kendini gösterir, dokunana kadar 6 sn’de bir yineler; Ceren’in sözünü sıklaştırmaz', () => {
+  const hatirlat = vi.fn(), goster = vi.fn();
+  const bos = bosBekleyici(hatirlat, undefined, goster);
+  bos.kur();
+  vi.advanceTimersByTime(4_999);
+  expect(goster).not.toHaveBeenCalled();
+  vi.advanceTimersByTime(1);
+  expect(goster).toHaveBeenCalledTimes(1);
+  vi.advanceTimersByTime(6_000);
+  expect(goster).toHaveBeenCalledTimes(2);
+  expect(hatirlat).not.toHaveBeenCalled();
+  bos.dur();
+  vi.advanceTimersByTime(30_000);
+  expect(goster).toHaveBeenCalledTimes(2);
+  bos.kapat();
+});

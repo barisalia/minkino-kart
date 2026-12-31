@@ -9,8 +9,10 @@
     <meta name="apple-mobile-web-app-title" content="Kitaplar" />
     <meta name="robots" content="noindex" />
     <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="preload" as="font" type="font/woff2" href="./yazi/fraunces-latin-full-normal.woff2" crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href="./yazi/fraunces-latin-ext-full-normal.woff2" crossorigin />
     <title>Kitaplar</title>
-    <style>/* geçiş perdesi: oyun çizilene kadar menünün kremi; ilk ekran gelince açılır (src/ui/gecis.ts) */ html, body { background: #fff4dd; } #gecis-perde { position: fixed; inset: 0; z-index: 9999; background: #fff4dd; pointer-events: none; animation: gecis-emniyet 0.3s 4s forwards; } @keyframes gecis-emniyet { to { opacity: 0; visibility: hidden; } }</style>
+    <style>/* geçiş perdesi: oyun çizilene kadar menünün kremi; ilk ekran gelince açılır (src/ui/gecis.ts) */ html, body { background: #fff4dd; } #gecis-perde { position: fixed; inset: 0; z-index: 9999; background: #fff4dd; pointer-events: none; animation: gecis-emniyet 0.2s 1.2s forwards; } @keyframes gecis-emniyet { to { opacity: 0; visibility: hidden; } }</style>
   </head>
   <body>
     <div id="gecis-perde" aria-hidden="true"></div>

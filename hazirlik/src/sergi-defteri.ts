@@ -1,17 +1,22 @@
+import { cevir } from '../../src/dil/tercih';
 import { yazilar,yolNoktalari,type Isaret } from './yazi-yollari';
 import { bosLimon,limonuOku,meyveKarti,type LimonKarti } from './serbest-yazi';
 import type { Nokta } from './defter';
 
+// Yazı defterindeki A ve E izlerini koru. İngilizcede aynı harflerle başlayan
+// sözcükler ve onlara ait çizimler değişir, kaydedilmiş bölüm kimlikleri kalır.
+const elma = { sanat: cevir('sergi-armut', 'sergi-elma'), isim: cevir('Armut', 'Apple') };
+const yumurta = { sanat: cevir('sergi-elma', 'sergi-egg'), isim: cevir('Elma', 'Egg') };
 export const sergi = [
-  { ad:'armut', sanat:'sergi-armut', isim:'Armut', sayi:'1', harf:'A' },
-  { ad:'elma', sanat:'sergi-elma', isim:'Elma', sayi:'2', harf:'E' },
+  { ad:'armut', ...elma, sayi:'1', harf:'A' },
+  { ad:'elma', ...yumurta, sayi:'2', harf:'E' },
   { ad:'marakas', sanat:'sergi-marakas', isim:'Marakas', sayi:'3', harf:'M' }
 ] as const;
-const lale={ad:'lale',sanat:'bahce-0',isim:'Lale',sayi:'1',harf:'L'} as const;
+const lale={ad:'lale',sanat:cevir('bahce-0','meyve-5'),isim:cevir('Lale','Lemon'),sayi:'1',harf:'L'} as const;
 export const rafKarti=(d:SergiDefteri,i:number)=>i===0&&d.ilkRaf==='lale'?lale:sergi[i];
 export const sesCiftleri=[
-  [{ad:'Armut',sanat:'sergi-armut',ses:'armut',ilk:'A',es:true},{ad:'Elma',sanat:'sergi-elma',ses:'elma',ilk:'E',es:false}],
-  [{ad:'Limon',sanat:'meyve-5',ses:'limon',ilk:'L',es:false},{ad:'Elma',sanat:'sergi-elma',ses:'elma',ilk:'E',es:true}],
+  [{ad:elma.isim,sanat:elma.sanat,ses:'armut',ilk:'A',es:true},{ad:yumurta.isim,sanat:yumurta.sanat,ses:'elma',ilk:'E',es:false}],
+  [{ad:'Limon',sanat:'meyve-5',ses:'limon',ilk:'L',es:false},{ad:yumurta.isim,sanat:yumurta.sanat,ses:'elma',ilk:'E',es:true}],
   [{ad:'Marakas',sanat:'sergi-marakas',ses:'marakas',ilk:'M',es:true},{ad:'Davul',sanat:'muzik-0',ses:'davul',ilk:'D',es:false}]
 ] as const;
 export const tepsiler=[[2,1],[2,1],[2,3]] as const;

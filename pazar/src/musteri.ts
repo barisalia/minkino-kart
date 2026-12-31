@@ -9,13 +9,36 @@
 import { Karakter } from '../../src/karakter/karakter';
 import { YandanKarakter, yandanVar, yandanYukle } from '../../src/karakter/yandan';
 import { h, sure, TEST_MODU } from '../../src/ui/dom';
-import { tozKalkar } from './gorsel';
+import { hayvanCanlandir, hayvanCanlandirDurdur, tozKalkar } from './gorsel';
 
 const AZ = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 /** test modunda yandan yürüyüş kapalı (hızlı testler); &yandan=1 ile açılır */
 const yandanZorla = typeof location !== 'undefined' && new URLSearchParams(location.search).get('yandan') === '1';
-/** Bu müşteri yandan yürüyerek mi gelir: yan görünüş iskeleti var, hareket azaltılmamış */
-const yandanYururMu = (ad: string) => yandanVar(ad) && !AZ && (!TEST_MODU || yandanZorla);
+
+/**
+ * 7 düz 2D Flow müşteri sprite seti (assets/pazar/musteri/<ad>-<kare>.webp, 560×560).
+ * Bu 7 müşteri eski 3D SVG iskeletleri yerine doğrudan bu 6 kareyi kullanır.
+ */
+const PAZAR_MUSTERI_ADLARI = new Set(['ordek', 'maymun', 'kus', 'ayi', 'kopek', 'tavsan', 'inek']);
+const PAZAR_MUSTERI_KARELERI = import.meta.glob<string>('../../assets/pazar/musteri/*.webp', {
+  eager: true,
+  query: '?url',
+  import: 'default',
+});
+export type PazarKare = 'yan1' | 'yan2' | 'yan3' | 'yan-el' | 'on' | 'zipla';
+const TUM_KARELER: readonly PazarKare[] = ['yan1', 'yan2', 'yan3', 'yan-el', 'on', 'zipla'];
+const YURUYUS_DONGUSU: readonly PazarKare[] = ['yan1', 'yan2', 'yan3', 'yan2'];
+const YURUYUS_KARE_MS = 125; // ~8 kare/sn
+
+export function pazarKaresi(ad: string, kare: PazarKare): string {
+  return PAZAR_MUSTERI_KARELERI[`../../assets/pazar/musteri/${ad}-${kare}.webp`] ?? '';
+}
+export function pazarKareleriVar(ad: string): boolean {
+  return PAZAR_MUSTERI_ADLARI.has(ad) && TUM_KARELER.every((k) => !!pazarKaresi(ad, k));
+}
+
+/** Bu müşteri yandan yürüyerek mi gelir: yan görünüş iskeleti var (7 Flow müşterisi kendi sprite döngüsünü kullanır) */
+const yandanYururMu = (ad: string) => !pazarKareleriVar(ad) && yandanVar(ad) && !AZ && (!TEST_MODU || yandanZorla);
 /**
  * Önden / yandan çizimden görünmeyeni: tam 0 değil. Tarayıcı saydamlığı 0 olan katmanı hiç boyamaz; açılınca
  * gömülü resimleri yeniden çözerken bir kare boş kalıyordu (dönüşte karakter bir an kayboluyordu).
@@ -23,8 +46,15 @@ const yandanYururMu = (ad: string) => yandanVar(ad) && !AZ && (!TEST_MODU || yan
 const GIZLI = '0.001';
 const bekle = (x: number) => new Promise<void>((r) => setTimeout(r, ms(x)));
 
-/** Ekran açılırken müşterilerin yan görünüşlerini önceden hazırlar (varsa) */
+/** Ekran açılırken müşterilerin yan görünüşlerini ya da 6'lı Flow karelerini önceden hazırlar */
 export function musteriHazirla(ad: string) {
+  if (pazarKareleriVar(ad)) {
+    for (const k of TUM_KARELER) {
+      const im = new Image();
+      im.src = pazarKaresi(ad, k);
+    }
+    return;
+  }
   if (yandanYururMu(ad)) void yandanYukle(ad);
 }
 const ms = (x: number) => (AZ ? Math.min(x, 200) : sure(x));
@@ -47,9 +77,34 @@ export class Musteri {
   private yanKap: HTMLElement | null = null;
   private govde: HTMLElement;
 
+  /** 7 düz 2D Flow müşteri için 6 kareli sprite katmanı (SVG iskeleti kullanmaz) */
+  private kareYon: HTMLElement | null = null;
+  private kareImg: Partial<Record<PazarKare, HTMLImageElement>> | null = null;
+  private aktifKare: PazarKare = 'on';
+  private yuruyusSaat = 0;
+  private mutluSaat = 0;
+
   constructor(ad: string, cizim: HTMLElement, balon: HTMLElement) {
     this.ad = ad;
-    this.karakter = new Karakter(ad, cizim);
+    if (pazarKareleriVar(ad)) {
+      const map: Partial<Record<PazarKare, HTMLImageElement>> = {};
+      const yon = h('div.pz-kare-yon');
+      for (const k of TUM_KARELER) {
+        const im = h('img.pz-resim.pz-kare-img', {
+          src: pazarKaresi(ad, k),
+          alt: k === 'on' ? ad : '',
+          draggable: 'false',
+        }) as HTMLImageElement;
+        if (k === 'on') im.classList.add('aktif');
+        map[k] = im;
+        yon.append(im);
+      }
+      this.kareYon = yon;
+      this.kareImg = map;
+      this.karakter = new Karakter(ad, yon, { iskeletsiz: true });
+    } else {
+      this.karakter = new Karakter(ad, cizim);
+    }
     this.govde = h('div.pz-m-govde', {}, this.karakter.el);
     if (yandanYururMu(ad)) {
       this.yan = new YandanKarakter(ad);
@@ -58,6 +113,35 @@ export class Musteri {
       this.govde.append(this.yanKap);
     }
     this.el = h('div.pz-musteri.pz-kisilik', { 'data-musteri': ad, 'data-yuruyus': this.karakter.k.yuruyus }, balon, h('i.pz-m-golge'), this.govde);
+  }
+
+  /** Flow sprite kullanan 7 müşteride aktif kareyi değiştirir */
+  private kareSec(kare: PazarKare) {
+    if (!this.kareImg || this.aktifKare === kare) return;
+    this.kareImg[this.aktifKare]?.classList.remove('aktif');
+    this.kareImg[kare]?.classList.add('aktif');
+    this.aktifKare = kare;
+  }
+
+  private yuruyusBaslat(sola: boolean) {
+    if (!this.kareYon) return;
+    this.yuruyusDurdur();
+    this.kareYon.classList.toggle('pz-sola', sola);
+    this.kareYon.classList.remove('pz-konusuyor');
+    let i = 0;
+    this.kareSec(YURUYUS_DONGUSU[0]);
+    if (AZ) return;
+    this.yuruyusSaat = window.setInterval(() => {
+      i = (i + 1) % YURUYUS_DONGUSU.length;
+      this.kareSec(YURUYUS_DONGUSU[i]);
+    }, YURUYUS_KARE_MS);
+  }
+
+  private yuruyusDurdur() {
+    if (this.yuruyusSaat) {
+      clearInterval(this.yuruyusSaat);
+      this.yuruyusSaat = 0;
+    }
   }
 
   private get k() {
@@ -143,6 +227,36 @@ export class Musteri {
   /** Kendi yürüyüşüyle soldan tezgâha gelir; varınca basıp durur */
   async gel() {
     this.mesgul = true;
+    if (this.kareYon) {
+      if (TEST_MODU && !yandanZorla) {
+        this.kareYon.classList.remove('pz-sola');
+        this.kareSec('on');
+        this.mesgul = false;
+        return;
+      }
+      this.el.classList.add('pz-yandan');
+      this.yuruyusBaslat(false);
+      const k = this.k;
+      const yol: Keyframe[] =
+        k.yuruyus === 'uc'
+          ? [
+              { transform: 'translate(-110%, -70%)', easing: 'cubic-bezier(0.3, 0.1, 0.4, 1)' },
+              { transform: 'translate(-35%, -26%)', offset: 0.6, easing: 'cubic-bezier(0.4, 0, 0.3, 1)' },
+              { transform: 'translate(0, 0)' },
+            ]
+          : [{ transform: 'translateX(-115%)', easing: k.yuruyus === 'agir' ? 'cubic-bezier(0.3, 0, 0.5, 1)' : 'cubic-bezier(0.25, 0.1, 0.35, 1)' }, { transform: 'translateX(0)' }];
+      const git = this.el.animate(yol, { duration: ms(k.gelis), fill: 'both' });
+      await git.finished.catch(() => undefined);
+      git.cancel();
+      this.yuruyusDurdur();
+      this.kareYon.classList.remove('pz-sola');
+      this.kareSec('on');
+      this.el.classList.remove('pz-yandan');
+      tozKalkar(this.el, 0.5, 0.88);
+      await this.karakter.oynat('var', 360);
+      this.mesgul = false;
+      return;
+    }
     const yan = await this.yanHazir();
     if (yan) {
       // yandan: kenarın dışından yürür, tezgâhta durur, önden görünüşe döner
@@ -194,16 +308,32 @@ export class Musteri {
     plan();
   }
 
-  /** İsteğini söylerken ağzı açılıp kapanır */
+  /** İsteğini söylerken ağzı açılıp kapanır (Flow karelerinde yan-el + hafif zıplama) */
   konus(acik: boolean) {
+    if (this.kareYon) {
+      if (this.yuruyusSaat) return;
+      this.kareYon.classList.toggle('pz-konusuyor', acik);
+      if (acik) {
+        if (this.aktifKare !== 'zipla') this.kareSec('yan-el');
+      } else if (this.aktifKare === 'yan-el') {
+        this.kareSec('on');
+      }
+      return;
+    }
     this.karakter.konus(acik);
   }
 
   /**
    * Yanlış ürün: önce şaşırır (iri gözler, küçük "o" ağız, gövde basılıp toparlanır), sonra kısa bir an üzülür ve
-   * hemen normal yüzüne döner (çocuğu suçlamaz). Kafa dönmez: yüz katman değişimi, hareket bütün gövdede.
+   * hemen normal yüzüne döner (çocuğu suçlamaz). Flow karelerinde mevcut kafa sallama `on` karesinde oynar.
    */
   hayir() {
+    if (this.kareYon) {
+      clearTimeout(this.mutluSaat);
+      this.kareYon.classList.remove('pz-konusuyor');
+      this.kareSec('on');
+      return this.karakter.oynat('hayir', 600);
+    }
     this.karakter.ifadeSirasi([
       ['saskin', 600],
       ['uzgun', 800],
@@ -211,9 +341,20 @@ export class Musteri {
     return this.karakter.oynat('var', 520);
   }
 
-  /** Doğru ürün: gülen yüz (^ ^ gözler, açık gülüş) */
-  mutlu(ms = 2000) {
-    this.karakter.ifade('mutlu', ms);
+  /** Doğru ürün: gülen yüz (^ ^ gözler, açık gülüş) ya da Flow karelerinde `zipla` */
+  mutlu(msSure = 2000) {
+    if (this.kareYon) {
+      clearTimeout(this.mutluSaat);
+      this.kareYon.classList.remove('pz-konusuyor');
+      this.kareSec('zipla');
+      if (msSure > 0) {
+        this.mutluSaat = window.setTimeout(() => {
+          if (this.el.isConnected && !this.yuruyusSaat && this.aktifKare === 'zipla') this.kareSec('on');
+        }, ms(msSure));
+      }
+      return;
+    }
+    this.karakter.ifade('mutlu', msSure);
   }
 
   /** Ürünü alır, ağzına götürüp üç ısırıkta yer (her ısırıkta kırıntılar, "Nyam!"); para ise yalnız sevinir */
@@ -235,7 +376,7 @@ export class Musteri {
       )
       .finished.catch(() => undefined);
     // "Nyam!" başın sağ üstünde, kulağın yanında (yüzü örtmez); sol kıyıdan taşmaz
-    const yazi = h('b.pz-m-nyam', { style: `left:${ax * 100 + 30}%;top:${ay * 100 - 36}%` }, nyam);
+    const yazi = h('b.pz-m-nyam', { style: `left:${ax * 100 - 34}%;top:${ay * 100 - 30}%` }, nyam);
     this.el.append(yazi);
     void this.karakter.oynat('ye', 1100);
     await new Promise((r) => setTimeout(r, ms(120)));
@@ -365,13 +506,35 @@ export class Musteri {
   /** Kendi sevinç dansı */
   dans() {
     const d = this.k.dans;
-    return this.karakter.oynat('dans', d === 'gobek' || d === 'don' || d === 'kanat' ? 1400 : d === 'salto' ? 1100 : 1300);
+    const sureMs = d === 'gobek' || d === 'don' || d === 'kanat' ? 1400 : d === 'salto' ? 1100 : 1300;
+    if (this.kareYon) {
+      clearTimeout(this.mutluSaat);
+      this.kareYon.classList.remove('pz-konusuyor');
+      this.kareSec('zipla');
+      return this.karakter.oynat('dans', sureMs).then(() => {
+        if (this.el.isConnected && !this.yuruyusSaat && this.aktifKare === 'zipla') this.kareSec('on');
+      });
+    }
+    hayvanCanlandir(this.govde, this.ad, 2);
+    return this.karakter.oynat('dans', sureMs);
   }
 
   /** Sevinçle kendi yürüyüşüyle sola doğru gider */
   async git() {
     this.mesgul = true;
     this.bekle(false);
+    if (this.kareYon) {
+      clearTimeout(this.mutluSaat);
+      const k = this.k;
+      const sureMs = Math.max(700, k.gelis * 0.7);
+      this.el.classList.add('pz-yandan');
+      this.yuruyusBaslat(true);
+      const yol: Keyframe[] = k.yuruyus === 'uc' ? [{ transform: 'translate(0, 0)' }, { transform: 'translate(-120%, -85%)' }] : [{ transform: 'translateX(0)' }, { transform: 'translateX(-125%)' }];
+      const git = this.el.animate(yol, { duration: ms(sureMs), easing: 'cubic-bezier(0.5, 0, 0.75, 0.4)', fill: 'forwards' });
+      await git.finished.catch(() => undefined);
+      this.yuruyusDurdur();
+      return;
+    }
     const yan = this.yan && (await this.yan.hazir) && this.el.isConnected ? this.yan : null;
     if (yan) {
       // önden yana döner (sola bakar), yandan yürüyerek kenardan çıkar
@@ -391,6 +554,9 @@ export class Musteri {
 
   kapat() {
     clearTimeout(this.huyZaman);
+    clearTimeout(this.mutluSaat);
+    this.yuruyusDurdur();
+    hayvanCanlandirDurdur(this.govde);
     this.karakter.kapat();
     this.yan?.kapat();
     this.el.getAnimations({ subtree: true }).forEach((a) => a.cancel());

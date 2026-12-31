@@ -3,10 +3,11 @@
  * Konuşmaz (anlatıcı konuşur, ağzı oynamaz). Çizerken fırçaya bakar, bitince sevinir, canlanan resme şaşırır
  * ve dans eder; sihir beklenirken elinde sihirli değnekle büyü yapar.
  * Bu modül tembel yüklenir (cizim-yoldas-yuva.ts): Mino'nun çizimi oyunların ilk paketine girmez.
- * Yalnız Mino'nun mevcut tepkileri ve bakışı kullanılır (ifade ekleri yüklenmez).
+ * Yalnız Mino'nun mevcut tepkileri ve bakışı kullanılır.
  */
 import '../styles/mino.css';
 import './cizim-yoldas.css';
+import asaUrl from '../../assets/ortak/mino-yeni/asa.webp?url';
 import { efekt } from '../audio/ses';
 import { h, TEST_MODU } from '../ui/dom';
 import { azHareket } from '../ui/hareket';
@@ -28,7 +29,7 @@ export interface CizimYoldas {
   nazik(): void;
   /**
    * Eksik parçayı nazikçe gösterir (düşük puan): ekrandaki x'e doğru bütün gövdesiyle bir adım seker (çömelir, esner,
-   * inişte basılır), yüzü ve gözleri o yana döner (işaret pozu, kol kalkmaz), çocuk parmağın yolu izlerken orada bekler,
+   * inişte basılır), gözleri o yana döner, çocuk parmağın yolu izlerken orada bekler,
    * sonra yerine seker. Kol / parça döndürme yok. ms: orada bekleme süresi.
    */
   goster(x: number, ms?: number): void;
@@ -39,31 +40,6 @@ export interface CizimYoldas {
   /** Dokununca küçük tepki versin mi (çizim alanının üstündeyken kapalı). */
   dokunulur(acik: boolean): void;
   kapat(): void;
-}
-
-// Değnek: sağ patinin içinden (kolun katmanında, patinin altında) sağ üste uzanır. Çizimin 2048'lik koordinatları.
-const TUT = { x: 1286, y: 1548 };
-const UC = { x: 1700, y: 1060 };
-function asaSvg(): string {
-  const { x: ax, y: ay } = TUT;
-  const { x: bx, y: by } = UC;
-  // beş köşeli yıldız (kalın koyu kahve kontur, parlak sarı, beyaz parlama)
-  const yildiz: string[] = [];
-  for (let i = 0; i < 10; i++) {
-    const a = -Math.PI / 2 + (i * Math.PI) / 5;
-    const r = i % 2 ? 60 : 136;
-    yildiz.push(`${(bx + Math.cos(a) * r).toFixed(1)} ${(by + Math.sin(a) * r).toFixed(1)}`);
-  }
-  return (
-    `<g class="cy-asa">` +
-    `<path d="M${ax - 40} ${ay + 58}L${bx} ${by}" stroke="#3a1210" stroke-width="52" stroke-linecap="round"/>` +
-    `<path d="M${ax - 40} ${ay + 58}L${bx} ${by}" stroke="#9b5ce0" stroke-width="28" stroke-linecap="round"/>` +
-    `<path d="M${ax - 22} ${ay + 26}L${(ax + bx) / 2} ${(ay + by) / 2}" stroke="#d9c2ff" stroke-width="7" stroke-linecap="round"/>` +
-    `<g class="cy-asa-yildiz"><circle class="cy-asa-isik" cx="${bx}" cy="${by}" r="230" fill="#fff6b8"/>` +
-    `<path d="M${yildiz.join('L')}Z" fill="#ffc72c" stroke="#3a1210" stroke-width="16" stroke-linejoin="round"/>` +
-    `<path d="M${bx - 40} ${by - 22}q14 -30 40 -34" stroke="#fff" stroke-width="14" stroke-linecap="round" fill="none" opacity="0.85"/></g>` +
-    `</g>`
-  );
 }
 
 export function cizimYoldasi(): CizimYoldas {
@@ -82,10 +58,15 @@ export function cizimYoldasi(): CizimYoldas {
   let kapandi = false;
   let buyuAcik = false;
 
-  // Değnek sağ kolun katmanına, patinin altına eklenir (kolla birlikte döner)
-  const kol = mino.el.querySelector('.kr');
-  kol?.insertAdjacentHTML('afterbegin', asaSvg());
-  const asaYildiz = mino.el.querySelector<SVGGElement>('.cy-asa-yildiz');
+  // Sihirli değnek (assets/ortak/mino-yeni/asa.webp): 12 pozlu Mino sprite'ının üstünde patiden sallanır
+  const asaUc = h('span.cy-asa-uc', { 'aria-hidden': 'true' });
+  const asaKap = h(
+    'div.cy-asa-kap',
+    { 'aria-hidden': 'true' },
+    h('img.cy-asa-resim', { src: asaUrl, alt: '', draggable: 'false' }),
+    asaUc,
+  );
+  mino.el.append(asaKap);
 
   function bakGeriDon(ms: number) {
     clearTimeout(bakZaman);
@@ -183,7 +164,6 @@ export function cizimYoldasi(): CizimYoldas {
       clearTimeout(bakZaman);
       const r = el.getBoundingClientRect();
       const yon = x >= r.left + r.width / 2 ? 1 : -1;
-      void mino.poz(yon > 0 ? 'isaret-sag' : 'isaret-sol', { kol: false });
       mino.bak(yon * 0.9);
       const dx = yon * Math.min(Math.abs(x - (r.left + r.width / 2)) * 0.3, r.width * 0.22);
       const git = `translate(${dx.toFixed(1)}px, 0px)`;
@@ -200,7 +180,6 @@ export function cizimYoldasi(): CizimYoldas {
         );
       gosterZaman = window.setTimeout(() => {
         if (kapandi) return;
-        void mino.poz(null);
         mino.bak(0);
         if (!az) {
           el.getAnimations().forEach((a) => {
@@ -232,9 +211,9 @@ export function cizimYoldasi(): CizimYoldas {
       }
     },
     asaUcu() {
-      if (!buyuAcik || !asaYildiz) return null;
-      const r = asaYildiz.getBoundingClientRect();
-      if (!r.width) return null;
+      if (!buyuAcik) return null;
+      const r = asaUc.getBoundingClientRect();
+      if (!r.width && !r.height) return null;
       return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
     },
     dokunulur(acik) {

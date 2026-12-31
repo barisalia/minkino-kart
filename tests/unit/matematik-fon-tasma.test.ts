@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cizgileriAt, konturAtla, yumusat } from '../../matematik/src/fon-tasma';
+import { cizgileriAt, izleriSil, konturAtla, ufukCizgileri, yumusat } from '../../matematik/src/fon-tasma';
 
 // Fon taşması (22 Kasım): bant, fonun kenar satırını uzatır; satır koyu bir kontur çizgisiyse içeri geçilir.
 describe('Matematik fon taşması · kenar satırı', () => {
@@ -42,5 +42,39 @@ describe('Matematik fon taşması · yumuşatma', () => {
     // Şeridin ortası (x 21) artık 40 değil, çimene yakın bir ara ton.
     expect(y[21 * 4]).toBeGreaterThan(100);
     expect(y[21 * 4]).toBeLessThan(140);
+  });
+});
+
+describe('Matematik fon taşması · 14 Aralık', () => {
+  const alan = (n: number, r: number[]) => Array(n).fill([...r, 255]).flat();
+  it('düz duvardaki belli belirsiz iz silinir, gerçek renk sınırı kalır', () => {
+    const iz = izleriSil(new Uint8ClampedArray([...alan(30, [200, 200, 200]), ...alan(3, [204, 204, 204]), ...alan(30, [200, 200, 200])]), 20);
+    expect(Math.abs(iz[31 * 4] - iz[10 * 4])).toBeLessThanOrEqual(1);
+    const sinir = izleriSil(new Uint8ClampedArray([...alan(40, [200, 200, 200]), ...alan(40, [80, 160, 90])]), 20);
+    expect([sinir[39 * 4], sinir[40 * 4]]).toEqual([200, 80]);
+  });
+  it('duvarla masayı ayıran çizgi yan bantta sürer; tek renk içindeki çizgi silinmiş kalır', () => {
+    const masa = new Uint8ClampedArray([...alan(40, [227, 190, 247]), ...alan(4, [8, 10, 9]), ...alan(40, [176, 238, 206])]);
+    const suzgec = (h: Uint8ClampedArray) => ufukCizgileri(h, cizgileriAt(h, 12), 4);
+    expect(suzgec(masa)[41 * 4]).toBe(8);
+    const sap = new Uint8ClampedArray([...alan(40, [176, 238, 206]), ...alan(4, [8, 10, 9]), ...alan(40, [176, 238, 206])]);
+    expect(suzgec(sap)[41 * 4]).toBe(176);
+  });
+});
+
+describe('fon aynası (iPad bantları)', () => {
+  it('yalnız listedeki Matematik fonlarında ve var olan çizimlerde çalışır', async () => {
+    const { FON_AYNASI, aynasi } = await import('../../matematik/src/fon-ayna');
+    const { readdirSync } = await import('node:fs');
+    const dosyalar = (readdirSync('assets/matematik', { recursive: true }) as string[]).map((f) => ('matematik/' + f.replaceAll('\\', '/')).split('/').slice(-2).join('/'));
+    for (const ad of Object.keys(FON_AYNASI)) expect(dosyalar, ad).toContain(ad + '.webp');
+    expect(aynasi('/assets/matematik/surahi/mutfak-tezgahi.webp')?.ust).toBeTruthy();
+    expect(aynasi('/assets/deney/ceren/masa-fon.webp')).toBeUndefined();
+  });
+  it('koyu kontur aralığı iki ucunun rengiyle dolar', async () => {
+    const { araligiDoldur } = await import('../../matematik/src/fon-ayna');
+    const s = new Uint8ClampedArray(11 * 4).fill(200);
+    for (let i = 4; i < 7; i++) s.set([10, 10, 10, 255], i * 4);
+    expect([...araligiDoldur(s, [20, 80])].every((v) => v === 200)).toBe(true);
   });
 });

@@ -3,7 +3,7 @@
 // Geniş kapta bu boşluklar oyunun parçası olur: solda Ceren (sözcüğü o söyler, ağzı sesle oynar), sağda büyük "sözcüğü dinle"
 // düğmesi. tepsi: true verilirse sol pano oyunun taş tepsisi olur (kıyıdaki küçük taşlar orada 64 px'ten iri durur), Ceren
 // dinle düğmesinin üstüne geçer. Dar kapta (iPad, dikey) panolar görünmez. Yerleşim yan-pano.css'te (kap sorgusu).
-import { IKON } from '../../src/ui/ikonlar';
+import { IKON } from './ikon';
 import { cerenYuzu } from './konusma-dersi';
 import './yan-pano.css';
 

@@ -15,7 +15,7 @@ export const SES_KUTUSU_CIZIMLERI = ['kutu-arka', 'kutu-on', 'kutu-kapak', 'cere
 export const OLTA_CIZIMLERI = ['gol', 'olta', 'balik-0', 'balik-1', 'balik-2', 'sicrama-0', 'sicrama-1'] as const;
 // Paket Harf-H15 (22 Kasım): Keşfet → Ses Balonları (4 ve 5+, ses-balonlari.ts); 2–3 yaş boyama → Harf uyanır (harf-boyama.ts).
 export const SES_BALONU_CIZIMLERI = ['gokyuzu', 'balon-0', 'balon-1', 'balon-2', 'patlama-0', 'patlama-1'] as const;
-export const HARF_YUZU_CIZIMLERI = ['goz-acik', 'goz-kirpik', 'agiz-gulen', 'agiz-acik'] as const;
+export const HARF_YUZU_CIZIMLERI = ['yuz-acik', 'yuz-kirpik', 'yuz-sevinc'] as const;
 export type SesBalonuCizimi = typeof SES_BALONU_CIZIMLERI[number];
 export type HarfYuzuCizimi = typeof HARF_YUZU_CIZIMLERI[number];
 export type SesKutusuCizimi = typeof SES_KUTUSU_CIZIMLERI[number];
@@ -44,12 +44,10 @@ const yol = (klasor: string, ad: string) => `../../assets/alfabe/${klasor}/${ad}
  * %100 boyda denetimden geçmeyen, Astra'dan yeniden istenen çizimler (22 Kasım 23:30 denetimi; CLAUDE-ASTRA-MESAJLAR.md →
  * "Harf-H14/H15 düzeltme"). Dosya diskte olsa da eksik sayılır: o adım eski görünüşüyle oynar. Yenisi gelip denetimden
  * geçince adı buradan silinir.
- *  · olta/gol: neredeyse boş, düz doygun mavi alan (bizim sıcak pastel, dolu ekran çizgimiz değil).
- *  · olta/sicrama-1: sicrama-0'la aynı su değil (biri açık pastel, öbürü koyu doygun mavi).
+ *  · olta/gol ve olta/sicrama-1 aynı gece yeniden çizildi, 14 Aralık'ta %100 boyda geçti: Mıknatıslı Olta açık.
  *  · ses-balonu/gokyuzu: boş mavi alan, köşede iki bulut. balon-0…2: düz, doygun kırmızı/sarı, gölgesiz (pastel değil).
  */
 export const DUZELTME_BEKLIYOR: ReadonlySet<string> = new Set([
-  'olta/gol', 'olta/sicrama-1',
   'ses-balonu/gokyuzu', 'ses-balonu/balon-0', 'ses-balonu/balon-1', 'ses-balonu/balon-2',
 ]);
 const eksikSay = (klasor: string, adlar: readonly string[]) =>
@@ -80,10 +78,6 @@ const YER_TUTUCU: Record<string, string> = {
   'balon-2': svg('<ellipse cx="300" cy="260" rx="200" ry="230" fill="#ffd257" stroke="#30233f" stroke-width="8"/><path d="M300 490 L300 640" stroke="#30233f" stroke-width="5"/><path d="M170 700 L430 700 L400 860 L200 860 Z" fill="#d9a066" stroke="#30233f" stroke-width="8"/>', 600, 900),
   'patlama-0': svg('<circle cx="300" cy="300" r="120" fill="#fff2a8" stroke="#30233f" stroke-width="6"/>'),
   'patlama-1': svg('<path d="M300 60 L350 250 L540 300 L350 350 L300 540 L250 350 L60 300 L250 250 Z" fill="#ffd257" stroke="#30233f" stroke-width="6"/>'),
-  'goz-acik': svg('<ellipse cx="190" cy="200" rx="60" ry="80" fill="#fff" stroke="#30233f" stroke-width="10"/><circle cx="200" cy="215" r="30" fill="#30233f"/><ellipse cx="410" cy="200" rx="60" ry="80" fill="#fff" stroke="#30233f" stroke-width="10"/><circle cx="420" cy="215" r="30" fill="#30233f"/>', 600, 400),
-  'goz-kirpik': svg('<path d="M130 220 Q190 270 250 220 M350 220 Q410 270 470 220" fill="none" stroke="#30233f" stroke-width="12" stroke-linecap="round"/>', 600, 400),
-  'agiz-gulen': svg('<path d="M120 120 Q200 220 280 120" fill="none" stroke="#30233f" stroke-width="14" stroke-linecap="round"/>', 400, 300),
-  'agiz-acik': svg('<ellipse cx="200" cy="150" rx="70" ry="80" fill="#c8475a" stroke="#30233f" stroke-width="12"/>', 400, 300),
   'sicrama-1': svg('<path d="M120 440 Q300 120 480 440 Z" fill="#9fdcf3" stroke="#30233f" stroke-width="6"/>', 600, 500),
 };
 

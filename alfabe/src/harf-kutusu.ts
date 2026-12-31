@@ -1,10 +1,10 @@
+import type { Bulduklarim } from './bulduklarim';
 import { dersKaydiniOku, dersKaydiniYaz } from './ders-kaydi';
 import { cerenSustur } from './konusma-dersi';
 import { oyunSesi } from './oyun-sesi';
 import { bosBekleyici } from './bos-bekle';
 import { gunlukYanlis } from './gunluk';
-import { IKON } from '../../src/ui/ikonlar';
-import albumResmi from '../../assets/alfabe/album-dugmesi.webp';
+import { IKON } from './ikon';
 import { resimTabaklari, type Ders, type Lokma } from './obur-tabaklari';
 import './harf-kutusu.css';
 
@@ -12,8 +12,8 @@ const pozlar=import.meta.glob<string>('../../assets/alfabe/obur/*.webp',{eager:t
 type Ses=(id:string,bitince?:()=>void)=>void;
 type Nokta={x:number;y:number};
 type Asama='oyun'|'son';
-/** `sonDugme`: devam yazısı (dersin akışındaki sonraki adım, main.ts → dersGoster); `albumMu`: son adımsa albüm resmi. */
-export function harfKutusuKur(alan:HTMLElement,ders:Ders,oku:Ses,sonraki:()=>void,sonDugme='Albüm kartımı gör',albumMu=true) {
+/** `sonDugme`: devam yazısı (dersin akışındaki sonraki adım, main.ts → dersGoster); `_son`: son adım mı (30 Aralık'a dek albüm resmi konurdu). */
+export function harfKutusuKur(alan:HTMLElement,ders:Ders,oku:Ses,sonraki:(bulunan:Bulduklarim)=>void,sonDugme='Haritaya dön',_son=true) {
   const kayitAnahtari='minkino-obur-resim-v3-'+ders.id;
   let onceki;
   try{onceki=JSON.parse(dersKaydiniOku(kayitAnahtari)||'null');}catch{/* Eski kayıt okunamazsa yeni tabak açılır. */}
@@ -38,7 +38,7 @@ export function harfKutusuKur(alan:HTMLElement,ders:Ders,oku:Ses,sonraki:()=>voi
     dersKaydiniYaz(kayitAnahtari,JSON.stringify({tohum,sira:ilerleme}));
   }
   let hayalet:HTMLElement|undefined, ucus:Animation|undefined;
-  alan.innerHTML='<section class="hk"><header class="hk-ust"><h1>Obur Harf Canavarı</h1><button type="button" class="at-ses hk-dinle" aria-label="Yönergeyi dinle">'+IKON.hoparlor+'</button></header>'+
+  alan.innerHTML='<section class="hk"><header class="hk-ust"><h1>Obur Harf Canavarı</h1><button type="button" class="at-ses hk-dinle" aria-label="Ne yapacağını dinle">'+IKON.hoparlor+'</button></header>'+
     '<div class="hk-masa"><div class="hk-sol"><div class="hk-ders" hidden></div><div class="hk-kartlar" role="group" aria-label="Obur’un tabağı"></div></div>'+
     '<div class="hk-istasyon"><button class="hk-kutu" type="button" aria-label="Obur’un istediğini dinle" data-poz="bekle">'+
     Object.entries(pozlar).map(([yol,src])=>'<img class="hk-poz" data-ad="'+yol.split('/').pop()!.split('.')[0]+'" alt="" draggable="false" src="'+src+'">').join('')+
@@ -97,18 +97,20 @@ export function harfKutusuKur(alan:HTMLElement,ders:Ders,oku:Ses,sonraki:()=>voi
   }
   // Çocuk bir süre hiçbir kartı vermezse Ceren isteği yineler; ikincisinde doğru kart çerçevelenip
   // Obur'a doğru uçarak gösterilir. Tur bittiyse "devam" düğmesi hafifçe sallanır.
-  const bos=bosBekleyici(kacinci=>{
+  const bos=bosBekleyici(()=>{
     if(kapali||kilit||surukleme)return;
     if(asama==='son'){
       if(!sakin){devam.classList.remove('hk-durt');void devam.offsetWidth;devam.classList.add('hk-durt');}
       bosKur();return;
     }
-    if(kacinci===2){
+    tarif();
+  },undefined,()=>{
+    // 5 sn sessizlik: istenen kart çerçevelenir, küçük kopyası Obur'un ağzına uçar.
+    if(kapali||kilit||surukleme)return;
+    if(asama==='son')return devam;
       const beklenen=mevcut().hedefler.find(h=>!calisma.yenen.has(h));
       const kart=[...kartlar.children].find(el=>(el as HTMLElement).dataset.kart===beklenen) as HTMLButtonElement|undefined;
-      if(kart&&!kart.disabled){kart.classList.add('hk-ipucu');yoluGoster(kart);}
-    }
-    tarif();
+      if(kart&&!kart.disabled){kart.classList.add('hk-ipucu');return {nereden:kart,nereye:obur};}
   });
   function bosKur(){if(!kapali&&!kilit&&!surukleme)bos.kur();}
   function birak(){
@@ -141,7 +143,6 @@ export function harfKutusuKur(alan:HTMLElement,ders:Ders,oku:Ses,sonraki:()=>voi
       anlatim.replaceChildren(tepsi);
       durum.textContent='Resim tabağını bitirdin!';
       ileriDugmesi(sonDugme);
-      if(albumMu){const album = new Image();album.src=albumResmi;album.alt='';album.height=38;devam.prepend(album);}
       tarif();return;
     }
     kartlar.dataset.adet=String(t.kartlar.length);
@@ -192,7 +193,7 @@ export function harfKutusuKur(alan:HTMLElement,ders:Ders,oku:Ses,sonraki:()=>voi
       if(!simdi(tok))return;
       yuz(dogru?'tok':'eksi');oyunSesi(dogru?'kutu':'geri');
       let geriBildirimBitti=false, hareketBitti=false, kartBitti=false;
-      function sesBitti(){geriBildirimBitti=true;if(hareketBitti)kartiBitir();}
+      function sesBitti(){geriBildirimBitti=true;if(kartBitti)bosKur();else if(hareketBitti)kartiBitir();}
       if(dogru){
         yenmis.add(k.id);sakla();b.classList.add('hk-alindi');b.disabled=true;etiketle();kutla();
         durum.textContent=k.ad+'!';
@@ -217,12 +218,13 @@ export function harfKutusuKur(alan:HTMLElement,ders:Ders,oku:Ses,sonraki:()=>voi
           const ipucu=kartlar.querySelector<HTMLButtonElement>('.hk-ipucu');
           if(!dogru&&ipucu)yoluGoster(ipucu);
           if(dogru){durum.textContent=t.soru; kartlar.querySelector<HTMLButtonElement>('.hk-kart:not(:disabled)')?.focus({preventScroll:true});}
-          bosKur();
+          if(geriBildirimBitti)bosKur();
         }
       }
       bekleyen=window.setTimeout(()=>{
         hareketBitti=true;
-        if(geriBildirimBitti)kartiBitir();
+        // Yanlıştan sonra kartlar Ceren'in sözünü beklemez: çocuk doğru karta hemen basabilir, söz o an kesilir (14 Aralık).
+        if(geriBildirimBitti||!dogru)kartiBitir();
         else {
           beklemeDenetimi=()=>{
             clearTimeout(bekleyen);
@@ -268,7 +270,7 @@ export function harfKutusuKur(alan:HTMLElement,ders:Ders,oku:Ses,sonraki:()=>voi
   window.addEventListener('resize',yonDegisti);
   obur.onclick=dinle.onclick=()=>tarif();
   devam.onclick=()=>{
-    if(asama==='son'){temizle();dersKaydiniYaz(kayitAnahtari,null);sonraki();}
+    if(asama==='son'){temizle();dersKaydiniYaz(kayitAnahtari,null);sonraki({tur:'obur',kartlar:tabaklar.slice(-2).map(t=>t.hedefler[0])});}
   };
   ciz();
   return ()=>{kapali=true;bos.kapat();temizle();document.removeEventListener('visibilitychange',gorunurlukDegisti);window.removeEventListener('resize',yonDegisti);kok.remove();};

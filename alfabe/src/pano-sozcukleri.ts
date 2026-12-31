@@ -26,7 +26,6 @@ export const heceler:Record<string,string[]>={...temel,
   'havlu':['hav', 'lu'],
   'lamba':['lam', 'ba'],
   'rende':['ren', 'de'],
-  'vagon':['va', 'gon'],
   'civciv':['civ', 'civ'],
   'ucurtma':['u', 'çurt', 'ma'],
   // Sözcük havuzu (Astra Harf-H6): yalnız resmi gelmiş ve bu yaşa uygun sözcükler (sozcuk-havuzu.ts).

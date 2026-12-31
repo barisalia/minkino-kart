@@ -46,7 +46,7 @@ export function salincakAyar(yas: number): SalincakAyar {
 /** Kolaylık: her yaşta 2. denemede kabul (1 yanlıştan sonra) */
 export const kabulMu = (yanlis: number) => yanlis >= 1;
 /** Parmak ipucu: bu kadar saniyede ya da 2 yanlışta */
-export const IPUCU_SURE = 8;
+export const IPUCU_SURE = 5;
 
 // ---------------------------------------------------------------- sarkaç
 /** Salıncağın açısal hızı (rad/sn; periyot 2π/ω ≈ 2.1 sn: çocuğun takip edebileceği, canlı bir salınım) */

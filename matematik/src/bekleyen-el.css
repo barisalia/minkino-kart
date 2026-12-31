@@ -1,0 +1,4 @@
+.bekleyen-el{position:absolute;left:0;top:0;width:clamp(52px,7.4cqw,104px);z-index:40;pointer-events:none;transform-origin:42% 18%}
+.bekleyen-el[hidden]{display:none}
+/* Fon 16:9 olmayan ekranda da bütün görünür: kenar satırı uzatılmaz, çizim ekranı kaplar. */
+.tam-fon{position:absolute;left:50%;top:50%;width:max(100vw,100%);height:max(100dvh,100%);translate:-50% -50%;object-fit:cover;z-index:-1;pointer-events:none}

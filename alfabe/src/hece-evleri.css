@@ -24,13 +24,16 @@
 .he-ev{position:relative;display:flex;flex-direction:column;align-items:center;width:var(--ev);padding:0;margin:0;border:0;background:none;color:inherit;touch-action:manipulation;-webkit-user-select:none;user-select:none}
 .he-cerceve{position:relative;display:block;width:var(--ev);aspect-ratio:640/800}
 .he-govde,.he-kapi{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;-webkit-user-drag:none}
-.he-kapi{z-index:1;transform-origin:var(--kx) 60%;transition:transform .46s cubic-bezier(.3,.8,.3,1)}
-.he-ev.acik .he-kapi{transform:perspective(calc(var(--ev) * 4)) rotateY(-80deg)}
+.he-kapi{z-index:1;transition:opacity .18s}
+/* Açık kapının çizimi (kapi-N-yari, kapi-N-acik) gelene kadar kapı yerinden kalkar, karanlık giriş görünür; kod kapıyı eğip daraltmaz. */
+.he-ev.acik:not(.he-kareli) .he-kapi{opacity:0}
 .he-ic{position:absolute;z-index:2;left:var(--kx);top:var(--ky);width:var(--kw);height:var(--kh);display:flex;align-items:flex-end;justify-content:center;pointer-events:none}
 .he-ic b,.he-hece b,.he-harf{display:grid;place-items:center;font-weight:700;line-height:1;color:#263c32;border:clamp(1.5px,.2vw,2.5px) solid #4c4e38;border-bottom-width:clamp(3px,.4vw,5px)}
-.he-ic b{flex:none;width:clamp(24px,calc(var(--ev) * .36),82px);aspect-ratio:1;margin-bottom:4%;font-size:calc(min(var(--ev) * .36,82px) * .7);background:#f9beac;border-radius:22%;transform:scale(0);transition:transform .22s cubic-bezier(.3,1.5,.5,1)}
-.he-ev.acik .he-ic b{transform:none;transition-delay:.2s}
-.he-levha{position:absolute;z-index:3;left:calc(var(--lx) - var(--lw) / 2);width:var(--lw);top:var(--ly);transform:translateY(-52%);text-align:center;font-weight:800;font-size:calc(var(--ev) * .21);line-height:1;color:#22382f;pointer-events:none}
+/* Sesli harf karosu açık kapının içine, eşiğe basar: kapıdan dar, altı evin tabanında, altında temas gölgesi. */
+.he-ic b{position:relative;flex:none;width:max(24px,calc(var(--ev) * .28));aspect-ratio:1;margin-bottom:0;font-size:calc(max(24px,var(--ev) * .28) * .72);background:#f9beac;border-radius:22%;transform:scale(0);transition:transform .22s cubic-bezier(.3,1.5,.5,1)}
+.he-ic b::after{content:"";position:absolute;z-index:-1;left:-7%;right:-7%;bottom:-13%;height:20%;border-radius:50%;background:rgba(20,14,30,.42)}
+.he-ev.acik .he-ic b{transform:none;transition-delay:.12s}
+.he-levha{position:absolute;z-index:3;left:calc(var(--lx) - var(--lw) / 2);width:var(--lw);top:var(--ly);transform:translateY(-47%);text-align:center;font-weight:800;font-size:calc(var(--ev) * .122);line-height:1;color:#22382f;pointer-events:none}
 .he-hece{position:absolute;z-index:4;left:50%;top:0;display:flex;transform:translate(-50%,-62%) scale(.35);opacity:0;visibility:hidden;transition:transform .26s cubic-bezier(.3,1.5,.5,1),opacity .2s,visibility 0s .26s;pointer-events:none}
 .he-hece b{height:calc(var(--ev) * .31);min-width:calc(var(--ev) * .25);padding:0 .14em;font-size:calc(var(--ev) * .23);background:#ffe39c;border-radius:9px 0 0 9px}
 .he-hece b+b{background:#f9beac;border-left-width:0;border-radius:0 9px 9px 0}
@@ -63,7 +66,7 @@
 .he-raf.he-iskelet{height:var(--raf);transform:none}
 .he-yuva{position:absolute;z-index:0;left:calc(var(--ceren) + var(--ara));bottom:calc((var(--masa) - var(--tas)) / 2);width:var(--tas);height:var(--tas);pointer-events:none}
 .he-harf{position:absolute;z-index:5;left:0;top:0;width:var(--tas);height:var(--tas);padding:0;font-size:calc(var(--tas) * .66);background:#ffe39c;border-radius:22%;cursor:grab;touch-action:none;transform-origin:50% 50%;box-shadow:0 2px 0 #4c4e3826}
-.he-harf.tutuldu{cursor:grabbing;box-shadow:0 8px 12px #3a2a1a30}
+.he-harf.tutuldu{cursor:grabbing;box-shadow:0 8px 0 #3a2a1a26}
 .he-harf[hidden]{display:none}
 .he-dinle{position:absolute;z-index:7;right:var(--ara);bottom:calc(var(--masa) / 2 - 22px)}
 .he-ders[data-asama=goster] .he-dinle,.he-ders[data-asama=tekerleme] .he-dinle{opacity:.45}
@@ -95,7 +98,7 @@
 @container (max-height:440px){
   .he-sahne{--masa:clamp(46px,15cqh,58px);--ceren:clamp(96px,19cqw,170px);--ara:clamp(5px,1cqw,10px);--etk:clamp(14px,5cqh,22px);--raf:17px;--tas:46px}
   .he-hece b{border-radius:6px 0 0 6px}.he-hece b+b{border-radius:0 6px 6px 0}
-  .he-son .at-sec,.he-son .at-basla{min-height:40px;padding:4px 11px;font-size:15px}
+  .he-son .at-basla{min-height:56px;padding:4px 11px;font-size:15px}
 }
 @media(orientation:landscape) and (max-height:550px){.he-ders{height:calc(100svh - 56px);min-height:240px;margin-bottom:4px}}
 @media(max-width:580px){.he-ders{width:calc(100% - 16px)}}
@@ -139,3 +142,82 @@
 /* Anahtar sayacı: simge ile sayı arasında boşluk, ikisi aynı hizada. */
 .at-ilerleme .he-sayac{display:inline-flex;align-items:center;gap:.4em;line-height:1}
 .he-sayac-resim{display:block}
+
+/* ---------- Oturtma ve dokunma hedefleri (26 Kasım, KALITE 23) ---------- */
+/* iPad (yatay): harf seçimindeki taşlar 57 px'ti; 64 px, on sütun tepsiye 7 px aralıkla sığar (10 × 64 + 9 × 7 = 703 px). */
+@media (orientation: landscape) and (min-height: 600px) {
+  .he-ders.he-giris .he-sahne { --tas-s: 64px; }
+  .he-ders.he-giris .he-tepsi { gap: 7px; }
+}
+/* Yatay telefon (kalite.css'teki telefon kurallarının üstüne). */
+@media (orientation: landscape) and (max-height: 450px) {
+  /* Harf seçimi: 204 px'lik masa Ceren'in yüzünü örtüyordu (yalnız gözleri görünüyordu). Ceren tepsinin solundaki boş sütunda,
+     masanın önünde; büstün alt kesiği çerçevenin alt kenarında gizli (kendi boyunun %15'i aşağıda). Taşlara değmez. */
+  html body .he-giris .he-ceren { z-index: 2; left: 4px; bottom: 0; width: 156px; translate: 0 15%; }
+  /* Sekiz ev hoparlörün (64 px, sağ üstte) solunda biter: sağda düğmeye yer kalır, ü evi örtülmez. Her ev en az 64 px. */
+  html body .he-giris .he-sahne { --ev: min(calc((100cqw - var(--ceren) - 64px - 11 * var(--ara)) / 8), calc((100cqh - var(--masa) - var(--etk) - var(--ara)) / 1.25)); }
+  html body .he-giris .he-evler { right: calc(64px + 2 * var(--ara)); }
+  /* Ders: evlerin üstündeki hece kartları sahnenin üst kenarında kesiliyordu (kartın payı 10 px, raf hesapta 12 px ama çizimi
+     33 px). Kart payı 16 px, raf gerçek boyunda: iki raf sahneye sığar, kartlar üst kenarın içinde kalır. */
+  html body .he-ders:not(.he-giris) .he-sahne { --etk: 16px; --raf: 34px; }
+}
+/* iPad: "Ceren'i yeniden dinle" 44 px'ti; telefondaki gibi 64 px (masadaki yeri ortalanır). */
+@media (orientation: landscape) and (min-height: 600px) {
+  .he-ders .he-dinle { width: 64px; height: 64px; min-height: 64px; }
+  .he-ders .he-dinle svg { width: 30px; height: 30px; }
+  .he-ders:not(.he-giris) .he-dinle { bottom: calc(var(--masa) / 2 - 32px); }
+}
+
+/* ---------- Düzeltme turu (14 Aralık 2026): tek belli hedef ---------- */
+/* Seçimde önerilen harf parlar, ötekiler geride durur (yine dokunulur). */
+.he-giris .he-tas:not(.oneri):not(.bitti){opacity:.62}
+.he-giris .he-tas.oneri{z-index:2;box-shadow:0 0 0 4px #fff,0 0 0 8px #ff5fa2;animation:he-cagir 1.2s ease-in-out infinite}
+@keyframes he-cagir{50%{box-shadow:0 0 0 7px #fff,0 0 0 15px #ff5fa2}}
+/* Birlikte: sıradaki kapı parlar. Sen bul: yanlıştan sonra ya da 5 sn sessizlikte doğru kapı sallanır ve parlar. */
+.he-ev.cagiran .he-cerceve{animation:he-cagir-ev 1.2s ease-in-out infinite;transform-origin:50% 100%}
+.he-ev.cagiran .he-govde,.he-ev.salla .he-govde{filter:drop-shadow(0 0 4px #fff) drop-shadow(0 0 3px #fff) drop-shadow(0 0 8px #ff5fa2) drop-shadow(0 0 4px #ff5fa2)}
+@keyframes he-cagir-ev{50%{transform:scale(1.07)}}
+/* Harf evlerin ortasında durur: her kapıya yakındır. */
+.he-yuva{left:calc(var(--ceren) + (100% - var(--ceren) - var(--tas)) / 2)}
+/* Kazanılacak anahtar baştan masada, renksiz; çalınan her doğru kapıyla renklenir. */
+.he-odul{position:absolute;z-index:2;right:calc(64px + 3 * var(--ara));bottom:calc(var(--masa) * .04);width:calc(var(--masa) * .94);aspect-ratio:1;filter:grayscale(calc(1 - var(--he-oran,0))) opacity(calc(.45 + .55 * var(--he-oran,0)));transition:filter .6s ease-out;pointer-events:none}
+.he-odul .he-etiket{font-size:calc(var(--masa) * .2)}
+.he-son .at-basla.at-basla{min-height:72px;padding:8px 30px;font-size:26px;border-radius:24px}
+.he-son{bottom:calc((var(--masa) - 72px) / 2)}
+@media (orientation:landscape) and (min-height:600px){
+  .he-ders:not(.he-giris) .he-sahne{--tas:clamp(84px,14cqh,112px);--masa:clamp(112px,18cqh,150px)}
+}
+@media (orientation:landscape) and (max-height:450px){
+  /* Telefon: sekiz ev tek sırada, masanın üstünde; iki raflı düzende evler 60 px'e, hece kartları 20 px'e iniyordu. */
+  html body .he-ders:not(.he-giris) .he-sahne{--ara:7px;--etk:36px;--ceren:150px;--tas:84px;--ev:min(calc((100cqw - 10 * var(--ara)) / 8),calc((100cqh - 112px - var(--etk)) / 1.25));--masa:calc(100cqh - var(--ev) * 1.25 - var(--etk) - 2px)}
+  html body .he-ders:not(.he-giris) .he-evler{left:var(--ara);right:var(--ara);grid-template-columns:repeat(8,var(--ev));justify-content:space-between;padding:0;background:none;border:0;box-shadow:none}
+  html body .he-ders:not(.he-giris) .he-raf{display:none}
+  html body .he-ders:not(.he-giris) .he-hece b{height:calc(var(--ev) * .36);min-width:calc(var(--ev) * .3);font-size:calc(var(--ev) * .28)}
+  html body .he-ders:not(.he-giris) .he-ceren{z-index:2;left:4px;bottom:0;width:var(--ceren);translate:0 15%}
+  html body .he-ders:not(.he-giris) .he-dinle{bottom:calc((var(--masa) - 64px) / 2)}
+  html body .he-ders .he-anahtarlik{display:none}
+  html body .he-ders:not(.he-giris) .he-odul{width:112px;bottom:calc((var(--masa) - 112px) / 2)}
+  html body .he-ders:not(.he-giris) .he-odul .he-etiket{font-size:22px}
+  html body .he-ders:not(.he-giris) .he-anahtar{left:150px;bottom:calc((var(--masa) - 124px) / 2);width:124px}
+}
+@media (prefers-reduced-motion:reduce){.he-giris .he-tas.oneri,.he-ev.cagiran .he-cerceve{animation:none}}
+
+/* ---------- Dik tablet (25 Aralık) ----------
+   On sütunluk tepsi sağdan kesiliyordu (z ve j görünmüyordu), sahnenin altında da boş bant kalıyordu. Sahne ekranın dibine iner;
+   evler bütün enine yayılır, Ceren masanın önüne iri oturur (büstün alt kesiği çerçevenin altında gizli), taşlar yanında dört sıradır. */
+@media (orientation:portrait) and (min-width:600px){
+  .he-ders{width:calc(100% - 24px);height:calc(100svh - 92px);margin-bottom:0}
+  .he-ders .he-sahne{--ara:18px;--etk:40px;--raf:46px;--ceren:38cqw;--ev:min(calc((100cqw - 6 * var(--ara)) / 4),calc((100cqh - var(--masa) - 2 * var(--etk) - var(--raf) - 22cqh) * .4))}
+  .he-ders .he-evler{left:var(--ara);right:var(--ara);justify-content:space-around;column-gap:0}
+  .he-ders .he-ceren{z-index:2;left:0;bottom:0;translate:0 15%}
+  .he-ders .he-anahtarlik{width:calc(22cqh * .9 - 24px);left:22px;top:16px}
+  .he-ders.he-giris .he-sahne{--tas-s:min(10.6cqw,8cqh);--masa:calc(var(--tas-s) * 4 + 90px)}
+  .he-giris .he-tepsi{left:calc(var(--ceren) + 8px);right:18px;grid-template-columns:repeat(5,var(--tas-s));gap:14px}
+  .he-ders:not(.he-giris) .he-sahne{--masa:30cqh;--tas:17cqw}
+  .he-ders:not(.he-giris) .he-dinle{top:18px;right:18px;bottom:auto}
+  .he-yuva{left:calc(var(--ceren) + 3cqw)}
+  .he-odul{right:3cqw;width:30cqw;bottom:calc((var(--masa) - 30cqw) / 2)}
+  .he-odul .he-etiket,.he-anahtar .he-etiket{font-size:5.6cqw}
+  .he-anahtar{left:calc(var(--ceren) - 1cqw);bottom:calc((var(--masa) - 34cqw) / 2);width:34cqw}
+  .he-son{right:3cqw;bottom:calc((var(--masa) - 112px) / 2)}
+}

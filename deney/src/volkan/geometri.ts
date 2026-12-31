@@ -14,8 +14,9 @@ export const TABAN_Y = 880;
 
 // ----- Hazırlık -----
 /** Askılıktaki önlük ve gözlük (askı çivileri fonda: önlük (480, 62), gözlük (715, 80)). */
-export const ONLUK = K(380, 50, 200, 260);
-export const GOZLUK = K(620, 70, 190, 110);
+// 14 Aralık: duvarda küçücük kalıyorlardı; askı noktaları aynı, önlük 1,5 ve gözlük 1,3 kat iri.
+export const ONLUK = K(330, 43, 300, 390);
+export const GOZLUK = K(592, 67, 247, 143);
 /** Tezgâh örtüsü: tepsinin üstünü kaplar (açılış kareleri aynı tuvalde, rulo solda). */
 export const ORTU = K(80, 680, 1530, 245);
 
@@ -29,27 +30,34 @@ export const LOKUM_EL: Nokta = { x: LOKUM.x + 150, y: LOKUM.y + 190 };
 
 // ----- Malzemeler (tabanları y 880) -----
 /** Ahşap şişe kasası: arka yüz (`sepet`) ve ön tahta (`sepet-on`) aynı tuvalde; şişeler aralarında durur. */
-export const SEPET = K(60, 630, 380, 250);
+// Yönetici 26 Kasım: kocaman volkan kolbaya ve kavanoza binmesin. Sıra soldan: kasa 40…420, kolba 415…665, volkan,
+// kavanoz 1203…1423; kocaman volkan (658…1207) ikisinin arasına değmeden sığar.
+export const SEPET = K(40, 630, 380, 250);
 /** Kasadaki üç şişe (110 × 260); alt kısımları ön tahtanın arkasında. Ağız tuvalde (55, 18). */
 export const SISELER: Record<'kirmizi' | 'sari' | 'mavi', Kutu> = {
-  kirmizi: K(82, 600, 110, 260), sari: K(195, 600, 110, 260), mavi: K(308, 600, 110, 260),
+  kirmizi: K(62, 600, 110, 260), sari: K(175, 600, 110, 260), mavi: K(288, 600, 110, 260),
 };
 export const SISE_AGZI: Nokta = { x: 55, y: 18 };
 /** Cam kolba: 250 × 320; ağzı tuvalde (125, 26); sıvı tuvalde y 140…300 arası dolar (3 ölçek). */
-export const KOLBA = K(455, 560, 250, 320);
+export const KOLBA = K(415, 560, 250, 320);
 export const KOLBA_AGZI: Nokta = { x: 125, y: 26 };
 export const KOLBA_SIVI = { ust: 140, alt: 300 } as const;
-/** Oyuncak volkan: 500 × 550; krater ortası tuvalde (250, 40), eni 150. */
-export const VOLKAN = K(640, 330, 500, 550);
-export const KRATER: Nokta = { x: VOLKAN.x + 250, y: VOLKAN.y + 40 };
-/** Kocaman volkan: aynı biçim 1,2 kat (600 × 660); krater tuvalde (300, 48), dünyada aynı x'te. */
+/**
+ * Oyuncak volkan: tuval 500 × 550, krater ortası tuvalde (250, 40). Oturtma (yönetici 26 Kasım): kolba ile kavanozun arasına
+ * değmeden sığsın diye %92 boyda (460 × 506) ve tabanı tepside (y 880); önceden tabanı kolbanın sağ yarısını örtüyordu.
+ */
+export const VOLKAN_OLCEK = 0.92;
+export const VOLKAN = K(702, TABAN_Y - 506, 460, 506);
+/** Ağzın ortası (14 Aralık: önceden ağzın arka kenarıydı; karbonat ve köpük volkanın arkasında havada duruyordu). */
+export const KRATER: Nokta = { x: VOLKAN.x + 250 * VOLKAN_OLCEK, y: VOLKAN.y + 74 };
+/** Kocaman volkan: tuval 600 × 660, krater tuvalde (300, 48); dünyada küçüğün kraterinin x'inde, 1,2 kat (552 × 607). */
 export const DEV_OLCEK = 1.2;
-export const DEV_VOLKAN = K(590, TABAN_Y - 660, 600, 660);
-export const DEV_KRATER: Nokta = { x: DEV_VOLKAN.x + 300, y: DEV_VOLKAN.y + 48 };
+export const DEV_VOLKAN = K(KRATER.x - 276, TABAN_Y - 607, 552, 607);
+export const DEV_KRATER: Nokta = { x: DEV_VOLKAN.x + 276, y: DEV_VOLKAN.y + 89 };
 /** Kraterdeki karbonat yığını: 150 × 56; tabanı tuvalde y 50 (kraterin ağzı). */
 export const KARBONAT = K(KRATER.x - 75, KRATER.y - 50, 150, 56);
 /** Kavanoz (karbonat dolu): 220 × 280; ağzı tuvalde (110, 26). */
-export const KAVANOZ = K(1150, 600, 220, 280);
+export const KAVANOZ = K(1203, 600, 220, 280);
 export const KAVANOZ_AGZI: Nokta = { x: KAVANOZ.x + 110, y: KAVANOZ.y + 26 };
 /** Tahta kaşık (kavanozun önünde yatar): 290 × 95; çanağı tuvalde (55, 48). */
 export const KASIK = K(1130, 805, 290, 95);
@@ -75,11 +83,21 @@ export const BIRIKINTI_BOYU = { w: 240, h: 80 } as const;
 export const SUNGER = { w: 170, h: 110 } as const;
 
 // ----- Kartlar ve ödül -----
-/** Tarif kartı (duvarda, askılığın yerinde): iki küçük damla → büyük damla. Damlaların ortaları ve boyları tuvalde. */
-export const TARIF = K(360, 36, 220, 160);
+/**
+ * Tarif kartı: duvar askısına (fonda x 456–739, y 52–93, iki çivi) ortadan asılı; bandı askının alt kenarının üstünden geçer
+ * (yönetici 26 Kasım, madde 23: kart askıyla yarım üst üste biniyordu). İki küçük damla → büyük damla; damlalar tuvalde
+ * (14 Aralık: kartın kendi beyaz damlalarının tam üstünde; önceden kenarından beyazı görünüyordu).
+ */
+export const TARIF = K(487, 78, 220, 160);
 export const TARIF_DAMLALAR = [
-  { x: 42, y: 50, w: 46, h: 58 }, { x: 42, y: 112, w: 46, h: 58 }, { x: 160, y: 82, w: 80, h: 100 },
+  { x: 46, y: 61, w: 42, h: 55 }, { x: 46, y: 116, w: 42, h: 55 }, { x: 168, y: 89, w: 70, h: 96 },
 ] as const;
+/**
+ * 5+ tahmin: kartın sağında küçük bir duvar rafı (Astra: tahmin-raf, 400 × 64; tablanın üstü y 226) ve rafta duran üç iri damla.
+ * Damlaların altı rafın tablasına oturur, altlarında temas gölgesi.
+ */
+export const TAHMIN_RAF = K(764, 219, 400, 75);
+export const TAHMIN_DAMLALAR: readonly Kutu[] = [K(790, 110, 96, 120), K(916, 110, 96, 120), K(1042, 110, 96, 120)];
 /** İkinci tur seçimi: iki iri kart (başka renk, kocaman volkan). */
 export const SECIM_RENK = K(460, 250, 340, 340);
 export const SECIM_DEV = K(872, 250, 340, 340);

@@ -14,6 +14,15 @@ export const kucuk = (harf: string) => harf.toLocaleLowerCase('tr');
 /** İki harfi de bilinen çiftler. bilinen: çocuğun bitirdiği küçük harfler. */
 export const uygunCiftler = (bilinen: ReadonlySet<string>) => CIFTLER.filter(([a, b]) => bilinen.has(kucuk(a)) && bilinen.has(kucuk(b)));
 
+/** Henüz benzer çift öğrenmemiş çocuğun tepsisi: ilk günden açık olan A ve E. Böylece oyun hiçbir çocukta boş açılmaz. */
+export const ILK_CIFT: readonly [string, string] = ['A', 'E'];
+export const oyunCiftleri = (bilinen: ReadonlySet<string>): readonly (readonly [string, string])[] => {
+  const c = uygunCiftler(bilinen);
+  return c.length ? c : [ILK_CIFT];
+};
+/** Benzer çift mi (Ceren'in istek ve fark kaydı yalnız bunlarda var). */
+export const benzerCift = (a: string, b: string) => CIFTLER.some((c) => c.includes(a) && c.includes(b));
+
 /** n. tepsi: çiftler sırayla döner, her turda aranan harf çiftin öbür harfine geçer. */
 export function siradakiTepsi(ciftler: readonly (readonly [string, string])[], n: number): { hedef: string; es: string } | undefined {
   if (!ciftler.length) return;
@@ -41,6 +50,6 @@ export function harfCizgileri(harf: string, es: string): { cizgiler: string[]; f
   const bu = kalemYollari(harf) ?? [], o = kalemYollari(es) ?? [];
   const bd = new Set([harf, es]).size === 2 && [harf, es].every(h => h === 'B' || h === 'D');
   const fark = bd ? bu.map((_, i) => i).filter(i => i > 0) : bu.map((y, i) => (o.includes(y) ? -1 : i)).filter(i => i >= 0);
-  const hayalet = bd ? [] : o.filter(y => !bu.includes(y));
+  const hayalet = bd || !benzerCift(harf, es) ? [] : o.filter(y => !bu.includes(y));
   return { cizgiler: bu, fark, hayalet };
 }

@@ -1,0 +1,177 @@
+{
+  "id": "doktor",
+  "baslik": "Kino Goes to the Doctor",
+  "kapak": {
+    "renk": "#F5DBAF",
+    "tarif": "Kino listens to Lamb’s heart with a toy stethoscope.",
+    "satirlar": [
+      { "kim": "anlatici", "metin": "Kino Goes to the Doctor." }
+    ]
+  },
+  "sayfalar": [
+    {
+      "no": 1,
+      "ad": "The height mark",
+      "tarif": "Kino stands on tiptoe next to the mark by the door.",
+      "renk": "#F6DAB2",
+      "satirlar": [
+        { "kim": "anlatici", "metin": "Kino had a checkup that morning. On his way out, he spotted the height mark by the door. He lifted his heels." },
+        { "kim": "kino", "metin": "Mom, look! I’m past the line!" },
+        { "kim": "anlatici", "metin": "Mom bent down and looked at his red shoes." },
+        { "kim": "anne", "metin": "Did you grow taller, or did your shoes?" },
+        { "kim": "anlatici", "metin": "Kino laughed and put his heels back down. Just how tall was he now? He’d ask the doctor. He took Mom’s hand and off they went." }
+      ]
+    },
+    {
+      "no": 2,
+      "ad": "The white door",
+      "tarif": "Kino peeks at the tall exam table.",
+      "renk": "#F6DAB2",
+      "satirlar": [
+        { "kim": "anlatici", "metin": "When the white door opened, Kino took one step forward. Then one step back. The exam table looked awfully high." },
+        { "kim": "kino", "metin": "[whispers] Mom… I grow at home, too. Do we have to measure me here?" },
+        { "kim": "anlatici", "metin": "The doctor held the door open. Kino peeked in from behind Mom’s skirt." }
+      ]
+    },
+    {
+      "no": 3,
+      "ad": "Mino’s star",
+      "tarif": "Mino shows Kino a little star.",
+      "renk": "#F6DAB2",
+      "satirlar": [
+        { "kim": "anlatici", "metin": "An orange tail twitched by the door. Mino’s checkup was all done. Mino held out an arm to show Kino a little star." },
+        { "kim": "mino", "metin": "I waited at the door, too, you know. Then I asked the doctor what she was going to do. She showed me." },
+        { "kim": "kino", "metin": "She really shows you first?" },
+        { "kim": "anlatici", "metin": "Mino nodded. Kino thought of one more question." }
+      ]
+    },
+    {
+      "no": 4,
+      "ad": "Mom’s three steps",
+      "tarif": "Mom shows Kino a card with a heart, a mouth and a star.",
+      "renk": "#F6DAB2",
+      "satirlar": [
+        { "kim": "kino", "metin": "What happens after she listens to my heart?" },
+        { "kim": "anlatici", "metin": "Mom knelt beside him and turned a little card toward him. On it were a heart, an open mouth and a yellow star." },
+        { "kim": "anne", "metin": "First she’ll listen to your heart. Then she’ll check your mouth and tummy. Last, you’ll pick a star. I’ll be right here." },
+        { "kim": "kino", "metin": "Promise?" },
+        { "kim": "anne", "metin": "Promise." }
+      ]
+    },
+    {
+      "no": 5,
+      "ad": "Who’s in that pocket?",
+      "tarif": "Kino finds Lamb in his coat pocket.",
+      "renk": "#F6DAB2",
+      "satirlar": [
+        { "kim": "anlatici", "metin": "Kino sat on the edge of the table. As he folded his coat, a white ear poked out of a pocket. He gave it a tug… Lokum’s little Lamb! He even had his red ribbon on." },
+        { "kim": "kino", "metin": "Are you here for a checkup, too? Come sit on my lap. You’ll see better from here." },
+        { "kim": "anlatici", "metin": "As Kino made room for Lamb, he forgot all about how high the table was." }
+      ]
+    },
+    {
+      "no": 6,
+      "ad": "How tall is Bulut?",
+      "tarif": "The doctor measures Bulut against the wall.",
+      "renk": "#F6DAB2",
+      "satirlar": [
+        { "kim": "anlatici", "metin": "His friend Bulut stood against the wall with his heels flat on the floor. The doctor slowly lowered a little board until it rested on top of his head." },
+        { "kim": "bulut", "metin": "Kino, do you think my wool counts, too?" },
+        { "kim": "anlatici", "metin": "Kino smoothed down Lamb’s fluffy head with his palm." },
+        { "kim": "kino", "metin": "Then our Lamb just got a little shorter!" }
+      ]
+    },
+    {
+      "no": 7,
+      "ad": "Lamb goes first",
+      "tarif": "The doctor listens to Lamb’s heart.",
+      "renk": "#F6DAB2",
+      "satirlar": [
+        { "kim": "anlatici", "metin": "The doctor put on her stethoscope. She showed Kino the round piece at the end. He touched it with one fingertip. It felt a little cool." },
+        { "kim": "kino", "metin": "Could you listen to Lamb first?" },
+        { "kim": "anlatici", "metin": "The doctor placed the round piece on Lamb’s chest. Kino waited quietly with her." },
+        { "kim": "kino", "metin": "Lamb’s ready. Now it’s my turn." }
+      ]
+    },
+    {
+      "no": 8,
+      "ad": "A drum inside",
+      "tarif": "Kino listens to his own heartbeat.",
+      "renk": "#F6DAB2",
+      "satirlar": [
+        { "kim": "anlatici", "metin": "This time the doctor listened to Kino’s heart. Then she put the earpieces in his ears and held the round piece against his chest. Kino’s eyes grew wide." },
+        { "kim": "kino", "metin": "Thump, thump! Mom, there’s a little drum inside me!" },
+        { "kim": "anlatici", "metin": "For a while he didn’t say a word. He wanted to hear it again. Thump, thump. Thump, thump." }
+      ]
+    },
+    {
+      "no": 9,
+      "ad": "A great big ahhh",
+      "tarif": "The doctor shows Kino her little light.",
+      "renk": "#F6DAB2",
+      "satirlar": [
+        { "kim": "anlatici", "metin": "The doctor shone her little light on her own palm first. When Kino saw the round spot of light, he opened his mouth." },
+        { "kim": "kino", "metin": "Ahhhh!" },
+        { "kim": "anlatici", "metin": "The doctor looked at his tongue and throat. The light went out, but Kino was still going." },
+        { "kim": "kino", "metin": "Ah… All done? I had more!" }
+      ]
+    },
+    {
+      "no": 10,
+      "ad": "A ticklish tummy",
+      "tarif": "Kino giggles as the doctor checks his tummy.",
+      "renk": "#F6DAB2",
+      "satirlar": [
+        { "kim": "anlatici", "metin": "Time for his tummy. The doctor rubbed her hands together to warm them up. Kino lifted his shirt a little. When the doctor gently touched his tummy, his nose twitched." },
+        { "kim": "kino", "metin": "Wait! That’s my tickly spot!" },
+        { "kim": "anlatici", "metin": "The doctor took her hand away and waited. When Kino finished laughing, he nodded." },
+        { "kim": "kino", "metin": "Okay, you can check now." }
+      ]
+    },
+    {
+      "no": 11,
+      "ad": "Two little stars",
+      "tarif": "Kino gives Lamb a star below his red ribbon.",
+      "renk": "#F6DAB2",
+      "satirlar": [
+        { "kim": "anlatici", "metin": "The checkup was over. Kino picked a yellow star. Just as the doctor was about to close the box, Kino pointed to the empty spot on Lamb’s chest." },
+        { "kim": "kino", "metin": "But he was your first patient!" },
+        { "kim": "anlatici", "metin": "The doctor held out the box again. Kino pressed a second star just below the red ribbon. That star would go home to Lokum with Lamb." }
+      ]
+    },
+    {
+      "no": 12,
+      "ad": "One more heart",
+      "tarif": "Kino listens to Mom’s heart.",
+      "renk": "#F6DAB2",
+      "satirlar": [
+        { "kim": "anne", "metin": "Come on, Kino. Time to go home!" },
+        { "kim": "anlatici", "metin": "This time Kino stopped on his way out the door. He took out his toy stethoscope. Mom leaned down and he pressed the round end against her sweater." },
+        { "kim": "kino", "metin": "Let me listen to yours, too. Maybe our hearts play the same song." },
+        { "kim": "anlatici", "metin": "Mom smiled. Kino rested his head against her chest and listened that way, too." }
+      ]
+    },
+    {
+      "no": 13,
+      "ad": "I promise I’ll stay with you",
+      "tarif": "Kino gives Lokum and Lamb a hug.",
+      "renk": "#F6DAB2",
+      "satirlar": [
+        { "kim": "anlatici", "metin": "At home, Lokum opened her arms wide when she saw Lamb. First she stroked his red ribbon, then his star." },
+        { "kim": "lokum", "metin": "Was Lamb scared?" },
+        { "kim": "kino", "metin": "A little at first. I stayed with him. I can show you, too, if you like." },
+        { "kim": "anlatici", "metin": "Lokum hugged Lamb tight. Kino knelt beside her and wrapped his arms around them both." },
+        { "kim": "kino", "metin": "First thump, thump. Then ahhh. Then a great big hug!" }
+      ]
+    }
+  ],
+  "ebeveyn": {
+    "baslik": "What helped Kino feel better?",
+    "sorular": [
+      "What did Kino want to know while he waited at the door?",
+      "Where did the doctor shine her little light first?",
+      "How would you tell Lamb what comes next?"
+    ],
+    "not": "Choose a toy together and take turns playing doctor and patient."
+  }
+}

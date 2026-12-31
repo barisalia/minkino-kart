@@ -13,6 +13,12 @@
 .mc-kok .mc-sahne.bn-sahne {
   --b: min(1.3vw, 0.75vh);
 }
+/* yatayda karakterler ve küvet daha iri: duvarın boş üstü azalır (banyo.ts → bPx ile aynı) */
+@media (min-aspect-ratio: 13/10) {
+  .mc-kok .mc-sahne.bn-sahne {
+    --b: min(1.3vw, 0.95vh);
+  }
+}
 
 /* ---------------------------------------------------------------- açılış kartı (yatay, küçük) */
 .mc-kok .bn-bolum-kart {
@@ -58,11 +64,6 @@
   left: 10%;
   animation: mc-zipzip 2.4s ease-in-out infinite;
 }
-.mc-kok .bn-bk-mino svg {
-  display: block;
-  width: 100%;
-  height: auto;
-}
 .mc-kok .bn-bk-kino {
   right: 2%;
   bottom: 2%;
@@ -75,12 +76,6 @@
   height: auto;
   pointer-events: none;
   user-select: none;
-}
-.mc-kok .bn-esya svg {
-  display: block;
-  width: 100%;
-  height: auto;
-  overflow: visible;
 }
 .mc-kok .bn-sahne .mc-oge > .bn-esya,
 .mc-kok .bn-sahne .mc-oge > div > .bn-esya {
@@ -102,35 +97,33 @@
   border: 3px solid var(--kontur);
   pointer-events: none;
 }
-/* simgeler büyük ve renkli (sıradakiler yalnız biraz soluk; gri değil) */
+/* simgeler oyundaki eşyaların çizimi; sırası gelen atar, biten renkli kalır, sıradakiler soluk */
 .mc-kok .bn-sira i {
   width: 40px;
   height: 40px;
-  border-radius: 50%;
-  background: #fff center / 72% no-repeat;
-  border: 3px solid var(--kontur);
-  opacity: 0.82;
-  filter: saturate(0.75);
-  transition: opacity 0.3s, filter 0.3s;
+  display: grid;
+  place-items: center;
+  opacity: 0.42;
+  transition: opacity 0.3s;
+}
+.mc-kok .bn-sira img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: contain;
 }
 .mc-kok .bn-sira i.simdi {
   opacity: 1;
-  filter: none;
+  filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #fff) drop-shadow(0 0 5px #ff6fae);
   animation: bn-nabiz 1.2s ease-in-out infinite;
 }
 .mc-kok .bn-sira i.bitti {
   opacity: 1;
-  filter: none;
-  background-color: #fff4b8;
-  box-shadow: 0 0 0 3px #ffd84a;
 }
 .mc-kok .bn-sira.hepsi i {
   animation: bn-nabiz 0.9s ease-in-out infinite;
 }
-.mc-kok .bn-sira i.bn-sira-islat { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M20 4 C28 16 32 21 32 26 A12 12 0 0 1 8 26 C8 21 12 16 20 4Z' fill='%235aa6f0' stroke='%233a1210' stroke-width='3'/%3E%3Cpath d='M14 26 Q14 31 19 33' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E"); }
-.mc-kok .bn-sira i.bn-sira-kopurt { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cg fill='%23fff' stroke='%233a1210' stroke-width='3'%3E%3Ccircle cx='14' cy='24' r='9'/%3E%3Ccircle cx='27' cy='22' r='7'/%3E%3Ccircle cx='22' cy='11' r='6'/%3E%3C/g%3E%3C/svg%3E"); }
-.mc-kok .bn-sira i.bn-sira-durula { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M8 14 A12 9 0 0 1 32 14 Z' fill='%23d9dee4' stroke='%233a1210' stroke-width='3'/%3E%3Cg stroke='%235aa6f0' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M12 20 L10 28'/%3E%3Cpath d='M20 20 L20 30'/%3E%3Cpath d='M28 20 L30 28'/%3E%3C/g%3E%3C/svg%3E"); }
-.mc-kok .bn-sira i.bn-sira-kurula { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M6 12 Q20 6 34 12 L34 30 Q20 24 6 30 Z' fill='%23f39a45' stroke='%233a1210' stroke-width='3' stroke-linejoin='round'/%3E%3Cpath d='M6 22 Q20 16 34 22' fill='none' stroke='%23d8702a' stroke-width='3'/%3E%3C/svg%3E"); }
 @keyframes bn-nabiz {
   50% { transform: scale(1.14); }
 }
@@ -150,11 +143,42 @@
   touch-action: none;
   cursor: pointer;
 }
-.mc-kok .bn-cizim .mino {
-  width: 100%;
+/* karakterin çizimi: kare değişir, kutu ve taban çizgisi değişmez */
+.mc-kok .bn-poz-ic {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 100%;
+  animation: bn-nefes 3.4s ease-in-out infinite;
 }
-.mc-kok .bn-cizim .mino::before {
-  display: none;
+@keyframes bn-nefes {
+  50% { scale: 1.006 0.988; }
+}
+.mc-kok .bn-cizim img.mc-poz {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  height: 100%;
+  width: auto;
+  max-width: none;
+  pointer-events: none;
+}
+.mc-kok .bn-ust {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+/* küvetin içi: sahne boyunda katman, küvetin dış biçimiyle kırpılır (banyo.ts → KUVET_KENAR) */
+.mc-kok .bn-kuvet-ici {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+.mc-kok .bn-kuvet-ici .bn-kisi {
+  pointer-events: auto;
 }
 .mc-kok .bn-kisi-golge {
   position: absolute;
@@ -172,46 +196,6 @@
 .mc-kok .bn-balon {
   z-index: 6;
 }
-/* sırılsıklam ve pofuduk Mino: gerçek hâl çizimleri (mino.ts → hal; banyo-karakter → islak / pofuduk).
-   Aşağıdaki kod tüy topu (bn-pofuduk) yalnız hâl çizimi olmayan karakter için yedek. */
-.mc-kok .bn-pofuduk {
-  position: absolute;
-  z-index: 3;
-  left: -10%;
-  width: 104%;
-  top: 2%;
-  pointer-events: none;
-  opacity: 0;
-  transform: scale(calc(0.55 + var(--p, 0) * 0.5));
-  transform-origin: 50% 70%;
-  transition: transform 0.35s cubic-bezier(0.3, 1.6, 0.5, 1), opacity 0.3s;
-}
-.mc-kok .bn-pofuduk.gorunur {
-  opacity: min(1, calc(var(--p, 0) * 2.5));
-}
-.mc-kok .bn-pofuduk svg {
-  display: block;
-  width: 100%;
-  height: auto;
-  animation: bn-pof 2.2s ease-in-out infinite;
-}
-@keyframes bn-pof {
-  50% { transform: scale(1.03, 0.97); }
-}
-/* fularsız Mino'nun göğüs yaması hâl çizimlerinde (banyo-karakter → fular): yalnız hâl açıkken, hâlin renginde */
-.mc-kok .mino:not(.hal-islak):not(.hal-pofuduk) .bn-gogus-hal {
-  display: none;
-}
-.mc-kok .mino.hal-islak .bn-gogus-hal {
-  fill: #d7c8b4;
-}
-/* ovalamanın ilerleme halkası (yeşil dolar) */
-.mc-kok .bn-cizim g.bn-ilerleme {
-  pointer-events: none;
-}
-.mc-kok .bn-cizim .bn-ilerleme-dolu {
-  transition: stroke-dasharray 0.15s linear;
-}
 /* damlayan su */
 .mc-kok .bn-damlalar {
   position: absolute;
@@ -223,31 +207,22 @@
 .mc-kok .damliyor > .bn-damlalar {
   opacity: 1;
 }
-.mc-kok .bn-damlalar i {
+.mc-kok .bn-damlalar img {
   position: absolute;
   left: calc(10% + var(--i) * 19%);
   top: 20%;
-  width: 7px;
-  height: 10px;
-  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
-  background: radial-gradient(circle at 35% 35%, #fff, #8fd3ec 60%, #4b9ad6);
+  width: max(12px, 7%);
+  height: auto;
   animation: bn-damla 1.4s cubic-bezier(0.5, 0, 0.9, 0.6) calc(var(--i) * -0.31s) infinite;
 }
-.mc-kok .bn-damlalar i:nth-child(2) { top: 44%; }
-.mc-kok .bn-damlalar i:nth-child(3) { top: 8%; }
-.mc-kok .bn-damlalar i:nth-child(4) { top: 36%; }
-.mc-kok .bn-damlalar i:nth-child(5) { top: 0; }
+.mc-kok .bn-damlalar img:nth-child(2) { top: 44%; }
+.mc-kok .bn-damlalar img:nth-child(3) { top: 8%; }
+.mc-kok .bn-damlalar img:nth-child(4) { top: 36%; }
+.mc-kok .bn-damlalar img:nth-child(5) { top: 0; }
 @keyframes bn-damla {
   0% { transform: translateY(0) scale(0.4); opacity: 0; }
   20% { opacity: 1; transform: translateY(0) scale(1); }
   100% { transform: translateY(220%) translateY(60px) scale(0.8, 1.2); opacity: 0; }
-}
-/* Mino yandan yürürken (banyo-karakter → git(yandan)): profil sola bakar (önden çizim aynalanmaz) */
-.mc-kok .bn-cizim .mino-yuruyen.sola .mino-profil-svg {
-  transform: scaleX(-1);
-}
-.mc-kok .bn-kisi.bn-fularsiz .mp-fular {
-  display: none;
 }
 /* saklambaç: saklanan Mino tamamen görünmez; görünenler ayrı parçalar (kuyruk ucu, dikizleyen kafa, gözler) */
 .mc-kok .bn-kisi.bn-sakli {
@@ -264,24 +239,29 @@
   position: absolute;
   inset: 0;
 }
-.mc-kok .bn-saklanan .mino {
+.mc-kok img.bn-klon-k {
+  position: absolute;
+  inset: 0;
   width: 100%;
+  height: 100%;
+  object-fit: contain;
+  clip-path: inset(0 0 54% 0);
 }
-.mc-kok .bn-saklanan .mino::before {
-  display: none;
-}
-.mc-kok .bn-klon-q .mino-svg > g:not(.q),
-.mc-kok .bn-klon-k .mino-svg > g:not(.k) {
-  display: none;
+/* kuyruk çizimi: kökü sol altta, ucu sağ üstte */
+.mc-kok img.bn-klon-q {
+  position: absolute;
+  left: 52%;
+  top: 50%;
+  width: 46%;
 }
 /* kuyruk ucu: kökünden ritmik sallanır (kök örtünün arkasında) */
 .mc-kok .bn-saklanan-kuyruk-ic {
-  transform-origin: 66.6% 86%;
+  transform-origin: 66% 84%;
   animation: bn-sakli-kuyruk 1.1s ease-in-out infinite alternate;
 }
 .mc-kok .bn-saklanan-kuyruk.hizli .bn-saklanan-kuyruk-ic {
   animation-duration: 0.45s;
-  filter: drop-shadow(0 0 7px #ffe36a);
+  filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #fff) drop-shadow(0 0 5px #ff6fae);
 }
 @keyframes bn-sakli-kuyruk {
   0% { transform: rotate(-9deg); }
@@ -296,7 +276,7 @@
   pointer-events: none;
   opacity: 0;
 }
-.mc-kok .bn-sakli-gozler svg {
+.mc-kok .bn-sakli-gozler img {
   display: block;
   width: 100%;
   height: auto;
@@ -310,26 +290,24 @@
 .mc-kok .bn-havlu .bn-esya {
   transform-origin: 12% 95%;
 }
-/* 3-4 yaş: fuların sahibi parlar */
-.mc-kok .bn-kisi.bn-sahip::before {
-  content: '';
-  position: absolute;
-  inset: -6% -10% -2%;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(255, 228, 110, 0.75), rgba(255, 228, 110, 0));
-  animation: bn-nabiz 0.9s ease-in-out infinite;
+/* 3-4 yaş: fuların sahibi beyaz ve pembe hatla parlar */
+.mc-kok .bn-kisi.bn-sahip img.mc-poz {
+  filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #fff) drop-shadow(0 0 5px #ff6fae);
+  animation: bn-hat 0.9s ease-in-out infinite;
 }
-/* temiz ve parlak: pırıltılar */
+@keyframes bn-hat {
+  50% { opacity: 0.82; }
+}
+/* temiz ve parlak: çizilmiş pırıltılar */
 .mc-kok .bn-kisi-gov.bn-parlak::after {
   content: '';
   position: absolute;
   inset: 0;
   pointer-events: none;
   background:
-    radial-gradient(circle at 22% 28%, #fff 0 2.2%, transparent 2.6%),
-    radial-gradient(circle at 78% 20%, #fff 0 1.8%, transparent 2.2%),
-    radial-gradient(circle at 70% 62%, #fff 0 1.6%, transparent 2%),
-    radial-gradient(circle at 30% 70%, #fff 0 1.4%, transparent 1.8%);
+    url('../../assets/doktor/vaka/parilti-1.webp') 12% 26% / 13% auto no-repeat,
+    url('../../assets/doktor/vaka/parilti-1.webp') 88% 16% / 10% auto no-repeat,
+    url('../../assets/doktor/vaka/parilti-1.webp') 84% 66% / 12% auto no-repeat;
   animation: bn-pirilti 1.6s ease-in-out infinite;
 }
 @keyframes bn-pirilti {
@@ -337,7 +315,7 @@
   50% { opacity: 1; transform: scale(1.02); }
 }
 
-/* SVG ekleri (çamur, köpük, parlama, ıslaklık): parçanın içinde, çizim koordinatlarında */
+/* çamur ve köpük çizimleri: karakterin üstünde, çizim koordinatlarında */
 .mc-kok .bn-cizim g.bn-camur {
   transition: opacity 0.4s;
 }
@@ -351,32 +329,22 @@
   transform: scale(var(--k, 0));
   transition: transform 0.18s ease-out;
 }
-.mc-kok .bn-cizim g.bn-parla {
+.mc-kok .bn-cizim img.bn-parla {
+  position: absolute;
+  translate: -50% -50%;
+  pointer-events: none;
+  filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #fff) drop-shadow(0 0 5px #ff6fae);
   animation: bn-parla 1s ease-in-out infinite;
 }
 @keyframes bn-parla {
   50% { opacity: 0.45; transform: scale(1.08); }
-}
-.mc-kok .bn-cizim g.bn-islak-k,
-.mc-kok .bn-cizim g.bn-islak-g {
-  transition: opacity 0.3s;
-}
-.mc-kok .bn-cizim g.bn-kino-agiz,
-.mc-kok .bn-cizim g.bn-kino-dil {
-  opacity: 0;
 }
 .mc-kok .bn-cizim circle.bn-bolge,
 .mc-kok .bn-cizim circle.bn-isabet {
   pointer-events: none;
 }
 .mc-kok .bn-cizim g.bn-sakal {
-  transform-origin: 1030px 420px;
-}
-/* Kino'nun çizilmiş köpük saçı: tepesinin altından esner (kopuk-sac, kino-final.json dönme 955,230) */
-.mc-kok .bn-cizim g.bn-sac-ic {
-  transform-box: view-box;
-  transform-origin: 955px 330px;
-  transition: transform 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
+  transform-origin: 1006px 960px;
 }
 
 /* ---------------------------------------------------------------- küvet ve su */
@@ -401,7 +369,6 @@
 .mc-kok .bn-su-dolgu {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--su, #8fd3ec) 70%, #fff), var(--su, #8fd3ec) 30%, color-mix(in srgb, var(--su, #8fd3ec) 80%, #1d5f96));
   transform: translateY(calc((1 - var(--L, 0)) * 100% + 6%));
   transition: transform 0.25s linear;
 }
@@ -409,17 +376,22 @@
   transform: translateY(calc((1 - var(--L, 0)) * 100% + 24%));
   opacity: 0.8;
 }
+/* suyun çizimi yan yana iki kez: dalgalar kesintisiz kayar */
 .mc-kok .bn-su-yuzey {
   position: absolute;
-  left: -10%;
-  right: -10%;
+  left: 0;
   top: 0;
-  height: 14%;
-  background: repeating-radial-gradient(ellipse 18px 6px at 10px 0, rgba(255, 255, 255, 0.85) 0 45%, transparent 55%) 0 0 / 36px 100%;
-  animation: bn-dalga 2.4s linear infinite;
+  width: 200%;
+  aspect-ratio: 3200 / 520;
+  /* su sıcakken çizim pembeye, soğukken laciverte döner: ışığı çizimin, tonu suyun ısısının (banyo.ts → suRengi) */
+  background: url('../../assets/macera14/kuvet-su.webp') 0 0 / 50% 100% repeat-x var(--su, #91dffa);
+  background-blend-mode: luminosity;
+  -webkit-mask: url('../../assets/macera14/kuvet-su.webp') 0 0 / 50% 100% repeat-x;
+  mask: url('../../assets/macera14/kuvet-su.webp') 0 0 / 50% 100% repeat-x;
+  animation: bn-dalga 14s linear infinite;
 }
 @keyframes bn-dalga {
-  to { transform: translateX(36px); }
+  to { transform: translateX(-50%); }
 }
 .mc-kok .bn-kopuk-yuzey {
   pointer-events: none;
@@ -441,7 +413,7 @@
 .mc-kok .bn-kisi.bn-gecirgen .bn-cizim {
   pointer-events: none;
 }
-.mc-kok .bn-kopuk-yuzey svg {
+.mc-kok .bn-kopuk-yuzey img {
   display: block;
   width: 100%;
   height: 100%;
@@ -461,19 +433,16 @@
   bottom: 0;
   width: 5%;
   height: 290%;
-  border-radius: 40% 40% 20% 20%;
-  background: repeating-linear-gradient(180deg, rgba(143, 211, 236, 0.9) 0 18px, rgba(200, 238, 250, 0.9) 18px 30px);
-  background-size: 100% 60px;
-  animation: bn-akis-cizgi 0.5s linear infinite;
+  background: url('../../assets/doktor/vaka/su-akis-0.webp') center / 100% 100%;
+  animation: bn-musluk 0.42s steps(1) infinite;
 }
 .mc-kok .bn-tasma i:nth-child(1) { left: 8%; }
 .mc-kok .bn-tasma i:nth-child(2) { left: 48%; height: 240%; }
 .mc-kok .bn-tasma i:nth-child(3) { right: 8%; }
 .mc-kok .bn-birikinti {
   pointer-events: none;
-  aspect-ratio: 8 / 1;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(143, 211, 236, 0.85), rgba(143, 211, 236, 0.5) 70%, transparent);
+  aspect-ratio: 5.5;
+  background: url('../../assets/macera14/birikinti.webp') center / contain no-repeat;
   transform: translateX(-50%) scale(0, 0.3);
   opacity: 0;
   transition: transform 3s cubic-bezier(0.2, 0.7, 0.3, 1), opacity 1s;
@@ -500,27 +469,6 @@
   position: absolute;
   inset: min(-40%, max(-14px, calc(50% - 36px))) min(-30%, max(-14px, calc(50% - 36px)));
 }
-.mc-kok .bn-musluk-halka {
-  position: absolute;
-  left: 50%;
-  top: 34%;
-  width: 118%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  transform: translate(-50%, -50%);
-  background: conic-gradient(var(--r, #e8453c) calc(var(--a, 0) * 360deg), rgba(255, 255, 255, 0.55) 0);
-  -webkit-mask: radial-gradient(closest-side, transparent 72%, #000 74%);
-  mask: radial-gradient(closest-side, transparent 72%, #000 74%);
-  opacity: 0;
-  transition: opacity 0.3s;
-  pointer-events: none;
-}
-.mc-kok .bn-musluk[data-renk='mavi'] .bn-musluk-halka {
-  --r: #3e8ee8;
-}
-.mc-kok .bn-musluk.etkin .bn-musluk-halka {
-  opacity: 1;
-}
 .mc-kok .bn-akis {
   pointer-events: none;
   transform: translateX(-50%) scaleX(var(--g, 0));
@@ -539,35 +487,23 @@
   right: 0;
   top: -60px;
   bottom: 0;
-  background: repeating-linear-gradient(180deg, var(--su, #8fd3ec) 0 16px, color-mix(in srgb, var(--su, #8fd3ec) 50%, #fff) 16px 28px);
-  animation: bn-akis-cizgi 0.35s linear infinite;
-}
-@keyframes bn-akis-cizgi {
-  from { transform: translateY(0); }
-  to { transform: translateY(28px); }
+  background: url('../../assets/doktor/vaka/su-akis-0.webp') center / 100% 100%;
+  animation: bn-musluk .42s steps(1) infinite;
 }
 .mc-kok .bn-isi {
   pointer-events: none;
-  aspect-ratio: 6 / 1;
-  border-radius: 999px;
-  border: 3px solid var(--kontur);
-  background: linear-gradient(90deg, #4b9ad6, #8fd3ec 35%, #7fd06a 50%, #ffb08a 65%, #f0413f);
+  aspect-ratio: 960 / 170;
   opacity: 0;
   transform: translateX(-50%) scale(0.6);
   transition: opacity 0.3s, transform 0.4s cubic-bezier(0.3, 1.5, 0.5, 1);
 }
+.mc-kok .bn-isi > img {
+  display: block;
+  width: 100%;
+}
 .mc-kok .bn-isi.acik {
   opacity: 1;
   transform: translateX(-50%) scale(1);
-}
-.mc-kok .bn-isi-yesil {
-  position: absolute;
-  top: -3px;
-  bottom: -3px;
-  left: calc(var(--a) * 100%);
-  right: calc((1 - var(--u)) * 100%);
-  border: 3px dashed #fff;
-  border-radius: 8px;
 }
 .mc-kok .bn-isi-yol {
   position: absolute;
@@ -577,29 +513,29 @@
 }
 .mc-kok .bn-isi-ok {
   position: absolute;
-  left: -9px;
-  top: -14px;
-  width: 18px;
-  height: 18px;
-  background: #fff;
-  border: 3px solid var(--kontur);
-  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  left: -9%;
+  bottom: 55%;
+  width: 18%;
   opacity: 0;
 }
 .mc-kok .bn-isi.akiyor .bn-isi-ok {
   opacity: 1;
 }
 .mc-kok .bn-isi.yesilde {
-  box-shadow: 0 0 12px 3px #9ee86f;
+  filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #fff) drop-shadow(0 0 5px #ff6fae);
 }
 
 /* tıpa zinciri */
 .mc-kok .bn-zincir {
   touch-action: none;
   cursor: grab;
-  transform: translateX(-50%) scaleY(calc(1 + var(--c, 0) * 0.45));
+  transform: translateX(-50%);
   transform-origin: 50% 0;
-  background: radial-gradient(circle at 50% 50%, transparent 30%, #b8a58a 34% 52%, #6b5540 56% 62%, transparent 66%) 50% 0 / 100% 12px repeat-y;
+}
+.mc-kok .bn-zincir-boncuk {
+  position: absolute;
+  inset: 0 0 calc(var(--c, 0) * -45%);
+  background: var(--zincir) 50% 0 / 100% auto repeat-y;
 }
 .mc-kok .bn-zincir:not(.gorunur) {
   display: none;
@@ -612,24 +548,24 @@
 .mc-kok .bn-zincir-halka {
   position: absolute;
   left: 50%;
-  bottom: -14px;
-  width: 30px;
-  height: 30px;
-  margin-left: -15px;
-  border-radius: 50%;
-  border: 6px solid #c9b18c;
-  box-shadow: 0 0 0 3px var(--kontur), inset 0 0 0 2px var(--kontur);
+  bottom: calc(-30px - var(--c, 0) * 45%);
+  width: 44px;
+  margin-left: -22px;
+}
+.mc-kok .bn-zincir-halka img {
+  display: block;
+  width: 100%;
 }
 .mc-kok .bn-zincir.parla .bn-zincir-halka {
   animation: bn-nabiz 0.9s ease-in-out infinite;
-  border-color: #ffd84a;
+  filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #fff) drop-shadow(0 0 5px #ff6fae);
 }
 .mc-kok .bn-girdap {
   pointer-events: none;
   aspect-ratio: 5 / 2;
   transition: opacity 0.5s;
 }
-.mc-kok .bn-girdap svg {
+.mc-kok .bn-girdap img {
   width: 100%;
   animation: bn-don 0.9s linear infinite;
 }
@@ -667,18 +603,15 @@
 .mc-kok .bn-perde {
   transform-origin: 50% 0;
 }
-/* perde çubuğu sola, duvara kadar uzanır (çizimdeki çubukla aynı yükseklik ve renk): havada asılı durmaz */
+/* perde çubuğu sola, duvara kadar uzanır (çizimdeki çubuğun kendi parçası): havada asılı durmaz */
 .mc-kok .bn-perde::before {
   content: '';
   position: absolute;
-  right: 97%;
-  top: 2.7%;
+  right: 96%;
+  top: 2.45%;
   width: 900%;
-  height: 5%;
-  border: 2px solid #3a1210;
-  border-right: 0;
-  background: linear-gradient(180deg, #b9d8f4 0%, #7fa9d9 45%, #5b88c0 100%);
-  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.55);
+  height: 5.41%;
+  background: url('../../assets/macera14/perde-cubugu.webp') 0 0 / auto 100% repeat-x;
 }
 /* çamaşır sepeti: arka (sap + iç) ve ön kenar (hasır gövde) katmanı; içine düşen ikisinin arasında */
 .mc-kok .bn-sepet {
@@ -694,7 +627,7 @@
   filter: none !important;
 }
 .mc-kok .bn-sepet.parla .bn-esya {
-  filter: drop-shadow(0 0 10px #ffe36a);
+  filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #fff) drop-shadow(0 0 5px #ff6fae);
 }
 .mc-kok .bn-sepet-on.parla .bn-esya {
   filter: none !important;
@@ -708,7 +641,7 @@
   touch-action: none;
 }
 .mc-kok .bn-havlu.parla .bn-esya {
-  filter: drop-shadow(0 0 8px #ffe36a);
+  filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #fff) drop-shadow(0 0 5px #ff6fae);
 }
 .mc-kok .bn-havlu.islak .bn-esya {
   filter: brightness(0.86) saturate(1.1);
@@ -716,13 +649,11 @@
 .mc-kok .bn-pati-izi {
   aspect-ratio: 1;
   pointer-events: none;
-  background:
-    radial-gradient(ellipse 30% 26% at 50% 66%, #7a4e2c 90%, transparent 100%),
-    radial-gradient(circle at 22% 34%, #7a4e2c 0 10%, transparent 11%),
-    radial-gradient(circle at 42% 18%, #7a4e2c 0 10%, transparent 11%),
-    radial-gradient(circle at 62% 18%, #7a4e2c 0 10%, transparent 11%),
-    radial-gradient(circle at 80% 34%, #7a4e2c 0 10%, transparent 11%);
   transform: translateX(-50%) scaleY(0.55);
+}
+.mc-kok .bn-pati-izi img {
+  display: block;
+  width: 100%;
 }
 .mc-kok .bn-fular {
   aspect-ratio: 4 / 3;
@@ -730,13 +661,13 @@
   cursor: grab;
   transform-origin: 50% 0;
 }
-.mc-kok .bn-fular svg {
+.mc-kok .bn-fular img {
   display: block;
   width: 100%;
   height: auto;
   pointer-events: none;
 }
-.mc-kok .bn-fular.asili svg {
+.mc-kok .bn-fular.asili img {
   transform-origin: 50% 5%;
   animation: bn-sallan 2.6s ease-in-out infinite;
 }
@@ -764,12 +695,17 @@
 .mc-kok .bn-tarak.suruklenir::after,
 .mc-kok .bn-havlu.suruklenir::after,
 .mc-kok .bn-ordek-kap.suruklenir::after,
+.mc-kok .bn-ordek-kap:not(.yuzuyor)::after,
 .mc-kok .bn-fular.suruklenir::after,
 .mc-kok .bn-zincir-halka::after {
   /* geniş tutma alanı: en az ~64 px, komşusunu örtmeyecek kadar (şişe, tarak, ördek, fular, tıpa halkası) */
   content: '';
   position: absolute;
   inset: min(-25%, max(-14px, calc(50% - 36px)));
+}
+.mc-kok .bn-ordek-kap:not(.yuzuyor)::after {
+  /* altını Lokum'un kulağı örtebiliyor: alan boş duvara doğru uzar. Suda yüzerken büyümez: kuyruktaki çamuru örterdi. */
+  top: min(-25%, -26px);
 }
 .mc-kok .gidiyor {
   opacity: 0;
@@ -800,10 +736,8 @@
   top: 0;
   bottom: 0;
   width: 14%;
-  border-radius: 999px;
-  background: repeating-linear-gradient(180deg, rgba(120, 200, 245, 0.95) 0 10px, transparent 10px 20px);
-  background-size: 100% 40px;
-  animation: bn-akis-cizgi 0.3s linear infinite;
+  background: url('../../assets/doktor/vaka/su-akis-0.webp') center / 100% 100%;
+  animation: bn-musluk 0.42s steps(1) infinite;
 }
 .mc-kok .bn-dus-akis i:nth-child(1) { left: 12%; }
 .mc-kok .bn-dus-akis i:nth-child(2) { left: 44%; animation-delay: -0.1s; }
@@ -823,26 +757,13 @@
   inset: -70%;
   border-radius: 50%;
 }
-/* çocuk bekleniyor: halkanın arkasında nabız gibi bir ışık (yalnız opacity / transform; mikrofon açıkken hafif) */
-.mc-kok .bn-halka::before {
-  content: '';
-  position: absolute;
-  inset: -28%;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(255, 236, 140, 0.85), rgba(255, 236, 140, 0));
-  opacity: 0;
-  pointer-events: none;
-}
-.mc-kok .bn-halka.bekliyor::before {
+/* çocuk bekleniyor: halka beyaz ve pembe hatla atar */
+.mc-kok .bn-halka.bekliyor .bn-halka-resim {
+  filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #fff) drop-shadow(0 0 5px #ff6fae);
   animation: bn-halka-nabiz 1.1s ease-in-out infinite;
 }
-.mc-kok .bn-halka.ufleniyor::before {
-  opacity: 1;
-  background: radial-gradient(closest-side, rgba(160, 225, 255, 0.9), rgba(160, 225, 255, 0));
-}
 @keyframes bn-halka-nabiz {
-  0%, 100% { opacity: 0.15; transform: scale(0.9); }
-  50% { opacity: 1; transform: scale(1.12); }
+  50% { scale: 1.07; }
 }
 /* baloncuk-halkasi.webp: kutu = halkanın dış çemberi (çizimde halka sağ üstte, tuvalin %35'i, merkezi %79.5 / %20);
    sap aşağı sarksın diye çizim halkanın merkezi çevresinde döndürülür */
@@ -857,9 +778,9 @@
 }
 .mc-kok .bn-halka-zar {
   position: absolute;
-  inset: 17%;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.9) 0 8%, transparent 10%), conic-gradient(from 20deg, rgba(255, 170, 220, 0.45), rgba(150, 220, 255, 0.45), rgba(200, 255, 190, 0.45), rgba(255, 230, 150, 0.45), rgba(255, 170, 220, 0.45));
+  inset: 13%;
+  background: url('../../assets/doktor/vaka/kabarcik-3.webp') center / 115% auto no-repeat;
+  opacity: 0.8;
   transform: translateY(calc(var(--s, 0) * -40%)) scale(calc(1 + var(--s, 0) * 1.1));
   transition: transform 0.12s ease-out;
 }
@@ -876,11 +797,8 @@
   aspect-ratio: 1;
   border-radius: 50%;
   pointer-events: none;
-  background:
-    radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.95) 0 9%, transparent 11%),
-    radial-gradient(circle at 70% 76%, rgba(255, 255, 255, 0.6) 0 5%, transparent 7%),
-    radial-gradient(circle, rgba(255, 255, 255, 0.05) 55%, rgba(170, 220, 255, 0.55) 72%, rgba(255, 170, 220, 0.6) 86%, rgba(255, 255, 255, 0.85) 96%);
-  box-shadow: 0 0 0 2px rgba(120, 160, 200, 0.45);
+  background: url('../../assets/doktor/vaka/kabarcik-3.webp') center / contain no-repeat;
+  animation: bn-sisme .28s steps(1) both;
 }
 .mc-kok .bn-baloncuk.minik {
   width: 30px;
@@ -888,7 +806,21 @@
 .mc-kok .bn-baloncuk.patla {
   animation: bn-patla 0.3s ease-out forwards;
 }
+@keyframes bn-musluk {
+  25% {background-image:url('../../assets/doktor/vaka/su-akis-1.webp')}
+  50% {background-image:url('../../assets/doktor/vaka/su-akis-2.webp')}
+  75% {background-image:url('../../assets/doktor/vaka/su-akis-3.webp')}
+}
+@keyframes bn-sisme {
+  0% {background-image:url('../../assets/doktor/vaka/kabarcik-0.webp')}
+  26% {background-image:url('../../assets/doktor/vaka/kabarcik-1.webp')}
+  52% {background-image:url('../../assets/doktor/vaka/kabarcik-2.webp')}
+  82%,100% {background-image:url('../../assets/doktor/vaka/kabarcik-3.webp')}
+}
 @keyframes bn-patla {
+  0% {background-image:url('../../assets/doktor/vaka/kabarcik-pat-0.webp')}
+  28% {background-image:url('../../assets/doktor/vaka/kabarcik-pat-1.webp')}
+  58%,100% {background-image:url('../../assets/doktor/vaka/kabarcik-pat-2.webp')}
   to { scale: 1.6; opacity: 0; }
 }
 
@@ -903,41 +835,7 @@
   position: absolute;
   width: var(--b);
   height: var(--b);
-  border-radius: 50%;
-}
-.mc-kok .bn-p-su {
-  background: radial-gradient(circle at 35% 30%, #fff 0 18%, #9edcf5 35%, #4b9ad6);
-  border-radius: 50% 50% 50% 50% / 60% 60% 45% 45%;
-}
-.mc-kok .bn-p-kopuk,
-.mc-kok .bn-p-baloncuk {
-  background: radial-gradient(circle at 34% 30%, #fff 0 18%, rgba(255, 255, 255, 0.6) 30%, rgba(210, 235, 255, 0.5) 70%, rgba(255, 255, 255, 0.95) 88%);
-  box-shadow: 0 0 0 1.5px rgba(140, 170, 200, 0.6);
-}
-.mc-kok .bn-p-kopuk {
-  background: radial-gradient(circle at 34% 30%, #eaf7ff 0 22%, #fff 40%);
-}
-.mc-kok .bn-p-camur {
-  background: radial-gradient(circle at 35% 30%, #c89468, #8a5a33 70%);
-}
-.mc-kok .bn-p-buhar {
-  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0));
-}
-.mc-kok .bn-p-yildiz {
-  border-radius: 0;
-  background: #ffd84a;
-  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
-}
-.mc-kok .bn-p-kalp {
-  border-radius: 0;
-  background: #ff6f9c;
-  clip-path: path('M10 18 C2 12 0 7 3 4 C6 1 9 2 10 5 C11 2 14 1 17 4 C20 7 18 12 10 18Z');
-}
-.mc-kok .bn-p-halka {
-  width: var(--b);
-  height: calc(var(--b) * 0.4);
-  border-radius: 50%;
-  border: 4px solid rgba(255, 255, 255, 0.9);
+  object-fit: contain;
 }
 .mc-kok .bn-yansi {
   position: absolute;
@@ -971,13 +869,7 @@
 .mc-kok .bn-ed {
   position: absolute;
   width: calc(var(--r) * 2vmin);
-  aspect-ratio: 1 / 1.1;
-  border-radius: 48% 52% 50% 50% / 46% 46% 54% 54%;
-  background:
-    radial-gradient(circle at 34% 30%, rgba(255, 255, 255, 0.95) 0 10%, transparent 14%),
-    radial-gradient(circle at 60% 72%, rgba(255, 255, 255, 0.35) 0 22%, transparent 30%),
-    radial-gradient(circle at 50% 50%, rgba(200, 235, 255, 0.18) 45%, rgba(90, 150, 200, 0.45) 80%, rgba(255, 255, 255, 0.7) 94%);
-  box-shadow: 0 2px 3px rgba(40, 70, 100, 0.25);
+  opacity: 0.8;
 }
 
 /* parmak ipucu */
@@ -990,7 +882,7 @@
   opacity: 0;
   filter: drop-shadow(0 4px 3px rgba(60, 40, 20, 0.3));
 }
-.mc-kok .bn-ipucu-el svg {
+.mc-kok .bn-ipucu-el img {
   display: block;
   width: 100%;
 }
@@ -999,7 +891,8 @@
 .mc-kok .bn-ayna-yakin {
   position: absolute;
   left: 50%;
-  top: 52%;
+  /* ayna ikisinin başının üstünde durur; kendileri de, yansımaları da görünür */
+  top: 37%;
   width: min(86vw, 50vh);
   /* ayna-buyuk.webp: yuvarlak ahşap çerçeve */
   aspect-ratio: 1014 / 990;
@@ -1066,13 +959,6 @@
   touch-action: none;
   cursor: pointer;
 }
-.mc-kok .bn-ayna-parilti {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(125deg, transparent 30%, rgba(255, 255, 255, 0.35) 38%, transparent 46%);
-}
-
 /* pencere (final şakası): arka plandaki pencere, parıldayan çamur birikintisiyle */
 .mc-kok .bn-pencere {
   position: absolute;
@@ -1095,9 +981,6 @@
 .mc-kok .bn-pencere-parilti {
   position: absolute;
   width: 14%;
-  aspect-ratio: 1;
-  background: #fff6b0;
-  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
   animation: bn-pirilti 1.1s ease-in-out infinite;
 }
 .mc-kok .bn-pencere-parilti:nth-child(1) { left: 36%; top: 76%; }
@@ -1148,10 +1031,6 @@
   aspect-ratio: 1360 / 1790;
   margin-bottom: -6%;
 }
-.mc-kok .bn-odul-kisi .mino,
-.mc-kok .bn-odul-kisi .kr-karakter {
-  width: 100%;
-}
 .mc-kok .bn-odul-tac {
   position: absolute;
   left: 50%;
@@ -1186,17 +1065,17 @@
   .mc-kok .bn-sira i.simdi,
   .mc-kok .bn-sira.hepsi i,
   .mc-kok .bn-su-yuzey,
-  .mc-kok .bn-pofuduk svg,
-  .mc-kok .bn-damlalar i,
+  .mc-kok .bn-poz-ic,
+  .mc-kok .bn-damlalar img,
   .mc-kok .bn-saklanan-kuyruk-ic,
-  .mc-kok .bn-sakli-gozler svg,
-  .mc-kok .bn-halka.bekliyor::before,
-  .mc-kok .bn-kisi.bn-sahip::before,
+  .mc-kok .bn-sakli-gozler img,
+  .mc-kok .bn-halka.bekliyor .bn-halka-resim,
+  .mc-kok .bn-kisi.bn-sahip img.mc-poz,
   .mc-kok .bn-kisi-gov.bn-parlak::after,
-  .mc-kok .bn-cizim g.bn-parla,
-  .mc-kok .bn-fular.asili svg,
+  .mc-kok .bn-cizim img.bn-parla,
+  .mc-kok .bn-fular.asili img,
   .mc-kok .bn-ordek-kap.yuzuyor .bn-ordek,
-  .mc-kok .bn-girdap svg,
+  .mc-kok .bn-girdap img,
   .mc-kok .bn-halka.ufleniyor .bn-halka-zar,
   .mc-kok .bn-pencere-parilti,
   .mc-kok .bn-bk-mino,
@@ -1255,43 +1134,35 @@
   translate: 0 -18px;
 }
 .mc-kok .bn-ritim-kopuk {
-  --k: clamp(24px, 6.4vmin, 40px);
+  --k: clamp(26px, 7vmin, 44px);
   position: relative;
   width: var(--k);
   aspect-ratio: 1;
-  border-radius: 50%;
-  /* yanmamış köpük de seçilsin: koyu kontur rengi (oyunun çizgileriyle aynı), içi açık mavi */
-  border: 3px solid var(--kontur, #3a1210);
-  background: radial-gradient(circle at 34% 30%, #fff 0 14%, rgba(255, 255, 255, 0.6) 15% 38%, rgba(170, 215, 250, 0.6) 60%, rgba(255, 186, 230, 0.65) 100%);
-  box-shadow: inset -3px -4px 0 rgba(120, 170, 220, 0.25);
-  transition: background 0.25s, border-color 0.25s, box-shadow 0.25s;
+}
+.mc-kok .bn-ritim-kopuk img {
+  position: absolute;
+  inset: -18%;
+  width: 136%;
+  max-width: none;
+  transition: opacity 0.2s;
+}
+.mc-kok .bn-ritim-kopuk img.dolu,
+.mc-kok .bn-ritim-kopuk.yandi img:not(.dolu) {
+  opacity: 0;
+}
+.mc-kok .bn-ritim-kopuk.yandi img.dolu {
+  opacity: 1;
 }
 /* vuruş anı: köpük kabarıp iner (çocuk ritmi görür) */
 .mc-kok .bn-ritim-kopuk.simdi {
   animation: bn-ritim-at 0.42s cubic-bezier(0.3, 1.6, 0.5, 1);
 }
 @keyframes bn-ritim-at {
-  0% { scale: 1; }
-  35% { scale: 1.32; box-shadow: 0 0 0 5px rgba(255, 255, 255, 0.85), inset -3px -4px 0 rgba(120, 170, 220, 0.25); }
-  100% { scale: 1; }
+  35% { scale: 1.32; }
 }
-/* tutan vuruş: köpük parlar, renkle dolar, üstünde minik yıldız */
+/* tutan vuruş: köpük patlar, yerine yıldız gelir */
 .mc-kok .bn-ritim-kopuk.yandi {
-  border-color: #3a1210;
-  background: radial-gradient(circle at 34% 30%, #fff 0 15%, #9fe0ff 34%, #4fb3f2 72%, #ff9ad5 100%);
-  box-shadow: 0 0 12px 3px rgba(255, 236, 140, 0.9), inset -3px -4px 0 rgba(30, 90, 160, 0.3);
   animation: bn-ritim-yan 0.5s cubic-bezier(0.3, 1.7, 0.5, 1);
-}
-.mc-kok .bn-ritim-kopuk.yandi::after {
-  content: '';
-  position: absolute;
-  right: -18%;
-  top: -22%;
-  width: 52%;
-  aspect-ratio: 1;
-  background: #ffd84a;
-  clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
-  filter: drop-shadow(0 0 2px #fff3b0);
 }
 @keyframes bn-ritim-yan {
   0% { scale: 0.6; }
@@ -1302,3 +1173,5 @@
   .mc-kok .bn-ritim-kopuk.simdi,
   .mc-kok .bn-ritim-kopuk.yandi { animation: none; }
 }
+.mc-kok .bn-odul-kisi > img {width:100%;height:100%;object-fit:contain}
+.mc-kok .bn-duvar-aynasi img {display:block;width:100%}

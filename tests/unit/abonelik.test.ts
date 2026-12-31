@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { ERISIM, erisimTuru, kilitliMi } from '../../src/engine/erisim';
+import { ERISIM, erisimTuru, kilitliMi, YENI_ABONELIK_MS, yeniAcildiMi } from '../../src/engine/erisim';
 import { aynaDepo, aynala, geriYukle, type KaliciDepo } from '../../src/kabuk/kalici';
 import { ayaBol, denemeGunu } from '../../src/abonelik/satin';
-import { KAPI_BASAMAK, KAPI_HAK, kapiBeklemesi, kapiSorusu, sayiYazi } from '../../src/ui/ebeveyn-kapisi';
 import { geriKarari, menuSayfasiMi } from '../../src/kabuk/yon';
 import { INGILIZCE_MENUDE, KITAP_MENUDE, menuOyunlari, OYUNLAR, PATI_MENUDE } from '../../uygulama/src/oyunlar';
 import { VIDEOLAR } from '../../src/video/videolar';
@@ -42,11 +41,11 @@ describe('uygulama menüsü', () => {
   it('web ve uygulama: aynı kartlar, sıra korunur; Matematik ve Harf başta, İngilizce bayrakla Harf’in ardında; arşivdekiler (Dedektif, Otobüs) yok', () => {
     const beklenen = [
       ...(PATI_MENUDE ? ['pati'] : []), 'matematik', 'alfabe', ...(INGILIZCE_MENUDE ? ['ingilizce'] : []),
-      'sef', 'kino-ile-sen-sec', 'hazirlik', 'kartlar', 'pazar', 'canlan', 'macera', 'giysin', ...(KITAP_MENUDE ? ['kitap'] : []),
+      'muzik-odasi', 'resim', 'sef', 'hazirlik', 'kartlar', 'canlan', 'macera', ...(KITAP_MENUDE ? ['kitap'] : []),
     ];
     for (const u of [menuOyunlari(false), menuOyunlari(true)]) {
       expect(u.map((k) => k.id)).toEqual(beklenen);
-      for (const yok of ['okul', 'mino-giysin', 'kino-otobus', 'pasta', 'film', 'restoran', 'orman', 'dedektif', 'otobus']) expect(u.some((k) => k.id === yok), yok).toBe(false);
+      for (const yok of ['giysin', 'okul', 'kino-ile-sen-sec', 'pazar', 'mino-giysin', 'kino-otobus', 'pasta', 'film', 'restoran', 'orman', 'dedektif', 'otobus']) expect(u.some((k) => k.id === yok), yok).toBe(false);
     }
   });
   it('Otobüs (eski oyun) bütünüyle premium', () => {
@@ -56,40 +55,30 @@ describe('uygulama menüsü', () => {
   });
 });
 
-describe('ebeveyn kapısı', () => {
-  it('sayıları yazıyla söyler', () => {
-    expect(sayiYazi(7)).toBe('yedi');
-    expect(sayiYazi(10)).toBe('on');
-    expect(sayiYazi(14)).toBe('on dört');
-    expect(sayiYazi(39)).toBe('otuz dokuz');
-    expect(sayiYazi(48)).toBe('kırk sekiz');
+describe('"Artık Premium\'sun!" kutlaması', () => {
+  const simdi = 1_800_000_000_000;
+  const yeni = simdi - 60_000;
+  const eski = simdi - YENI_ABONELIK_MS - 60_000;
+  it('satın alınca hep kutlanır', () => {
+    expect(yeniAcildiMi(false, true, 'satin-alma', undefined, simdi)).toBe(true);
+    expect(yeniAcildiMi(null, true, 'satin-alma', undefined, simdi)).toBe(true);
   });
-  it('iki basamaklı + tek basamaklı, soru yazıyla (rakam yok)', () => {
-    for (let i = 0; i < 200; i++) {
-      const s = kapiSorusu();
-      expect(s.a).toBeGreaterThanOrEqual(10);
-      expect(s.a).toBeLessThanOrEqual(19);
-      expect(s.b).toBeGreaterThanOrEqual(1);
-      expect(s.b).toBeLessThanOrEqual(5);
-      expect(s.yazi).not.toMatch(/\d/);
-      expect(s.yazi).toMatch(/ artı .* kaç eder\?$/);
-    }
-    expect(kapiSorusu(() => 0).yazi).toBe('On artı bir kaç eder?');
+  it('hediye kodu mağazadan gelir: kapalıyken açılınca kutlanır', () => {
+    expect(yeniAcildiMi(false, true, 'magaza', yeni, simdi)).toBe(true);
+    expect(yeniAcildiMi(false, true, 'magaza', undefined, simdi)).toBe(true);
+    // kodu kullanıp uygulamayı yeni kuran: kayıt yok, abonelik yeni başladı
+    expect(yeniAcildiMi(null, true, 'magaza', yeni, simdi)).toBe(true);
   });
-  it('cevap hep iki basamaklı (iki kutucuk yeter)', () => {
-    for (let i = 0; i < 200; i++) {
-      const s = kapiSorusu();
-      expect(String(s.a + s.b)).toHaveLength(KAPI_BASAMAK);
-    }
+  it('eski abone kutlanmaz: güncelleme sonrası, yeni telefon, geri yükleme', () => {
+    expect(yeniAcildiMi(true, true, 'magaza', eski, simdi)).toBe(false);
+    expect(yeniAcildiMi(true, true, 'magaza', undefined, simdi)).toBe(false);
+    expect(yeniAcildiMi(null, true, 'magaza', eski, simdi)).toBe(false);
+    expect(yeniAcildiMi(null, true, 'magaza', undefined, simdi)).toBe(false);
+    expect(yeniAcildiMi(false, true, 'magaza', eski, simdi)).toBe(false);
+    expect(yeniAcildiMi(false, true, 'geri-yukle', yeni, simdi)).toBe(false);
   });
-  it('rastgele tuşa basan geçemesin: her 3 yanlışta giderek uzayan bekleme', () => {
-    expect(KAPI_HAK).toBe(3);
-    expect([0, 1, 2].map(kapiBeklemesi)).toEqual([0, 0, 0]);
-    expect(kapiBeklemesi(3)).toBe(20_000);
-    expect(kapiBeklemesi(4)).toBe(0);
-    expect(kapiBeklemesi(6)).toBe(40_000);
-    expect(kapiBeklemesi(9)).toBe(60_000);
-    expect(kapiBeklemesi(30)).toBe(60_000);
+  it('kapanınca kutlanmaz', () => {
+    expect(yeniAcildiMi(true, false, 'magaza', yeni, simdi)).toBe(false);
   });
 });
 
@@ -161,6 +150,40 @@ describe('kalıcı kayıt aynası (Preferences)', () => {
     expect(yerel.get('minkino-pazar-v1')).toBe('eski-kayit');
     expect(yerel.get('minkino-pasta-v1')).toBe('yeni');
   });
+  it('Minik Dostlarım eski kayıtlarını taşır, yeni yazımları ve geri yüklemeyi korur', async () => {
+    const { yerel, kalici, y, p } = sahte();
+    const kayitlar = new Map([
+      ['pati-yeni-ilerleme-v1', '{"gun":4,"para":12}'],
+      ['pati-yeni-kopek-v1', '["Boncuk"]'],
+      ['pati-yeni-ikili-oynandi', '1'],
+    ]);
+    for (const [k, v] of kayitlar) yerel.set(k, v);
+    yerel.set('pati-yeni-deneme', 'geçici');
+    expect(await aynala([...yerel.keys()], y, p)).toBe(3);
+    expect(kalici).toEqual(kayitlar);
+    expect(await aynala([...yerel.keys()], y, p)).toBe(0);
+    const ayna = aynaDepo(y, p);
+    const ilerleme = 'pati-yeni-ilerleme-v1';
+    ayna.setItem(ilerleme, '{"gun":5}');
+    expect(kalici.get(ilerleme)).toBe('{"gun":5}');
+    const yeni = sahte();
+    expect(await geriYukle(yeni.y, p)).toBe(3);
+    expect(yeni.yerel).toEqual(kalici);
+    yeni.yerel.set(ilerleme, '{"gun":6}');
+    expect(await geriYukle(yeni.y, p)).toBe(0);
+    expect(yeni.yerel.get(ilerleme)).toBe('{"gun":6}');
+  });
+
+  it('açılışta Preferences yanıtı beklenirken değişen kaydı eski değerle ezmez', async () => {
+    const { yerel, kalici, y, p } = sahte();
+    const k = 'pati-yeni-ilerleme-v1';
+    yerel.set(k, 'önce');
+    const bekleyen = aynala([k], y, p);
+    aynaDepo(y, p).setItem(k, 'sonra');
+    await bekleyen;
+    expect(kalici.get(k)).toBe('sonra');
+  });
+
   it('aynadan önceki kayıtlar da kalıcıya yazılır', async () => {
     const { yerel, kalici, y, p } = sahte();
     yerel.set('minkino-canlan-v1', 'c');

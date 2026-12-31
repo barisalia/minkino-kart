@@ -1,10 +1,11 @@
-import {tavaKaydiniOku,type TavaKaydi,type TavukCifti} from './tavuk-porsiyonu';
+import {tavaKaydiniOku,tavukSusleri,type TavaKaydi,type TavukCifti} from './tavuk-porsiyonu';
 import { h } from '../../src/ui/dom';
 import { efekt } from '../../src/audio/efekt';
 import { arkaPlanDinle } from '../../src/kabuk/yon';
 import { kizartmaSesi } from './tepsi-tavuk-ses';
-import { dugme, ikon } from './gorsel';
-import { hareket, icinde, jest, merkez, zaman, type Nokta } from './hareket';
+import { dugme } from './gorsel';
+import { hareket, icinde, jest, merkez, salla, zaman, type Nokta } from './hareket';
+import {hareketRehberi} from './rehber';
 import './tepsi-tavuk.css';
 
 const dosyalar = import.meta.glob<string>('../../assets/sef/tepsi/tavuk/*.webp', {
@@ -15,12 +16,11 @@ const cizim = (ad: string, sinif = '') => h('img', {src:adres(ad), alt:'', dragg
 export const tavukResmi = adres('servis');
 type Puan = 1|2|3;
 export const tavukPuanResmi=(puan:number)=>adres(puan===1?'servis-yanik':puan===2?'servis-fazla':'servis');
-const KARAMEL_MS=9000;
-const YANIK_MS=21000;
+const KARAMEL_MS=9000,YANIK_MS=21000;
 const ipucu = [
-  'Filetoları maşayla tavaya koy.',
+  'Tavukları maşayla tavaya koy.',
   'Alt yüzleri pişti. Maşayla çevir.',
-  'Tavuklar kızardı! Tabağa al ya da ateşi kapat.',
+  'Tavuklar kızardı! Tabağa al.',
 ];
 const kayitYeri = 'minkino-tepsi-tavuk-konumu';
 const tavada = [[56,45],[69,63]];
@@ -52,21 +52,18 @@ export function tavukIstasyonu(
   alan: HTMLElement, adet:number, kaydet:(n:number)=>void, bitti:()=>void,
   soyle:(s:string)=>void, sesli:()=>boolean,
   kalite?:(puan:Puan)=>void,
-  oncekiPuan?:Puan,
+  _oncekiPuan?:Puan,
   oyunKaydi?:{tava?:TavaKaydi;yaz:(t:TavaKaydi)=>void;sun:(parcalar:TavukCifti)=>void},
 ):()=>void {
   let n=Number.isFinite(adet)?Math.min(6,Math.max(0,Math.floor(adet))):0;
   const anahtar=alan.dataset.menu ? kayitYeri+'-'+alan.dataset.menu : kayitYeri;
   const p=tavaKaydiniOku(oyunKaydi?.tava)??konumOku(anahtar,n);
   const sakla=()=>{konumYaz(anahtar,n,p);oyunKaydi?.yaz({...p});};
-  let uygulamaArkada=false;
-  if(n>=4&&oncekiPuan&&oncekiPuan<p.puan){
-    p.puan=oncekiPuan;p.ekSure=oncekiPuan===1?YANIK_MS:KARAMEL_MS;
-    if(oncekiPuan===1)p.ates=false;
-  }
-  let kapali=false, dolu=false, bitirildi=false, elde:Taraf|undefined;
+  // Pişmeye geçmemiş tavada eski yanık izi kalmaz.
+  if(n<4){p.puan=3;p.ekSure=0;}
+  let arkada=false,saat:number|undefined,oncekiAn=0;
+  let kapali=false, dolu=false, bitirildi=false;
   let isinma=0, kaynak:HTMLElement|undefined, gezici:HTMLElement|undefined;
-  let saat=0, oncekiAn=performance.now(), sonKayit=0;
   let sonReplik=-1;
   const kok=h('section.tv-mutfak',{'aria-label':'Tavuk tavası'});
   const fon=cizim('ocak','tv-fon');
@@ -78,30 +75,40 @@ export function tavukIstasyonu(
     sonReplik=adim;
     soyle(ipucu[adim]);
   }
+  /** Bekleyen çocuğa sıradaki filetoyu gösterir. */
+  const isaret=hareketRehberi(kok,()=>{
+    const el=sahne.querySelector<HTMLElement>('.tv-fileto:not(:disabled)');if(!el)return [];
+    if(n>=2&&n<4)return [merkez(el)];
+    const i=Number(el.dataset.fileto),r=kok.getBoundingClientRect(),son=(n<2?tavada:tabakta)[i];
+    return [merkez(el),{x:r.x+r.width*son[0]/100,y:r.y+r.height*son[1]/100}];
+  },()=>!kapali&&!dolu&&n<6&&kok.dataset.isiniyor!=='true');
   function temizle(){
-    kapali=true;window.clearTimeout(isinma);window.clearInterval(saat);
+    kapali=true;isaret.kapat();window.clearTimeout(isinma);window.clearInterval(saat);
     dinlemeyiBirak();sakla();document.removeEventListener('visibilitychange',gorunurluk);
     gezici?.remove();kok.remove();
   }
-  function gorunurluk(){oncekiAn=performance.now();sakla();}
-  const dinlemeyiBirak=arkaPlanDinle(arkada=>{uygulamaArkada=arkada;gorunurluk();});
+  function gorunurluk(){sakla();}
+  const dinlemeyiBirak=arkaPlanDinle(v=>{arkada=v;gorunurluk();});
   document.addEventListener('visibilitychange',gorunurluk);
+  /** Pişen tavuk tavada unutulursa önce fazla kızarır, sonra yanar; çocuk ne zaman alırsa tabağa öyle gider. */
   function saatiKur(){
-    window.clearInterval(saat);
-    oncekiAn=performance.now();
+    window.clearInterval(saat);oncekiAn=performance.now();
     if(!p.ates)return;
+    let sonKayit=oncekiAn;
     saat=window.setInterval(()=>{
-      const simdi=performance.now();
-      const gecen=simdi-oncekiAn;oncekiAn=simdi;
-      if(document.hidden||uygulamaArkada||kapali||(n!==4&&n!==5)||kok.dataset.isiniyor==='true')return;
+      const simdi=performance.now(),gecen=simdi-oncekiAn;oncekiAn=simdi;
+      if(document.hidden||arkada||kapali||dolu||(n!==4&&n!==5)||kok.dataset.isiniyor==='true')return;
       p.ekSure+=gecen;
-      const puan:Puan=p.ekSure>=YANIK_MS?1:p.ekSure>=KARAMEL_MS?2:3;
-      const fark=p.puan!==puan;
+      const puan:Puan=p.ekSure>=YANIK_MS?1:p.ekSure>=KARAMEL_MS?2:3,fark=p.puan!==puan;
       p.puan=puan;
       if(puan===1){p.ates=false;window.clearInterval(saat);}
-      if(fark || simdi-sonKayit>=800){sakla();sonKayit=simdi;}
-      if(fark){kalite?.(puan);ciz();}
-      kok.style.setProperty('--tv-sicaklik',String(Math.min(1,p.ekSure/YANIK_MS)));
+      if(fark||simdi-sonKayit>=800){sakla();sonKayit=simdi;}
+      if(fark){
+        kalite?.(puan);
+        // Yalnız tavadaki etin rengi değişir: elde tutulan maşa ve parmak kesilmez.
+        for(const el of sahne.querySelectorAll<HTMLElement>('.tv-fileto'))el.querySelector('img')!.src=adres(gorunus(Number(el.dataset.fileto) as Taraf));
+        kok.dataset.puan=String(puan);
+      }
     },135);
   }
   function birakti(){
@@ -126,7 +133,7 @@ export function tavukIstasyonu(
     if(n===0)p.ilk=i;
     if(n===2)p.ikinci=i;
     if(n===4){p.son=i;p.tabağa=p.puan;}
-    n++;elde=undefined;sakla();kaydet(n);
+    n++;sakla();kaydet(n);
   }
   function pisir(guncel:number) {
     kok.dataset.isiniyor='true';
@@ -146,19 +153,10 @@ export function tavukIstasyonu(
     if(n<4) return n===3 && i===p.ikinci?'cevrildi':'isindi';
     return kok.dataset.isiniyor==='true'?'cevrildi':sonuc;
   }
-  function al(i:Taraf,el:HTMLElement) {
-    if(dolu||!kosul(i))return;
-    elde=i;kok.dataset.tutuyor='true';
-    for(const b of sahne.querySelectorAll('.tv-fileto'))b.classList.toggle('tv-secili',b===el);
-    const arac=sahne.querySelector('.tv-duran-masa');
-    arac?.replaceChildren(nesneliMasa(gorunus(i)));
-    ses(efekt.secim);
-  }
   async function tamamla(i:Taraf,el:HTMLElement,hedef:HTMLElement) {
     if(kapali||dolu||!kosul(i)||kok.dataset.isiniyor==='true')return;
     dolu=true;el.classList.add('tv-elde');
     const cevir=n===2||n===3;
-    if(n===5){p.ates=false;window.clearInterval(saat);sakla();}
     const bas=merkez(el);
     const h=kok.getBoundingClientRect();
     const son=n<2?tavada[i]:tabakta[i];
@@ -176,12 +174,13 @@ export function tavukIstasyonu(
       await hareket(tas,[{translate:'0 0'}, {translate:mesafe.x*.54+'px '+(mesafe.y*.54-10)+'px'}, {translate:mesafe.x+'px '+mesafe.y+'px'}],330);
     }
     tas.remove();
-    if(kapali||!hedef.isConnected)return;
+    if(kapali||!hedef.isConnected){dolu=false;return;}
     ses(cevir||n<2?kizartmaSesi:efekt.yapis);
     ilerle(i);dolu=false;
+    if(n===4)p.ates=true;
+    if(n===6){p.ates=false;window.clearInterval(saat);}
     if(n===2||n===4){
-      if(n===4){p.ates=true;sakla();saatiKur();}
-      pisir(n);
+      sakla();pisir(n);saatiKur();
     }
     if(n===6){
       const parcalar:TavukCifti=[p.puan,p.puan];parcalar[p.son]=p.tabağa??p.puan;
@@ -189,68 +188,30 @@ export function tavukIstasyonu(
     }
     ciz();
   }
-  function kizartmaSecenekleri(){
-    const servis=dugme('Tavukları şimdi tabağa al','tv-sicak-sec tv-al',cizim('tabak'),cizim('pisti','tv-tabak-ikon'));
-    const servisEt=async()=>{
-      if(kapali||dolu||(n!==4&&n!==5))return;
-      for(const i of [0,1] as const){
-        if(!kosul(i))continue;
-        const fileto=sahne.querySelector<HTMLButtonElement>('[data-fileto="'+i+'"]');
-        const tabak=sahne.querySelector<HTMLButtonElement>('.tv-tabak');
-        if(kapali||!fileto||!tabak)return;
-        await tamamla(i,fileto,tabak);
-      }
-    };
-    jest(servis,{birak:(_yer,_ilk,kisa)=>{if(kisa)void servisEt();},klavye:()=>void servisEt()});
-    const dizi=h('div.tv-sicaklik-secimleri',{},servis);
-    if(p.puan!==1){
-      const fazla=dugme(p.ates?'Isıyı kapat':'Biraz daha kızart','tv-sicak-sec tv-kizart',cizim('fazla'),ikon(p.ates?'onay':'ileri'));
-      fazla.setAttribute('aria-pressed',String(p.ates));
-      const ates=()=>{if(dolu)return;p.ates=!p.ates;elde=undefined;sakla();saatiKur();if(p.ates)ses(kizartmaSesi);ciz();};
-      jest(fazla,{birak:(_yer,_ilk,kisa)=>{if(kisa)ates();},klavye:ates});dizi.append(fazla);
-    }
-    if(p.puan<3){
-      const yenile=dugme('Taze filetolarla yeniden başla','tv-sicak-sec tv-yenile',cizim('fileto'),ikon('tekrar'));
-      const tekrar=()=>{if(dolu)return;window.clearInterval(saat);Object.assign(p,ilkPoz());delete p.tabağa;elde=undefined;n=0;sonReplik=-1;
-        kok.dataset.isiniyor='false';sakla();kaydet(0);kalite?.(3);ciz();};
-      jest(yenile,{birak:(_yer,_ilk,kisa)=>{if(kisa)tekrar();},klavye:tekrar});dizi.append(yenile);
-    }
-    if(p.ates||p.ekSure>0){
-      const sicak=h('div.tv-isi-gostergesi',{'role':'meter','aria-label':'Ek kızarma'});
-      for(const id of ['pisti','fazla','yanik'])sicak.append(cizim(id));
-      sicak.append(h('i.tv-isi-ibresi'));dizi.append(sicak);
-    }
-    sahne.append(dizi);
-  }
   function ciz(){
     if(kapali)return;
     const bekle=kok.dataset.isiniyor==='true',cevir=n>=2&&n<4;
-    kok.dataset.adet=String(n);kok.dataset.tutuyor=String(elde!==undefined);kok.dataset.puan=String(p.puan);
-    kok.style.setProperty('--tv-sicaklik',String(Math.min(1,p.ekSure/YANIK_MS)));
+    kok.dataset.adet=String(n);kok.dataset.puan=String(p.puan);
     sahne.replaceChildren();
-    const tava=dugme('Filetoyu tavaya koy','tv-tava',cizim('tava'));
-    const tabak=dugme('Filetoyu tabağa al','tv-tabak',cizim(n<4?'kesme':'tabak'));
+    const tava=dugme('Tavuğu tavaya koy','tv-tava',cizim('tava'));
+    const tabak=dugme('Tavuğu tabağa al','tv-tabak',cizim(n<4?'kesme':'tabak'),...(n<4?[]:tavukSusleri()));
     tava.disabled=n>=2;tabak.disabled=n<4||n===6;
     sahne.append(tava,tabak);
-    const alet=h('span.tv-duran-masa',{},elde===undefined?cizim('masa'):nesneliMasa(gorunus(elde)));
+    const alet=h('span.tv-duran-masa',{},cizim('masa'));
     sahne.append(alet);
-    function hedefe(hedef:HTMLButtonElement){
-      if(elde===undefined){void hareket(alet,[{rotate:'0deg'},{rotate:'-8deg'},{rotate:'0deg'}],270);return;}
-      const el=sahne.querySelector<HTMLButtonElement>('[data-fileto="'+elde+'"]');
-      if(el)void tamamla(elde,el,hedef);
-    }
-    for(const hedef of [tava,tabak])jest(hedef,{birak:(yer,_ilk,kisa)=>{if(kisa&&icinde(hedef,yer))hedefe(hedef);},klavye:()=>hedefe(hedef)});
+    // Boş tavaya ya da tabağa basan çocuğa sıradaki fileto kendini gösterir.
+    const goster=()=>{const el=sahne.querySelector('.tv-fileto:not(:disabled)');if(el){ses(efekt.dokunma);salla(el);}};
+    for(const hedef of [tava,tabak])jest(hedef,{birak:(_yer,_ilk,kisa)=>{if(kisa)goster();},klavye:goster});
     for(const i of [0,1] as const) {
       const konum=tavaIci(i)?tavada[i]:tabakta[i];
       const kullan=n<6&&!bekle&&kosul(i);
-      const ad=cevir?'Filetoyu çevir':n<2?'Çiğ filetoyu al':'Pişmiş filetoyu al';
+      const ad=cevir?'Tavuğu çevir':n<2?'Çiğ tavuğu al':'Pişmiş tavuğu al';
       const el=dugme(ad+' '+(i+1),'tv-fileto',cizim(gorunus(i)));
-      el.dataset.fileto=String(i);el.disabled=!kullan;el.classList.toggle('tv-secili',elde===i);
-      if(cevir&&kullan)el.append(h('i.tv-cevir',{},ikon('karistir')));
+      el.dataset.fileto=String(i);el.disabled=!kullan;
       yerlestir(el,konum);sahne.append(el);
       if(!kullan)continue;
       const hedef=n<2?tava:tabak;
-      const dokun=()=>cevir?void tamamla(i,el,tava):al(i,el);
+      const dokun=()=>void tamamla(i,el,cevir?tava:hedef);
       jest(el,{tasi:(yer,ilk)=>takip(yer,ilk,el,gorunus(i)),iptal:birakti,
         birak:(yer,ilk,kisa)=>{
           birakti();
@@ -263,14 +224,14 @@ export function tavukIstasyonu(
     if(bekle){
       const buhar=cizim('buhar','tv-buhar');sahne.append(buhar);
     } else if(n<6)anlat(n<2?0:n<4?1:2);
-    if((n===4||n===5)&&!bekle)kizartmaSecenekleri();
+    isaret.planla();
     if(n===6&&!bitirildi){
       bitirildi=true;
       isinma=window.setTimeout(()=>{if(!kapali)bitti();},zaman(550));
     }
   }
   if(n===2||n===4)pisir(n);
-  if(p.ates)saatiKur();
+  if(n===4||n===5){p.ates=p.puan!==1;saatiKur();}else p.ates=false;
   ciz();
   return temizle;
 }

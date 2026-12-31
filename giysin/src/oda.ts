@@ -7,17 +7,21 @@
  * Bütün hareketler transform / opacity; dokunma hiçbir animasyonda kilitlenmez (sürükleme her an çalışır).
  */
 import { efekt } from '../../src/audio/efekt';
+import { arkaPlanDinle } from '../../src/kabuk/yon';
 import { kinoSoyle, minoSoyle } from './soz';
+import { metinCevir } from '../../src/dil';
 import { h, TEST_MODU } from '../../src/ui/dom';
-import { IKON } from '../../src/ui/ikonlar';
 import { yuvarlakDugme } from '../../src/ui/ortak';
+import { CIZIM } from '../../src/ui/ortak-dugme';
 import type { Ekran, Uygulama } from '../../src/uygulama';
 import G from '../../content/giysin.json';
 import { bekle, kavis, ms, oynat, YUMUSAK } from './anim';
+import { cizimDugme } from './dugme';
 import { GiyinikKino } from './giyinik';
 import { BOLGE_MERKEZ, birak, bolgeUzakligi, eksikler, giysi, MIKNATIS, siradaki, TURLAR, type GiysiId, type Mevsim, type Tepki } from './model';
 import { guvenliOlc, type Guvenli } from './guvenli';
 import { onYukle, resim } from './resimler';
+import kardanUrl from '../../assets/canlan/kardan.webp?url';
 import { iyiTepki, kalpler, parilti, sendele, uymazTepki, zipla, type TepkiBaglami } from './tepkiler';
 
 const M = G.mino;
@@ -72,7 +76,7 @@ function perdeKanadi(yan: 'sol' | 'sag'): { el: HTMLElement; seritler: HTMLEleme
 /** Düşünce balonunun içi: mevsimin isteği resimle */
 function balonIci(m: Mevsim): HTMLElement[] {
   const im = (ad: string, sinif: string) => h(`img.${sinif}`, { src: resim(ad), alt: '' });
-  if (m === 'kis') return [im('kardan-buyuk', 'b1'), im('kardan-orta', 'b2'), im('kardan-kucuk', 'b3'), im('kardan-havuc', 'b4')];
+  if (m === 'kis') return [h('img.gy-kardan-tek', { src: kardanUrl, alt: '' })];
   if (m === 'ilkbahar') return [im('esya-sepet', 'c1'), im('esya-cicek', 'c2')];
   if (m === 'yaz') return [im('esya-kale', 'y1'), im('esya-kova', 'y2'), im('esya-kurek', 'y3')];
   return [im('esya-sicrama', 's1'), im('ikon/cizme', 's2')];
@@ -84,6 +88,7 @@ export function odaEkrani(app: Uygulama, param?: { mevsim?: Mevsim }): Ekran {
   onYukle([`dis-${mevsim}-yatay`, `dis-${mevsim}-dikey`, 'dolap-acik-goz', 'dolap-ic-goz', 'ayna', mevsim === 'sonbahar' ? 'kino-islak' : 'kino-titreme']);
   const kapatilacak: (() => void)[] = [];
   let adim: Adim = 'giris';
+  let kapandi = false;
 
   // ------------------------------------------------------------ öğeler
   const oda = h('img.gy-oda', { src: resim('oda-yatay'), alt: '', draggable: 'false' });
@@ -102,11 +107,11 @@ export function odaEkrani(app: Uygulama, param?: { mevsim?: Mevsim }): Ekran {
   const perdeSol = perdeKanadi('sol');
   const perdeSag = perdeKanadi('sag');
   const perdeler = h('div.gy-perdeler', {}, perdeSol.el, perdeSag.el);
-  const pencere = h('div.gy-pencere', {}, cam, h('img.gy-pencere-cerceve', { src: resim('pencere'), alt: '', draggable: 'false' }), perdeler, h('div.gy-isaret.gy-isaret-perde'));
+  const pencere = h('div.gy-pencere', {}, cam, h('img.gy-pencere-cerceve', { src: resim('pencere'), alt: '', draggable: 'false' }), perdeler);
 
   const kapiKanat = h('img.gy-kapi-kanat', { src: resim('kapi-kanat'), alt: '', draggable: 'false' });
   const kapiIsik = h('div.gy-kapi-isik');
-  const kapi = h('button.gy-kapi', { type: 'button', 'aria-label': 'Kapı' }, kapiIsik, h('div.gy-kapi-mentese', {}, kapiKanat), h('img.gy-kapi-cerceve', { src: resim('kapi-cerceve'), alt: '', draggable: 'false' }), h('div.gy-isaret.gy-isaret-kapi'));
+  const kapi = h('button.gy-kapi', { type: 'button', 'aria-label': 'Kapı' }, kapiIsik, h('div.gy-kapi-mentese', {}, kapiKanat), h('img.gy-kapi-cerceve', { src: resim('kapi-cerceve'), alt: '', draggable: 'false' }));
 
   const kapakSol = h('img.gy-kapak.gy-kapak-sol', { src: resim('dolap-kapak-sol'), alt: '', draggable: 'false' });
   const kapakSag = h('img.gy-kapak.gy-kapak-sag', { src: resim('dolap-kapak-sag'), alt: '', draggable: 'false' });
@@ -115,7 +120,7 @@ export function odaEkrani(app: Uygulama, param?: { mevsim?: Mevsim }): Ekran {
   const raf = h('div.gy-raf');
   // açılırken kapakların arkasında iç (yana açılmış kapaklar yok); kapaklar dönünce tam açık resim
   const dolapIc = h('img.gy-dolap-ic', { src: resim('dolap-ic-goz'), alt: '', draggable: 'false' });
-  const dolap = h('div.gy-dolap', { role: 'button', 'aria-label': 'Dolap' }, dolapIc, dolapAcik, dolapKapali, h('div.gy-kapak-yer.sol', {}, kapakSol), h('div.gy-kapak-yer.sag', {}, kapakSag), h('div.gy-isaret.gy-isaret-dolap'));
+  const dolap = h('div.gy-dolap', { role: 'button', tabindex: 0, 'aria-label': 'Dolap' }, dolapIc, dolapAcik, dolapKapali, h('div.gy-kapak-yer.sol', {}, kapakSol), h('div.gy-kapak-yer.sag', {}, kapakSag));
 
   const kino = new GiyinikKino();
   const parlti = h('div.gy-miknatis');
@@ -142,15 +147,28 @@ export function odaEkrani(app: Uygulama, param?: { mevsim?: Mevsim }): Ekran {
   const surukleKat = h('div.gy-surukle-kat');
   const flas = h('div.gy-beyaz');
   const cikis = app.secenekler.cikis;
-  const geri = cikis ? yuvarlakDugme(IKON.geri, 'Minkino’ya dön', () => cikis(), 'kucuk') : h('div', { style: 'width:56px' });
-  const albumD = yuvarlakDugme(IKON.album, G.yazi.album, () => app.git('album'), 'kucuk gy-album-dugme');
+  const geri = cikis ? cizimDugme('ev', 'Minkino’ya dön', () => cikis()) : h('div', { style: 'width:56px' });
+  const albumD = yuvarlakDugme(CIZIM.album, G.yazi.album, () => app.git('album'), 'kucuk gy-album-dugme');
   const el = h(`div.gy-ekran.gy-oda-ekran.${mevsim}`, {}, dunya, balon, h('div.gy-ust', {}, geri, albumD), surukleKat, flas);
-  el.dataset.adim = adim;
   el.dataset.mevsim = mevsim;
   const adimaGec = (a: Adim) => {
     adim = a;
     el.dataset.adim = a;
+    // Kamera dışında ve kapakların arkasında kalan düğmeler odak almasın.
+    kapi.inert = a !== 'kapi';
+    raf.inert = a !== 'giyin';
+    dolap.inert = a !== 'dolap';
+    if (a === 'perde') {
+      pencere.tabIndex = 0;
+      pencere.setAttribute('role', 'button');
+      pencere.setAttribute('aria-label', metinCevir(M.perde));
+    } else {
+      pencere.removeAttribute('tabindex');
+      pencere.removeAttribute('role');
+      pencere.removeAttribute('aria-label');
+    }
   };
+  adimaGec(adim);
 
   // ------------------------------------------------------------ yerleşim (px)
   let W = 0, H = 0, dikey = false, kapiPay = 0, kinoS = 0;
@@ -188,8 +206,8 @@ export function odaEkrani(app: Uygulama, param?: { mevsim?: Mevsim }): Ekran {
       kutu(dolap, kapiPay + W - g.sag - 4 - dw * 0.79, zemin + H * 0.09 - dw, dw, dw);
     } else {
       const ph = u * 0.7;
-      const px = g.sol + Wg * 0.025;
-      kutu(pencere, kapiPay + px, Math.max(H * 0.07, g.ust + 6), ph * 0.778, ph);
+      const px = g.sol + Wg * (H < 500 ? 0.085 : 0.025);
+      kutu(pencere, kapiPay + px, Math.max(H * 0.07, g.ust + (H < 500 ? 6 : 90)), ph * 0.778, ph); // tablette perde ev düğmesinin altından başlar
       // dolap iri: gözler ekranın yüksekliğini doldurur (taç üstte görünür, çekmece altta taşabilir);
       // gövdenin sağ kenarı çentik / yuvarlak köşe payının içinde
       const dh = Math.min((H - g.alt - 10) / (GOZ_ALT - 0.02), Wg * 0.62);
@@ -239,16 +257,13 @@ export function odaEkrani(app: Uygulama, param?: { mevsim?: Mevsim }): Ekran {
   }
 
   // ------------------------------------------------------------ konuşma
-  let konusma = Promise.resolve();
-  const mino = (t: string) => (konusma = minoSoyle(t));
-  const kinoDe = (t: string) => (konusma = kinoSoyle(t));
-  void konusma;
+  const mino = (t: string) => kapandi ? Promise.resolve() : minoSoyle(t);
+  const kinoDe = (t: string) => kapandi ? Promise.resolve() : kinoSoyle(t);
 
   // ------------------------------------------------------------ sürükleme
-  let tasinan: { id: GiysiId; el: HTMLElement; kaynak: HTMLElement; dx: number; dy: number; x: number; y: number; t0: number; x0: number; y0: number } | null = null;
-  let mesgul = false;
+  let tasinan: { parmak: number; id: GiysiId; el: HTMLElement; kaynak: HTMLElement; dx: number; dy: number; x: number; y: number; x0: number; y0: number } | null = null;
+  let mesgul = 0;
   let sonHareket = performance.now();
-  let ipucuId: GiysiId | null = null;
 
   /** ekran noktası → Kino tuvali (2048) */
   function tuvalde(x: number, y: number) {
@@ -282,15 +297,25 @@ export function odaEkrani(app: Uygulama, param?: { mevsim?: Mevsim }): Ekran {
     } else parlti.classList.remove('acik');
   }
 
-  function surukleBasla(id: GiysiId, e: PointerEvent) {
-    // tepki oynarken de yeni giysi sürüklenebilir (dokunma hiç kilitlenmez)
-    if (adim !== 'giyin' || tasinan) return;
-    const kaynak = ikonlar.get(id)!;
-    const r = kaynak.getBoundingClientRect();
+  function rafYeri(kaynak: HTMLElement, bos: boolean) {
+    kaynak.classList.toggle('bos', bos);
+    kaynak.inert = bos;
+  }
+
+  function giysiKopyasi(id: GiysiId, r: DOMRect) {
     const kopya = h('div.gy-tasinan', { style: `width:${r.width}px;height:${r.height}px` }, h('img', { src: resim(`ikon/${id}`), alt: '', draggable: 'false' }));
     surukleKat.append(kopya);
-    tasinan = { id, el: kopya, kaynak, dx: e.clientX - (r.left + r.width / 2), dy: e.clientY - (r.top + r.height / 2), x: e.clientX, y: e.clientY, t0: performance.now(), x0: e.clientX, y0: e.clientY };
-    kaynak.classList.add('bos');
+    return kopya;
+  }
+  function surukleBasla(id: GiysiId, e: PointerEvent) {
+    // tepki oynarken de yeni giysi sürüklenebilir (dokunma hiç kilitlenmez)
+    if (kapandi || adim !== 'giyin' || tasinan || !e.isPrimary || e.button !== 0) return;
+    const kaynak = ikonlar.get(id)!;
+    const r = kaynak.getBoundingClientRect();
+    const kopya = giysiKopyasi(id, r);
+    tasinan = { parmak: e.pointerId, id, el: kopya, kaynak, dx: e.clientX - (r.left + r.width / 2), dy: e.clientY - (r.top + r.height / 2), x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY };
+    raf.setPointerCapture(e.pointerId);
+    rafYeri(kaynak, true);
     kaynak.classList.remove('ipucu');
     efekt.secim();
     tasi(e.clientX, e.clientY, true);
@@ -329,30 +354,57 @@ export function odaEkrani(app: Uygulama, param?: { mevsim?: Mevsim }): Ekran {
     }
     yakin = simdi;
   }
-  async function birakIslem() {
+  function tasimayiBirak() {
     const t = tasinan;
     if (!t) return;
     tasinan = null;
+    if (raf.hasPointerCapture(t.parmak)) raf.releasePointerCapture(t.parmak);
     miknatisGoster(null);
     yakin = false;
     kino.bakYan = null;
     kino.takip = null;
     sonHareket = performance.now();
+    return t;
+  }
+  function tasimaIptal() {
+    const t = tasimayiBirak();
+    if (!t) return;
+    t.el.remove();
+    rafYeri(t.kaynak, false);
+  }
+  async function birakIslem() {
+    const t = tasimayiBirak();
+    if (!t) return;
     const cx = t.x - t.dx * 0.4, cy = t.y - t.dy * 0.4 - 18;
-    // dokunup bırakmak (sürüklemeden): adını söyler; ipucundaysa kendiliğinden uçar
-    if (performance.now() - t.t0 < 300 && Math.hypot(t.x - t.x0, t.y - t.y0) < 12) {
-      if (ipucuId === t.id) {
-        const m = hedefNokta(t.id);
-        const hedef = ekranda(m[0], m[1]);
-        await kavis(t.el, { x: cx, y: cy }, hedef, 520, { s0: 1, s1: 0.9 });
-        await sonuc(t, hedef.x, hedef.y);
-        return;
-      }
-      void minoSoyle(G.giysi[t.id]);
-      await geriGonder(t.el, t.kaynak, { x: cx, y: cy });
+    // dokunup bırakmak (sürüklemeden) da seçmektir: giysi Kino'ya uçar; havaya uymayan sallanıp dolaba döner
+    if (Math.hypot(t.x - t.x0, t.y - t.y0) < 12) {
+      await dokunusla(t, { x: cx, y: cy });
       return;
     }
     await sonuc(t, cx, cy);
+  }
+
+  /** Dokunarak seçim: sürüklemeyle aynı sonuca varır. */
+  async function dokunusla(t: { id: GiysiId; el: HTMLElement; kaynak: HTMLElement }, a: { x: number; y: number }) {
+    const tepki = tur.uymaz[t.id];
+    if (tepki) {
+      const kare = (dx: number, don: number) => ({ transform: `translate(${a.x + dx}px, ${a.y}px) translate(-50%, -50%) scale(1.2) rotate(${don}deg)` });
+      efekt.baloncuk();
+      kino.k.ifade('saskin', 1200);
+      void mino(UYMAZ_SOZ[tepki]);
+      await oynat(t.el, [kare(0, 0), kare(-12, -9), kare(12, 9), kare(-10, -7), kare(8, 5), kare(0, 0)], 480, { easing: 'ease-in-out', fill: 'forwards' });
+      if (!kapandi) await geriGonder(t.el, t.kaynak, a);
+      return;
+    }
+    const m = hedefNokta(t.id);
+    const hedef = ekranda(m[0], m[1]);
+    await kavis(t.el, a, hedef, 420, { s0: 1.05, s1: 0.9 });
+    if (kapandi || adim !== 'giyin') {
+      t.el.remove();
+      rafYeri(t.kaynak, false);
+      return;
+    }
+    await sonuc(t, hedef.x, hedef.y);
   }
 
   async function geriGonder(kopya: HTMLElement, kaynak: HTMLElement, a: { x: number; y: number }) {
@@ -360,7 +412,7 @@ export function odaEkrani(app: Uygulama, param?: { mevsim?: Mevsim }): Ekran {
     efekt.ucus();
     await kavis(kopya, a, { x: r.left + r.width / 2, y: r.top + r.height / 2 }, 560, { s0: 1.2, s1: 1, tepe: -50 });
     kopya.remove();
-    kaynak.classList.remove('bos');
+    rafYeri(kaynak, false);
     void oynat(kaynak, [{ transform: 'scale(0.86, 1.12)' }, { transform: 'scale(1.08, 0.92)', offset: 0.5 }, { transform: 'none' }], 360, { easing: 'ease-out' });
   }
   /** Kino'nun üstündeki bir giysi dolaba uçar (çizim söner, kopyası dolaba süzülür) */
@@ -371,20 +423,20 @@ export function odaEkrani(app: Uygulama, param?: { mevsim?: Mevsim }): Ekran {
     yansima.giy(id, false);
     const kaynak = ikonlar.get(id)!;
     const r = kaynak.getBoundingClientRect();
-    const kopya = h('div.gy-tasinan', { style: `width:${r.width}px;height:${r.height}px` }, h('img', { src: resim(`ikon/${id}`), alt: '', draggable: 'false' }));
-    surukleKat.append(kopya);
-    kaynak.classList.add('bos');
+    const kopya = giysiKopyasi(id, r);
+    rafYeri(kaynak, true);
     await geriGonder(kopya, kaynak, a);
   }
 
   async function sonuc(t: { id: GiysiId; el: HTMLElement; kaynak: HTMLElement }, x: number, y: number) {
+    if (kapandi) return;
     const tv = tuvalde(x, y);
     const s = birak(kino.giyilenler, t.id, tv.x, tv.y, tur);
     if (s.tur === 'iska') {
       await geriGonder(t.el, t.kaynak, { x, y });
       return;
     }
-    mesgul = true;
+    mesgul++;
     try {
       if (s.tur === 'yanlisYer') {
         // Kino giymeye çalışır, sendeler, şaşırır; giysi dolaba süzülür
@@ -403,6 +455,7 @@ export function odaEkrani(app: Uygulama, param?: { mevsim?: Mevsim }): Ekran {
       const hedef = ekranda(m[0], m[1]);
       await oynat(t.el, [{ transform: t.el.style.transform, opacity: 1 }, { transform: `translate(${hedef.x}px, ${hedef.y}px) translate(-50%, -50%) scale(0.7)`, opacity: 0 }], 180, { easing: 'cubic-bezier(.5,0,.8,.5)', fill: 'forwards' });
       t.el.remove();
+      if (kapandi) return;
       efekt.yapis();
       if (s.tur === 'sira') {
         // sıra şakası
@@ -420,7 +473,7 @@ export function odaEkrani(app: Uygulama, param?: { mevsim?: Mevsim }): Ekran {
           kino.sira(null);
           void mino(M.once_corap);
           await kinodanDolaba(ayakkabi);
-          t.kaynak.classList.remove('bos');
+          rafYeri(t.kaynak, false);
           parlat('corap');
         } else {
           // mont atkının / eldivenin üstüne geçer: atkı içeride kaybolur, eldiven kolda
@@ -453,14 +506,18 @@ export function odaEkrani(app: Uygulama, param?: { mevsim?: Mevsim }): Ekran {
       }
       // doğru giysi: sevimli tepki
       await iyiTepki(tb, tur.iyi[t.id]);
-      if (!eksikler(kino.giyilenler, tur).length) {
-        await bekle(250);
-        if (tur.gorev) await gorev();
-        else await aynaAni();
-      }
     } finally {
-      mesgul = false;
+      mesgul--;
       sonHareket = performance.now();
+      // Son iki giysinin tepkisi üst üste gelebilir. Aynayı veya küçük görevi yalnız bir kere aç.
+      if (!kapandi && adim === 'giyin' && !mesgul && !eksikler(kino.giyilenler, tur).length) {
+        await bekle(250);
+        if (!kapandi && adim === 'giyin' && !mesgul && !eksikler(kino.giyilenler, tur).length) {
+          tasimaIptal();
+          if (tur.gorev) await gorev();
+          else await aynaAni();
+        }
+      }
     }
   }
 
@@ -470,7 +527,6 @@ export function odaEkrani(app: Uygulama, param?: { mevsim?: Mevsim }): Ekran {
     b.classList.remove('ipucu');
     void b.offsetWidth;
     b.classList.add('ipucu');
-    ipucuId = id;
   }
 
   const ikonBasla = (e: PointerEvent) => {
@@ -480,31 +536,70 @@ export function odaEkrani(app: Uygulama, param?: { mevsim?: Mevsim }): Ekran {
     surukleBasla(b.dataset.giysi as GiysiId, e);
   };
   raf.addEventListener('pointerdown', ikonBasla);
+  // Klavye veya erişilebilirlik komutu ile seçimde sürükleme gerektirme.
+  // Normal dokunuş pointerup ile sonuçlandı, aynı giysiyi iki kez başlatma.
+  raf.addEventListener('click', async e => {
+    if (e.detail !== 0 || kapandi || adim !== 'giyin' || tasinan) return;
+    const kaynak = (e.target as HTMLElement).closest<HTMLElement>('.gy-giysi');
+    if (!kaynak || kaynak.inert) return;
+    const id = kaynak.dataset.giysi as GiysiId;
+    const r = kaynak.getBoundingClientRect();
+    const kopya = giysiKopyasi(id, r);
+    rafYeri(kaynak, true);
+    kaynak.classList.remove('ipucu');
+    sonHareket = performance.now();
+    efekt.secim();
+    await dokunusla({ id, el: kopya, kaynak }, { x: r.left + r.width / 2, y: r.top + r.height / 2 });
+  });
   const hareket = (e: PointerEvent) => {
-    tasi(e.clientX, e.clientY);
-    kremOvala(e);
+    if (tasinan?.parmak === e.pointerId) tasi(e.clientX, e.clientY);
+    if (kremParmak === e.pointerId) kremOvala(e);
   };
-  const birakildi = () => {
-    kremBasili = false;
+  const birakildi = (e: PointerEvent) => {
+    if (perdeParmak === e.pointerId) perdeParmak = null;
+    if (kremParmak === e.pointerId) kremParmak = null;
+    if (tasinan?.parmak !== e.pointerId) return;
+    // Bazı cihazlar son konumu yalnız pointerup ile bildirir.
+    tasinan.x = e.clientX;
+    tasinan.y = e.clientY;
     void birakIslem();
   };
+  const iptal = (e?: PointerEvent) => {
+    if (!e || e.pointerId === perdeParmak) perdeParmak = null;
+    if (!e || e.pointerId === kremParmak) kremParmak = null;
+    if (!e || e.pointerId === tasinan?.parmak) tasimaIptal();
+  };
+  const vazgec = () => iptal();
+  const gorunurluk = () => { if (document.hidden) iptal(); };
   window.addEventListener('pointermove', hareket);
   window.addEventListener('pointerup', birakildi);
-  window.addEventListener('pointercancel', birakildi);
+  window.addEventListener('pointercancel', iptal);
+  raf.addEventListener('lostpointercapture', iptal);
+  window.addEventListener('blur', vazgec);
+  window.addEventListener('resize', vazgec);
+  document.addEventListener('visibilitychange', gorunurluk);
+  kapatilacak.push(arkaPlanDinle(arkada => { if (arkada) iptal(); }));
   kapatilacak.push(() => {
+    iptal();
     window.removeEventListener('pointermove', hareket);
     window.removeEventListener('pointerup', birakildi);
-    window.removeEventListener('pointercancel', birakildi);
+    window.removeEventListener('pointercancel', iptal);
+    raf.removeEventListener('lostpointercapture', iptal);
+    window.removeEventListener('blur', vazgec);
+    window.removeEventListener('resize', vazgec);
+    document.removeEventListener('visibilitychange', gorunurluk);
   });
-  // ipucu: 8 sn hareket yoksa sıradaki giysi parlar (dokununca kendiliğinden uçar); görevde sıradaki nokta büyür
+  // ipucu: 5 sn hareket yoksa sıradaki giysi parlar; görevde sıradaki nokta büyür
   const ipucuSayac = window.setInterval(() => {
     if (adim === 'gorev' && performance.now() - sonHareket > 6000) {
       gorevIpucu();
       sonHareket = performance.now();
       return;
     }
+    const simdi = adim === 'giyin' && !mesgul && !tasinan ? siradaki(kino.giyilenler, tur) : null;
+    for (const [id, b] of ikonlar) b.toggleAttribute('data-sirada', id === simdi);
     if (adim !== 'giyin' || mesgul || tasinan) return;
-    if (performance.now() - sonHareket > 8000) {
+    if (performance.now() - sonHareket > 5000) {
       const id = siradaki(kino.giyilenler, tur);
       if (id) parlat(id);
       sonHareket = performance.now();
@@ -516,7 +611,7 @@ export function odaEkrani(app: Uygulama, param?: { mevsim?: Mevsim }): Ekran {
   /** güneş kremi: burun ve iki kulak (tuval noktaları); şemsiye: patideki kapalı şemsiye */
   const KREM_YERI: [number, number][] = [[915, 845], [420, 900], [1590, 880]];
   let kremNoktalari: { x: number; y: number; dolu: number; el: HTMLElement; leke: HTMLElement; bitti: boolean }[] = [];
-  let kremBasili = false;
+  let kremParmak: number | null = null;
   let kremSon: { x: number; y: number } | null = null;
   let gorevBitti: (() => void) | null = null;
 
@@ -584,7 +679,7 @@ export function odaEkrani(app: Uygulama, param?: { mevsim?: Mevsim }): Ekran {
     }
   }
   function kremOvala(e: PointerEvent) {
-    if (adim !== 'gorev' || tur.gorev !== 'krem' || !kremBasili) return;
+    if (adim !== 'gorev' || tur.gorev !== 'krem' || kremParmak !== e.pointerId) return;
     const t = tuvalde(e.clientX, e.clientY);
     if (kremSon) {
       const yol = Math.hypot(t.x - kremSon.x, t.y - kremSon.y);
@@ -603,6 +698,7 @@ export function odaEkrani(app: Uygulama, param?: { mevsim?: Mevsim }): Ekran {
     } else void mino(M.semsiye_ac);
   }
   kinoKutu.addEventListener('pointerdown', (e) => {
+    if (kapandi || e.button !== 0 || !e.isPrimary) return;
     if (adim === 'gorev') {
       sonHareket = performance.now();
       if (tur.gorev === 'semsiye') {
@@ -612,7 +708,7 @@ export function odaEkrani(app: Uygulama, param?: { mevsim?: Mevsim }): Ekran {
         return;
       }
       // dokunmak da sürer (3 yaş): dokunulan noktaya yakın olan dolar
-      kremBasili = true;
+      kremParmak = e.pointerId;
       const t = tuvalde(e.clientX, e.clientY);
       kremSon = t;
       let en = -1, d = Infinity;
@@ -623,7 +719,7 @@ export function odaEkrani(app: Uygulama, param?: { mevsim?: Mevsim }): Ekran {
           en = i;
         }
       });
-      if (en >= 0 && d < 420) kremDokun(en, 0.4);
+      if (en >= 0 && d < 420) kremDokun(en, 0.5);
       return;
     }
     if (mesgul || tasinan || adim === 'giris') return;
@@ -709,9 +805,9 @@ export function odaEkrani(app: Uygulama, param?: { mevsim?: Mevsim }): Ekran {
   /** Kino pencereye bakıp havayı hisseder: kışın üşür, ilkbaharda koklar, yazın terler, sonbaharda ıslanır */
   async function pencereyeBakar() {
     if (poz) {
-      // Gemini pozu bir an iskeletin yerine geçer (titreyen ya da ıslak Kino)
-      void oynat(poz, [{ opacity: 0 }, { opacity: 1 }], 140, { fill: 'forwards' });
-      void oynat(kino.el, [{ opacity: 1 }, { opacity: 0 }], 140, { fill: 'forwards' });
+      // Çizilmiş poz bir an iskeletin yerine geçer (titreyen ya da ıslak Kino). Solma yok: iki yarı saydam Kino üst üste görünmesin.
+      void oynat(poz, [{ opacity: 1 }, { opacity: 1 }], 1, { fill: 'forwards' });
+      void oynat(kino.el, [{ opacity: 0 }, { opacity: 0 }], 1, { fill: 'forwards' });
       const titre: Keyframe[] = [];
       if (mevsim === 'kis') for (let i = 0; i <= 16; i++) titre.push({ transform: i === 0 || i === 16 ? 'none' : `translateX(${i % 2 ? 1.2 : -1.2}%) rotate(${i % 2 ? 0.8 : -0.8}deg) scale(0.97, 0.95)` });
       // ıslak: başını hafifçe sallar, burnunu çeker (yavaş, üzgün)
@@ -723,8 +819,8 @@ export function odaEkrani(app: Uygulama, param?: { mevsim?: Mevsim }): Ekran {
         void mino(M.yagmur);
       }
       await bekle(mevsim === 'kis' ? 1300 : 1700);
-      void oynat(poz, [{ opacity: 1 }, { opacity: 0 }], 200, { fill: 'forwards' });
-      void oynat(kino.el, [{ opacity: 0 }, { opacity: 1 }], 200, { fill: 'forwards' });
+      void oynat(poz, [{ opacity: 0 }, { opacity: 0 }], 1, { fill: 'forwards' });
+      void oynat(kino.el, [{ opacity: 1 }, { opacity: 1 }], 1, { fill: 'forwards' });
       kino.k.ifade('saskin', 800);
       return;
     }
@@ -861,7 +957,7 @@ export function odaEkrani(app: Uygulama, param?: { mevsim?: Mevsim }): Ekran {
     void oynat(kinoYer, [{ transform: getComputedStyle(kinoYer).transform }, { transform: `translateX(${parseFloat(kapi.style.left) - parseFloat(kinoYer.style.left) + parseFloat(kapi.style.width) * 0.5 - kinoS * 0.5}px) translateY(-4%) scale(0.72)`, opacity: 0.0 }], 800, { easing: 'ease-in', fill: 'forwards' });
     void oynat(dunya, [{ transform: 'translateX(0) scale(1)', transformOrigin: `${ox}px ${oy}px` }, { transform: 'translateX(0) scale(2.6)', transformOrigin: `${ox}px ${oy}px` }], 1000, { delay: ms(300), easing: 'cubic-bezier(.6,0,.9,.5)', fill: 'forwards' });
     await oynat(flas, [{ opacity: 0 }, { opacity: 1 }], 600, { delay: ms(700), fill: 'forwards' });
-    app.git('disari', { mevsim, giyili: [...kino.giyilenler] });
+    if (!kapandi) app.git('disari', { mevsim, giyili: [...kino.giyilenler] });
   }
 
   pencere.addEventListener('click', (e) => {
@@ -869,14 +965,26 @@ export function odaEkrani(app: Uygulama, param?: { mevsim?: Mevsim }): Ekran {
     else void perdeAc();
   });
   // perdeyi yana sürüklemek de açar
-  let perdeX = -1;
-  perdeler.addEventListener('pointerdown', (e) => (perdeX = e.clientX));
+  let perdeX = 0;
+  let perdeParmak: number | null = null;
+  perdeler.addEventListener('pointerdown', (e) => {
+    if (!e.isPrimary || e.button !== 0) return;
+    perdeX = e.clientX;
+    perdeParmak = e.pointerId;
+  });
   perdeler.addEventListener('pointermove', (e) => {
-    if (perdeX >= 0 && Math.abs(e.clientX - perdeX) > 24) {
-      perdeX = -1;
+    if (perdeParmak === e.pointerId && Math.abs(e.clientX - perdeX) > 24) {
+      perdeParmak = null;
       void perdeAc();
     }
   });
+  for (const hedef of [pencere, dolap]) {
+    hedef.addEventListener('keydown', e => {
+      if (e.repeat || (e.key !== 'Enter' && e.key !== ' ')) return;
+      e.preventDefault();
+      hedef.click();
+    });
+  }
   dolap.addEventListener('click', () => void dolapAc());
   kapi.addEventListener('click', () => void kapiAc());
 
@@ -888,7 +996,8 @@ export function odaEkrani(app: Uygulama, param?: { mevsim?: Mevsim }): Ekran {
   const ro = new ResizeObserver(boyut);
   ro.observe(el);
   kapatilacak.push(() => ro.disconnect());
-  requestAnimationFrame(() => {
+  const ilkKare = requestAnimationFrame(() => {
+    if (kapandi) return;
     yerlesim();
     kinoYer.style.opacity = '0';
     const q = new URLSearchParams(location.search);
@@ -933,6 +1042,8 @@ export function odaEkrani(app: Uygulama, param?: { mevsim?: Mevsim }): Ekran {
   return {
     el,
     kapat: () => {
+      kapandi = true;
+      cancelAnimationFrame(ilkKare);
       for (const f of kapatilacak) f();
       kino.kapat();
       yansima.kapat();

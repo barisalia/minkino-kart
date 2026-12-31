@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
 import { ARAYUZ, SAKLANMA_YERLERI, YAZMA_EFEKT, arayuzKareleri, kapiKareAdlari } from '../../alfabe/src/a2-kareler';
 import { A2_POZLARI, TEPKI_POZLARI } from '../../alfabe/src/ceren-tepki';
-import { aileler, hareketAdi, yasamAlani } from '../../alfabe/src/hayvan-aileleri';
+import { aileler, hareketAdi, nesneMi, yasamAlani } from '../../alfabe/src/hayvan-aileleri';
 
 // Paket Harf-A2 (23 Kasım): Mıknatıslar, Hayvan çağır, Oku ve bul, Hece Evleri ve Yazma için çizilmiş kareler. Kareler gelene
 // kadar eski hâl; kod beklediği adları brief'ten alır, yarım grup açılmaz.
@@ -31,7 +31,8 @@ describe('Paket Harf-A2', () => {
     for (const ad of [...ARAYUZ.miknatis, ...ARAYUZ.okubul, ...YAZMA_EFEKT, ...A2_POZLARI]) expect(b, ad).toContain('`' + ad + '.webp`');
     for (let n = 1; n <= 8; n++) for (const ad of kapiKareAdlari(n)) expect(b, ad).toContain('`' + ad + '`');
     for (const k of ['assets/alfabe/a2-arayuz/', 'assets/alfabe/yazma-efekt/', 'assets/alfabe/ceren-tepki/', 'assets/alfabe/hece-evleri/', 'assets/alfabe/hayvan-cagirma/hareket/', '627×627', '640×800']) expect(b, k).toContain(k);
-    for (const [ad] of Object.values(aileler)) {
+    for (const [harf, [ad]] of Object.entries(aileler)) {
+      if (nesneMi(harf) || harf === 'U') continue; // 23 Aralık: eşya çağıran harfler ve uğur böceği; hareket karesi istenmedi
       const slug = hareketAdi(ad);
       if (existsSync('assets/alfabe/hayvan-cagirma/hareket/' + slug + '-0.webp')) continue;
       expect(b, slug).toContain('| `' + slug + '` |');

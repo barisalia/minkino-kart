@@ -6,23 +6,24 @@ const malzemeler:Record<TostMalzemesi,string>={
 };
 export function tostResmi(yol:string,sinif=''){return h('img',{src:resimler['../../assets/sef/'+yol+'.webp'],class:sinif,alt:'',draggable:false});}
 export function tostMalzemeResmi(tur:TostMalzemesi){return tostResmi(malzemeler[tur]);}
-export function ekmekYolu(k:TostKizarmasi){return 'tost/'+(k==='acik'?'ekmek':k);}
-export const katEni:Record<TostMalzemesi,number>={kasar:71,domates:37,mantar:33,biber:38,zeytin:19,salatalik:30};
+export function ekmekYolu(k:TostKizarmasi){return 'tost/'+(k==='acik'?'ekmek':'izgara-'+k);}
+export const katEni:Record<TostMalzemesi,number>={kasar:58,domates:34,mantar:30,biber:32,zeytin:19,salatalik:30};
 /** Same layout in the prep board, press, serving plate and customer bite. */
 export function tostYigini(katlar:readonly TostKati[],kapali:boolean,kizartma:TostKizarmasi='acik'){
   const kap=h('span.tost-yigin',{'data-kapali':String(kapali),'data-kizartma':kizartma});
   const taban=tostResmi('tost/ekmek','tost-alt');kap.append(taban);
   const yuk=Math.min(14,3+katlar.length*1.65);
   for(const [i,k] of katlar.entries()){
-    const parca=tostMalzemeResmi(k.tur);
+    const yan=kapali&&k.tur==='kasar';
+    const parca=yan?tostResmi('tost/yan-kasar'):tostMalzemeResmi(k.tur);
     parca.dataset.sira=String(i);parca.classList.add('tost-kat');parca.dataset.tur=k.tur;parca.alt=tostMalzemeAdi[k.tur];
     const s=(i+1)/Math.max(1,katlar.length);
     // Project the fillings onto the thin front edge when the lid is pressed down.
-    const x=kapali?15+k.x*.70:7+k.x*.86;
-    const y=kapali?89+(k.y-50)*.075-s*yuk*.55:14+k.y*.72-i*.55;
+    const x=kapali?50+(k.x-50)*(yan?.24:.55):7+k.x*.86;
+    const y=kapali?86+(k.y-50)*.032-s*yuk*.6:14+k.y*.72-i*.55;
     parca.style.setProperty('--x',x+'%');parca.style.setProperty('--y',y+'%');
-    parca.style.setProperty('--en',katEni[k.tur]+'%');
-    if(kapali)parca.style.setProperty('--yassilik',k.tur==='kasar'?'.22':'.37');
+    parca.style.setProperty('--en',(yan?62:katEni[k.tur])+'%');
+    if(kapali&&!yan)parca.style.setProperty('--yassilik','.28');
     kap.append(parca);
   }
   if(kapali){

@@ -1,7 +1,8 @@
 /**
  * Test için sahte satın alma (yalnız ?test=1&uygulama=ios|android). Mağazaya ya da RevenueCat'e hiç gitmez.
  * Seçenekler (adres): &satin=iptal (kullanıcı vazgeçer), &satin=hata, &magaza=yok (planlar yüklenemez),
- * &deneme=yok (deneme hakkı yok), &kurulum=hata (sağlayıcı kurulamaz), &premium=1 (açılışta abone).
+ * &deneme=yok (deneme hakkı yok), &kurulum=hata (sağlayıcı kurulamaz), &premium=1 (açılışta abone),
+ * &yeni=1 (&premium=1 ile: abonelik az önce başlamış, ör. hediye kodu uygulama kurulmadan kullanılmış).
  * Çağrılar window.__sahteSatin.cagrilar'a yazılır (e2e denetler).
  */
 import { premiumAyarla } from '../engine/erisim';
@@ -31,7 +32,7 @@ export function sahteSaglayici(): Saglayici {
       const denemeGun = q.get('deneme') === 'yok' ? null : 14;
       return [
         { id: 'aylik', fiyat: '₺239,99', ayBasi: null, denemeGun },
-        { id: 'yillik', fiyat: '₺1.799,99', ayBasi: '₺150,00', denemeGun },
+        { id: 'yillik', fiyat: '₺1.799,99', ayBasi: '₺149,99', denemeGun },
       ];
     },
     async satinAl(id: PlanId) {
@@ -56,7 +57,7 @@ export function sahteSaglayici(): Saglayici {
     async durumSor() {
       kayit.cagrilar.push('durumSor');
       await bekle(20);
-      return kayit.premium;
+      return { premium: kayit.premium, baslangic: q.get('yeni') === '1' ? Date.now() - 60_000 : undefined };
     },
     // &kod=tamam: kod penceresinde geçerli kod girilmiş gibi abonelik gelir (gerçekte mağaza dinleyicisi yapar)
     async kodKullan() {

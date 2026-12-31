@@ -1,5 +1,6 @@
 /** Mino'nun Pazarı ekranları: açılış, pazar (2–3 yaşta 3, büyüklerde 4 müşteri), şenlik */
 import P from '../../content/pazar.json';
+import { cevir } from '../../src/dil';
 import { resimSesi, resimSesiHazirla } from '../../canlan/src/ses';
 import { efekt, konus, konusuyorMu } from '../../src/audio/ses';
 import { durum } from '../../src/engine/ilerleme';
@@ -9,22 +10,21 @@ import { IKON } from '../../src/ui/ikonlar';
 import { konfetiPatlat } from '../../src/ui/konfeti';
 import { ipucuMerdiveni, type Merdiven } from '../../src/ui/ipucu-merdiveni';
 import { sesDugmesi, yuvarlakDugme } from '../../src/ui/ortak';
+import { CIZIM } from '../../src/ui/ortak-dugme';
 import type { Ekran, Uygulama } from '../../src/uygulama';
 import { Mino } from '../../src/mino/mino';
 import { balonlar, canliSahne, havaiFisek } from './canli';
-import { BARDAK_IKON } from './blender';
-import { adres, boing, flamaYerlestir, parilti, resim, tozKalkar } from './gorsel';
+import { adres, boing, flamaYerlestir, hayvanCanlandir, parilti, resim, tozKalkar } from './gorsel';
 import { MinoCanli } from './mino-canli';
 import { odulSesi } from './meyvesuyu-ses';
 import { kaydet, kayit } from './ilerleme';
 import { agirlik, urunRengi, denetle, istekUret, musteriSayisi, PARA, paraMi, urunAdi, uygunMu, type Istek, type Tur } from './istek';
-import { Musteri, musteriHazirla } from './musteri';
+import { Musteri, musteriHazirla, pazarKareleriVar, pazarKaresi } from './musteri';
 import { pazarSarkisi, type PazarSarkisi } from './sarki';
 import { Terazi } from './terazi';
 import { geriGonder, surukle, tasi } from './surukle';
 import { Kamera, type Kutu } from './kamera';
 import { Karakter } from '../../src/karakter/karakter';
-import { KANTAR_IKON } from './tart-kantar';
 
 const A = P.arayuz;
 const RENK_KODU = P.renk_kodu as Record<string, string>;
@@ -43,6 +43,53 @@ export function sirali<T>(liste: readonly T[]): () => T {
 /** Test / gösterim (?test, ?onizleme): söylenen her cümle sırayla window.__pazar.soz'a yazılır (e2e yönerge sayar) */
 export function sozKaydet(soz: readonly string[]) {
   (globalThis as { __pazar?: { soz?: string[] } }).__pazar?.soz?.push(...soz);
+}
+
+/**
+ * Bekleyen çocuğa sıradaki tek hedefi gösterir (14 Aralık: "nereye dokunacağı belli değil"). Konuşma bittikten sonra
+ * 3 sn dokunulmadıysa `goster` çağrılır, sonra 4 sn'de bir yinelenir. Boş yere dokununca da hedef hemen belli olur.
+ * Test modunda kapalıdır.
+ */
+export function bekleyeneGoster(el: HTMLElement, aktif: () => boolean, goster: () => void): { dokunuldu: () => void; dur: () => void } {
+  let son = performance.now();
+  let ara = 3000;
+  if (TEST_MODU) return { dokunuldu: () => undefined, dur: () => undefined };
+  const saat = window.setInterval(() => {
+    const simdi = performance.now();
+    if (!aktif() || konusuyorMu()) {
+      son = simdi;
+      if (!aktif()) ara = 3000;
+      return;
+    }
+    if (simdi - son < ara) return;
+    son = simdi;
+    ara = 4000;
+    goster();
+  }, 250);
+  const bos = (e: PointerEvent) => {
+    if (!aktif() || (e.target as Element).closest('button, .pz-urun, .tb-urun, .pz-mino, .pz-istek-balon, .ms-blender, .tb-kantar')) return;
+    efekt.dokunma();
+    son = performance.now();
+    goster();
+  };
+  el.addEventListener('pointerdown', bos);
+  return {
+    dokunuldu: () => {
+      son = performance.now();
+      ara = 3000;
+    },
+    dur: () => {
+      window.clearInterval(saat);
+      el.removeEventListener('pointerdown', bos);
+    },
+  };
+}
+/** Hedef ürün parlar ve bir kez zıplar; ötekilerin parıltısı söner (ekranda tek hedef) */
+export function hedefGoster(kap: HTMLElement, e: HTMLElement | null) {
+  kap.querySelectorAll('.pz-urun.pz-parla').forEach((x) => x !== e && x.classList.remove('pz-parla'));
+  if (!e) return;
+  e.classList.add('pz-parla');
+  boing(e);
 }
 
 /** Pazar resmi arka plan olarak; yatay telefon için geniş hâli de (yol-genis) */
@@ -227,7 +274,7 @@ function urunResmi(id: string): HTMLElement {
 }
 
 function logo(): HTMLElement {
-  const harfler = [...A.baslik_alt].map((c, i) => h('span', { style: `--i:${i}` }, c));
+  const harfler = [...cevir(A.baslik_alt, 'Market')].map((c, i) => h('span', { style: `--i:${i}` }, c));
   return h('div.pz-logo', { role: 'img', 'aria-label': `${A.baslik_ust} ${A.baslik_alt}` }, h('span.pz-logo-ust', {}, A.baslik_ust), h('span.pz-logo-alt', {}, ...harfler));
 }
 
@@ -253,7 +300,7 @@ export function acilisEkrani(app: Uygulama): Ekran {
   // ekran değişince (git → sus) konuşma kesilir: hoş geldin cümlesi bitmeden geçilmez; ikinci dokunuş yok sayılır
   let gidiliyor = false;
   let kapali = false;
-  const oyna =h('button.dugme.pz-oyna', { type: 'button' }, svg(IKON.oyna), A.oyna);
+  const oyna = h('button.dugme.pz-oyna.pz-yuvarlak', { type: 'button', 'aria-label': A.oyna }, svg(CIZIM.oynat));
   oyna.addEventListener('click', async () => {
     if (gidiliyor) return;
     gidiliyor = true;
@@ -265,8 +312,8 @@ export function acilisEkrani(app: Uygulama): Ekran {
     if (kapali) return;
     app.git(durum.i.yas ? 'pazar' : 'yas', { sonra: 'pazar' });
   });
-  // ikinci oyun: Meyve Suyu Köşesi (giriş cümlesini kendi ekranı söyler; burada söylenirse yarıda kesilirdi)
-  const meyveSuyu = h('button.dugme.pz-ms-dugme', { type: 'button' }, svg(BARDAK_IKON), A.meyvesuyu);
+  // ikinci oyun: Meyve Suyu Köşesi (okuma bilmeyen çocuk için sade simge düğmesi; erişilebilir ad korunur)
+  const meyveSuyu = h('button.dugme.pz-ms-dugme.pz-yan-ikon', { type: 'button', 'aria-label': A.meyvesuyu }, resim('pazar/blender-surahi'));
   meyveSuyu.addEventListener('click', async () => {
     if (gidiliyor) return;
     gidiliyor = true;
@@ -275,8 +322,8 @@ export function acilisEkrani(app: Uygulama): Ekran {
     if (kapali) return;
     app.git(durum.i.yas ? 'meyvesuyu' : 'yas', { sonra: 'meyvesuyu' });
   });
-  // üçüncü oyun: Tart Bakalım (kantar ve leğen; giriş cümlesini kendi ekranı söyler)
-  const tart = h('button.dugme.tb-dugme', { type: 'button' }, svg(KANTAR_IKON), A.tart);
+  // üçüncü oyun: Tart Bakalım (sade simge düğmesi; erişilebilir ad korunur)
+  const tart = h('button.dugme.tb-dugme.pz-yan-ikon', { type: 'button', 'aria-label': A.tart }, resim('pazar/terazi-taban'));
   tart.addEventListener('click', async () => {
     if (gidiliyor) return;
     gidiliyor = true;
@@ -286,15 +333,15 @@ export function acilisEkrani(app: Uygulama): Ekran {
     app.git(durum.i.yas ? 'tart' : 'yas', { sonra: 'tart' });
   });
   const cikis = app.secenekler.cikis;
-  const sol = cikis ? yuvarlakDugme(IKON.geri, 'Minkino’ya dön', () => cikis(), 'kucuk') : bosluk();
+  const sol = cikis ? yuvarlakDugme(CIZIM.geri, 'Minkino’ya dön', () => cikis(), 'kucuk') : bosluk();
   const yasDugme = durum.i.yas
-    ? h('button.pz-yas-dugme', { type: 'button', 'aria-label': 'Yaşı değiştir' }, A.yas.replace('{yas}', String(durum.i.yas)))
+    ? h('button.od-genis.pz-yas-dugme', { type: 'button', 'aria-label': cevir('Yaşı değiştir', 'Change age') }, A.yas.replace('{yas}', String(durum.i.yas)))
     : null;
   yasDugme?.addEventListener('click', () => {
     efekt.dokunma();
     app.git('yas', { sonra: 'pazar' });
   });
-  const meyveler = ['elma', 'muz', 'cilek', 'portakal', 'havuc'].map((u, i) => h('div.pz-acilis-meyve', { style: `--i:${i}` }, resim(`meyveler/${u}`, '', urunAdi(u))));
+  const meyveler = ['elma', 'muz', 'armut', 'portakal', 'havuc'].map((u, i) => h('div.pz-acilis-meyve', { style: `--i:${i}` }, resim(`meyveler/${u}`, '', urunAdi(u))));
   const canli = canliSahne();
   canli.gun(0);
   canli.ufuk.classList.add('pz-acilis-ufuk');
@@ -309,7 +356,7 @@ export function acilisEkrani(app: Uygulama): Ekran {
       {},
       logo(),
       h('div.pz-acilis-sahne', {}, stand([h('div.pz-mino', {}, mino.el)], [h('div.pz-acilis-meyveler', {}, ...meyveler)])),
-      h('div.pz-acilis-dugmeler', {}, oyna, meyveSuyu, tart),
+      h('div.pz-acilis-dugmeler', {}, oyna, h('div.pz-acilis-yan-ikonlar', {}, meyveSuyu, tart)),
       h(
         'div.pz-acilis-alt',
         {},
@@ -336,7 +383,8 @@ function istekGorseli(ist: Istek): HTMLElement {
   const grup = (id: string, n: number, on = '') => h('div.pz-istek-grup', {}, h('b', {}, `${on}${n}`), urunResmi(id));
   const [u] = Object.keys(ist.istenen);
   // 5-6 yaş: müşteri ne istediğini yalnız söyler; balonda kulak + soru işareti (dokununca yeniden söyler)
-  if (ist.resimsiz) return h('div.pz-istek.pz-istek-dinle', { 'aria-label': ist.yazi }, svg(IKON.hoparlor), h('b.pz-soru', {}, '?'));
+  // oyunda istek her yaşta resimli: "?" balonunda çocuk ne vereceğini göremiyordu (14 Aralık)
+  if (ist.resimsiz && TEST_MODU) return h('div.pz-istek.pz-istek-dinle', { 'aria-label': ist.yazi }, svg(IKON.hoparlor), h('b.pz-soru', {}, '?'));
   switch (ist.tur) {
     case 'tek':
       return h('div.pz-istek', {}, urunResmi(u));
@@ -365,8 +413,8 @@ function istekGorseli(ist: Istek): HTMLElement {
       );
     case 'ayir': {
       // tezgâhta olmayan bir örnekle grubu göster (cevabı ele vermesin)
-      const ornek = P.urunler[ist.grup ?? 'meyve'].find((x) => !ist.tezgah.includes(x)) ?? u;
-      return h('div.pz-istek.pz-istek-ayir', {}, urunResmi(ornek), h('span', {}, ist.grup === 'sebze' ? A.sebzeler : A.meyveler));
+      const ornekler = P.urunler[ist.grup ?? 'meyve'].filter((x) => !ist.tezgah.includes(x)).slice(0, TEST_MODU ? 1 : 2);
+      return h('div.pz-istek.pz-istek-ayir', {}, ...(ornekler.length ? ornekler : [u]).map(urunResmi), h('span', {}, ist.grup === 'sebze' ? A.sebzeler : A.meyveler));
     }
   }
 }
@@ -386,7 +434,7 @@ export function pazarEkrani(app: Uygulama): Ekran {
   const yazi = h('span', {}, P.basla);
   let sonSoz: string[] = [P.basla];
   // açılış şarkısı çalarken (el.dataset.sarki) cümle şarkının üstüne söylenmez
-  const balon = h('div.baslik-balon.pz-baslik', {}, yuvarlakDugme(IKON.hoparlor, 'Tekrar dinle', () => el.dataset.sarki !== 'caliyor' && void konus(sonSoz), 'kucuk'), yazi);
+  const balon = h('div.baslik-balon.pz-baslik', {}, yuvarlakDugme(CIZIM.dinle, 'Tekrar dinle', () => el.dataset.sarki !== 'caliyor' && void konus(sonSoz), 'kucuk'), yazi);
   const yildizlar = h('div.pz-yildizlar', { 'aria-label': 'Yıldızlar' }, ...Array.from({ length: N }, () => h('i.pz-yildiz', {}, svg(IKON.yildiz))));
   const musteriKap = h('div.pz-musteri-kap');
   const mino = new Mino();
@@ -401,8 +449,7 @@ export function pazarEkrani(app: Uygulama): Ekran {
   const minoCanli = new MinoCanli(mino, { urunVar: () => urunler.children.length > 0, musteriVar: () => aktif });
   const sepetIc = h('div.pz-sepet-ic');
   const sepet = h('div.pz-sepet.pz-gorselli', { role: 'region', 'aria-label': 'Sepet' }, h('img.pz-sepet-resim', { src: adres('pazar/sepet'), alt: '', draggable: 'false' }), sepetIc);
-  const verYazi = h('span', {}, A.ver);
-  const ver = h('button.dugme.pz-ver', { type: 'button', hidden: true }, svg(IKON.onay), verYazi);
+  const ver = h('button.dugme.pz-ver.pz-yuvarlak', { type: 'button', hidden: true, 'aria-label': A.ver }, svg(CIZIM.onay));
   // Mino standın içinde tahtanın arkasında, sepet tahtanın üstünde; müşteri standın önünde
   // yaşayan pazar: bulutlar, flamalar, kuşlar, uzak yayalar, günün ışığı (canli.ts)
   const canli = canliSahne();
@@ -421,7 +468,7 @@ export function pazarEkrani(app: Uygulama): Ekran {
     { style: gorselStil('pazar/arkaplan'), 'data-yas': y },
     zemin,
     canli.arka,
-    h('div.ust-cubuk', {}, yuvarlakDugme(IKON.geri, 'Geri', cikis), h('div.orta', {}, balon), sesDugmesi()),
+    h('div.ust-cubuk', {}, yuvarlakDugme(CIZIM.geri, 'Geri', cikis), h('div.orta', {}, balon), sesDugmesi()),
     yildizlar,
     sahne,
     tezgah,
@@ -501,14 +548,41 @@ export function pazarEkrani(app: Uygulama): Ekran {
     for (const e of urunler.querySelectorAll<HTMLElement>('.pz-urun')) e.classList.toggle('pz-parla-hafif', dogru.has(e));
   }
 
+  /** Sıradaki tek hedef: konunca isteği aşmayan ilk ürün; sepet tamamsa "Ver"; fazlaysa sepetteki fazla ürün */
+  function siradakiniGoster() {
+    const var_ = sepettekiler();
+    const r = denetle(ist, var_);
+    if (r === 'tamam') {
+      hedefGoster(el, null);
+      if (ist.dugmeli) ver.classList.add('pz-ver-hazir');
+      return;
+    }
+    if (r === 'fazla') {
+      const koyulan = [...kap().querySelectorAll<HTMLElement>('.pz-urun:not(.pz-hazir)')];
+      const fazla = koyulan.find((_, i) => denetle(ist, var_.filter((__, j) => j !== i)) !== 'fazla');
+      return hedefGoster(el, fazla ?? koyulan.at(-1) ?? null);
+    }
+    const aday = [...urunler.querySelectorAll<HTMLElement>('.pz-urun')].filter((e) => uygunMu(ist, e.dataset.urun ?? '') && denetle(ist, [...var_, e.dataset.urun ?? '']) !== 'fazla');
+    // kefe ve parada en büyüğü: en az dokunuşla biter
+    const deger = (e: HTMLElement) => (ist.tur === 'ode' ? PARA[(e.dataset.urun ?? '') as keyof typeof PARA] : ist.tur === 'terazi' ? agirlik(e.dataset.urun ?? '') : 0);
+    hedefGoster(el, aday.sort((a, b) => deger(b) - deger(a))[0] ?? null);
+  }
+  const bekleyen = bekleyeneGoster(el, () => aktif, siradakiniGoster);
+
   /** Düğmeyle biten istekte (sayma, iki ürün, toplama, para) sepet tamam: çocuk yalnız "Ver"e basmayı bekliyor */
   const verBekliyor = () => aktif && ist.dugmeli && denetle(ist, sepettekiler()) === 'tamam';
   /** Tezgâhtaki ürünlerin ipucu parlaması söner */
   const parlamaSondur = () => urunler.querySelectorAll('.pz-parla, .pz-parla-hafif').forEach((e) => e.classList.remove('pz-parla', 'pz-parla-hafif'));
   /** Sepet değişti: tamamsa kalan ürünler parlamaz (fazlasını istemesin), değilse "Ver" nabız gibi atmaz */
   function verIpucuGuncelle() {
-    if (verBekliyor()) parlamaSondur();
-    else ver.classList.remove('pz-ver-hazir');
+    const tamam = verBekliyor();
+    // boş sepette "Ver" yok: ekranda yalnız o anki iş (14 Aralık)
+    // yeri ayrık durur: düğme gelince ürünler kaymasın
+    if (!TEST_MODU) ver.style.visibility = aktif && sepettekiler().length ? '' : 'hidden';
+    if (tamam || !TEST_MODU) parlamaSondur();
+    // sepet tamam olur olmaz "Ver" atar: çocuk düğmeyi aramasın (14 Aralık)
+    if (!tamam) ver.classList.remove('pz-ver-hazir');
+    else if (!TEST_MODU) ver.classList.add('pz-ver-hazir');
   }
   /** Sepet tamamken ipucu "Ver"i gösterir: düğme nabız gibi atar, "Oldu! Ver'e bas!" (paradaki "Tamam"da söz yok) */
   function verGoster(soz: boolean) {
@@ -528,6 +602,7 @@ export function pazarEkrani(app: Uygulama): Ekran {
   function merdivenKur() {
     merdiven?.dur();
     dokundu = false;
+    if (!TEST_MODU) return;   // oyunda hedefi bekleyeneGoster gösterir (3 sn)
     merdiven = ipucuMerdiveni(
       {
         bak: () => {
@@ -549,6 +624,7 @@ export function pazarEkrani(app: Uygulama): Ekran {
   let komikSira = Math.floor(Math.random() * 2);
   function yanlisUrun(e?: HTMLElement) {
     hata++;
+    bekleyen.dokunuldu();
     merdiven?.dokunuldu();
     // yanlış ürün komik bir sonuç verir: müşteri şaşırıp üzülür ya da yüzünü buruşturur ("ıyy"), ürün tezgâhta zıplar
     if (komikSira++ % 2 === 0 || !musteri) {
@@ -561,7 +637,8 @@ export function pazarEkrani(app: Uygulama): Ekran {
     if (e) setTimeout(() => !kapandi && boing(e), sure(420));
     // doğru üründeki gibi: tepki anında kamera müşteriye yaklaşır (şaşkın → üzgün yüzü okunur), sonra geri açılır.
     // Tezgâh kısa süre kadrajdan çıkar; çocuk ekrana dokununca beklemeden geri gelir (oyunKamerasi → pointerdown)
-    if (kam.acik && aktif) {
+    // oyunda kadraj yerinde kalır: yakın çekimde meyveler ekrandan çıkıyor, çocuk dokunacağı yeri kaybediyordu (14 Aralık)
+    if (TEST_MODU && kam.acik && aktif) {
       kam.odakla(() => musteriKutusu(kam, musteriKap, false), { doluluk: 0.82, enCok: 2.1, sure: 500, dikey: 0.55, tamEkran: true });
       clearTimeout(yanlisKamZaman);
       yanlisKamZaman = window.setTimeout(() => aktif && !kapandi && kam.genis(800), 1700);
@@ -578,6 +655,7 @@ export function pazarEkrani(app: Uygulama): Ekran {
 
   function koy(e: HTMLElement, id: string, dokunus = false) {
     dokundu = true;
+    bekleyen.dokunuldu();
     merdiven?.dokunuldu();
     if (!aktif) {
       geriGonder(e);
@@ -753,7 +831,8 @@ export function pazarEkrani(app: Uygulama): Ekran {
     urunler.replaceChildren(...ist.tezgah.map((id, k) => urunEl(id, k)));
     urunler.dataset.adet = String(ist.tezgah.length);
     ver.hidden = !ist.dugmeli;
-    verYazi.textContent = ist.tur === 'ode' ? A.tamam : A.ver;
+    if (!TEST_MODU) ver.style.visibility = 'hidden';
+    ver.setAttribute('aria-label', ist.tur === 'ode' ? A.tamam : A.ver);
     el.dataset.tur = ist.tur;
     if (TEST_MODU || document.body.dataset.onizleme) el.dataset.istek = JSON.stringify({ istenen: ist.istenen, lira: ist.lira, sol: ist.sol });
     sepetGuncelle();
@@ -788,16 +867,19 @@ export function pazarEkrani(app: Uygulama): Ekran {
     // resimsiz istek balonuna dokununca müşteri isteğini yeniden söyler
     m.querySelector('.pz-istek-balon')?.addEventListener('click', () => aktif && void soyle(ist.soz));
     // istek: yakın çekim müşteri ve balonunda (çocuk tezgâha dokununca hemen açılır, beklemek yok)
-    kam.odakla(() => musteriKutusu(kam, musteriKap, true), { doluluk: 0.9, enCok: 2, sure: 900, dikey: 0.4, tamEkran: true });
+    // oyunda istek söylenirken de meyveler ekranda kalır (yakın çekim tezgâhı kadrajdan çıkarıyordu, 14 Aralık)
+    if (TEST_MODU) kam.odakla(() => musteriKutusu(kam, musteriKap, true), { doluluk: 0.9, enCok: 2, sure: 900, dikey: 0.4, tamEkran: true });
+    else kam.genis(900);
     // müşteri isteğini söylerken ağzı oynar
     mu.konus(true);
     // yakın çekim en az bir an sürer (kısa cümlede kadraj hemen kaçmasın); çocuk dokunursa beklemeden açılır
-    await Promise.all([soyle(ist.soz).then(() => mu.konus(false)), bekle(sure(kam.acik ? 1800 : 0))]);
+    await Promise.all([soyle(ist.soz).then(() => mu.konus(false)), bekle(sure(kam.acik && TEST_MODU ? 1800 : 0))]);
     mu.konus(false);
     if (aktif) kam.genis(1000);
     await bitti;
     aktif = false;
     el.classList.remove('pz-aktif');
+    if (!TEST_MODU) ver.style.visibility = 'hidden';
     if (kapandi) return;
 
     // müşteri sevinir (gülen yüz), teşekkür eder, yıldız
@@ -855,8 +937,11 @@ export function pazarEkrani(app: Uygulama): Ekran {
   void (async () => {
     await bekle(sure(300));
     if (kapandi) return;
-    sarki = pazarSarkisi({ tezgah, yazi, ekran: el, mino });
-    await sarki.bitti;
+    // oyunda ilk müşteri hemen gelir: çocuk on beş saniye dokunamadığı meyvelerin sayılışını izliyordu (14 Aralık)
+    if (TEST_MODU) {
+      sarki = pazarSarkisi({ tezgah, yazi, ekran: el, mino });
+      await sarki.bitti;
+    }
     if (kapandi) return;
     // "Müşteriler geliyor!" söylenirken ilk müşteri yürümeye başlar (çocuk boş beklemez; sesi söz bitince çıkar)
     const giris = soyle(P.basla);
@@ -874,6 +959,7 @@ export function pazarEkrani(app: Uygulama): Ekran {
       aktif = false;
       bitir();
       sarki?.durdur();
+      bekleyen.dur();
       merdiven?.dur();
       clearTimeout(dusunZaman);
       minoCanli.kapat();
@@ -1020,8 +1106,21 @@ export function senlikEkrani(app: Uygulama, p?: { musteriler?: string[]; kaynak?
   // müşteriler iskeletleriyle canlı: sırayla kendi danslarını yapar, dokununca sevinip zıplar
   const karakterler: Karakter[] = [];
   const hayvanlar = ms.map((ad, i) => {
-    const k = new Karakter(ad, resim(`hayvanlar/${ad}`, '', ad));
+    const flowVar = pazarKareleriVar(ad);
+    const img = flowVar
+      ? (h('img.pz-resim', { src: pazarKaresi(ad, 'on'), alt: ad, draggable: 'false' }) as HTMLImageElement)
+      : resim(`hayvanlar/${ad}`, '', ad);
+    const k = new Karakter(ad, img, flowVar ? { iskeletsiz: true } : undefined);
     karakterler.push(k);
+    let ziplaSaat = 0;
+    const ziplaGoster = (msSure = 1100) => {
+      if (!flowVar) return;
+      clearTimeout(ziplaSaat);
+      (img as HTMLImageElement).src = pazarKaresi(ad, 'zipla');
+      ziplaSaat = window.setTimeout(() => {
+        if (img.isConnected) (img as HTMLImageElement).src = pazarKaresi(ad, 'on');
+      }, sure(msSure));
+    };
     const b = h('button.pz-senlik-hayvan', { type: 'button', style: `--i:${i}`, 'aria-label': ad, 'data-musteri': ad }, h('i.pz-senlik-golge'), k.el);
     b.addEventListener('pointerdown', () => {
       b.classList.remove('zipla');
@@ -1029,16 +1128,24 @@ export function senlikEkrani(app: Uygulama, p?: { musteriler?: string[]; kaynak?
       b.classList.add('zipla');
       void resimSesi(ad);
       if (!k.mesgul) void k.oynat('sevin', 900);
+      if (flowVar) ziplaGoster(950);
+      else hayvanCanlandir(b, ad, 2);
       const [x, y] = oran(b, sahne, 0.4);
       parilti(sahne, x, y, 6);
     });
+    (b as HTMLElement & { _zipla?: () => void })._zipla = () => ziplaGoster(1250);
     return b;
   });
   let dansSira = 0;
   const dansEt = () => {
     karakterler.forEach((k, i) => {
       if (k.mesgul) return;
-      window.setTimeout(() => !k.mesgul && void k.oynat(dansSira % 2 ? 'sevin' : 'dans', 1300), i * 160);
+      window.setTimeout(() => {
+        if (k.mesgul) return;
+        void k.oynat(dansSira % 2 ? 'sevin' : 'dans', 1300);
+        if (pazarKareleriVar(ms[i])) (hayvanlar[i] as HTMLElement & { _zipla?: () => void })._zipla?.();
+        else hayvanCanlandir(hayvanlar[i], ms[i], 2);
+      }, i * 160);
     });
     dansSira++;
   };
@@ -1050,16 +1157,16 @@ export function senlikEkrani(app: Uygulama, p?: { musteriler?: string[]; kaynak?
   const dans = setInterval(() => mino.tepki('dans'), 3000);
   mino.el.addEventListener('pointerdown', () => mino.tepki('zipla'));
   sahne.append(h('div.pz-senlik-mino', {}, mino.el), h('div.pz-senlik-hayvanlar', {}, ...hayvanlar));
-  const birDaha = h('button.dugme', { type: 'button', style: '--r:var(--yesil)' }, svg(IKON.tekrar), A.bir_daha);
+  const birDaha = h('button.dugme.pz-yuvarlak', { type: 'button', 'aria-label': A.bir_daha }, svg(CIZIM.yeniden));
   birDaha.addEventListener('click', () => app.git(kaynak));
   const obur = kaynak === 'pazar'
-    ? h('button.dugme.pz-ms-dugme', { type: 'button' }, svg(BARDAK_IKON), A.meyvesuyu)
-    : h('button.dugme', { type: 'button', style: '--r:var(--turuncu)' }, svg(IKON.oyna), A.pazar);
+    ? h('button.dugme.pz-ms-dugme.pz-genis', { type: 'button' }, resim('pazar/blender-surahi'), A.meyvesuyu)
+    : h('button.dugme.pz-genis', { type: 'button' }, resim('pazar/sepet'), A.pazar);
   obur.addEventListener('click', () => {
     efekt.secim();
     app.git(kaynak === 'pazar' ? 'meyvesuyu' : 'pazar');
   });
-  const cik = h('button.dugme', { type: 'button', style: '--r:var(--sari)' }, svg(IKON.ev), A.cikis);
+  const cik = h('button.dugme.pz-yuvarlak', { type: 'button', 'aria-label': A.cikis }, svg(CIZIM.ev));
   const cikis = app.secenekler.cikis;
   cik.addEventListener('click', () => (cikis ? cikis() : app.git('acilis')));
   // akşam oldu: fenerler yanar; konfeti yerine uçan balonlar ve havai fişek

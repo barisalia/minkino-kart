@@ -1,27 +1,26 @@
 import { test, expect, type Page } from '@playwright/test';
 
-// Mino'nun Harf Kurabiyesi (alfabe/src/kurabiye.ts): Harf Albümü'nün kumanda sırasından açılan isteğe bağlı küçük oyun,
-// 2–3 ve 4 yaş. Çizimler (Paket Harf-H13) gelene dek yalnız test kipinde görünür.
+// Mino'nun Harf Kurabiyesi (alfabe/src/kurabiye.ts): haritanın sağındaki düğmeden açılır (30 Aralık;
+// önceden albümün içindeydi), her yaşta. Benzer çift bilmeyen çocukta A ve E ile oynanır.
 test.beforeEach(async ({ page }, bilgi) => {
   if (bilgi.project.name === 'iphone') await page.setViewportSize({ width: 844, height: 390 });
 });
 const HEPSI = Array.from({ length: 29 }, (_, i) => String(i + 1).padStart(2, '0'));
 
-async function albumuAc(page: Page, yas: number) {
+async function kurabiyeAc(page: Page, yas: number, biten: string[] = HEPSI) {
   await page.addInitScript(([biten, yas]) => {
     localStorage.setItem('minkino-abonelik-v1', JSON.stringify({ premium: true, zaman: Date.now() }));
     localStorage.setItem('minkino-kartlar-v1', JSON.stringify({ yas }));
     const ek = yas >= 5 ? '' : yas === 4 ? '-yas-4' : '-yas-2-3';
     localStorage.setItem('minkino-alfabe-v1' + ek, JSON.stringify({ akisSurumu: 2, biten, bekleyen: [], son: '29', adimlar: {} }));
-  }, [HEPSI, yas] as const);
+  }, [biten, yas] as const);
   await page.goto('./alfabe/?test=1');
-  await page.locator('.at-album-ac').click();
+  await page.locator('.at-kurabiye-ac').click();
 }
 
 for (const [yas, tane] of [[3, 5], [4, 6]] as const) {
-  test(yas + ' yaş: albümden açılır; yanlış kurabiyenin farkı parlar, üç doğru kurabiye tabağı doldurur, albüme dönülür', async ({ page }) => {
-    await albumuAc(page, yas);
-    await page.locator('.ka-kurabiye').click();
+  test(yas + ' yaş: haritadan açılır; yanlış kurabiyenin farkı parlar, üç doğru kurabiye tabağı doldurur, haritaya dönülür', async ({ page }) => {
+    await kurabiyeAc(page, yas);
     const sahne = page.locator('.kb-sahne');
     await expect(sahne).toHaveAttribute('data-evre', 'sec');
     const hedef = (await sahne.getAttribute('data-hedef'))!, es = (await sahne.getAttribute('data-es'))!;
@@ -40,20 +39,24 @@ for (const [yas, tane] of [[3, 5], [4, 6]] as const) {
     await expect(sahne).toHaveAttribute('data-evre', /doldu|bitti/);
     await expect(page.locator('.kb-son')).toBeVisible({ timeout: 20_000 });
     await page.locator('.kb-geri').click();
-    await expect(page.locator('.ka-album')).toBeVisible();
-    await expect(page.locator('.ka-kurabiye')).toBeVisible();
+    await expect(page.locator('.hr-kap')).toBeVisible();
+    await expect(page.locator('.at-kurabiye-ac')).toBeFocused();
   });
 }
 
-test('5+ yaşta albümde kurabiye düğmesi yok', async ({ page }) => {
-  await albumuAc(page, 6);
-  await expect(page.locator('.ka-album')).toBeVisible();
-  await expect(page.locator('.ka-kurabiye')).toHaveCount(0);
+test('ilk gün, hiç harf bitmemişken: A ve E tepsisi, aranan kurabiye Mino’nun yanında; geri haritaya', async ({ page }) => {
+  await kurabiyeAc(page, 6, []);
+  const sahne = page.locator('.kb-sahne');
+  await expect(sahne).toHaveAttribute('data-evre', 'sec');
+  await expect(sahne).toHaveAttribute('data-hedef', 'A');
+  await expect(sahne).toHaveAttribute('data-es', 'E');
+  await expect(page.locator('.kb-ornek')).toBeVisible();
+  await page.locator('.at-geri').click();
+  await expect(page.locator('.hr-kap')).toBeVisible();
 });
 
 test('sahne ekrana sığar, kurabiyeler parmakla dokunacak boyda ve üst üste binmez', async ({ page }) => {
-  await albumuAc(page, 4);
-  await page.locator('.ka-kurabiye').click();
+  await kurabiyeAc(page, 4);
   await expect(page.locator('.kb-sahne')).toHaveAttribute('data-evre', 'sec');
   const olcu = await page.evaluate(() => {
     const s = document.querySelector('.kb-sahne')!.getBoundingClientRect();

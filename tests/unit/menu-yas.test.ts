@@ -45,6 +45,11 @@ describe('Menü ve oyunların ortak yaşı', () => {
     expect(menuYasiOku()).toBe(3);
   });
 
+  it.each([['4', 4], ['5 yaş', 5], ['2', 2]] as const)('tek yaş kaydı da okunur: %s', (kayit, yas) => {
+    depo.set('minkino-menu-yas', kayit);
+    expect(menuYasiOku()).toBe(yas);
+  });
+
   it('bozuk eski seçimi yok sayar', () => {
     depo.set('minkino-menu-yas', '99 yaş');
     expect(menuYasiOku()).toBeNull();

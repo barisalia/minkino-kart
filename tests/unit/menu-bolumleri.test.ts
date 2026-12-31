@@ -6,12 +6,12 @@ import { DENEY_KARTI } from '../../deney/src/bayrak';
 const ids = (l: OyunKarti[]) => l.map((k) => k.id);
 const hepsi = menuOyunlari(false);
 /** İngilizce ve Deney menüye girmiş gibi (bayrakları açılınca) */
-const DENEY: OyunKarti = { id: 'deney', ad: 'Deney', adres: './deney/', renk: '#fff', katmanlar: [] };
+const DENEY: OyunKarti = { id: 'deney', ad: 'Deney', adres: './deney/', renk: '#fff' };
 const genis = [...hepsi, ...(hepsi.some((k) => k.id === 'ingilizce') ? [] : [INGILIZCE_KARTI]), DENEY];
 
 describe('Dersler bölümü bayrağı', () => {
-  it('bayrak bugün kapalı (Barış onaylayınca açılır)', () => {
-    expect(DERSLER_MENUDE).toBe(false);
+  it('bayrak açık (21 Aralık 2026, Barış)', () => {
+    expect(DERSLER_MENUDE).toBe(true);
   });
   it('gerçek uygulamada yalnız bayrak açık ve simge varken görünür; simge yoksa eski dört bölüm', () => {
     expect(dersBolumuAcik({ bayrak: false, simgeVar: true, testModu: false, istek: null })).toBe(false);
@@ -31,8 +31,8 @@ describe('bölüm sırası', () => {
   it('kapalı: bugünkü dört bölüm', () => {
     expect(bolumSirasi(false)).toEqual(['etkinlik', 'kitap', 'oyun', 'film']);
   });
-  it('açık: Dersler ilk sırada, beş bölüm', () => {
-    expect(bolumSirasi(true)).toEqual(['ders', 'etkinlik', 'kitap', 'oyun', 'film']);
+  it('açık: Dersler ilk sırada, altı bölüm', () => {
+    expect(bolumSirasi(true)).toEqual(['ders', 'etkinlik', 'etkitap', 'oyun', 'kitap', 'film']);
   });
 });
 
@@ -48,15 +48,15 @@ describe('bayrak kapalı: kartlar bugünkü gibi', () => {
 describe('bayrak açık: Dersler / Etkinlikler / Oyunlar', () => {
   it('Dersler: Türkçe, Matematik (İngilizce ve Deney yalnız menüdeyse), bu sırayla', () => {
     // İngilizce 22 Kasım'dan beri menüde (INGILIZCE_MENUDE); Deney yalnız bayrağı açılınca
-    expect(ids(bolumKartlari('ders', hepsi, true))).toEqual(['alfabe', 'matematik', 'ingilizce']);
-    expect(ids(bolumKartlari('ders', genis, true))).toEqual(['alfabe', 'matematik', 'ingilizce', 'deney']);
+    expect(ids(bolumKartlari('ders', hepsi, true))).toEqual(['alfabe', 'matematik', 'ingilizce', 'muzik-odasi', 'resim']);
+    expect(ids(bolumKartlari('ders', genis, true))).toEqual(['alfabe', 'matematik', 'ingilizce', 'deney', 'muzik-odasi', 'resim']);
   });
   it('Etkinlikler: Okula Hazırlanalım, Çiz Canlansın, Bil Bakalım, Sesli Maceralar', () => {
     expect(ids(bolumKartlari('etkinlik', genis, true)).sort()).toEqual(['canlan', 'hazirlik', 'kartlar', 'macera']);
   });
   it('Oyunlar: derslerin ve etkinliklerin hiçbiri yok, öbür oyunlar eksiksiz', () => {
     const oyun = ids(bolumKartlari('oyun', genis, true));
-    for (const id of ['alfabe', 'matematik', 'ingilizce', 'deney', 'hazirlik', 'canlan', 'kartlar', 'macera', 'kitap', 'film']) expect(oyun).not.toContain(id);
+    for (const id of ['alfabe', 'matematik', 'ingilizce', 'deney', 'muzik-odasi', 'resim', 'hazirlik', 'canlan', 'kartlar', 'macera', 'kitap', 'film']) expect(oyun).not.toContain(id);
     expect(oyun).toEqual(ids(bolumKartlari('oyun', hepsi, false)));
   });
   it('her oyun kartı tam bir bölümde', () => {
@@ -97,25 +97,27 @@ describe('Deneyler kartı (deney/src/bayrak.ts)', () => {
   });
   it('Dersler açıkken Dersler’in sonunda; kapalıyken Etkinlikler’de, Oyunlar’da hiç değil', () => {
     const l = deneyliKartlar(hepsi, true);
-    expect(ids(bolumKartlari('ders', l, true)).at(-1)).toBe('deney');
+    expect(ids(bolumKartlari('ders', l, true))).toContain('deney');
     expect(ids(bolumKartlari('etkinlik', l, false))).toContain('deney');
     expect(ids(bolumKartlari('oyun', l, false))).not.toContain('deney');
     expect(ids(bolumKartlari('oyun', l, true))).not.toContain('deney');
   });
-  it('tamamen premium (Barış 23 Kasım: "kilitli bir şekilde açın"): kart ve bütün bölümler abonelikle', async () => {
+  it('Deneyler kartı ve dört açılış deneyi ücretsiz, diğer deneyler abonelikle', async () => {
     const { ERISIM, erisimTuru, kilitliMi } = await import('../../src/engine/erisim');
-    for (const id of ['deney', 'deney/parkur', 'deney/bolum-1', 'deney/yeni']) expect(erisimTuru(id), id).toBe('abonelik');
-    expect(Object.entries(ERISIM).filter(([k, v]) => (k === 'deney' || k.startsWith('deney/')) && v === 'ucretsiz')).toEqual([]);
-    expect(kilitliMi('deney', { etkin: true, premium: false })).toBe(true);
+    for (const id of ['deney/parkur', 'deney/bolum-1', 'deney/kopru', 'deney/yeni']) expect(erisimTuru(id), id).toBe('abonelik');
+    const ucretsiz=Object.keys(ERISIM).filter(k=>(k==='deney'||k.startsWith('deney/'))&&erisimTuru(k)==='ucretsiz');
+    expect(ucretsiz.sort()).toEqual(['deney','deney/buz-kapak','deney/prizma','deney/roket','deney/sut']);
+    expect(kilitliMi('deney', { etkin: true, premium: false })).toBe(false);
     expect(kilitliMi('deney', { etkin: true, premium: true })).toBe(false);
     expect(kilitliMi('deney', { etkin: false, premium: false })).toBe(false);
   });
-  it('giriş tek kapıdan: kilitliyse kilit anı, değilse parkur; parkur kilitten sonra yüklenir', async () => {
+  it('maceralara giriş açık, istasyonlar abonelik kontrolünün ardından yüklenir', async () => {
     const { readFileSync } = await import('node:fs');
     const giris = readFileSync('deney/src/giris.ts', 'utf8');
-    expect(giris).toContain("if (kilitli('deney')) kilitliGiris(); else ac();");
+    expect(giris).toContain("if (kilitli('deney/lab')) { kilitliGiris(); return; }");
     expect(giris).toContain('kilitliIcerik(katman)');
-    expect(giris.slice(giris.indexOf("if (kilitli('deney'))"))).not.toContain('import(');
+    expect(giris.indexOf("import('./maceralar/main')")).toBeLessThan(giris.indexOf("if (kilitli('deney/lab'))"));
+    expect(giris.indexOf("import('./parkur/main')")).toBeGreaterThan(giris.indexOf("if (kilitli('deney/lab'))"));
     expect(readFileSync('deney/index.html', 'utf8')).toContain('src="./src/giris.ts"');
   });
 });

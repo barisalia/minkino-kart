@@ -23,7 +23,7 @@ jobs:
     env:
       # Play Console her yüklemede daha büyük sürüm kodu ister: bu iş akışının çalışma numarası
       SURUM_KODU: ${{ github.run_number }}
-      SURUM_ADI: 1.0.${{ github.run_number }}
+      SURUM_ADI: 1.2.${{ github.run_number }}
     steps:
       - uses: actions/checkout@v4
 
@@ -81,7 +81,7 @@ jobs:
           # sesler temel paketten install-time ses paketine (android/sesler): Play'in 200 MB temel paket sınırı
           rm -rf sesler/src/main/assets && mkdir -p sesler/src/main/assets/public
           # görseller/sesler (assets) ve Kino'yla Sen Seç de aynı pakete: aynı yoldan okunur, temel paket küçük kalır
-          for k in ses assets kino-ile-sen-sec; do mv "app/src/main/assets/public/$k" "sesler/src/main/assets/public/$k"; done
+          for k in ses assets varlik kino-ile-sen-sec; do if [ -e "app/src/main/assets/public/$k" ]; then mv "app/src/main/assets/public/$k" "sesler/src/main/assets/public/$k"; fi; done
           du -sh app/src/main/assets/public sesler/src/main/assets/public
           ./gradlew --no-daemon bundleRelease -PsurumKodu=$SURUM_KODU -PsurumAdi=$SURUM_ADI
           rm -f "$MINKINO_KEYSTORE_DOSYA"

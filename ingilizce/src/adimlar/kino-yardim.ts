@@ -28,12 +28,13 @@ export function kinoYardimKur(b: AdimBaglami, o: Extract<AdaOyunu, { ad: 'yardim
       return {
         hedef, kelime: t.dert, soru: [`en/g-oh-no-${t.dert}`],
         kartlar: t.secenekler.map((s) => kelimeKarti(s)),
-        hazirla: async () => { goster(t.dert); yazi.textContent = `Kino is ${t.dert}.`; return y.dur(250); },
+        hazirla: async () => { goster(t.dert); yazi.textContent = `Oh no! Kino is ${t.dert}!`; return y.dur(250); },
       };
     },
     yanlis: (id) => [`en/w-${id}`, 'en/g-not-that'],
     dogru: async (_i, d) => {
       await ucur(d, kino, { kucul: 0.45 });
+      yazi.textContent = 'Here you are, Kino!';
       if (!(await y.soyle('en/g-here-you-are'))) return false;
       goster('happy');
       yazi.textContent = 'Kino is happy.';

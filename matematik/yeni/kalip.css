@@ -1,0 +1,26 @@
+/* Yeni Matematik kalıbı: Mısır Makinesi'nin ortak düzeni (düğme, parlama, yardım eli, son). */
+*{box-sizing:border-box;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+html{overflow:hidden}
+body{margin:0;overflow:hidden;height:100dvh}
+#sahne{width:1600px;height:960px;position:absolute;left:50%;top:50%;transform-origin:0 0;transform:scale(var(--s,.3)) translate(-50%,-50%)}
+img,button,section,#sahne div,#geri{display:block;position:absolute}
+img{pointer-events:none;object-fit:contain}
+button,#geri{background:none;border:none;padding:0;cursor:pointer}
+button:disabled{cursor:default}
+[hidden]{display:none!important}
+#geri,#dinle{z-index:20;left:max(15px,env(safe-area-inset-left));top:13px;width:clamp(56px,10.5vh,76px);aspect-ratio:1}
+#dinle{left:auto;right:max(15px,env(safe-area-inset-right))}
+button img,:where(#geri) img{inset:0;width:100%;height:100%;transition:scale .14s}
+#el{width:111px;pointer-events:none;z-index:10;animation:anlat 3.4s infinite}
+@keyframes anlat{0%,85%,100%{opacity:0}15%,64%{opacity:1}0%,23%{translate:0 0}64%,100%{translate:var(--hedef)}}
+#anlat{position:fixed;clip-path:inset(100%);width:1px;height:1px}
+button:enabled img,:where(#geri) img{filter:drop-shadow(2px 0 white) drop-shadow(-2px 0 white) drop-shadow(0 2px white) drop-shadow(0 -2px white) drop-shadow(0 0 4px #ff448a)}
+button:enabled .vurgu,:where(#geri) .vurgu{filter:url(#hat);opacity:.45}
+button.sira:enabled .vurgu,:where(#geri).sira .vurgu{animation:isaret .92s ease-in-out}
+@keyframes isaret{0%,100%{opacity:.45}35%,60%{opacity:1}}
+button:enabled:is(:hover,:active,:focus-visible) img,:where(#geri):is(:hover,:active,:focus-visible) img{scale:1.045}
+button:enabled:is(:hover,:active,:focus-visible) .vurgu,:where(#geri):is(:hover,:active,:focus-visible) .vurgu{animation:none;opacity:1}
+button:disabled .vurgu{display:none}
+button img.sade{filter:none!important}
+#son{position:absolute;inset:auto 0 1.6dvh;z-index:20;display:flex;justify-content:center}
+#son button{position:relative;width:clamp(64px,15dvh,130px);aspect-ratio:1}

@@ -1,0 +1,78 @@
+/* Dik ekran: bahçe ekmeği ile gözleme. Oyun kutusu tezgâhın kendisidir (ekranın alt %60'ı); duvar kutunun üstünde kalır.
+ * Ölçüler (cqh) bu yüzden tezgâhın boyuna göredir: tahta, tava ve malzemeler ekranın enini doldurur. */
+@media(orientation:portrait){
+#sef:has(>.be-oyun)>:not(.be-oyun){visibility:hidden}
+body:has(.be-oyun)>.uzun-fon.uf-on:not(.salon-kamera){z-index:-1}
+#sef>.be-oyun{--duvar:40dvh;--kenar:max(12px,env(safe-area-inset-left));margin:0;inset:var(--duvar) 0 0;width:100%;height:auto;aspect-ratio:auto;overflow:visible;background:#8ff8e2}
+/* masa-dik.webp 1080x2340, duvar çizgisi yukarıdan %40: çizgi her ekranda kutunun üst kenarına oturur */
+.be-oyun>.be-fon{--fw:max(100vw,46.1539dvh);content:url('../../../assets/sef/bahce-ekmegi/masa-dik.webp');inset:auto;left:50%;top:calc(var(--fw) * -.86667);width:var(--fw);height:calc(var(--fw) * 2.16667);max-width:none;translate:-50% 0}
+#sef .be-ust{inset:calc(max(6px,env(safe-area-inset-top)) - var(--duvar)) var(--kenar) auto}
+.be-ust>.be-rozet{width:58px}
+/* sipariş kartı duvardaki rafın önüne asılır */
+#sef :is(.be-fis,.gz-fis){top:-26.2cqh;scale:1.3;transform-origin:50% 0}
+
+.be-kase,.be-kase.be-ortada{left:50%;top:36cqh}
+.be-kase.be-ortada{top:46cqh}
+.be-surahi{left:74%;top:82cqh}
+.be-dok-hedef{left:calc(50% + 11.5cqh);top:32.4cqh}
+.be-akan{left:calc(50% - 4.73cqh);top:20.3cqh}
+.be-damla{left:50%;top:35cqh}
+.be-tahta,.be-tahta.be-sol{left:50%;top:34cqh;width:64cqh}
+[data-adim=ac]>.be-tahta{top:48cqh}
+.be-kalip{width:17.4cqh;top:83%!important}
+.be-kalip[data-sekil=cicek]{left:14%!important}
+.be-kalip[data-sekil=kalp]{left:38%!important}
+.be-kalip[data-sekil=ayi]{left:62%!important}
+.be-kalip[data-sekil=yildiz]{left:86%!important}
+.be-raf-tat{inset:68cqh 11cqw 1.5cqh;display:flex;flex-wrap:wrap;gap:1.4cqh 6cqh;justify-content:center;align-content:center}
+.be-raf-tat .be-tat{width:13.8cqh}
+.be-tat{min-width:0;min-height:0}
+
+/* Fırın kendi 16:9 çizimiyle, kenarları taşacak kadar büyük durur */
+#sef>.be-oyun[data-fon=firin-govde]{--duvar:31dvh;inset:var(--duvar) auto auto -20vw;width:140vw;height:78.75vw}
+.be-oyun[data-fon=firin-govde]>.be-fon{content:normal;inset:0;translate:none;top:0;left:0;width:100%;height:100%}
+#sef>.be-oyun[data-fon=firin-govde]>.be-ust{left:calc(20vw + var(--kenar));right:calc(20vw + var(--kenar))}
+.be-firina{left:50%;top:128%;width:74cqh}
+.be-eldiven{left:62%;top:126%;width:40cqh}
+
+/* Sofra: duvar çizgisi yine kutunun üstünde; fon oranını korur, tente uzamaz. Altı aynı masa rengiyle sürer. */
+#sef>.be-oyun[data-masa]{background:#fdc183}
+/* sofra-dik.webp 1080x2340, masa çizgisi y=1080 */
+.be-oyun[data-masa]>.be-fon{content:url('../../../assets/sef/gozleme/sofra-dik.webp');top:calc(var(--fw) * -1)}
+#sef>.be-oyun[data-fon=bahce]{background:#fdc584}
+.be-oyun[data-fon=bahce]>.be-fon{--fh:calc(var(--duvar) / .567);content:normal;top:calc(var(--duvar) * -1);height:var(--fh);left:calc(50% - 1.5vw);width:calc(var(--fh) * 1.77778)}
+.gz-kino{left:50%;top:-52cqh;height:56cqh}
+.gz-pati{left:calc(50% + 19.3cqh);top:-16.4cqh}
+.gz-servis-yeri,.gz-sun,.gz-son{left:50%;top:30cqh;width:40cqh}
+.gz-sun{top:77.5cqh}
+.gz-ver{left:calc(50% + 9.6cqh);top:25.6cqh}
+.gz-ver img{width:14cqh}
+.be-mino{left:50%;top:-24.9cqh;width:41.7cqh;height:55cqh}
+.be-servis-yeri,.be-sun{left:50%;top:28cqh;width:44cqh}
+.be-sun{top:66cqh}
+.be-alan[data-paylas=evet] .be-mino{left:26%;top:-22.4cqh;width:37.9cqh;height:50cqh}
+.be-alan[data-paylas=evet] .be-lokum{left:73%;top:-18.5cqh;width:38.7cqh;height:42cqh}
+.be-alan[data-paylas=evet] .be-servis-yeri{left:50%;top:31cqh;width:46cqh}
+.be-pay{top:78cqh;width:20cqh}
+.be-yine{width:24cqh;right:var(--kenar);bottom:4%}
+
+.gz-alan>.be-tahta{top:38cqh;width:72cqh}
+.gz-alan:is([data-adim=ac],[data-adim=katla],[data-adim=kapat])>.be-tahta{top:48cqh}
+.gz-alan[data-adim=ac]>.be-tahta{width:64cqh}
+.gz-alan[data-adim=susle]>.gz-yuzey{inset:2cqh 0 auto;width:72cqh;height:72cqh}
+.gz-raf{inset:76cqh 0 2cqh;width:auto;translate:none;grid-template-columns:repeat(auto-fit,17cqh);justify-content:center;align-content:center;gap:1.8cqh}
+.gz-ocak{left:50%;top:35cqh;width:64cqh}
+/* kulp sağ üst köşeye bakar: tavanın altı hamura, tabağa ve spatulaya kalır */
+.gz-tava{transform-origin:32cqh 50%;rotate:-25deg}
+.gz-hedef,.gz-yemek{width:46cqh}
+.gz-hedef{left:50%;top:35.8cqh}
+.gz-ham{left:50%;top:84cqh}
+.gz-buhar{margin-left:16cqw;bottom:62%}
+.gz-destek{left:calc(50% + 10.4cqh);top:31cqh}
+.gz-spatula{left:73%;top:84cqh;width:36cqh}
+.gz-bos-tabak{left:25%;top:85cqh;width:28cqh}
+}
+/* Tablet dik: fırın yukarı çıkar, tepsi ekranda kalır */
+@media(orientation:portrait) and (min-aspect-ratio:3/5){
+#sef>.be-oyun[data-fon=firin-govde]{--duvar:11dvh}
+}

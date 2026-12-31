@@ -1,0 +1,17 @@
+/* Şef'in ortak işaretleri: kesilecek çizgi, basılacak halka (assets/sef/isaret). Sıradaki olan pembe-beyaz parlar.
+ * Çizgi çizimi 1200x60'tır, oranı hiç bozulmaz. Kısa yerde --u ve --bas çizimin iki boşluk arasındaki bölümünü gösterir (8 çizgi 808, 6 çizgi 604, 4 çizgi 400). */
+:where(.sef-cizgi){--boy:100cqw;position:absolute;display:block;container-type:size;pointer-events:none;height:2px}
+#sef .sef-cizgi::before{content:"";position:absolute;left:50%;top:50%;translate:-50% -50%;width:var(--boy);aspect-ratio:var(--u,1200)/60;background:url('../../assets/sef/isaret/kat-cizgisi.webp') calc(var(--boy)*var(--bas,0)/var(--u,1200)*-1) 50%/calc(var(--boy)*1200/var(--u,1200)) auto no-repeat}
+:where(.sef-dik){--boy:100cqh;width:2px}
+#sef .sef-dik::before{rotate:90deg}
+#sef .sef-halka{border:0;background:url('../../assets/sef/isaret/bas.webp') center/contain no-repeat}
+#sef .sef-halka:not(.sef-sirada){opacity:.6}
+#sef .sef-cizgi.sef-sirada{filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 3px #ff5fa2) drop-shadow(0 0 5px #ff5fa2)}
+#sef .sef-halka.sef-sirada{filter:drop-shadow(0 0 1cqh #ff5fa2)}
+#sef .sef-halka.sef-sirada{animation:sef-sirada 1.1s ease-in-out infinite}
+/* Blenderin dokunma kutusu sabit. Yalnız hazır halka resmi nabız gibi büyür. */
+#sef .blender-noktasi.sef-sirada{animation:none;background:none}
+#sef .blender-noktasi.sef-sirada::before{content:"";position:absolute;inset:0;background:url('../../assets/sef/isaret/bas.webp') center/contain no-repeat;pointer-events:none}
+@media(prefers-reduced-motion:no-preference){#sef .blender-noktasi.sef-sirada::before{animation:sef-sirada 1.1s ease-in-out infinite}}
+@keyframes sef-sirada{50%{scale:1.1}}
+@media(prefers-reduced-motion:reduce){#sef .sef-sirada{animation:none!important}}

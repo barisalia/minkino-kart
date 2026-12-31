@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
-import { kopruAdaylari, kopruOturumu, OTURUM_SOZCUK, yanlisHece } from '../../alfabe/src/hece-koprusu-secim';
+import { existsSync, readFileSync } from 'node:fs';
+import { bozukDizilisler, KOPRU_DISI, kopruAdaylari, kopruOturumu, OTURUM_SOZCUK, secenekler, tersSesi } from '../../alfabe/src/hece-koprusu-secim';
 import type { HavuzSozcugu } from '../../alfabe/src/sozcuk-havuzu';
 
 // "Lokum'un Hece Köprüsü"nün sözcük seçimi (alfabe/src/hece-koprusu-secim.ts).
@@ -8,7 +8,7 @@ const s = (id: string, heceler: string[], pano = true): HavuzSozcugu =>
   ({ id, ad: id, harf: id[0], gorsel: '', ses: '', heceler, heceSesleri: [], pano, ders: true });
 const havuz = [
   s('ana', ['a', 'na']), s('nane', ['na', 'ne']), s('tane', ['ta', 'ne']), s('anten', ['an', 'ten']),
-  s('etek', ['e', 'tek']), s('tencere', ['ten', 'ce', 're']), s('elma', ['el', 'ma']), s('kuş', ['kuş'], false),
+  s('etek', ['e', 'tek']), s('domates', ['do', 'ma', 'tes']), s('elma', ['el', 'ma']), s('kuş', ['kuş'], false),
   s('televizyon', ['te', 'le', 'viz', 'yon']),
 ];
 const harfler = (...h: string[]) => new Set(h);
@@ -22,7 +22,7 @@ describe('köprü sözcük seçimi', () => {
   });
   it('5+ iki ve üç heceli alır; tek ve dört heceli girmez', () => {
     const ad = kopruAdaylari(havuz, harfler(...'abcçdefgğhıijklmnoöprsştuüvyz'), '5+').map(x => x.id);
-    expect(ad).toContain('tencere');
+    expect(ad).toContain('domates');
     expect(ad).toContain('elma');
     expect(ad).not.toContain('kuş');
     expect(ad).not.toContain('televizyon');
@@ -35,7 +35,13 @@ describe('köprü sözcük seçimi', () => {
   it('panoya girmeyen (tek heceli) sözcük köprüye de girmez', () => {
     expect(kopruAdaylari([s('kuşu', ['ku', 'şu'], false)], harfler('k', 'u', 'ş'), '4')).toEqual([]);
   });
-  it('oturumda 3 sözcük, hiçbiri iki kez yok; hiç görülmeyenler önce', () => {
+  it('bozuk sırası ayıp, kaba ya da başka anlamlı olan sözcük gelmez; 4 yaşta tanıdık olmayan da gelmez', () => {
+    const hepsi = harfler(...'abcçdefgğhıijklmnoöprsştuüvyz');
+    const ek = [s('kedi', ['ke', 'di']), s('etek2', ['e', 'tek']), s('nota', ['no', 'ta'])];
+    expect(kopruAdaylari(ek, hepsi, '4')).toEqual([]);
+    expect(kopruAdaylari(ek, hepsi, '5+').map(x => x.id)).toEqual(['nota']);
+  });
+  it('oturumda 3 sözcük, hiçbiri iki kez yok; önce uzunlar, sonra hiç görülmeyenler', () => {
     const ad = kopruAdaylari(havuz, ANET, '5+');
     const gorulen = { ana: 4, nane: 2 };
     for (let tur = 0; tur < 20; tur++) {
@@ -45,14 +51,31 @@ describe('köprü sözcük seçimi', () => {
       expect(o.map(x => x.id).slice(0, 2).sort()).toEqual(['anten', 'tane']);
       expect(o[2].id).toBe('nane');
     }
+    expect(kopruOturumu(kopruAdaylari(havuz, harfler(...'abcçdefgğhıijklmnoöprsştuüvyz'), '5+'), {})[0].id).toBe('domates');
   });
-  it('yanlış taş oturumun başka sözcüğünden ve bu sözcükte olmayan bir hece', () => {
-    const o = [havuz[0], havuz[2], havuz[3]];
-    for (let i = 0; i < 20; i++) {
-      const y = yanlisHece(o[0], o);
-      expect(['ta', 'ne', 'an', 'ten']).toContain(y);
+  it('seçim: çocuğun önüne iki resim gelir; tek sözcük kalınca seçim yok', () => {
+    const [ana, nane, , , , domates] = havuz;
+    expect(secenekler([ana, nane, domates]).map(x => x.id)).toEqual(['ana', 'domates']);
+    expect(secenekler([ana, nane]).map(x => x.id)).toEqual(['ana', 'nane']);
+    expect(secenekler([ana])).toEqual([ana]);
+    expect(secenekler([])).toEqual([]);
+  });
+  it('bozuk dizilişler: doğrusu yok, aynısı iki kez yok', () => {
+    expect(bozukDizilisler(['ce', 'viz'])).toEqual([['viz', 'ce']]);
+    expect(bozukDizilisler(['do', 'ma', 'tes'])).toHaveLength(5);
+    expect(bozukDizilisler(['civ', 'civ'])).toEqual([]);
+  });
+  it('köprüye giren her bozuk sözün Ceren kaydı ve metni var; dışarıda bırakılanın kaydı yok', () => {
+    const metin = JSON.parse(readFileSync('alfabe/ses-metinleri.json', 'utf8')) as Record<string, string>;
+    const kayitlar = Object.keys(metin).filter(k => k.startsWith('kopru-ters-'));
+    expect(kayitlar.length).toBeGreaterThan(90);
+    for (const k of kayitlar) expect(existsSync('assets/alfabe/ses/' + k + '.mp3'), k).toBe(true);
+    const liste = JSON.parse(readFileSync('ekip/alfabe/sozcuk-havuzu.json', 'utf8')).sozcukler as { sozcuk: string; heceler: { hece: string }[] }[];
+    for (const w of liste) {
+      const h = w.heceler.map(x => x.hece);
+      if (h.length < 2 || h.length > 3) continue;
+      for (const d of bozukDizilisler(h)) expect(kayitlar.includes(tersSesi(d)), d.join('')).toBe(!KOPRU_DISI.has(w.sozcuk));
     }
-    expect(yanlisHece(o[0], [o[0]])).toBeUndefined();
   });
   it('havuzdaki her hece Türk alfabesinin harflerinden: hiçbir sözcük ulaşılamaz kalmaz', () => {
     const liste = JSON.parse(readFileSync('ekip/alfabe/sozcuk-havuzu.json', 'utf8')).sozcukler as { heceler: { hece: string }[] }[];

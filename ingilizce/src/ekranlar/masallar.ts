@@ -9,11 +9,10 @@
  */
 import { h, TEST_MODU } from '../../../src/ui/dom';
 import { adaninMasal2si } from '../adimlar/masal2-hazir';
-import { IKON } from '../../../src/ui/ikonlar';
 import { UNITELER, dersKimligi, type Unite } from '../icerik';
 import { ilerisi } from '../icerik2';
 import { oku, type Kayit } from '../ilerleme';
-import { cizim, dugme, kisi, salla, simgeDugme } from '../kit';
+import { SUS, cizim, dugme, kisi, salla, simgeDugme } from '../kit';
 import { konus, sesAcikMi, tik } from '../ses';
 import { TASLAK, resim, sahneResmi, uniteHazir } from '../varlik';
 import type { Gezinme } from './ders';
@@ -67,18 +66,20 @@ export function masallarEkrani(kok: HTMLElement, git: Gezinme): () => void {
     kitap.style.setProperty('--n', String(i));
     kitap.dataset.raf = String(Math.floor(i / (adalar.length > 12 ? 8 : 4)));
     kitap.dataset.unite = u.id;
-    if (!acik) { kitap.classList.add('ing-kilitli'); kitap.append(h('span.ing-kitap-kilit', { 'aria-hidden': 'true', html: IKON.kilit ?? '' })); }
+    if (!acik) { kitap.classList.add('ing-kilitli'); kitap.append(h('span.ing-kitap-kilit', { 'aria-hidden': 'true', html: SUS.kilit })); }
     raf.append(kitap);
   });
 
   const ceren = kisi('ceren', 'ing-masal-ceren');
   kok.append(ust, h('section.ing-masallar', {}, raf, ceren));
   // ilk gelişte Ceren kitaplığı tanıtır (ses açıldıysa)
-  const ilk = !localStorage.getItem('minkino-ingilizce-masal');
-  if (ilk && sesAcikMi()) {
-    window.setTimeout(() => { void konus('tr/c-masal-giris'); }, 350);
+  let ilk = true;
+  try { ilk = !localStorage.getItem('minkino-ingilizce-masal'); } catch { /* özel pencere */ }
+  const giris = ilk && sesAcikMi() ? window.setTimeout(() => {
+    if (document.hidden || !sesAcikMi()) return;
+    void konus('tr/c-masal-giris');
     try { localStorage.setItem('minkino-ingilizce-masal', '1'); } catch { /* özel pencere */ }
-  }
+  }, 350) : undefined;
 
-  return () => {};
+  return () => clearTimeout(giris);
 }

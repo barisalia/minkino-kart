@@ -23,6 +23,28 @@ export function sahnedenAyrilinca(el:HTMLElement,bitir:()=>void){
   return ()=>izleyici.disconnect();
 }
 
+/** Nesne yeni yerine, az önce göründüğü yerden (ve istenirse o boydan) süzülerek gelir; ışınlanmaz. */
+export function yerindenGel(el:HTMLElement,eski:DOMRect,ms=220,boy=false):Promise<void>{
+  const yeni=el.getBoundingClientRect(),ust=el.parentElement;
+  if(TEST_MODU||sakin.matches||!eski.width||!yeni.width)return Promise.resolve();
+  const orta=(r:DOMRect)=>({x:r.x+r.width/2,y:r.y+r.height/2}),a=orta(eski),b=orta(yeni);
+  const oran=boy?`${eski.width/yeni.width} ${eski.height/yeni.height}`:'';
+  if(Math.hypot(a.x-b.x,a.y-b.y)<5&&(!boy||Math.abs(eski.width/yeni.width-1)<.02))return Promise.resolve();
+  const kat=ust?.offsetWidth?ust.getBoundingClientRect().width/ust.offsetWidth||1:1;
+  const oyna=(x:number,y:number)=>{
+    const ayar:KeyframeAnimationOptions={duration:ms,easing:'cubic-bezier(.23,.7,.3,1)'};
+    const buyu=boy?el.animate([{scale:oran},{scale:getComputedStyle(el).scale==='none'?'1':getComputedStyle(el).scale}],ayar):undefined;
+    return {buyu,kay:el.animate([{translate:`${x}px ${y}px`},{translate:'0px 0px'}],{...ayar,composite:'add'})};
+  };
+  let h=oyna((a.x-b.x)/kat,(a.y-b.y)/kat);
+  if(boy){
+    // Nesnenin kendi dönüşümü büyütmenin merkezini kaydırabilir; ilk kareyi ölçüp payı geri ver.
+    const ilk=orta(el.getBoundingClientRect());h.kay.cancel();h.buyu?.cancel();
+    h=oyna((a.x-b.x+a.x-ilk.x)/kat,(a.y-b.y+a.y-ilk.y)/kat);
+  }
+  return h.kay.finished.then(()=>{},()=>{});
+}
+
 interface Jest {
   basla?: (yer: Nokta) => void;
   tasi?: (yer: Nokta, ilk: Nokta) => void;
@@ -45,6 +67,8 @@ document.addEventListener('click', e => {
 }, true);
 /** Tek parmak bütün hareketi sahiplenir. Dokunma, fare, klavye ve okuyucunun ürettiği click aynı sonuca gider. */
 export function jest(el: HTMLButtonElement, j: Jest) {
+  // Ortak canlı düğme (geri, ses, ileri) sürüklenmez: çökmeyi, beklemeyi ve çift basışı src/ui/canli-dugme.ts tıklamada yönetir
+  if (!j.tasi && !j.basla && el.querySelector(':scope > .tam-dugme')) { el.addEventListener('click', () => j.klavye()); return; }
   let id: number | null = null;
   let ilk: Nokta = { x: 0, y: 0 };
   let uzunluk = 0;
@@ -70,12 +94,17 @@ export function jest(el: HTMLButtonElement, j: Jest) {
     id = null;
     sonrakiKlik = performance.now();
     tuketilen = sonrakiKlik;
+    // Bırakılan nesne yerine ışınlanmasın: elden çıktığı noktadan süzülür.
+    const eldeki=el.getBoundingClientRect();
     j.birak(yer, ilk, tik);
+    if(el.isConnected)void yerindenGel(el,eldeki);
   });
   const iptal = (e: PointerEvent) => {
     if (e.pointerId !== id) return;
     id = null;
+    const eldeki=el.getBoundingClientRect();
     j.iptal?.();
+    if(el.isConnected)void yerindenGel(el,eldeki);
   };
   el.addEventListener('pointercancel', iptal);
   el.addEventListener('lostpointercapture', iptal);
@@ -142,4 +171,10 @@ export function malzemeTasi(
     iptal: temizle,
     klavye: () => void tamamla(kabulEdilir, merkez(el)),
   });
+}
+
+/** Yanlış ya da erken dokunuşun ortak karşılığı: dokunulan eşya sallanır, varsa müşterinin isteği kabarır. */
+export function salla(el:Element,istek?:Element|null){
+  void hareket(el,[{rotate:'0deg'},{rotate:'-6deg'},{rotate:'6deg'},{rotate:'0deg'}],340);
+  if(istek)void hareket(istek,[{scale:'1'},{scale:'1.16'},{scale:'1'}],520);
 }

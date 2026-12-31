@@ -1,0 +1,8 @@
+.kz-ip{position:absolute;pointer-events:none}
+.kz-panel{position:absolute;overflow:hidden;pointer-events:none}
+.kz-panel>img{position:absolute;left:0;top:0}
+.kz-yumak{position:absolute;width:0;height:0}
+.kz-yumak>img{position:absolute}
+/* İki yanlıştan sonra doğru yol: ip beyaz ve pembe çizgiyle iki kez parlar. */
+@keyframes kz-parla{0%,50%,100%{filter:none}25%,75%{filter:drop-shadow(0 0 calc(var(--nokta)*2) #fff) drop-shadow(0 0 calc(var(--nokta)*3) #ff4fa0)}}
+.kz-ip.parla{animation:kz-parla 1.5s ease-in-out}

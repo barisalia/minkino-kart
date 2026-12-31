@@ -7,7 +7,10 @@
     "12iZbH1fuWoWnJWOJZ1W": "nrhLTaumJtcXKmqM5fmE",
     "k4FgffsVVBqLkYX9lS2v": "Cx3xb73UzNj63MyVAu7e",
     "ZyHU3tm4hc4VPnxh6jni": "UUKKpPjIrL8Bn9F7WLsP",
-    "srpMpX0gd4MeawzKMJwC": "4vu2KMXTo16szlobxqGx"
+    "srpMpX0gd4MeawzKMJwC": "4vu2KMXTo16szlobxqGx",
+    "WqGM7U04GnQsqgVyumSY": "oK6Zd8RoIdBGaD5dc05z",
+    "BPGao31oIDrNIkpHSZGL": "5v2BjEg6JrPqsWnTNUBA",
+    "ft8ETnGK5wfQHpkjnVP2": "1UMNoJu3rd6jaXBOBFfN"
   },
   "adlar": {
     "IXH6rJkyynxn3lD5O7yQ": "Nehir abla → Ceren Öğretmen (kayıtlardan)",
@@ -16,11 +19,14 @@
     "12iZbH1fuWoWnJWOJZ1W": "Mino (Seri 2) → Mino (klon, uygulamadaki 22 kaydından ~90 sn: ana manifest + kitaplar). 23 Kasım 2026, Minik Doktor için (Barış: \"ses klonu kur tabi\").",
     "k4FgffsVVBqLkYX9lS2v": "Lokum (Seri 2) → Lokum (klon, uygulamadaki 25 kaydından ~71 sn). 23 Kasım 2026, Minik Doktor için (Barış: \"ses klonu kur tabi\").",
     "ZyHU3tm4hc4VPnxh6jni": "Bulut (Seri 2) → Bulut (klon, uygulamadaki 22 kaydından ~84 sn; Minik Doktor sözlerinde Lokum'dan ayrılsın diye perde -1,5 yarım ses, formant korunur). 23 Kasım 2026, Minik Doktor için (Barış: \"ses klonu kur tabi\").",
-    "srpMpX0gd4MeawzKMJwC": "Lokum'un arkadaşı / Bıdıcık / Şeftali Patisi (Seri 2, aynı ses) → Mila (klon, film ve uygulamadaki kendi sesinden 9 kayıt ~16 sn; az kaynak). 23 Kasım 2026, Minik Doktor için (Barış: \"ses klonu kur tabi\")."
+    "srpMpX0gd4MeawzKMJwC": "Lokum'un arkadaşı / Bıdıcık / Şeftali Patisi (Seri 2, aynı ses) → Mila (klon, film ve uygulamadaki kendi sesinden 9 kayıt ~16 sn; az kaynak). 23 Kasım 2026, Minik Doktor için (Barış: \"ses klonu kur tabi\").",
+    "WqGM7U04GnQsqgVyumSY": "Anne → Anne (klon, onaylı film kayıtlarından 16 kayıt ~66 sn). 25 Kasım 2026, Sadece Bir Fıs! için (Barış: \"Evet, klonla\"). Barış dinleyip onayladı (26 Kasım: \"Evet, kullan\").",
+    "BPGao31oIDrNIkpHSZGL": "Baba → Baba (klon, onaylı film kayıtlarından 17 kayıt ~102 sn). 25 Kasım 2026, Sadece Bir Fıs! için (Barış: \"Evet, klonla\"). Barış dinleyip onayladı (26 Kasım: \"Evet, kullan\").",
+    "ft8ETnGK5wfQHpkjnVP2": "Anlatıcı (film anlatıcısı) → Anlatıcı (film anlatıcısı) (klon, onaylı film kayıtlarından 13 kayıt ~117 sn). 25 Kasım 2026, Sadece Bir Fıs! için (Barış: \"Evet, klonla\"). Barış dinleyip onayladı (26 Kasım: \"Evet, kullan\")."
   },
   "yeni_hesapta_hazir": [
     "b8gbDO0ybjX1VA89pBdX (Polly, Ruby Roo)",
     "rkQPjgvei3JUQzhxFN6F (Pamuk, Voice Design: meraklı, tatlı kedi kız sesi; 23 Kasım 2026, Minik Doktor; eski hesapta Pamuk sesi yoktu)"
   ],
-  "yeni_hesapta_yok": "Anlatıcı (U5Yg9Cl0WUYCovjolhzm), Kino'nun ailesi, kitap anlatıcısı ve öbür film sesleri: gerekirse aynı yolla kayıtlarından kurulur. Kurulmadan istenirse ElevenLabs 400 (ses bulunamadı) verir."
+  "yeni_hesapta_yok": "Anlatıcı (U5Yg9Cl0WUYCovjolhzm), Kino'nun ailesinden Anne ve Baba dışındakiler, kitap anlatıcısı ve öbür film sesleri: gerekirse aynı yolla kayıtlarından kurulur. Kurulmadan istenirse ElevenLabs 400 (ses bulunamadı) verir."
 }

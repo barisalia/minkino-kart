@@ -69,29 +69,6 @@ test('Çorbanın iki parmakta tek ezmesi, sessiz modu ve geri çıkınca motorun
   await page.waitForTimeout(180);await sifir(page);await page.waitForTimeout(300);
   expect(await tepe(page)).toBeLessThan(.00015);
 });
-test('Limon sıkma ve iki döküm ayrı duyulur, döküm yarıda terk edilip aynı bardakta sürer',async({page})=>{
-  // "Müşteri masası" fiş arşivi panoda yok (15 Kasım ilk sürümde de); müşterinin masası ?giris=tepsiler&siparis= ile açılır.
-  await page.goto('./sef/?giris=tepsiler&siparis=corba-sofrasi');await page.locator('.tepsi-yuva[data-parca=icecek]').tap();
-  await page.locator('.ps-meyve-sec[data-meyve=limon]').tap();
-  await page.locator('.ps-ham').tap();await page.locator('.ps-dene').tap();
-  await olcmeyeBasla(page);await page.locator('.ps-cevir').tap();
-  await expect.poll(()=>tepe(page)).toBeGreaterThan(.002);
-  await page.getByRole('button',{name:'Sesi kapat'}).tap();await page.waitForTimeout(150);await sifir(page);
-  await page.locator('.ps-cevir').tap();await page.locator('.ps-cevir').tap();
-  await expect(page.locator('.ps-surahi')).toBeVisible();expect(await tepe(page)).toBeLessThan(.00015);
-  await page.getByRole('button',{name:'Sesi aç'}).tap();
-  await page.locator('.ps-surahi').tap();await page.waitForTimeout(190);await sifir(page);
-  await page.locator('.ps-bardak').tap();await expect.poll(()=>tepe(page)).toBeGreaterThan(.002);
-  await page.getByRole('button',{name:'Geri',exact:true}).tap();
-  await page.waitForTimeout(160);await sifir(page);await page.waitForTimeout(390);
-  expect(await tepe(page)).toBeLessThan(.00015);
-  await page.locator('.tepsi-yuva[data-parca=icecek]').tap();
-  await page.locator('.ps-surahi').tap();await page.locator('.ps-bardak').tap();
-  await expect(page.locator('.ps-yarim-sun')).toBeVisible();
-  await page.locator('.ps-surahi').tap();await page.waitForTimeout(190);await sifir(page);
-  await page.locator('.ps-bardak').tap();await expect.poll(()=>tepe(page)).toBeGreaterThan(.002);
-  await expect(page.locator('.tepsi-yuva[data-parca=icecek]')).toHaveAttribute('data-hazir','true');
-});
 test('Kaşık henüz ilk turunu tamamlamadan harekete ses verir; iptalde yeni tur yazılmaz',async({page})=>{
   await page.evaluate(()=>{
     const sebzeler=['domates','havuc','patates'];

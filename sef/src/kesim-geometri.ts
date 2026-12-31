@@ -10,6 +10,8 @@ export interface SebzeParcasi {
   et: Nokta[];
   konum: Nokta;
   yuzler: Cizgi[];
+  /** Bıçağın geçtiği kenarlar: dış hattın kalın çizgisi burada da sürer. */
+  kenarlar: Cizgi[];
 }
 export const boy = (id: MalzemeId) => konturlar[id].boy;
 export const fark = (a: Nokta, b: Nokta): Nokta => ({ x: a.x - b.x, y: a.y - b.y });
@@ -29,7 +31,7 @@ function butun(id: MalzemeId): SebzeParcasi {
   return {
     kontur, et,
     maske: [{x:0,y:0},{x:640,y:0},{x:640,y:h},{x:0,y:h}],
-    konum: {x:0,y:0}, yuzler: [],
+    konum: {x:0,y:0}, yuzler: [], kenarlar: [],
   };
 }
 
@@ -71,6 +73,15 @@ function yuzKirp(c: Cizgi, mesafe: (p: Nokta) => number): Cizgi[] {
   return [da<0 ? {a:p,b:c.b} : {a:c.a,b:p}];
 }
 
+/** Kesme doğrusunun, dış hattın içinde kalan parçaları (yaprak aralığında boşluk kalır). */
+function icKenarlar(kontur: Nokta[], yon: Nokta, mesafe: (p: Nokta) => number): Cizgi[] {
+  const gecis=kontur.flatMap((p,i) => {
+    const q=kontur[(i+1)%kontur.length], a=mesafe(p), b=mesafe(q);
+    return (a<0)===(b<0) ? [] : [ara(p,q,a/(a-b))];
+  }).sort((p,q) => noktasal(p,yon)-noktasal(q,yon));
+  return gecis.flatMap((a,i) => i%2 || !gecis[i+1] ? [] : [{a,b:gecis[i+1]}]);
+}
+
 export function ayir(parcalar: SebzeParcasi[], kesim: Kesim): SebzeParcasi[] {
   const parca=parcalar[kesim.parca];
   if (!parca) return parcalar;
@@ -78,11 +89,13 @@ export function ayir(parcalar: SebzeParcasi[], kesim: Kesim): SebzeParcasi[] {
   if (!k) return parcalar;
   const normal={x:-k.yon.y,y:k.yon.x};
   const acilma=Math.min(30,uzaklik(k.a,k.b)*.13);
+  const kesilen=icKenarlar(parca.kontur,k.yon,k.mesafe);
   const yarim=(yon: number, kontur: Nokta[]): SebzeParcasi => {
     const mesafe=(p: Nokta) => k.mesafe(p)*yon;
     const yuzler=parca.yuzler.flatMap(y => yuzKirp(y,mesafe));
     if (yon===1) yuzler.push({a:k.a,b:k.b});
-    return {kontur,et:kirp(parca.et,mesafe),maske:kirp(parca.maske,mesafe),yuzler,konum:topla(parca.konum,carp(normal,yon*acilma))};
+    return {kontur,et:kirp(parca.et,mesafe),maske:kirp(parca.maske,mesafe),yuzler,
+      kenarlar:[...parca.kenarlar.flatMap(c => yuzKirp(c,mesafe)),...kesilen],konum:topla(parca.konum,carp(normal,yon*acilma))};
   };
   const cocuklar=[yarim(1,k.ust),yarim(-1,k.alt)];
   return parcalar.flatMap((eski,i) => {

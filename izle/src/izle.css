@@ -4,14 +4,35 @@
   inset: 0;
   display: grid;
   place-items: center;
-  background: #000;
+  /* menüdeki bahçe: filmin çevresinde siyah bant kalmaz (25 Aralık) */
+  background: #47baee url('../../assets/uygulama/kategoriler/karsilama-bahcesi.webp') center bottom / cover no-repeat;
   overflow: hidden;
 }
 
-/* YouTube iframe'i: ekranın tamamı, 16:9 ortada */
-.iz-kok .iz-sahne {
+@media (max-aspect-ratio: 8 / 5) {
+  .iz-kok { background-image: url('../../assets/uygulama/kategoriler/karsilama-tablet.webp'); }
+}
+
+/* Film ve kapağı aynı yerde, tam 16:9 ve ortada: YouTube'un kendi siyah bandı da çıkmaz. Ana menü düğmesinin yeri dışarıda
+   kalır (tablette üstte, telefonda yanda); videonun başlığını örtmez. */
+.iz-kok {
+  --pay: calc(max(12px, env(safe-area-inset-top)) + 62px);
+  --en: min(100vw, calc((100dvh - 2 * var(--pay)) * 16 / 9));
+}
+.iz-kok .iz-sahne,
+.iz-kok .iz-kapak {
   position: absolute;
-  inset: 0;
+  left: calc(50% - var(--en) / 2);
+  top: calc(50% - var(--en) * 9 / 32);
+  width: var(--en);
+  height: calc(var(--en) * 9 / 16);
+  outline: 4px solid #30233f;
+  background: #000;
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .iz-kok {
+    --en: min(calc(100vw - 2 * (max(16px, env(safe-area-inset-left), env(safe-area-inset-right)) + 64px)), calc(100dvh * 16 / 9));
+  }
 }
 .iz-kok .iz-sahne iframe {
   display: block;
@@ -22,27 +43,22 @@
 
 /* başlamadan önce ve bitince: filmin kapağı */
 .iz-kok .iz-kapak {
-  position: absolute;
-  inset: 0;
   z-index: 1;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  background: #000;
+  object-fit: cover;
 }
 .iz-kok .iz-kapak[hidden] { display: none; }
 
-/* internet yok: kapağın üstünde bulut işareti (yazı yok) */
+/* internet yok: kapağın köşesinde fişi çıkmış uyuyan bulut (yazı yok) */
 .iz-kok .iz-bulut {
   position: absolute;
   top: max(12px, env(safe-area-inset-top));
   right: max(16px, env(safe-area-inset-right));
   z-index: 2;
-  width: clamp(56px, 16vh, 84px);
-  color: #3b2a20;
+  width: clamp(92px, 26vh, 170px);
+  height: auto;
+  pointer-events: none;
 }
 .iz-kok .iz-bulut[hidden] { display: none; }
-.iz-kok .iz-bulut svg { display: block; width: 100%; height: auto; }
 
 .iz-kok .iz-ust {
   position: absolute;
@@ -51,26 +67,35 @@
   z-index: 2;
 }
 
-/* büyük oynat düğmesi: kapağın ortasında */
+/* büyük oynat düğmesi: kapağın ortasında, resmî Minkino yeşil+pembe oynat aseti */
 .iz-kok .iz-oynat {
   position: absolute;
-  left: 50%;
+  left: calc(50% + var(--en) * (var(--oynat-x, 0.5) - 0.5)); /* videolar.ts oynatX: kapak yazısını örtmesin */
   top: 50%;
   z-index: 2;
   display: grid;
   place-items: center;
-  width: clamp(84px, 26vh, 132px);
+  width: clamp(92px, 28vh, 148px);
   aspect-ratio: 1;
   padding: 0;
-  border: clamp(4px, 1vh, 7px) solid #3b2a20;
+  border: 0;
   border-radius: 50%;
-  background: #fff;
-  color: #3b2a20;
-  box-shadow: 0 clamp(4px, 1vh, 8px) 0 #3b2a20;
+  background: none;
+  box-shadow: none;
   transform: translate(-50%, -50%);
+  filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 10px rgba(255, 126, 182, 0.85)) drop-shadow(0 6px 8px rgba(0, 0, 0, 0.35));
+  animation: iz-oynat-nabiz 1.8s ease-in-out infinite;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
-.iz-kok .iz-oynat:active { transform: translate(-50%, -46%); box-shadow: 0 2px 0 #3b2a20; }
+.iz-kok .iz-oynat:not([data-cd]):active { transform: translate(-50%, -47%) scale(0.94); }
 .iz-kok .iz-oynat[hidden] { display: none; }
-.iz-kok .iz-oynat svg { width: 58%; height: 58%; margin-left: 8%; fill: currentColor; }
+.iz-kok .iz-oynat .ikon { display: grid; place-items: center; width: 100%; height: 100%; margin: 0; }
+.iz-kok .iz-oynat img.od { width: 100%; height: 100%; object-fit: contain; display: block; }
+@keyframes iz-oynat-nabiz {
+  0%, 100% { transform: translate(-50%, -50%) scale(1); }
+  50% { transform: translate(-50%, -50%) scale(1.07); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .iz-kok .iz-oynat { animation: none; }
+}

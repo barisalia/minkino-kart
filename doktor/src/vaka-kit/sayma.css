@@ -1,0 +1,9 @@
+/* 5+ sayma (sayma.ts): sayılacak nesnenin çevresinde tek, keskin çizgili halka (bulanık gölge yok; denetçi madde 23); sayılınca yeşile
+   döner. Yazı ve rakam yok. */
+.vk-say-halka { position: absolute; box-sizing: border-box; border-radius: 50%; pointer-events: none; z-index: 8;
+  border: 7px solid #ff5fa2;
+  animation: vk-say-nabiz 1.5s ease-in-out infinite; }
+.vk-say-halka.vk-sayildi { animation: none; border-color: rgba(122, 214, 120, .95); background: rgba(122, 214, 120, .1);
+}
+@keyframes vk-say-nabiz { 0%, 100% { scale: 1; opacity: .85; } 50% { scale: 1.06; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .vk-say-halka { animation: none; } }

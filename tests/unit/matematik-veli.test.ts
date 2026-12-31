@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 // Bu dosya ek turlar kapalıyken (çizimleri gelmeden önceki kısa sıra) sınar; açık sıra: matematik-veli-ek.test.ts.
 vi.mock('../../matematik/src/ek-turlar', () => ({ ekAcik: (n: number) => n < 100 }));
-import { SIRALAR, turTuru, type Kose, type Yol } from '../../matematik/src/tur-sirasi';
+import { KAYIT_SURUMU, SIRALAR, turTuru, type Kose, type Yol } from '../../matematik/src/tur-sirasi';
 import { DERSLER } from '../../matematik/src/ders-yolu-mantik';
 import {
   EVDE_BASLANGIC, EVDE_DERS,
@@ -14,7 +14,7 @@ const DERS = 'minkino-matematik-ceren-sayilar-v1';
 /** Kayıt deposu: anahtar → değer (JSON'a çevrilir). */
 const depo = (kayitlar: Record<string, unknown> = {}) => (anahtar: string) =>
   anahtar in kayitlar ? JSON.stringify(kayitlar[anahtar]) : null;
-const tur = (adim: number, ek: Record<string, unknown> = {}) => ({ adim, yer: 0, secimler: [], hatira: false, surum: 2, ...ek });
+const tur = (adim: number, ek: Record<string, unknown> = {}) => ({ adim, yer: 0, secimler: [], hatira: false, surum: KAYIT_SURUMU, ...ek });
 const hepsi = (n: number) => Array.from({ length: n }, (_, i) => i + 1);
 /** Bütün oyuncakları bitmiş, dersi tamam bir kayıt. */
 function tamKayit(yol: Yol) {
@@ -45,7 +45,7 @@ describe('Matematik veli sayfası: kayıtlardan özet', () => {
     expect(o.zorlananlar).toEqual([]);
   });
 
-  it('yarım kayıt (4 yaş): üç sayı öğrendi, sırada 4; Şekil evi 3/10; öneriler öğrendiği yere göre', () => {
+  it('yarım kayıt (4 yaş): üç sayı öğrendi, sırada 4; Şekil evi 3/9; öneriler öğrendiği yere göre', () => {
     const o = veliOzeti({
       yas: 4,
       oku: depo({
@@ -60,13 +60,13 @@ describe('Matematik veli sayfası: kayıtlardan özet', () => {
     expect(o.ders).toMatchObject({ ogrenilen: 3, toplam: 10, enBuyuk: 3, sirada: 4, durum: 'suruyor', yazi: '3 sayı öğrendi. Sırada 4 var.' });
     expect(o.ders.sayilar.slice(0, 5).map((s) => s.durum)).toEqual(['ogrendi', 'ogrendi', 'ogrendi', 'sirada', 'bekliyor']);
     const sekil = o.oyuncaklar.find((t) => t.id === 'sekil')!;
-    expect(sekil).toMatchObject({ durum: 'suruyor', tamam: 3, toplam: 10, bitti: false, yazi: '3 / 10 tur' });
-    expect(sekil.oran).toBeCloseTo(0.3);
+    expect(sekil).toMatchObject({ durum: 'suruyor', tamam: 3, toplam: 9, bitti: false, yazi: '3 / 9 tur' });
+    expect(sekil.oran).toBeCloseTo(1 / 3);
     expect(o.oyuncaklar.find((t) => t.id === 'olcu')!.durum).toBe('yok');
-    expect(o.turlar).toEqual({ yapilan: 3, toplam: 32 });
+    expect(o.turlar).toEqual({ yapilan: 3, toplam: 25 });
     const b = Object.fromEntries(o.beceriler.map((x) => [x.id, x]));
-    // Sayma: Ceren'in 10 sayısı + kule + 9 Sayı masası turu (Hızlı Gözler hariç).
-    expect(b.sayma).toMatchObject({ yapilan: 3, toplam: 20, durum: 'suruyor', sonraki: 'ders' });
+    // Sayma: Ceren'in 10 sayısı + kule + 7 Sayı masası turu (Hızlı Gözler hariç).
+    expect(b.sayma).toMatchObject({ yapilan: 3, toplam: 18, durum: 'suruyor', sonraki: 'ders' });
     // Şekil evinin ilk üç turu: tekne, konum, araba; sıradaki bina.
     expect(b.sekil).toMatchObject({ yapilan: 3, toplam: 7, durum: 'suruyor', sonraki: 'bina' });
     expect(b.bakis.durum).toBe('yok');
@@ -96,7 +96,7 @@ describe('Matematik veli sayfası: kayıtlardan özet', () => {
       expect(bos.yol).toBe('minik');
       expect(bos.ders.toplam).toBe(5);
       expect(bos.oyuncaklar[0].tamam).toBe(0);
-      expect(bos.turlar.toplam).toBe(28);
+      expect(bos.turlar.toplam).toBe(23);
       expect(bos.beceriler.find((b) => b.id === 'bakis')!.aciklama).toContain("3'e kadar");
       expect(bos.oneriler[1].metin).toContain('Avucunuzda');
     }

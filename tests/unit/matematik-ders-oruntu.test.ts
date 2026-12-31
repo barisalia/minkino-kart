@@ -9,10 +9,11 @@ import {
 const YOLLAR: OYol[] = ['minik', 'dort', 'bes'];
 
 describe('Ceren dersi 4 · Örüntü', () => {
-  it('yaşa göre: 2–3 yaşta renk, şekil, ses; 4 yaştan sonra kendi örüntüsü de', () => {
+  it('yaşa göre: her yaşta renk, şekil, ses; doğrusu olmayan "kendi örüntün" kalktı (14 Aralık)', () => {
     expect(dersEtkinlikleri('minik')).toEqual(['renk', 'sekil', 'ses']);
-    expect(dersEtkinlikleri('dort')).toEqual(ETKINLIKLER);
-    expect(dersEtkinlikleri('bes')).toEqual(ETKINLIKLER);
+    expect(dersEtkinlikleri('dort')).toEqual(['renk', 'sekil', 'ses']);
+    expect(dersEtkinlikleri('bes')).toEqual(['renk', 'sekil', 'ses']);
+    expect(ETKINLIKLER).toContain('kendi'); // eski kayıtlar okunur
   });
 
   it('her desen gerçek bir örüntü: birim tekrar eder, boşlukların cevabı seçeneklerde, görünen kısım birimi en az bir kez gösterir', () => {
@@ -55,8 +56,13 @@ describe('Ceren dersi 4 · Örüntü', () => {
     expect(new Set(GEREKLI_CIZIMLER).size).toBe(14);
     const minik = JSON.stringify({ biten: ['renk', 'sekil', 'ses'], simdi: 'ses', tanitildi: true, bitti: true });
     expect(kaydiCoz(minik, dersEtkinlikleri('minik')).bitti).toBe(true);
-    const dort = kaydiCoz(minik, dersEtkinlikleri('dort'));
-    expect(dort.bitti).toBe(false);
-    expect(siradaki(dort, dersEtkinlikleri('dort'))).toBe('kendi');
+    expect(kaydiCoz(minik, dersEtkinlikleri('dort')).bitti).toBe(true);
+    const yarida = kaydiCoz(JSON.stringify({ biten: ['renk'], simdi: 'sekil', tanitildi: true, bitti: false }), dersEtkinlikleri('dort'));
+    expect(yarida.bitti).toBe(false);
+    expect(siradaki(yarida, dersEtkinlikleri('dort'))).toBe('sekil');
+    // 1.1'de üç etkinliği bitirip kalkan "kendi"de kalan çocuk: yapılacak etkinlik kalmadı, ders hatırayı verir (hatiraBekliyor).
+    const kendide = kaydiCoz(JSON.stringify({ biten: ['renk', 'sekil', 'ses'], simdi: 'kendi', tanitildi: true, bitti: false }), dersEtkinlikleri('dort'));
+    expect(kendide.simdi).toBe('renk');
+    expect(siradaki(kendide, dersEtkinlikleri('dort'))).toBeUndefined();
   });
 });

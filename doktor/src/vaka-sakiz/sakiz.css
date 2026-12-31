@@ -1,0 +1,33 @@
+/* Minik Doktor · Y13 "Polly'nin Sakızı" (sahne.ts) */
+#doktor .sk-yok { opacity: .001 !important; pointer-events: none !important; }
+#doktor .sk-balon, #doktor .sk-kenar { padding: 0; border: 0; background: none; touch-action: none; }
+#doktor .sk-cirp { touch-action: none; }
+#doktor .sk-bas-hedef { pointer-events: none; }
+#doktor .sk-yardim { opacity: 0; margin: 0; }
+#doktor .sk-poz { pointer-events: none; }
+#doktor .sk-poz > img:not(.vk-gorunur) { opacity: 0; }
+#doktor .sk-balon img { width: 100%; height: 100%; }
+#doktor .sk-balon { overflow: visible; }
+
+/* Açık çantanın kilitleri alttaki sapın önüne geçmesin. */
+#doktor[data-oyun="sakiz"] .vk-canta { translate: 0 -40px; scale: .87 !important; }
+@media (max-aspect-ratio: 16/9) {
+  #doktor[data-oyun="sakiz"] .vk-hub .vk-kino { transform-origin: left bottom; scale: .9; }
+}
+#doktor[data-oyun="sakiz"]:is([data-asama="kutlama"], [data-asama="son"]) .vk-canta {
+  animation: none;
+  pointer-events: none;
+}
+#doktor[data-oyun="sakiz"]:is([data-asama="kutlama"], [data-asama="son"]) .vk-canta-resmi > img:first-of-type { opacity: 1; }
+#doktor[data-oyun="sakiz"]:is([data-asama="kutlama"], [data-asama="son"]) .vk-canta-resmi > :not(img:first-of-type),
+#doktor[data-oyun="sakiz"]:is([data-asama="kutlama"], [data-asama="son"]) .vk-canta > .vk-yuva-aleti { visibility: hidden; }
+
+/* İki oyuncu kanatlara yer açar. Şapka havalanırsa Kino'nun yeni yerinde kalır. */
+#doktor :is(.sk-polly,.sk-sapka,.sk-hekim) { transition: translate .18s ease-out, scale .18s ease-out; }
+#doktor[data-asama="cirp"] .sk-polly { transform-origin: center bottom; scale: .93; translate: -115px 0; }
+#doktor[data-asama="cirp"] .sk-sapka, #doktor .sk-sapka.sk-uctu { scale: .93; translate: -109px 57px; }
+#doktor:is([data-asama="cirp"],[data-asama="parlat"],[data-asama="elma"],[data-asama="defter"]) .sk-hekim {
+  transform-origin: bottom left;
+  scale: .81;
+  translate: 128px 0;
+}

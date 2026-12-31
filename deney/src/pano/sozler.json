@@ -7,5 +7,17 @@
   "c-final": "Harika! Suyu da ışığı da sen bağladın!",
   "k-islak": "Ayy! Su bana sıçradı!",
   "k-cark": "Çark dönüyor! Yaşasın!",
-  "k-yandi": "Ampul yandı! Pervane dönüyor!"
+  "k-yandi": "Ampul yandı! Pervane dönüyor!",
+  "c-giris-su-kisa": "Su çarkı dönsün diye suyu oraya götürelim!",
+  "c-giris-isik-kisa": "Ampul yansın diye kabloyu bağlayalım!",
+  "c-giris-su-duz": "Boru dümdüz gidiyor, boşluğu sen doldur!",
+  "c-giris-isik-yakin": "Ampul çok yakında, kabloyu hemen bağlayalım!",
+  "c-giris-su-asagi": "Su yukarıdan aşağı akacak, yolunu yapalım!",
+  "c-giris-isik-merdiven": "Kablo merdiven gibi iniyor, basamakları tamamla!",
+  "c-giris-su-yukari": "Bu kez su yukarı tırmanacak, yolunu yapalım!",
+  "c-giris-isik-dolas": "Kablo aşağıdan dolaşacak, eksik yeri bul!",
+  "c-giris-su-zikzak": "Boru zikzak çiziyor, kıvrımları sen yerleştir!",
+  "c-giris-isik-uzun": "Ampul çok uzakta, uzun bir kablo lazım!",
+  "c-giris-su-uzun": "Su uzun bir yol gidecek, boruları tamamla!",
+  "c-giris-dinamo": "Su çarkı dönerse ampul de yanar, önce suyu getirelim!"
 }

@@ -6,7 +6,7 @@
 // 2–3 yaşta cümle bölümü açılmaz (cumle-okuma-kurallari.ts → yasaUygun); kart da görünmez.
 // Kartın resmi Astra'dan (assets/alfabe/cumle/kart.webp, 20 Kasım geldi); yoksa kart yalnız sözcük taşlarıyla durur.
 import { cumleDurumu, okunacaklar, sozcukleri, type CumleYasi } from './cumle-okuma-kurallari';
-import { IKON } from '../../src/ui/ikonlar';
+import { IKON } from './ikon';
 import './cumle-karti.css';
 
 const kartResimleri = import.meta.glob<string>('../../assets/alfabe/cumle/kart.webp', { eager: true, query: '?url', import: 'default' });
@@ -25,10 +25,18 @@ export function cumleKartDurumu(bitenHarfler: string[], yas: CumleYasi): CumleKa
 }
 
 /** Kartın HTML'i. 2–3 yaşta boş döner. dinle: Ceren'in kart kaydı varsa dinle düğmesi konur. */
+/** Ceren'le oku girişinin durumu ve etiketi (raf kartı ve haritadaki kitap kalesi aynı sözü söyler); 2–3 yaşta yok. */
+export function cumleGirisi(bitenHarfler: string[], yas: CumleYasi): { bos: boolean; etiket: string; eksik: string[] } | undefined {
+  if (yas === '2-3') return undefined;
+  const d = cumleKartDurumu(bitenHarfler, yas), bos = !d.acik;
+  const etiket = 'Ceren’le oku' + (bos ? '. Önce ' + d.eksik.join(', ') + (d.eksik.length > 1 ? ' harflerini' : ' harfini') + ' öğrenelim.' : ', ' + d.acik + ' cümle');
+  return { bos, etiket, eksik: d.eksik };
+}
+
 export function cumleRafKarti(bitenHarfler: string[], yas: CumleYasi, dinle: boolean): string {
   if (yas === '2-3') return '';
   const d = cumleKartDurumu(bitenHarfler, yas), bos = !d.acik, resim = kartResmi();
-  const etiket = 'Ceren’le oku' + (bos ? '. Önce ' + d.eksik.join(', ') + (d.eksik.length > 1 ? ' harflerini' : ' harfini') + ' öğrenelim.' : ', ' + d.acik + ' cümle');
+  const etiket = cumleGirisi(bitenHarfler, yas)!.etiket;
   return '<div class="at-hece-karti at-cumle-karti" data-durum="' + (bos ? 'bos' : 'acik') + '">' +
     '<button type="button" class="at-oyun-karti at-cumle-ac" aria-label="' + etiket + '">' +
     // Astra'nın kart resmi (Ceren sözcük kutularını gösteriyor) gelince yalnız o; gelene kadar örnek cümlenin sözcükleri.

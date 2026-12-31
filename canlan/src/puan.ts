@@ -318,11 +318,30 @@ export function toparla(r: Resim, cizgiler: Nokta[][], d: Donusum, w = 0.5): Nok
   return cizgiler.map((c) => {
     if (c.length < 2) return c;
     const n = ornekle(c, 0.006);
-    const cekilmis = n.map((p): Nokta => {
+    // çizgi çoğunlukla hangi parçaya aitse oraya çekilir: çember, şeridin ucundan geçerken içeri kırılmaz
+    const say = new Map<string, number>();
+    for (const p of n) {
       const q = uygula(p, d);
       const k = s.izgara.enYakin(q[0], q[1]);
-      if (k < 0) return p;
-      const t = s.n[k];
+      if (k >= 0) say.set(s.parca[k], (say.get(s.parca[k]) ?? 0) + 1);
+    }
+    const [asil, kac] = [...say].sort((a, b) => b[1] - a[1])[0] ?? ['', 0];
+    const tek = kac >= n.length * 0.6 ? s.n.filter((_, i) => s.parca[i] === asil) : null;
+    const hedef = (q: Nokta): Nokta | null => {
+      const k = s.izgara.enYakin(q[0], q[1]);
+      if (k < 0 || !tek || s.parca[k] === asil) return k < 0 ? null : s.n[k];
+      let en = Infinity;
+      let sec = s.n[k];
+      for (const t of tek) {
+        const u = Math.hypot(t[0] - q[0], t[1] - q[1]);
+        if (u < en) { en = u; sec = t; }
+      }
+      return sec;
+    };
+    const cekilmis = n.map((p): Nokta => {
+      const q = uygula(p, d);
+      const t = hedef(q);
+      if (!t) return p;
       const u = Math.hypot(t[0] - q[0], t[1] - q[1]);
       const a = w * Math.max(0, 1 - u / uzak);
       const b: Nokta = [q[0] * (1 - a) + t[0] * a, q[1] * (1 - a) + t[1] * a];

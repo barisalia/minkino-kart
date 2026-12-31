@@ -3,27 +3,32 @@
 /* Köprüde çerçeveyi sahne taşır: oyun alanı yalnız yer ayırır, sahne ona sığan en büyük boyda. */
 .at-hece-oyun-alani:has(>.hk-kopru){border-color:transparent;background:none}
 .hk-sahne{position:relative;aspect-ratio:1672/941;width:min(100cqw,calc(100cqh * 1.7768));overflow:hidden;border:2px solid #33483c;border-radius:clamp(12px,1.6vw,22px);background:#e8f4ec;container-type:inline-size}
+.hk-kopru.hk-bekliyor{visibility:hidden}
 .hk-fon{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
 /* Kıyıdaki ve sudaki hece taşları: taş çizimi, üstünde hece. */
 .hk-tas{position:absolute;width:9.4%;aspect-ratio:3/2;transform:translate(-50%,-50%);padding:0;border:0;background:none;cursor:pointer;z-index:3;transition:filter .2s}
 .hk-tas img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
-.hk-tas span{position:relative;display:grid;place-items:center;height:100%;font-weight:700;font-size:3.1cqi;line-height:1;color:#2a3a2c;padding-bottom:6%}
+.hk-tas span{position:relative;display:grid;place-items:center;height:100%;font-weight:700;font-size:3.1cqi;line-height:1;color:#2a3a2c;padding-bottom:8%}
 .hk-tas.hk-suda{width:11.4%;z-index:2;cursor:default}
-.hk-tas.hk-suda span{font-size:3.9cqi}
+.hk-tas.hk-suda span{font-size:3.5cqi}
 .hk-tas.hk-kenarda{opacity:.45}
 .hk-tas:focus-visible{outline:3px solid #14695b;outline-offset:2px;border-radius:30%}
 .hk-yuva{position:absolute;width:11.4%;aspect-ratio:3/2;transform:translate(-50%,-50%);pointer-events:none;z-index:1;object-fit:contain}
-.hk-yuva.hk-dolu{visibility:hidden}
+/* Taş konunca yuvanın halkası, taşın suya değdiği yerin çevresinde kalır (tas-su.webp tuvali taşınkinin 1,25 katı). */
+.hk-yuva.hk-dolu{transform:translate(-50%,-50%) scale(1.25)}
 .hk-halka{position:absolute;width:14%;aspect-ratio:2/1;transform:translate(-50%,-50%);pointer-events:none;z-index:1;object-fit:contain}
 /* Lokum: ayak noktası alt ortada (sprite 500 × 600, ayak y 570). */
+.hk-bel{width:15.5%;transform:none;translate:-50% -50%}
+.hk-bel-on{z-index:5;clip-path:inset(50% 0 0 0)}
 .hk-lokum{position:absolute;width:13%;aspect-ratio:5/6;transform:translate(-50%,-95%);pointer-events:none;z-index:4;object-fit:contain}
-/* Karşı kıyıdaki sehpa ve resim (sehpa 360 × 420, resim yeri x 60…300, y 40…280). */
-.hk-sehpa{position:absolute;width:18%;aspect-ratio:360/420;transform:translate(-50%,-100%);z-index:2}
+/* Karşı kıyıdaki sehpa ve resim (sehpa 824 × 850, resim yeri x 206…620, y 164…578). */
+.hk-sehpa{position:absolute;width:22%;aspect-ratio:824/850;transform:translate(-50%,-97%);z-index:2}
 .hk-sehpa>img:first-child{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
-.hk-resim{position:absolute;left:16.7%;top:9.5%;width:66.7%;height:57.1%;object-fit:contain;opacity:.35;filter:grayscale(.5);transition:opacity .3s,filter .3s,transform .4s cubic-bezier(.3,1.6,.5,1)}
-.hk-resim.hk-acildi{opacity:1;filter:none;transform:scale(1.08)}
+.hk-resim{position:absolute;left:25%;top:19.4%;width:50%;height:48.6%;object-fit:contain;opacity:.35;filter:grayscale(.5);transition:opacity .3s,filter .3s,transform .4s cubic-bezier(.3,1.6,.5,1)}
+.hk-resim.hk-acildi{opacity:1;filter:none;transform:scale(1.04)}
 .hk-dinle{position:absolute;right:1.6%;top:2.6%;z-index:5}
-.hk-durum{position:absolute;left:0;right:0;top:2.4%;margin:0;text-align:center;font-weight:600;font-size:max(15px,2.2cqi);color:#24453a;z-index:3;pointer-events:none}
+.hk-durum{position:absolute;left:50%;transform:translateX(-50%);top:3%;margin:0;padding:.08em .7em .14em;border:3px solid #33483c;border-radius:1em;background:#fffdf6;white-space:nowrap;font-weight:700;font-size:max(22px,4.6cqi);line-height:1.2;color:#24453a;z-index:4;pointer-events:none}
+.hk-durum:empty{visibility:hidden}
 .hk-son{position:absolute;inset:0;z-index:6;display:grid;place-content:center;justify-items:center;gap:14px;background:rgba(255,248,232,.82);text-align:center}
 .hk-son p{margin:0;font-weight:700;font-size:max(20px,3.2cqi);color:#204b42}
 .hk-son div{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
@@ -31,3 +36,50 @@
 .hm-menu:has(>:nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(orientation:portrait){.hm-menu:has(>:nth-child(3):last-child){grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.hk-resim{transition:none}}
+/* Oturtma (26 Kasım, KALITE 23): Lokum'un ayaklarının altında tek, kenarı belirgin düz temas gölgesi (çizimde ayaklar y 570/600,
+   x 130…344). Gölge çizimin kendi arka planında: ayaklar üstüne basar, Lokum nereye zıplarsa onunla gelir. */
+.hk-lokum{background:radial-gradient(closest-side,rgba(40,62,26,.28) calc(100% - 1.5px),rgba(40,62,26,0) 100%) 46.3% 97.9%/46% 6% no-repeat}
+.hk-lokum.hk-havada{background:none}
+.hk-lokum.hk-silkin{width:19.5%;background-position:48.5% 97.6%;background-size:30.7% 4%}
+/* Kıyıdaki ve sudaki taşların dokunma yeri görünmez kenarla en az 70 px (telefonda kıyıdakileri kalite.css daha geniş tutar). */
+.hk-tas::after{content:'';position:absolute;inset:min(0px,calc((100% - 70px) / 2)) min(0px,calc((100% - 70px) / 2))}
+
+/* Düzeltme turu (14 Aralık 2026): taşın gideceği yer parlar; iPad'de taşlar sahnenin altındaki tepside, iri ve yan yana. */
+.hk-yuva.hk-siradaki{filter:drop-shadow(0 0 4px #fff) drop-shadow(0 0 3px #fff) drop-shadow(0 0 7px #ff5fa2) drop-shadow(0 0 3px #ff5fa2);animation:hk-cagir 1.2s ease-in-out infinite}
+@keyframes hk-cagir{50%{transform:translate(-50%,-50%) scale(1.12)}}
+.hk-tas:not(.hk-suda) img{filter:brightness(1.12)}
+@media(min-height:600px) and (min-width:600px){
+  .hk-kopru.yp-tepsili{grid-auto-flow:row;align-content:center;row-gap:10px}
+  .yp-tepsili .hk-sahne{width:min(100cqw,calc((100cqh - 138px) * 1.7768))}
+  .yp-tepsili>.yp-sol{display:block;order:2;box-sizing:border-box;width:min(100cqw,calc((100cqh - 138px) * 1.7768));height:128px;padding:8px 24px;border:2px solid #33483c;border-radius:22px;background:#d9efc4;box-shadow:inset 0 -5px 0 #b9dc9d}
+  .yp-tepsili .yp-tepsi{position:relative;width:min(100%,820px);height:100%;margin:0 auto}
+  .yp-tepsili .yp-tepsi>.hk-tas{width:160px;max-height:none}
+  .yp-tepsili .yp-tepsi>.hk-tas span{font-size:46px}
+}
+/* Bitişte sahne solmaz: Lokum karşıda sevinir, altında tek iri düğme durur. */
+.hk-son{background:none;align-content:space-between;padding:3% 0 4%;pointer-events:none}
+.hk-son p{padding:.35em .9em;border:2px solid #33483c;border-radius:20px;background:#fff8e8}
+.hk-son .at-basla.at-basla{pointer-events:auto;min-height:72px;padding:8px 32px;font-size:26px;border-radius:24px}
+@media(prefers-reduced-motion:reduce){.hk-yuva.hk-siradaki{animation:none}}
+/* 23 Aralık 2026: çocuk resmi seçer, taşları istediği sıraya koyar, yanlış köprüde Lokum suya düşer. */
+.hk-secim{position:absolute;left:52%;top:47%;width:46%;transform:translate(-50%,-50%);z-index:5;display:grid;grid-template-columns:1fr 1fr;gap:6%}
+.hk-aday{display:grid;justify-items:center;gap:4%;padding:8% 6% 9%;border:3px solid #33483c;border-radius:clamp(14px,2.4cqi,30px);background:#fffdf6;cursor:pointer;animation:hk-davet 2.6s ease-in-out infinite}
+.hk-aday:nth-child(2){animation-delay:1.3s}
+.hk-aday>img{width:78%;aspect-ratio:1;object-fit:contain;pointer-events:none}
+.hk-aday>span{display:flex;justify-content:center;gap:3%;width:100%;pointer-events:none}
+.hk-aday>span img{width:30%;min-width:0}
+.hk-aday:focus-visible{outline:3px solid #14695b;outline-offset:3px}
+@keyframes hk-davet{0%,50%,100%{box-shadow:0 0 0 0 #fff,0 0 0 0 #ff5fa2;scale:1}15%,35%{box-shadow:0 0 0 5px #fff,0 0 0 11px #ff5fa2;scale:1.04}}
+.hk-resim.hk-yok{visibility:hidden}
+.hk-tas.hk-batti{visibility:hidden}
+.hk-sicrama{position:absolute;width:22%;aspect-ratio:1;transform:translate(-50%,-62%);transform-origin:50% 62%;clip-path:inset(0 0 38% 0);pointer-events:none;z-index:5;object-fit:contain}
+/* İki düşüşten sonra sıradaki doğru taş sürekli parlar. */
+.hk-tas.hk-dogru{animation:hk-dogru 1.1s ease-in-out infinite}
+@keyframes hk-dogru{0%,100%{filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 2px #ff5fa2);scale:1}50%{filter:drop-shadow(0 0 4px #fff) drop-shadow(0 0 3px #fff) drop-shadow(0 0 9px #ff5fa2) drop-shadow(0 0 5px #ff5fa2);scale:1.1}}
+/* Kıyıdaki taşlar sırayla parlar. */
+.hk-tas.hk-cagir{animation:hk-parla 3.6s ease-in-out infinite;animation-delay:calc(var(--sira,0) * .9s + .8s)}
+@keyframes hk-parla{0%,25%,100%{filter:none}7%,18%{filter:drop-shadow(0 0 4px #fff) drop-shadow(0 0 3px #fff) drop-shadow(0 0 8px #ff5fa2) drop-shadow(0 0 4px #ff5fa2)}}
+.hk-tas.hk-suda:not(:disabled){cursor:pointer}
+@media(prefers-reduced-motion:reduce){.hk-aday{animation:none;box-shadow:0 0 0 4px #fff,0 0 0 8px #ff5fa2}:is(.hk-tas.hk-cagir,.hk-tas.hk-dogru){animation:none;filter:drop-shadow(0 0 5px #ff5fa2)}}
+/* Seçimde tepsi boş durmasın: soru orada yazar (iPad; Ceren aynı soruyu söyler). */
+@media(min-height:600px) and (min-width:600px){.hk-kopru:has(.hk-secim) .yp-tepsi::before{content:'Lokum hangi resme gitsin?';position:absolute;inset:0;display:grid;place-items:center;font-size:30px;font-weight:700;color:#24453a}}

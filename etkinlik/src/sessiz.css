@@ -1,0 +1,9 @@
+.gece-ev,.gok-ay{opacity:0;transition:opacity .22s}
+.sahne[data-dun=gece] .gece-ev,.sahne:not([data-kalkti]) .gok-ay{opacity:1}
+.sahne:not([data-kalkti]) .aksam{filter:brightness(.94)}
+.sahne[data-kalkti] :is(.gece-ev,.gok-ay){transition-duration:1.1s}
+.kisi.lambada>img{animation:none}
+.kenar{transition:translate .32s ease-in-out}
+.sahne[data-yolda] .kenar{translate:var(--kay) 0}
+/* Görünmeyen duruş bütünüyle silinmez: silinirse ilk göründüğü anda çizilir, kare takılır. */
+.sahne[data-sessiz] .kisi>img[style*="opacity: 0;"]{opacity:.005!important}

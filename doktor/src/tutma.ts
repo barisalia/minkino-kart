@@ -57,7 +57,7 @@ export function tutmaBaslat(kaynak: HTMLElement, t: TutmaTanimi, ol: TutmaOlayla
   const oran = t.oran ?? (r ? r.naturalWidth / Math.max(1, r.naturalHeight) : 1);
   const g = oran >= 1 ? t.boyPx : t.boyPx * oran;
   const y = oran >= 1 ? t.boyPx / oran : t.boyPx;
-  const kaldir = t.kaldir ?? Math.min(innerHeight * 0.06, 48);
+  const kaldir = t.kaldir ?? Math.max(22, Math.min(innerHeight * 0.06, 48));
   const el = document.createElement('div');
   el.className = 'dk-tutulan';
   el.style.width = g + 'px';

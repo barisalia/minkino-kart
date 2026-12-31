@@ -1,5 +1,8 @@
+import {akiciLokma,lokmaDizisi,tutus} from './lokma-kareleri';
+import {ISIRMA,catallaYenir,sonYemeKaresi,yemeKaresi,yemeOlcusu} from './yeme-kareleri';
 import {arkadasAgizlari,salonArkadasi} from './restoran-karakterleri';
 import {siradakiLokma,krepLokmasi} from './lokmali-porsiyon';
+import {anaFiyonklar} from './makarna-porsiyonu';
 import {alinanCeyrekler,ceyrekKonumu} from './pizza-kesimi';
 import {yeniPortre} from './misafir';
 import { h } from '../../src/ui/dom';
@@ -15,13 +18,12 @@ const agizlar = import.meta.glob<string>('../../assets/sef/agiz/*-tesekkur-{acik
 const catal=kaynak('nesneler','lokma-catali');
 const tavukLokmalari=import.meta.glob<string>('../../assets/sef/tepsi/tavuk/{pisti,fazla,yanik,tabak}.webp',{eager:true,query:'?url',import:'default'});
 const tavukResmi=(id:string)=>tavukLokmalari['../../assets/sef/tepsi/tavuk/'+id+'.webp'];
-const makarnaTabagi=new URL('../../assets/sef/makarna/tabak.webp',import.meta.url).href;
 const bosTabaklar={
   sis:new URL('../../assets/sef/sis/tabak.webp',import.meta.url).href,
   mucver:new URL('../../assets/sef/mucver/tabak.webp',import.meta.url).href,
   krep:new URL('../../assets/sef/krep/tabak.webp',import.meta.url).href,
 };
-const makarnaYerleri=[[.34,.39],[.66,.38],[.50,.64]] as const;
+const makarnaYerleri=anaFiyonklar.map(({x,y})=>[x,y] as const);
 const dudaklar = {...arkadasAgizlari,mino:[.65,.49],lokum:[.36,.51],dede:[.40,.49],baba:[.47,.61],babaanne:[.64,.76],anne:[.58,.60],kino:[.62,.60]} as const;
 const pizzaPozlari=import.meta.glob<string>('../../assets/sef/tepsi/tadim/*.webp',{eager:true,query:'?url',import:'default'});
 
@@ -122,6 +124,12 @@ async function pizzaDilimle(pizza:HTMLElement,alet:HTMLElement,adet:number) {
 
 }
 
+/** Dürüm dilimi bütün alınır: havadayken tabaktaki yeri boş kalır. `geri` dilimi yerine koyar. */
+function dilimiKaldir(tabak:HTMLElement,parca:Parca){
+  const dilim=parca==='durum'?tabak.querySelector<HTMLElement>('.dr-kesit:not([hidden])'):null;
+  if(dilim)dilim.style.visibility='hidden';
+  return {dilim,geri:()=>{dilim?.style.removeProperty('visibility');}};
+}
 function lokmayiHazirla(tabak:HTMLElement,parca:Parca){
   const nesne=h('span.restoran-lokma',{'aria-hidden':true,'data-tur':parca});
   if(parca==='minik-kek'){
@@ -170,13 +178,13 @@ function lokmayiHazirla(tabak:HTMLElement,parca:Parca){
     const tabakLokmasi=tabak.querySelector<HTMLElement>('.mn-porsiyon:not([hidden])');
     if(tabakLokmasi){
       const dilim=h('span.mn-kasik-lokmasi',{'data-lokma':tabakLokmasi.dataset.lokma},tabakLokmasi.cloneNode(true));
-      nesne.append(h('img.restoran-kasik',{src:catal,alt:''}),dilim);
+      nesne.append(h('img.restoran-kasik',{src:kaynak('nesneler','kasik'),alt:''}),dilim);
     }
     return nesne;
   }
   if(parca==='durum'){
     const dilim=tabak.querySelector<HTMLElement>('.dr-kesit:not([hidden])');
-    if(dilim){const lokma=dilim.cloneNode(true) as HTMLElement;lokma.classList.add('dr-catal-lokmasi');nesne.append(h('img.restoran-kasik',{src:catal,alt:''}),lokma);return nesne;}
+    if(dilim){const lokma=dilim.cloneNode(true) as HTMLElement;lokma.classList.add('dr-el-lokmasi');nesne.append(lokma);return nesne;} // Dürüm çatalsız yenir.
   }
   if(parca==='omlet'){
     const omlet=tabak.querySelector<HTMLElement>('.om-yemek');
@@ -307,18 +315,26 @@ function lokmayiHazirla(tabak:HTMLElement,parca:Parca){
   return nesne;
 }
 
-function salonAgzi(sahne:HTMLElement,kim:keyof typeof dudaklar){
-  const oyuncu=sahne.querySelector<HTMLElement>('.salon-figur[data-karakter="'+kim+'"]');
+function salonAgzi(sahne:HTMLElement,kim:keyof typeof dudaklar,parca?:Parca){
+  const oyuncu=sahne.querySelector<HTMLElement>('.restoran-oyuncusu[data-karakter="'+kim+'"]');
   const beden=oyuncu?.querySelector<HTMLElement>('.restoran-oyuncu-bedeni');
   if(!oyuncu||!beden)return;
   const r=beden.getBoundingClientRect();
   return {
     x:r.left+r.width*Number(oyuncu.dataset.agizX??dudaklar[kim][0]),
     y:r.top+r.height*Number(oyuncu.dataset.agizY??dudaklar[kim][1]),
-    boy:r.height,
+    boy:r.height,kutu:r,
+    /** On yeme karesinin ilkinde çatalın ucu. */
+    uc:{x:r.left+r.width*yemeOlcusu(kim).uc[0],y:r.top+r.height*yemeOlcusu(kim).uc[1]},
+    /** Yiyeceği eline alıp yiyen konukta (dürüm) dilimin gideceği yer: patileri. */
+    el:oyuncu.dataset.elX?{x:r.left+r.width*Number(oyuncu.dataset.elX),y:r.top+r.height*Number(oyuncu.dataset.elY)}:undefined,
     yuz:(poz:string)=>oyuncu.dispatchEvent(new CustomEvent('restoran-yuz',{detail:poz})),
-    tadim:(evre:'yaklas'|'temas'|'tepki'|'bitir',icecek:boolean,puan:number,elde:boolean,sira?:number)=>
-      oyuncu.dispatchEvent(new CustomEvent('restoran-tat',{detail:{evre,icecek,puan,elde,sira}}))
+    tadim:(evre:'yaklas'|'temas'|'tepki'|'bitir',icecek:boolean,puan:number,elde:boolean,sira?:number,kare?:number,lokma?:string)=>{
+      oyuncu.dispatchEvent(new CustomEvent('restoran-tat',{detail:{evre,icecek,puan,elde,sira,parca,kare,lokma}}));
+      // Yanındaki arkadaşı da izler: o beğenince birlikte sevinir.
+      const yuz=evre==='tepki'&&puan>=3?sira===0?undefined:'mutlu':evre==='bitir'?'kapali':undefined;
+      if(yuz)for(const es of sahne.querySelectorAll<HTMLElement>('.salon-figur'))if(es!==oyuncu)es.dispatchEvent(new CustomEvent('restoran-yuz',{detail:yuz}));
+    }
   };
 }
 
@@ -334,8 +350,10 @@ export function lokmaSun(sahne:HTMLElement,tabak:HTMLElement,parca:Parca,puan:nu
   if(!yuz||!Object.hasOwn(dudaklar,kim)||matchMedia('(prefers-reduced-motion:reduce)').matches){lokmayiAl();bitir();return;}
   const pizza=parca==='pizza'?tabak.querySelector<HTMLElement>('.pz-pizza'):null;
   const alet=pizza?h('span.restoran-lokma',{'aria-hidden':true,'data-tur':'pizza'}):lokmayiHazirla(tabak,parca);
+  const kalkan=dilimiKaldir(tabak,parca);
   const eldeYenen=parca==='simit'||parca==='tost';
   if(eldeYenen)tabak.dataset.tasiniyor='true';
+  tabak.dataset.catalda='true'; // Çatal ağza giderken tabağın yanında ikincisi görünmez.
   sahne.append(alet);
   alet.dataset.alici=kim;
   const once=yuz.src;
@@ -354,19 +372,123 @@ export function lokmaSun(sahne:HTMLElement,tabak:HTMLElement,parca:Parca,puan:nu
     try {
       await Promise.all([...(salon?[]:[acik,kapali,...tepki]).map(img=>img.decode()),pizza&&pizzaDilimle(pizza,alet,siradakiDilim(pizza,Number(tabak.dataset.lokmaAdedi??0),seciliDilim))]);
       if(!alet.isConnected)return;
-      const r=sahne.getBoundingClientRect(), b=tabak.getBoundingClientRect(),y=yuz.getBoundingClientRect();
+      // Kamera müşteriye yaklaşmışken ölçüler büyür; lokma sahnenin kendi ölçüsünde yürür.
+      const kat=sahne.offsetWidth?sahne.getBoundingClientRect().width/sahne.offsetWidth||1:1;
+      const kutu=(e:Element)=>{const k=e.getBoundingClientRect();return {left:k.left/kat,top:k.top/kat,width:k.width/kat,height:k.height/kat};};
+      const r=kutu(sahne),b=kutu(tabak),y=kutu(yuz);
       const olcek=Math.min(y.width/acik.naturalWidth,y.height/acik.naturalHeight);
       const [dx,dy]=lokumPizza?[.407,.605]:dudaklar[kim];
       if(lokumPizza)alet.style.setProperty('--dilim-boy',String(acik.naturalHeight*olcek*.24)+'px');
-      const salonda=salonAgzi(sahne,kim);
-      const agiz=salonda?{x:salonda.x-r.left,y:salonda.y-r.top}:{x:y.left-r.left+y.width/2+(dx-.5)*acik.naturalWidth*olcek,y:y.top-r.top+y.height/2+(dy-.5)*acik.naturalHeight*olcek};
-      if(salonda&&pizza)alet.style.setProperty('--dilim-boy',salonda.boy*.21+'px');
+      const salonda=salonAgzi(sahne,kim,parca),el=parca==='durum'?salonda?.el:undefined;
+      const agiz=salonda?{x:salonda.x/kat-r.left,y:salonda.y/kat-r.top}:{x:y.left-r.left+y.width/2+(dx-.5)*acik.naturalWidth*olcek,y:y.top-r.top+y.height/2+(dy-.5)*acik.naturalHeight*olcek};
+      if(salonda&&pizza)alet.style.setProperty('--dilim-boy',salonda.boy/kat*.21/(tabak.offsetWidth?Math.min(1,b.width/tabak.offsetWidth*1.25):1)+'px');
       const bas={x:b.left-r.left+b.width*.50,y:b.top-r.top+b.height*.47};
-      const konum=(x:number,y:number,s:number)=>'translate('+x+'px,'+y+'px) scale('+s+')';
+      // Yan salonun küçük masasında çatal ve lokma da tabakla birlikte küçülür.
+      const sofraKati=tabak.offsetWidth?Math.min(1,b.width/tabak.offsetWidth*1.25):1;
+      const konum=(x:number,y:number,s:number)=>'translate('+x+'px,'+y+'px) scale('+s*sofraKati+')';
+      // Dürüm dilimi tabaktaki yerinden, tabaktaki boyuyla kalkar.
+      let kalkis=[{transform:konum(bas.x,bas.y,.95),opacity:0},{transform:konum(bas.x,bas.y,1),opacity:1,offset:.13}] as Keyframe[];
+      if(kalkan.dilim){
+        const k=kutu(kalkan.dilim),en=alet.offsetWidth*.9,s=k.width/en/sofraKati;
+        bas.x=k.left-r.left+k.width/2;bas.y=k.top-r.top+k.height/2-s*sofraKati*(en/2-alet.offsetHeight*.24);
+        kalkis=[{transform:konum(bas.x,bas.y,s),opacity:1}];
+      }
+      const pozlar=salonda&&lokmaDizisi(kim,parca);
+      const tut=tutus[kim];
+      if(salonda&&pozlar&&tut){
+        const bardak=parca==='icecek';
+        const {adimlar,temas,geri,tepki,kareler}=akiciLokma(kim,parca,puan,elde,pozlar);
+        // Yalnız bu siparişin oynayacak karelerini çöz. İkinci lokma ilkini kesmez.
+        await Promise.all(adimlar.map(([i])=>{const im=new Image();im.src=kareler[i];return im.decode();}));
+        if(!alet.isConnected)return;
+        if(bardak)tabak.dataset.tasiniyor='true';
+        let baslangic=performance.now();
+        const kadar=(ms:number)=>new Promise<void>(r=>setTimeout(r,Math.max(0,baslangic+ms-performance.now())));
+        if(!elde){
+          const x=(salonda.kutu.left+salonda.kutu.width*tut[0])/kat-r.left;
+          const y=(salonda.kutu.top+salonda.kutu.height*tut[1])/kat-r.top;
+          const boy=salonda.boy/kat*(bardak?.105:.125)/Math.max(1,alet.offsetWidth)/sofraKati;
+          alet.animate([...kalkis,{transform:konum(x,y,boy),opacity:1}],{duration:adimlar[0][1],easing:'ease-in-out',fill:'forwards'});
+        }
+        for(const [i,ms] of adimlar){
+          await kadar(ms);
+          // Kurabiyenin tepsiden kalktığı kare telefonda uzayabiliyor.
+          // Geciken çizimi sıradaki pozla aynı ekran yenilemesine sıkıştırma.
+          if(parca==='kurabiye'&&alet.isConnected){
+            await new Promise<void>(r=>requestAnimationFrame(()=>r()));
+            const gecikme=performance.now()-baslangic-ms;
+            if(gecikme>32)baslangic+=gecikme;
+          }
+          if(!alet.isConnected)return;
+          alet.style.visibility='hidden';
+          if(i===3){alet.classList.add('lokma-alindi');lokmayiAl();}
+          salonda.tadim(ms<temas?'yaklas':ms===temas?'temas':'tepki',bardak,puan,elde,ms>temas?0:undefined,i,kareler[i]);
+        }
+        await kadar(temas+geri);
+        if(!alet.isConnected)return;
+        if(eldeYenen)delete tabak.dataset.tasiniyor;
+        yuz.dataset.tadimTepkisi=String(sira[0]);
+        await kadar(tepki);
+        if(!alet.isConnected)return;
+        if(bardak)delete tabak.dataset.tasiniyor;
+        salonda.tadim('tepki',bardak,puan,elde,1);
+        yuz.dataset.tadimTepkisi=String(sira[1]);
+        const son=tepki+(puan<2?1100:puan>=3&&tatliMi(parca)?600:440);
+        await kadar(son);
+        if(!alet.isConnected)return;
+        salonda.tadim('tepki',bardak,puan,elde,2);
+        yuz.dataset.tadimTepkisi=String(sira[2]);
+        await kadar(son+360);
+        return;
+      }
+      if(salonda&&el){
+        // Dürüm havada yenmez: dilim konuğun patilerine gider, gerisini kendi yeme kareleri oynar.
+        if(!elde){
+          const en=alet.offsetWidth*.9,s=salonda.boy/kat*.1/en/sofraKati;
+          await alet.animate([...kalkis,{transform:konum(el.x/kat-r.left,el.y/kat-r.top-s*sofraKati*(en/2-alet.offsetHeight*.24),s),opacity:1}],{duration:460,easing:'ease-in-out',fill:'forwards'}).finished;
+        }
+        if(!alet.isConnected)return;
+        alet.style.visibility='hidden';
+        const evre=async(ad:'yaklas'|'temas'|'tepki',ms:number,i?:number)=>{salonda.tadim(ad,false,puan,elde,i);if(i!==undefined)yuz.dataset.tadimTepkisi=String(sira[i]);await new Promise(resolve=>setTimeout(resolve,ms));};
+        await evre('yaklas',elde?200:400);
+        if(!alet.isConnected)return;
+        lokmayiAl();await evre('temas',220);
+        for(const [i,ms] of [700,600,360].entries())if(alet.isConnected)await evre('tepki',ms,i);
+        return;
+      }
+      if(salonda&&catallaYenir(parca)){
+        // Çatal konuğun eline geçer: lokma ilk karedeki çatalın ucuna gelir, gerisini on yeme karesi oynar.
+        const {sure}=yemeOlcusu(kim),son=sonYemeKaresi(puan),ilk=elde?ISIRMA-1:0;
+        await Promise.all(Array.from({length:son-ilk+1},(_,i)=>{const kare=new Image();kare.src=yemeKaresi(kim,ilk+i);return kare.decode();}));
+        if(!alet.isConnected)return;
+        if(!elde){
+          const ic=alet.querySelector('.restoran-kasik-ici'),s=salonda.boy/kat*.11/Math.max(1,alet.offsetWidth)/sofraKati;
+          // Lokmanın aletin sol üst köşesine göre ortası. Krep dilimi SVG olduğundan offsetLeft okunmaz.
+          const a=kutu(alet),l=ic?kutu(ic):undefined;
+          const kay=l?{x:l.left+l.width/2-a.left,y:l.top+l.height/2-a.top}:{x:0,y:0};
+          const uc=konum(salonda.uc.x/kat-r.left-kay.x*s*sofraKati,salonda.uc.y/kat-r.top-kay.y*s*sofraKati,s);
+          await alet.animate([...kalkis,{transform:uc,opacity:1}],{duration:620,easing:'ease-in-out',fill:'forwards'}).finished;
+        }
+        if(!alet.isConnected)return;
+        alet.style.visibility='hidden';
+        for(let i=ilk;i<=son;i++){
+          const tepkiSirasi=i<=ISIRMA?undefined:i<8?0:1;
+          if(i===ISIRMA){alet.classList.add('lokma-alindi');lokmayiAl();}
+          salonda.tadim(i<ISIRMA?'yaklas':i===ISIRMA?'temas':'tepki',false,puan,elde,tepkiSirasi,i);
+          if(tepkiSirasi!==undefined)yuz.dataset.tadimTepkisi=String(sira[tepkiSirasi]);
+          await new Promise(resolve=>setTimeout(resolve,sure[i]));
+          if(!alet.isConnected)return;
+        }
+        if(puan<2)for(const [i,ms] of [[1,1100],[2,360]]){
+          salonda.tadim('tepki',false,puan,elde,i);yuz.dataset.tadimTepkisi=String(sira[i]);
+          await new Promise(resolve=>setTimeout(resolve,ms));
+          if(!alet.isConnected)return;
+        }
+        return;
+      }
       const yaklas=konum(agiz.x,agiz.y,parca==='icecek'?.78:.76);
       const anim=alet.animate(elde?[{transform:yaklas,opacity:1},{transform:yaklas,opacity:1}]:[
-        {transform:konum(bas.x,bas.y,.95),opacity:0},
-        {transform:konum(bas.x,bas.y,1),opacity:1,offset:.13},
+        ...kalkis,
         {transform:konum((agiz.x+bas.x)/2,(agiz.y+bas.y)/2-r.height*.06,.88),opacity:1,offset:.46},
         {transform:yaklas,opacity:1,offset:.79},{transform:yaklas,opacity:1}
       ],{duration:elde?90:780,easing:'ease-in-out',fill:'forwards'});
@@ -386,18 +508,38 @@ export function lokmaSun(sahne:HTMLElement,tabak:HTMLElement,parca:Parca,puan:nu
         if(!alet.isConnected)return;
         if(salonda)salonda.tadim('tepki',parca==='icecek',puan,elde,i);else yuz.src=img.src;
         yuz.dataset.tadimTepkisi=String(sira[i]);
-        await new Promise(resolve=>setTimeout(resolve,[240,puan>=3&&tatliMi(parca)?600:440,360][i]));
+        await new Promise(resolve=>setTimeout(resolve,[240,puan<2?1100:puan>=3&&tatliMi(parca)?600:440,360][i]));
       }
     } catch { /* Görsel çözülemezse servis geri bildirimi yine açılır. */ }
     finally{
-      salonAgzi(sahne,kim)?.tadim('bitir',parca==='icecek',puan,elde);
-      if(eldeYenen)delete tabak.dataset.tasiniyor;
-      delete yuz.dataset.tadimTepkisi;
+      salonAgzi(sahne,kim,parca)?.tadim('bitir',parca==='icecek',puan,elde);
+      if(eldeYenen||parca==='icecek')delete tabak.dataset.tasiniyor;
+      delete yuz.dataset.tadimTepkisi;delete tabak.dataset.catalda;
       if(yuz.src===acik.src||yuz.src===kapali.src||tepki.some(img=>yuz.src===img.src))yuz.src=once;
       alet.remove();if(sahne.isConnected){lokmayiAl();bitir();}
+      kalkan.geri();
     }
   }
   void oynat(yuz);
+}
+/** Tepsi daha masadayken alınan tek lokma (yanlış konuk): çatal tepsideki yemekten ağza gider, konuk çiğner. */
+export async function birLokma(sahne:HTMLElement,tepsi:HTMLElement,parca:Parca,kim:keyof typeof dudaklar){
+  const yemek=tepsi.firstElementChild,agiz=salonAgzi(sahne,kim,parca);
+  if(!yemek||!agiz)return;
+  const sakin=matchMedia('(prefers-reduced-motion:reduce)').matches,bekle=(ms:number)=>new Promise(r=>setTimeout(r,sakin?10:ms));
+  const alet=lokmayiHazirla(h('span',{},yemek.cloneNode(true)),parca);
+  alet.dataset.alici=kim;sahne.append(alet);
+  const kat=sahne.offsetWidth?sahne.getBoundingClientRect().width/sahne.offsetWidth||1:1,s=sahne.getBoundingClientRect(),y=yemek.getBoundingClientRect();
+  const nokta=(x:number,yy:number)=>({x:(x-s.left)/kat,y:(yy-s.top)/kat}),bas=nokta(y.left+y.width/2,y.top+y.height*.45),son=nokta(agiz.x,agiz.y);
+  const boy=Math.min(1,agiz.boy/kat*.26/Math.max(1,alet.offsetHeight)),konum=(n:{x:number;y:number},b:number)=>'translate('+n.x+'px,'+n.y+'px) scale('+b*boy+')';
+  agiz.tadim('yaklas',parca==='icecek',3,false);
+  await alet.animate([{transform:konum(bas,1),opacity:0},{transform:konum(bas,1.05),opacity:1,offset:.15},{transform:konum(son,.95),opacity:1}],{duration:sakin?10:620,easing:'ease-in-out',fill:'forwards'}).finished.catch(()=>{});
+  if(!alet.isConnected)return;
+  alet.classList.add('lokma-alindi');agiz.tadim('temas',parca==='icecek',3,false);
+  await alet.animate([{opacity:1},{opacity:1,offset:.6},{opacity:0}],{duration:sakin?10:260,fill:'forwards'}).finished.catch(()=>{});
+  alet.remove();
+  agiz.tadim('tepki',parca==='icecek',3,false,0);await bekle(520);
+  agiz.tadim('bitir',parca==='icecek',3,false);
 }
 export function tadimiGeriYukle(tabak:HTMLElement,parca:Parca,adet:number,dilimler?:number[]){
   for(let i=0;i<adet&&tabak.dataset.tukendi!=='true';i++)porsiyonuAzalt(tabak,parca,dilimler?.[i]);
@@ -408,6 +550,8 @@ function porsiyonuAzalt(tabak:HTMLElement,parca:Parca,seciliDilim?:number){
   if(lokma){
     lokma.setAttribute('hidden','');
     lokma.parentElement?.querySelector('[data-ust]')?.setAttribute('hidden','');
+    // Dolu makarna tabağında bir çatalda, üstteki fiyonkla birlikte altındakiler de biter.
+    if(lokma.dataset.sira)tabak.querySelectorAll('[data-es="'+lokma.dataset.sira+'"]').forEach(es=>es.setAttribute('hidden',''));
     if(!siradakiLokma(tabak)){
       tabak.dataset.tukendi='true';tabak.querySelector('[data-garnitur]')?.setAttribute('hidden','');
     }
@@ -487,17 +631,7 @@ function porsiyonuAzalt(tabak:HTMLElement,parca:Parca,seciliDilim?:number){
     const kase=tabak.querySelector<HTMLElement>('.corba-porsiyonu');
     if(kase)kase.dataset.doluluk='1';
   }
-  if(parca==='makarna'){
-    const foto=tabak.querySelector<HTMLImageElement>('.defter-fotograf');
-    if(foto){
-      const [x,y]=makarnaYerleri[adet-1],silinen=foto.cloneNode() as HTMLImageElement;
-      silinen.src=makarnaTabagi;silinen.classList.add('yenmis-makarna');
-      silinen.style.clipPath='ellipse(19% 18% at '+x*100+'% '+y*100+'%)';
-      foto.after(silinen);
-      if(adet===3){foto.src=makarnaTabagi;tabak.querySelectorAll('.yenmis-makarna').forEach(resim=>resim.remove());}
-    }
-    if(adet===3)tabak.dataset.tukendi='true';
-  }
+  if(parca==='makarna'&&adet===3)tabak.dataset.tukendi='true';
   if(parca==='tavuk'){
     const gercek=tabak.querySelector<HTMLImageElement>('.tv-porsiyon-fileto:not([hidden])');
     if(gercek){gercek.hidden=true;if(adet>=2)tabak.dataset.tukendi='true';return;}
@@ -548,7 +682,7 @@ export function eldeTattir(sahne:HTMLElement,tabak:HTMLButtonElement,parca:Parca
   const yuz=sahne.querySelector<HTMLImageElement>('.tepsi-alici img[data-misafir]');
   const kim=yuz?.dataset.misafir as keyof typeof dudaklar;
   if(!yuz||!Object.hasOwn(dudaklar,kim))return;
-  const elle=parca==='icecek'||parca==='pizza'||parca==='tost'||parca==='simit'||parca==='kurabiye'||parca==='dondurma';
+  const elle=parca==='icecek'||parca==='pizza'||parca==='tost'||parca==='simit'||parca==='kurabiye'||parca==='dondurma'||parca==='durum';
   const kasik=parca==='corba'||parca==='kumpir'||parca==='sutlac'||parca==='menemen';
   if(!elle)tabak.append(h('img.lokma-tutamaci',{alt:'',src:kasik?kaynak('nesneler','kasik'):catal,draggable:false}));
   tabak.dataset.elleTadim='true';
@@ -598,6 +732,7 @@ export function eldeTattir(sahne:HTMLElement,tabak:HTMLButtonElement,parca:Parca
       alet=pizza?h('span.restoran-lokma',{'aria-hidden':true,'data-tur':'pizza'}):lokmayiHazirla(tabak,parca);
       alet.classList.add('elle-tasinan');
       sahne.append(alet);tabak.dataset.tasiniyor='true';once=yuz.src;
+      dilimiGeriKoy=dilimiKaldir(tabak,parca).geri;
       if(pizza){
         const adet=Number(tabak.dataset.lokmaAdedi??0);
         const kesim=pizza.style.clipPath,maske=pizza.style.maskImage,gorunurluk=pizza.style.visibility;
@@ -618,8 +753,9 @@ export function eldeTattir(sahne:HTMLElement,tabak:HTMLButtonElement,parca:Parca
     }else if(acik.complete&&acik.naturalWidth){
       yuz.src=mesafe(agiz())<Math.max(24,yuz.getBoundingClientRect().height*.26)?acik.src:once;
     }
-    const r=sahne.getBoundingClientRect();
-    alet.style.transform='translate('+(e.clientX-r.left)+'px,'+(e.clientY-r.top)+'px) scale(.8)';
+    const r=sahne.getBoundingClientRect(),kat=sahne.offsetWidth?r.width/sahne.offsetWidth||1:1;
+    const olcek=tabak.offsetWidth?Math.min(1,tabak.getBoundingClientRect().width/kat/tabak.offsetWidth*1.25):1;
+    alet.style.transform='translate('+(e.clientX-r.left)/kat+'px,'+(e.clientY-r.top)/kat+'px) scale('+.8*olcek+')';
   });
   tabak.addEventListener('pointerup',e=>{
     if(id!==e.pointerId)return;

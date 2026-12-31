@@ -1,0 +1,40 @@
+﻿.ing-aile {position:absolute;inset:0;overflow:hidden;isolation:isolate;container-type:size}
+.ing-aile-fon {position:absolute;inset:0;width:100%;height:100%}
+.ing-aile-tekne {position:absolute;width:min(45%,94cqh);height:auto;aspect-ratio:1280/414;left:50%;bottom:36%;translate:-50% 0}
+.ing-aile-tekne img {width:100%;height:100%;object-fit:contain}
+.ing-aile-kiyi {position:absolute;left:8%;right:8%;bottom:9%;height:30%;display:flex;align-items:end;justify-content:space-evenly}
+.ing-aile-durak,.ing-aile-ornek-buyuk,.ing-aile-ornek-yavru,.ing-aile-yolcu {position:relative;display:block;height:100%;width:24%;border:0;background:transparent;padding:0;transform-origin:center bottom}
+.ing-aile-durak>img,.ing-aile-ornek-buyuk img,.ing-aile-ornek-yavru img,.ing-aile-yolcu img,.ing-aile-es img {width:100%;height:100%;object-fit:contain;object-position:center bottom;pointer-events:none}
+.ing-aile-ornek-buyuk {height:96%;width:25%}
+.ing-aile-ornek-yavru {height:68%;width:18%}
+.ing-aile[data-asama=tanisma] .ing-aile-kiyi {justify-content:center;gap:2%}
+.ing-aile[data-asama=tanisma] .ing-aile-tekne {opacity:0}
+.ing-aile .goster:before {content:'';position:absolute;z-index:-1;bottom:-1%;left:14%;right:14%;height:13%;background:#ffe88a;border:2px solid #5b5023;border-radius:50%}
+.ing-aile-yolcu {position:absolute;left:44%;width:min(17%,25cqh);height:25%;bottom:calc(36% + min(7.3cqw,15.2cqh));touch-action:none;min-width:44px;min-height:44px;z-index:4}
+.ing-aile-yolcu img,.ing-aile-es img {translate:0 var(--pati-payi,0%)}
+.ing-aile-durak {min-width:48px;min-height:48px;cursor:pointer;touch-action:manipulation}
+.ing-aile-durak:disabled,.ing-aile-yolcu:disabled {opacity:1}
+.ing-aile-durak:focus-visible,.ing-aile-yolcu:focus-visible {outline:3px solid #204d88;border-radius:20%}
+.ing-aile-es {position:absolute;left:72%;bottom:0;width:63%;height:65%;display:block}
+.ing-aile .ing-vapur-tasinan {z-index:6}
+.ing-aile-yolcu.elde {opacity:.25}
+.ing-aile-kiyi.hedef .ing-aile-durak:after {content:'';position:absolute;bottom:-2%;left:10%;right:10%;height:8%;border:2px dashed #745e33;border-radius:50%}
+.ing-aile-balon {position:absolute;left:50%;top:8%;translate:-50% 0;display:flex;align-items:center;gap:1cqw;max-width:72%;background:#fff7de;border:2px solid #2e2a1f;border-radius:2cqw;padding:1cqh 1.4cqw;color:#32271c}
+.ing-aile-soz {display:flex;gap:.55em;align-items:center;font-size:clamp(17px,3cqw,36px)}
+.ing-aile-ipucu-resim:empty {display:none}
+.ing-aile-ipucu-resim img {width:clamp(38px,6cqw,68px);height:clamp(38px,7cqh,60px);object-fit:contain}
+.ing-aile-iz {position:absolute;left:50%;translate:-50% 0;bottom:1.1%;display:flex;gap:6px;background:#fff9df;border:2px solid #322c21;border-radius:18px;padding:3px 7px}
+.ing-aile-iz i {display:block;width:clamp(15px,3.5cqh,32px);aspect-ratio:1;border:1px solid #8c7b5a;border-radius:50%;background:white}
+.ing-aile-iz img {width:100%;height:100%;object-fit:contain}
+.ing[data-adim=yavru]>.ing-ust {pointer-events:none}
+.ing[data-adim=yavru]>.ing-ust button {pointer-events:auto}
+.ing-yavru-giris {display:inline-flex;align-items:center;gap:.4em}
+.ing-yavru-giris img {width:1.7em;height:1.5em;object-fit:contain}
+.ing-sonuc-cikartma.ing-aile-kart {width:calc(16 * var(--u))}
+.ing-aile-kart>span {display:flex;align-items:end;justify-content:center;width:100%;height:calc(10 * var(--u))}
+.ing-aile-kart img {width:58%;height:100%;object-fit:contain;object-position:center bottom}
+.ing-aile-kart img+img {width:42%;height:67%}
+.ing-aile-balon [hidden],.ing-aile-yolcu[hidden] {display:none}
+.ing-iskele-kisayol img {width:2em;height:2em;object-fit:contain}
+.ing-sonuc-cikartma[aria-pressed=true]{outline:3px solid #16815e;background:#e8f9dc}
+.ing-aile-basla{min-height:64px;font-size:20px}

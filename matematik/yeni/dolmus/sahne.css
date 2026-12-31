@@ -1,0 +1,44 @@
+body{background:linear-gradient(#74cbfd 50%,#feae7e 0)}
+#fonlar{left:-240px;top:-140px;width:2080px;height:1240px;isolation:isolate;transition:translate 1.9s cubic-bezier(.45,0,.35,1)}
+/* Geniş fonlar 2800×2100; özgün 2600×1550 çizim içinde 100,275 noktasında, sahnedeki yeri eskisiyle aynı. Özgün alanlar uç uca dikişsiz biter;
+   80 piksellik yan pay yalnız dolmuşun durduğu durakta açıktır (çok geniş telefonda komşu durağın yarım ağacı görünmesin), yolda çekilir. */
+#sahne #fonlar img{top:-220px;width:2240px;height:1680px;clip-path:inset(0 80px);transition:clip-path .8s ease-in-out,z-index 0s .9s}
+#fon-0{left:-80px}
+#fon-1{left:2000px}
+#fon-2{left:4080px}
+#sahne #fonlar:not([data-durak]) #fon-0,#sahne #fonlar[data-durak="1"] #fon-1,#sahne #fonlar[data-durak="2"] #fon-2{clip-path:inset(0);z-index:1;transition-delay:1.1s,.9s}
+#dolmus{left:20px;top:20px;width:1560px;height:800px;transform-origin:50% 765px}
+#kasa,#ic,#govde,#direksiyon,#icerde,#perdeler,#onde,#esik,#sofor{left:0;top:0;width:1560px;height:800px}
+#kasa{transform-origin:54% 92%}
+#kasa>div,#yol,#ucan,#servis,#servis>div{pointer-events:none}
+#sahne button{pointer-events:auto}
+.perde{top:100px;width:280px;height:250px;object-fit:fill}
+/* Kapı kanadı açılırken gövdenin arkasına girer gibi görünür. */
+#sahne #kapi{left:640px;top:385px;width:290px;height:360px;clip-path:inset(0)}
+/* Parlayan hat yalnız kapı dururken taşar. */
+#sahne #kapi.hazir{clip-path:inset(-40px)}
+#kapi button{transition:translate .28s ease-in-out}
+#kapi.acik button{translate:-292px 0}
+#sahne #ip{left:1028px;top:350px;width:90px;height:230px}
+#kapi button,#ip button{inset:0;width:100%;height:100%}
+#sofor button{left:1203px;top:96px;width:300px;height:290px}
+.teker{top:515px;width:250px;height:250px}
+#teker-0{left:325px}
+#teker-1{left:1125px}
+#duman{left:-120px;top:600px;width:160px;height:130px}
+#duman:not([src]){display:none}
+#yol,#servis,#ucan{left:0;top:0;width:1600px;height:960px}
+.dost,.gecen{width:330px;height:460px;transform-origin:50% 100%}
+.gecen{left:620px;top:285px;scale:.78}
+.dost.tutulu{z-index:8}
+#servis{transition:translate .42s cubic-bezier(.3,1.3,.6,1)}
+#servis.kapali{translate:0 620px}
+#tepsi{left:250px;top:818px;width:760px;height:130px}
+#dizi button{width:130px;height:110px;top:788px}
+#dizi.ayran button{width:90px;height:130px;top:764px}
+#sahne #sayac{left:884px;top:826px;width:110px;height:110px;display:flex;align-items:center;justify-content:center}
+#sayac img{position:static;height:72px;width:auto}
+#kaynak button{left:1090px;top:752px;width:300px;height:190px}
+#kaynak .mal{inset:auto;height:auto;filter:none!important}
+#ucan img{left:0;top:0}
+#el{z-index:12}

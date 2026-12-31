@@ -29,6 +29,8 @@ export function izSur(alan: HTMLElement, harf: string, bitti: (iz:ParmakIzi) => 
   let sira = 0, mesafe = 0, animasyon = 0, kapali = false;
   let parmak: number | null = null, onceki: DOMPoint | undefined;
   let klavyeYolu = -1;
+  /** Bu dokunuşun başladığı yer (yol, mesafe): çizgi boyunca ilerlemeyen vuruş kaldırılınca söner. */
+  let vurusSira = -1, vurusMesafe = 0;
   const taslak = 'minkino-harf-yazim-taslagi-v1-' + harf;
   function kaydet() {
     if (sira === izler.length) dersKaydiniYaz(taslak,null);
@@ -125,6 +127,7 @@ export function izSur(alan: HTMLElement, harf: string, bitti: (iz:ParmakIzi) => 
     }
     parmak = e.pointerId;
     klavyeYolu = -1;
+    vurusSira = sira; vurusMesafe = mesafe;
     onceki = yer;
     yazmayaBasladi?.();
     oyunSesi('kagit');
@@ -172,6 +175,18 @@ export function izSur(alan: HTMLElement, harf: string, bitti: (iz:ParmakIzi) => 
     parmak = null;
     onceki = undefined;
     if(svg.hasPointerCapture(id))svg.releasePointerCapture(id);
+    // Yanlış yöne ya da yoldan çıkan, çizgi boyunca ilerlemeyen vuruş kâğıtta kalmaz: yumuşakça söner, ilerleme geri alınır;
+    // ceza yok, çocuk aynı noktadan yeniden başlar (denetçi, 26 Kasım: yanlış çizgi silinemiyordu).
+    // İlk dokunuş yolu 11 birim kendiliğinden ileri alır (ilerlet → yakin): bunun ötesine geçmeyen vuruş gerçek iz değildir.
+    if(sira===vurusSira&&mesafe-vurusMesafe<16&&murekkep&&cizgi){
+      const sonen=murekkep, i=cizgiler.indexOf(cizgi);
+      if(i>=0)cizgiler.splice(i,1);
+      mesafe=vurusMesafe; murekkep=undefined; cizgi=undefined;
+      const az=matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if(az)sonen.remove();
+      else sonen.animate([{opacity:1},{opacity:0}],{duration:450,easing:'ease-out',fill:'forwards'}).finished.then(()=>sonen.remove(),()=>sonen.remove());
+    }
+    vurusSira=-1;
     kaydet();
     goster();
   }

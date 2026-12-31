@@ -1,6 +1,7 @@
 // Açılır kitap · göl masalının kanıt sayfası (ingilizce/src/adimlar/kitap.ts): test kipinde baştan sona.
 // Taslak kipinde açılır: çizimi geri dönen parçalar gelene kadar yer tutucuyla oynanır (akış ve ölçüler aynıdır).
 import { expect, test, type Page } from '@playwright/test';
+import { GOL_DEKORU } from '../../ingilizce/src/kitap/veri';
 import { hataTopla } from './yardimci';
 
 const tik = { force: true, timeout: 4000 } as const;
@@ -27,7 +28,15 @@ test('açılır kitap: kapak açılır, ördek fırlar, "Yes" şakası, "No" ile
   await expect(kt).toHaveAttribute('data-acik', '1');
   await expect(bant).toContainText('Bubbles');
   // katmanlar kalkmış: arka katman ekranda dik duruyor, Kino ve ön çimen onun önünde
-  expect((await page.locator('[data-dik="arka"]').boundingBox())!.height).toBeGreaterThan(120);
+  // Ölçü piksel değil orandır (dik telefonda katman 117 pikseldi, kusursuzdu): dik katman kendi çiziminin en-boy oranında durur
+  // (sayfaya yatık kalırsa oranı yarıya iner) ve sahnenin enine göre küçülmez (her ekranda ~0,62–0,68).
+  const katman = GOL_DEKORU.dikler.find((d) => d.id === 'arka')!, cizimOrani = katman.boy / katman.en;
+  const dikDurus = async () => {
+    const k = (await page.locator('[data-dik="arka"]').boundingBox())!, sahne = (await kt.boundingBox())!;
+    return { oran: k.height / k.width / cizimOrani, en: k.width / sahne.width };
+  };
+  await expect.poll(async () => Math.abs((await dikDurus()).oran - 1), { message: 'arka katman ezik ya da yatık' }).toBeLessThan(0.05);
+  expect((await dikDurus()).en).toBeGreaterThan(0.55);
   await expect(page.locator('[data-dik]')).toHaveCount(4);
   await expect(page.locator('[data-oyuncu="kino"]')).toHaveAttribute('data-poz', 'diz');
   expect(await enKucuk(page, '.ing-kt-kabarcik')).toBeGreaterThanOrEqual(64);

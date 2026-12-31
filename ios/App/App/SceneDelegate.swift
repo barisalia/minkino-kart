@@ -21,6 +21,12 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     func scene(_ scene: UIScene, continue userActivity: NSUserActivity) {
         SceneDelegateProxy.shared.scene(scene, continue: userActivity)
     }
+
+    /// UIScene kullanan uygulamada applicationDidBecomeActive cagrilmaz: telefon gorusmesi, Siri ya da baska
+    /// uygulamadan donuste ses oturumu burada yeniden kurulur (yoksa ses ahizeye duser ya da kesilir).
+    func sceneDidBecomeActive(_ scene: UIScene) {
+        (UIApplication.shared.delegate as? AppDelegate)?.sesOturumunuKur()
+    }
 }
 
 /// Ekran yonu sayfaya gore web tarafinda ayarlanir (src/kabuk/yon.ts, @capacitor/screen-orientation): iPhone'da genis

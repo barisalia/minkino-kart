@@ -1,3 +1,5 @@
+import { ingilizce } from '../../src/dil';
+import { konus, sus } from '../../src/audio/konusma';
 // Matematik · Ceren Öğretmen derslerinin ortak iskeleti (yol haritası adım 3b). Sayılar dersi (ceren-ders.ts) bunun
 // üstünde çalışır; sıradaki dersler (Şekiller, Karşılaştır ve ölç, Örüntü, 11–20, Toplama) aynı parçaları kullanır:
 // - DersSesi: Ceren'in kayıtları (Web Audio; olmazsa <audio>), ağız açıklığı sesi izler, çalarken / susunca haber verir.
@@ -9,6 +11,8 @@ import { konusmaCikisi, sesMotorunuAc } from '../../src/audio/motor';
 import { DUDAK, sekilDizisi, zarfCikar, type AgizSekli } from '../../src/audio/dudak-mantik';
 import { durum as uygulamaDurumu } from '../../src/engine/ilerleme';
 import { tepkiYay } from './a1-kareler';
+import { bekleyenEl, type ElYeri } from './bekleyen-el';
+import { dokunmaSesi, pariltiNokta } from './cila';
 
 export const yuzde = (v: number) => (v * 100).toFixed(3) + '%';
 /** Çizim varsa resmi, yoksa (yalnız test kipinde görünür) adını yazan iskelet kutuyu verir. */
@@ -25,11 +29,12 @@ type Calma = {
   id: string; bitir: (tamam: boolean) => void; saat: number; raf: number;
   dugum?: AudioBufferSourceNode; seviye?: GainNode; medya?: HTMLAudioElement;
 };
-const konusmaAcik = () => (uygulamaDurumu.i.ayarlar.konusma ? 1 : 0);
+const konusmaAcik = () => (uygulamaDurumu.i.ayarlar.konusma && uygulamaDurumu.i.ayarlar.seviye > 0 ? 1 : 0);
 
 export type SesSecenekleri = {
   /** e2e: kayıtlar çalınmaz, kısa bekleyişle biter. */
   hizli?: boolean;
+  metinler?: Record<string, string>;
   /** Her okunan kaydın kimliği (test kipinde okunan sıra denetlenir). */
   okundu?: (id: string) => void;
 };
@@ -64,6 +69,7 @@ export class DersSesi {
     return is;
   }
   private durdur(c: Calma) {
+    if (ingilizce()) { this.okuma++; sus(); }
     cancelAnimationFrame(c.raf);
     clearTimeout(c.saat);
     if (c.dugum) {
@@ -113,9 +119,20 @@ export class DersSesi {
     };
     ciz();
   }
+  private okuma = 0;
   private baslat(c: Calma) {
+    if (!konusmaAcik()) {
+      this.konusmaDinle(false);
+      c.saat = window.setTimeout(() => this.bitti(c), this.o.hizli ? 40 : 200);
+      return;
+    }
     this.konusmaDinle(true);
     if (this.o.hizli || document.hidden) { c.saat = window.setTimeout(() => this.bitti(c), this.o.hizli ? 40 : 300); return; }
+    if (ingilizce()) {
+      const okuma = ++this.okuma;
+      void konus(this.o.metinler?.[c.id]).then(() => { if (this.okuma === okuma) this.bitti(c); });
+      return;
+    }
     const ctx = sesMotorunuAc(), cikis = konusmaCikisi();
     if (!ctx || !cikis) { this.medyaIle(c); return; }
     // Bekçi: ses bağlamı askıda kalsa da (iOS) akış takılmaz.
@@ -160,7 +177,7 @@ export class DersSesi {
     return true;
   }
   onYukle(ids: string[]) {
-    if (this.o.hizli) return;
+    if (this.o.hizli || ingilizce() || !konusmaAcik()) return;
     const ctx = sesMotorunuAc();
     if (ctx) ids.forEach((id) => { void this.klipYukle(id, ctx).catch(() => undefined); });
   }
@@ -324,6 +341,15 @@ export class DersAkisi {
   constructor(private ses: DersSesi, private sesiAc: () => void, private hizli = false) {}
 
   canli = (a: number) => !this.kapandi && a === this.no;
+  /** Boş yere dokunuş: pırıltı ve "pıt"; Ceren yalnız anlatıyorsa (yapılacak iş yokken) söz kesilir, sıradaki iş hemen gelir. */
+  bosluk(kok: HTMLElement, dunya: HTMLElement) {
+    dunya.addEventListener('pointerdown', (e) => {
+      if (this.kapandi || !e.isPrimary) return;
+      const bos = !(e.target as Element).closest('button, [role="button"]');
+      if (bos) { pariltiNokta(kok, e.clientX, e.clientY); dokunmaSesi(); }
+      if (!this.adimBitir && (bos || (e.target as Element).closest('.cd-ceren') === null)) this.ses.sus();
+    });
+  }
   bekle(ms: number, a: number) {
     return new Promise<boolean>((coz) => {
       const t = window.setTimeout(() => { this.zamanlayicilar.delete(t); coz(this.canli(a)); }, this.hizli ? Math.min(ms, 30) : ms);
@@ -357,27 +383,45 @@ export class DersAkisi {
     this.zamanlayicilar.forEach(clearTimeout);
     this.zamanlayicilar.clear();
   }
-  /** Çocuk bir süre dokunmazsa küçük bir ipucu; her ikincide Ceren yönergeyi yeniden söyler (en çok iki kez). */
-  bostaIzle(ipucu: () => void, soz: () => string) {
+  /**
+   * Çocuk bir süre dokunmazsa küçük bir ipucu; her ikincide Ceren yönergeyi yeniden söyler (en çok iki kez).
+   * yer verilirse bekleyen el de 3 saniyede yapılacak işi gösterir; goster() yanlıştan sonra eli hemen çağırır.
+   */
+  bostaIzle(ipucu: () => void, soz: () => string, yer?: () => ElYeri | null) {
     let saat = 0, kez = 0, durdu = false;
-    const kur = () => {
+    const kok = document.querySelector<HTMLElement>('#sahne');
+    const el = yer && kok && !this.hizli ? bekleyenEl(kok, () => (durdu || this.kapandi ? null : yer()), 3000) : undefined;
+    const kur = (ms = 4200) => {
       clearTimeout(saat);
       if (durdu || this.hizli) return;
       saat = window.setTimeout(() => {
         if (durdu || this.kapandi || document.hidden) return;
-        if (this.ses.calan) { kur(); return; }
+        if (this.ses.calan) { kur(600); return; }
         kez++;
         ipucu();
         if (kez % 2 === 0 && kez <= 4) void this.ses.cal(soz());
         kur();
-      }, 5200);
+      }, ms);
     };
     kur();
-    return { dokundu: () => { kez = 0; kur(); }, dur: () => { durdu = true; clearTimeout(saat); } };
+    return { dokundu: () => { kez = 0; kur(); }, goster: () => el?.simdi(), dur: () => { durdu = true; clearTimeout(saat); el?.kapat(); } };
   }
   /** Dokunuşa anında tepki: parmak değer değmez çalışır, klavyede tıklamayla. */
   dokununca(el: HTMLElement, fn: (e: PointerEvent | MouseEvent) => void) {
-    el.onpointerdown = (e) => { if (!e.isPrimary || e.button !== 0) return; this.sesiAc(); fn(e); };
-    el.onclick = (e) => { if (e.detail === 0) { this.sesiAc(); fn(e); } };
+    let parmak:number|undefined, engelle=false;
+    el.onpointerdown=e=>{
+      if(!e.isPrimary||e.button!==0){engelle=true;return;}
+      engelle=false;parmak=e.pointerId;
+    };
+    el.onpointercancel=e=>{if(e.pointerId===parmak){engelle=true;parmak=undefined;}};
+    el.onpointerup=e=>{
+      if(e.pointerId!==parmak)return;
+      parmak=undefined;
+      engelle=!el.contains(document.elementFromPoint(e.clientX,e.clientY));
+    };
+    el.onclick=e=>{
+      if(this.kapandi||(e.detail&&engelle))return;
+      this.sesiAc();fn(e);
+    };
   }
 }

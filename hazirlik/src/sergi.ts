@@ -87,11 +87,11 @@ export function sergiyiAc(masa:HTMLElement,bolum:HTMLElement,d:SergiDefteri,is:B
     const k=rafKarti(d,d.kart);
     const harf=kagit(yazilar[k.harf].yollar.map(y=>cizgi(y,'sergi-harf-ornegi')).join(''),k.harf);
     const ipucu=sesDenemesi<2?'':is.sanat(k.sanat);
-    const hedef='<div class="sergi-ses-hedef">'+tus('soru','Ceren’in sorusunu tekrar dinle',simge('ses'),'class="sergi-soru-sesi"')+harf+
+    const hedef='<div class="sergi-ses-hedef">'+tus('soru','Ceren Öğretmen’in sorusunu tekrar dinle',simge('ses'),'class="sergi-soru-sesi"')+harf+
       '<span class="sergi-resim-yeri">'+ipucu+'</span></div>';
     const adaylar=sesCiftleri[d.kart].map((s,i)=>'<div class="sergi-secim-grubu" data-sozcuk="'+s.ses+'">'+
       tus('ses-'+i,s.ad+' seç',is.sanat(s.sanat)+(i===denenenSes?'<span class="sergi-duyulan">'+s.ilk+'</span>':''),'class="sergi-nesne-karti"')+
-      tus('dinle-'+i,s.ad+' sözcüğünü dinle',is.sanat('sergi-dinle'),'class="sergi-kelime-sesi"')+'</div>').join('');
+      tus('dinle-'+i,s.ad+' sözcüğünü dinle',simge('ses'),'class="sergi-kelime-sesi"')+'</div>').join('');
     return hedef+'<div class="sergi-ses-cifti" role="group" aria-label="'+k.harf+' sesiyle başlayan nesneyi seç">'+adaylar+'</div>';
   }
   function tepsiMasasi(){
@@ -200,7 +200,7 @@ export function sergiyiAc(masa:HTMLElement,bolum:HTMLElement,d:SergiDefteri,is:B
     const yon=hedef[Math.min(iz.length+4,hedef.length-1)],yonAcisi=Math.atan2(yon[1]-y,yon[0]-x)*180/Math.PI;
     const yonOku='<path class="sergi-yon-oku" d="M-5 -4 L0 0 L-5 4" transform="translate('+yon.join(' ')+') rotate('+yonAcisi+')"/>';
     // Çocuğun gerçekten yazdığı işaretler kart üzerinde birikir.
-    const tekrarla=tus('ornek','Ceren bu çizgiyi tekrar göstersin',is.sanat('sergi-dinle'),'class="sergi-kelime-sesi"');
+    const tekrarla=tus('ornek','Ceren Öğretmen bu çizgiyi tekrar göstersin',is.sanat('sergi-dinle'),'class="sergi-kelime-sesi"');
     const ust='<div class="sergi-yazi-bas" data-alan="'+asama+'">'+tekrarla+sergiEtiketi(d,d.kart,is.sanat)+'</div>';
     const sayfa=kagit('<path class="sergi-satir" d="M30 185H210"/>'+yollar.map((y,i)=>cizgi(y,i===parca?'sergi-rehber':'sergi-soluk')).join('')+
       izler.map((n,i)=>cizgi(murekkep(n),i===parca?'sergi-iz simdi':'sergi-iz')).join('')+

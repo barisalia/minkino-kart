@@ -38,12 +38,12 @@
 .mn-kes{position:relative;width:68%;height:69%;touch-action:none;overflow:visible}
 .mn-kesit{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none}
 .mn-hazir-dilim{position:absolute;width:26%;height:50%;object-fit:contain;pointer-events:none}
-.mn-kes-izi{position:absolute;top:8%;height:85%;border-left:3px dashed #fff;filter:drop-shadow(1px 1px 0 #472c2a);pointer-events:none}
+.mn-kes-izi{top:4%;height:92%;--u:808;--bas:43}
 .mn-bicak{position:absolute;top:0;width:34%;height:38%;object-fit:contain;transform:translate(-53%,-47%);pointer-events:none}
 .mn-aktar-oku{position:absolute;right:-15%;top:32%;width:23%;color:#285d46;background:#d4edb8;border:2px solid #345d40;border-radius:50%}
 .mn-kucuk-sahan{position:absolute;left:61%;top:37%;width:30%;aspect-ratio:780/432;display:grid;place-items:center}
-.mn-kucuk-sahan:disabled{opacity:1}.mn-bekliyor:focus-visible,.mn-bekliyor{outline:3px dashed #3b7351;outline-offset:5px;border-radius:40%}
-.mn-sote-tanesi{position:absolute;width:17%;height:24%;transform:translate(-50%,-50%);object-fit:contain;pointer-events:none}
+.mn-kucuk-sahan:disabled{opacity:1}
+.mn-sote-tanesi{position:absolute;width:15.5%;height:22%;transform:translate(-50%,-50%);object-fit:contain;pointer-events:none}
 .mn-buyuk-sahan,.mn-servis{position:absolute;left:50%;top:49%;transform:translate(-50%,-50%);width:min(62%,105cqh);aspect-ratio:780/432;display:block}
 .mn-buyuk-sahan>.mn-sahan,.mn-servis>.mn-sahan{display:block;width:100%;height:100%}
 .mn-kasik{position:absolute;left:50%;top:39%;width:27%;height:36%;object-fit:contain;transform:translate(-12%,-72%) rotate(13deg);pointer-events:none}
@@ -52,7 +52,8 @@
 .mn-ilerleme{position:absolute;bottom:9%;left:35%;width:30%;height:max(11px,3cqh);border:2px solid #382b28;background:var(--sef-kumanda-fonu, #fff2d6);border-radius:50px;overflow:hidden}
 .mn-dolum{display:block;height:100%;background:#7cc792}
 .mn-yumurta{height:max(47px,15cqh);width:max(47px,12cqh);background:var(--sef-kumanda-fonu, #ffebcb)}
-.mn-cig{position:absolute;top:34%;width:36%;height:33%;object-fit:contain;pointer-events:none}
+.mn-onde{z-index:2}
+.mn-cig{position:absolute;z-index:1;top:35%;width:31%;height:29%;object-fit:contain;pointer-events:none}
 .mn-isi{position:absolute;bottom:5%;left:31%;width:38%;height:max(40px,11cqh);display:flex;align-items:stretch;border-radius:3cqh;border:2px solid #36252a;background:var(--sef-kumanda-fonu, #fff1cf);box-shadow:0 .55cqh #966845}
 .mn-kivam{position:relative;display:grid;place-items:center;flex:1}.mn-kivam+ .mn-kivam{border-left:1px solid #a78c71}
 .mn-kivam>img{width:80%;height:74%;object-fit:contain}.mn-kivam>i{position:absolute;top:-17%;right:2%;color:#59441e;background:#ffe384;border:1px solid #59441e;width:3.6cqh;height:3.6cqh;border-radius:50%;display:grid;place-items:center}.mn-kivam>i svg{width:75%;height:75%}
@@ -66,4 +67,16 @@
 .mn-kes[data-sebze=mantar]{width:min(65%,31cqh);height:auto;aspect-ratio:1.19}
 .mn-kes[data-sebze=biber]{height:46%;width:75%}
 .mn-sote-tanesi{transition:left 90ms linear,top 90ms linear}
-.mn-kabuk{position:absolute;top:7%;width:32%;height:30%;object-fit:contain;pointer-events:none}
+.mn-kabuk{position:absolute;z-index:3;top:7%;width:32%;height:30%;object-fit:contain;pointer-events:none}
+
+/* 14 Aralık: kodla çizilmiş tahta, kutu ve gölge yok; nesneler iri, fişte müşterinin yüzü. */
+.mn-geri,.mn-dinle,.mn-fis,.mn-yumurta,.mn-sebze,.mn-tahta{border:0;background:none;box-shadow:none}
+.mn-tahta:before{content:none}
+.mn-geri,.mn-dinle{width:max(64px,9cqh);height:max(64px,9cqh);padding:0}
+.mn-raf[hidden]{display:none}.mn-raf{bottom:19%;gap:4cqw}
+.mn-kucuk-sahan{left:54%;top:28%}
+/* Yumurtalar ocağın önünde değil, sahanın yanında tezgâhın üstünde durur. */
+.mn-yumurtalik{left:auto;right:3.2%;bottom:21%;transform:none;flex-direction:column;gap:2.4cqh}
+.mn-sebze{width:max(72px,21cqh);height:max(64px,17cqh);padding:0}.mn-sebze[data-kondu]{opacity:.4}
+.mn-yumurta{width:max(64px,17cqh);height:max(64px,20cqh);padding:0}
+.mn-kes[data-sebze=domates]{width:min(80%,40cqh)}.mn-kes[data-sebze=mantar]{width:min(80%,42cqh)}.mn-bicak{width:46%;height:46%}

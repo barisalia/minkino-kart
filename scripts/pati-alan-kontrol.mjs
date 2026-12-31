@@ -5,7 +5,7 @@ import {gunGelirleri} from '../pati-yeni/ilerleme.js';
 const key='pati-yeni-ilerleme-v1';
 const base=process.env.PATI_TEST_URL||'http://127.0.0.1:5194';
 const url=base+'/pati/index.html';
-const browser=await chromium.launch({channel:'msedge'});
+const browser=await chromium.launch({channel:'msedge',args:['--mute-audio']});
 const page=await browser.newPage({viewport:{width:844,height:390}});
 page.setDefaultTimeout(9000);
 const errors=[];

@@ -4,7 +4,7 @@
  * U /ʌ/ umbrella). X sözcük başında bu yaşa uygun değil: "X is in fox" (ses sözcüğün sonunda).
  * İnsan figürü yok (Q quilt, queen değil); çilek yok.
  */
-import type { SesMetni } from '../icerik';
+import { kelimeBul, type SesMetni } from '../icerik';
 import type { Yas } from '../plan';
 
 export interface AbcHarf {
@@ -35,7 +35,7 @@ export const ABC: readonly AbcHarf[] = [
   { id: 'm', soz: 'milk', resim: 'kelime/milk', tr: 'süt' },
   { id: 'n', soz: 'nose', resim: 'kelime/nose', tr: 'burun' },
   { id: 'o', soz: 'octopus', resim: 'kelime/octopus', tr: 'ahtapot' },
-  { id: 'p', soz: 'pig', resim: 'kelime/pig', tr: 'domuz' },
+  { id: 'p', soz: 'penguin', resim: 'kelime/penguin', tr: 'penguen' },
   { id: 'q', soz: 'quilt', resim: 'abc/quilt', tr: 'yorgan' },
   { id: 'r', soz: 'robot', resim: 'kelime/robot', tr: 'robot' },
   { id: 's', soz: 'sun', resim: 'kelime/sun', tr: 'güneş' },
@@ -51,7 +51,7 @@ export const ABC: readonly AbcHarf[] = [
 export const abcBul = (id: string) => ABC.find((h) => h.id === id);
 const buyuk = (s: string) => s.toUpperCase();
 
-/** Bir harfin turu: tanıtım (2–3 yaş yalnız bu), 4 yaş + "üç resimden bul", 5+ + "büyük harfin küçüğünü bul" */
+/** Bir harfin turu: tanıtım (2–3 yaşta yerleştirme ve oturum sonu hatırlama), 4 yaş + "üç resimden bul", 5+ + "büyük harfin küçüğünü bul" */
 export interface AbcTuru {
   harf: string;
   /** 4 yaş ve üstü: üç resim (biri harfin sözcüğü), karışık */
@@ -68,13 +68,66 @@ const BENZER: Record<string, string> = { b: 'd', d: 'b', p: 'q', q: 'p', m: 'n',
  * Bir oturum: sıradaki `adet` harf (alfabe sırasıyla, `bas` harfinden). Bul turunda çeldiriciler başka harflerin
  * sözcükleri; aynı ses iki kez gelmez. Eşleştirmede bir çeldirici benzer harf (b/d, p/q, m/n …).
  */
+// “Cat” ve “kite” aynı /k/ ile, “quilt” /kw/ ile başlar.
+// Çocuk yalnız ilk sesi duyduğunda üç resimden ikisi aynı cevabı vermemeli.
+// İkinci örnek de aynı başlangıç sesini taşımalı. X her iki sözcükte de sonda.
+const ikinciSoz: Record<string, string> = {
+  a:'ant', b:'bear', c:'cow', d:'duck', e:'egg', f:'frog', g:'goose', h:'horse',
+  j:'jellyfish', k:'kitten', l:'lemon', m:'moon', o:'otter', p:'pear', r:'rabbit',
+  s:'socks', t:'turtle', w:'wolf', x:'box', y:'yellow',
+};
+
+export function ikinciOrnek(h: AbcHarf): AbcHarf {
+  const ilk = abcBul(h.id) ?? h;
+  const soz = ikinciSoz[ilk.id];
+  const w = soz && kelimeBul(soz);
+  return w ? { ...ilk, soz, tr: w.tr, resim: 'kelime/' + soz } : ilk;
+}
+
+/** İki geçerli örnek arasından kişisel seçim. Tek cevaplı ses sorusundan ayrıdır. */
+export function ornekler(h: AbcHarf): AbcHarf[] {
+  const ilk = abcBul(h.id)!;
+  const ikinci = ikinciOrnek(ilk);
+  return ikinci.soz === ilk.soz ? [ilk] : [ilk, ikinci];
+}
+
+export function digerOrnek(h: AbcHarf) {
+  return ornekler(h).find(x => x.soz !== h.soz) ?? h;
+}
+
+/** Eski kayıtlarda yalnızca harf var. Depodan bir dosya adı alıp çalma. */
+export function kayitliOrnek(id: unknown, soz: unknown): AbcHarf | undefined {
+  const harf = typeof id === 'string' && abcBul(id);
+  if (!harf) return;
+  return ornekler(harf).find(h => h.soz === soz) ?? harf;
+}
+
+/** Resminde sarı olmayan harfler: elma, fil, iglo, uçurtma, balina */
+const sariDegil = ['a', 'e', 'i', 'k', 'w'];
+/** Hatırlamada iki nesnenin de harfi aynı olabilir. Burada nesnenin tam adını sor. */
+export function hatirlatmaCifti(hedef: AbcHarf, rnd: Rnd = Math.random) {
+  const diger = digerOrnek(hedef);
+  // "Which one is yellow?" sorulurken yanında sarı yo-yo, güneş, şapka ya da aslan durursa iki cevap da doğru olur
+  if (hedef.soz === 'yellow') return karistir([hedef, abcBul(sariDegil[Math.floor(rnd() * sariDegil.length)])!], rnd);
+  const rakip = diger.soz === hedef.soz
+    ? abcBul(abcPlani('4', ABC.indexOf(abcBul(hedef.id)!), 1, rnd)[0].bul!.find(id => id !== hedef.id)!)!
+    : diger;
+  return karistir([hedef, rakip], rnd);
+}
+
+const ilkSesAilesi = (h: AbcHarf) => ['c', 'k', 'q'].includes(h.id) ? 'k' : h.soz[0];
 export function abcPlani(yas: Yas, bas = 0, adet = 3, rnd: Rnd = Math.random): AbcTuru[] {
   const turlar: AbcTuru[] = [];
+  const ilk = Number.isSafeInteger(bas) && bas >= 0 ? bas % ABC.length : 0;
   for (let k = 0; k < adet; k++) {
-    const h = ABC[(bas + k) % ABC.length];
+    const h = ABC[(ilk + k) % ABC.length];
     const t: AbcTuru = { harf: h.id };
     if (yas !== '2-3') {
-      const diger = karistir(ABC.filter((x) => x.id !== h.id && x.soz[0] !== h.soz[0]), rnd).slice(0, 2).map((x) => x.id);
+      // fox sözcüğünün X kaydı sondaki /ks/. İlk sesi sorulan bir resmin geri bildirimine girmez.
+      // Van ve whale aynı soruda çıkmaz: Türkçe konuşan çocuk /v/ ile /w/ sesini henüz ayırt edemez.
+      // Nose çiziminde Kino burnunu gösteriyor. Dog kartıyla aynı soruda iki köpek görünmesin.
+      const diger = karistir(ABC.filter((x) => !x.sonda && x.id !== h.id &&
+        ilkSesAilesi(x) !== ilkSesAilesi(h) && !['nd','dn','vw','wv'].includes(h.id + x.id)), rnd).slice(0, 2).map((x) => x.id);
       t.bul = karistir([h.id, ...diger], rnd);
     }
     if (yas === '5+') {
@@ -100,27 +153,38 @@ const polly = (id: string, metin: string): SesMetni => ({ id: `en/${id}`, kim: '
 export function abcSesMetinleri(): SesMetni[] {
   return [
     { id: 'tr/c-abc-giris', kim: 'ceren', dil: 'tr', metin: 'Polly sana İngilizce harfleri öğretecek. Her harfin bir adı, bir de sesi var. Dinle ve tekrar et!', hece: 32 },
-    polly('g-abc-hello', 'Let’s learn the ABC!'),
+    polly('g-abc-hello', 'Let’s learn the ABCs!'),
     polly('g-abc-which', 'Which one starts with this sound?'),
     polly('g-abc-which-x', 'Which one has this sound?'),
     polly('g-abc-small', 'Find the small letter!'),
     ...ABC.flatMap((h) => [
       polly(`abc-ad-${h.id}`, AD_OKUNUS[h.id] ?? `${buyuk(h.id)}.`),
-      polly(`abc-cumle-${h.id}`, h.sonda ? `X is in fox.` : `${buyuk(h.id)} is for ${h.soz}.`),
+      ...(h.id === 'p' ? [] : [polly(`abc-cumle-${h.id}`, h.sonda ? 'X is in fox.' : `${buyuk(h.id)} is for ${h.soz}.`)]),
     ]),
     ...['igloo', 'quilt', 'umbrella', 'van', 'yo-yo'].map((w) => polly(`w-${w}`, `${w.charAt(0).toUpperCase()}${w.slice(1)}.`)),
+    ...['igloo', 'quilt', 'umbrella', 'van', 'yo-yo'].map((w) => ({ ...polly(`w-${w}-yavas`, `${w.charAt(0).toUpperCase()}${w.slice(1)}.`), yavas: true as const })),
+    // trenin hatırlama sorusu: ders sözcüklerinin sorusu zaten var, yalnız ABC'ye ait beş sözcüğünki burada
+    ...['igloo', 'quilt', 'umbrella', 'van', 'yo-yo'].map((w) => polly(`q-${w}`, `Where is the ${w}?`)),
   ];
 }
 /** Sesin kaydı: sözcüğün başından (X: sonundan) kesilmiş kısa ses */
 export const sesKaydi = (h: AbcHarf) => `en/abc-ses-${h.id}`;
 export const sozKaydi = (h: AbcHarf) => `en/w-${h.soz}`;
+export const ornekKaydi = (h: AbcHarf) => h.id === 'p' || abcBul(h.id)?.soz !== h.soz ? sozKaydi(h) : `en/abc-cumle-${h.id}`;
 /** Bir oturumun çaldığı kayıtlar */
 export function abcSesleri(turlar: readonly AbcTuru[]): string[] {
   const idler = new Set(['en/g-abc-hello', 'en/g-yes', 'en/g-no', 'en/g-great-job']);
   for (const t of turlar) {
     const h = abcBul(t.harf)!;
-    [`en/abc-ad-${h.id}`, sesKaydi(h), `en/abc-cumle-${h.id}`, sozKaydi(h)].forEach((x) => idler.add(x));
-    if (t.bul) { idler.add(h.sonda ? 'en/g-abc-which-x' : 'en/g-abc-which'); t.bul.forEach((x) => idler.add(sozKaydi(abcBul(x)!))); }
+    [`en/abc-ad-${h.id}`, sesKaydi(h), ornekKaydi(h), sozKaydi(h)].forEach((x) => idler.add(x));
+    idler.add(sozKaydi(ikinciOrnek(h)));
+    if (t.bul) {
+      idler.add(h.sonda ? 'en/g-abc-which-x' : 'en/g-abc-which');
+      for (const x of t.bul) {
+        idler.add(sozKaydi(abcBul(x)!));
+        idler.add(sesKaydi(abcBul(x)!));
+      }
+    }
     if (t.eslestir) idler.add('en/g-abc-small');
   }
   return [...idler];
@@ -132,11 +196,12 @@ export function abcSesleri(turlar: readonly AbcTuru[]): string[] {
 export interface TrenTuru { dizi: string[]; eksik: string; secenekler: string[] }
 export function trenEksikTurlari(adet = 3, rnd: Rnd = Math.random): TrenTuru[] {
   const turlar: TrenTuru[] = [];
-  const kullanilan = new Set<number>();
+  const baslangiclar = ABC.slice(0, -4).map((_, i) => i);
+  let uygun = baslangiclar;
   while (turlar.length < adet) {
-    const bas = Math.floor(rnd() * (ABC.length - 4));
-    if ([...kullanilan].some((k) => Math.abs(k - bas) < 5)) { if (kullanilan.size > 4) kullanilan.clear(); continue; }
-    kullanilan.add(bas);
+    if (!uygun.length) uygun = baslangiclar;
+    const bas = uygun[Math.floor(rnd() * uygun.length)];
+    uygun = uygun.filter(i => Math.abs(i - bas) >= 5);
     const dizi = ABC.slice(bas, bas + 5).map((x) => x.id);
     const eksik = dizi[1 + Math.floor(rnd() * 3)];
     const diger = karistir(ABC.map((x) => x.id).filter((x) => !dizi.includes(x)), rnd).slice(0, 2);

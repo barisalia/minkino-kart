@@ -2,7 +2,7 @@ import {h} from '../../src/ui/dom';
 import {menemenIstegi,menemenKivami,sebzeAdlari,type KahvaltiSebzesi,type Menemen} from './menemen-tarifi';
 import './menemen.css';
 
-const resimler=import.meta.glob<string>(['../../assets/sef/menemen/*.webp','../../assets/sef/nesneler/{domates,kasik,dograma-bicagi}.webp','../../assets/sef/firin/{mantar,biber}.webp','../../assets/sef/krep/yumurta.webp','../../assets/sef/mucver/yumurta-acik.webp'],{eager:true,query:'?url',import:'default'});
+const resimler=import.meta.glob<string>(['../../assets/sef/menemen/*.webp','../../assets/sef/sahneler/tahta.webp','../../assets/sef/nesneler/{domates,kasik,dograma-bicagi}.webp','../../assets/sef/firin/{mantar,biber}.webp','../../assets/sef/krep/yumurta.webp','../../assets/sef/mucver/yumurta-acik.webp'],{eager:true,query:'?url',import:'default'});
 export function mnResim(yol:string,sinif=''){
   return h('img',{src:resimler['../../assets/sef/'+yol+'.webp'],alt:'',draggable:false,class:sinif});
 }

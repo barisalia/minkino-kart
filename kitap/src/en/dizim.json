@@ -1,0 +1,193 @@
+{
+  "id": "dizim",
+  "baslik": "The Bandage",
+  "kapak": {
+    "renk": "#73B9AF",
+    "tarif": "Kino and Lamb show off their matching blue stars.",
+    "satirlar": [
+      { "kim": "anlatici", "metin": "The Bandage." }
+    ]
+  },
+  "sayfalar": [
+    {
+      "no": 1,
+      "ad": "An open strap",
+      "tarif": "One strap on Kino’s new red shoes is loose.",
+      "renk": "#73B9AF",
+      "satirlar": [
+        { "kim": "anlatici", "metin": "Just beyond the garden gate, Mino and Bulut were drawing a starting line. Kino was about to race in his new red shoes for the first time. He already had one foot out the door." },
+        { "kim": "anne", "metin": "Kino, the strap on your right shoe is open. Wait, let’s fasten it." },
+        { "kim": "kino", "metin": "Just a minute, Mom! Mino’s going to beat me to the line!" }
+      ]
+    },
+    {
+      "no": 2,
+      "ad": "One more racer",
+      "tarif": "Lokum holds out her toy lamb to Kino.",
+      "renk": "#73B9AF",
+      "satirlar": [
+        { "kim": "anlatici", "metin": "Just then Lokum poked her head around the door. Gripping her toy Lamb by one ear, she held him up to her big brother." },
+        { "kim": "lokum", "metin": "Let Lamb run, too! Zoom!" },
+        { "kim": "kino", "metin": "Okay! You can watch him from the door." },
+        { "kim": "anlatici", "metin": "Kino tucked Lamb under his arm. The toy’s red ribbon tickled his chin. As they set off along the garden path, the loose strap was still flapping." }
+      ]
+    },
+    {
+      "no": 3,
+      "ad": "Thump, then plop!",
+      "tarif": "Kino and Lamb tumble onto the path.",
+      "renk": "#73B9AF",
+      "satirlar": [
+        { "kim": "mino", "metin": "All the way to that tree! Ready, Kino?" },
+        { "kim": "anlatici", "metin": "Mino dashed ahead. Kino tucked Lamb a little tighter under his arm and ran after his friend. He was just catching up when his right shoe slipped halfway off." },
+        { "kim": "kino", "metin": "Wait, my shoe…" },
+        { "kim": "anlatici", "metin": "Thump! Kino stumbled and landed on his left knee. Then came a tiny plop. Lamb had rolled to a stop beside him." }
+      ]
+    },
+    {
+      "no": 4,
+      "ad": "A red dot",
+      "tarif": "Kino spots a little drop of blood on his knee.",
+      "renk": "#73B9AF",
+      "satirlar": [
+        { "kim": "anlatici", "metin": "Kino sat up and looked down. On his left knee was a red drop smaller than a pea. He wiped his eyes with the back of his hand. The drop was still there." },
+        { "kim": "kino", "metin": "Mom! What if all my blood comes out of there?" },
+        { "kim": "anne", "metin": "Let’s look together. It’s a little scrape. I’m right here." },
+        { "kim": "anlatici", "metin": "Kino took Mom’s hand. Mino had come back from the starting line, too." }
+      ]
+    },
+    {
+      "no": 5,
+      "ad": "A spot on the bench",
+      "tarif": "Mom sits beside Kino with a white bag.",
+      "renk": "#73B9AF",
+      "satirlar": [
+        { "kim": "anlatici", "metin": "Mom washed her hands and brought the white bag. She sat beside Kino on the bench and pressed a clean gauze pad gently against the scrape. Kino snuggled into her shoulder." },
+        { "kim": "mino", "metin": "I scraped my knee the other day, too. I held my mom’s hand while she washed it." },
+        { "kim": "kino", "metin": "Water? Wait, Mom! Could we put the bandage on first?" },
+        { "kim": "anlatici", "metin": "Kino pulled his leg close. Mom set the water bottle on the bench without opening it." }
+      ]
+    },
+    {
+      "no": 6,
+      "ad": "Whose turn is it first?",
+      "tarif": "A familiar red ribbon peeks out of the grass.",
+      "renk": "#73B9AF",
+      "satirlar": [
+        { "kim": "anne", "metin": "Once the bleeding stops, we’ll rinse the dirt away with clean water. Then we’ll gently pat it dry with clean gauze and cover it with a bandage." },
+        { "kim": "kino", "metin": "Will the water sting?" },
+        { "kim": "anne", "metin": "It might sting a little. You can tell me when you’re ready." },
+        { "kim": "anlatici", "metin": "Kino didn’t answer right away. His red shoe stopped tapping against the bench. Just then, a familiar red ribbon appeared in the grass." }
+      ]
+    },
+    {
+      "no": 7,
+      "ad": "Lamb’s dusty knee",
+      "tarif": "Bulut finds Lamb with a dusty spot on one leg.",
+      "renk": "#73B9AF",
+      "satirlar": [
+        { "kim": "bulut", "metin": "Kino, we were missing a racer! Look who I found in the grass." },
+        { "kim": "anlatici", "metin": "Bulut held out the toy lamb. His red ribbon was still there, but a gray smudge the size of a thumb covered his cream-colored leg. Kino held Lamb right up to his nose." },
+        { "kim": "kino", "metin": "Lamb’s knee is dusty, too. Mom, can we try it on him first?" },
+        { "kim": "anne", "metin": "Of course. Let’s get a separate cloth just for Lamb." }
+      ]
+    },
+    {
+      "no": 8,
+      "ad": "Lamb goes first",
+      "tarif": "Kino wipes the dust off Lamb’s leg.",
+      "renk": "#73B9AF",
+      "satirlar": [
+        { "kim": "anlatici", "metin": "Mom let a drop of water fall on Kino’s finger. It was warm. Then she dampened the cloth they’d set aside for Lamb. Kino held the toy in his lap with one hand." },
+        { "kim": "kino", "metin": "Ready, Lamb? Pat, pat, pat!" },
+        { "kim": "anlatici", "metin": "When he lifted the cloth, the gray spot was smaller. One more wipe and Lamb’s creamy white leg was back. Kino set the dirty cloth aside." },
+        { "kim": "kino", "metin": "Mom, we can look at my knee now." }
+      ]
+    },
+    {
+      "no": 9,
+      "ad": "Tiny helpers",
+      "tarif": "Kino looks at his knee again.",
+      "renk": "#73B9AF",
+      "satirlar": [
+        { "kim": "anlatici", "metin": "Mom lifted the gauze pad. Kino looked for a new drop on his knee. He waited and looked again. The bleeding had stopped." },
+        { "kim": "kino", "metin": "Mom, who closed it up from the inside?" },
+        { "kim": "anne", "metin": "You have tiny platelets in your blood. They gather at the scrape and help stop the bleeding." },
+        { "kim": "kino", "metin": "Did you hear that, Lamb? I’ve got tiny helpers!" },
+        { "kim": "anlatici", "metin": "Kino liked that name. He slowly stretched his left leg out toward Mom." }
+      ]
+    },
+    {
+      "no": 10,
+      "ad": "Let’s wash it together",
+      "tarif": "Kino holds Lamb’s paw while Mom rinses his knee.",
+      "renk": "#73B9AF",
+      "satirlar": [
+        { "kim": "anlatici", "metin": "Mom washed her hands again and put a little basin under Kino’s left knee. Before she tipped the bottle, she looked at him. Kino nodded." },
+        { "kim": "kino", "metin": "I’m ready, Mom. Could you pour slowly?" },
+        { "kim": "anlatici", "metin": "A thin stream of clean water trickled over his knee. It stung for a moment, then the water felt cool. The dirt washed into the basin. Mom patted his knee dry with fresh gauze." },
+        { "kim": "kino", "metin": "All done? I haven’t even let go of Lamb’s paw yet!" }
+      ]
+    },
+    {
+      "no": 11,
+      "ad": "Two blue stars",
+      "tarif": "Kino puts a matching bandage on Lamb.",
+      "renk": "#73B9AF",
+      "satirlar": [
+        { "kim": "anlatici", "metin": "Mom put a bandage with a blue star in the middle on Kino’s left knee. Kino took a second one and put it on Lamb’s clean leg." },
+        { "kim": "kino", "metin": "Look, Mom, we’re a team now! What’s happening under the bandage?" },
+        { "kim": "anne", "metin": "Your skin is healing. If a little scab forms, leave it alone. When the skin underneath heals, the scab will fall off on its own." },
+        { "kim": "anlatici", "metin": "Kino lined up the two blue stars. Lamb’s was a little smaller." }
+      ]
+    },
+    {
+      "no": 12,
+      "ad": "Fastened at last",
+      "tarif": "Kino closes the strap on his red shoe.",
+      "renk": "#73B9AF",
+      "satirlar": [
+        { "kim": "anlatici", "metin": "Mino was still waiting by the tree. As Kino slid off the bench, he spotted the strap on his right shoe. This time he stopped. He pulled it across and pressed it down. Rrrip! Then he checked the other one." },
+        { "kim": "kino", "metin": "Mino! I’ve got a new rule for our race. Who can walk to the tree the slowest?" },
+        { "kim": "mino", "metin": "Then it’ll take me a very long time to catch you!" },
+        { "kim": "anlatici", "metin": "They each took one teeny step. Bulut laughed as he waited at the finish line." }
+      ]
+    },
+    {
+      "no": 13,
+      "ad": "Lokum’s little bump",
+      "tarif": "Kino sits on the rug beside his little sister.",
+      "renk": "#73B9AF",
+      "satirlar": [
+        { "kim": "anlatici", "metin": "That afternoon, Lokum tripped on the edge of the rug and landed with a bump. She held her knee. There wasn’t a scratch, but her eyes filled with tears. Kino sat beside her and called Mom." },
+        { "kim": "lokum", "metin": "Ouch!" },
+        { "kim": "kino", "metin": "Let’s look together. When I was scared, Mom sat beside me. You can hold Lamb if you like." },
+        { "kim": "anlatici", "metin": "Lokum touched the star on the toy’s leg. Then she reached for her big brother’s hand and held it tight." },
+        { "kim": "lokum", "metin": "Let Lamb stay. You stay, too." }
+      ]
+    },
+    {
+      "no": 14,
+      "ad": "While Kino sleeps",
+      "tarif": "One of Lamb’s ears hangs over Kino’s pillow.",
+      "renk": "#73B9AF",
+      "satirlar": [
+        { "kim": "anlatici", "metin": "That night, when Dad came to say good night, Kino had pulled the covers up to his chin. One of Lamb’s ears hung over the edge of the pillow." },
+        { "kim": "kino", "metin": "Dad, today I learned about my tiny helpers. When I go to sleep, do they go to sleep, too?" },
+        { "kim": "baba", "metin": "Your body keeps helping your knee heal even while you sleep." },
+        { "kim": "anlatici", "metin": "Kino closed his eyes. A moment later, a little voice came from under the covers." },
+        { "kim": "kino", "metin": "Good night, Lamb. Good night, tiny helpers." }
+      ]
+    }
+  ],
+  "arkaKapak": "A race, a thump and a tiny plop! Kino and his toy Lamb both end up on the ground. How do the two racers each wind up with a blue star on one knee?",
+  "ebeveyn": {
+    "baslik": "Let’s remember together",
+    "sorular": [
+      "How did Mom listen to Kino when he felt nervous about showing her his knee?",
+      "What was Kino ready to do after he cleaned Lamb’s leg?",
+      "When Lokum fell, what did Kino do that he’d learned from Mom?"
+    ],
+    "not": "Sit a toy beside you. Ask your child to find out how the toy feels first. Then pretend to rinse a scrape with clean water, pat it dry with clean gauze and put on a bandage."
+  }
+}

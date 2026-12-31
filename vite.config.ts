@@ -7,6 +7,10 @@ import { secimliFilmPaketi } from './kino-ile-sen-sec/paket';
 import { INGILIZCE_MENUDE, KINO_OTOBUS_MENUDE, KITAP_MENUDE, OYUNLAR, PATI_MENUDE } from './uygulama/src/oyunlar';
 import { DENEY_MENUDE } from './deney/src/bayrak';
 import { DOKTOR_MENUDE } from './doktor/src/bayrak';
+import { ETKINLIK_MENUDE } from './etkinlik/src/bayrak';
+import { etkinlikDosyalari } from './etkinlik/vite-dosyalar';
+import { matematikDosyalari } from './matematik/vite-dosyalar';
+import { paketKucult } from './vite-paket-kucult';
 
 // Bu bağımsız film oynatıcısı çevrimdışı paketteki HTML'i kullanır. Başka
 // sayfalardaki geliştirme yenilemeleri devam eden filmi yeniden açmamalı.
@@ -37,6 +41,15 @@ const SAYFALAR = {
   sef: 'sef/index.html',
   secimliFilm: 'kino-ile-sen-sec/index.html',
   hazirlik: 'hazirlik/index.html',
+  // Yeni Matematik: Dönen Tepe girişi ve oyunları. Eski sayfa yalnız web'de durur
+  matematikGiris: 'matematik/giris/index.html',
+  matDolmus: 'matematik/yeni/dolmus/index.html',
+  matMisir: 'matematik/referans/index.html',
+  matUctu: 'matematik/yeni/uctu/index.html',
+  matAsansor: 'matematik/yeni/asansor/index.html',
+  matKopru: 'matematik/yeni/kopru/index.html',
+  matKulup: 'matematik/yeni/kulup/index.html',
+  matRobot: 'matematik/yeni/robot/index.html',
   matematik: 'matematik/index.html',
   alfabe: 'alfabe/index.html',
   // Ceren Öğretmen ile İngilizceye Merhaba: menüde ve uygulama derlemesinde oyunlar.ts → INGILIZCE_MENUDE bayrağına bağlı
@@ -45,6 +58,9 @@ const SAYFALAR = {
   deney: 'deney/index.html',
   // Minik Doktor · Minkino Kliniği (1.2 örneği): uygulama derlemesine doktor/src/bayrak.ts → DOKTOR_MENUDE true olunca girer
   doktor: 'doktor/index.html',
+  muzikOdasi: 'muzik-odasi/index.html',
+  // Resim dersi · Boya Karıştır: menü kartının (uygulama/src/oyunlar.ts → resim) arsiv işareti kalkınca pakete girer
+  resim: 'resim/index.html',
   kartlar: 'kartlar/index.html',
   canlan: 'canlan/index.html',
   sesTesti: 'ses-testi/index.html',
@@ -63,6 +79,8 @@ const SAYFALAR = {
   // Kitaplar (ilk kitap "Kino Okula Başlıyor"): menüde ve uygulama derlemesinde uygulama/src/oyunlar.ts → KITAP_MENUDE
   // bayrağına bağlı; web'de /kitap/ her zaman açılır
   kitap: 'kitap/index.html',
+  // Etkinlik Kitapları (4 yaş, 5 yaş): Kitaplar bölümünün ilk kartı; etkinlik/src/bayrak.ts → ETKINLIK_MENUDE
+  etkinlik: 'etkinlik/index.html',
   // Çizgi film oynatıcısı (YouTube; src/video/videolar.ts). Barış 2026-11-10: Lokanta, Uyuyan Orman, eski Pati ve eski
   // canlı filmler projeden silindi
   izle: 'izle/index.html',
@@ -86,9 +104,9 @@ const SAYFALAR = {
  * aşaması (Kino'nun Otobüsü, Pasta), ki onlara yalnız Otobüs sayfasından gidilir. Kartın `arsiv` işareti kalkınca sayfa
  * kendiliğinden pakete geri girer. Web derlemesinde bu sayfalar durur.
  */
-const ARSIV_SAYFALARI: Record<string, string[]> = { dedektif: ['dedektif'], otobus: ['otobus', 'kinoOtobus', 'pasta'] };
+const ARSIV_SAYFALARI: Record<string, string[]> = { resim: ['resim'], dedektif: ['dedektif'], pazar: ['pazar'], giysin: ['giysin'], 'kino-ile-sen-sec': ['secimliFilm'], otobus: ['otobus', 'kinoOtobus', 'pasta'] };
 const ARSIVDEKILER = OYUNLAR.filter((k) => k.arsiv).flatMap((k) => ARSIV_SAYFALARI[k.id] ?? []);
-const UYGULAMADA_YOK = ['sesTesti', 'uygulama', 'gizlilik', 'sartlar', ...ARSIVDEKILER, ...(KINO_OTOBUS_MENUDE ? [] : ['kinoOtobus']), ...(PATI_MENUDE ? [] : ['pati']), ...(KITAP_MENUDE ? [] : ['kitap']), ...(INGILIZCE_MENUDE ? [] : ['ingilizce']), ...(DENEY_MENUDE ? [] : ['deney']), ...(DOKTOR_MENUDE ? [] : ['doktor'])];
+const UYGULAMADA_YOK = ['matematik', 'sesTesti', 'uygulama', 'gizlilik', 'sartlar', ...ARSIVDEKILER, ...(KINO_OTOBUS_MENUDE ? [] : ['kinoOtobus']), ...(PATI_MENUDE ? [] : ['pati']), ...(KITAP_MENUDE ? [] : ['kitap']), ...(ETKINLIK_MENUDE ? [] : ['etkinlik']), ...(INGILIZCE_MENUDE ? [] : ['ingilizce']), ...(DENEY_MENUDE ? [] : ['deney']), ...(DOKTOR_MENUDE ? [] : ['doktor'])];
 /** public/ altından uygulamaya girmeyenler (ses karşılaştırma örnekleri) */
 const UYGULAMADA_YOK_DOSYA = ['ses-ornek', 'ses-deneme.html'];
 
@@ -98,8 +116,9 @@ function uygulamaKabugu(): Plugin {
     transformIndexHtml: {
       order: 'pre',
       // sayfa geçişlerinde ve açılışta beyaz parlama olmasın: zemin açılış ekranının kremi (capacitor.config.ts ile aynı)
+      // overscroll-behavior: çocuk yana ya da aşağı kaydırınca sayfa esnemesin, oyundan çıkmasın (bütün oyunlar için tek yer)
       handler: (html) =>
-        html.replace(/<head>/i, '<head>\n    <style>html,body{background:#FFF4DD}</style>\n    <script type="module" src="/src/kabuk/yerel.ts"></script>'),
+        html.replace(/<head>/i, '<head>\n    <style>html,body{background:#FFF4DD;overscroll-behavior:none}</style>\n    <script type="module" src="/src/kabuk/yerel.ts"></script>'),
     },
     writeBundle({ dir }) {
       if (!dir) return;
@@ -151,7 +170,7 @@ export default defineConfig(({ mode }) => {
   );
   return {
     base: './',
-    plugins: [secimliFilmPaketi(), damlaFilmOnizleme(), anaStilOnce(), ingilizceDosyalari(), ...(uygulama ? [uygulamaKabugu()] : [])],
+    plugins: [...(uygulama && UYGULAMADA_YOK.includes('secimliFilm') ? [] : [secimliFilmPaketi()]), damlaFilmOnizleme(), anaStilOnce(), ingilizceDosyalari(), etkinlikDosyalari(), matematikDosyalari(), ...(uygulama ? [uygulamaKabugu(), paketKucult(OYUNLAR.filter((k) => k.arsiv).map((k) => k.id))] : [])],
     define: {
       __REVENUECAT_IOS_KEY__: JSON.stringify(env.REVENUECAT_IOS_KEY ?? ''),
       __REVENUECAT_ANDROID_KEY__: JSON.stringify(env.REVENUECAT_ANDROID_KEY ?? ''),
@@ -162,6 +181,7 @@ export default defineConfig(({ mode }) => {
       target: 'es2020',
       rollupOptions: { input },
     },
-    test: { include: ['tests/unit/**/*.test.ts'] },
+    // En çok iki işçi: sınırsızken 32 çekirdekte 32 süreç açılıp bilgisayarı kasıyordu.
+    test: { include: ['tests/unit/**/*.test.ts'], maxWorkers: 2, minWorkers: 1 },
   };
 });

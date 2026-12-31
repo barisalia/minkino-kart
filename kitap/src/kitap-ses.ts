@@ -8,14 +8,16 @@
 import { dosyaCal, dosyaOnYukle, kaydiElemanlaCal } from '../../src/audio/kayit';
 import { sus } from '../../src/audio/konusma';
 import { baglam } from '../../src/audio/motor';
+import { ingilizce } from '../../src/dil/tercih';
 import { durum } from '../../src/engine/ilerleme';
 import { TEST_MODU } from '../../src/ui/dom';
 import { etiketsiz, kelimeAgirliklari } from './metin';
 import { satirAnahtari, simdikiKelime, type KitapSesKaydi, type KitapSesManifest } from './ses-mantik';
-import type { Kim } from './tipler';
+import type { Kim, KitapIcerik } from './tipler';
 
-/** Site kökündeki ses/kitap (kitap/ alt sayfası), yedek: tek klasör önizleme */
-const KOKLER = ['../ses/kitap/', './ses/kitap/'];
+/** Tek klasör önizlemede de aynı dili kullan. İki dilde yazılışı aynı sözler olabilir. */
+const klasor = ingilizce() ? 'ses/kitap/en/' : 'ses/kitap/';
+const KOKLER = ['../' + klasor, './' + klasor];
 let kok = KOKLER[0];
 let manifest: KitapSesManifest | null = null;
 let yukleme: Promise<void> | null = null;
@@ -43,6 +45,12 @@ const sinirli = (p: Promise<void>, ms: number) => Promise.race([p, new Promise<v
 
 export function kitapKaydi(kim: Kim, metin: string): KitapSesKaydi | null {
   return manifest?.satirlar[satirAnahtari(kim, metin)] ?? null;
+}
+
+/** Okuma modu için kapak ve sayfalar yeterli. Efekt yazıları ve dokunma sürprizleri ayrı çalışır. */
+export function kitapSesleriTam(kitap: KitapIcerik): boolean {
+  return [kitap.kapak, ...kitap.sayfalar].every(({ satirlar }) =>
+    satirlar.every(({ kim, metin }) => kim === 'ses' || !!kitapKaydi(kim, metin)));
 }
 
 /** Sayfanın kayıtlarını önceden indirir (sayfa açılınca: okuma gecikmesiz başlasın) */

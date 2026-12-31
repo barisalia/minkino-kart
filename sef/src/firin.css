@@ -12,7 +12,7 @@
   height: 100%; gap: 1.1cqh; padding: .55cqh 1.45cqw; border-radius: 1.6cqh;
   border: .36cqh solid var(--murekkep); background: var(--sef-kumanda-fonu, var(--krem)); box-shadow: 0 .45cqh #997052;
 }
-.pz-fis > img { width: 7cqh; height: 100%; border-right: .24cqh dashed #caa580; padding-right: 1cqh; }
+.pz-fis > img { width: 7cqh; height: 100%; }
 .pz-fis-malzeme { position: relative; width: 5.4cqh; height: 5.4cqh; }
 .pz-fis-malzeme > img, .pz-malzeme > img { width: 100%; height: 100%; }
 .pz-fis-malzeme i, .pz-onay, .pz-rozet {
@@ -26,12 +26,16 @@
 .pz-tahta:active:not(:disabled), .pz-sun:active:not(:disabled), .pz-tepsi:active:not(:disabled) { filter: none; }
 .pz-taban, .pz-sos-katman, .pz-pizza { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
 .pz-hamur { position: absolute; inset: 0; transform: scale(calc(.72 + .28 * var(--aciklik,0))); transition: transform .26s ease; }
-.pz-hamur-resmi { width: 100%; height: 100%; }
+.pz-hamur-resmi { position:absolute; inset:0; width: 100%; height: 100%; transition:opacity .24s ease; }
+.pz-hamur-acik { opacity:0; }
+.pz-hamur[data-acik=true] .pz-hamur-acik { opacity:1; }
+.pz-hamur[data-acik=true] .pz-hamur-resmi:not(.pz-hamur-acik) { opacity:0; transition-delay:.1s; }
+.pz-merdane.pz-kalkiyor { opacity:0; translate:0 -4cqh; transition:opacity .24s ease .04s,translate .24s ease .04s; }
 .pz-merdane {
   position: absolute; left: 50%; top: var(--merdane-y,58%); width: 105%; height: 20%;
   transform: translate(-50%,-50%); transition: top .18s;
 }
-.pz-elde .pz-merdane { transition: none; }
+.pz-elde .pz-merdane:not(.pz-kalkiyor) { transition: top .07s linear; }
 .pz-yol-oku {
   display: block; position: absolute; top: 76%; left: 44%; width: 12%; height: 12%; color: #4b4e37;
   opacity: .87; animation: pz-ileri-geri 1.7s ease-in-out infinite;
@@ -51,14 +55,13 @@
 .pz-sos-kasesi[aria-pressed=true]{border-color:#408264;background:#b5e8c9}
 .pz-sos-kaseleri[data-bekliyor=true]{box-shadow:0 0 0 3px #ffce74}
 .pz-sos-kasesi img,.pz-fis-sos img{width:100%;height:100%;object-fit:contain}
-.pz-fis-sos{display:block;width:6cqh;height:6cqh;border-right:1px dashed #ad9178;padding-right:.55cqh}
-.pz-sos-kasigi { position: absolute; left: 67%; top: 33%; width: 40%; height: 45%; transform: translate(-35%,-72%) rotate(-22deg); }
+.pz-fis-sos{display:block;width:6cqh;height:6cqh}
+.pz-sos-kasigi { position: absolute; left: 67%; top: 33%; width: 40%; height: 45%; transform: translate(-35%,-72%) rotate(-22deg); transition:left .08s linear,top .08s linear; }
 .pz-sos-iz {
-  position: absolute; width: 17%; height: 17%; border: .5cqh dashed #bb5e45; background: #ffcbae65;
-  border-radius: 50%; transform: translate(-50%,-50%); animation: pz-nabiz 1.8s ease-in-out infinite;
+  position: absolute; width: 17%; height: 17%; transform: translate(-50%,-50%);
+  transition:left .22s ease,top .22s ease;
 }
 .pz-diz { left: 34%; }
-.pz-bekliyor { outline: .45cqh dashed #358e70; outline-offset: 1cqh; }
 .pz-parca { position:absolute; width:var(--pz-boy,16%); height:var(--pz-boy,16%); transform:translate(-50%,-50%) rotate(var(--pz-aci,0deg)); pointer-events:none; }
 .pz-parca[data-cesit="zeytin"] { --pz-boy:10%; }
 .pz-parca[data-cesit="misir"],.pz-parca[data-cesit="ananas"] { --pz-boy:12%; }
@@ -99,8 +102,6 @@
   position: absolute; left: 30%; top: 35%; width: 40%; height: 25%; border-radius: 3cqh;
 }
 .pz-park { left: 32%; top: 73%; width: 36%; height: 23%; }
-.pz-hedef-etkin { border: .45cqh dashed #ffdb82; }
-.pz-park.pz-hedef-etkin { border-color: #8f643e; }
 .pz-yakin { outline: .65cqh solid #6ecb99; }
 .pz-tepsi { position: absolute; left: 33%; top: 70%; width: 34%; height: 25%; touch-action: none; }
 .pz-tepsi-resmi { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; }
@@ -119,7 +120,6 @@
 .pz-sicak i:nth-child(2) { animation-delay: .3s; }
 .pz-sicak i:nth-child(3) { animation-delay: .6s; }
 .pz-tabak { position: absolute; left: 23%; top: 63%; width: 52%; height: 23%; border-radius: 50%; }
-.pz-tabak:not(:has(~ .pz-sunuldu)) { border: .5cqh dashed #bf9368; }
 .pz-sun { left: 17%; top: 83%; width: min(25cqw,52cqh); height: 22%; }
 .pz-sun .pz-pizza img { object-fit: fill; }
 .pz-sunuldu { left: 50%; top: 74%; width: min(43cqw,76cqh); height: 24%; animation: pz-tabaga .35s ease-out; }
@@ -127,7 +127,6 @@
 .pz-misafir { position: absolute; left: 36%; bottom: 38.6%; width: 28%; height: 47%; overflow: hidden; }
 .pz-misafir img { width: 100%; height: 119%; object-fit: contain; object-position: center bottom; }
 @keyframes pz-ileri-geri { 0%,100% { translate: 0 -.6cqh; } 55% { translate: 0 1cqh; } }
-@keyframes pz-nabiz { 0%,100% { scale: .95; } 50% { scale: 1.06; } }
 @keyframes pz-buhar { from { opacity: 0; translate: 0 1cqh; } 45% { opacity: 1; } to { opacity: 0; translate: .5cqh -1.5cqh; } }
 @keyframes pz-tabaga { from { scale: .93; } to { scale: 1; } }
 @media (orientation: portrait) {
@@ -162,7 +161,7 @@
 .pz-son-ozeti .pz-kivam-puani>:first-child{width:6cqh;height:6cqh;color:#466853}
 .pz-son-ozeti .pz-kivam-puani:last-child{background:#d4f3ce;border-color:#477053}
 .pz-malzeme>img,.pz-fis-malzeme>img,.pz-haric>img,.pz-parca{object-fit:contain}
-.pz-haric{display:grid;place-items:center;position:relative;border-left:1px dashed #ba8e75;padding-left:1.4cqh;width:7cqh;height:5.4cqh}
+.pz-haric{display:grid;place-items:center;position:relative;width:7cqh;height:5.4cqh}
 .pz-haric img{width:100%;height:100%}
 .pz-haric i{position:absolute;right:-.6cqh;bottom:-.4cqh;display:grid;place-items:center;width:2.9cqh;height:2.9cqh;background:#ffd1bf;color:#9c342d;border:1px solid #833c35;border-radius:50%}
 .pz-fis>img.misafir{object-fit:contain;position:static}
@@ -174,7 +173,7 @@
 [data-taraf=sag]{--yari-renk:#cb91d1;--yari-radius:0 100% 100% 0 / 0 50% 50% 0}
 .pz-fis-yari[data-taraf=sag]{background:#f7e2f6}
 .pz-yari-isareti{display:inline-block;width:2cqh;height:4cqh;background:var(--yari-renk);border:.27cqh solid #403247;border-radius:var(--yari-radius);flex:none}
-.pz-bolme-cizgisi{position:absolute;left:50%;top:9%;height:82%;border-left:.55cqh dashed #fff4ca;filter:drop-shadow(0 1px 1px #824c31);pointer-events:none}
+.pz-bolme-cizgisi{left:50%;top:9%;height:82%}
 .pz-kenar-yari{--yari-renk:#77cfd0;--yari-radius:100% 0 0 100% / 50% 0 0 50%;position:absolute;top:2%;left:23%;pointer-events:none}
 .pz-kenar-yari[data-taraf=sag]{left:auto;right:23%;--yari-renk:#cb91d1;--yari-radius:0 100% 100% 0 / 0 50% 50% 0}
 .pz-son-ozeti>.pz-fis-yari>img{width:4.5cqh;height:4.5cqh;object-fit:contain}
@@ -195,18 +194,14 @@
 .pz-ornek-fis{position:relative;display:flex;align-items:center;justify-content:space-around;width:100%;height:100%}
 .pz-ornek-fis>span{position:relative;width:46%;height:94%;display:grid;place-items:center}
 .pz-ornek-fis img{width:100%;height:100%;object-fit:contain}
-.pz-kart-bolme{position:absolute;left:50%;top:2%;bottom:2%;border-left:.5cqh dashed #806383}
 .pz-ornek-fis b{position:absolute;bottom:-.3cqh;right:-.3cqh;font:700 max(12px,2.8cqh)/1.3 sans-serif;background:var(--sef-kumanda-fonu, #fff1b8);border:1px solid #8e7745;border-radius:50%;min-width:1.3em}
 /* Each object has its own tabletop footprint; the guest is cropped at the rear edge. */
 .pz-tabak{left:50%;top:77%;width:min(42cqw,70cqh);height:auto;aspect-ratio:600/210;transform:translate(-50%,-50%)}
-.pz-tabak>img,.pz-servis-zili>img{width:100%;height:100%;object-fit:contain}
-.pz-tabak:not(:has(~ .pz-sunuldu)){border:0}
+.pz-tabak>img{width:100%;height:100%;object-fit:contain}
 .pz-tabak.pz-yakin{outline:3px solid #38b89a;outline-offset:2px}
-.pz-sunuldu{left:50%;top:76%;width:min(34cqw,57cqh);height:auto;aspect-ratio:3.15}
+.pz-sunuldu,.pz-tabakta{left:50%;top:76%;width:min(34cqw,57cqh);height:auto;aspect-ratio:3.15}
 .pz-misafir{left:34%;width:32%;bottom:37.5%;height:43%}
 .pz-misafir img{height:109%;object-position:center top}
-.pz-servis-zili{position:absolute;left:76%;top:75%;width:clamp(48px,9cqw,120px);height:auto;aspect-ratio:600/465;padding:0;background:transparent}
-.pz-servis-zili:disabled{opacity:1}
 .pz-son-ozeti{top:20%;right:3%;max-width:27%;display:flex;flex-wrap:wrap;justify-content:center;align-content:flex-start;gap:.6cqh;padding:1cqh;border-radius:2.6cqh;background:#baebe7;border:2px solid #2c3443}
 .pz-son-ozeti .pz-kivam-puani{display:flex;align-items:center;justify-content:center;gap:.4cqh;padding:.45cqh;background:transparent;border:0}
 .pz-son-ozeti .pz-kivam-puani img{width:5.4cqh;height:5.4cqh;object-fit:contain}
@@ -222,3 +217,24 @@
 .pz-ileri:has(>img)::after{content:"";position:absolute;inset:-4px;border:2px solid #176b55;border-radius:inherit;pointer-events:none}
 @media(prefers-reduced-motion:no-preference){.pz-ileri:has(>img)::after{animation:pz-hazir-isigi 1.8s ease-out infinite}}
 @keyframes pz-hazir-isigi{0%,15%{opacity:.85;scale:1}85%,100%{opacity:0;scale:1.12}}
+
+/* 14 Aralık: malzemeler kutusuz, iri ve doğrudan tahtanın üstünde; dokununca pizzaya konur. */
+.pz-raf{grid-template-columns:repeat(3,minmax(0,1fr));gap:2cqh 1cqw;top:53%;right:14.5%;width:min(27cqw,56cqh);padding:0;background:none;border:0;box-shadow:none}
+.pz-fis[hidden]{display:flex;visibility:hidden}
+.pz-raf-hucre{padding-bottom:0}
+.pz-malzeme{padding:4%;border:0;background:none;border-radius:0}
+.pz-malzeme>img{width:100%;height:100%;object-fit:contain}
+.pz-ileri:has(>img){right:20%;bottom:8%;width:min(15cqw,23cqh);height:min(15cqw,23cqh);background:none;border:0;box-shadow:none}
+.pz-ileri:has(>img)::after{display:none}
+.pz-ileri>img{width:100%;height:100%}
+.pz-fis{gap:1.4cqw;border-radius:2.4cqh}
+.pz-fis>img{width:9cqh}.pz-fis-malzeme{width:7.6cqh;height:7.6cqh}
+.pz-firin-hedef,.pz-park{border:0}:is(.pz-firin-hedef,.pz-park).pz-yakin{outline:0}
+.pz-tabak{cursor:pointer}
+.pz-buhar{position:absolute;left:calc(26% + 20%*var(--sira));top:-52%;width:13%;height:62%;object-fit:contain;pointer-events:none;animation:pz-buhar-cik 1.7s ease-in-out calc(var(--sira)*.4s) infinite}
+@keyframes pz-buhar-cik{0%{opacity:0;translate:0 26%}40%{opacity:1}100%{opacity:0;translate:0 -24%}}
+@media (orientation:portrait){.pz-raf{right:3%;width:42cqw;top:60%}}
+/* 14 Aralık: yarım işaretleri kalktı; malzeme istendiği yarıya kendi gider. */
+#sef .pz-kenar-yari,#sef .pz-yari-isareti{display:none}
+#sef .pz-fis-yari{background:none;padding:0}
+

@@ -1,0 +1,12 @@
+.sz {position:relative;display:block;width:100%;aspect-ratio:640/457;margin:auto;transform-origin:50% 96%;pointer-events:none;
+  animation:sz-cagir 2.6s ease-in-out infinite}
+.sz img {position:absolute;inset:0;width:100%;height:100%;object-fit:contain;translate:none}
+.sz-basili {opacity:0}
+button:active>.sz {animation:none}
+button:active>.sz>.sz-durur,button.sz-calindi>.sz>.sz-durur {opacity:0}
+button:active>.sz>.sz-basili,button.sz-calindi>.sz>.sz-basili {opacity:1}
+@keyframes sz-cagir {
+  0%,62%,100% {rotate:0deg;scale:1}
+  68% {rotate:-5deg;scale:1.05} 74% {rotate:4.5deg} 80% {rotate:-3.5deg;scale:1.04} 86% {rotate:2.5deg} 92% {rotate:-1deg;scale:1}
+}
+@media(prefers-reduced-motion:reduce){.sz{animation:none}}

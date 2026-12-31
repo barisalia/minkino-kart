@@ -125,5 +125,5 @@ export function aniyiOynat(alan:HTMLElement,h:SahneAnisi,res:(n:string)=>string,
 }
 export function dansSeridi(dizi:readonly number[],renk:'sari'|'yesil',res:(n:string)=>string){
   const kartlar=kinoDansKartlari(renk);
-  return '<span class="ev-dans-seridi">'+dizi.map(el=>'<i>'+res('kres/'+kartlar[el])+'</i>').join('')+'<b aria-hidden="true"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="16" fill="#94dfbd" stroke="#262120" stroke-width="1.5"/><path d="M14 11q0-1 1.2-.3l10 6.4q1.3.9 0 1.8l-10 6.4q-1.2.7-1.2-.3z" fill="#fff7d7" stroke="#262120" stroke-width="1.4" stroke-linejoin="round"/></svg></b></span>';
+  return '<span class="ev-dans-seridi">'+dizi.map(el=>'<i>'+res('kres/'+kartlar[el])+'</i>').join('')+'<b aria-hidden="true">'+simge('ileri')+'</b></span>';
 }

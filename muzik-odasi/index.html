@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+  <meta name="theme-color" content="#fff4dd">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <title>Müzik Odası · Minkino</title>
+  <!-- İlk oda resmi hazırlanırken opak tuvalin boş karesi görünmesin.
+       İlk çizimin ardından main.ts içindeki sayfaAcildi perdeyi kaldırır. -->
+  <style>
+    html { background: #fff4dd; }
+    #gecis-perde { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; background: #fff4dd; pointer-events: none; }
+    #gecis-perde img { width: min(46vw, 420px); height: auto; }
+  </style>
+  <link rel="preload" as="image" href="../assets/muzik-odasi/prova1/fon-masasiz.webp">
+</head>
+<body>
+  <div id="gecis-perde" aria-hidden="true">
+    <img src="../assets/uygulama/logo-minkino-asil.webp" fetchpriority="high" width="1400" height="276" alt="">
+  </div>
+  <main id="oda" aria-label="Müzik Odası">
+    <canvas aria-hidden="true"></canvas>
+    <section id="hedefler" aria-label="Çalgılar"></section>
+    <nav id="kontrol" aria-label="Müzik Odası seçenekleri"></nav>
+    <div id="durum" role="status" aria-live="polite"></div>
+    <div id="gecis" aria-hidden="true"></div>
+  </main>
+  <script type="module" src="./src/main.ts"></script>
+</body>
+</html>

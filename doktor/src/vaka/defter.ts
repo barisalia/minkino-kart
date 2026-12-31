@@ -9,7 +9,7 @@ import { SAHNE, type Nokta } from './veri';
 /** damganın kutudaki ucu (çizimde (300, 520) / 600) */
 const DAMGA_UCU: readonly [number, number] = [0.5, 520 / 600];
 
-export function defterKur(o: Ortam): AltSahne & { ust: HTMLElement; ipucu(): void; secilenler(): string[]; yerel(p: Nokta): Nokta } {
+export function defterKur(o: Ortam): AltSahne & { ust: HTMLElement; ipucu(): void; siradakiler(): HTMLElement[]; ornek(): Nokta[]; secilenler(): string[]; yerel(p: Nokta): Nokta } {
   const hedef = CIKARTMA_SAYISI[o.yas];
   const gorunum = el('div', 'vk-gorunum vk-defter vk-altta');
   const ust = el('div', 'vk-katman vk-ust');
@@ -68,33 +68,70 @@ export function defterKur(o: Ortam): AltSahne & { ust: HTMLElement; ipucu(): voi
         if (k >= 0) soyulma.goster(k);
         if (k >= 2 && !cirt) { cirt = true; o.ses('d-cirt', 0.8, 0.95 + Math.random() * 0.15); }
       },
+      ornek: () => { const y = dolu.indexOf(false); return y < 0 ? [] : [DEFTER.yuvalar[y]]; },
       birakildi: m => {
         soyulma.kutu.classList.add('df-gizli');
         const y = yuvaBul(m, dolu, DEFTER);
         if (y < 0) return false;
-        dolu[y] = true; yapisti = true; secilen.push(ad);
-        const hedefYer = DEFTER.yuvalar[y], olcek = DEFTER.yuvaCapi / B;
-        s.konumla(hedefYer.x - B / 2, hedefYer.y - B / 2, olcek);
-        kutu.classList.add('df-yapisti');
-        kutu.animate([{ scale: '1.25' }, { scale: '.92', offset: 0.6 }, { scale: '1' }], { duration: o.sure(220), easing: 'ease-out' });
-        o.ses('e-pat', 0.9, 1.1); o.ses('e-cin', 0.5, 1.2 + secilen.length * 0.1);
-        o.yildizSac(yildizlar, hedefYer, 7, 170, 54);
+        yapistir(y);
+        secilen.push(ad);
         if (secilen.length === 1) o.soyle('z-cikartma');
-        if (secilen.length >= hedef) { portreGul(); damgaAdimi(); }
+        if (secilen.length >= hedef) void sayfayiTamamla();
         return true;
       },
     });
+    /** y. yuvaya yapışır; `ucarak`: Kino'nun hediyesi, tabakadan yuvaya süzülerek gelir */
+    const yapistir = (y: number, ucarak = false) => {
+      dolu[y] = true; yapisti = true;
+      const hedefYer = DEFTER.yuvalar[y], olcek = DEFTER.yuvaCapi / B;
+      const once = kutu.getBoundingClientRect();
+      s.konumla(hedefYer.x - B / 2, hedefYer.y - B / 2, olcek);
+      kutu.classList.add('df-yapisti');
+      if (ucarak) {
+        const son = kutu.getBoundingClientRect(), k = son.width / (B * olcek) || 1;
+        const dx = (once.left + once.width / 2 - (son.left + son.width / 2)) / k, dy = (once.top + once.height / 2 - (son.top + son.height / 2)) / k;
+        kutu.animate([{ translate: `${dx}px ${dy}px`, rotate: '-20deg', scale: '.7' }, { translate: `${dx * 0.4}px ${dy * 0.4 - 160}px`, rotate: '200deg', scale: '1.1', offset: 0.55 }, { translate: '0 0', rotate: '360deg', scale: '1' }], { duration: o.sure(620), easing: 'ease-in-out' });
+        o.ses('e-vuu', 0.5, 1.4);
+        setTimeout(() => { if (!o.calisiyor()) return; o.ses('e-pat', 0.8, 1.2); o.ses('e-cin', 0.5, 1.5); o.yildizSac(yildizlar, hedefYer, 6, 160, 50); }, o.sure(600));
+      } else {
+        kutu.animate([{ scale: '1.25' }, { scale: '.92', offset: 0.6 }, { scale: '1' }], { duration: o.sure(220), easing: 'ease-out' });
+        o.ses('e-pat', 0.9, 1.1); o.ses('e-cin', 0.5, 1.2 + dolu.filter(Boolean).length * 0.1);
+        o.yildizSac(yildizlar, hedefYer, 7, 170, 54);
+      }
+    };
     kadraj.append(kutu);
-    return { kutu, s, yapisti: () => yapisti };
+    return { kutu, s, yapisti: () => yapisti, yapistir };
   });
+  /**
+   * Küçük yaşta çocuk bir ya da iki çıkartma yapıştırır; sayfa yarım kalmasın diye boş yuvalara Kino kendi seçtiği
+   * çıkartmaları hediye eder: kalan çıkartmalardan rastgele biri tabakadan kalkar, takla atarak yuvaya süzülür (yeni çizim yok).
+   */
+  async function sayfayiTamamla() {
+    adim = 'bitti';
+    portreGul();
+    for (let y = 0; y < dolu.length; y++) {
+      if (dolu[y]) continue;
+      const bos = cikartmalar.filter(c => !c.yapisti());
+      if (!bos.length) break;
+      await o.bekle(y === dolu.findIndex(d => !d) ? 520 : 380);
+      if (!o.calisiyor()) return;
+      bos[Math.floor(Math.random() * bos.length)].yapistir(y, true);
+    }
+    if (dolu.some(Boolean) && dolu.every(Boolean) && secilen.length < dolu.length) await o.bekle(700);
+    if (!o.calisiyor()) return;
+    damgaAdimi();
+  }
   // damga
   const B = DEFTER.damgaBoyu;
+  /** damganın merkezi nereye gitsin ki ucu basılacak yere gelsin */
+  const damgaYolu = (): Nokta[] => [{ x: DEFTER.damgaHedefi.x - (DAMGA_UCU[0] - 0.5) * B, y: DEFTER.damgaHedefi.y - (DAMGA_UCU[1] - 0.5) * B }];
   const damgaKare = new KareDizisi(o, [A1.damga, A1.damgaBasili], 'vk-katman df-damga');
   const damgaGolge = golgeYap(o.cozulmus(A1.damga) ?? new Image(), B, B);
   const damgaUcu = (): Nokta => ({ x: damga.sol + DAMGA_UCU[0] * B, y: damga.ust + DAMGA_UCU[1] * B });
   const damga = new Surukle(oS, damgaKare.kutu, { sol: DEFTER.damgaYeri.x - B / 2, ust: DEFTER.damgaYeri.y - B * 0.8, g: B, y: B }, {
     // sırası gelmedi: damga sabırsızca iki kez "tak tak" zıplar, sonra boş bir çıkartma kendini gösterir
     izin: () => adim === 'damga', reddedildi: () => { damgaKare.kutu.animate([{ translate: '0 0', rotate: '0deg' }, { translate: '0 -34px', rotate: '-8deg', offset: 0.22 }, { translate: '0 0', rotate: '0deg', offset: 0.45 }, { translate: '0 -22px', rotate: '7deg', offset: 0.68 }, { translate: '0 0', rotate: '0deg' }], { duration: o.sure(460), easing: 'ease-in-out' }); [0.45, 1].forEach(k => setTimeout(() => o.ses('e-pat', 0.5, 1.5), o.sure(460) * k)); setTimeout(() => { if (o.calisiyor()) ipucu(); }, o.sure(420)); }, golge: damgaGolge, kaldir: 40,
+    ornek: damgaYolu,
     basladi: () => { o.ses('e-tik', 0.7, 1.1); damgaKare.kutu.classList.remove('vk-sirada'); },
     birakildi: () => {
       const uc = damgaUcu();
@@ -134,6 +171,8 @@ export function defterKur(o: Ortam): AltSahne & { ust: HTMLElement; ipucu(): voi
 
   return {
     gorunum, ust, ipucu, yerel,
+    ornek: () => (adim === 'cikartma' ? [DEFTER.yuvalar[Math.max(0, dolu.indexOf(false))]] : adim === 'damga' ? damgaYolu() : []),
+    siradakiler: () => (adim === 'cikartma' ? cikartmalar.filter(c => !c.yapisti()).slice(0, 1).map(c => c.kutu) : adim === 'damga' ? [damgaKare.kutu] : []),
     kare: (_an: number, dt: number) => { kadrajla(); for (const c of cikartmalar) c.s.kare(dt); damga.kare(dt); },
     oyna: () => new Promise<void>(r => {
       bitti = r; adim = 'cikartma'; o.asamaYaz('defter');

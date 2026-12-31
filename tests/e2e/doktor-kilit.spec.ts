@@ -1,12 +1,13 @@
 /**
  * Minik Doktor menüde, tamamen premium (Barış, 23 Kasım 2026: "evet açılsın ama tamamen kilitli premium şekilde").
  * Mağaza uygulaması taklidiyle (?test=1&uygulama=android; satın alma sahte sağlayıcıyla: src/abonelik/sahte.ts):
- * - abonesi olmayan: menü kartında kilit rozeti; karta dokununca oyuna gidilmez, öbür kilitli oyunlardaki aynı kilit anı
- *   ("Büyükler için" düğmesiyle); sayfaya doğrudan gelinse de hiçbir vaka açılmaz.
+ * - abonesi olmayan: menü kartında kilit rozeti; karta dokununca oyuna gidilmez, öbür kilitli oyunlardaki aynı Premium
+ *   sayfası açılır; sayfaya doğrudan gelinse de hiçbir vaka açılmaz.
  * - abone: rozet yok, kart bekleme odasını açar; odada yalnız çizimi tamam olan vaka sırada.
  * - web sitesinde (uygulama değil) kilit yok.
  */
 import { expect, test, type Page } from '@playwright/test';
+import { premiumSayfasi } from './yardimci';
 
 const ABONELIK_ANAHTARI = 'minkino-abonelik-v1';
 const kart = (page: Page) => page.locator('.ym-icerik[data-oyun="doktor"]');
@@ -14,11 +15,11 @@ const kart = (page: Page) => page.locator('.ym-icerik[data-oyun="doktor"]');
 /** Ana menüde Oyunlar bölümünü açar */
 async function oyunlaraGit(page: Page, sorgu: string) {
   await page.goto('./?test=1' + sorgu);
-  await page.locator('.ym-ana .ym-kategori[aria-label="Oyunlar"]').click();
+  await page.locator('.ym-yan .ym-kategori[aria-label="Oyunlar"]').click();
   await expect(page.locator('.ym-panel[aria-label="Oyunlar"]')).toBeVisible();
 }
 
-test('Doktor kilidi · abonesi olmayan: menü kartı kilit rozetli; dokununca oyun açılmaz, kilit anı ve "Büyükler için"', async ({ page }) => {
+test('Doktor kilidi · abonesi olmayan: menü kartı kilit rozetli; dokununca oyun değil Premium sayfası açılır', async ({ page }) => {
   const hatalar: string[] = [];
   page.on('pageerror', e => hatalar.push(e.message));
   await oyunlaraGit(page, '&uygulama=android');
@@ -26,24 +27,17 @@ test('Doktor kilidi · abonesi olmayan: menü kartı kilit rozetli; dokununca oy
   await expect(k).toBeVisible();
   await expect(k).toHaveAttribute('aria-label', 'Minik Doktor');
   await expect(k).toHaveAttribute('data-kilitli', '');
-  // rozet kartın içinde durur (kutusu kartın kutusundan taşmaz)
+  // rozet sol üst köşeye oturur (hoparlör gibi köşeden 7-8 px taşar), kartın sağından ve altından taşmaz
   const rozet = page.locator('.ym-icerik-kap', { has: k }).locator('.mk-kilit');
   await expect(rozet).toBeVisible();
   const kb = (await k.boundingBox())!, rb = (await rozet.boundingBox())!;
-  expect(rb.x).toBeGreaterThanOrEqual(kb.x - 1); expect(rb.y).toBeGreaterThanOrEqual(kb.y - 1);
+  expect(rb.x).toBeGreaterThanOrEqual(kb.x - 9); expect(rb.y).toBeGreaterThanOrEqual(kb.y - 9);
   expect(rb.x + rb.width).toBeLessThanOrEqual(kb.x + kb.width + 1); expect(rb.y + rb.height).toBeLessThanOrEqual(kb.y + kb.height + 1);
-  // öbür kilitli oyunla aynı düzen: Pazar da rozetli (yaş seçilmediyse menüde)
-  await expect(page.locator('.ym-icerik[data-oyun="pazar"]')).toHaveAttribute('data-kilitli', '');
-  // karta dokununca oyuna gidilmez: çocuğa kilit anı; abonelik ekranı ve ebeveyn kapısı kendiliğinden açılmaz
+  // kaldırılan oyunlar menüde yok (Pazar 22 Aralık, Kino Ne Giysin? 25 Aralık)
+  await expect(page.locator('.ym-icerik:is([data-oyun="giysin"], [data-oyun="pazar"])')).toHaveCount(0);
+  // karta dokununca oyuna gidilmez: doğrudan Premium sayfası
   await k.click({ position: { x: 14, y: 14 } });      // kartın köşesi: dar ekranda ortasını dinleme düğmesi örter
-  await expect(page.locator('.kl-perde .kl-baslik')).toHaveText('Bunu anne-babanla açabilirsin');
-  await expect(page.locator('.kl-perde').getByRole('button', { name: 'Büyükler için' })).toBeVisible();
-  await expect(page.locator('.ab-perde')).toHaveCount(0);
-  await expect(page.locator('.ebeveyn-kapisi')).toHaveCount(0);
-  expect(page.url()).not.toContain('/doktor/');
-  // "Büyükler için" → ebeveyn kapısı (satın alma çocuğa doğrudan gösterilmez)
-  await page.locator('.kl-perde').getByRole('button', { name: 'Büyükler için' }).click();
-  await expect(page.locator('.ebeveyn-kapisi .kapi-soru')).toBeVisible();
+  await premiumSayfasi(page);
   expect(page.url()).not.toContain('/doktor/');
   expect(hatalar).toEqual([]);
 });
@@ -55,15 +49,15 @@ for (const yol of ['', 'oyun=klinik&', 'oyun=vaka&', 'oyun=disler&', 'oyun=ates&
     await page.goto('./doktor/index.html?' + yol + 'test=1&uygulama=android&yas=4');
     const kok = page.locator('#doktor');
     await expect(kok).toHaveAttribute('data-durum', 'kilitli', { timeout: 30_000 });
-    await expect(page.locator('.kl-perde .kl-baslik')).toHaveText('Bunu anne-babanla açabilirsin', { timeout: 30_000 });
-    await expect(page.locator('.kl-perde').getByRole('button', { name: 'Büyükler için' })).toBeVisible();
+    const ab = page.locator('.ab-perde');
+    await expect(ab).toBeVisible({ timeout: 30_000 });
     // hiçbir oyun kurulmadı: sahne, çizim ve test kancası yok
     await expect(kok.locator('.vk-sahne')).toHaveCount(0);
-    await expect(kok.locator('img')).toHaveCount(0);
+    await expect(kok.locator('img:not(.dr-dugme)')).toHaveCount(0);
     expect(await kok.getAttribute('data-oyun')).toBeNull();
     expect(await page.evaluate(() => ['__vaka', '__klinik', '__disler'].filter(a => a in window))).toEqual([]);
-    // çocuk "Tamam" der: ana menüye dönülür, oyun yine açılmaz
-    await page.locator('.kl-perde .kl-tamam').click();
+    // Kapat: ana menüye dönülür, oyun yine açılmaz
+    await (await premiumSayfasi(page)).getByRole('button', { name: 'Kapat', exact: true }).click();
     await expect.poll(() => page.url(), { timeout: 15_000 }).not.toContain('/doktor/');
     expect(hatalar).toEqual([]);
   });
@@ -83,7 +77,7 @@ test('Doktor kilidi · abone: menü kartında rozet yok; kart bekleme odasını 
   await expect.poll(() => page.url(), { timeout: 15_000 }).toContain('/doktor/');
   const kok = page.locator('#doktor');
   await expect(kok).toHaveAttribute('data-oyun', 'klinik', { timeout: 60_000 });
-  await expect(page.locator('.kl-perde .kl-baslik')).toHaveCount(0);       // kilit anı yok (bekleme odasının kendi .kl-perde öğesi ayrı)
+  await expect(page.locator('.ab-perde')).toHaveCount(0);       // Premium sayfası yok
   await expect(kok).toHaveAttribute('data-durum', /hazir|eksik/, { timeout: 90_000 });
   expect(hatalar).toEqual([]);
 });
@@ -96,7 +90,7 @@ test('Doktor kilidi · abone: uygulamada doğrudan açılış bekleme odası; ya
   const kok = page.locator('#doktor');
   await expect(kok).toHaveAttribute('data-oyun', 'klinik', { timeout: 60_000 });
   await expect(kok).toHaveAttribute('data-durum', /hazir|eksik/, { timeout: 90_000 });
-  await expect(page.locator('.kl-perde .kl-baslik')).toHaveCount(0);       // kilit anı yok (bekleme odasının kendi .kl-perde öğesi ayrı)
+  await expect(page.locator('.ab-perde')).toHaveCount(0);       // Premium sayfası yok
   test.skip((await kok.getAttribute('data-durum')) !== 'hazir', 'bekleme odasının çizimleri eksik');
   type Klinik = { acik(): string[]; sira(): string[]; odadakiler(): string[] };
   const K = <T>(f: keyof Klinik) => page.evaluate(ad => (window as unknown as { __klinik: Record<string, () => unknown> }).__klinik[ad](), f) as Promise<T>;
@@ -114,5 +108,5 @@ test('Doktor kilidi · web sitesinde kilit yok: menü kartı rozetsiz, sayfa aç
   await expect(page.locator('.ym-icerik-kap', { has: k }).locator('.mk-kilit')).toHaveCount(0);
   await page.goto('./doktor/index.html?test&yas=4');
   await expect(page.locator('#doktor')).toHaveAttribute('data-oyun', 'klinik', { timeout: 60_000 });
-  await expect(page.locator('.kl-perde .kl-baslik')).toHaveCount(0);       // kilit anı yok (bekleme odasının kendi .kl-perde öğesi ayrı)
+  await expect(page.locator('.ab-perde')).toHaveCount(0);       // Premium sayfası yok
 });

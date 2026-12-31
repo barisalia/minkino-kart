@@ -1,4 +1,5 @@
 import { izleriOku, type Iz } from './defter';
+import {pabucOku,type Pabuclar} from './pabuclar';
 import {kresSahneleri,kresOku,bugun,yeniKres,yeniOkulGunu,type KresKaydi} from './kres-kaydi';
 import { etkinlikler, yaziBaslangici, atolyeBaslangici, defterBaslangici, panoBaslangici, bosDers, dersiOku, type DersDefteri } from './ders-programi';
 export type Renk = 'yesil' | 'sari';
@@ -11,6 +12,7 @@ export interface Sabah {
   ders:DersDefteri;
   izler: Iz[]; boya:number;
   sahne: typeof sahneler[number]; renk?:Renk; ic:Ic[]; meyve?:Meyve;
+  pabuclar?:Pabuclar; ordekCantada?:boolean; yolda?:boolean;
   paket:boolean; asili:boolean; acik:boolean; serviste:boolean; meyveTabakta:boolean;
   su: number; bardak: number; kutuCantada: boolean; mataraCepte: boolean; cantaKapali:boolean; peceteSerili:boolean;
   meyveIsirildi: boolean; yudumAldi: boolean; kalanPaketlendi: boolean;
@@ -52,6 +54,7 @@ const sayilar=(v:unknown,adet:number,ust:number)=>Array.isArray(v)?v.filter(i=>N
 export function oku():Sabah {
   try { const a=JSON.parse(localStorage.getItem(anahtar) || 'null');
     if(a?.sahne==='tren')a.sahne='oyun-odasi';
+    if(a?.sahne==='meyve-mutfagi')a.sahne='meyve-hayvan';
     if(!a || !sahneler.includes(a.sahne) || !Array.isArray(a.ic) || a.ic.some((i:Ic)=>!icler.includes(i)) || new Set(a.ic).size!==a.ic.length) return baslangic();
     const n=sahneler.indexOf(a.sahne);
     if((n>1 && !['yesil','sari'].includes(a.renk)) || (n>2 && !a.ic.length) || (n>3 && (!a.paket || !['elma','armut'].includes(a.meyve)))) return baslangic();
@@ -71,13 +74,16 @@ export function oku():Sabah {
       if(a.saksiCamda){const gecmis=new Date();gecmis.setDate(gecmis.getDate()-3);kres.tohum=true;kres.ekimTarihi=bugun(gecmis);kres.biten.push('bahce')}
     }
     return {...yeni(),...a,kres,
+      pabuclar:a.sahne==='oda'&&a.renk?pabucOku(a.pabuclar):undefined,
+      ordekCantada:a.sahne==='canta'&&!a.cantaKapali&&a.ordekCantada===true,
+      yolda:a.sahne==='canta'&&a.cantaKapali===true&&a.yolda===true,
       ders:dersiOku(a.ders),
       izler:izleriOku(a.izler),boya:[0,1,2].includes(a.boya)?a.boya:0,
       su:miktar(a.su,n >= sahneler.indexOf('canta') ? 1 : 0),
       bardak:miktar(a.bardak,a.sahne === 'son' ? 1 : 0),
       kutuCantada: a.kutuCantada ?? okulda, mataraCepte: a.mataraCepte ?? okulda,
       cantaKapali: a.cantaKapali ?? okulda, peceteSerili:a.peceteSerili ?? !!eskiSofra,
-      pay:sayilar(a.pay,2,3).concat([0,0]).slice(0,2),ekim:tam(a.ekim,3),saksiCamda:a.saksiCamda===true,calinan:tam(a.calinan,99),sonCalgi:-1,vurus:0,
+      pay:sayilar(a.pay,2,4).concat([0,0]).slice(0,2),ekim:tam(a.ekim,3),saksiCamda:a.saksiCamda===true,calinan:tam(a.calinan,99),sonCalgi:-1,vurus:0,
       kolye:sayilar(a.kolye,6,5),kolyeKimde:a.kolyeKimde==='mino'||a.kolyeKimde==='zipzip'?a.kolyeKimde:undefined,toplanan:[...new Set(sayilar(a.toplanan,9,8))],
     };
   } catch {return baslangic()}

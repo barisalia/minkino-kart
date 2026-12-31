@@ -1,3 +1,4 @@
+import { bekleyenEl, salla } from './bekleyen-el';
 type Bicim = 'kare' | 'daire' | 'ucgen' | 'cubuk';
 type Parca = { ad: string; bicim: Bicim; resim: string; x: number; y: number; en: number; boy: number; aci: number; renk: number };
 const parca = (ad: string, bicim: Bicim, resim: string, x: number, y: number, en: number, boy: number, aci = 0, renk = 0): Parca =>
@@ -38,8 +39,14 @@ export function gezginOyna(bulunan: number[], s: Sahne) {
   panel.className = 'tg-panel';
   panel.setAttribute('role', 'status');
   s.kok.append(panel, arac);
-  let zaman = 0;
+  let zaman = 0, yanlis = 0;
   let soz: number;
+  // Bekleyen çocuğa aranan biçimdeki ilk parçayı gösterir.
+  const bekle = bekleyenEl(s.kok, () => {
+    const tur = turlar.find(t => t.soz === soz);
+    const i = tur && !panel.hidden ? gezgin.findIndex((p, j) => p.bicim === tur.bicim && !bulunan.includes(j)) : -1;
+    return i < 0 ? null : { nereden: dugmeler[i] };
+  });
 
   const dugmeler = gezgin.map((p, i) => {
     const el = document.createElement('button');
@@ -61,6 +68,8 @@ export function gezginOyna(bulunan: number[], s: Sahne) {
       if (!tur || bulunan.includes(i)) return;
       if (p.bicim !== tur.bicim) {
         s.ses(false);
+        salla(el);
+        if (++yanlis >= 2) bekle.simdi();
         s.anlat(tur.ipucu);
         return;
       }
@@ -114,5 +123,5 @@ export function gezginOyna(bulunan: number[], s: Sahne) {
   }
   s.tekrar(() => s.anlat(soz));
   guncelle();
-  return () => clearTimeout(zaman);
+  return () => { clearTimeout(zaman); bekle.kapat(); };
 }

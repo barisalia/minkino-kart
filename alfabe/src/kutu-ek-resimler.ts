@@ -8,7 +8,7 @@ import havlu from '../../assets/banyo/havlu-mavi.webp';
 import izgara from '../../assets/alfabe/kutu/izgara.webp';
 import ip from '../../assets/alfabe/kelime/ip.webp';
 import jole from '../../assets/alfabe/kutu/jole.webp';
-import kapi from '../../assets/dedektif3/kart-kapi.webp';
+import kapi from '../../assets/ingilizce/kelime/door.webp';
 import lamba from '../../assets/elektrik/lamba.webp';
 import nane from '../../assets/sef/nesneler/corba-nane.webp';
 import oyuncakAyi from '../../assets/film/esya/oyuncak-ayi.webp';
@@ -18,7 +18,7 @@ import sapka from '../../assets/giysin/ikon/sapka.webp';
 import top from '../../assets/pati-yeni/nesneler/top.webp';
 import ucurtma from '../../assets/alfabe/kutu/ucurtma.webp';
 import ucgen from '../../assets/hazirlik/etkinlik/ucgen-2.webp';
-import vagon from '../../assets/alfabe/macera/tren-vagon.webp';
+import valiz from '../../assets/alfabe/kelime/valiz.webp';
 import yaprak from '../../assets/dedektif2/yaprak.webp';
 
 function kart(id: string, ad: string, gorsel: string) {
@@ -46,6 +46,6 @@ export const ekKutuKartlari = [
   kart('top', 'Top', top),
   kart('ucurtma', 'Uçurtma', ucurtma),
   kart('ucgen', 'Üçgen', ucgen),
-  kart('vagon', 'Vagon', vagon),
+  {id: 'valiz', ad: 'Valiz', gorsel: valiz, ses: 'pano-ad-valiz'},
   kart('yaprak', 'Yaprak', yaprak),
 ];

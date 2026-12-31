@@ -5,7 +5,7 @@
  * seyrek sorulur; bulamazsa bir alt kutuya iner ve daha sık sorulur. Günün Tekrarı ve derslerin ısınma soruları
  * vadesi gelen kelimelerden seçilir (okul öncesinde aralıklı geri çağırma: Leonard ve ark. 2019–2020).
  */
-import { TUM_DERSLER, kelimeBul, yeniKelimeler, type Ders } from './icerik';
+import { HAYVAN_BOLUMLERI, TUM_DERSLER, kelimeBul, yeniKelimeler, type Ders } from './icerik';
 
 export const ANAHTAR = 'minkino-ingilizce-v1';
 export const GUN_MS = 86_400_000;
@@ -34,6 +34,10 @@ export interface Kayit {
   gunler: string[];
   /** Ceren ile Polly'nin ilk tanışma konuşması yapıldı mı */
   tanisildi: boolean;
+  /** İlk seferden sonra açılır. Buluşturulan aileler en eski ziyaretten en yeniye dizilir. */
+  iskeleAileleri?: string[];
+  /** Son gezinin iki hayvanı, çocuğun bulduğu sırayla. */
+  sonGezi?: [string, string];
 }
 
 const vade = (d: KelimeDurumu): number => d.son + ARALIKLAR[d.kutu - 1] * GUN_MS;
@@ -51,6 +55,7 @@ export function kayitCoz(ham: string | null | undefined): Kayit {
   try { o = JSON.parse(ham); } catch { return k; }
   if (!o || typeof o !== 'object') return k;
   const v = o as Partial<Record<keyof Kayit, unknown>>;
+  const guncelKelime = (id: string) => id === 'pig' ? 'bull' : id;
   const dersIdleri = new Set(TUM_DERSLER.map((d) => d.id));
   if (v.dersler && typeof v.dersler === 'object') {
     for (const [id, y] of Object.entries(v.dersler as Record<string, unknown>)) {
@@ -58,12 +63,19 @@ export function kayitCoz(ham: string | null | undefined): Kayit {
     }
   }
   if (v.kelimeler && typeof v.kelimeler === 'object') {
-    for (const [id, d] of Object.entries(v.kelimeler as Record<string, Partial<KelimeDurumu> | null>)) {
+    for (const [eskiId, d] of Object.entries(v.kelimeler as Record<string, Partial<KelimeDurumu> | null>)) {
+      const id = guncelKelime(eskiId);
       if (!kelimeBul(id) || !d || typeof d !== 'object') continue;
-      k.kelimeler[id] = { kutu: sayi(d.kutu, 1, EN_UST_KUTU, 1), son: sayi(d.son, 0, Number.MAX_SAFE_INTEGER, 0), dogru: sayi(d.dogru, 0, 1e6, 0), yanlis: sayi(d.yanlis, 0, 1e6, 0) };
+      const durum = { kutu: sayi(d.kutu, 1, EN_UST_KUTU, 1), son: sayi(d.son, 0, Number.MAX_SAFE_INTEGER, 0), dogru: sayi(d.dogru, 0, 1e6, 0), yanlis: sayi(d.yanlis, 0, 1e6, 0) };
+      const onceki = k.kelimeler[id];
+      k.kelimeler[id] = onceki ? {
+        ...(durum.son > onceki.son || (durum.son === onceki.son && durum.kutu > onceki.kutu) ? durum : onceki),
+        dogru: Math.min(1e6, onceki.dogru + durum.dogru),
+        yanlis: Math.min(1e6, onceki.yanlis + durum.yanlis),
+      } : durum;
     }
   }
-  if (Array.isArray(v.cikartmalar)) k.cikartmalar = [...new Set(v.cikartmalar.filter((id): id is string => typeof id === 'string' && !!kelimeBul(id)))];
+  if (Array.isArray(v.cikartmalar)) k.cikartmalar = [...new Set(v.cikartmalar.filter((id): id is string => typeof id === 'string').map(guncelKelime).filter((id) => !!kelimeBul(id)))];
   // bitmiş kelime dersinin çekirdek kelimeleri albümde olur (ders 3 kelimeden 4'e çıkmadan önce bitirilmiş dersler de)
   for (const d of TUM_DERSLER) {
     if (d.no > 1 || !k.dersler[d.id]) continue;
@@ -75,6 +87,15 @@ export function kayitCoz(ham: string | null | undefined): Kayit {
   if (t && typeof t === 'object' && typeof t.gun === 'string') k.tekrar = { gun: t.gun, adet: sayi(t.adet, 0, 99, 0) };
   if (Array.isArray(v.gunler)) k.gunler = [...new Set(v.gunler.filter((g): g is string => typeof g === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(g)))].sort().slice(-60);
   k.tanisildi = v.tanisildi === true;
+  if (Array.isArray(v.iskeleAileleri)) {
+    k.iskeleAileleri = [...new Set(v.iskeleAileleri.filter((id): id is string => typeof id === 'string' && !!kelimeBul(id)))].slice(-7);
+  }
+  if (Array.isArray(v.sonGezi) && v.sonGezi.length === 2) {
+    const [ilk, ikinci] = v.sonGezi;
+    const grup = (id: unknown) => typeof id === 'string' && HAYVAN_BOLUMLERI.find(x => x.hayvanlar.includes(id));
+    const a = grup(ilk), b = grup(ikinci);
+    if (a && b && a !== b) k.sonGezi = [ilk, ikinci];
+  }
   return k;
 }
 

@@ -4,7 +4,8 @@
  * Seviye 1 (kelimeler). Üç dersin akışı birbirinden farklıdır (17 Kasım 2026: "derste çok tekrar var"):
  *   1. ders: selam → (ısınma) → tanış × 4 → Bul → Kino'ya Öğret → söyle → veda
  *   2. ders: selam → (ısınma) → tanış × 4 → Balon Patlat → Ne Eksik? → söyle → veda
- *   3. ders (şenlik): selam → (ısınma) → konuşan resim → Obur'u Besle → Eşleştir → söyle → veda
+ *   3. ders (şenlik): selam → (ısınma) → konuşan resim → bir bulma oyunu → Eşleştir → söyle → veda
+ * Bulma oyunu (Bul, Balon, Obur'u Besle) adaya göre döner; Obur yalnız gözle görünür karşılığı olan sözcüklerde gelir.
  * Sayılar, hareketler ve aile ünitelerinde ikinci oyunun yerini üniteye özel oyun alır (Kaç Tane?, Polly Diyor ki,
  * Kapıda Kim Var?).
  * Seviye 2 (cümleler): 4. ders anlat × 4 → Hangisi? → cümle kur · 5. ders anlat × 4 → Doğru mu? → cümle kur ·
@@ -17,13 +18,19 @@
  * oyunlar 3–4 soru; cümle oyunları 4 soru. Ders kısa ve tempolu kalır.
  */
 import type { Sarki } from './sarkilar';
+import type { VapurSeferi } from './adimlar/vapur-veri';
+import type { AileSeferi } from './adimlar/yavru-veri';
+import type { KutuOyunu } from './adimlar/sesli-kutu-veri';
 import type { SaklambacTuru } from './adimlar/saklambac-veri';
 import { adaOyunuPlani, adaOyunuSoruSayisi, type AdaOyunu } from './adimlar/ada-oyunlari-veri';
 import { yerlestirPlani, type YerlestirPlani } from './adimlar/yerlestir-veri';
 import { canlandirPlani, type CanlandirPlani } from './adimlar/canlandir-veri';
 import { ovalaPlani, type OvalaPlani } from './adimlar/ovala-veri';
+import { gruplar, kullanPlani, type KullanPlani } from './adimlar/kullan-veri';
 import { UNITELER, dersKelimeleri, kelimeBul, sayiDegeri, yeniKelimeler, type DersNo, type Kelime, type Unite, HAYVAN_BOLUMLERI, HAYVAN_DERSI_1, HAYVAN_DERSI_2, type HayvanGrubu } from './icerik';
 import { ilerisi, type Hikaye, type Ifade, type Parca, type Sohbet } from './icerik2';
+import { isinmaAdaylari, seviye1Sirasi, ustSira, type BulmaOyunu, type IsinmaOyunu, type KelimeOyunu } from './ders-cesit';
+import { donusum, oburaUygun, sofraKur, soruSonucu, sonucu } from './adimlar/obur-donusum';
 
 export type Yas = '2-3' | '4' | '5+';
 export type Rnd = () => number;
@@ -137,6 +144,9 @@ export type Adim =
   /** Hayvanat Bahçesi: bölüm bölüm hayvanlar tanıtılır, sonra sorulur */
   | { tip: 'bahce'; bolumler: BahceBolumu[] }
   /** Hide & Seek with Mino (Oyunlar): in, on, under, next to (adimlar/saklambac.ts) */
+  | { tip: 'vapur'; seferler: VapurSeferi[]; piknikSorulari: string[] }
+  | AileSeferi
+  | KutuOyunu
   | { tip: 'saklambac'; turlar: SaklambacTuru[] }
   /** 13–24. adalara özel oyun (6. ders; adimlar/ada-oyunlari.ts); çizimi ya da sesi eksikse ders `yedek` adımı oynar */
   | { tip: 'adaoyunu'; oyun: AdaOyunu; yedek: Adim }
@@ -146,13 +156,17 @@ export type Adim =
   | { tip: 'canlandir'; plan: CanlandirPlani; yedek: Adim }
   /** Ovala, Bul (Oyuncaklar, Meyve, Doğa; adimlar/ovala.ts): örtüyü parmakla silip sorulanı bulmak; eksikse `yedek` */
   | { tip: 'ovala'; plan: OvalaPlani; yedek: Adim }
-  | { tip: 'tekrar'; sorular: Soru[] }
+  /** ısınma: vadesi gelen kelimeler; `oyun` varsa o oyunla, yoksa Bul ile oynanır (ders-cesit.ts) */
+  | { tip: 'tekrar'; sorular: Soru[]; oyun?: IsinmaAdimi }
+  /** Sözcüğü kullan: tanışılan iki üç sözcüğün hemen ardından gelen kısa iş (adimlar/kullan.ts) */
+  | { tip: 'kullan'; plan: KullanPlani }
   | { tip: 'tanis'; kelime: Kelime; sira: number; toplam: number }
   | { tip: 'bul'; sorular: Soru[] }
   | { tip: 'ogret'; sorular: OgretSorusu[] }
   | { tip: 'balon'; sorular: Soru[] }
   | { tip: 'eksik'; turlar: EksikTuru[] }
-  | { tip: 'besle'; sorular: Soru[] }
+  /** `sofra`: soru bitince çocuğun serbestçe verdiği iki ya da üç kart; sorularda görülen sonuç burada tekrarlanmaz (ısınmada yok) */
+  | { tip: 'besle'; sorular: Soru[]; sofra?: Kelime[] }
   | { tip: 'eslestir'; kelimeler: Kelime[] }
   | { tip: 'say'; turlar: SayTuru[] }
   | { tip: 'yap'; sorular: Soru[] }
@@ -168,6 +182,9 @@ export interface FenerSahnesi {
   kelimeler: Kelime[];
   sorular: Kelime[];
 }
+
+/** Isınmanın oynanabildiği oyunlar (Bul, `tekrar`ın kendisidir) */
+export type IsinmaAdimi = Extract<Adim, { tip: 'balon' | 'besle' | 'ogret' | 'eksik' | 'sasirt' }>;
 
 export type OyunTipi = 'bul' | 'ogret' | 'balon' | 'eksik' | 'besle' | 'eslestir' | 'say' | 'yap' | 'kapi';
 
@@ -194,6 +211,10 @@ export function araliDizi(kelimeler: readonly Kelime[], tur: number, rnd: Rnd): 
   return sonuc;
 }
 
+/** Resmi öbürünü de gösteren sözcükler yan yana seçenek olmaz: yapbozun üstünde uçurtma var, "Where is the kite?" iki doğru gösterirdi */
+const AYNI_RESIMDE: readonly (readonly [string, string])[] = [['kite', 'puzzle']];
+export const karisir = (a: string, b: string): boolean => AYNI_RESIMDE.some(([x, y]) => (a === x && b === y) || (a === y && b === x));
+
 /** Hedef + çeldiriciler. Çeldiriciler önce `yakin` havuzdan (aynı dersin kelimeleri), yetmezse `uzak` havuzdan gelir. */
 export function soruUret(hedef: Kelime, yakin: readonly Kelime[], uzak: readonly Kelime[], adet: number, rnd: Rnd): Soru {
   const gorulen = new Set([hedef.id]);
@@ -201,7 +222,7 @@ export function soruUret(hedef: Kelime, yakin: readonly Kelime[], uzak: readonly
   for (const havuz of [karistir(yakin, rnd), karistir(uzak, rnd)]) {
     for (const w of havuz) {
       if (celdirici.length >= adet - 1) break;
-      if (gorulen.has(w.id)) continue;
+      if (gorulen.has(w.id) || karisir(w.id, hedef.id)) continue;
       gorulen.add(w.id);
       celdirici.push(w);
     }
@@ -221,6 +242,60 @@ function sorular(hedefler: readonly Kelime[], yakin: readonly Kelime[], uzak: re
   return hedefler.map((h, i) => soruUret(h, yakin, uzak, Math.max(enAz, secenekSayisi(yas, i, hedefler.length)), rnd));
 }
 
+/**
+ * Obur'u Besle: yalnız Obur'da gözle görünür karşılığı olan sözcükler; seçeneklerin her biri Obur'u başka bir şeye çevirir.
+ * Bir oyunda aynı sonuç iki kez çıkmaz: aynı renge boyayan iki sözcükten biri sorulur. Yeterli sözcük yoksa null (o derste Bul oynanır).
+ */
+export function beslePlani(kelimeler: readonly Kelime[], yakin: readonly Kelime[], uzak: readonly Kelime[], yas: Yas, rnd: Rnd, o: { enAz?: number; enAzSoru?: number; bilinen?: readonly Kelime[] } = {}): Extract<Adim, { tip: 'besle' }> | null {
+  const uygun = [...new Map(kelimeler.filter(oburaUygun).map((w) => [soruSonucu(w), w])).values()];
+  if (uygun.length < (o.enAzSoru ?? 3)) return null;
+  const { hedefler, sofra } = o.bilinen ? sofraKur(uygun, yas, o.bilinen, rnd) : { hedefler: uygun, sofra: undefined };
+  const sorulari = hedefler.map((hedef, i) => {
+    const adet = Math.max(o.enAz ?? 2, secenekSayisi(yas, i, hedefler.length)), gorulen = new Set([sonucu(hedef)]);
+    const celdirici: Kelime[] = [];
+    // önce aynı türden (renge renk, sayıya sayı): soru sözcüğü ayırt etmeyi ölçer
+    const tur = donusum(hedef)!.tur, havuz = [...karistir(yakin, rnd), ...karistir(uzak, rnd)].filter(oburaUygun);
+    for (const w of [...havuz.filter((x) => donusum(x)!.tur === tur), ...havuz.filter((x) => donusum(x)!.tur !== tur)]) {
+      if (celdirici.length >= adet - 1) break;
+      if (gorulen.has(sonucu(w))) continue;
+      gorulen.add(sonucu(w)); celdirici.push(w);
+    }
+    return { hedef, secenekler: karistir([hedef, ...celdirici], rnd) };
+  });
+  if (sorulari.some((q) => q.secenekler.length < 2)) return null;
+  return { tip: 'besle', sorular: sorulari, ...(sofra ? { sofra } : {}) };
+}
+
+type UcBulma = [BulmaOyunu, BulmaOyunu, BulmaOyunu];
+let bulmaSiralari: Map<string, UcBulma> | undefined;
+/**
+ * Adanın üç dersinin bulma oyunları. Obur dersinde yeterli uygun sözcük yoksa Bul ile Balon değişmeli gelir (A, B, A):
+ * aynı bulma oyunu art arda iki derste oynanmaz, komşu adanın aynı numaralı dersi de aynı akmaz.
+ */
+export function bulmaSirasi(unite: Unite): UcBulma {
+  if (!bulmaSiralari) {
+    bulmaSiralari = new Map();
+    let onceki: { b: UcBulma; diger: string[] } | undefined;
+    for (const u of UNITELER) {
+      const s = seviye1Sirasi(u.id), diger = [s.d0, s.d1, s.d2].map((d) => d.slice(1).join());
+      const asil: UcBulma = [s.d0[0], s.d1[0], s.d2[0]], no = asil.indexOf('besle') as DersNo;
+      const kelimeler = no === 2 ? dersKelimeleri(u, 2) : yeniKelimeler(u, no);
+      let b = asil;
+      if (new Set(kelimeler.filter(oburaUygun).map(sonucu)).size < 3) {
+        const farkli = (x: UcBulma) => !onceki || x.every((ad, i) => ad !== onceki!.b[i] || diger[i] !== onceki!.diger[i]);
+        const adaylar: UcBulma[] = [['bul', 'balon', 'bul'], ['balon', 'bul', 'balon']];
+        // adanın kendi sırasındaki oyunlar yerinde kalsın: önce ona uyan
+        const uyan = (x: UcBulma) => x.filter((ad, i) => ad === asil[i]).length;
+        adaylar.sort((x, y) => uyan(y) - uyan(x));
+        b = adaylar.find(farkli) ?? adaylar[0];
+      }
+      bulmaSiralari.set(u.id, b);
+      onceki = { b, diger };
+    }
+  }
+  return bulmaSiralari.get(unite.id) ?? ['bul', 'balon', 'bul'];
+}
+
 /** Kino'ya Öğret: soruların yarısında Kino doğru resmi kaldırır, yarısında yanlışı */
 export function ogretSorulari(kelimeler: readonly Kelime[], uzak: readonly Kelime[], adet: number, rnd: Rnd): OgretSorusu[] {
   const hedefler = araliDizi(kelimeler, Math.ceil(adet / Math.max(1, kelimeler.length)), rnd).slice(0, adet);
@@ -238,7 +313,7 @@ export function eksikTurlari(kelimeler: readonly Kelime[], uzak: readonly Kelime
   const boy = Math.min(yas === '2-3' ? 2 : 3, havuz.length);
   const hedefler = araliDizi(kelimeler, Math.ceil(adet / Math.max(1, kelimeler.length)), rnd).slice(0, adet);
   return hedefler.map((eksik) => {
-    const diger = karistir(havuz.filter((w) => w.id !== eksik.id), rnd).slice(0, boy - 1);
+    const diger = karistir(havuz.filter((w) => w.id !== eksik.id && !karisir(w.id, eksik.id)), rnd).slice(0, boy - 1);
     const gosterilen = karistir([eksik, ...diger], rnd);
     // seçenekler: kaybolan + sahnede kalanlardan biri (çocuk "hâlâ duran"la "kaybolan"ı ayırır)
     const secenekler = karistir([eksik, ...diger.slice(0, yas === '2-3' ? 1 : 2)], rnd);
@@ -275,6 +350,8 @@ export interface DersGirdisi {
   acik?: (w: Kelime) => boolean;
   /** çocuğun bitirdiği üst seviye (2. ve 3. seviye) ders sayısı: selamlaşmanın günlük sözü buna göre döner */
   ustDersSayisi?: number;
+  /** son ısınmanın oyunu ve kaçıncı ısınma olduğu: ısınma her derste başka oyunla gelir (yoksa Bul'dan başlar) */
+  isinmaGecmisi?: { oyun?: string; sayac: number };
 }
 
 /** Hangisi? sorusu: hedef + aynı dersin öbür ifadelerinden çeldiriciler */
@@ -408,21 +485,24 @@ function ileriPlani(g: DersGirdisi, rnd: Rnd): Adim[] {
   const kucuk = yas === '2-3';
   const adimlar: Adim[] = [{ tip: 'selam', ilk: g.ilk, rutin: g.ustDersSayisi === undefined ? undefined : rutinSec(g.ustDersSayisi) }];
   if (!x) return [...adimlar, { tip: 'veda', unite: false }];
-  const isin = () => { if (isinma.length && bilinen.length >= 2) adimlar.push({ tip: 'tekrar', sorular: sorular(isinma.slice(0, 2), [...bilinen], [], yas, rnd) }); };
+  // ısınma (4.–6. derste) dersPlani'nde eklenir: oyunu dersin oyunlarına göre seçilir
+  void isinma; void bilinen;
+  // 25 Kasım 2026 (tekrarı kırma): dinleme ve kurma oyunları adaya göre yer değiştirir (ders-cesit.ts)
+  const us = ustSira(unite.id);
 
   if (no === 3 || no === 4) {
     const ders = no === 3 ? x.a : x.b;
-    isin();
+    const [dinle, kur] = no === 3 ? us.d3 : us.d4;
     ders.ifadeler.forEach((ifade, sira) => adimlar.push({ tip: 'anlat', ifade, sira, toplam: ders.ifadeler.length, aciklama: sira === 0 ? `tr/d-${unite.id}-${no === 3 ? 'a' : 'b'}` : undefined }));
-    if (no === 3) adimlar.push({ tip: 'tarif', sorular: tarifSorulari(ders.ifadeler, 4, yas, rnd), giris: 'tr/c-tarif-giris' });
+    if (dinle === 'tarif') adimlar.push({ tip: 'tarif', sorular: tarifSorulari(ders.ifadeler, 4, yas, rnd), giris: 'tr/c-tarif-giris' });
     else adimlar.push({ tip: 'dogrumu', sorular: dogruMuSorulari(ders.ifadeler, 4, rnd) });
-    // 19 Kasım 2026: Cümle Kur bir adada üç derste geçiyordu; 5. derste yerine Polly'nin Postası (mektubu doğru eve götür)
-    if (no === 3) adimlar.push({ tip: 'kur', turlar: kurTurlari(karistir(ders.ifadeler, rnd).slice(0, kucuk ? 2 : 3), yas, rnd) });
+    // 19 Kasım 2026: Cümle Kur bir adada üç derste geçiyordu; iki dersin birinde yerine Polly'nin Postası (mektubu doğru eve götür)
+    if (kur === 'kur') adimlar.push({ tip: 'kur', turlar: kurTurlari(karistir(ders.ifadeler, rnd).slice(0, kucuk ? 2 : 3), yas, rnd) });
     else adimlar.push(postaPlani(ders.ifadeler, yas, rnd));
   } else if (no === 5) {
     const hepsi = [...x.a.ifadeler, ...x.b.ifadeler];
-    isin();
-    adimlar.push({ tip: 'hafiza2', ifadeler: farkliOzneler(hepsi, yas === '5+' ? 4 : 3, rnd) });
+    const hafiza: Adim = { tip: 'hafiza2', ifadeler: farkliOzneler(hepsi, yas === '5+' ? 4 : 3, rnd) };
+    if (us.hafizaOnce) adimlar.push(hafiza);
     // sayılı kalıpların adasında (sayılar, oyuncaklar, taşıtlar) çocuk söylenen kadarını tepsiye koyar
     const sayili = sayKoyTurlari([...hepsi, ...x.kur], kelimeBul, kucuk ? 3 : 4, rnd);
     const yedek: Adim = sayili.length >= 3 ? { tip: 'saykoy', turlar: sayili }
@@ -431,6 +511,7 @@ function ileriPlani(g: DersGirdisi, rnd: Rnd): Adim[] {
     // eksikse ders yedeği oynar (ada-oyunlari-veri.ts)
     const oyun = adaOyunuPlani(unite.id, yas, rnd);
     adimlar.push(oyun ? { tip: 'adaoyunu', oyun, yedek } : yedek);
+    if (!us.hafizaOnce) adimlar.push(hafiza);
     adimlar.push({ tip: 'soyle2', ifadeler: farkliOzneler(hepsi, kucuk ? 2 : 3, rnd), giris: 'tr/c-soyle2-giris' });
   } else if (no === 6) {
     adimlar.push({ tip: 'sohbet', turlar: sohbetTurlari(x.sohbet.turlar, 4, yas, rnd), aciklama: `tr/d-${unite.id}-s` });
@@ -444,8 +525,9 @@ function ileriPlani(g: DersGirdisi, rnd: Rnd): Adim[] {
     adimlar.push({ tip: 'hikaye', hikaye: x.hikaye, aciklama: `tr/d-${unite.id}-h` });
     let karisik = karistir(sayfalar, rnd);
     if (karisik.every((p, i) => p === sayfalar[i])) karisik = [...karisik.slice(1), karisik[0]];
-    adimlar.push({ tip: 'masaloyun', uniteId: unite.id, sayfalar, baslik: x.hikaye.en });
-    adimlar.push({ tip: 'sirala', sayfalar, karisik });
+    const masalOyunu: Adim = { tip: 'masaloyun', uniteId: unite.id, sayfalar, baslik: x.hikaye.en };
+    const sirala: Adim = { tip: 'sirala', sayfalar, karisik };
+    adimlar.push(...(us.masalOyunuOnce ? [masalOyunu, sirala] : [sirala, masalOyunu]));
     // 22 Kasım 2026 (Barış: "masalda önce güzel bir hikâye, sonra oyun; devamlı ses soruyorsun, tekrara kaçıyorsun"):
     // yankı okuma yerine Masal Oyunu (resimli anlama soruları), sonra Sıraya Diz
     void kucuk;
@@ -479,27 +561,28 @@ export function giydirPlani(hedefler: readonly Kelime[], raf: readonly Kelime[],
  * gelir, çocuk dokununca renklenir ve adını duyar. Sıra:
  *   1. ders (12): Geçit → Bul → adanın şarkısı (aynı 12 hayvan) → Söyle
  *   2. ders (+18 = 30): ısınma → Geçit → Balon → Söyle
- *   3. ders (+70 = 100): Hayvanat Bahçesi (altı bölüm; her bölümde adlar ve bir iki soru)
+ *   3. ders (+69 = 99 hayvan): altı yaşam alanı ve son iki hayvanla sıralı hatırlama etkinliği
  */
-export function hayvanPlani(g: { no: 0 | 1 | 2; yas: Yas; ilk: boolean; isinma: readonly Kelime[]; acik?: (w: Kelime) => boolean; sarki?: Sarki }, rnd: Rnd = Math.random): Adim[] {
+export function hayvanPlani(g: { no: 0 | 1 | 2; yas: Yas; ilk: boolean; isinma: readonly Kelime[]; acik?: (w: Kelime) => boolean; sarki?: Sarki; isinmaGecmisi?: DersGirdisi['isinmaGecmisi'] }, rnd: Rnd = Math.random): Adim[] {
   const ac = g.acik ?? (() => true);
   const bul = (ids: readonly string[]) => ids.map((id) => kelimeBul(id)).filter((w): w is Kelime => !!w && ac(w));
   const kucuk = g.yas === '2-3';
   const a1 = bul(HAYVAN_DERSI_1), a2 = bul(HAYVAN_DERSI_2);
   const adimlar: Adim[] = [{ tip: 'selam', ilk: g.ilk, giris: g.no === 0 ? 'tr/u-ciftlik' : undefined }];
   if (g.no === 0) {
-    adimlar.push({ tip: 'gecit', hayvanlar: a1, sahne: 'ciftlik' });
+    adimlar.push(...gecitVeKullan(a1, 'ciftlik', kucuk, rnd));
     adimlar.push({ tip: 'bul', sorular: sorular(karistir(a1, rnd).slice(0, 4), a1, [], g.yas, rnd) });
     if (g.sarki) adimlar.push({ tip: 'sarki', sarki: g.sarki });
     adimlar.push({ tip: 'soyle', kelimeler: karistir(a1, rnd).slice(0, kucuk ? 3 : 4) });
     adimlar.push({ tip: 'veda', unite: false });
   } else if (g.no === 1) {
-    if (g.isinma.length >= 2 && a1.length >= 2) adimlar.push({ tip: 'tekrar', sorular: sorular(g.isinma.slice(0, 2), a1, [], g.yas, rnd) });
-    adimlar.push({ tip: 'gecit', hayvanlar: a2, sahne: 'vahsi' });
+    adimlar.push(...gecitVeKullan(a2, 'vahsi', kucuk, rnd));
     adimlar.push({ tip: 'balon', sorular: sorular(karistir(a2, rnd).slice(0, 4), a2, a1, g.yas, rnd, kucuk ? 2 : 3) });
     adimlar.push({ tip: 'sasirt', turlar: sasirtTurlari(a2, rnd) });
     adimlar.push({ tip: 'soyle', kelimeler: karistir(a2, rnd).slice(0, kucuk ? 3 : 4) });
     adimlar.push({ tip: 'veda', unite: false });
+    // ısınma: dersin oyunlarında olmayan (Balon ve şaka değil), bir önceki ısınmadan farklı bir oyunla
+    if (g.isinma.length >= 2 && a1.length >= 2) return isinmaEkle(adimlar, g.isinma, a1, g.yas, g.isinmaGecmisi, rnd);
   } else {
     const bolumler: BahceBolumu[] = HAYVAN_BOLUMLERI.map((b) => {
       const hayvanlar = bul(b.hayvanlar);
@@ -507,6 +590,27 @@ export function hayvanPlani(g: { no: 0 | 1 | 2; yas: Yas; ilk: boolean; isinma: 
     }).filter((b) => b.hayvanlar.length >= 3);
     adimlar.push({ tip: 'bahce', bolumler });
     adimlar.push({ tip: 'veda', unite: true });
+    // ısınma burada da var (14 Aralık 2026): çocuk ikinci günü çoğu kez bu dersle açar, dünkü hayvanları hatırlar
+    if (g.isinma.length && a1.length >= 2) return isinmaEkle(adimlar, g.isinma, a1, g.yas, g.isinmaGecmisi, rnd);
+  }
+  return adimlar;
+}
+
+/**
+ * Hayvan Geçidi üç bölümde (14 Aralık 2026): ilk iki bölümün ardından çocuk o bölümden iki hayvanı vapura bindirir; ikinci
+ * işte ilk yolcular güvertededir ve vapur kalkar. Son bölümün ardından dersin kendi oyunu gelir.
+ */
+function gecitVeKullan(hayvanlar: readonly Kelime[], sahne: string, kucuk: boolean, rnd: Rnd): Adim[] {
+  const boy = Math.ceil(hayvanlar.length / 3);
+  if (boy < 3) return [{ tip: 'gecit', hayvanlar: [...hayvanlar], sahne }];
+  const adimlar: Adim[] = [], binen: Kelime[] = [];
+  for (let g = 0; g < 3; g++) {
+    const bolum = hayvanlar.slice(g * boy, (g + 1) * boy);
+    if (bolum.length) adimlar.push({ tip: 'gecit', hayvanlar: bolum, sahne });
+    if (g === 2) break;
+    const [x, z, ...kalan] = karistir(bolum, rnd);
+    adimlar.push({ tip: 'kullan', plan: kullanPlani('ciftlik', [x, z], binen, kalan, { kucuk, son: g === 1 }, rnd) });
+    binen.push(x, z);
   }
   return adimlar;
 }
@@ -533,10 +637,59 @@ function yakalaSirasi(q: IfadeSorusu, rnd: Rnd): Ifade[] {
   return sira.length > 1 && sira[0].id === q.hedef.id ? [...sira.slice(1), sira[0]] : sira;
 }
 
-/** Bir dersin adımları */
+/** Dersin bütün adım tipleri; yedeği olan adımın yedeği de sayılır (çizimi gelmezse o oynar) */
+export function adimTipleri(adimlar: readonly Adim[]): string[] {
+  return adimlar.flatMap((a) => ('yedek' in a && a.yedek ? [a.tip, ...adimTipleri([a.yedek])] : [a.tip]));
+}
+
+function isinmaOyunu(oyun: IsinmaOyunu, hedefler: Kelime[], havuz: readonly Kelime[], yas: Yas, rnd: Rnd): IsinmaAdimi | 'bul' | null {
+  switch (oyun) {
+    case 'bul': return 'bul';
+    case 'balon': return { tip: 'balon', sorular: sorular(hedefler, havuz, [], yas, rnd) };
+    case 'besle': return hedefler.every(oburaUygun) ? beslePlani(hedefler, havuz, [], yas, rnd, { enAzSoru: hedefler.length }) : null;
+    case 'ogret': return { tip: 'ogret', sorular: ogretSorulari(hedefler, havuz, hedefler.length, rnd) };
+    case 'eksik': return { tip: 'eksik', turlar: eksikTurlari(hedefler, havuz, hedefler.length, yas, rnd) };
+    case 'sasirt': { const turlar = sasirtTurlari(hedefler, rnd); return turlar.length ? { tip: 'sasirt', turlar } : null; }
+  }
+}
+
+/**
+ * Isınma (25 Kasım 2026, tekrarı kırma): vadesi gelen en çok iki kelime, dersin oyunlarında olmayan ve bir önceki
+ * ısınmadan farklı bir oyunla (ders-cesit.ts → isinmaAdaylari). `havuz`: çeldiriciler; yetmezse ısınma olmaz.
+ */
+export function isinmaAdimi(kelimeler: readonly Kelime[], havuz: readonly Kelime[], yas: Yas, rnd: Rnd, dersTipleri: readonly string[], gecmis?: DersGirdisi['isinmaGecmisi']): Extract<Adim, { tip: 'tekrar' }> | null {
+  if (!kelimeler.length || havuz.length < 2) return null;
+  const hedefler = kelimeler.slice(0, 2);
+  const bulSorulari = sorular(hedefler, havuz, [], yas, rnd);
+  for (const ad of isinmaAdaylari(dersTipleri, gecmis?.oyun, gecmis?.sayac ?? 0)) {
+    const oyun = isinmaOyunu(ad, hedefler, havuz, yas, rnd);
+    if (oyun === 'bul') return { tip: 'tekrar', sorular: bulSorulari };
+    if (oyun) return { tip: 'tekrar', sorular: bulSorulari, oyun };
+  }
+  return { tip: 'tekrar', sorular: bulSorulari };
+}
+
+/** Isınmayı selamın arkasına koyar */
+function isinmaEkle(adimlar: Adim[], isinma: readonly Kelime[], havuz: readonly Kelime[], yas: Yas, gecmis: DersGirdisi['isinmaGecmisi'], rnd: Rnd): Adim[] {
+  if (adimlar.length <= 2) return adimlar;
+  const a = isinmaAdimi(isinma, havuz, yas, rnd, adimTipleri(adimlar), gecmis);
+  return a ? [adimlar[0], a, ...adimlar.slice(1)] : adimlar;
+}
+
+/** Bir dersin adımları; 1.–6. derste ısınma selamın arkasına eklenir */
 export function dersPlani(g: DersGirdisi, rnd: Rnd = Math.random): Adim[] {
-  if (g.no >= 3) return ileriPlani(g, rnd);
-  const { unite, no, yas, bilinen, isinma } = g;
+  const adimlar = g.no >= 3 ? ileriPlani(g, rnd) : kelimePlani(g, rnd);
+  if (g.no > 5 || !g.isinma.length) return adimlar;
+  return isinmaEkle(adimlar, g.isinma, g.bilinen, g.yas, g.isinmaGecmisi, rnd);
+}
+
+/**
+ * Seviye 1'in üç dersi. Yedi kelime oyunu her adada kendi sırasıyla dağılır (ders-cesit.ts → seviye1Sirasi); her ders bir
+ * bulma oyunuyla açılır. Adaya özel oyunlar (Kaç Tane?, Polly Diyor ki, Kapıda Kim Var?, Kino'yu Giydir, Sahneye Taşı,
+ * Ovala) bugünkü yerlerinde kalır; yerine geçtikleri kelime oyunu, çizimleri gelmezse oynanan yedektir.
+ */
+function kelimePlani(g: DersGirdisi, rnd: Rnd): Adim[] {
+  const { unite, no, yas, bilinen } = g;
   const ac = g.acik ?? (() => true);
   const yeni = yeniKelimeler(unite, no).filter(ac);
   const calisilan = dersKelimeleri(unite, no).filter(ac);
@@ -553,11 +706,21 @@ export function dersPlani(g: DersGirdisi, rnd: Rnd = Math.random): Adim[] {
   const kisiUnitesi = calisilan.every((w) => w.tur === 'kisi');
   // Ceren ünitenin girişini yalnız ünitenin ilk dersinde söyler (her derste aynı söz yinelenmez)
   const adimlar: Adim[] = [{ tip: 'selam', ilk: g.ilk, giris: no === 0 ? `tr/u-${unite.id}` : undefined }];
-
-  const isinmaHavuzu = [...bilinen];
-  if (isinma.length && isinmaHavuzu.length >= 2) {
-    adimlar.push({ tip: 'tekrar', sorular: sorular(isinma.slice(0, 2), isinmaHavuzu, [], yas, rnd) });
-  }
+  const sira = seviye1Sirasi(unite.id), bulma = bulmaSirasi(unite)[no as 0 | 1 | 2];
+  /** Seviye 1'in yedi kelime oyunundan biri: `kelimeler` dersin kelimeleri, `yakin` aynı dersin çeldiricileri */
+  const oyun = (tip: KelimeOyunu, kelimeler: readonly Kelime[], yakin: readonly Kelime[]): Adim => {
+    const hedefler = araliDizi(kelimeler, 1, rnd).slice(0, 4);
+    switch (tip) {
+      case 'bul': return { tip: 'bul', sorular: sorular(hedefler, yakin, uzak, yas, rnd) };
+      case 'balon': return { tip: 'balon', sorular: sorular(hedefler, yakin, uzak, yas, rnd, kucuk ? 2 : 3) };
+      case 'besle': return beslePlani(araliDizi(kelimeler.filter(oburaUygun), 1, rnd), yakin, uzak, yas, rnd, { enAz: kucuk ? 2 : 3, bilinen: [...kelimeler, ...uniteOnceki, ...bilinen] }) ?? oyun('bul', kelimeler, yakin);
+      case 'ogret': return { tip: 'ogret', sorular: ogretSorulari(kelimeler, uzak, kucuk ? 2 : 3, rnd) };
+      case 'sasirt': return { tip: 'sasirt', turlar: sasirtTurlari(kelimeler, rnd) };
+      case 'eksik': return { tip: 'eksik', turlar: eksikTurlari(kelimeler, uniteOnceki, 3, yas, rnd) };
+      // eşleştirme en az üç kartla oynanır; kelime yetmezse Bul
+      case 'eslestir': return kelimeler.length >= 3 ? { tip: 'eslestir', kelimeler: karistir(kelimeler, rnd).slice(0, yas === '5+' ? 4 : 3) } : oyun('bul', kelimeler, yakin);
+    }
+  };
 
   /** üniteye özel oyun (varsa): Kaç Tane? · Polly Diyor ki · Kapıda Kim Var? */
   /** kıyafetler adası: oyun adımı Kino'yu Giydir (çizimi gelmeden yedek oyun oynanır) */
@@ -599,26 +762,37 @@ export function dersPlani(g: DersGirdisi, rnd: Rnd = Math.random): Adim[] {
   if (no === 2) {
     // şenlik: kelimeler önce sahnede yaşar, sonra iki oyun; sonunda yalnız dört kelime söylenir (hepsi değil)
     adimlar.push({ tip: 'resim', kelimeler: calisilan, sorular: araliDizi(calisilan, 1, rnd).slice(0, kucuk ? 3 : 4) });
+    const diger = sira.d2[1];
     adimlar.push(giydir(calisilan, calisilan, ozelOyun(calisilan, calisilan, 4)
-      ?? sahneyeTasi(calisilan, calisilan, ovalaVeya(calisilan, { tip: 'besle', sorular: sorular(araliDizi(calisilan, 1, rnd).slice(0, 4), calisilan, uzak, yas, rnd, kucuk ? 2 : 3) }))));
-    adimlar.push({ tip: 'eslestir', kelimeler: karistir(calisilan, rnd).slice(0, yas === '5+' ? 4 : 3) });
+      ?? sahneyeTasi(calisilan, calisilan, ovalaVeya(calisilan, oyun(bulma, calisilan, calisilan)))));
+    adimlar.push(oyun(diger, calisilan, calisilan));
     adimlar.push(sahneliSoyle({ tip: 'soyle', kelimeler: karistir(calisilan, rnd).slice(0, kucuk ? 3 : 4) }, false, calisilan));
     adimlar.push({ tip: 'veda', unite: true });
     return adimlar;
   }
 
-  yeni.forEach((kelime, sira) => adimlar.push({ tip: 'tanis', kelime, sira, toplam: yeni.length }));
+  // 14 Aralık 2026 (Barış): her iki üç sözcükten sonra o sözcükleri kullandıran kısa bir iş
+  const tanisilan: Kelime[] = [];
+  const kullanGruplari = gruplar(yeni);
+  kullanGruplari.forEach((grup, g) => {
+    grup.forEach((kelime, i) => adimlar.push({ tip: 'tanis', kelime, sira: tanisilan.length + i, toplam: yeni.length }));
+    if (grup.length >= 2) adimlar.push({ tip: 'kullan', plan: kullanPlani(unite.id, grup, tanisilan, uzak, { kucuk, son: g === kullanGruplari.length - 1 }, rnd) });
+    tanisilan.push(...grup);
+  });
   // ilk geri çağırma: her yeni kelime bir kez (18 Kasım 2026, Barış: "o kadar aynı sorulara gerek yok"; fazladan tur yok)
   const hedefler = araliDizi(yeni, 1, rnd);
   if (no === 0) {
-    adimlar.push(ovalaVeya(hedefler, { tip: 'bul', sorular: sorular(hedefler, yeni, uzak, yas, rnd) }));
-    adimlar.push(giydir(yeni, yeni, ozelOyun(yeni, [...yeni, ...uniteOnceki], 3) ?? { tip: 'ogret', sorular: ogretSorulari(yeni, uzak, kucuk ? 2 : 3, rnd) }));
+    const diger = sira.d0[1];
+    adimlar.push(ovalaVeya(hedefler, oyun(bulma, yeni, yeni)));
+    adimlar.push(giydir(yeni, yeni, ozelOyun(yeni, [...yeni, ...uniteOnceki], 3) ?? oyun(diger, yeni, yeni)));
   } else {
-    adimlar.push({ tip: 'balon', sorular: sorular(hedefler, [...yeni, ...uniteOnceki], uzak, yas, rnd, kucuk ? 2 : 3) });
-    // 22 Kasım 2026: 2. dersin ortasında Şakacı Polly (gülmece molası). 1. derste yok: orada Kino'ya Öğret aynı
-    // resim + Yes / No işini yapıyor, art arda gelirse tekrar olur.
-    adimlar.push({ tip: 'sasirt', turlar: sasirtTurlari(yeni, rnd) });
-    adimlar.push(giydir(yeni, [...yeni, ...uniteOnceki], ozelOyun(yeni, [...yeni, ...uniteOnceki], 3) ?? sahneyeTasi(yeni, [...yeni, ...uniteOnceki], { tip: 'eksik', turlar: eksikTurlari(yeni, uniteOnceki, 3, yas, rnd) })));
+    // 22 Kasım 2026: Şakacı Polly (gülmece molası) ile Kino'ya Öğret aynı resim + Yes / No işini yapar: ikisi aynı derste
+    // olmaz (ders-cesit.ts bu kuralla sıralar)
+    const [, a, b] = sira.d1;
+    const yakin = [...yeni, ...uniteOnceki];
+    adimlar.push(oyun(bulma, yeni, yakin));
+    adimlar.push(oyun(a, yeni, yakin));
+    adimlar.push(giydir(yeni, yakin, ozelOyun(yeni, yakin, 3) ?? sahneyeTasi(yeni, yakin, oyun(b, yeni, yakin))));
   }
   adimlar.push(no === 1 ? sahneliSoyle({ tip: 'soyle', kelimeler: yeni }, true) : { tip: 'soyle', kelimeler: yeni });
   adimlar.push({ tip: 'veda', unite: false });
@@ -635,7 +809,7 @@ export function oyunPlani(tip: OyunTipi, odak: readonly Kelime[], diger: readonl
     case 'ogret': return { tip: 'ogret', sorular: ogretSorulari(odak, diger, kucuk ? 3 : 5, rnd) };
     case 'balon': return { tip: 'balon', sorular: sorular(hedefler, odak, diger, yas, rnd, kucuk ? 2 : 3) };
     case 'eksik': return { tip: 'eksik', turlar: eksikTurlari(odak, diger, kucuk ? 3 : 5, yas, rnd) };
-    case 'besle': return { tip: 'besle', sorular: sorular(hedefler, odak, diger, yas, rnd, kucuk ? 2 : 3) };
+    case 'besle': return beslePlani(hedefler, odak, diger, yas, rnd, { enAz: kucuk ? 2 : 3, bilinen: [...odak, ...diger] }) ?? oyunPlani('bul', odak, diger, yas, rnd);
     case 'eslestir': return { tip: 'eslestir', kelimeler: karistir(odak, rnd).slice(0, yas === '5+' ? 4 : 3) };
     case 'kapi': {
       const kisiler = [...odak, ...diger].filter((w) => w.tur === 'kisi');
@@ -680,15 +854,21 @@ export const OYUN_ESIGI: Record<OyunTipi, number> = { bul: 3, ogret: 3, balon: 3
 export function soruSayisi(adimlar: readonly Adim[]): number {
   let n = 0;
   for (const a of adimlar) {
-    if (a.tip === 'bul' || a.tip === 'tekrar' || a.tip === 'balon' || a.tip === 'besle' || a.tip === 'ogret' || a.tip === 'yap' || a.tip === 'kapi' || a.tip === 'tarif') n += a.sorular.length;
+    if (a.tip === 'tekrar' && a.oyun) n += soruSayisi([a.oyun]);
+    else if (a.tip === 'bul' || a.tip === 'tekrar' || a.tip === 'balon' || a.tip === 'besle' || a.tip === 'ogret' || a.tip === 'yap' || a.tip === 'kapi' || a.tip === 'tarif') n += a.sorular.length;
     else if (a.tip === 'dogrumu' || a.tip === 'yakala') n += a.sorular.length;
     else if (a.tip === 'hafiza2') n += a.ifadeler.length;
+    else if (a.tip === 'vapur') n += a.seferler.reduce((toplam, s) => toplam + s.bilet.length, a.piknikSorulari.length);
+    else if (a.tip === 'yavru' || a.tip === 'seslikutu') n += a.turlar.length;
     else if (a.tip === 'saykoy' || a.tip === 'saklambac') n += a.turlar.length;
     else if (a.tip === 'posta') n += a.mektuplar.length;
     else if (a.tip === 'giydir') n += a.hedefler.length;
     else if (a.tip === 'masaloyun') n += 3;
     else if (a.tip === 'sasirt') n += a.turlar.length;
-    else if (a.tip === 'bahce') n += a.bolumler.reduce((t, x) => t + x.sorular.length, 0);
+    else if (a.tip === 'bahce') {
+      n += a.bolumler.reduce((t, x) => t + x.sorular.length, 0);
+      if (a.bolumler.filter(x => x.sorular.length).length >= 2) n += 2;
+    }
     else if (a.tip === 'kur') n += a.turlar.length;
     else if (a.tip === 'sohbet') n += a.turlar.filter((t) => !t.soru.serbest).length;
     else if (a.tip === 'sirala') n += a.sayfalar.length;
@@ -697,7 +877,7 @@ export function soruSayisi(adimlar: readonly Adim[]): number {
     else if (a.tip === 'fener') n += a.sahneler.reduce((t, x) => t + x.sorular.length, 0);
     else if (a.tip === 'eslestir') n += a.kelimeler.length;
     else if (a.tip === 'adaoyunu') n += adaOyunuSoruSayisi(a.oyun);
-    else if (a.tip === 'yerlestir' || a.tip === 'ovala') n += a.plan.hedefler.length;
+    else if (a.tip === 'yerlestir' || a.tip === 'ovala' || a.tip === 'kullan') n += a.plan.hedefler.length;
   }
   return n;
 }

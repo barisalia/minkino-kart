@@ -1,10 +1,72 @@
 import {arkadasAgizlari,karakterAdlari,type RestoranKarakteri} from './restoran-karakterleri';
 import {h} from '../../src/ui/dom';
+import {mimikleriBagla} from './restoran-mimik';
+import {yemeKaresi} from './yeme-kareleri';
 import './restoran-oyuncusu.css';
 
 const arkadasPozlari=import.meta.glob<string>('../../assets/sef/salon/arkadaslar/*.webp',{eager:true,query:'?url',import:'default'});
+/** Kötü pişmiş lokmada buruşan yüzler. */
+const tepkiPozlari=import.meta.glob<string>('../../assets/sef/sofra-tepki/*-{eksi,eksi-kapali,eksi-konus}.webp',{eager:true,query:'?url',import:'default'});
+const eksiYuz=(kim:RestoranKarakteri,ad:''|'-kapali'|'-konus'='')=>tepkiPozlari['../../assets/sef/sofra-tepki/'+kim+'-eksi'+ad+'.webp'];
+/** Kötü lokmadan sonra konuk yeni lokmaya dek gülümsemez. */
+const tatEvresi=(oyuncu:HTMLElement,evre:string,puan:number)=>{
+  if(evre==='yaklas')delete oyuncu.dataset.begenmedi;
+  else if(evre==='tepki'&&puan<2)oyuncu.dataset.begenmedi='';
+};
+type YemeYuzu='kapali'|'acik'|'cigne'|'mutlu'|'eksi'|'konus';
+function tadimIfadesi<T extends string>(oyuncu:HTMLElement,istenen:T){
+  if(!('begenmedi' in oyuncu.dataset)||istenen.startsWith('eksi'))return istenen;
+  return istenen==='konus'||istenen==='acik'?'eksi-konus' as const:'eksi-kapali' as const;
+}
+/** Mila, Tavşan, Zıpzıp ve Bulut aynı oturuşta yer: yemeğe bakar, ağzını açar, çiğner, sevinir, kötü lokmada yüzünü buruşturur. */
+function arkadasinYemesi(oyuncu:HTMLElement,kim:RestoranKarakteri,resim:HTMLImageElement,hazirla:boolean){
+  const yuzu=(ad:YemeYuzu)=>arkadasPozlari['../../assets/sef/salon/arkadaslar/'+kim+'-ye-'+ad+'.webp'];
+  if(hazirla)for(const src of [...(['kapali','acik','cigne','mutlu','eksi'] as const).map(yuzu),eksiYuz(kim,'-kapali'),eksiYuz(kim,'-konus')])void kareyiHazirla(src);
+  let saat=0;
+  function ciz(...yuzler:[YemeYuzu,number?][]){
+    const [[istenen,ms],...kalan]=yuzler;
+    const ifade=tadimIfadesi(oyuncu,istenen);
+    const ad=ifade==='konus'?'cigne':ifade;
+    clearTimeout(saat);oyuncu.dataset.yuz=ad;
+    const src=ad==='eksi-konus'?eksiYuz(kim,'-konus'):ad==='eksi-kapali'?eksiYuz(kim,'-kapali'):yuzu(ad);
+    if(resim.getAttribute('src')!==src)resim.src=src;
+    if(kalan.length)saat=window.setTimeout(()=>ciz(...kalan as [YemeYuzu,number?][]),ms);
+  }
+  const oturuyor=()=>oyuncu.dataset.poz==='otur';
+  // Ağzı açık yüz sevinçli çizilmiştir; kötü lokmanın tepkisi arasında görünmez.
+  const jest=mimikleriBagla(oyuncu,kim,ad=>ciz([ad]));
+  oyuncu.addEventListener('restoran-yemege-bak',()=>{if(oturuyor()){delete oyuncu.dataset.begenmedi;ciz(['kapali']);}});
+  oyuncu.addEventListener('restoran-yuz',e=>{
+    if(!oturuyor()||oyuncu.dataset.tadim)return;
+    jest.dur();
+    const ad=(e as CustomEvent).detail as string;
+    ciz([ad as YemeYuzu]);
+  });
+  oyuncu.addEventListener('restoran-tat',e=>{
+    if(!oturuyor())return;
+    const {evre,puan,elde,sira,kare}=(e as CustomEvent).detail;
+    tatEvresi(oyuncu,evre,puan);
+    if(evre==='tepki'&&puan!==2&&sira===2)return;
+    jest.dur();
+    if(evre==='bitir'){delete oyuncu.dataset.tadim;ciz(['kapali']);return;}
+    oyuncu.dataset.tadim=evre;
+    if(kare!==undefined){clearTimeout(saat);oyuncu.dataset.yuz='ye-'+kare;resim.src=yemeKaresi(kim,kare);return;}
+    if(evre==='yaklas')ciz(...(elde?[['acik']]:[['kapali',335],['acik']]) as [YemeYuzu,number?][]);
+    else if(evre==='temas'||sira===0){
+      ciz(['cigne']);
+    }else if(sira===1&&puan!==2){
+      void jest.baslat(puan>=3?'sevinc':'eksi');
+    }else{
+      ciz([puan>=3?'mutlu':'kapali']);
+    }
+  });
+}
 export function arkadasPozu(kim:'tavsan'|'seftali'|'bulut',i=kim==='seftali'?7:5){
   return arkadasPozlari['../../assets/sef/salon/arkadaslar/'+kim+'-'+i+'.webp'];
+}
+/** Öbür yan salona geçilince konuklar geç belirmesin: oturan pozları önceden çözülür. */
+export function arkadaslariHazirla(){
+  for(const src of [arkadasPozu('tavsan'),arkadasPozu('seftali'),arkadasPozu('bulut'),arkadasPozlari['../../assets/sef/salon/arkadaslar/zipzip-0.webp']])void kareyiHazirla(src);
 }
 const olculer={
   mino:{ad:'Mino',boy:38,baldir:.19,agiz:[.591,.491],bas:[.277,.156,.736,.548]},
@@ -27,7 +89,7 @@ function kareyiHazirla(src:string){
   }
   return bekle;
 }
-function kaynak(kim:RestoranKarakteri,eylem:'yuru'|'otur'|'tat'|'yudum'|'cigne',i:number){
+function kaynak(kim:RestoranKarakteri,eylem:'yuru'|'otur'|'tat'|'yudum'|'cigne'|'durum',i:number){
   return adresler['../../assets/sef/salon/oyuncular/'+kim+'-'+eylem+'-'+i+'.webp'];
 }
 
@@ -51,7 +113,7 @@ export function restoranOyuncusu(kim:RestoranKarakteri,mod:'gelis'|'otur'|'cikis
     const oyuncu=h('div.restoran-oyuncusu.salon-oyun-arkadasi',{
       role:'img','aria-label':karakterAdlari[kim],'data-karakter':kim,'data-poz':mod==='gelis'?'yerles':'otur'
     },h('span.restoran-oyuncu-bedeni',{},resim));
-    arkadasYuzunuYerlestir(oyuncu,kim);
+    arkadasYuzunuYerlestir(oyuncu,kim);arkadasinYemesi(oyuncu,kim,resim,!kapida);
     if(mod!=='otur'){
       const bitis=()=>{
         oyuncu.dataset.poz='otur';oyuncu.hidden=mod==='cikis';
@@ -73,10 +135,10 @@ export function restoranOyuncusu(kim:RestoranKarakteri,mod:'gelis'|'otur'|'cikis
     return oyuncu;
   }
   if(kim==='zipzip'){
-    const resim=new URL('../../assets/hazirlik/kres/cember-zipzip-0.webp',import.meta.url);
+    const resim=h('img',{src:new URL('../../assets/sef/salon/arkadaslar/zipzip-0.webp',import.meta.url).href,alt:'',draggable:false});
     const oyuncu=h('div.restoran-oyuncusu.salon-yeni-konuk',{role:'img','aria-label':karakterAdlari[kim],'data-karakter':kim,'data-poz':'otur'},
-      h('span.restoran-oyuncu-bedeni',{},h('img',{src:resim.href,alt:'',draggable:false})));
-    arkadasYuzunuYerlestir(oyuncu,kim);
+      h('span.restoran-oyuncu-bedeni',{},resim));
+    arkadasYuzunuYerlestir(oyuncu,kim);arkadasinYemesi(oyuncu,kim,resim,!kapida);
     if(mod!=='otur')queueMicrotask(()=>{oyuncu.hidden=mod==='cikis';bitir?.();});
     return oyuncu;
   }
@@ -99,25 +161,61 @@ export function restoranOyuncusu(kim:RestoranKarakteri,mod:'gelis'|'otur'|'cikis
   const otur=(i:number)=>kaynak(kim,'otur',i);
   const yuruyus=Array.from({length:kareSayisi},(_,i)=>kaynak(kim,'yuru',i));
   const oturma=Array.from({length:6},(_,i)=>otur(i));
-  const mimikler={kapali:kaynak(kim,'tat',0),acik:kaynak(kim,'tat',1),mutlu:kaynak(kim,'tat',2),konus:kaynak(kim,'tat',3)};
+  const mimikler={kapali:kaynak(kim,'tat',0),acik:kaynak(kim,'tat',1),mutlu:kaynak(kim,'tat',2),konus:kaynak(kim,'tat',3),
+    eksi:eksiYuz(kim),'eksi-kapali':eksiYuz(kim,'-kapali'),'eksi-konus':eksiYuz(kim,'-konus')};
   if(!kapida)for(const src of Object.values(mimikler))void kareyiHazirla(src);
   const yudum=kim==='lokum'?Array.from({length:4},(_,i)=>kaynak(kim,'yudum',i)):[];
   const cigne=kim==='mino'?Array.from({length:6},(_,i)=>kaynak(kim,'cigne',i)):[];
-  if(!kapida)for(const src of [...yudum,...cigne])if(src)void kareyiHazirla(src);
-  let tadimZamani:number|undefined;
-  function mimik(ifade:keyof typeof mimikler){
-    oyuncu.dataset.yuz=ifade;goster(mimikler[ifade]);
+  /** Dürümü iki eliyle tutup ısıran on kare; `elde` dilimin elindeki yeri (çizimin genişliğine ve boyuna oranla). */
+  const elde=kim==='mino'?[.58,.64]:kim==='dede'?[.458,.554]:undefined;
+  const durum=elde?Array.from({length:10},(_,i)=>kaynak(kim,'durum',i)):[];
+  if(elde){oyuncu.dataset.elX=String(elde[0]);oyuncu.dataset.elY=String(elde[1]);}
+  function durumYe(...kareler:number[]){
+    const [i,...kalan]=kareler;
+    oyuncu.dataset.yuz='durum-'+i;goster(durum[i]);
+    if(kalan.length)tadimZamani=window.setTimeout(()=>durumYe(...kalan),100);
   }
+  let tadimZamani:number|undefined;
+  /** Yemek önüne gelince ağzı kapalıyken yemeğe bakar (aşağı bakan çizimi olan konuklar). */
+  const yemegeBakan=cigne[0]??yudum[0];
+  function mimik(istenen:keyof typeof mimikler){
+    const ifade=tadimIfadesi(oyuncu,istenen);
+    const bakiyor=ifade==='kapali'&&'yemegeBakar' in oyuncu.dataset&&yemegeBakan;
+    oyuncu.dataset.yuz=ifade;goster(bakiyor||mimikler[ifade]);
+  }
+  const tepki=mimikleriBagla(oyuncu,kim,mimik);
+  oyuncu.addEventListener('restoran-yemege-bak',()=>{delete oyuncu.dataset.begenmedi;oyuncu.dataset.yemegeBakar='';if(oyuncu.dataset.poz==='otur')mimik('kapali');});
   oyuncu.addEventListener('restoran-yuz',e=>{
     const ifade=(e as CustomEvent).detail;
-    if(!oyuncu.dataset.tadim&&oyuncu.dataset.poz==='otur'&&Object.hasOwn(mimikler,ifade))mimik(ifade as keyof typeof mimikler);
+    if(!oyuncu.dataset.tadim&&oyuncu.dataset.poz==='otur'&&Object.hasOwn(mimikler,ifade)){
+      tepki.dur();mimik(ifade as keyof typeof mimikler);
+    }
   });
   oyuncu.addEventListener('restoran-tat',e=>{
     if(oyuncu.dataset.poz!=='otur')return;
-    const {evre,icecek,puan,elde,sira}=(e as CustomEvent).detail;
+    const {evre,icecek,puan,elde,sira,parca,kare,lokma}=(e as CustomEvent).detail;
+    tatEvresi(oyuncu,evre,puan);
+    // Elde tutulan dürümde ve bardakta nesne teması kendi kareleriyle sürer.
+    const eldePozu=parca==='durum'&&durum.length;
+    // Tam puan sevindirir, en düşük puan yüz buruşturur.
+    const oynar=!eldePozu&&evre==='tepki'&&puan!==2;
+    if(oynar&&sira===2)return;
+    tepki.dur();
     clearTimeout(tadimZamani);
     if(evre==='bitir'){delete oyuncu.dataset.tadim;mimik('kapali');return;}
     oyuncu.dataset.tadim=evre;
+    if(lokma){oyuncu.dataset.yuz=(icecek?'yudum-':'lokma-')+kare;goster(lokma);return;}
+    if(kare!==undefined){oyuncu.dataset.yuz='ye-'+kare;goster(yemeKaresi(kim,kare));return;}
+    if(oynar&&sira===1){void tepki.baslat(puan>=3?'sevinc':'eksi');return;}
+    if(parca==='durum'&&durum.length&&!(evre==='tepki'&&sira===2&&puan<3)){
+      if(evre==='yaklas')durumYe(...(elde?[1,2]:[0,0,1,2]));
+      else if(evre==='temas')durumYe(3);
+      else if(sira===0)durumYe(4,5,6,5,6,5,6);
+      else if(puan<2)mimik('eksi');
+      else if(puan===2)durumYe(7);
+      else durumYe(...(sira===1?[8,9,9,8,9,9]:[8]));
+      return;
+    }
     if(!icecek&&kim==='babaanne'&&(evre==='temas'||evre==='tepki')){
       const i=evre==='temas'||sira===0?4:puan>=3?2:5;
       oyuncu.dataset.yuz='tat-'+i;goster(kaynak(kim,'tat',i));return;
@@ -148,7 +246,7 @@ export function restoranOyuncusu(kim:RestoranKarakteri,mod:'gelis'|'otur'|'cikis
       mimik(icecek?'konus':'kapali');
     }else if(evre==='tepki'){
       if(sira===0)mimik(icecek?'kapali':'konus');
-      else if(sira===1)mimik('kapali');
+      else if(sira===1)mimik(puan>=3?'mutlu':'kapali');
       else mimik(puan>=3?'mutlu':'konus');
     }
   });

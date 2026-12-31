@@ -31,3 +31,5 @@
 
 .kayik-goleti [data-golet=ruzgar]{width:9%;height:16%}
 @media(max-aspect-ratio:1/1){.kayik-goleti [data-golet=ruzgar]{width:17%;height:10%}}
+/* Yavrunun dokunma alanı çiziminden geniş. */
+.kayik-goleti [data-golet^=yavru-]::after{content:'';position:absolute;inset:-9px}

@@ -13,9 +13,9 @@
     { "tip": "BUL", "soru_metni": "Tavşan hangisi?", "soru_ses": "Te! Tavşan hangisi?", "gosterge": ["harf-t"], "kartlar": ["tavsan", "limon"], "dogru": "tavsan", "ipucu": "Uzun kulakları var." },
     { "tip": "BUL", "soru_metni": "Gemi hangisi?", "soru_ses": "Ge! Gemi hangisi?", "gosterge": ["harf-g"], "kartlar": ["portakal", "gemi"], "dogru": "gemi", "ipucu": "Denizde yüzer." },
     { "tip": "BUL", "soru_metni": "Zürafa hangisi?", "soru_ses": "Zzz! Zürafa hangisi?", "gosterge": ["harf-z"], "kartlar": ["zurafa", "havuc"], "dogru": "zurafa", "ipucu": "Upuzun boynu var." },
-    { "tip": "ESLESTIR", "soru_metni": "Ördeği gölgesine götür", "soru_ses": "Ööö! Ördeği gölgesine sürükle!", "gosterge": [{ "kart": "ordek", "bicim": "golge" }], "kartlar": ["ordek", "roket"], "dogru": "ordek", "ipucu": "Yassı gagası var." },
-    { "tip": "ESLESTIR", "soru_metni": "Şemsiyeyi gölgesine götür", "soru_ses": "Şşş! Şemsiyeyi gölgesine sürükle!", "gosterge": [{ "kart": "semsiye", "bicim": "golge" }], "kartlar": ["nar", "semsiye"], "dogru": "semsiye", "ipucu": "Kıvrık sapı var." },
-    { "tip": "ESLESTIR", "soru_metni": "İneği gölgesine götür", "soru_ses": "İii! İneği gölgesine sürükle!", "gosterge": [{ "kart": "inek", "bicim": "golge" }], "kartlar": ["inek", "yelkenli"], "dogru": "inek", "ipucu": "Möö der!" },
-    { "tip": "ESLESTIR", "soru_metni": "Üzümü yuvasına koy", "soru_ses": "Üüü! Üzümü yuvasına sürükle!", "gosterge": [{ "kart": "uzum", "bicim": "yuva" }], "kartlar": ["araba", "uzum"], "dogru": "uzum", "ipucu": "Minik yuvarlak taneler." }
+    { "tip": "ESLESTIR", "soru_metni": "Ördeği gölgesine götür.", "soru_ses": "Ööö! Ördeği gölgesine sürükle!", "gosterge": [{ "kart": "ordek", "bicim": "golge" }], "kartlar": ["ordek", "roket"], "dogru": "ordek", "ipucu": "Yassı gagası var." },
+    { "tip": "ESLESTIR", "soru_metni": "Şemsiyeyi gölgesine götür.", "soru_ses": "Şşş! Şemsiyeyi gölgesine sürükle!", "gosterge": [{ "kart": "semsiye", "bicim": "golge" }], "kartlar": ["nar", "semsiye"], "dogru": "semsiye", "ipucu": "Kıvrık sapı var." },
+    { "tip": "ESLESTIR", "soru_metni": "İneği gölgesine götür.", "soru_ses": "İii! İneği gölgesine sürükle!", "gosterge": [{ "kart": "inek", "bicim": "golge" }], "kartlar": ["inek", "yelkenli"], "dogru": "inek", "ipucu": "Möö der!" },
+    { "tip": "ESLESTIR", "soru_metni": "Üzümü yuvasına koy.", "soru_ses": "Üüü! Üzümü yuvasına sürükle!", "gosterge": [{ "kart": "uzum", "bicim": "yuva" }], "kartlar": ["araba", "uzum"], "dogru": "uzum", "ipucu": "Minik yuvarlak taneler." }
   ]
 }

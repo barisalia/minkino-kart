@@ -1,0 +1,213 @@
+{
+  "id": "okul",
+  "baslik": "Kino Starts School",
+  "kapak": {
+    "renk": "#F6C98A",
+    "tarif": "Kino waves outside his new school with his backpack on.",
+    "satirlar": [
+      { "kim": "anlatici", "metin": "Let’s find out what happened to Kino today." }
+    ]
+  },
+  "sayfalar": [
+    {
+      "no": 1,
+      "ad": "Back to front",
+      "tarif": "Kino has his smock on backward. Lokum is still sleepy.",
+      "renk": "#CFE3F2",
+      "satirlar": [
+        { "kim": "anlatici", "metin": "It was Monday morning. Today was Kino’s first day of school." },
+        { "kim": "anlatici", "metin": "Kino got up before everyone else. He even put on his smock all by himself. Backward, but still!" },
+        { "kim": "kino", "metin": "[excited] I’m a big kid now! I’m going to school!" }
+      ]
+    },
+    {
+      "no": 2,
+      "ad": "Breakfast",
+      "tarif": "Dad dozes off with a sesame ring in his hand. Lokum tries on Kino’s backpack.",
+      "renk": "#F7DDB0",
+      "satirlar": [
+        { "kim": "anlatici", "metin": "Dad had dozed off in the kitchen again. He was still holding his sesame ring!" },
+        { "kim": "anne", "metin": "Tea?" },
+        { "kim": "baba", "metin": "[surprised] Did you say tea? I’m up!" },
+        { "kim": "anlatici", "metin": "Lokum wanted to go to school, too. But Kino’s backpack was bigger than she was." },
+        { "kim": "lokum", "metin": "[giggles] Me too! School!" },
+        { "kim": "kino", "metin": "You’re still too little, Lokum." }
+      ]
+    },
+    {
+      "no": 3,
+      "ad": "Mino at the door",
+      "tarif": "Mino is waiting outside.",
+      "renk": "#D7ECC6",
+      "satirlar": [
+        { "kim": "anlatici", "metin": "Mino was waiting at the door. Mino had started at the very same school last month." },
+        { "kim": "mino", "metin": "[excited] We’ve got HUGE blocks! And a sandbox!" },
+        { "kim": "mino", "metin": "I was a little scared on my first day, though." },
+        { "kim": "kino", "metin": "[happy] I’m never scared!" },
+        { "kim": "anlatici", "metin": "Kino was sure of that. Even his tail was sure." }
+      ]
+    },
+    {
+      "no": 4,
+      "ad": "A great big school",
+      "tarif": "Kino peeks out from behind Mom.",
+      "renk": "#F9D3C4",
+      "satirlar": [
+        { "kim": "anlatici", "metin": "The school was enormous. And very, very loud." },
+        { "kim": "anlatici", "metin": "Little by little, Kino’s tail drooped." },
+        { "kim": "ogretmen", "metin": "[happy] Welcome, Kino!" },
+        { "kim": "anlatici", "metin": "Kino hid behind Mom. Just one ear stuck out." },
+        { "kim": "ogretmen", "metin": "[curious] Oh! I wonder who this long ear belongs to." }
+      ]
+    },
+    {
+      "no": 5,
+      "ad": "Holding hands",
+      "tarif": "Mom counts the parts of the day on her fingers.",
+      "renk": "#F3E3C3",
+      "satirlar": [
+        { "kim": "anlatici", "metin": "Kino was a big kid now. But his hand didn’t want to let go of Mom’s." },
+        { "kim": "anne", "metin": "I’m going now, but I’ll be back. Look." },
+        { "kim": "anne", "metin": "First you play… then you eat… then Mom comes back.", "not": "Mom unfolds Kino’s fingers one at a time." },
+        { "kim": "kino", "metin": "[whispers] Promise?" },
+        { "kim": "anne", "metin": "I promise." },
+        { "kim": "anlatici", "metin": "Mom felt a little sad, too. But she smiled." }
+      ]
+    },
+    {
+      "no": 6,
+      "ad": "A hook of his own",
+      "tarif": "Kino hangs his bag under his picture.",
+      "renk": "#DCD6F2",
+      "satirlar": [
+        { "kim": "anlatici", "metin": "Mom left. Mino ran to the sandbox." },
+        { "kim": "mino", "metin": "[excited] Come on, Kino! I’ll be right over here!" },
+        { "kim": "anlatici", "metin": "Kino stood all alone by the coat hooks." },
+        { "kim": "ogretmen", "metin": "This one’s yours, Kino. See your picture?" },
+        { "kim": "ogretmen", "metin": "Come join us when you’re ready, okay?" },
+        { "kim": "anlatici", "metin": "Kino hung up his bag. Plop! Something fell out." }
+      ]
+    },
+    {
+      "no": 7,
+      "ad": "Lamb",
+      "tarif": "Kino finds Lokum’s toy lamb.",
+      "renk": "#F2E6D0",
+      "satirlar": [
+        { "kim": "anlatici", "metin": "It was Lamb, Lokum’s favorite toy!" },
+        { "kim": "kino", "metin": "[surprised] Lamb? Did you come to school, too?" },
+        { "kim": "anlatici", "metin": "Lamb’s ears were drooping, just like Kino’s." },
+        { "kim": "kino", "metin": "[whispers] Don’t be scared, Lamb. Look." },
+        { "kim": "kino", "metin": "[whispers] First we play, then we eat, then Mom comes back.", "not": "Kino holds Lamb’s feet one at a time." },
+        { "kim": "anlatici", "metin": "Lamb felt a little better. So did Kino." }
+      ]
+    },
+    {
+      "no": 8,
+      "ad": "The block corner",
+      "tarif": "Bulut holds a single block.",
+      "renk": "#CDE8E4",
+      "satirlar": [
+        { "kim": "anlatici", "metin": "First we play. Kino looked around." },
+        { "kim": "anlatici", "metin": "Someone was sitting in the block corner, ears drooping, with one block in hand." },
+        { "kim": "bulut", "metin": "[curious] Is that… a lamb, too?" },
+        { "kim": "kino", "metin": "Yes! His name is Lamb. And you’re a lamb, too!" },
+        { "kim": "bulut", "metin": "[giggles] I’m Bulut. It’s my first day." },
+        { "kim": "kino", "metin": "Mine too! Shall we build a tower? I’m a tower expert!" }
+      ]
+    },
+    {
+      "no": 9,
+      "ad": "The tower",
+      "tarif": "The tower wobbles high above Kino.",
+      "renk": "#FBE3A6",
+      "satirlar": [
+        { "kim": "anlatici", "metin": "The tower grew and grew and grew." },
+        { "kim": "anlatici", "metin": "Soon it was even taller than Kino." },
+        { "kim": "kino", "metin": "[excited] I’m a big kid now! And look how big my tower is!" },
+        { "kim": "anlatici", "metin": "Just then, the tower wobbled. To one side. Then the other." },
+        { "kim": "ses", "metin": "CRASH!" },
+        { "kim": "anlatici", "metin": "The whole class turned to look." }
+      ]
+    },
+    {
+      "no": 10,
+      "ad": "Again!",
+      "tarif": "Bulut and Kino laugh among the fallen blocks.",
+      "renk": "#E4D8F5",
+      "satirlar": [
+        { "kim": "anlatici", "metin": "For a moment, Kino stood perfectly still." },
+        { "kim": "bulut", "metin": "[laughs] CRASH!" },
+        { "kim": "anlatici", "metin": "First Bulut laughed. Then Kino. Then the whole class." },
+        { "kim": "mino", "metin": "[excited] Was that your tower? Let’s build it again!", "not": "Mino runs over." },
+        { "kim": "cocuklar", "metin": "Again! Again!" },
+        { "kim": "anlatici", "metin": "Kino wasn’t alone anymore. He was the tower expert." }
+      ]
+    },
+    {
+      "no": 11,
+      "ad": "Then we eat",
+      "tarif": "Kino shares Grandma’s little puffs of fried bread.",
+      "renk": "#FADCC0",
+      "satirlar": [
+        { "kim": "anlatici", "metin": "Then we eat. Kino opened his lunch box." },
+        { "kim": "anlatici", "metin": "Inside were Grandma’s little bread puffs. Lots and lots of them." },
+        { "kim": "kino", "metin": "[excited] First we play… all done! Then we eat… that’s now!", "not": "Kino holds up two fingers." },
+        { "kim": "kino", "metin": "Want a puff, Bulut? How about you, Mino?" },
+        { "kim": "tombi", "metin": "[sighs] I’m hungry…", "not": "Tombi calls from the next table." },
+        { "kim": "anlatici", "metin": "Grandma had packed enough for friends, too. Grandma knew everything." }
+      ]
+    },
+    {
+      "no": 12,
+      "ad": "We’re not finished!",
+      "tarif": "Mom comes back while Kino is building another tower.",
+      "renk": "#D3E7F5",
+      "satirlar": [
+        { "kim": "anlatici", "metin": "First they played. Then they ate. Then the door opened." },
+        { "kim": "anne", "metin": "Kino! Time to go home!" },
+        { "kim": "kino", "metin": "[gasps] But Mom! We haven’t finished the tower!" },
+        { "kim": "anlatici", "metin": "That morning, Kino wouldn’t let go of Mom’s hand. Now he wouldn’t let go of his tower." }
+      ]
+    },
+    {
+      "no": 13,
+      "ad": "Big brother",
+      "tarif": "Lokum greets Kino and Lamb at the door.",
+      "renk": "#F5D9E4",
+      "satirlar": [
+        { "kim": "anlatici", "metin": "Back home, Lokum was waiting at the door." },
+        { "kim": "lokum", "metin": "Kino! Lamb?" },
+        { "kim": "kino", "metin": "Lamb loved school. He was a little scared at first, though." },
+        { "kim": "lokum", "metin": "[sad] Me too! School!" },
+        { "kim": "kino", "metin": "First you play, then you eat, then Mom comes back.", "not": "Kino unfolds Lokum’s fingers one at a time." },
+        { "kim": "lokum", "metin": "[giggles] Then Mommy comes back!" }
+      ]
+    },
+    {
+      "no": 14,
+      "ad": "Not even tea",
+      "tarif": "Kino falls asleep with a spoon in his hand.",
+      "renk": "#F8E1A0",
+      "satirlar": [
+        { "kim": "anlatici", "metin": "At dinner, Dad had a question." },
+        { "kim": "baba", "metin": "So, Kino, how was school?" },
+        { "kim": "anlatici", "metin": "But Kino had fallen asleep. He was still holding his spoon!" },
+        { "kim": "anne", "metin": "[whispers] Tea?" },
+        { "kim": "anlatici", "metin": "Even tea couldn’t wake Kino up." },
+        { "kim": "kino", "metin": "[sleepy] First we play…" },
+        { "kim": "anlatici", "metin": "Tomorrow was going to be a good day, too." }
+      ]
+    }
+  ],
+  "arkaKapak": "How did Lokum’s Lamb get into Kino’s bag? On his first day of school, Kino finds room for a toy, a blue block and a new friend.",
+  "ebeveyn": {
+    "baslik": "Let’s talk about the story",
+    "sorular": [
+      "What was your first day like? If you haven’t started school yet, what would you like your first day to be like?",
+      "What did Kino say to Lamb when he was scared? What could you tell yourself when you feel scared?",
+      "If you could bring something like Lamb to school, what would you take?"
+    ],
+    "not": "Try changing Kino’s words to fit your child’s day. You might say, “First we paint, then we nap, then Dad comes back.”"
+  }
+}

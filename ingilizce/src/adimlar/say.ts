@@ -29,7 +29,7 @@ export const sayKur: AdimKurucu<'say'> = (b, a) => {
     return true;
   }
 
-  async function turGoster() {
+  async function turGoster(giris?: string) {
     tur = a.turlar[no];
     yanlis = 0; kilit = true;
     balonYaz(balon, 'How many?');
@@ -47,9 +47,12 @@ export const sayKur: AdimKurucu<'say'> = (b, a) => {
       d.style.setProperty('--n', String(i));
       return d;
     }));
-    if (!(await y.dur(350 + tur.adet * 90)) || !(await y.soyle('en/g-how-many'))) return;
+    if (giris && !(await y.soyle(giris))) return;
+    if (!(await y.dur(350 + tur.adet * 90))) return;
+    // kartlar soru söylenirken de dokunulabilir
     kilit = false;
-    ipucuKur(() => (yanlis >= 2 ? secenekler.querySelector(`[data-kelime="${tur.hedef.id}"]`) : null), 5000);
+    if (!(await y.soyle('en/g-how-many')) || kilit) return;
+    ipucuKur(() => secenekler.querySelector(`[data-kelime="${tur.hedef.id}"]`), 5000, () => { yanlis ||= 1; });
   }
 
   async function sec(id: string, d: HTMLButtonElement) {
@@ -86,8 +89,7 @@ export const sayKur: AdimKurucu<'say'> = (b, a) => {
 
   b.tekrarla(() => { if (!kilit) void y.soyle('en/g-how-many'); });
   void (async () => {
-    if (b.ilkKez('say') && !(await y.soyle('tr/c-say-giris'))) return;
-    void turGoster();
+    void turGoster(b.ilkKez('say') ? 'tr/c-say-giris' : undefined);
   })();
   return () => y.kapat();
 };

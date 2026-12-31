@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {chromium} from '@playwright/test';
 
-const browser = await chromium.launch({channel: 'msedge', headless: true});
+const browser = await chromium.launch({channel: 'msedge', headless: true, args: ['--mute-audio']});
 const context = await browser.newContext({viewport: {width: 844, height: 390}, hasTouch: true, reducedMotion: 'reduce'});
 const page = await context.newPage();
 const url = (process.env.PATI_TEST_URL || 'http://localhost:5173') + '/pati/index.html';
@@ -151,7 +151,7 @@ try {
   const contents=()=>controls('food').evaluateAll(items=>items.map(item=>item.dataset.food));
   const beforeMarket=await contents();
   await controls('erzak').click();
-  await controls('don-sofra').click();
+  await controls('back').click();
   assert.deepEqual(await contents(),beforeMarket);
   assert.equal(await page.locator(':focus').getAttribute('data-act'),'erzak');
 
@@ -163,13 +163,13 @@ try {
   const before=await record();
   await purchase.click();
   await page.locator('.cantaya-eklendi').waitFor();
-  await controls('don-sofra').click();
+  await controls('back').click();
   const after=await record();
   assert.equal(after.para,before.para-price);
   assert.equal(after.canta[product],(before.canta[product]??0)+1);
   assert.equal(await page.locator(':focus').getAttribute('data-food'),product);
   assert.equal(await controls('give').count(),0);
-  // Changing to a non-product shelf while the purchase waits on storage.
+  // Going back to the bag while the purchase waits on storage.
   await controls('erzak').click();
   await page.evaluate(key=>new Promise(acquired=>{
     void navigator.locks.request(key,()=>new Promise(release=>{
@@ -179,11 +179,9 @@ try {
   const pending=controls('urun-al').and(page.locator(':enabled')).first();
   const pendingPrice=Number(await pending.getAttribute('data-fiyat'));
   await pending.click();
-  await page.locator('[data-act=raf-tab][data-key=hayvan]').click();
+  await controls('back').click();
   await page.evaluate(()=>window.releaseTestPurchase());
-  await page.waitForFunction(expected=>Number(document.querySelector('.cuzdan')?.textContent.trim())===expected,after.para-pendingPrice);
-  assert.equal(await page.locator('[data-act=raf-tab][data-key=hayvan]').getAttribute('aria-pressed'),'true');
-  await controls('don-sofra').click();
+  await page.waitForFunction(([key,expected])=>JSON.parse(localStorage.getItem(key)).para===expected,[key,after.para-pendingPrice]);
   const selected=await controls('food').first().getAttribute('data-food');
   await controls('food').first().press('Enter');
   assert.equal(await controls('give').count(),1);

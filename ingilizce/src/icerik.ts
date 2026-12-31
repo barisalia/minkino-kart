@@ -37,6 +37,8 @@ export interface Kelime {
   y?: string;
 }
 
+export type Acilis = 'ahir' | 'kutu' | 'balon' | 'perde' | 'kapi' | 'cali' | 'kum';
+
 export interface Unite {
   id: string;
   no: number;
@@ -44,8 +46,11 @@ export interface Unite {
   tr: string;
   /** ünitenin pastel rengi (ada etiketi, ders zemini) */
   renk: string;
-  /** tanışmada resmin içinden çıktığı kapak: 'ahir' (kapılı ahır) ya da 'kutu' (sürpriz kutusu) */
-  kapak: 'ahir' | 'kutu';
+  /**
+   * tanışmada resmin içinden çıktığı kapak, adaya göre (25 Kasım 2026, tekrarı kırma): ahır, sürpriz kutusu, balon, perde,
+   * kapı, çalı ya da kum. Çizimi gelmemiş açılış sürpriz kutusuyla oynar (adimlar/tanis.ts → acilisHazir).
+   */
+  kapak: Acilis;
   /** Ceren'in ünite girişi (Türkçe, tek kısa cümle) */
   giris: string;
   /** ilk dördü 1. dersin, son dördü 2. dersin kelimeleri; 3. ders (şenlik) hepsini birleştirir */
@@ -66,11 +71,11 @@ export const UNITELER: Unite[] = [
       k('dog', 'dog', 'köpek', 'tekil', 1, { efekt: true }),
       k('horse', 'horse', 'at', 'tekil', 1, { efekt: true }),
       k('chicken', 'chicken', 'tavuk', 'tekil', 2, { efekt: true, ek: true }),
-      k('pig', 'pig', 'domuz', 'tekil', 1, { efekt: true, ek: true }),
+      k('bull', 'bull', 'boğa', 'tekil', 1, { efekt: true, ek: true }),
     ],
   },
   {
-    id: 'renkler', no: 2, en: 'Colors', tr: 'Renkler', renk: '#f9c6d3', kapak: 'kutu',
+    id: 'renkler', no: 2, en: 'Colors', tr: 'Renkler', renk: '#f9c6d3', kapak: 'balon',
     giris: 'Bugün boyalarımızı açıyoruz. Hangi renkler çıkacak?',
     kelimeler: [
       k('red', 'red', 'kırmızı', 'renk', 1),
@@ -98,7 +103,7 @@ export const UNITELER: Unite[] = [
     ],
   },
   {
-    id: 'yiyecekler', no: 4, en: 'Food', tr: 'Yiyecekler', renk: '#ffc9a3', kapak: 'kutu',
+    id: 'yiyecekler', no: 4, en: 'Food', tr: 'Yiyecekler', renk: '#ffc9a3', kapak: 'perde',
     giris: 'Karnımız acıktı. Sepette neler var, bakalım.',
     kelimeler: [
       k('apple', 'apple', 'elma', 'tekil', 2, { an: true, c: 'I like apples.' }),
@@ -126,7 +131,7 @@ export const UNITELER: Unite[] = [
     ],
   },
   {
-    id: 'ailem', no: 6, en: 'My Family', tr: 'Ailem', renk: '#ffd2ab', kapak: 'kutu',
+    id: 'ailem', no: 6, en: 'My Family', tr: 'Ailem', renk: '#ffd2ab', kapak: 'kapi',
     giris: "Kino bize ailesini tanıtacak.",
     kelimeler: [
       k('mom', 'mom', 'anne', 'kisi', 1),
@@ -140,7 +145,7 @@ export const UNITELER: Unite[] = [
     ],
   },
   {
-    id: 'yuzum', no: 7, en: 'My Body', tr: 'Yüzüm', renk: '#f8c8a8', kapak: 'kutu',
+    id: 'yuzum', no: 7, en: 'My Body', tr: 'Vücudum', renk: '#f8c8a8', kapak: 'perde',
     giris: "Bugün Kino'nun yüzüne bakıyoruz.",
     kelimeler: [
       k('eyes', 'eyes', 'gözler', 'cogul', 1, { c: 'Touch your eyes.' }),
@@ -148,13 +153,13 @@ export const UNITELER: Unite[] = [
       k('nose', 'nose', 'burun', 'tekil', 1, { c: 'Touch your nose.' }),
       k('mouth', 'mouth', 'ağız', 'tekil', 1, { c: 'Touch your mouth.' }),
       k('hands', 'hands', 'eller', 'cogul', 1, { c: 'Clap your hands.' }),
-      k('feet', 'feet', 'ayaklar', 'cogul', 1, { c: 'Stamp your feet.' }),
+      k('feet', 'feet', 'ayaklar', 'cogul', 1, { c: 'Stomp your feet.' }),
       k('head', 'head', 'baş', 'tekil', 1, { c: 'Touch your head.', ek: true }),
       k('legs', 'legs', 'bacaklar', 'cogul', 1, { c: 'Touch your legs.', ek: true }),
     ],
   },
   {
-    id: 'kiyafetler', no: 8, en: 'Clothes', tr: 'Kıyafetler', renk: '#a9d8c4', kapak: 'kutu',
+    id: 'kiyafetler', no: 8, en: 'Clothes', tr: 'Kıyafetler', renk: '#a9d8c4', kapak: 'kapi',
     giris: 'Kino giyiniyor. Dolapta neler var?',
     kelimeler: [
       k('hat', 'hat', 'şapka', 'tekil', 1, { c: 'Put on your hat.' }),
@@ -168,7 +173,7 @@ export const UNITELER: Unite[] = [
     ],
   },
   {
-    id: 'odam', no: 9, en: 'My Room', tr: 'Odam', renk: '#a5d2e7', kapak: 'kutu',
+    id: 'odam', no: 9, en: 'My Room', tr: 'Odam', renk: '#a5d2e7', kapak: 'perde',
     giris: "Bugün Kino'nun odasındayız.",
     kelimeler: [
       k('bed', 'bed', 'yatak', 'tekil', 1),
@@ -196,21 +201,21 @@ export const UNITELER: Unite[] = [
     ],
   },
   {
-    id: 'hareketler', no: 11, en: 'Actions', tr: 'Hareketler', renk: '#f7c964', kapak: 'kutu',
+    id: 'hareketler', no: 11, en: 'Actions', tr: 'Hareketler', renk: '#f7c964', kapak: 'perde',
     giris: 'Ayağa kalk! Bugün hareket ediyoruz.',
     kelimeler: [
       k('jump', 'jump', 'zıpla', 'eylem', 1, { q: 'Jump!', y: 'Is Kino jumping?' }),
       k('run', 'run', 'koş', 'eylem', 1, { q: 'Run!', y: 'Is Kino running?' }),
       k('clap', 'clap', 'alkışla', 'eylem', 1, { q: 'Clap!', y: 'Is Kino clapping?' }),
-      k('sleep', 'sleep', 'uyu', 'eylem', 1, { q: 'Sleep!', y: 'Is Kino sleeping?' }),
-      k('eat', 'eat', 'ye', 'eylem', 1, { q: 'Eat!', y: 'Is Kino eating?' }),
-      k('drink', 'drink', 'iç', 'eylem', 1, { q: 'Drink!', y: 'Is Kino drinking?' }),
+      k('sleep', 'sleep', 'uyu', 'eylem', 1, { c: 'I am sleeping.', q: 'Sleep!', y: 'Is Kino sleeping?' }),
+      k('eat', 'eat', 'ye', 'eylem', 1, { c: 'I am eating.', q: 'Eat!', y: 'Is Kino eating?' }),
+      k('drink', 'drink', 'iç', 'eylem', 1, { c: 'I am drinking water.', q: 'Drink!', y: 'Is Kino drinking?' }),
       k('dance', 'dance', 'dans et', 'eylem', 1, { q: 'Dance!', y: 'Is Kino dancing?', ek: true }),
       k('swim', 'swim', 'yüz', 'eylem', 1, { q: 'Swim!', y: 'Is Kino swimming?', ek: true }),
     ],
   },
   {
-    id: 'vahsi', no: 12, en: 'Wild Animals', tr: 'Vahşi Hayvanlar', renk: '#cfe5a0', kapak: 'kutu',
+    id: 'vahsi', no: 12, en: 'Wild Animals', tr: 'Vahşi Hayvanlar', renk: '#cfe5a0', kapak: 'cali',
     giris: 'Bugün ormana gidiyoruz. Sessiz ol, hayvanlar yakında.',
     kelimeler: [
       k('lion', 'lion', 'aslan', 'tekil', 2, { efekt: true, c: 'I see a lion.' }),
@@ -254,13 +259,13 @@ export const EK_HAYVANLAR: Kelime[] = [
   k('butterfly', 'butterfly', 'kelebek', 'tekil', 3),
   k('dolphin', 'dolphin', 'yunus', 'tekil', 2),
   k('whale', 'whale', 'balina', 'tekil', 1),
-  k('shark', 'shark', 'köpekbalığı', 'tekil', 1),
+  k('shark', 'shark', 'köpek balığı', 'tekil', 1),
   k('octopus', 'octopus', 'ahtapot', 'tekil', 3, { an: true }),
   k('crab', 'crab', 'yengeç', 'tekil', 1),
-  k('starfish', 'starfish', 'deniz yıldızı', 'tekil', 2),
+  k('starfish', 'starfish', 'denizyıldızı', 'tekil', 2),
   k('seal', 'seal', 'fok', 'tekil', 1),
   k('jellyfish', 'jellyfish', 'denizanası', 'tekil', 3),
-  k('seahorse', 'seahorse', 'denizatı', 'tekil', 2),
+  k('seahorse', 'seahorse', 'deniz atı', 'tekil', 2),
   k('walrus', 'walrus', 'mors', 'tekil', 2),
   k('owl', 'owl', 'baykuş', 'tekil', 1, { an: true }),
   k('parrot', 'parrot', 'papağan', 'tekil', 2),
@@ -268,7 +273,7 @@ export const EK_HAYVANLAR: Kelime[] = [
   k('flamingo', 'flamingo', 'flamingo', 'tekil', 3),
   k('peacock', 'peacock', 'tavus kuşu', 'tekil', 2),
   k('swan', 'swan', 'kuğu', 'tekil', 1),
-  k('ostrich', 'ostrich', 'devekuşu', 'tekil', 2, { an: true }),
+  k('ostrich', 'ostrich', 'deve kuşu', 'tekil', 2, { an: true }),
   k('pigeon', 'pigeon', 'güvercin', 'tekil', 2),
   k('rooster', 'rooster', 'horoz', 'tekil', 2),
   k('turkey', 'turkey', 'hindi', 'tekil', 2),
@@ -315,9 +320,8 @@ export const EK_HAYVANLAR: Kelime[] = [
   k('kitten', 'kitten', 'yavru kedi', 'tekil', 2),
   k('chick', 'chick', 'civciv', 'tekil', 1),
   k('pony', 'pony', 'midilli', 'tekil', 2),
-  k('bull', 'bull', 'boğa', 'tekil', 1),
   k('hamster', 'hamster', 'hamster', 'tekil', 2),
-  k('goldfish', 'goldfish', 'japon balığı', 'tekil', 2),
+  k('goldfish', 'goldfish', 'Japon balığı', 'tekil', 2),
   k('duckling', 'duckling', 'ördek yavrusu', 'tekil', 2),
   k('calf', 'calf', 'buzağı', 'tekil', 1),
   k('tadpole', 'tadpole', 'iribaş', 'tekil', 2),
@@ -325,17 +329,17 @@ export const EK_HAYVANLAR: Kelime[] = [
 ];
 
 export type HayvanGrubu = 'deniz' | 'kus' | 'bocek' | 'orman' | 'vahsi' | 'yavru';
-/** Hayvan derslerinin hayvanları: 1. derste 12 (şarkıdakilerle aynı), 2. derste 18 yeni (toplam 30), 3. derste 70 yeni (toplam 100) */
+/** Hayvan derslerinin hayvanları: 1. derste 12 (şarkıdakilerle aynı), 2. derste 18 yeni (toplam 30), 3. derste 69 yeni (toplam 99) ve bir pekiştirme */
 export const HAYVAN_DERSI_1: readonly string[] = ['cow', 'duck', 'sheep', 'cat', 'dog', 'horse', 'chicken', 'bird', 'goat', 'mouse', 'donkey', 'rabbit'];
-export const HAYVAN_DERSI_2: readonly string[] = ['pig', 'lion', 'monkey', 'elephant', 'fish', 'frog', 'giraffe', 'snake', 'tiger', 'bear', 'zebra', 'panda', 'penguin', 'turtle', 'crocodile', 'kangaroo', 'hippo', 'butterfly'];
-/** 3. ders: Hayvanat Bahçesi'nin altı bölümü (70 yeni hayvan) */
+export const HAYVAN_DERSI_2: readonly string[] = ['bull', 'lion', 'monkey', 'elephant', 'fish', 'frog', 'giraffe', 'snake', 'tiger', 'bear', 'zebra', 'panda', 'penguin', 'turtle', 'crocodile', 'kangaroo', 'hippo', 'butterfly'];
+/** 3. ders: Hayvanat Bahçesi'nin altı bölümü (69 yeni hayvan) */
 export const HAYVAN_BOLUMLERI: readonly { grup: HayvanGrubu; en: string; tr: string; renk: string; hayvanlar: readonly string[] }[] = [
   { grup: 'deniz', en: 'The sea', tr: 'Deniz', renk: '#bfe6f5', hayvanlar: ['dolphin', 'whale', 'shark', 'octopus', 'crab', 'starfish', 'seal', 'jellyfish', 'seahorse', 'walrus'] },
   { grup: 'kus', en: 'Birds', tr: 'Kuşlar', renk: '#d7ecff', hayvanlar: ['owl', 'parrot', 'eagle', 'flamingo', 'peacock', 'swan', 'ostrich', 'pigeon', 'rooster', 'turkey', 'goose', 'toucan', 'crow', 'woodpecker'] },
   { grup: 'bocek', en: 'Bugs', tr: 'Böcekler', renk: '#e3f4c9', hayvanlar: ['bee', 'ant', 'ladybug', 'spider', 'snail', 'worm', 'caterpillar', 'dragonfly', 'grasshopper', 'beetle'] },
   { grup: 'orman', en: 'The forest', tr: 'Orman', renk: '#d4ecd0', hayvanlar: ['fox', 'wolf', 'deer', 'squirrel', 'hedgehog', 'raccoon', 'bat', 'beaver', 'skunk', 'otter'] },
   { grup: 'vahsi', en: 'Wild animals', tr: 'Vahşi doğa', renk: '#f6e3bd', hayvanlar: ['rhino', 'camel', 'cheetah', 'leopard', 'gorilla', 'koala', 'polar-bear', 'sloth', 'lizard', 'chameleon', 'meerkat', 'llama', 'ox', 'moose'] },
-  { grup: 'yavru', en: 'Baby animals', tr: 'Yavrular', renk: '#fde2e6', hayvanlar: ['lamb', 'puppy', 'kitten', 'chick', 'pony', 'bull', 'hamster', 'goldfish', 'duckling', 'calf', 'tadpole', 'foal'] },
+  { grup: 'yavru', en: 'Baby animals', tr: 'Yavrular', renk: '#fde2e6', hayvanlar: ['lamb', 'puppy', 'kitten', 'chick', 'pony', 'hamster', 'goldfish', 'duckling', 'calf', 'tadpole', 'foal'] },
 ];
 
 /** Sayı kelimeleri sayma sırasıyla: SAYI_KELIMELERI[2] === 'three' (Kaç Tane? oyunu ve birlikte sayma) */
@@ -364,7 +368,7 @@ export function cumle(w: Kelime): string {
   if (w.c) return w.c;
   switch (w.tur) {
     case 'tekil': return `It's ${tanimlik(w)} ${w.en}.`;
-    case 'cogul': return `They are ${w.en}.`;
+    case 'cogul': return `These are ${w.en}.`;
     case 'sayilamaz': case 'renk': return `It's ${w.en}.`;
     case 'sayi': return `Number ${w.en}.`;
     case 'kisi': return `This is my ${w.en}.`;
@@ -390,10 +394,10 @@ export function evetHayir(w: Kelime): string {
   if (w.y) return w.y;
   switch (w.tur) {
     case 'tekil': return `Is it ${tanimlik(w)} ${w.en}?`;
-    case 'cogul': return `Are they ${w.en}?`;
+    case 'cogul': return `Are these ${w.en}?`;
     case 'sayilamaz': case 'renk': return `Is it ${w.en}?`;
     case 'sayi': return `Is it number ${w.en}?`;
-    case 'kisi': return `Is it my ${w.en}?`;
+    case 'kisi': return `Is this my ${w.en}?`;
     case 'eylem': return `Can you ${w.en}?`;
   }
 }
@@ -513,6 +517,7 @@ export const CEREN_SOZLERI: Record<string, string> = {
   'eksik-giris': 'Resimlere iyi bak. Biri kaybolacak!',
   'eksik-sor': 'Hangisi kayboldu?',
   'besle-giris': "Obur acıkmış! Polly'nin söylediğini Obur'a ver.",
+  'besle-serbest': "Şimdi sofra senin! Obur'a ne istersen ver, bakalım neye dönüşecek?",
   'eslestir-giris': 'Aynı iki resmi bul.',
   'say-giris': 'Kaç tane var? Say, doğru sayıya dokun.',
   'yap-giris': 'Polly ne derse Kino onu yapacak. Sen de onunla birlikte yap!',

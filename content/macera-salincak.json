@@ -4,7 +4,7 @@
   "kart": "Parkın Sıra Ustası",
   "mino": {
     "ters": "Salıncağa oturarak binilir. Kino'yu çevir!",
-    "hop": "Salıncak gelince Hop de, ittir!",
+    "hop": "Salıncak gelince hop de, it!",
     "kural": "Tek salıncak var. Herkes binsin, kimse üzülmesin!",
     "say_5": "Parkın kuralı: herkese beş sallanış. Alkışla say!",
     "say_10": "Parkın kuralı: herkese on sallanış. Alkışla say!",
@@ -58,7 +58,7 @@
     "cevir": "Kino'yu çevir!",
     "hop": "Hop de, dokun!",
     "hop_dokun": "Salıncağa dokun!",
-    "hop_halka": "Halka parlayınca!",
+    "hop_halka": "Salıncak parlayınca!",
     "say": "Alkışla say!",
     "say_dokun": "Her gelişte dokun!",
     "sus": "Hiç ses çıkarma",

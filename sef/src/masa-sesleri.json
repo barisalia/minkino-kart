@@ -219,19 +219,19 @@
     "id": "corba-patates-tadim",
     "replik": "Ben yalnızca patatesi ezilmiş istemiştim. Havuçla domatesi kâsemde görmek istiyorum."
   },
-  "Bahçe salatası. Marul, Salatalık, Domates.": {
+  "Bahçe salatası. Marul, salatalık, domates.": {
     "id": "masa-salata-fis",
     "replik": "Salatamda marul, salatalık ve domates olsun."
   },
-  "Sebze çorbası. Domates, Havuç, Patates.": {
+  "Sebze çorbası. Domates, havuç, patates.": {
     "id": "masa-corba-fis",
     "replik": "Çorbamda domates, havuç ve patates istiyorum."
   },
-  "Bu kez çorbamın üstüne bir havuç dilimi koyar mısın?": {
+  "Salatamın üstüne bir havuç dilimi koyar mısın?": {
     "id": "masa-havuclu-salata",
     "replik": "Salatamın üstüne bir havuç dilimi koyar mısın?"
   },
-  "Çorbamın üzerinde bir dilim domates olsun, olur mu?": {
+  "Salatamın üstüne bir domates dilimi koyar mısın?": {
     "id": "masa-domatesli-salata",
     "replik": "Salatamın üstüne bir domates dilimi koyar mısın?"
   },

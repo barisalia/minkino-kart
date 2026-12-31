@@ -1,0 +1,9 @@
+/* Müşteriye yaklaşan kamera: sahne ve kenar fonu birlikte büyür, taşan yer kesilmez. */
+#sef .mutfak-sahnesi.salon-kamera{overflow:visible}
+.uzun-fon.salon-kamera{overflow:visible}
+/* Büyüyen kenar fonu geri ve ses düğmesinin durduğu yere gelir; düğme üstte kalsın. Ön kat yine arka katın üstündedir. */
+.uzun-fon.salon-kamera,body:has([data-yanlis-konuk])>.uzun-fon{z-index:-2}
+.uzun-fon.uf-on.salon-kamera,body:has([data-yanlis-konuk])>.uzun-fon.uf-on{z-index:-1}
+[data-salon-yakin] :is(.tepsi-ust h2,.tepsi-yeni){visibility:hidden}
+/* Araba odadan odaya yuvarlanırken ekranın kenarına kadar görünür. */
+#sef .mutfak-sahnesi:has([data-yanlis-konuk]){overflow:visible}

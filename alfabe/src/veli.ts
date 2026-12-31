@@ -1,21 +1,19 @@
 /**
- * Harf Atölyesi · Büyükler için (veli sayfası). Ebeveyn kapısının arkasında, çocuğun Harf Atölyesi'nde ne öğrendiği:
+ * Harf Atölyesi · Anne Baba (veli sayfası). Tek dokunuşla açılır; çocuğun Harf Atölyesi'nde ne öğrendiği:
  * 29 harf, Hece Evleri anahtarları, kurduğu sözcükler, okuduğu cümleler, beceriler, evde birlikte 2 öneri; Harf günlüğünden
  * (gunluk.ts) son 7 gün ve zorlandığı harfler. Matematik'in veli sayfasının kardeşi (matematik/src/veli.ts).
  * Rafın üstünde açılan ayrı bir katmandır: sahneyi değiştirmez, kayıtları yalnız okur (görünüm modeli: veli-ozet.ts).
  *
- * Bağlama (raftaki "Büyükler için", Harf oturumu): `veliSayfasiAc(kok)` — `kok` sahne (#atolye); açıkken tıklanmaz.
- * Kapı kapatılırsa hiçbir şey değişmez. "Derse dön", Esc ve Android geri tuşu kapatır (`kapaninca` çağrılır).
- * Test kipinde `?test=1&veli=1`: modül yüklenince sayfa (kapıdan başlayarak) açılır.
+ * Bağlama (raftaki "Anne Baba", Harf oturumu): `veliSayfasiAc(kok)` — `kok` sahne (#atolye); açıkken tıklanmaz.
+ * "Derse dön", Esc ve Android geri tuşu kapatır (`kapaninca` çağrılır).
+ * Test kipinde `?test=1&veli=1`: modül yüklenince sayfa açılır.
  */
-// Ebeveyn kapısının stilleri .mk-kok altında (ana.css); geçici şeffaf katman kuralı abonelik.css'te (kilit.ts yükler).
 import '../../src/styles/ana.css';
 import './veli.css';
 import { menuYasiOku } from '../../src/engine/menu-yas';
 import { katmanAc } from '../../src/kabuk/yon';
 import { h, svg, TEST_MODU } from '../../src/ui/dom';
-import { ebeveynKapisiAc } from '../../src/ui/ebeveyn-kapisi';
-import { IKON } from '../../src/ui/ikonlar';
+import { CIZIM } from '../../src/ui/ortak-dugme';
 import { DURUM_YAZISI, GRUP_SAYISI, SIRA_ACIKLAMASI, veliOzeti, type BeceriId, type Durum, type VeliOzeti } from './veli-ozet';
 
 export type VeliSecenekleri = { kapaninca?: () => void };
@@ -39,11 +37,11 @@ const kart = (sinif: string, baslik: string, id: string, sag: Node | null, ...ic
 
 /** Sayfanın kendisi (görünüm modelinden; durum tutmaz). */
 export function veliSayfasi(oz: VeliOzeti, kapat: () => void): HTMLElement {
-  const geri = h('button.hv-geri', { type: 'button', 'aria-label': 'Derse dön' }, svg(IKON.geri), h('span', {}, 'Derse dön'));
+  const geri = h('button.hv-geri', { type: 'button', 'aria-label': 'Derse dön' }, svg(CIZIM.geri));
   geri.addEventListener('click', kapat);
   const ust = h('header.hv-ust', {},
     geri,
-    h('div.hv-baslik', {}, h('h1', { id: 'hv-baslik', tabindex: '-1' }, 'Büyükler için'), h('p', {}, 'Türkçe · ' + oz.yasYazi)),
+    h('div.hv-baslik', {}, h('h1', { id: 'hv-baslik', tabindex: '-1' }, 'Anne Baba'), h('p', {}, 'Türkçe · ' + oz.yasYazi)),
   );
   const kutu = (deger: string, etiket: string, ad: string) => h('div.hv-kutu', { 'data-ad': ad }, h('strong', {}, deger), h('span', {}, etiket));
   const giris = h('section.hv-giris', { 'aria-label': 'Kısa özet' },
@@ -117,10 +115,25 @@ export function veliSayfasi(oz: VeliOzeti, kapat: () => void): HTMLElement {
     h('small', {}, 'Bugün evde 1 dakika'),
     h('h2', { id: 'hv-bugun-b' }, oz.bugun.baslik),
     h('p', {}, oz.bugun.metin));
+  // Harf harf ilerleme: 29 harf öğrenme sırasıyla; bitti mi, zorlandı mı, son tekrar ne zaman (Ceren'in tekrarı).
+  const ilerleme = kart('hv-ilerleme', 'Harf harf ilerleme', 'hv-ilerleme-b', null,
+    h('ol.hv-il-liste', { 'aria-label': 'Harfler, öğrenme sırasıyla' }, ...oz.ilerleme.map((x) => {
+      const bilgi = [HARF_DURUMU[x.durum], x.zorlandi ? `zorlandı (${x.yanlis} yanlış dokunuş)` : '', x.sonTekrar ? `son tekrar ${x.sonTekrar}` : ''].filter(Boolean).join(', ');
+      return h('li', { 'data-durum': x.durum, 'data-zor': String(x.zorlandi), 'aria-label': `${x.buyuk}: ${bilgi}` },
+        h('b', { 'aria-hidden': 'true' }, x.buyuk + ' ' + x.kucuk),
+        h('span.hv-il-durum', { 'aria-hidden': 'true' }, HARF_DURUMU[x.durum]),
+        x.zorlandi ? h('span.hv-il-zor', { 'aria-hidden': 'true' }, 'Zorlandı') : null,
+        x.sonTekrar ? h('span.hv-il-tekrar', { 'aria-hidden': 'true' }, 'Tekrar: ' + x.sonTekrar) : null);
+    })),
+    h('p.hv-alt', {}, oz.bugunTekrar
+      ? `Bugün Ceren’in tekrarında: ${oz.bugunTekrar}. Haritada bu harfin taşında Ceren’in yüzü durur; kısa bir turla harfi yeniden oynar.`
+      : 'Zorlandığı bir harf, bitirdikten iki gün sonra haritada “Ceren’in tekrarı” olarak kısa bir turla geri gelir; günde en çok bir tekrar.'),
+  );
   const icerik = h('div.hv-icerik', {},
     bugun,
     giris,
     h('div.hv-kolonlar', {}, h('div.hv-kolon', {}, harfler, evler), h('div.hv-kolon', {}, evde, tekrar, beceriler)),
+    ilerleme,
     not,
   );
   return h('div.hv-veli', { role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'hv-baslik', 'data-grup': oz.grup, 'data-bos': String(oz.bos) }, ust, icerik);
@@ -128,11 +141,10 @@ export function veliSayfasi(oz: VeliOzeti, kapat: () => void): HTMLElement {
 
 let acikOlan: (() => void) | undefined;
 
-/** Ebeveyn kapısını, geçilince veli sayfasını açar. Dönen işlev ikisini de sessizce kapatır. */
+/** Veli sayfasını hemen açar (tek dokunuş, sorusuz). Dönen işlev sayfayı sessizce kapatır. */
 export function veliSayfasiAc(kok: HTMLElement, o: VeliSecenekleri = {}): () => void {
   if (acikOlan) return acikOlan;
-  const kapiKatmani = h('div.mk-kok.mk-kilit-katmani');
-  let kapandi = false, kapiAcik = true, oncekiInert = false;
+  let kapandi = false, oncekiInert = false;
   let sayfa: HTMLElement | undefined;
   let birak: (() => void) | undefined;
   const onceki = document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -145,9 +157,6 @@ export function veliSayfasiAc(kok: HTMLElement, o: VeliSecenekleri = {}): () => 
     if (kapandi) return;
     kapandi = true;
     acikOlan = undefined;
-    // Açık kapı kendi dinleyicisini bıraksın (src/kabuk/yerel.ts da pencereleri böyle kapatır).
-    if (kapiAcik) document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-    kapiKatmani.remove();
     document.removeEventListener('keydown', klavye);
     birak?.();
     if (sayfa) { sayfa.remove(); kok.inert = oncekiInert; }
@@ -164,20 +173,13 @@ export function veliSayfasiAc(kok: HTMLElement, o: VeliSecenekleri = {}): () => 
     document.addEventListener('keydown', klavye);
     sayfa.querySelector<HTMLElement>('#hv-baslik')?.focus({ preventScroll: true });
   }
-  document.body.append(kapiKatmani);
-  void ebeveynKapisiAc(kapiKatmani).then((gecti) => {
-    kapiAcik = false;
-    kapiKatmani.remove();
-    if (kapandi) return;
-    if (gecti) sayfayiAc();
-    else kapat(true);
-  });
+  sayfayiAc();
   acikOlan = () => kapat(false);
   return acikOlan;
 }
 
-// Raftaki satır gelene dek (ve testlerde): ?test=1&veli=1 sayfa yüklenince kapıyı açar.
-// Modül sayfada iki kez yüklenebilir (main.ts ve test aynı dosyayı başka adresle alırsa): kapı yine bir kez açılır.
+// Raftaki satır gelene dek (ve testlerde): ?test=1&veli=1 sayfa yüklenince açılır.
+// Modül sayfada iki kez yüklenebilir (main.ts ve test aynı dosyayı başka adresle alırsa): sayfa yine bir kez açılır.
 const acildiIsareti = window as unknown as Record<string, boolean>;
 if (TEST_MODU && new URLSearchParams(location.search).get('veli') === '1' && !acildiIsareti.__harfVeliAcildi) {
   acildiIsareti.__harfVeliAcildi = true;

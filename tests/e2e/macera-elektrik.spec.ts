@@ -209,11 +209,12 @@ async function oyna(page: Page, yas: number, ekran: (ad: string) => Promise<unkn
   let tur = 0;
   for (let i = 0; i < 600 && tur < 2; i++) {
     const g = await gorevBekle(page, ['sarki', 'sarki-dinle'], T);
-    if (g === 'sarki-dinle') {
+    const hd = await hedef(page);
+    // iki tur arasında görev bir an boşalır; o an okunan boş hedef sıfır vuruş sayılmasın
+    if (g !== 'sarki' || !hd) {
       await bekle(150);
       continue;
     }
-    const hd = await hedef(page);
     const n = Number(hd.split('/')[0]);
     expect(n).toBe(yas <= 4 ? 3 : 4);
     await sabit(el(page, 'yastik'));
@@ -253,6 +254,8 @@ async function oyna(page: Page, yas: number, ekran: (ad: string) => Promise<unkn
 for (const yas of [3, 6]) {
   test(`Elektrikler Kesildi: dokunarak baştan sona (${yas} yaş)`, async ({ page }, info) => {
     test.setTimeout(300_000);
+    // geliştirme sunucusunda ekip dosya kaydederken sayfa yenilenmesin
+    await page.routeWebSocket((u) => u.port === '5173', () => {});
     const hatalar = hataTopla(page);
     await page.goto(`./macera/?test=1&ekran=bolum&yas=${yas}&bolum=elektrik`);
     const p = info.project.name;

@@ -1,0 +1,7 @@
+.sahne .hal{transform-origin:50% 100%}
+/* Görünmeyen duruş silinmez, yoksa ilk göründüğünde kare takılır. */
+.sahne[data-kay] .kisi>img[style*="opacity: 0;"]{opacity:.0015!important}
+.alet>img{animation:alet-suzul 2.6s ease-in-out infinite}
+.alet:nth-of-type(even)>img{animation-delay:-1.3s}
+@keyframes alet-suzul{50%{translate:0 -14px}}
+.sahne .alet>img.tutuldu{opacity:0!important}

@@ -1,0 +1,45 @@
+/* Minik Doktor · Y11 "Zıpzıp'ın Hıçkırığı" (sahne.ts) */
+#doktor .hk-yok { opacity: .001 !important; pointer-events: none !important; }
+#doktor .hk-baloncuklar { inset: 0; pointer-events: none; }
+#doktor .hk-baloncuk { left: 0; top: 0; padding: 0; border: 0; background: none; pointer-events: auto; touch-action: none; will-change: transform; }
+#doktor .hk-sakli { padding: 0; border: 0; background: none; touch-action: none; }
+#doktor .hk-defter { z-index: 6; }
+#doktor .hk-kaynak { padding: 0; border: 0; background: none; touch-action: none; transition: opacity .15s; }
+#doktor .hk-kaynak.hk-alindi { opacity: .25; }
+#doktor .hk-kino-ust { position: absolute; inset: 0; pointer-events: none; }
+#doktor .vk-kino-yakin:has(> .hk-kino-ust:not(.hk-yok)) > img { visibility: hidden; }
+#doktor .hk-nefes-yolu { pointer-events: none; }
+#doktor .hk-nefes-yolu[hidden] { display: none; }
+/* yukarı ok: baloncuğun gideceği yolda süzülür; hızlı üflenince durup solar */
+#doktor .hk-nefes-yolu::before {
+  content: '';
+  position: absolute;
+  left: -10px;
+  top: 0;
+  width: 100px;
+  height: 82px;
+  background: url('../../../assets/doktor/oda/yon.webp') 50% 50% / contain no-repeat;
+  rotate: -90deg;
+}
+#doktor .hk-nefes-isareti {
+  position: absolute;
+  width: 108px;
+  height: 108px;
+  left: -16px;
+  bottom: 0;
+  transform: translateY(50%);
+  z-index: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #doktor .hk-hazir .hk-nefes-isareti { animation: hk-ufle 1.6s ease-in-out infinite; }
+  #doktor .hk-nefes-yolu::before { animation: hk-yol 1.6s ease-in-out infinite; }
+  #doktor .hk-nefes-yolu.hk-yavasla::before { animation-play-state: paused; opacity: .45; }
+}
+@keyframes hk-yol {
+  0%, 100% { translate: 0 46px; }
+  60% { translate: 0 0; }
+}
+@keyframes hk-ufle {
+  0%, 100% { transform: translateY(50%); }
+  68% { transform: translateY(-28%); }
+}

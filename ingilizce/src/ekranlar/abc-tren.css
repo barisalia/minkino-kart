@@ -1,32 +1,103 @@
 /* Alphabet Train (abc-tren.ts). Önek ing-tren-. Tren yatay kayar; vagonlar uç uca, lokomotif önde (sağda). */
-.ing-tren-alan{position:absolute;inset:calc(11*var(--u)) 0 0;display:grid;grid-template-rows:minmax(0,1fr) auto;align-items:end;background:linear-gradient(#cdeffd 0 70%,#f4e2b8 70%)}
-.ing-tren-kaydir{position:relative;overflow-x:auto;overflow-y:hidden;height:100%;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:calc(4*var(--u));-webkit-overflow-scrolling:touch}
-.ing-tren{display:flex;flex-direction:row;justify-content:flex-start;align-items:flex-end;gap:calc(.6*var(--u));width:max-content;padding:0 calc(4*var(--u))}
+.ing-tren-alan{position:absolute;inset:0;display:grid;grid-template-rows:minmax(0,1fr) 33cqh;align-items:end;padding-top:max(56px,calc(9*var(--u)));background:#cdeffd center bottom/cover no-repeat}
+.ing-tren-kaydir{position:relative;overflow-x:auto;overflow-y:hidden;height:100%;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:1cqh;-webkit-overflow-scrolling:touch;scrollbar-width:none;-ms-overflow-style:none}
+.ing-tren-kaydir::-webkit-scrollbar{display:none}
+.ing-tren{display:flex;flex-direction:row;justify-content:flex-start;align-items:flex-end;--v:min(20.5cqw,31cqh);--l:min(27cqw,41cqh);width:max-content;padding:0 calc(4*var(--u))}
+/* tamponlar tek çizgide buluşur: vagon çiziminin tamponu tuvalin kenarındadır, lokomotifinki yüzde 2,3 içeride */
+.ing-tren>*+*{margin-left:calc(-.0155*var(--v))}
+.ing-tren>*+.ing-tren-lokomotif{margin-left:calc(-.0155*var(--v) - .0234*var(--l))}
 .ing-tren-yol{height:calc(4*var(--u));min-width:100%;background:#8a6d4a repeat-x left center/auto 100%;border-top:calc(.5*var(--u)) solid #555}
 .ing-tren-dugme{padding:0!important;border:0!important;background:none!important;box-shadow:none!important}
-.ing-tren-vagon{position:relative;display:block;width:calc(22*var(--u));aspect-ratio:420/380}
 .ing-tren-vagon-resim{position:absolute;inset:0;width:100%;height:100%}
 .ing-tren-vagon[data-yer-tutucu=true]{border:calc(.5*var(--u)) solid #7a5530;border-radius:calc(1.6*var(--u));background:#d9a25f}
 .ing-tren-tabela{position:absolute;left:16.7%;top:10.5%;width:66.7%;height:63.2%;display:grid;place-items:center;border-radius:calc(1*var(--u));background:#fff8e8}
 .ing-tren-harf{width:92%;height:92%;object-fit:contain}
 .ing-tren-harf-yazi{font-weight:900;font-size:calc(9*var(--u));color:#e8573f}
 .ing-tren-bos{font-weight:900;font-size:calc(8*var(--u));color:#c2a77d}
-.ing-tren-lokomotif{display:block;width:calc(30*var(--u));aspect-ratio:640/480}
 .ing-tren-lokomotif img{width:100%;height:100%;object-fit:contain}
 .ing-tren-loko-yer{display:grid;place-items:center;width:100%;height:100%;border:calc(.5*var(--u)) dashed #c2571a;border-radius:calc(2*var(--u));font-weight:900;font-size:calc(4*var(--u));color:#c2571a;background:#fff8}
-.ing-tren-dokunuldu .ing-tren-tabela{box-shadow:0 0 0 calc(.5*var(--u)) #7cc45a}
-.ing-tren-zipla{animation:ing-tren-zipla .5s cubic-bezier(.3,1.6,.5,1)}
+.ing-tren-dokunuldu .ing-tren-tabela{box-shadow:inset 0 0 0 calc(.45*var(--u)) #7cc45a}
+.ing-tren-zipla .ing-tren-harf{animation:ing-tren-zipla .5s cubic-bezier(.3,1.6,.5,1)}
 .ing-tren-gidiyor{transition:transform 2.4s ease-in;transform:translateX(120vw)}
-.ing-tren-kisa{justify-content:center;width:100%;box-sizing:border-box}
-.ing-tren-kisa .ing-tren-vagon{width:calc(15*var(--u))}
-.ing-tren-kisa .ing-tren-lokomotif{width:calc(20*var(--u))}
+.ing-tren-kisa{--v:min(14cqw,24cqh);--l:min(20cqw,29cqh);justify-content:center;width:100%;box-sizing:border-box}
 .ing-tren-eksik .ing-tren-tabela{animation:ing-tren-nabiz 1.2s ease-in-out infinite}
-.ing-tren-secimler{display:flex;justify-content:center;gap:calc(3*var(--u));padding:calc(2*var(--u))}
-.ing-tren-secim{display:grid;place-items:center;width:calc(16*var(--u));aspect-ratio:1;padding:calc(1*var(--u))!important;background:#fff!important;border-radius:calc(3*var(--u))!important}
-.ing-tren-secim-resim{width:100%;height:100%;object-fit:contain}
-.ing-tren-secim b{font-size:calc(10*var(--u));font-weight:900;color:#e8573f}
-.ing-tren-son{grid-row:1/3;align-self:center;justify-self:center;display:grid;justify-items:center;gap:calc(2*var(--u));padding:calc(3*var(--u));border-radius:calc(3*var(--u));background:#fffdf6ee}
-.ing-tren-son h2{margin:0;font-size:calc(5*var(--u))}
-@keyframes ing-tren-zipla{40%{transform:translateY(-18%)}}
-@keyframes ing-tren-nabiz{50%{box-shadow:0 0 0 calc(.8*var(--u)) #ffd25a}}
-@media (prefers-reduced-motion:reduce){.ing-tren-zipla,.ing-tren-eksik .ing-tren-tabela{animation:none}.ing-tren-gidiyor{transition:none}}
+.ing-tren-son{grid-row:2;align-self:center;justify-self:center;display:grid;justify-items:center;gap:calc(1.6*var(--u))}
+.ing-tren-son h2{margin:0;font-size:min(calc(6*var(--u)),9cqh);color:#184c64;text-align:center}
+/* varış: son vagonlar yükleriyle istasyonda; yükler yerinde sallanır */
+.ing-tren-varis .ing-tren-yuk{transform-origin:50% 100%;animation:ing-tren-sars .9s ease-in-out infinite alternate}
+.ing-tren-varis .ing-tren-vagon:nth-child(even) .ing-tren-yuk{animation-delay:-.45s}
+@media (prefers-reduced-motion:reduce){.ing-tren-varis .ing-tren-yuk{animation:none}}
+@keyframes ing-tren-zipla{40%{transform:translateY(-6%) scale(1.08)}}
+@keyframes ing-tren-nabiz{0%,100%{box-shadow:inset 0 0 0 calc(.3*var(--u)) #ffb3cf}50%{box-shadow:inset 0 0 0 calc(.55*var(--u)) #ff5fa0}}
+@media (prefers-reduced-motion:reduce){.ing-tren-zipla .ing-tren-harf,.ing-tren-eksik .ing-tren-tabela{animation:none}.ing-tren-gidiyor{transition:none}}
+.ing-tren-hat{flex:none;width:max-content;min-width:100%}
+.ing-tren-alan .ing-tren-yol{margin-top:calc(-2.05*var(--u));height:calc(4*var(--u));background-color:transparent;border:0;background-position:left top;pointer-events:none}
+/* tabela, çizimdeki panonun iç kenarıdır: yeşil halka panonun çizgisine tam oturur */
+.ing-tren-vagon .ing-tren-tabela{background:transparent;left:12%;top:8.2%;width:76%;height:53.4%;border-radius:calc(.027*var(--v))}
+.ing-tren-lokomotif{display:block;position:relative;aspect-ratio:640/480}
+.ing-tren-kabin{position:absolute;left:14%;top:29%;width:29%;height:31%;overflow:hidden}
+.ing-tren-kabin img{position:absolute;width:105%;height:auto;left:-2%;top:-14%}
+.ing-tren-lokomotif>img{position:relative;display:block}
+.ing-tren-yonler[hidden]{display:none}
+.ing-tren-ileri svg{transform:rotate(180deg)}
+/* Yük, seçildiği ders vagonuyla aynı ray üzerinde bekler. */
+.ing-tren-vagon{position:relative;display:block;aspect-ratio:420/380;width:var(--v);margin-bottom:calc(.95*var(--u) - .0488*var(--v))}
+/* iki çizimin de tekerleği rayın üst çizgisine basar (çizimin altındaki boşluk kadar aşağı) */
+.ing-tren-lokomotif{width:var(--l);margin-bottom:calc(.95*var(--u) - .0336*var(--l))}
+.ing-tren-tabela{grid-template:minmax(0,1fr)/minmax(0,1fr)}
+.ing-tren-tabela .ing-tren-harf{height:92%;width:100%;min-width:0;min-height:0}
+.ing-tren-yuk-harfi{font-size:min(6.8cqw,11cqh);line-height:1;color:#184c64;white-space:nowrap;font-weight:950}
+.ing-tren-yuk-harfi[data-genis]{font-size:min(5.5cqw,8.9cqh)}
+.ing-tren-yonler{display:flex;justify-content:space-between;padding:0 2%;position:absolute;bottom:6%;width:100%;align-items:center;pointer-events:none}
+.ing-tren-yonler .ing-tren-ok{pointer-events:auto;width:clamp(64px,12cqh,88px);height:clamp(64px,12cqh,88px)}
+
+.ing-tren-peron{position:absolute;bottom:3.5%;left:14%;width:72%;height:26%;display:flex;align-items:center;justify-content:center;gap:3cqw}
+.ing-tren-istasyon{position:relative;display:flex;align-items:center;gap:1.4cqw;min-height:44px;padding:3.4cqh 2.6cqw 2.2cqh;background:url('../../../assets/ortak/dugme/tabela.webp') 48% 49.8%/105.1% 259.9% no-repeat;color:#172b36}
+.ing-tren-istasyon[hidden],.ing-tren-serbest[hidden],.ing-tren-yukler:empty{display:none}
+.ing-tren-istasyon img{height:clamp(48px,15cqh,130px);width:min(14cqw,16cqh);object-fit:contain}
+.ing-tren-istasyon strong,.ing-tren-istasyon small{display:block;text-align:center;line-height:1.06;font-weight:950}
+.ing-tren-istasyon strong{font-size:clamp(20px,6cqh,48px);color:#155874}
+.ing-tren-istasyon small{font-size:min(3.9cqh,4cqw)}
+.ing-tren-istasyon i{display:grid;width:clamp(24px,6.4cqh,48px);margin:auto}
+.ing-tren-istasyon svg{width:100%;height:auto}
+.ing-tren-golge{filter:brightness(.12)}
+.ing-tren-yukleme .ing-tren-istasyon{touch-action:none;cursor:grab}
+.ing-tren-yukleme .ing-tren-istasyon::after{content:"";height:9cqh;aspect-ratio:1;background:var(--tren-ok) center/contain no-repeat;rotate:-90deg}
+/* yükün gideceği vagon kendi kenarından parlar */
+.ing-tren-dugme.hedef .ing-tren-vagon{filter:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(0 0 3px #ff5fa2) drop-shadow(0 0 6px #ff5fa2)}
+.ing-tren-hedef .ing-tren-vagon{animation:ing-hat 1.7s ease-in-out infinite}
+.ing-tren-eksik .ing-tren-bos{color:#8e5324}
+.ing-tren-eksik .ing-tren-iz{color:#758b91;font-weight:950;font-size:min(5.8cqw,9.8cqh);line-height:1}
+.ing-tren-kisa button.ing-tren-dugme{cursor:pointer}
+.ing-tren-kisa .ing-tren-dugme:active .ing-tren-tabela{background:#ffe490}
+.ing-tren-yuk{position:absolute;left:20%;width:60%;height:auto;aspect-ratio:1;bottom:94%;object-fit:contain;object-position:center bottom;translate:0 var(--abc-pay,0%)}
+.ing-tren-tasiniyor{position:absolute;pointer-events:none;object-fit:contain;object-position:center bottom;z-index:4}
+.ing-tren-alan .ing-vapur-tasinan img{translate:none;object-position:center}
+.ing-tren-aranan::before{content:"";position:absolute;bottom:100%;left:24%;width:52%;aspect-ratio:1;background:url('../../../assets/ortak/dugme/ipucu.webp') center/contain no-repeat}
+@media(prefers-reduced-motion:no-preference){
+ .ing-tren-aranan::before{animation:ing-tren-soru .84s ease-in-out infinite alternate}
+ @keyframes ing-tren-soru{to{translate:0 -8%}}
+}
+.ing-tren-serbest{min-height:64px;font-weight:900;font-size:clamp(16px,3.6cqh,28px)}
+.ing-tren-yukler{align-self:flex-end}
+.ing-tren-yukler .ing-tren-paket{width:min(19.5cqw,23.2cqh);aspect-ratio:1/1.25;font-size:min(3.12cqw,3.85cqh)}
+.ing-tren-yukler .ing-tren-paket img{width:68%;left:16%;translate:0 calc(var(--abc-pay,0%) - 83%)}
+.ing-tren-yukler .ing-tren-paket:where([data-soz=jellyfish],[data-soz=elephant],[data-soz=umbrella]) small{font-size:.88em}
+.ing-tren-peron:has(.ing-tren-paket) .ing-tren-istasyon{padding:3.2cqh 2cqw 2cqh;gap:.9cqw}
+.ing-tren-peron:has(.ing-tren-paket) .ing-tren-istasyon img{width:min(10cqw,15cqh)}
+.ing-tren-peron:has(.ing-tren-paket) .ing-tren-istasyon small{font-size:min(3.6cqh,3.35cqw)}
+.ing-tren-secimler{align-self:center;justify-self:center;width:66%;gap:0;padding:0}
+.ing-tren-secimler::before{left:-1%;width:102%}
+.ing-tren-secimler .ing-tren-secim{width:min(21cqw,36cqh);aspect-ratio:5/3}
+.ing-tren-secim .ing-tren-secim-resim{height:54%;width:65%;inset:10% auto auto 18%;translate:none;object-position:center}
+.ing-tren-kisa .ing-tren-yuk-harfi{font-size:min(4.4cqw,7.4cqh)}
+.ing-tren-kisa .ing-tren-yuk-harfi[data-genis]{font-size:min(3.6cqw,6cqh)}
+.ing-tren-kisa .ing-tren-dugme{flex-shrink:0}
+/* Yüklü vagonların gezisi (14 Aralık 2026): geçen tren duran trenle aynı rayda, yükler sarsılır */
+.ing-tren-gecen{grid-area:1/1;position:relative;z-index:3;justify-self:start;padding:0;margin-bottom:calc(1cqh + 1.95*var(--u));pointer-events:none;will-change:transform}
+.ing-tren-geziyor .ing-tren-hat .ing-tren,.ing-tren-geziyor .ing-tren-peron,.ing-tren-geziyor .ing-tren-yonler{visibility:hidden}
+.ing-tren-geziyor .ing-tren-kaydir{grid-area:1/1}
+.ing-tren-gecen .ing-tren-yuk,.ing-tren-sallan .ing-tren-yuk{transform-origin:50% 100%;animation:ing-tren-sars .5s ease-in-out infinite alternate}
+.ing-tren-gecen .ing-tren-vagon:nth-child(even) .ing-tren-yuk{animation-delay:-.25s}
+@keyframes ing-tren-sars{from{rotate:-3deg}to{rotate:3deg;scale:1 1.03}}
+@media (prefers-reduced-motion:reduce){.ing-tren-gecen .ing-tren-yuk,.ing-tren-sallan .ing-tren-yuk{animation:none}}

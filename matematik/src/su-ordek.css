@@ -1,0 +1,50 @@
+/* Oyuncaklar suyun üst kenarına bağlı. Ölçü çizgilerini ve dokunma
+   hedeflerini açık bırak. Kartlar değişse de su yüksekliği hep tek kaynak. */
+.su-istasyon .su-ic:has(.su-yuzucu),.su-sivi:has(.su-yuzucu) {overflow:visible}
+.su-sivi:has(.su-yuzucu)::before {box-sizing:border-box;max-height:100%}
+.su-sivi:has(.su-yuzucu)[style="height: 0%;"]::before {display:none}
+.su-yuzucu {
+  position:absolute;bottom:100%;right:3%;width:min(46%,10cqh);translate:0 16%;
+  display:block;z-index:2;pointer-events:none;transform-origin:center 86%;user-select:none
+}
+.su-hazne .su-yuzucu img {display:block;position:static;width:100%;height:auto;object-fit:contain}
+.su-sola-bak img {transform:scaleX(-1)}
+.su-sivi[style="height: 0%;"] .su-yuzucu {translate:0 0}
+.su-sivi:not([style="height: 0%;"]) .su-yuzucu::after {
+  content:'';position:absolute;left:3%;bottom:2%;width:92%;height:18%;background:#77dbff;
+  border-bottom:max(1px,.22cqw) solid #f5ffff;border-radius:50%
+}
+.su-olculdu .su-yuzucu,.su-kaplar-hazir .su-yuzucu {right:7%;width:min(50%,14cqh)}
+.su-pay .su-yuzucu {right:9%;width:min(48%,15cqh)}
+.su-genis .su-yuzucu {right:26%;width:min(31%,10cqh)}
+.su-genis-hazir .su-yuzucu {width:min(46%,12cqh)}
+.su-genis-hazir .su-genis .su-yuzucu {right:14%;width:min(34%,14cqh)}
+.su-akiyor .su-iz::after,.su-pay-akis:not([hidden])::after {
+  content:'';position:absolute;left:50%;bottom:-.3cqh;width:10cqh;aspect-ratio:1.52;
+  translate:-50% 0;background:transparent center bottom/contain no-repeat;pointer-events:none
+}
+.su-bulusma {
+  position:absolute;left:50%;translate:-50% 0;top:65%;width:19%;
+  height:0;border-top:.48cqh dashed #19705c;pointer-events:none
+}
+.su-bulusma::before {
+  content:'';position:absolute;left:50%;top:0;translate:-50% -65%;width:11cqh;aspect-ratio:1;
+  background:url('../../assets/doktor/vaka/kalp-1.webp') center/contain no-repeat
+}
+.su-oneri .su-oyuncak b {background:#9df1b9;outline:max(1px,.28cqw) solid #245542}
+@media(prefers-reduced-motion:no-preference) {
+  .su-akiyor .su-iz::after,.su-pay-akis:not([hidden])::after {animation:su-sicrama .44s steps(1) infinite}
+  .su-akiyor .su-yuzucu,.su-yukseliyor .su-yuzucu {animation:su-sallan .55s ease-in-out infinite}
+  .su-azaliyor .su-yuzucu {animation:su-sallan .8s ease-in-out reverse}
+  .su-bulusma::before,.su-sevindi,.su-pay .su-sonuc .su-yuzucu,.su-kaplar-hazir .su-yuzucu {animation:su-sevinc .72s ease-out}
+  .su-oneri .su-oyuncak {animation:su-sevinc .9s ease-out 2}
+  .su-duraklatildi *,.su-duraklatildi *::before,.su-duraklatildi *::after {animation-play-state:paused!important}
+  @keyframes su-sallan {0%,100%{rotate:0deg}30%{rotate:7deg}70%{rotate:-7deg}}
+  @keyframes su-sevinc {0%,55%,100%{transform:translateY(0)}28%{transform:translateY(-19%)}77%{transform:translateY(-8%)}}
+  @keyframes su-sicrama {
+    0%{background-image:url('../../assets/doktor/vaka/su-sicrama-0.webp')}
+    25%{background-image:url('../../assets/doktor/vaka/su-sicrama-1.webp')}
+    50%{background-image:url('../../assets/doktor/vaka/su-sicrama-2.webp')}
+    75%{background-image:url('../../assets/doktor/vaka/su-sicrama-3.webp')}
+  }
+}

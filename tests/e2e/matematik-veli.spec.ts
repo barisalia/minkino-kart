@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-// Matematik "Büyükler için" veli sayfası (matematik/src/veli.ts): ebeveyn kapısı → çocuğun ilerlemesi.
+// Matematik "Anne Baba" veli sayfası (matematik/src/veli.ts): tek dokunuşla çocuğun ilerlemesi.
 // Tezgâhtaki satır gelene dek sayfa ?test=1&veli=1 ile açılır; modül sayfaya testten yüklenir (main.ts bağlayınca
 // aynı modül önbellekten gelir, ikinci kez açılmaz).
 test.use({ reducedMotion: 'reduce' });
@@ -9,10 +9,10 @@ test.beforeEach(async ({ page }) => {
 });
 
 const DERS = 'minkino-matematik-ceren-sayilar-v1';
-const tur = (adim: number, ek: Record<string, unknown> = {}) => ({ adim, yer: 0, secimler: [], hatira: false, surum: 2, ...ek });
+const tur = (adim: number, ek: Record<string, unknown> = {}) => ({ adim, yer: 0, secimler: [], hatira: false, surum: 4, ...ek });
 const hepsi = (n: number) => Array.from({ length: n }, (_, i) => i + 1);
 
-async function ac(page: Page, yas: Record<string, unknown>, kayit: Record<string, unknown> = {}, kapiyiGec = true) {
+async function ac(page: Page, yas: Record<string, unknown>, kayit: Record<string, unknown> = {}) {
   await page.addInitScript(([y, k]) => {
     if (sessionStorage.getItem('kuruldu')) return;
     sessionStorage.setItem('kuruldu', '1');
@@ -22,22 +22,8 @@ async function ac(page: Page, yas: Record<string, unknown>, kayit: Record<string
   await page.goto('/matematik/?test=1&veli=1');
   await page.waitForLoadState('load');
   await page.addScriptTag({ type: 'module', content: "import '/matematik/src/veli.ts';" });
-  const soru = page.locator('.kapi-soru[data-toplam]');
-  await expect(soru).toBeVisible();
-  if (!kapiyiGec) return;
-  for (const r of (await soru.getAttribute('data-toplam'))!) await page.locator(`.kapi-perde .tus[aria-label="${r}"]`).click();
-  await page.locator('.kapi-perde .tus.tamam').click();
   await expect(page.locator('.mv-veli')).toBeVisible();
 }
-
-test('kapı kapatılınca sayfa açılmaz, tezgâh olduğu gibi kalır', async ({ page }) => {
-  await ac(page, { yas: 5 }, {}, false);
-  await page.locator('.kapi-perde .kapat-dugme').click();
-  await expect(page.locator('.kapi-perde')).toHaveCount(0);
-  await expect(page.locator('.mv-veli')).toHaveCount(0);
-  await expect(page.getByLabel('Sayı masası', { exact: true })).toBeVisible();
-  expect(await page.locator('#sahne').evaluate((e) => (e as HTMLElement).inert)).toBe(false);
-});
 
 test('boş kayıt: hiçbir şey başlamadı, sırada 1, ilk öneri merdivende saymak; zorlandığı sayılar yok', async ({ page }) => {
   await ac(page, { yas: 5 });
@@ -67,8 +53,8 @@ test('yarım kayıt (4 yaş): öğrendiği sayılar, oyuncak turları ve düzeye
   await expect(v.locator('.mv-sayilar li[data-durum="ogrendi"]')).toHaveText(['1', '2', '3']);
   await expect(v.locator('.mv-sayilar li[data-durum="sirada"]')).toHaveText('4');
   await expect(v.locator('.mv-kutu[data-ad="sayi"] strong')).toHaveText('3/10');
-  await expect(v.locator('.mv-kutu[data-ad="tur"] strong')).toHaveText('3/32');
-  await expect(v.locator('.mv-oyuncak[data-id="sekil"]')).toContainText('3 / 10 tur');
+  await expect(v.locator('.mv-kutu[data-ad="tur"] strong')).toHaveText('3/25');
+  await expect(v.locator('.mv-oyuncak[data-id="sekil"]')).toContainText('3 / 9 tur');
   await expect(v.locator('.mv-beceri[data-id="sayma"] .mv-cip')).toHaveText('Öğreniyor');
   // Merdivende sayma en üstteki kartta, Evde birlikte yinelemez.
   await expect(v.locator('.mv-bugun')).toContainText("Ceren'le 3'e kadar saydı");

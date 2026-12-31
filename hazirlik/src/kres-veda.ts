@@ -2,12 +2,12 @@ import {kupaKazandi} from './gosteri-kaydi';
 import type {Sabah} from './model';
 import type {Bolge,KosedekiIsler,Tasima} from './kres-servis';
 import {bitkiYasi,karisim,type Kose} from './kres-kaydi';
-import {otomobil,baski,saksi,kayik,kagitRenkleri,legen} from './kres-oyuncaklari';
-import {konusmaTasi} from './kres-cember';
+import {otomobil,baski,saksi,legen} from './kres-oyuncaklari';
+import {kayikCizimi} from './kayik-goleti';
+import {okul} from './okul-cizim';
 import {sabun} from './kres-lavabo';
 import {oykuKapak} from './kres-oyku';
 import {panoGalerisi} from './pano-resmi';
-import {cerceve,yemek} from './meyve-cizimi';
 import {buketiGoster} from './cicekci';
 import {pozlar,pozOynat,sahneIkon} from './gosteri-sahnesi';
 import {simge} from './cizim';
@@ -28,7 +28,7 @@ const anilarinAdi:Record<Kose,string>={
   bahce:'Sınıf bahçesini',paylas:'Arkadaşlarına hazırladığın tabakları',muzik:'Çaldığın ritmi',kolye:'Dizdiğin kolyeyi',
   pano:'Panoya astığın resmi',harf:'Kendi yazdığın etiketi',beslenme:'Beslenme çantanı',lavabo:'Patilerini nasıl yıkadığını',
   oyku:'Tekerleğin öyküsünü',cember:'Sabah çemberini',beste:'Yaptığın besteyi','serbest-resim':'Çizdiğin resmi',
-  cicekci:'Hazırladığın buketi','meyve-mutfagi':'Hazırladığın meyveleri',gosteri:'Zıpzıp ile sahneye çıkışını',
+  cicekci:'Hazırladığın buketi','meyve-hayvan':'Meyveden yaptığın hayvanı',gosteri:'Zıpzıp ile sahneye çıkışını',
 };
 export function vedaSozu(s:Sabah){
   const {evKarsilama,gosteri}=s.kres,r=gosteri.sonuc;
@@ -57,9 +57,9 @@ export function vedaAc({s,bolge,tasinabilir,res,is,yenile,ileri,yeniGun}:Veda){
       case 'blok':return otomobil(undefined,false,k.arabaRengi);
       case 'boyahane':return baski(baskiRengi,true,k.boyaliResimler[baskiRengi]);
       case 'su-masasi':return legen;
-      case 'kagit':return kayik(3,kagitRenkleri[k.gemiRengi]);
+      case 'kagit':return res('kres/'+kayikCizimi(k.gemiRengi));
       case 'bahce':return saksi(bitkiYasi(k),k.tohum);
-      case 'meyve-mutfagi':{const h=k.meyveMutfagi.hatira;return h?cerceve(yemek(h.tarif,h.dizilen,h.kesitler),'15 85 370 173'):res('etkinlik/meyve-2')}
+      case 'meyve-hayvan':{const h=k.meyveHayvan.hatira;return h?'<img class="mh-hatira" alt="" src="'+h+'">':res('etkinlik/meyve-1')}
       case 'paylas':return '<span class="ev-sofra-hatirasi">'+k.tabaklar.map(t=>{
         const yerler=t.length===1?[[50,43]]:t.length===2?[[37,46],[63,42]]:[[50,27],[32,49],[66,47],[41,65],[61,67]];
         return '<i>'+res('etkinlik/sergi-tabak')+t.map((n,j)=>'<b style="left:'+yerler[j][0]+'%;top:'+yerler[j][1]+'%">'+res('etkinlik/meyve-'+n)+'</b>').join('')+'</i>';
@@ -77,8 +77,8 @@ export function vedaAc({s,bolge,tasinabilir,res,is,yenile,ileri,yeniGun}:Veda){
       case 'beslenme':return s.kalanPaketlendi&&s.meyve
         ?'<span class="ev-beslenme-hatirasi"><i>'+kalanSandvic(s.ic)+'</i><i>'+isirilanMeyve(s.meyve)+'</i></span>':res('bento-kapali');
       case 'lavabo':return sabun;
-      case 'oyku':return oykuKapak(res('kres/oyku-0'));
-      case 'cember':return konusmaTasi;
+      case 'oyku':return oykuKapak(res('kres/oyku-0-kapak'));
+      case 'cember':return okul('konusma-tasi');
     }
   }
   const ev=k.evKarsilama,kazandi=kupaKazandi(sonuc),oncekiKupa=!!k.bugununKupasi&&!!sonuc&&!kupaKazandi(sonuc);
@@ -90,7 +90,7 @@ export function vedaAc({s,bolge,tasinabilir,res,is,yenile,ileri,yeniGun}:Veda){
   const temizle=()=>{dansiDurdur?.();aileSus();aileDinleyicisi.abort();aniyiKapat?.();albumuKapat?.()};
   function vitrin(){
     bolge('ev-kupa-rafi','Kino ile Zıpzıp’ın kazandığı kupa',
-      '<span class="ev-kupa-rafi"><span>'+sahneIkon.kupa+'</span><i></i></span>',[90.5,40.3,11,8.8],()=>is.soyle(oncekiKupa?'kino_eve_kupa_'+k.bugununKupasi!.dal:'kino_eve_kupa'),'',[89,39.7,15,5.4]);
+      '<span class="ev-kupa-rafi"><span>'+sahneIkon.kupa+'</span></span>',[90.5,40.3,11,8.8],()=>is.soyle(oncekiKupa?'kino_eve_kupa_'+k.bugununKupasi!.dal:'kino_eve_kupa'),'',[89,39.7,15,5.4]);
   }
   const album=(el:HTMLElement,h:SahneAnisi|undefined|null,soz:string)=>{
     const alan=el.closest<HTMLElement>('.kres-sahne');
@@ -98,7 +98,7 @@ export function vedaAc({s,bolge,tasinabilir,res,is,yenile,ileri,yeniGun}:Veda){
   };
   if(ev==='sarilma'){
     if(k.evKupasi||kazandi||oncekiKupa){
-      bolge('ev-son-kupa','Rafa konan gösteri kupasını dinle','<span class="ev-kupa-rafi"><span>'+sahneIkon.kupa+'</span><i></i></span>',[93,40.7,9,6.6],()=>is.soyle(oncekiKupa?'kino_eve_kupa_'+k.bugununKupasi!.dal:kazandi?'kino_eve_kupa_'+sonuc!.dal:'kino_eve_kupa'),'ev-son-ani',[84,30.5,17,6.5]);
+      bolge('ev-son-kupa','Rafa konan gösteri kupasını dinle','<span class="ev-kupa-rafi"><span>'+sahneIkon.kupa+'</span></span>',[93,40.7,9,6.6],()=>is.soyle(oncekiKupa?'kino_eve_kupa_'+k.bugununKupasi!.dal:kazandi?'kino_eve_kupa_'+sonuc!.dal:'kino_eve_kupa'),'ev-son-ani',[84,30.5,17,6.5]);
     }
     if(son){
       const ani=son==='gosteri'?gununAnisi:null;
@@ -189,11 +189,11 @@ export function vedaAc({s,bolge,tasinabilir,res,is,yenile,ileri,yeniGun}:Veda){
       k.evKarsilama=adaylar.length?'ani':'sarilma';if(oncekiKupa)k.evKupasi=true;
       yenile();is.soyle(adaylar.length?tepki:'anne_eve_sarilma');
     };
-    bolge('ev-kanca','Çantanın askısı','',[4,37,9,16],as,'ev-kanca',[5,39,12,11]);
+    bolge('ev-kanca','Çantanın askısı','',[5,37,9,16],as,'ev-kanca',[6,39,12,11]);
     tasinabilir('ev-aski','Çantayı askıya as',res('canta'),[23,74,14,20],[18,76,23,14],['ev-kanca'],as);
     return temizle;
   }
-  bolge('ev-asili-canta','Askıdaki okul çantası',res('canta'),[4.8,42,10,17],undefined,'',[5.5,43,13,12]);
+  bolge('ev-asili-canta','Askıdaki okul çantası',res('canta'),[5.3,42,10,17],undefined,'',[6.8,43,13,12]);
   if(ev==='goster'&&sonuc){
     if(evDans){
       const serit=bolge('ev-kendi-dansin','Hazırladığın dansı annene göster',dansSeridi(dizi,renk,res),

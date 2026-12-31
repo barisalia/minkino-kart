@@ -1,0 +1,132 @@
+{
+  "id": "cadir",
+  "baslik": "Kino Camps Indoors",
+  "kapak": {
+    "renk": "#C4DEEE",
+    "tarif": "Dad, Kino, Mino and Lokum make a tent in the living room.",
+    "satirlar": [
+      { "kim": "anlatici", "metin": "Kino Camps Indoors." }
+    ]
+  },
+  "sayfalar": [
+    {
+      "no": 1,
+      "ad": "All packed, and now it’s raining",
+      "tarif": "Kino looks out at the rain with his backpack ready.",
+      "renk": "#C4DEEE",
+      "satirlar": [
+        { "kim": "anlatici", "metin": "Kino had packed his little backpack bright and early. He’d even put in his flashlight and some apple slices. He and Mino were going to play camping at the park. But just as he headed for the door, big raindrops began to patter against the window." },
+        { "kim": "kino", "metin": "Dad, it’s raining! Where can we put up our tent now?" },
+        { "kim": "anlatici", "metin": "Dad got a huge light blue sheet and a little basket of clothespins out of the closet." },
+        { "kim": "baba", "metin": "If the park’s all wet, we’ll camp in the living room." }
+      ]
+    },
+    {
+      "no": 2,
+      "ad": "Four chairs and one yellow cushion",
+      "tarif": "Lokum drags a round yellow cushion between the chairs.",
+      "renk": "#C4DEEE",
+      "satirlar": [
+        { "kim": "anlatici", "metin": "Dad and Kino carried four dining chairs to the middle of the rug. They lined them up in pairs with their backs facing each other. Lokum hugged the round yellow cushion from the couch and dragged it across the rug." },
+        { "kim": "lokum", "metin": "Lokum’s camping, too! Here comes the cushion!" },
+        { "kim": "anlatici", "metin": "Kino set the cushion right in the middle of the chairs. Then he gathered up the blue sheet." },
+        { "kim": "kino", "metin": "I’ll put the sheet on, Dad. I can toss it over all by myself!" }
+      ]
+    },
+    {
+      "no": 3,
+      "ad": "A big blue cloud",
+      "tarif": "The sheet lands on Kino’s head.",
+      "renk": "#C4DEEE",
+      "satirlar": [
+        { "kim": "baba", "metin": "You hold one end, Kino. I’ll take the other." },
+        { "kim": "anlatici", "metin": "But Kino’s arms were already in the air. The blue sheet puffed up like a balloon. Up it went… Then, instead of landing on the chairs, it came straight down on Kino’s head!" },
+        { "kim": "lokum", "metin": "Kino’s gone! Kino’s a tent!" },
+        { "kim": "anlatici", "metin": "Kino poked his nose out. When he saw the blue cloth on his head, he started laughing, too." },
+        { "kim": "kino", "metin": "I think the sheet thought I was the tent!" }
+      ]
+    },
+    {
+      "no": 4,
+      "ad": "Pull one corner…",
+      "tarif": "Kino holds the sheet against the back of a chair.",
+      "renk": "#C4DEEE",
+      "satirlar": [
+        { "kim": "anlatici", "metin": "This time Dad took two corners and Kino took two. Together they spread the sheet over the four chairs. Kino tugged the right corner down to smooth the roof. Swish! The opposite corner slid to the floor. He ran to pick it up. Now the back corner slipped off!" },
+        { "kim": "kino", "metin": "Dad, this sheet won’t stay put! I hold one end and the other gets away." },
+        { "kim": "anlatici", "metin": "Kino pressed both hands against the back of a chair. If he let go, the sheet would slip again." },
+        { "kim": "kino", "metin": "How can I hold all four corners at once?" }
+      ]
+    },
+    {
+      "no": 5,
+      "ad": "Little wooden crocodiles",
+      "tarif": "Dad shows Kino how to open a clothespin.",
+      "renk": "#C4DEEE",
+      "satirlar": [
+        { "kim": "anlatici", "metin": "Dad took a wooden clothespin from the basket. He squeezed the ends between his thumb and finger. The tip opened like a tiny crocodile’s mouth." },
+        { "kim": "baba", "metin": "These can hold the corners for you. Squeeze to open the mouth. Then clip the sheet and the chair together." },
+        { "kim": "anlatici", "metin": "Kino squeezed the clothespin. He slipped its open mouth over the corner of the sheet and let go. Click! It held the sheet snug against the chair. Second corner… Third corner… Fourth corner! Kino gave the sheet a little tug. Nothing moved." },
+        { "kim": "kino", "metin": "Look, Dad! All four are holding on. It can’t get away!" }
+      ]
+    },
+    {
+      "no": 6,
+      "ad": "A job for the fifth clothespin",
+      "tarif": "Lokum hands Kino a red clothespin.",
+      "renk": "#C4DEEE",
+      "satirlar": [
+        { "kim": "anlatici", "metin": "Just then the doorbell rang. Mino, who lived across the hall, had brought a favorite picture book. All three crawled into the tent and sat on Lokum’s yellow cushion. But the sheet hung down in front. It was too dark to see the pictures." },
+        { "kim": "mino", "metin": "If I hold this up, I can’t turn the pages." },
+        { "kim": "lokum", "metin": "Kino, look! One red clicky left!" },
+        { "kim": "anlatici", "metin": "Lokum held out the last red clothespin. Kino folded the front flap to one side and clipped it to a chair. Click! Now the tent had a real door." }
+      ]
+    },
+    {
+      "no": 7,
+      "ad": "Camping in the tent",
+      "tarif": "The three campers share apple slices under the blue roof.",
+      "renk": "#C4DEEE",
+      "satirlar": [
+        { "kim": "anlatici", "metin": "Soft light filled the tent. Kino unzipped the backpack he’d packed for the park that morning. First he shone his flashlight on the blue ceiling. Then he shared his apple slices with Mino and Lokum." },
+        { "kim": "mino", "metin": "Kino, this tent is so sturdy! It won’t fall on us, will it?" },
+        { "kim": "kino", "metin": "Nope! Four clothespins hold the corners and the red one holds the door." },
+        { "kim": "anlatici", "metin": "As they munched apples under the blue sheet, even the sound of the rain outside seemed part of the game." }
+      ]
+    },
+    {
+      "no": 8,
+      "ad": "Five clothespins in the basket",
+      "tarif": "Kino and Dad fold up the sheet.",
+      "renk": "#C4DEEE",
+      "satirlar": [
+        { "kim": "anlatici", "metin": "When they reached the last page, a bright ray of sunshine came through the window. The rain had stopped. Mom called from the hall." },
+        { "kim": "anne", "metin": "The sun’s out! Who’ll help pack up the tent before we go outside?" },
+        { "kim": "kino", "metin": "Me! I can take the clothespins off the same way I put them on." },
+        { "kim": "anlatici", "metin": "First Kino squeezed the red clothespin and let the flap fall. Then he took the four wooden ones off, one by one, and put them in the basket. He and Dad each took two corners and folded the sheet neatly." }
+      ]
+    },
+    {
+      "no": 9,
+      "ad": "The red clothespin in my pocket",
+      "tarif": "Kino slips the red clothespin into his pocket.",
+      "renk": "#C4DEEE",
+      "satirlar": [
+        { "kim": "anlatici", "metin": "As they put on their shoes, Kino took the red clothespin out of the basket and slipped it into his shorts pocket. Dad smiled." },
+        { "kim": "baba", "metin": "There aren’t any sheets in the yard, Kino. What’s the clothespin for?" },
+        { "kim": "kino", "metin": "Just in case, Dad. If something tries to get away out there, my red clothespin can catch it!" },
+        { "kim": "lokum", "metin": "Clicky will catch it!" },
+        { "kim": "anlatici", "metin": "They stepped out into the sunny yard. Kino touched the red clothespin in his pocket. Today he’d learned just how to hold on to those slippery corners." }
+      ]
+    }
+  ],
+  "ebeveyn": {
+    "baslik": "Let’s remember together",
+    "sorular": [
+      "What happened when Kino first tried to spread the sheet by himself?",
+      "What kept the corners of the sheet from slipping?",
+      "Where did the red clothespin come in handy?"
+    ],
+    "not": "Try making a cozy reading nook together with two chairs and a sheet."
+  }
+}

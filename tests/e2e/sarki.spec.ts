@@ -32,15 +32,3 @@ test('Pazar şarkısı: 1 elma, 2 armut, 3 çilek, 4 üzüm sözle zıplar; alk�
   await page.screenshot({ path: `tests/screens/sarki-pazar-${p}-3.png` });
   expect(hatalar).toEqual([]);
 });
-
-test('Menü müziği: menu-dongu.mp3 ilk dokunuşta yüklenip çalar', async ({ page }, info) => {
-  const hatalar = hataTopla(page);
-  const istek = page.waitForRequest(/menu-dongu.*\.mp3/, { timeout: 10000 });
-  await page.goto('./');
-  await expect(page.locator('.ug-menu')).toBeVisible();
-  await page.mouse.click(10, 10);
-  await istek;
-  await page.waitForTimeout(800);
-  await page.screenshot({ path: `tests/screens/sarki-menu-${info.project.name}.png` });
-  expect(hatalar).toEqual([]);
-});

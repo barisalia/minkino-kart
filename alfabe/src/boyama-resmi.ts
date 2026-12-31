@@ -3,8 +3,9 @@
 // bölgesine dokunur; bölge dokunulan yerden dalga gibi dolar (kova, kova.ts). Büyük bölgelerin çoğu boyanınca Ceren över,
 // "Devam et" görünür; çocuk isterse boyamayı sürdürür. Çizim gelmediyse harfin kendi boyaması oynar (main.ts).
 import { TEST_MODU } from '../../src/ui/dom';
-import { IKON } from '../../src/ui/ikonlar';
-import { bosBekleyici } from './bos-bekle';
+import { IKON } from './ikon';
+import { bosBekleyici, hopla } from './bos-bekle';
+import { nokta } from './ipucu-eli';
 import { An, azHareket, isikSac, kabaGore } from './canlanma';
 import { cerenYuzu } from './konusma-dersi';
 import { BOYAMA_RESIMLERI } from './ikinci-tur-kurali';
@@ -30,8 +31,6 @@ const CANLANMA: Record<string, { kare: Kare; sure: number; tekrar?: number; koke
   // Arı vızıldayarak havalanır, küçük bir yay çizip yerine konar.
   ari: { sure: 1500, koken: '50% 50%', kare: [{ transform: 'none' }, { transform: 'translate(2%,-6%) rotate(-6deg)', offset: .2 }, { transform: 'translate(-1%,-9%) rotate(5deg)', offset: .35 },
     { transform: 'translate(3%,-12%) rotate(-5deg)', offset: .5 }, { transform: 'translate(-2%,-8%) rotate(6deg)', offset: .65 }, { transform: 'translate(1%,-4%) rotate(-3deg)', offset: .82 }, { transform: 'none' }] },
-  // Nilüfer suda hafifçe salınır.
-  nilufer: { sure: 1600, kare: [{ transform: 'none' }, { transform: 'rotate(-4deg) translateY(-2%)', offset: .25 }, { transform: 'rotate(4deg) translateY(-1%)', offset: .6 }, { transform: 'none' }] },
   // Erik iki kez hoplar.
   erik: { sure: 700, tekrar: 2, kare: zipla(10) },
   // Tavşan büyük bir zıplayış yapar.
@@ -110,7 +109,7 @@ export function boyamaResmiKur(alan: HTMLElement, ders: { id: string; upper: str
     '<div class="br-alt"><div class="br-renkler" role="radiogroup" aria-label="Renkler">' +
     RENKLER.map(([isim, hex], i) => '<button type="button" class="br-renk" role="radio" aria-checked="' + (i ? 'false' : 'true') +
       '" aria-label="' + isim + '" style="--renk:' + hex + '" data-renk="' + i + '"></button>').join('') + '</div>' +
-    '<button type="button" class="at-basla br-ileri" hidden>Devam et ' + IKON.oyna + '</button></div></div>';
+    '<button type="button" class="at-basla br-ileri" hidden><span>Devam et</span>' + IKON.oyna + '</button></div></div>';
   alan.replaceChildren(kok);
   const tuval = kok.querySelector<HTMLCanvasElement>('.br-tuval')!, kagit = kok.querySelector<HTMLElement>('.br-kagit')!;
   const ileri = kok.querySelector<HTMLButtonElement>('.br-ileri')!;
@@ -124,7 +123,17 @@ export function boyamaResmiKur(alan: HTMLElement, ders: { id: string; upper: str
     };
   });
   ileri.onclick = () => { if (!kapali) bitti(); };
-  const bos = bosBekleyici(() => { if (!kapali && !tamam) oku('boyama-resim-giris', () => bos.kur()); });
+  const bos = bosBekleyici(() => { if (!kapali && !tamam) oku('boyama-resim-giris', () => bos.kur()); }, undefined, hedefGoster);
+  // 5 sn sessizlik: boyanmamış bir yer parlar; resim bittiyse ileri düğmesi hoplar (14 Aralık).
+  function hedefGoster() {
+    if (tamam) return hopla(ileri);
+    const no = [...buyuk].find(b => !boyanan.has(b));
+    if (!no || !dizin) return;
+    const orta = dizin.p[(dizin.bas[no] + dizin.bas[no + 1]) >> 1], t = kabaGore(kagit, tuval);
+    isikSac(an, kagit, t.x + (orta % BOY) / BOY * t.w, t.y + Math.floor(orta / BOY) / BOY * t.h, { uzaklik: t.w * .09, boy: Math.max(22, t.w * .06), sure: 1200 });
+    const k = kagit.getBoundingClientRect();
+    return { nereden: nokta(k.left + t.x + (orta % BOY) / BOY * t.w, k.top + t.y + Math.floor(orta / BOY) / BOY * t.h) };
+  }
   kok.querySelector<HTMLButtonElement>('.br-dinle')!.onclick = () => { bos.dur(); oku(ses, () => bos.kur()); };
 
   let asil: Uint8ClampedArray | undefined, cikti: ImageData | undefined, bolgeler: Bolgeler | undefined, dizin: BolgeDizini | undefined;
@@ -153,6 +162,7 @@ export function boyamaResmiKur(alan: HTMLElement, ders: { id: string; upper: str
     const r = tuval.getBoundingClientRect();
     const x = (e.clientX - r.left) / r.width * BOY, y = (e.clientY - r.top) / r.height * BOY;
     const no = bolgeBul(bolgeler, BOY, BOY, x, y, 22);
+    bos.kur();
     if (!no) return;
     doldur(no, x, y, RENKLER[secili][2]);
   });
@@ -188,7 +198,7 @@ export function boyamaResmiKur(alan: HTMLElement, ders: { id: string; upper: str
     tamam = true;
     kok.dataset.tamam = '1';
     turBitti('boya', ders.id);
-    bos.kapat();
+    bos.dur();
     oyunSesi('parilti');
     if (!azHareket() && cikti) {
       // Yalnız çizim hareket eder (21 Kasım, yönetici: tuvalin beyaz zemini de kayıp kâğıdın dışına taşıyordu).
@@ -211,9 +221,9 @@ export function boyamaResmiKur(alan: HTMLElement, ders: { id: string; upper: str
         .then(() => { tuval.style.visibility = ''; an.kaldir(kat); }, () => { tuval.style.visibility = ''; });
     }
     const t = kabaGore(kagit, tuval);
-    isikSac(an, kagit, t.cx, t.cy, { adet: 10, uzaklik: t.w * 0.45, boy: Math.max(18, t.w * 0.06) });
+    isikSac(an, kagit, t.cx, t.cy, { uzaklik: t.w * 0.45, boy: Math.max(18, t.w * 0.06) });
     ileri.hidden = false;
-    oku('boyama-resim-bitti', () => { if (!kapali) ileri.focus({ preventScroll: true }); });
+    oku('boyama-resim-bitti', () => { if (kapali) return; ileri.focus({ preventScroll: true }); bos.kur(); });
   }
 
   oku(ses, () => { if (!kapali) oku('boyama-resim-giris', () => bos.kur()); });

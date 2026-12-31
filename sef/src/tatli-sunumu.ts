@@ -2,9 +2,10 @@ import {sutlacKasesi} from './sutlac-gorseli';
 import {sutlacOrnegi,type SutlacPorsiyonu} from './sutlac-tarifi';
 import {minikKek,type KekPorsiyonu} from './minik-kek';
 import {kurabiyeDizisi,type KurabiyeTepsisi} from './kurabiye-tepsisi';
-import {tartResmi,tartMeyvesiniCiz,type TartDilimi} from './tart-tarifi';
+import {cigTart,kremaliTart,tartMeyvesiniCiz,type TartDilimi} from './tart-tarifi';
 import {h} from '../../src/ui/dom';
 import {dugme,ikon} from './gorsel';
+import {hareket,icinde,jest,merkez,zaman} from './hareket';
 import {tatliResmi} from './tatli-gorsel';
 import {susBul,suslemeler} from './susleme-katalog';
 import type {TatliCesidi as TatliId,TabakRengi,DondurmaTadi,KurabiyeSekli} from './tatli-ekonomi';
@@ -15,7 +16,6 @@ const tabaklar={
   sari:new URL('../../assets/sef/sis/tabak-sari.webp',import.meta.url).href,
   beyaz:new URL('../../assets/sef/sis/tabak.webp',import.meta.url).href
 };
-const adlar={nane:'Nane yeşili',sari:'Sarı',beyaz:'Krem'};
 // Coordinates on the uncropped food artwork, shared by the plate and the customer's bite.
 const temelKonum={
   sutlac:{oran:1.5,x:50,y:44,en:28},
@@ -51,9 +51,9 @@ export function tatliSunumu(id:TatliId,renk:TabakRengi,fazlaPisti=false,sus?:str
       h('span.tatli-yiyecek',{},h('span.tatli-katlari',{},kase)));
   }
   const yemek=tatliResmi(id,tat,sekil);
-  if(id==='meyveli-tart'&&tart)yemek.src=tartResmi(fazlaPisti?'kremali-kavruk':'kremali');
+  if(id==='meyveli-tart'&&tart)yemek.src=kremaliTart(fazlaPisti,cigTart(tart));
   yemek.classList.add('tabaktaki-tatli');
-  const katlar=h('span.tatli-katlari',{},id==='kurabiye'&&kurabiye?kurabiyeDizisi(sekil??'yildiz',kurabiye):id==='minik-kek'&&kek?minikKek(kek):yemek);
+  const katlar=h('span.tatli-katlari',{},id==='kurabiye'&&kurabiye?kurabiyeDizisi(sekil??'yildiz',kurabiye):id==='minik-kek'&&kek?minikKek(kek,fazlaPisti):yemek);
   if(id==='meyveli-tart'&&tart)katlar.append(...tart.map(tartMeyvesiniCiz));
   katlar.style.setProperty('--oran',String(id==='kurabiye'&&kurabiye?2.1:id==='minik-kek'&&kek?0.98:temelKonum[id].oran));
   susuGoster(katlar,id,sus);
@@ -69,98 +69,32 @@ export function susIstegiRozeti(id:string,uydu?:boolean){
   if(uydu)rozet.dataset.uydu='true';
   return rozet;
 }
-function suslemeRafi(id:TatliId,porsiyon:HTMLElement,secili:string|undefined,sec:(sus:string|undefined)=>void,istek?:string){
-  const liste=suslemeler(id);
-  if(!liste.length)return;
-  const raf=h('div.tatli-susleme-rafi',{role:'group','aria-label':'Tatlı süsü seç'});
+/** Dört süs: birine dokununca tatlının üstüne konar ve tatlı hazırdır. Müşterinin istediği süs bonus getirir, başkası da konur. */
+export function tatliSunumTezgahi(id:TatliId,tabak:TabakRengi,susSec:(s:string|undefined)=>void,bitir:()=>void,istek?:string,tat?:DondurmaTadi,sekil?:KurabiyeSekli,tart?:TartDilimi[],kurabiye?:KurabiyeTepsisi,kek?:KekPorsiyonu,fazlaPisti=false){
+  const porsiyon=tatliSunumu(id,tabak,fazlaPisti,undefined,tat,sekil,tart,kurabiye,kek);
   const katlar=porsiyon.querySelector<HTMLElement>('.tatli-katlari')!;
-  let sayfa=Math.max(0,Math.floor(liste.findIndex(s=>s.id===(secili??istek))/4));
-  const sayfaSayisi=Math.ceil(liste.length/4);
-  const once=dugme('Önceki süsler','tatli-sus-yon',ikon('geri'));
-  const sonra=dugme('Sonraki süsler','tatli-sus-yon',ikon('ileri'));
-  const gozler=h('div.tatli-sus-gozleri');
-  raf.append(once,gozler,sonra);
-  let ucus:Animation|undefined;
-  function yerlestir(sus:string,baslangic:DOMRect,dokunma:boolean){
-    ucus?.cancel();
-    secili=dokunma&&secili===sus?undefined:sus;
-    sec(secili);susuGoster(katlar,id,secili);
-    porsiyon.dispatchEvent(new CustomEvent('pastane-sus-yerlesti',{bubbles:true,detail:!!secili&&secili===istek}));
-    for(const b of gozler.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.sus===secili));
-    const cizim=katlar.querySelector<HTMLElement>('.tatli-susu');
-    if(!cizim||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
-    const hedef=cizim.getBoundingClientRect();
-    const kaynak=(cizim as HTMLImageElement).src;
-    const golge=h('img.tatli-sus-ucusta',{src:kaynak,alt:'','aria-hidden':true});
-    const sahne=porsiyon.closest('.tatli-tezgahi');
-    if(!sahne)return;
-    const zemin=sahne.getBoundingClientRect();
-    golge.style.left=(hedef.left-zemin.left)+'px';golge.style.top=(hedef.top-zemin.top)+'px';
-    golge.style.width=hedef.width+'px';golge.style.height=hedef.height+'px';
-    sahne.append(golge);cizim.style.visibility='hidden';
-    const dx=baslangic.x+baslangic.width/2-hedef.x-hedef.width/2;
-    const dy=baslangic.y+baslangic.height/2-hedef.y-hedef.height/2;
-    ucus=golge.animate([{transform:'translate('+dx+'px,'+dy+'px) scale(1.1)'},
-      {transform:'translate('+dx*.4+'px,'+(dy*.4-9)+'px)',offset:.55},
-      {transform:'translate(0,0)'}],{duration:dokunma?300:170,easing:'ease-out'});
-    const temizle=()=>{golge.remove();cizim.style.visibility='';};
-    ucus.onfinish=temizle;ucus.oncancel=temizle;
-  }
-  function ciz(){
-    once.hidden=sonra.hidden=sayfaSayisi===1;
-    once.disabled=sayfa===0;sonra.disabled=sayfa+1>=sayfaSayisi;
-    gozler.replaceChildren();
-    for(const s of liste.slice(sayfa*4,sayfa*4+4)){
-      const b=dugme(s.ad,'tatli-sus-dugmesi',h('img',{src:s.resim,alt:'',draggable:false}));
-      b.dataset.sus=s.id;if(istek===s.id)b.dataset.istenen="true";b.setAttribute('aria-pressed',String(s.id===secili));
-      let bas:{x:number,y:number}|undefined;
-      let elde:HTMLImageElement|undefined;
-      let suruklendi=false;
-      b.onpointerdown=e=>{
-        if(!e.isPrimary||e.button!==0)return;
-        bas={x:e.clientX,y:e.clientY};suruklendi=false;b.setPointerCapture(e.pointerId);
-      };
-      b.onpointermove=e=>{
-        if(!bas||!e.isPrimary)return;
-        if(!elde&&Math.hypot(e.clientX-bas.x,e.clientY-bas.y)<8)return;
-        if(!elde){
-          elde=h('img.tatli-sus-elde',{src:s.resim,alt:'','aria-hidden':true,draggable:false});
-          document.body.append(elde);suruklendi=true;
-        }
-        elde.style.left=e.clientX+'px';elde.style.top=e.clientY+'px';
-      };
-      const temizle=()=>{bas=undefined;elde?.remove();elde=undefined;};
-      b.onpointerup=e=>{
-        if(!e.isPrimary||!bas)return;
-        if(elde){
-          const r=porsiyon.getBoundingClientRect();
-          if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom){
-            yerlestir(s.id,elde.getBoundingClientRect(),false);
-          }
-        }
-        temizle();
-      };
-      b.onlostpointercapture=temizle;b.onpointercancel=temizle;
-      b.onclick=e=>{if(!suruklendi||e.detail===0)yerlestir(s.id,b.getBoundingClientRect(),true);suruklendi=false;};
-      gozler.append(b);
-    }
-  }
-  once.onclick=()=>{if(sayfa>0){sayfa--;ciz();}};
-  sonra.onclick=()=>{if(sayfa+1<sayfaSayisi){sayfa++;ciz();}};
-  ciz();return raf;
-}
-export function tatliSunumTezgahi(id:TatliId,secili:TabakRengi,sec:(r:TabakRengi)=>void,sus:string|undefined,susSec:(s:string|undefined)=>void,istek?:string,tat?:DondurmaTadi,sekil?:KurabiyeSekli,tart?:TartDilimi[],kurabiye?:KurabiyeTepsisi,kek?:KekPorsiyonu,fazlaPisti=false){
-  const porsiyon=tatliSunumu(id,secili,fazlaPisti,sus,tat,sekil,tart,kurabiye,kek);
-  const renkler=h('div.pastane-tabaklari',{role:'group','aria-label':'Servis tabağını seç'});
-  for(const renk of Object.keys(tabaklar) as TabakRengi[]){
-    const b=h('button',{type:'button','aria-label':adlar[renk]+' servis tabağı','aria-pressed':String(renk===secili)},h('img',{src:tabaklar[renk],alt:'',draggable:false}));
-    b.onclick=()=>{
-      porsiyon.dataset.tabak=renk;
-      porsiyon.querySelector<HTMLImageElement>('.pastane-porsiyon-tabagi')!.src=tabaklar[renk];
-      for(const tus of renkler.querySelectorAll('button'))tus.setAttribute('aria-pressed',String(tus===b));
-      sec(renk);
+  const liste=suslemeler(id),sayfa=Math.max(0,Math.floor(liste.findIndex(s=>s.id===istek)/4));
+  const raf=h('div.tatli-sus-gozleri',{role:'group','aria-label':'Tatlı süsleri'});
+  let mesgul=false;
+  const gozler=liste.slice(sayfa*4,sayfa*4+4);
+  gozler.forEach((s,i)=>{
+    const b=dugme(s.ad,'tatli-sus-dugmesi',h('img',{src:s.resim,alt:'',draggable:false}));
+    b.dataset.sus=s.id;if(istek?istek===s.id:i===0){b.dataset.el='';b.dataset.elHedef='.pastane-porsiyonu';}
+    const koy=()=>{
+      if(mesgul)return;
+      mesgul=true;b.style.translate='';
+      const r=porsiyon.getBoundingClientRect(),m=merkez(b);
+      void hareket(b,[{translate:'0 0'},{translate:(r.left+r.width/2-m.x)+'px '+(r.top+r.height*.35-m.y)+'px',scale:'.7'}],340).then(()=>{
+        if(!porsiyon.isConnected)return;
+        b.style.visibility='hidden';susSec(s.id);susuGoster(katlar,id,s.id);
+        porsiyon.dispatchEvent(new CustomEvent('pastane-sus-yerlesti',{bubbles:true,detail:s.id===istek}));
+        window.setTimeout(()=>{if(porsiyon.isConnected)bitir();},zaman(1100));
+      });
     };
-    renkler.append(b);
-  }
-  return {sunum:h('div.pastane-sunum',{},porsiyon,renkler),secimler:suslemeRafi(id,porsiyon,sus,susSec,istek)};
+    jest(b,{tasi:(p,ilk)=>{if(!mesgul)b.style.translate=(p.x-ilk.x)+'px '+(p.y-ilk.y)+'px';},
+      birak:(p,_ilk,tik)=>{b.style.translate='';if(tik||icinde(porsiyon,p,20))koy();},iptal:()=>{b.style.translate='';},klavye:koy});
+    raf.append(b);
+  });
+  if(!gozler.length)window.setTimeout(()=>{if(porsiyon.isConnected)bitir();},zaman(1100));
+  return {sunum:h('div.pastane-sunum',{},porsiyon),secimler:raf};
 }

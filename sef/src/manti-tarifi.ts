@@ -7,6 +7,8 @@ export function mantiIstegi(menu:string):{ic:MantiIci;sos:MantiSosu}{
 }
 export const mantiIsimleri={peynir:'Peynir',havuc:'Havuç',yogurt:'Yoğurt',domates:'Domates sosu'};
 export const mantiKivami=(sure:number)=>sure<2400?'erken':sure<=8000?'tam':'fazla';
+/** Süzülen mantının çizimi: erken alınan çiğ, geç kalan dağılmış görünür. Süre yoksa (fiş örneği) tam pişmiştir. */
+export const mantiCizimi=(sure?:number,ic?:MantiIci)=>sure===undefined?'kapali':({erken:'kapali-cig',tam:'kapali',fazla:ic==='peynir'?'kapali-fazla-peynir':'kapali-fazla'} as const)[mantiKivami(sure)];
 type SosluManti=Pick<Manti,'sos'|'soslar'|'lokmaSoslari'>;
 export function lokmaninSosu(t:SosluManti,i:number){
   return t.soslar.includes(i)?t.lokmaSoslari?.[i]??t.sos:undefined;

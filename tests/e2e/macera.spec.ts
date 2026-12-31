@@ -73,11 +73,12 @@ test("Ada'nın Doğum Günü: dokunarak baştan sona (5 yaş)", async ({ page },
   // pasta
   await expect(page.locator('.mc-kesim.acik')).toBeVisible({ timeout: 15000 });
   await page.waitForTimeout(800);
-  // dilim uçarken gelen dokunuş sayılmaz (çocuk art arda tıklarsa pasta karışmasın): sayı artana kadar tekrar dokun
-  for (let i = 0; i < 5; i++) {
+  // dilim uçarken gelen dokunuş sayılmaz (çocuk art arda tıklarsa pasta karışmasın): kişi sayısı kadar (6) dilim
+  const dilimSayisi = await page.locator('.mc-kesim-yer').count();
+  for (let i = 0; i < dilimSayisi; i++) {
     await expect(async () => {
       // son dilim tabağa inince yakın çekim hemen kapanabilir (yatay telefonda yakalanmıyordu): kapandıysa bölüm geçti
-      if (i === 4 && (await page.locator('.mc-kesim').count()) === 0) return;
+      if (i === dilimSayisi - 1 && (await page.locator('.mc-kesim').count()) === 0) return;
       await dokun(page, 1);
       await expect(page.locator('.mc-kesim-yer.dolu')).toHaveCount(i + 1, { timeout: 1500 });
     }).toPass({ timeout: 15000 });

@@ -1,5 +1,7 @@
 import { efekt } from '../../audio/ses';
 import { refCoz } from '../../engine/katalog';
+import { ingilizce } from '../../dil/tercih';
+import { refAdi } from '../../ui/kart';
 import { dogruIndeks } from '../../engine/soru';
 import { h, TEST_MODU } from '../../ui/dom';
 import { izgaraSigdir, kwGrubu, ucur } from '../../ui/hareket';
@@ -67,7 +69,7 @@ export function secmeliCiz(b: SoruBaglam) {
     el.style.setProperty('--i', String(i + (s.gosterge?.length ?? 0)));
     el.style.setProperty('--yon', i % 2 ? '1' : '-1');
     el.setAttribute('role', 'button');
-    el.setAttribute('aria-label', refCoz(g).yazi ?? refCoz(g).kart ?? '');
+    el.setAttribute('aria-label', ingilizce() ? refAdi(g) : refCoz(g).yazi ?? refCoz(g).kart ?? '');
     el.dataset.sira = String(i);
     if (TEST_MODU && i === dogru) el.dataset.dogru = '1';
     el.addEventListener('click', () => {
@@ -98,6 +100,6 @@ export function secmeliCiz(b: SoruBaglam) {
     izgara.append(el);
   });
   b.ipucuHedef = () => elemanlar[dogru] ?? null;
-  b.temizlik(izgaraSigdir(b.secenek, izgara, s.kartlar.length, { enBuyuk: s.kartlar.length <= 2 ? 300 : 240, oran: diziOrani(s.kartlar), grup: boyGrubu }));
+  b.temizlik(izgaraSigdir(b.secenek, izgara, s.kartlar.length, { enBuyuk: s.kartlar.length <= 2 ? 320 : 275, bosluk: 12, oran: diziOrani(s.kartlar), grup: boyGrubu }));
   b.secenek.append(izgara);
 }

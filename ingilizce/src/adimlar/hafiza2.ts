@@ -6,7 +6,7 @@
 import { h, TEST_MODU } from '../../../src/ui/dom';
 import type { Gorsel, Ifade } from '../icerik2';
 import { gorselCiz } from '../gorsel';
-import { cizim, dugme, hareket, kutla } from '../kit';
+import { cizim, dugme, hareket, ipucuKur, kutla } from '../kit';
 import { karistir } from '../plan';
 import { tik } from '../ses';
 import { oyunDuzeni, ovgu, yasam, type AdimKurucu } from './ortak';
@@ -32,13 +32,21 @@ export const hafiza2Kur: AdimKurucu<'hafiza2'> = (b, a) => {
     return d;
   }));
 
+  /** Bekleyen çocuğa: açık kart yoksa kapalı bir kart, varsa onun eşi */
+  const kart = () => {
+    const hepsi = [...izgara.children] as HTMLElement[];
+    const acikEl = acik?.el, acikId = acik?.f.id;
+    return hepsi.find((k, i) => k !== acikEl && !k.classList.contains('ing-acik') && (!acikId || deste[i].id === acikId));
+  };
+  const goster = () => ipucuKur(() => (kilit ? null : kart()), 5000);
+
   async function cevir(f: Ifade, d: HTMLButtonElement) {
     if (kilit || d.classList.contains('ing-acik')) return;
     tik.sec();
     d.classList.add('ing-acik');
     d.setAttribute('aria-label', f.tr);
     const soz = y.soyle(f.ses);
-    if (!acik) { acik = { f, el: d }; return; }
+    if (!acik) { acik = { f, el: d }; goster(); return; }
     const ilk = acik;
     acik = undefined;
     kilit = true;
@@ -63,6 +71,7 @@ export const hafiza2Kur: AdimKurucu<'hafiza2'> = (b, a) => {
       ilk.el.setAttribute('aria-label', 'Kapalı kart'); d.setAttribute('aria-label', 'Kapalı kart');
     }
     kilit = false;
+    goster();
   }
 
   b.tekrarla(() => { if (!kilit) void y.soyle('tr/c-eslestir-giris'); });
@@ -70,6 +79,7 @@ export const hafiza2Kur: AdimKurucu<'hafiza2'> = (b, a) => {
     if (!a.ifadeler.length) { b.bitti(); return; }
     if (b.ilkKez('eslestir') && !(await y.soyle('tr/c-eslestir-giris'))) return;
     kilit = false;
+    goster();
   })();
   return () => y.kapat();
 };

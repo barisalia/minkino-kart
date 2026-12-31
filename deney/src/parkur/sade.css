@@ -1,0 +1,27 @@
+body:has(.dn-parkur){margin:0;overflow:hidden;touch-action:none;user-select:none}
+.dn-parkur,.dn-oda{position:absolute;inset:0;overflow:hidden;width:100%;height:100%;touch-action:none}
+.dn-oda>img,.dn-oda>button{position:absolute;display:block}
+.dn-oda>img{pointer-events:none}
+.dn-oda .dn-oyuncu{object-fit:contain;object-position:center bottom}
+/* İşaret ettiğinde veya kulaklarını kapattığında önlüğün altı diğer pozlardan 14 piksel daha aşağıda. */
+.dn-parkur[data-deney="p3"] [data-ad="kino-isaret"],
+.dn-parkur[data-deney="p3"] [data-ad="kino-kulak-kapa"]{transform-origin:center bottom;transform:translateY(-3.4%) scale(.925)}
+.dn-parkur[data-deney="p3"] [data-ad="ceren-saskin"]{transform-origin:center bottom;transform:translateY(-1.4%) scale(.965)}
+.dn-oda .dn-kucuk{object-fit:contain}
+.dn-oda [hidden],.dn-parkur [hidden]{display:none}
+.dn-parkur button,.dn-ev,.dn-dinle{background:none;border:0;padding:0;cursor:pointer;touch-action:none;z-index:12}
+.dn-parkur [data-parca]{z-index:13}
+.dn-ev,.dn-parkur .dn-yon{bottom:max(16px,env(safe-area-inset-bottom))}
+.dn-dinle,.dn-ev,.dn-parkur .dn-yon{position:fixed;width:clamp(52px,12vmin,94px);aspect-ratio:1}
+.dn-ev{left:max(16px,env(safe-area-inset-left))}
+.dn-parkur .dn-yon{right:max(16px,env(safe-area-inset-right))}
+.dn-dinle{top:max(12px,env(safe-area-inset-top));right:max(16px,env(safe-area-inset-right))}
+.dn-dinle:disabled{cursor:default}
+.dn-dinle img,.dn-ev img,.dn-yon img{display:block;width:100%;height:100%;object-fit:contain}
+.dn-sap{transform-origin:50% 95%;rotate:15deg}
+@media(prefers-reduced-motion:no-preference){
+.dn-oda .dn-secili{animation:dn-sec .8s ease-in-out infinite alternate}
+.dn-oda .dn-bekle{animation:dn-bekle .65s ease-in-out infinite alternate}
+@keyframes dn-sec{to{translate:0 -5%}}
+@keyframes dn-bekle{to{rotate:27deg}}
+}

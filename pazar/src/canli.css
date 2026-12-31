@@ -463,14 +463,18 @@
   }
 }
 
-/* açılış ve şenlikte zemin görünür: yayalar taş zeminin üstünde yürür */
+/* ---- yeni düz 2D arkaplan (arkaplan-genis / arkaplan) kendi temiz bulut, gökyüzü ve bayrak dizisini içerir:
+   eski kodla çizilen puslu güneş parıltısı, sabah sisi, degrade SVG bulutlar ve ortadan geçen ikinci flama ipi gizlenir */
+.pz-kok .pz-gunes,
+.pz-kok .pz-isik-sabah,
+.pz-kok .pz-bulutlar,
+.pz-kok .pz-flamalar {
+  display: none;
+}
+
+/* ---- açılış ve şenlikte zemin görünür: yayalar taş zeminin üstünde yürür */
 .pz-kok .pz-ufuk.pz-acilis-ufuk {
   bottom: 9%;
   height: 11%;
   z-index: 0;
-}
-
-/* açılışta arka planın kendi flamaları yeter: öndeki ip başlığın üstüne binmesin */
-.pz-kok .pz-acilis .pz-flamalar {
-  display: none;
 }

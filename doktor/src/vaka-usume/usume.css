@@ -1,0 +1,11 @@
+/* Minik Doktor · Y12 "Lokum'un Üşümesi" (sahne.ts) */
+#doktor .us-yok { opacity: .001 !important; pointer-events: none !important; }
+#doktor .us-kar, #doktor .us-alan, #doktor .us-masa { padding: 0; border: 0; background: none; touch-action: none; }
+#doktor .us-kino-ust { position: absolute; inset: 0; pointer-events: none; }
+#doktor .vk-kino-yakin:has(> .us-kino-ust:not(.us-yok)) > img,
+#doktor .us-masa.vk-kalkti > img,
+#doktor .vk-yakin:has(> .us-fincan-dugme.vk-kalkti:not([hidden])) > .us-fincan { visibility: hidden; }
+#doktor .us-buhar, #doktor .us-akis { pointer-events: none; }
+#doktor .us-giysi { position: absolute; inset: 0; display: none; pointer-events: none; }
+#doktor .vk-gorunur + .us-giysi { display: block; }
+#doktor[data-oyun="usume"] .vk-dok { scale: .86; transform-origin: right bottom; }

@@ -1,0 +1,40 @@
+#doktor[data-oyun="gozluk"] {
+  position: fixed; inset: 0; overflow: clip; touch-action: none;
+  user-select: none; -webkit-user-select: none;
+  --en: min(177.68dvh, 100vw);
+  --ust: max(0px, (100dvh - 56.28vw) * .6);
+  background: url('../../../assets/doktor/gozluk/oda.webp') center var(--ust) / var(--en) auto repeat-x,
+    url('../../../assets/doktor/gozluk/duvar.webp') center var(--ust) / var(--en) auto repeat;
+}
+.gz-sahne {
+  position: absolute; top: var(--ust); left: 50%; translate: -50% 0;
+  width: var(--en); aspect-ratio: 1672 / 941;
+}
+.gz-masa {
+  position: absolute; top: 83.8%; left: 50%; translate: -50% 0; width: 100vw; height: 40%;
+  pointer-events: none; background: url('../../../assets/doktor/gozluk/masa.webp') center top / var(--en) auto repeat;
+}
+.gz-kart, .gz-kart img { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.gz-hedef { position: absolute; left: 13%; top: 22%; width: 27%; height: 36%; pointer-events: none; }
+.gz-cam, .gz-kurt, .gz-tekrar {
+  position: absolute; border: none; background: none; padding: 0; cursor: pointer;
+  touch-action: none; -webkit-tap-highlight-color: transparent;
+}
+.gz-cam { top: calc(83.5% + var(--ust) * .28); margin-left: -11%; width: 22%; height: 15.5%; }
+.gz-cam img { width: 89%; height: 93%; object-fit: contain; pointer-events: none; }
+.gz-cam:disabled { cursor: default; }
+.gz-cam.gz-sirada img { filter: drop-shadow(0 1px 1px white) drop-shadow(0 -1px 1px white); }
+.gz-elde { z-index: 2; }
+/* Dört pozda da boynun altı elma deliğinde kalır. */
+.gz-kurt { left: 51%; top: 37.7%; width: 11%; aspect-ratio: 260 / 295; }
+.gz-kurt img { display: block; width: 100%; pointer-events: none; }
+.gz-tekrar { right: calc(16px + env(safe-area-inset-right)); top: calc(16px + env(safe-area-inset-top)); }
+#doktor[data-oyun="gozluk"] .vk-geri { top: calc(16px + env(safe-area-inset-top)); left: calc(16px + env(safe-area-inset-left)); }
+#doktor[data-oyun="gozluk"] .bekleyen-el { width: min(12dvh, 84px); }
+@media (prefers-reduced-motion: no-preference) {
+  .gz-sirada:not(.gz-elde) img { animation: gz-davet 2s ease-in-out infinite; }
+  @keyframes gz-davet { 0%, 55%, 100% { translate: 0 0; } 25% { translate: 0 -6%; } }
+}
+@media (orientation: portrait) {
+  #doktor[data-oyun="gozluk"] { visibility: hidden; }
+}

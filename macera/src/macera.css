@@ -26,14 +26,6 @@
   height: auto;
   pointer-events: none;
 }
-.mc-kok .ince-dugme {
-  font: inherit;
-  padding: 10px 16px;
-  border-radius: 999px;
-  border: 3px solid var(--kontur);
-  background: #fff8ea;
-  color: var(--kontur);
-}
 
 /* ---------------------------------------------------------------- açılış */
 .mc-kok .mc-acilis {
@@ -53,6 +45,21 @@
   inset: 0;
   background: radial-gradient(70% 55% at 50% 45%, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.1));
 }
+.mc-kok .mc-mola {
+  position:fixed;inset:0;margin:auto;padding:clamp(14px,4vmin,30px);
+  border:3px solid var(--kontur);border-radius:28px;color:var(--kontur);
+  background:#fff8e6;box-shadow:0 6px #613725;
+  width:min(94vw,520px);max-width:94vw;max-height:92dvh;text-align:center;
+}
+.mc-mola::backdrop {background:#28233c99;}
+.mc-mola h2 {margin:0 40px;font-size:clamp(20px,5vmin,29px);line-height:1.08;}
+.mc-mola-geri {position:absolute;top:7px;left:8px;display:grid;place-items:center;}
+.mc-mola-geri .ikon {width:100%;height:100%;}
+.mc-kazanilan,.mc-mola-sec {display:flex;align-items:center;justify-content:center;gap:10px;}
+.mc-kazanilan {margin:clamp(12px,4vh,26px) 0;}
+.mc-kazanilan img {width:clamp(52px,16vmin,84px);height:clamp(52px,16vmin,84px);object-fit:contain;}
+.mc-mola-sec {flex-wrap:wrap;gap:16px;}
+.mc-kok .mc-mola-sec button {font-size:clamp(17px,4vmin,22px);}
 .mc-kok .mc-sag-ust {
   position: absolute;
   top: var(--ust);
@@ -184,13 +191,7 @@
   display: grid;
   gap: 6px;
 }
-.mc-kok .mc-izin-kart .dugme {
-  align-self: stretch;
-  color: #fff;
-  -webkit-text-stroke: 1px var(--kontur);
-  paint-order: stroke fill;
-  font-size: 1.4rem;
-}
+.mc-kok .mc-izin-kart button {align-self:stretch;font-size:1.35rem;}
 .mc-kok .mc-izin-kart .mc-izin-en {
   font-size: 0.8rem;
   font-weight: 500;
@@ -200,6 +201,71 @@
   min-height: 1.3em;
   font-weight: 600;
 }
+.mc-kok .mc-izin-durum:empty {display:none;}
+/* Dikey telefonda da tercihler metnin hemen altında, iki tam genişlikte satır. */
+@media (orientation:portrait) and (max-width:540px) {
+  .mk-kok.mc-kok .mc-izin {
+    padding:max(10px,env(safe-area-inset-top)) 10px max(16px,env(safe-area-inset-bottom));
+  }
+  .mk-kok.mc-kok .mc-izin > .ust-cubuk {
+    position:absolute;z-index:2;top:max(18px,calc(env(safe-area-inset-top) + 8px));left:21px;
+    min-height:0;width:auto;padding:0;gap:0;
+  }
+  .mk-kok.mc-kok .mc-izin > .ust-cubuk .yuvarlak:not(.cizili) {width:44px;height:44px;box-shadow:0 3px 0 var(--kontur);}
+  .mk-kok.mc-kok .mc-izin-kart {
+    flex:none;margin:0;width:100%;padding:8px 13px 14px;
+    gap:clamp(7px,1.5vh,13px);font-size:clamp(14px,2vh,17px);line-height:1.2;
+  }
+  .mk-kok.mc-kok .mc-izin-kart h2 {line-height:56px;font-size:clamp(21px,6vw,25px);padding-left:62px;}
+  .mk-kok.mc-kok .mc-izin-kart ul {gap:4px;}
+  .mk-kok.mc-kok .mc-izin-kart .mc-izin-en {font-size:clamp(12px,1.6vh,14px);opacity:.85;}
+  .mk-kok.mc-kok .mc-izin-kart button {align-self:stretch;min-height:48px;padding:6px 8px;font-size:clamp(15px,4vw,18px);}
+  .mk-kok.mc-kok .mc-izin-kart .mc-izin-durum {order:1;font-size:14px;}
+}
+/* Yatay telefonda geri düğmesi başlıkla, iki karar da birbiriyle aynı hizada.
+   Metnin tamamı ve izin reddedildiğinde gelen açıklama doğal satır yüksekliğini korur. */
+@media (orientation:landscape) and (max-height:610px) {
+  .mk-kok.mc-kok .mc-izin {
+    --kenar:max(9px,env(safe-area-inset-left),env(safe-area-inset-right));
+    padding:max(6px,env(safe-area-inset-top)) var(--kenar) max(10px,env(safe-area-inset-bottom));
+  }
+  .mk-kok.mc-kok .mc-izin > .ust-cubuk {
+    position:absolute;top:max(11px,calc(env(safe-area-inset-top) + 5px));
+    left:max(calc(var(--kenar) + 10px),calc(50% - 416px));z-index:2;
+    min-height:0;width:auto;gap:0;padding:0;
+  }
+  .mk-kok.mc-kok .mc-izin > .ust-cubuk .yuvarlak:not(.cizili) {height:44px;width:44px;box-shadow:0 3px 0 var(--kontur);}
+  .mk-kok.mc-kok .mc-izin-kart {
+    display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);
+    flex:none;max-width:852px;width:100%;margin:0 auto;
+    padding:5px clamp(12px,3vw,26px) 14px;gap:clamp(5px,1.6vh,10px) 14px;
+    font-size:clamp(14px,4vh,18px);line-height:1.17;
+  }
+  .mk-kok.mc-kok .mc-izin-kart > :not(button) {grid-column:1/-1;}
+  .mk-kok.mc-kok .mc-izin-kart h2 {line-height:58px;font-size:clamp(21px,6vh,28px);padding-left:62px;}
+  .mk-kok.mc-kok .mc-izin-kart ul {gap:3px;}
+  .mk-kok.mc-kok .mc-izin-kart .mc-izin-en {font-size:clamp(12px,3.4vh,15px);opacity:.85;}
+  .mk-kok.mc-kok .mc-izin-kart button {
+    font-size:clamp(15px,4.3vh,20px);min-height:clamp(47px,13vh,66px);height:100%;
+    padding:4px 8px;line-height:1.12;
+  }
+  .mk-kok.mc-kok .mc-izin-kart .mc-izin-durum {order:1;font-size:14px;padding-top:4px;}
+}
+
+/* Önce iki resimli seçim, altında büyüklere küçük yazı. */
+.mk-kok.mc-kok .mc-izin-kart .mc-izin-secim {display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px;align-self:stretch;grid-column:1/-1;}
+.mk-kok.mc-kok .mc-izin-kart .mc-izin-secim button {display:flex;align-items:center;justify-content:center;gap:12px;min-height:0;height:auto;padding:0 4px;text-align:left;font-size:clamp(15px,4.2vh,21px);line-height:1.1;}
+.mk-kok.mc-kok .mc-izin-kart .mc-izin-secim .od-isaret {width:auto;height:clamp(64px,20vh,120px);object-fit:contain;margin:0;}
+.mk-kok.mc-kok .mc-izin-kart h2 {font-size:clamp(17px,4.4vh,22px);line-height:1.2;padding-left:0;}
+.mk-kok.mc-kok .mc-izin-kart {font-size:clamp(14px,3.7vh,17px);}
+@media (orientation:landscape) and (min-height:611px) {.mk-kok.mc-kok .mc-izin-kart {width:min(100%,720px);margin:auto;}}
+/* Yatay telefon: geri düğmesi kartın solunda kendi yerinde durur, kartın köşesine binmez; kart ekranın ortasında. */
+@media (orientation:landscape) and (max-height:610px) {
+  .mk-kok.mc-kok .mc-izin {justify-content:center;}
+  .mk-kok.mc-kok .mc-izin > .ust-cubuk {left:var(--kenar);}
+  .mk-kok.mc-kok .mc-izin-kart {padding-top:14px;width:calc(100% - 148px);margin:auto;}
+}
+@media (orientation:portrait) and (max-width:540px) {.mk-kok.mc-kok .mc-izin-kart {padding-top:14px;}.mk-kok.mc-kok .mc-izin-kart .mc-izin-secim {padding-top:62px;}}
 
 /* ---------------------------------------------------------------- bölüm ekranı */
 /* Seçiciler .mk-kok.mc-kok: tam derlemede ana.css bu dosyadan SONRA yükleniyor; '.mk-kok .ekran' dolgusu,
@@ -241,35 +307,40 @@
 .mc-kok .mc-altyazi.yeni {
   animation: mc-balon-gir 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
 }
+/* Tüm maceralarda yönerge kendi konuşma balonunda duruyor. İngilizce yedek
+   altyazı nesneleri kapatmasın, canlı bölge ekran okuyucuda kalsın. */
+body:has(.mc-kok .mc-bolum:not(.cikiyor) .mc-yazi:not(:empty)) > .mk-ses-yazisi {
+  clip-path: inset(50%);
+  pointer-events: none;
+}
 @keyframes mc-balon-gir {
   from { transform: scale(0.9); }
 }
-.mc-kok .mc-yazi:empty::before {
-  content: '…';
+.mc-kok .mc-altyazi:has(.mc-yazi:empty) {
+  opacity: 0;
+  pointer-events: none;
 }
 .mc-kok .mc-ilerleme {
   display: none;
   gap: 5px;
-  padding: 8px 10px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.9);
-  border: 3px solid var(--kontur);
+  padding: 2px 0;
   position: absolute;
   right: 0;
   top: 80px;
 }
+.mc-kok .mc-ust > .mc-ilerleme {pointer-events:none;}
 .mc-kok .mc-ilerleme.acik {
   display: flex;
 }
 .mc-kok .mc-ilerleme i {
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: #e5dccb;
-  border: 2.5px solid var(--kontur);
+  flex: 0 1 auto;
+  width: clamp(20px, 2.7vw, 27px);
+  min-width: 0;
+  aspect-ratio: 1;
+  background: url('../../assets/ortak/dugme/ilerleme-bos.webp') center / contain no-repeat;
 }
 .mc-kok .mc-ilerleme i.dolu {
-  background: #ff7eb6;
+  background-image: url('../../assets/ortak/dugme/ilerleme-dolu.webp');
 }
 .mc-kok .mc-alt {
   position: absolute;
@@ -302,8 +373,7 @@
   margin: calc(var(--r, 46px) * -1) 0 0 calc(var(--r, 46px) * -1);
   border-radius: 50%;
   pointer-events: none;
-  background: radial-gradient(circle, rgba(255, 236, 140, 0.55) 0%, rgba(255, 214, 90, 0.28) 45%, rgba(255, 214, 90, 0) 70%);
-  box-shadow: 0 0 0 3px rgba(255, 226, 120, 0.55);
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.42) 0%, rgba(255, 150, 200, 0.2) 45%, rgba(255, 98, 171, 0) 70%);
   animation: mc-hale 2.2s ease-in-out infinite;
 }
 @keyframes mc-hale {
@@ -321,21 +391,31 @@
 }
 .mc-kok .mc-kulak {
   position: relative;
-  width: 52px;
-  height: 52px;
-  border-radius: 50%;
+  width: 60px;
+  height: 60px;
   display: grid;
   place-items: center;
-  background: #fff;
-  border: 3px solid var(--kontur);
-  color: var(--kontur);
 }
-.mc-kok .mc-kulak .ikon,
-.mc-kok .mc-kulak svg {
-  width: 30px;
-  height: 30px;
-  position: relative;
-  z-index: 1;
+/* çizilmiş kulak: dinlerken parlar ve duyduğu sesle büyür; sıra çocukta değilken küçük durur */
+.mc-kok .mc-kulak > img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 0 2px #fff);
+  transform: scale(var(--s, 1));
+  transition: transform 0.08s linear, scale 0.2s;
+}
+.mc-kok .mc-kulak[data-durum='dinliyor'] > img {
+  filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #fff) drop-shadow(0 0 5px #ff5fa2);
+}
+.mc-kok .mc-kulak[data-durum='bekliyor'] > img {
+  scale: 0.8;
+}
+.mc-kok button.mc-mik-kapat {
+  pointer-events:auto;
+  touch-action:manipulation;
+  width:56px;
+  height:56px;
 }
 .mc-kok .mc-kulak-halka {
   position: absolute;
@@ -344,10 +424,6 @@
   background: color-mix(in srgb, var(--yesil) 45%, transparent);
   transform: scale(var(--s, 1));
   transition: transform 0.08s linear;
-}
-.mc-kok .mc-kulak[data-durum='dinliyor'] {
-  background: var(--yesil);
-  color: #fff;
 }
 .mc-kok .mc-kulak[data-durum='bekliyor'] .mc-kulak-halka,
 .mc-kok .mc-kulak[data-durum='yok'] .mc-kulak-halka {
@@ -364,13 +440,8 @@
   transform: translateX(-50%);
 }
 .mc-kok .mc-buyuk-dugme {
-  --r: #f0413f;
-  font-size: clamp(2rem, 10vw, 3rem);
+  font-size: clamp(1.8rem, 9vw, 2.7rem);
   min-height: 100px;
-  padding: 0 1em;
-  color: #fff;
-  -webkit-text-stroke: 2px var(--kontur);
-  paint-order: stroke fill;
   animation: mc-nabiz 0.9s ease-in-out infinite;
 }
 .mc-kok .mc-son {
@@ -380,12 +451,6 @@
   justify-content: center;
   width: max-content;
   max-width: 94vw;
-}
-.mc-kok .mc-son .dugme {
-  color: #fff;
-  font-size: 1.3rem;
-  -webkit-text-stroke: 1px var(--kontur);
-  paint-order: stroke fill;
 }
 
 /* ---------------------------------------------------------------- sahne */
@@ -658,10 +723,25 @@
 
 /* ---------------------------------------------------------------- balonlar */
 .mc-kok .mc-balon {
-  --s: 0.25;
+  --s: 0.53;
   transform: translateX(-50%) scale(var(--s));
   transform-origin: 50% 100%;
   transition: transform 0.15s ease-out;
+}
+.mc-kok .mc-balon-dokun {
+  position:absolute;z-index:12;bottom:42%;left:calc(50% + 3.5vmin);
+  width:clamp(30px,7.8vmin,48px);aspect-ratio:1;
+  pointer-events:none;transform:rotate(-25deg);
+}
+.mc-kok .mc-balon-hazir {display:none;position:absolute;top:14%;left:22%;width:56%;aspect-ratio:1;}
+.mc-kok .mc-balon.birak .mc-balon-hazir {display:block;}
+.mc-kok :is(.mc-balon-dokun,.mc-balon-hazir) :is(.ikon,img) {display:block;width:100%;height:100%;object-fit:contain;}
+@media (prefers-reduced-motion:no-preference) {
+  .mc-kok .mc-balon-dokun {animation:mc-balon-bas 2s ease-in-out infinite;}
+}
+@keyframes mc-balon-bas {
+  0%,100% {translate:16% 14%;}
+  25%,76% {translate:-6% -8%;scale:.9;}
 }
 .mc-kok .mc-balon-govde {
   filter: hue-rotate(var(--ton, 0deg)) drop-shadow(0 6px 5px rgba(60, 40, 20, 0.18));
@@ -686,31 +766,39 @@
   30% { transform: translateX(-50%) scale(calc(var(--s) * 1.25)); opacity: 1; }
   100% { transform: translateX(-50%) scale(calc(var(--s) * 1.6)); opacity: 0; }
 }
+/* Yatay telefonda balonun üst sınırı ve yeşil hedefin üstü açık kalsın. */
+@media (orientation:landscape) and (max-height:580px), (orientation:portrait) and (max-width:440px) {
+  .mc-kok .mc-bolum[data-bolum=dogumgunu]:has(.mc-balon:not(.asili)) .mc-ilerleme {
+    top:calc(100dvh - var(--ust) - max(10px,var(--alt)) - 34px);
+    left:50%;right:auto;transform:translateX(-50%);padding:4px 9px;
+  }
+}
+/* tüpün boş iç alanı çizimde x 50-210, y 90-890 (260x1000 tuval) */
 .mc-kok .mc-olcer {
-  height: calc(var(--w) * var(--b) * 7);
-  border-radius: 999px;
-  background: #fff;
-  border: 3px solid var(--kontur);
-  overflow: hidden;
+  aspect-ratio: 260 / 1000;
+  background: url('../../assets/macera/dogumgunu/olcek-tup.webp') center / 100% 100% no-repeat;
 }
 .mc-kok .mc-olcer-yesil {
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 62.4%;
-  height: 33.6%;
-  background: var(--yesil);
+  left: 19.2%;
+  right: 19.2%;
+  bottom: calc(11% + var(--alt-sinir) * 0.8);
+  height: calc((var(--ust-sinir) - var(--alt-sinir)) * 0.8);
+  background: url('../../assets/macera/dogumgunu/olcek-yesil.webp') center / 100% 100% no-repeat;
 }
 .mc-kok .mc-olcer-isaret {
   position: absolute;
-  left: -3px;
-  right: -3px;
-  bottom: calc(var(--p, 0) * 100%);
-  height: 8px;
-  margin-bottom: -4px;
-  background: var(--kirmizi);
-  border-radius: 4px;
-  transition: bottom 0.1s linear;
+  left: 50%;
+  width: 92%;
+  aspect-ratio: 260 / 120;
+  bottom: calc(11% + var(--p, 0) * 80%);
+  translate: 0 50%;
+  background: url('../../assets/macera/dogumgunu/olcek-isaret.webp') center / 100% 100% no-repeat;
+  transform-origin: 0 50%;
+  transition: scale 0.2s cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+.mc-kok .mc-olcer.hedefte .mc-olcer-isaret {
+  scale: 1.22;
 }
 
 /* ---------------------------------------------------------------- pasta, mumlar, dilimler */
@@ -775,25 +863,22 @@
   from { transform: translateY(0) scale(0.4); opacity: 1; }
   to { transform: translateY(-160%) scale(2); opacity: 0; }
 }
-.mc-kok .mc-tabak.dolu {
-  animation: mc-balon-gir 0.4s cubic-bezier(0.3, 1.8, 0.5, 1) var(--g, 0ms) backwards;
+/* kesimden sonra masada kalan iki dilim (tabağı çizimin içinde), boş pasta ayağının iki yanında */
+.mc-kok .mc-dilimler {
+  position: relative;
+  height: 0;
 }
-.mc-kok .mc-tabak-bos {
-  display: block;
-  width: 130%;
-  margin-left: -15%;
-  aspect-ratio: 2.6;
-  border-radius: 50%;
-  background: radial-gradient(ellipse at 50% 40%, #fff, #e3ebf4);
-  border: 2.5px solid var(--kontur);
-  box-shadow: 0 3px 0 rgba(60, 30, 10, 0.18);
-}
-.mc-kok .mc-tabak > .mc-resim {
+.mc-kok .mc-dilimler > .mc-resim {
   position: absolute;
+  bottom: 0;
   left: 5%;
-  bottom: 38%;
-  width: 90%;
+  width: 21%;
   filter: drop-shadow(0 3px 2px rgba(60, 30, 10, 0.25));
+  animation: mc-balon-gir 0.4s cubic-bezier(0.3, 1.8, 0.5, 1) backwards;
+}
+.mc-kok .mc-dilimler > .mc-resim + .mc-resim {
+  left: 74%;
+  animation-delay: 0.14s;
 }
 .mc-kok .mc-altlik {
   display: block;
@@ -832,6 +917,9 @@
 .mc-kok .mc-sessiz i::before {
   content: 'Şşş';
 }
+:lang(en) .mc-kok .mc-sessiz i::before {
+  content: 'Shh';
+}
 
 /* ---------------------------------------------------------------- karaoke */
 .mc-kok .mc-karaoke {
@@ -851,8 +939,36 @@
   pointer-events: none;
   animation: mc-balon-gir 0.4s cubic-bezier(0.3, 1.6, 0.5, 1);
 }
+.mc-kok .mc-bolum[data-bolum=dogumgunu] .mc-dugme-yeri:has(.mc-son) {bottom:max(14px,var(--alt));}
+/* Başlangıçtaki yatay merkezleme giriş animasyonu boyunca da korunur. */
+.mc-kok .mc-bolum[data-bolum=dogumgunu] .mc-karaoke {animation-name:mc-sarki-gir;}
+@keyframes mc-sarki-gir {from {transform:translateX(-50%) scale(.91);}}
+@media (max-width:440px) and (orientation:portrait) {
+  .mc-kok .mc-bolum[data-bolum=dogumgunu] .mc-karaoke {padding-inline:6px;}
+  .mc-kok .mc-bolum[data-bolum=dogumgunu] .mc-satir {gap:3px;}
+  .mc-kok .mc-bolum[data-bolum=dogumgunu] .mc-hece {padding-inline:clamp(3px,1vw,5px);font-size:clamp(14px,4.4vw,18px);}
+}
 .mc-kok .mc-karaoke.bitti {
   opacity: 0.6;
+}
+@media (orientation:landscape) and (max-height:430px) {
+  .mc-kok .mc-bolum[data-bolum=dogumgunu] .mc-altyazi {
+    font-size:clamp(15px,4.65vh,19px);padding:4px 12px 4px 6px;
+  }
+  .mc-kok .mc-bolum[data-bolum=dogumgunu] .mc-altyazi .yuvarlak {
+    width:46px;height:46px;
+  }
+  .mc-kok .mc-bolum[data-bolum=dogumgunu] .mc-karaoke {
+    top:calc(var(--ust) + 77px);
+    padding:15px 8px 6px;
+    gap:clamp(3px,1.4vh,6px);
+  }
+  .mc-kok .mc-bolum[data-bolum=dogumgunu] .mc-satir {
+    min-height:clamp(32px,12.2vh,46px);
+  }
+  .mc-kok .mc-bolum[data-bolum=dogumgunu] .mc-hece {
+    font-size:clamp(15px,5.2vh,20px);padding:2px 7px;
+  }
 }
 .mc-kok .mc-satir {
   display: flex;
@@ -953,10 +1069,8 @@
   position: relative;
   width: min(74vw, 46vh);
   aspect-ratio: 1;
-  border-radius: 50%;
-  background: radial-gradient(circle at 42% 36%, #ffffff, #e9f0fa 55%, #c7d6ec 80%, #9fb6da);
-  border: 4px solid var(--kontur);
-  box-shadow: 0 14px 0 -4px #8aa3cc, 0 22px 30px rgba(40, 20, 10, 0.35);
+  background: url('../../assets/macera/dogumgunu/servis-tabagi.webp') center / 100% 100% no-repeat;
+  filter: drop-shadow(0 14px 14px rgba(40, 20, 10, 0.3));
   transform: scale(0.6) translateY(20%);
   transition: transform 0.6s cubic-bezier(0.3, 1.5, 0.5, 1);
 }
@@ -1021,11 +1135,9 @@
   position: absolute;
   left: calc(30% + (var(--i) * 17 % 40) * 1%);
   top: calc(30% + (var(--i) * 29 % 40) * 1%);
-  width: 3%;
-  aspect-ratio: 1.3;
-  border-radius: 45%;
-  background: #f3d49c;
-  border: 1.5px solid #b0793c;
+  width: 3.2%;
+  aspect-ratio: 1;
+  background: url('../../assets/macera/dogumgunu/kirinti.webp') center / contain no-repeat;
   transform: rotate(calc(var(--i) * 47deg)) scale(0);
   transition: transform 0.4s cubic-bezier(0.3, 1.8, 0.5, 1) calc(var(--i) * 40ms);
 }
@@ -1034,26 +1146,83 @@
 }
 .mc-kok .mc-kesim-tabaklar {
   display: flex;
-  gap: 2vw;
+  gap: clamp(8px, 2vmin, 18px);
   justify-content: center;
   flex-wrap: wrap;
-  max-width: 96vw;
+  --tabak: clamp(48px, min(23vw, 11vh), 110px);
+  max-width: calc(var(--tabak) * 3 + clamp(16px, 4vmin, 36px));
 }
 .mc-kok .mc-kesim-yer {
   display: flex;
   flex-direction: column;
   align-items: center;
-  width: min(15vw, 11vh);
+  width: var(--tabak);
+  padding: 0;
+  background: none;
+  border: 0;
+  pointer-events: auto;
+  touch-action: manipulation;
+  cursor: pointer;
+  border-radius: 24px;
+}
+.mc-kok .mc-kesim-yer:focus-visible {
+  outline: 4px solid #ffe872;
+}
+.mc-kok .mc-kesim-yer.bekliyor .mc-avatar {
+  outline: 4px solid #ffdf47;
+}
+.mc-kok .mc-kesim-yer.bekliyor .mc-kesim-tabakcik {
+  background: #fff6a8;
+}
+@media (orientation: landscape) {
+  .mc-kok .mc-kesim {
+    flex-direction: row;
+    padding: max(100px, 18vh) 4vw max(36px, 9vh);
+    gap: 8vw;
+  }
+  .mc-kok .mc-kesim-servis {
+    width:min(38vw, 52vh, calc(100vh - 160px));
+    flex:none;
+  }
+  .mc-kok .mc-kesim-tabaklar {
+    --tabak:clamp(48px,min(13vw,21vh),145px);
+  }
+}
+@media (orientation: portrait) {
+  .mc-kok .mc-kesim {
+    padding: 100px 12px max(54px, 9vh);
+  }
+  .mc-kok .mc-kesim-servis {
+    width:min(72vw, 39vh);
+    flex:none;
+  }
+}
+@media (orientation: portrait) and (max-height: 640px) {
+  .mc-kok .mc-kesim {
+    padding: 130px 10px 64px;
+    gap: 14px;
+  }
+  .mc-kok .mc-kesim-servis {
+    width: min(68vw, 35vh);
+  }
+  .mc-kok .mc-kesim-tabaklar {
+    --tabak: clamp(48px,10.2vh,62px);
+  }
 }
 .mc-kok .mc-avatar {
-  width: 70%;
+  width: 80%;
   aspect-ratio: 1;
   border-radius: 50%;
   border: 3px solid var(--kontur);
-  background: var(--resim) 50% 4% / 190% auto no-repeat, #fff4e0;
+  background: var(--resim) 50% var(--goz, 12%) / var(--portre, 110%) auto no-repeat, #fff4e0;
   box-shadow: 0 3px 0 rgba(0, 0, 0, 0.15);
   overflow: hidden;
 }
+.mc-kok .mc-kesim-yer[data-konuk=ada] {--portre:145%;--goz:6%;}
+.mc-kok .mc-kesim-yer[data-konuk=can] {--portre:104%;--goz:18%;}
+.mc-kok .mc-kesim-yer[data-konuk=elif] {--portre:129%;--goz:9%;}
+.mc-kok .mc-kesim-yer[data-konuk=deniz] {--portre:105%;--goz:22%;}
+.mc-kok .mc-kesim-yer[data-konuk=zeynep] {--portre:130%;--goz:14%;}
 .mc-kok .mc-avatar.mino {
   background: #ffe6c7;
 }
@@ -1064,18 +1233,20 @@
 .mc-kok .mc-kesim-tabakcik {
   position: relative;
   width: 100%;
-  aspect-ratio: 2.4;
-  margin-top: -6%;
-  border-radius: 50%;
-  background: radial-gradient(ellipse at 50% 40%, #fff, #e6eef5);
-  border: 3px solid var(--kontur);
+  aspect-ratio: 700 / 270;
+  margin-top: 4%;
+  background: url('../../assets/macera/dogumgunu/tabak.webp') center / 100% 100% no-repeat;
 }
 .mc-kok .mc-kesim-tabakcik > .mc-resim {
   position: absolute;
-  left: 18%;
-  bottom: 30%;
-  width: 64%;
+  left: 17%;
+  bottom: 0;
+  width: 66%;
   animation: mc-balon-gir 0.4s cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+/* dilimin tabağı kendi çiziminde: boş tabak onun altında kalmasın */
+.mc-kok .mc-kesim-yer.dolu .mc-kesim-tabakcik {
+  background: none;
 }
 .mc-kok .mc-kesim-yer.dolu .mc-avatar {
   animation: mc-sevin 0.5s cubic-bezier(0.3, 1.8, 0.5, 1);
@@ -1088,43 +1259,30 @@
 .mc-kok .mc-disko-topu {
   position: absolute;
   left: 50%;
-  top: 0;
+  --top-en: min(26vw, 24vh);
+  /* alçak ekranda top yazı balonunun altına sarkar, ipi balonun arkasından geçer */
+  top: min(0px, calc(47vh - var(--top-en) * 2.5));
   z-index: 3;
-  width: min(16vw, 10vh);
+  width: var(--top-en);
   transform: translate(-50%, -110%);
   transition: transform 1.2s cubic-bezier(0.3, 1.25, 0.5, 1);
 }
 .mc-kok .mc-disko-topu.indi {
   transform: translate(-50%, 0);
 }
-.mc-kok .mc-dt-ip {
-  display: block;
-  width: 3px;
-  height: 90px;
-  margin: 0 auto;
-  background: #6b5846;
-}
+/* üç kare yan yana: topun aynaları sırayla kayar */
 .mc-kok .mc-dt-top {
   display: block;
   width: 100%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  border: 3px solid var(--kontur);
-  background:
-    radial-gradient(circle at 34% 30%, rgba(255, 255, 255, 0.95) 0 7%, transparent 18%),
-    repeating-linear-gradient(0deg, rgba(40, 50, 80, 0.35) 0 1.5px, transparent 1.5px 12%),
-    repeating-linear-gradient(90deg, rgba(40, 50, 80, 0.35) 0 1.5px, transparent 1.5px 12%),
-    linear-gradient(135deg, #f4f7fc, #b7c3d8 55%, #8b98b3);
-  background-size: auto, 100% 100%, 200% 100%, auto;
-  box-shadow: 0 0 24px 6px rgba(255, 255, 255, 0.5);
-  animation: mc-dt-don 2.4s linear infinite;
+  aspect-ratio: 480 / 1200;
+  background: url('../../assets/macera/dogumgunu/disko-topu.webp') 0 0 / 300% 100% no-repeat;
+  animation: mc-dt-don 0.75s steps(3, jump-none) infinite;
 }
 @keyframes mc-dt-don {
-  to { background-position: 0 0, 0 0, 100% 0, 0 0; }
+  to { background-position: 100% 0; }
 }
 .mc-kok .mc-disko-topu.parla .mc-dt-top {
-  box-shadow: 0 0 40px 16px color-mix(in srgb, #fff 60%, var(--renk, #ffd54a));
-  transition: box-shadow 0.05s;
+  filter: drop-shadow(0 0 14px color-mix(in srgb, #fff 60%, var(--renk, #ff7eb6)));
 }
 .mc-kok .mc-spotlar {
   position: absolute;
@@ -1316,6 +1474,7 @@
   .mc-kok .mc-bolum:is([data-bolum='ege'], [data-bolum='banyo'], [data-bolum='elektrik']) .mc-ilerleme {
     right: auto;
     left: calc(100% + 20px + var(--bant));
+    max-width: calc(var(--yan-en) - 34px);
     top: 4px;
   }
   /* sağ yan: altta ipucu (sol yandaki alt yazıyla dengeli) */
@@ -1349,8 +1508,6 @@
     font-size: clamp(1.05rem, min(8vh, calc(var(--yan-en) * 0.115)), 2.3rem);
     min-height: min(84px, 21vh);
     max-width: 100%;
-    padding: 0.25em 0.6em;
-    line-height: 1.05;
     white-space: normal;
   }
   .mc-kok .mc-bolum:is([data-bolum='ege'], [data-bolum='banyo'], [data-bolum='elektrik']) .mc-son {
@@ -1403,3 +1560,115 @@
     display: none;
   }
 }
+
+/* Açılış: Kino'nun evi, dört oda ve bahçede iki köşe. */
+.mc-kok .mc-mahalle {position:absolute;inset:0;isolation:isolate;overflow:hidden;background:#6f86f0}
+.mc-mahalle .mc-harita {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.mc-mahalle .mc-ev {position:absolute;z-index:2}
+.mc-mahalle .mc-ev-resim {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.mc-kok .mc-mahalle button.mc-yer {
+  all:unset;position:absolute;box-sizing:border-box;cursor:pointer;touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;
+}
+.mc-mahalle .mc-kesit {
+  position:absolute;inset:0;pointer-events:none;background-repeat:no-repeat;border-radius:4px;
+  transition:scale .16s ease-out, box-shadow .16s;
+}
+/* oda çerçevesi: beyaz kalın kenar + pembe dış hat; sırası gelince belirir */
+.mc-mahalle .mc-cerceve {
+  position:absolute;inset:-5px;border-radius:12px;pointer-events:none;
+  border:6px solid #fff;box-shadow:0 0 0 4px #ff5fa2, 0 0 18px 6px rgba(255,95,162,.55);
+  opacity:0;animation:mc-sira 7s ease-in-out infinite;animation-delay:calc(var(--sira) * 1s);
+}
+.mc-mahalle .mc-bahce {z-index:1}
+/* Evin üzerindeki aynı kesit gece renklerini açarken siyah çizgiyi korur. */
+.mc-mahalle [data-bolum=elektrik] .mc-kesit {mix-blend-mode:screen;filter:saturate(1.35);opacity:.73}
+.mc-mahalle [data-bolum=ege] .mc-kesit {filter:brightness(1.09) saturate(1.42)}
+.mc-mahalle .mc-ayrinti {position:absolute;pointer-events:none;height:auto}
+.mc-mahalle [data-bolum=banyo] .mc-ayrinti {width:7%;left:77%;top:49%;animation:mc-kopuk 3.3s ease-in-out infinite}
+.mc-mahalle [data-bolum=ege] .mc-ayrinti {width:10%;left:58%;top:11%;animation:mc-kalp 2.8s ease-in-out infinite}
+.mc-mahalle [data-bolum=elektrik] .mc-ayrinti {width:11%;left:66%;top:16%;animation:mc-yildiz 3.6s ease-in-out infinite}
+.mc-mahalle [data-bolum=dogumgunu] .mc-ayrinti {width:10%;left:37%;top:25%;transform-origin:50% 100%;animation:mc-balon-salla 3.8s ease-in-out infinite}
+@keyframes mc-kopuk {
+  0% {opacity:0;scale:.6}
+  18%,78% {opacity:1}
+  50% {translate:70% -180%}
+  100% {translate:-10% -380%;opacity:0;scale:1.15}
+}
+@keyframes mc-kalp {0%,45%,100%{scale:.86} 14%,32%{scale:1.15} 23%{scale:.98}}
+@keyframes mc-yildiz {0%,100%{scale:.75;rotate:-12deg} 50%{scale:1.18;rotate:12deg}}
+@keyframes mc-balon-salla {0%,100%{rotate:-8deg} 50%{rotate:12deg;translate:0 -9%}}
+.mc-mahalle .mc-bahce img {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+/* bahçe köşesi: resmin kendi kenarına oturan beyaz + pembe hat */
+.mc-mahalle .mc-parilti-resim {
+  filter:drop-shadow(5px 0 0 #fff) drop-shadow(-5px 0 0 #fff) drop-shadow(0 5px 0 #fff) drop-shadow(0 -5px 0 #fff)
+    drop-shadow(0 0 4px #ff5fa2) drop-shadow(0 0 10px #ff5fa2);
+  opacity:0;animation:mc-sira 7s ease-in-out infinite;animation-delay:calc(var(--sira) * 1s);
+}
+.mc-mahalle .mc-bahce-resim {animation:mc-zipla 7s ease-in-out infinite;animation-delay:calc(var(--sira) * 1s)}
+.mc-mahalle.mc-bastan :is(.mc-cerceve,.mc-parilti-resim,.mc-bahce-resim) {animation:none}
+@keyframes mc-sira {0%,100%{opacity:.0} 3%{opacity:1} 13%{opacity:1} 19%{opacity:0}}
+@keyframes mc-zipla {0%,100%{translate:0 0} 4%{translate:0 -2.5%} 8%{translate:0 0} 11%{translate:0 -1.2%} 14%{translate:0 0}}
+/* üstüne gelince / basınca: hat tam yanar, parça büyür */
+.mc-mahalle .mc-oda:hover .mc-cerceve, .mc-mahalle .mc-oda:focus-visible .mc-cerceve, .mc-mahalle .mc-oda:active .mc-cerceve,
+.mc-mahalle .mc-bahce:hover .mc-parilti-resim, .mc-mahalle .mc-bahce:focus-visible .mc-parilti-resim, .mc-mahalle .mc-bahce:active .mc-parilti-resim
+  {animation-play-state:paused;opacity:1}
+.mc-mahalle .mc-oda:hover, .mc-mahalle .mc-oda:active, .mc-mahalle .mc-oda:focus-visible {z-index:3}
+.mc-mahalle .mc-oda:hover .mc-kesit, .mc-mahalle .mc-oda:focus-visible .mc-kesit {scale:1.04}
+.mc-mahalle .mc-oda:active .mc-kesit {scale:1.08}
+.mc-mahalle .mc-bahce {transition:scale .16s ease-out;transform-origin:center bottom}
+.mc-mahalle .mc-posta {transform-origin:left bottom}
+.mc-mahalle .mc-salincak {transform-origin:right bottom}
+.mc-mahalle .mc-bahce:hover, .mc-mahalle .mc-bahce:focus-visible {scale:1.04}
+.mc-mahalle .mc-bahce:active {scale:1.09}
+.mc-kok .mc-mahalle .mc-sag-ust {z-index:4;pointer-events:none}
+.mk-kok.mc-kok .mc-mahalle .mc-sag-ust,
+.mk-kok.mc-kok .mc-bolum[data-bolum=dogumgunu] .mc-ust {
+  position:absolute;top:max(18px,var(--ust));left:max(18px,var(--yan));right:max(18px,var(--yan));
+}
+.mc-mahalle .mc-sag-ust button {pointer-events:auto}
+@media (prefers-reduced-motion: reduce) {
+  .mc-mahalle .mc-cerceve, .mc-mahalle .mc-parilti-resim {animation:none;opacity:.8}
+  .mc-mahalle .mc-bahce-resim, .mc-mahalle [data-bolum] .mc-ayrinti {animation:none}
+}
+
+/* ---------------------------------------------------------------- 23 Aralık: bütün bölümlerde tek takım */
+/* Çizilmiş yeşil/pembe düğmeler (ortak-dugme) ve okunur alt yazı; sarı yuvarlak düğme kalmadı. */
+.mk-kok.mc-kok .mc-bolum .mc-ust > button.yuvarlak {width:64px;height:64px;}
+.mk-kok.mc-kok .mc-bolum .mc-altyazi > button.yuvarlak.kucuk {flex:none;width:56px;height:56px;margin:0;}
+.mk-kok.mc-kok .mc-bolum .mc-altyazi {
+  background:#fff;border:3px solid #231f20;border-radius:22px;box-shadow:0 4px 0 rgba(35,31,32,.22);
+  color:#231f20;font-weight:700;font-size:clamp(16px,2.1vw,23px);line-height:1.2;
+}
+/* yazı kutusu sahneyi kapatsa da dokunuşu yutmaz; yalnız dinle düğmesi dokunulur */
+.mc-kok .mc-ust .orta > .mc-altyazi {pointer-events:none;}
+.mc-kok .mc-ust .orta > .mc-altyazi > button {pointer-events:auto;}
+@media (orientation:landscape) {
+  .mk-kok.mc-kok .mc-bolum:is([data-bolum=ege],[data-bolum=banyo],[data-bolum=elektrik]) .mc-altyazi {
+    display:flex;flex-direction:row;align-items:center;gap:8px;width:max-content;max-width:min(330px,34vw);
+    padding:6px 14px 6px 6px;font-size:clamp(15px,1.9vw,20px);
+  }
+}
+/* Banyo ve Elektrik: balon yan şeride sıkışıp beş altı satıra bölünmesin */
+@media (orientation:landscape) {
+  .mk-kok.mc-kok .mc-bolum:is([data-bolum=banyo],[data-bolum=elektrik]) .mc-altyazi {flex:none;max-width:clamp(300px,31vw,380px);}
+}
+/* telefonda bitiş kartının kenarına binmesin */
+@media (orientation:landscape) and (max-height:540px) {
+  .mk-kok.mc-kok .mc-bolum[data-bolum=banyo]:has(.mc-son) .mc-altyazi {max-width:225px;}
+}
+@media (orientation:landscape) and (max-height:540px) {
+  .mk-kok.mc-kok .mc-bolum .mc-ust > button.yuvarlak {width:56px;height:56px;}
+}
+/* Bölüm sonu: iki büyük çizilmiş düğme (baştan oyna, eve dön) */
+.mk-kok.mc-kok .mc-son {flex-direction:row;align-items:center;gap:28px;}
+.mk-kok.mc-kok .mc-son > button.yuvarlak {width:clamp(76px,17vmin,120px);height:clamp(76px,17vmin,120px);}
+/* Bitişte çıkış büyük düğmededir: köşedeki eşi gizlenir, aynı iş iki kez durmaz */
+.mc-kok .mc-bolum:has(.mc-son) .mc-ust > button.yuvarlak {visibility:hidden;}
+/* Dik ekranda Banyo ve Elektrik'in sonunda Mino ile Kino ortada durur: düğmeler iki yana ayrılır, üstlerine binmez */
+@media (orientation:portrait) {
+  .mk-kok.mc-kok .mc-bolum:is([data-bolum=banyo],[data-bolum=elektrik]) .mc-son {width:94vw;justify-content:space-between;}
+}
+/* Balonu tut-bırak eli: 48 px'lik el uzaktan seçilmiyordu */
+.mc-kok .mc-balon-dokun {width:clamp(46px,11vmin,84px);}
+.mc-mola-geri {width:56px;height:56px;}

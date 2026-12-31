@@ -1,5 +1,6 @@
 import {h} from '../../src/ui/dom';
 import {dugme,ikon} from './gorsel';
+import {salla} from './hareket';
 import {pullar} from './pastane-pullari';
 import {tatliKademeler,tatliMi,type TatliCesidi} from './tatli-ekonomi';
 import {tatliResmi} from './tatli-gorsel';
@@ -51,8 +52,8 @@ function defteriAc(acici:HTMLButtonElement,pastane:Pastane,tarif:TatliCesidi,yen
   }
   const adet=h('b.pul-sayac',{'aria-live':'polite'});
   const govde=h('div.pul-sayfa');
-  const ileri=dugme('Sonraki pul sayfası','pul-ok',ikon('ileri'));
-  const once=dugme('Önceki pul sayfası','pul-ok',ikon('geri'));
+  const ileri=dugme('Sonraki pul sayfası','pul-ok',ikon('sonraki'));
+  const once=dugme('Önceki pul sayfası','pul-ok',ikon('onceki'));
   const ayak=h('footer.pul-sayfalama',{},once,h('span.pul-sayfa-noktasi',{'aria-hidden':true}),ileri);
   function ciz(){
     const liste=pullar(tarif),toplanan=pastane.pullar[tarif]??0;
@@ -66,11 +67,10 @@ function defteriAc(acici:HTMLButtonElement,pastane:Pastane,tarif:TatliCesidi,yen
     }
     liste.slice(sayfa*SAYFADA,(sayfa+1)*SAYFADA).forEach((pul,i)=>{
       const sira=sayfa*SAYFADA+i,acik=sira<toplanan&&!!pul.resim;
-      const b=dugme(acik?pul.ad+' pulunu büyüt':'Henüz kazanılmamış pul','pul-yeri',
-        acik?h('img',{src:pul.resim,alt:'',draggable:false}):ikon('yildiz'));
-      b.disabled=!acik;b.dataset.sira=String(sira);
+      const b=dugme(acik?pul.ad+' pulunu büyüt':'Henüz kazanılmamış pul','pul-yeri',h('img',{src:pul.resim,alt:'',draggable:false}));
+      b.dataset.sira=String(sira);b.dataset.acik=String(acik);
       if(tarif===ilkTarif&&yeni===sira+1)b.dataset.yeni='true';
-      b.onclick=()=>{buyuk=sira;ciz();geri.focus({preventScroll:true});};
+      b.onclick=()=>{if(!acik){salla(b,ayak.querySelector('.pul-sayfa-noktasi'));return;}buyuk=sira;ciz();geri.focus({preventScroll:true});};
       govde.append(b);
     });
     once.disabled=sayfa===0;ileri.disabled=(sayfa+1)*SAYFADA>=liste.length;

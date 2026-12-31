@@ -10,9 +10,8 @@
  * "ııh" yapıp geri verir; ceza yok.
  */
 import P from '../../content/pazar.json';
-import { buyukHarfBas, sayiAdi } from '../../src/audio/metin';
 import type { Yas } from '../../src/engine/types';
-import { urunAdi } from './istek';
+import { doldur } from './istek';
 
 export type Rnd = () => number;
 export type TartMeyve = 'domates' | 'elma' | 'portakal' | 'patates';
@@ -85,10 +84,7 @@ export const curukluMu = (sira: number) => sira === 1;
 
 /** Kalıbı doldurur: {Sayi} {urun} */
 export function tartDoldur(kalip: string, d: { meyve?: TartMeyve; sayi?: number }): string {
-  let s = kalip;
-  if (d.meyve) s = s.replaceAll('{urun}', urunAdi(d.meyve));
-  if (d.sayi !== undefined) s = s.replaceAll('{Sayi}', buyukHarfBas(sayiAdi(d.sayi))).replaceAll('{sayi}', sayiAdi(d.sayi));
-  return s;
+  return doldur(kalip, { urun: d.meyve, sayi: d.sayi });
 }
 
 /**

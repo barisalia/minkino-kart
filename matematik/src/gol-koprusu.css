@@ -1,0 +1,38 @@
+/* 14 Aralık · Göl köprüsü: aynı benekli taşlar yan yana gelir, hayvanlar Pırpır'a ulaşır. */
+.kp-sahne{position:absolute;inset:0;container-type:size;touch-action:manipulation;user-select:none;color:#2b2430}
+.kp-sahne h1{position:absolute;left:50%;top:3%;translate:-50% 0;margin:0;z-index:6;white-space:nowrap;padding:.16em .8em;
+  border:2px solid #42372e;border-radius:2em;background:#fff2c9;font-size:clamp(15px,2.5cqw,38px);font-weight:900;line-height:1.2}
+.kp-kopru{position:absolute;left:var(--kp-sol);top:60%;display:flex;z-index:2}
+.kp-tas{position:relative;flex:none;width:var(--kp-en);aspect-ratio:500/241;display:flex;align-items:center;justify-content:space-evenly;
+  background:url('../../assets/matematik/muzikli-domino/tas.webp') center/100% 100% no-repeat;pointer-events:none}
+.kp-yuz{width:38%;aspect-ratio:1;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);place-items:center;border-radius:20%;padding:2%;box-sizing:border-box;margin-top:-3%}
+.kp-yuz i{width:82%;aspect-ratio:1;border-radius:50%;background:var(--b,#77716c)}
+.kp-yuz[data-sayi="1"]{--b:#1c6f8f}.kp-yuz[data-sayi="2"]{--b:#d8344f}.kp-yuz[data-sayi="3"]{--b:#2f9a4d}
+.kp-yuz[data-sayi="4"]{--b:#3c5fd0}.kp-yuz[data-sayi="5"]{--b:#a8449a}.kp-yuz[data-sayi="6"]{--b:#d9731a}
+.kp-aranan{background:#ffe27a;box-shadow:0 0 0 .35cqw #ffb52e;animation:kp-cagir 1.4s ease-in-out infinite}
+.kp-esit{background:#bdf0ad;box-shadow:0 0 0 .3cqw #58b13f}
+.kp-yuva{position:relative;flex:none;box-sizing:border-box;width:var(--kp-en);aspect-ratio:500/241;display:flex;align-items:center;padding-left:6%;
+  border:max(2px,.35cqw) dashed #fff;border-radius:12%/24%;background:#ffffff4d}
+.kp-iz{opacity:.45}
+.kp-ada{position:absolute;top:68%;width:15cqw;translate:-50% 0;z-index:1;pointer-events:none}
+.kp-ada-sol{left:calc(var(--kp-sol) - 6.5cqw)}
+.kp-ada-sag{left:calc(100cqw - var(--kp-sol) + 6cqw);scale:-1 1}
+.kp-yolcu,.kp-arkadas{position:absolute;aspect-ratio:1;translate:-50% 0;pointer-events:none}
+.kp-yolcu{width:12.5cqw;bottom:37%;z-index:3;transform-origin:50% 100%}
+.kp-arkadas{width:8cqw;bottom:44.5%;z-index:1}
+.kp-arkadas[hidden]{display:none}
+.kp-yolcu img,.kp-arkadas img{position:absolute;inset:0;width:100%;height:100%;opacity:0}
+.kp-yolcu .acik,.kp-arkadas .acik{opacity:1}
+.kp-pirpir{position:absolute;width:10cqw;left:calc(100cqw - var(--kp-sol) + 5.5cqw);top:25%;z-index:2;margin-left:-4cqw;pointer-events:none;animation:kp-ucus 2.4s ease-in-out infinite}
+.kp-isik{position:absolute;width:17cqw;aspect-ratio:1;left:calc(100cqw - var(--kp-sol) + 7.5cqw);top:35%;translate:-50% -50%;border-radius:50%;background:radial-gradient(#fff08a 25%,#fff08a00 70%);opacity:0;transition:opacity .4s;pointer-events:none}
+.kp-isik.acik{opacity:.85}
+.kp-tepsi{position:absolute;left:12%;right:12%;bottom:2%;height:20%;display:flex;justify-content:center;gap:4cqw;z-index:4}
+.kp-aday{position:relative;width:20cqw;height:100%}
+.kp-aday>img{position:absolute;left:-4%;width:108%;bottom:0;pointer-events:none}
+.kp-sahne .kp-aday button{position:absolute;left:50%;bottom:22%;width:16.5cqw;translate:-50% 0;margin:0;padding:0;border:0;background:none;box-shadow:none;touch-action:none;cursor:pointer}
+.kp-aday .kp-tas{width:100%}
+.kp-sahne .kp-aday button:focus-visible{outline:3px solid #154eaf;outline-offset:3px}
+.kp-dur *{animation-play-state:paused!important}
+@keyframes kp-cagir{50%{scale:1.12}}
+@keyframes kp-ucus{50%{transform:translateY(-9%)}}
+@media (prefers-reduced-motion:reduce){.kp-aranan,.kp-pirpir{animation:none}}

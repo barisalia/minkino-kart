@@ -1,0 +1,45 @@
+#doktor[data-oyun="arda"] {
+  /* tablette sahnenin üstünde duvar, altında masa sürer */
+  position:fixed; inset:0; overflow:hidden; background:linear-gradient(#edc6fc 50%, #a1f9eb 50%);
+  touch-action:none; user-select:none; -webkit-user-select:none;
+}
+#doktor[data-oyun="arda"] .vk-geri {
+  position:absolute; top:calc(env(safe-area-inset-top,0px) + 5px); left:calc(env(safe-area-inset-left,0px) + 6px); z-index:10;
+}
+.arda-alan {
+  position:absolute; width:min(100%,177.77778vh); aspect-ratio:16/9;
+  left:50%; top:50%; transform:translate(-50%,-50%); isolation:isolate;
+}
+.arda-alan img { position:absolute; pointer-events:none; }
+.arda-alan [hidden] { display:none!important }
+.arda-fon { left:50%; transform:translateX(-50%); top:0; width:auto; height:100% }
+.arda-hasta { width:75%; left:-9%; bottom:20% }
+/* şakada geriye devrilirken başı tablette ekranın solundan taşmasın */
+.arda-hasta.arda-roll-1 { left:-8% } .arda-hasta.arda-roll-2 { left:-6.2% } .arda-hasta.arda-roll-3 { left:-5% }
+.arda-mila { width:46%; left:27%; bottom:41% }
+/* çevirirken kavanoz alçalır; Mila da eğilir, kesik eteği görünmez */
+.arda-alan[data-poz="turn"] .arda-mila { bottom:38% }
+.arda-doktor { width:31%; left:66%; bottom:20%; }
+/* Kino şakada da öbür pozundaki boyda ve yerde */
+.arda-saka { width:42%; left:59.8%; bottom:20% }
+.arda-sabun, .arda-kopuk, .arda-hedef { transform:translate(-50%,-50%); }
+.arda-sabun { width:16%; left:80%; top:89% }
+.arda-kopuk { width:11%; left:29%; top:68% }
+.arda-el { width:10%; transform:translate(-36%,-5%); z-index:3 }
+/* Dokunulacak yer: kendi kenarından sırayla yanıp sönen beyaz ve pembe hat (bekleme odasındaki sıradaki hasta gibi) */
+.arda-hat { position:absolute; inset:0; pointer-events:none; animation:arda-hat 1.7s ease-in-out infinite; }
+.arda-hat, .arda-parlar { --k:max(2px,.3vw);
+  filter:drop-shadow(var(--k) 0 0 #fff) drop-shadow(calc(-1*var(--k)) 0 0 #fff) drop-shadow(0 var(--k) 0 #fff) drop-shadow(0 calc(-1*var(--k)) 0 #fff) drop-shadow(0 0 3px #ff5fa2) drop-shadow(0 0 7px #ff5fa2); }
+.arda-hat-kavanoz { clip-path:inset(58% 0 0 52%); }
+.arda-hat-govde { clip-path:inset(48% 50% 0 0); }
+.arda-parlar { animation:arda-zipla 1.7s ease-in-out infinite; }
+@keyframes arda-hat { 0%,100% { opacity:.25 } 45%,60% { opacity:1 } }
+@keyframes arda-zipla { 0%,55%,100% { scale:1 } 75% { scale:1.08 } }
+#doktor .arda-hedef { position:absolute; background:none; border:none; box-shadow:none; padding:0; cursor:pointer; }
+.arda-tekrar { position:absolute; right:4%; bottom:4%; }
+.arda-alan .arda-tekrar img { position:static }
+.arda-rahat {width:75%; left:-9%; bottom:20%}
+/* Dik telefonda "telefonu yan çevir" uyarısı tek başına görünür (öbür vakalardaki gibi) */
+@media (orientation: portrait) and (max-width: 600px) {
+  #doktor[data-oyun="arda"] { visibility:hidden; }
+}

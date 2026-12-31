@@ -4,20 +4,21 @@ import { metin } from '../audio/metin';
 import { durum, kaydetDurum } from '../engine/ilerleme';
 import { sorular as tumSorular, temaBul } from '../engine/katalog';
 import { odulKartiSec, yildizHesapla, yeniAcilanlar } from '../engine/odul';
-import { soruHazirla, turOlustur } from '../engine/tur';
+import { premiumMu } from '../engine/erisim';
+import { soruHazirla, tekrarSirasi, turOlustur } from '../engine/tur';
 import type { Soru, Yas } from '../engine/types';
 import { bekle, h, sure, TEST_MODU } from '../ui/dom';
-import { IKON } from '../ui/ikonlar';
+import { CIZIM } from '../ui/ortak-dugme';
 import { kartEl, kartResimleriniYukle } from '../ui/kart';
 import { konfetiPatlat } from '../ui/konfeti';
-import { azHareket, dagit, komikYanlis, koy, merkez, parlat, topla, ucurKavis } from '../ui/hareket';
+import { azHareket, dagit, koy, merkez, parlat, sinifOynat, topla, ucurKavis, yanYanaSigdir } from '../ui/hareket';
 import { ipucuMerdiveni, type Merdiven } from '../ui/ipucu-merdiveni';
 import { albumDugmesi, yuvarlakDugme } from '../ui/ortak';
 import type { Ekran, Uygulama } from '../uygulama';
 import { eslestirCiz } from './sorular/eslestir';
 import { hafizaCiz } from './sorular/hafiza';
 import { secmeliCiz } from './sorular/secmeli';
-import { minoYoldas } from './yoldas';
+import { kartResmi, kinoKur, metniSigdir } from './bil-bakalim';
 
 export interface SoruBaglam {
   app: Uygulama;
@@ -28,14 +29,11 @@ export interface SoruBaglam {
   secenek: HTMLElement;
   /** Doğru cevap. `el`: ödül kartının uçacağı yer; `aciklama`: övgüden sonra söylenecek cümle. */
   dogru(el: HTMLElement | null, aciklama: string[]): void;
-  /**
-   * Yanlış cevap: `el` komik bir tepki verir ve solar; doğru kart ele verilmez (`dogruEl` yalnız bilgi).
-   * İpucu yalnız zamanla gelir (src/ui/ipucu-merdiveni.ts).
-   */
-  yanlis(el: HTMLElement, dogruEl: HTMLElement | null, soldur?: boolean): void;
-  /** Doğru kart (ipucu merdiveni: Mino ona bakar, en son hafifçe parlar). Çizici kurar; hafızada yok. */
+  /** Yanlış kart küçüklerde solar, büyüklerde tüm seçenekler yer değiştirir. */
+  yanlis(el: HTMLElement, dogruEl: HTMLElement): void;
+  /** Doğru kart (ipucu merdiveni: kart vurgulanır, en son hafifçe parlar). Çizici kurar; hafızada yok. */
   ipucuHedef?: () => HTMLElement | null;
-  /** Ara başarı (hafızada bir çift bulundu): Mino sevinir. */
+  /** Ara başarı (hafızada bir çift bulundu): Kino sevinir. */
   sevin(): void;
   /** Kartların giriş (dağıtma) animasyonu bitince çözülür. */
   hazir: Promise<void>;
@@ -50,6 +48,29 @@ const CIZICILER: Record<Soru['tip'], (b: SoruBaglam) => void> = {
   ESLESTIR: eslestirCiz,
   HAFIZA: hafizaCiz,
 };
+
+/** Aynı olaya farklı duygularla karşılık verilebilir. Ayıcığın yüzünü de tarif et. */
+function yuzTarifi(s: Soru): string | undefined {
+  if (s.tip === 'BUL' && s.soru_ses && s.soru_ses !== s.soru_metni
+    && s.kartlar.every(k => typeof k === 'string' && k.startsWith('duygu-'))) return s.ipucu;
+}
+
+/** Kartı dinleyicileri ve ipucu hedefiyle birlikte taşı. */
+async function yerDegistir(kartlar: HTMLElement[], sira: number[]) {
+  const izgara = kartlar[0].parentElement!;
+  const yerler = kartlar.map(k => [k.offsetLeft, k.offsetTop]);
+  const yeni = sira.map(i => kartlar[i]);
+  izgara.append(...yeni);
+  yeni.forEach((k, i) => k.dataset.sira = String(i));
+  if (TEST_MODU || azHareket()) return;
+  await Promise.all(yeni.map((k, i) => {
+    const [x, y] = yerler[sira[i]];
+    const kayma = `${x - k.offsetLeft}px ${y - k.offsetTop}px`;
+    return k.animate([{ translate: kayma }, { translate: '0px 0px' }], {
+      duration: 300, easing: 'ease-in-out',
+    }).finished.catch(() => undefined);
+  }));
+}
 
 export interface TurSonucu {
   tema: string;
@@ -117,24 +138,24 @@ export function oyunEkrani(app: Uygulama, param: { tema: string; devam?: TurDeva
   const ilerleme = h('div.ilerleme', { 'aria-hidden': 'true' });
   sorular.forEach((_, i) => ilerleme.append(h(i < sira ? 'i.tamam' : 'i')));
 
-  const hop = yuvarlakDugme(IKON.hoparlor, 'Soruyu tekrar dinle', () => void soruyuSoyle());
+  const hop = yuvarlakDugme(CIZIM.dinle, 'Soruyu tekrar dinle', () => void soruyuSoyle());
   hop.classList.add('soru-hop');
   const balon = h('div.soru-balon', {}, hop);
   const alan = h('div.oyun-alan');
-  const yoldas = minoYoldas();
+  const kino = kinoKur();
 
   const el = h(
-    'div.oyun',
+    'div.oyun.bil-ekran',
     { style: `--tema:${tema.renk}`, 'data-tema': tema.id },
-    h('div.ust-cubuk', {}, yuvarlakDugme(IKON.ev, 'Paketlere dön', () => app.git('temalar')), h('div.orta', {}, ilerleme), album.el),
-    h('div.soru-satir', {}, yoldas.el, balon),
+    h('div.ust-cubuk', {}, yuvarlakDugme(CIZIM.geri, 'Paketlere dön', () => app.git('temalar')), h('div.orta', {}, ilerleme), album.el),
+    h('div.soru-satir', {}, kino.el, balon),
     alan,
   );
 
-  // Dokunulan karta basılma hissi (bırakınca yaylanarak geri gelir); Mino dokunulan yere bakar
+  // Dokunulan karta basılma hissi (bırakınca yaylanarak geri gelir)
   el.addEventListener('pointerdown', (e) => {
     merdiven?.dokunuldu();
-    yoldas.bakNokta(e.clientX);
+
     const k = (e.target as Element).closest<HTMLElement>('.secenek, .hafiza-kart');
     if (!k || k.classList.contains('soluk')) return;
     k.classList.add('basili');
@@ -151,7 +172,9 @@ export function oyunEkrani(app: Uygulama, param: { tema: string; devam?: TurDeva
     const s = sorular[sira];
     if (!s) return;
     balon.classList.add('konusuyor');
-    await konus(s.soru_ses ?? s.soru_metni);
+    const soru = s.soru_ses ?? s.soru_metni;
+    const tarif = yas >= 5 && yuzTarifi(s);
+    await konus(tarif ? [soru, tarif] : soru);
     balon.classList.remove('konusuyor');
   }
 
@@ -167,15 +190,13 @@ export function oyunEkrani(app: Uygulama, param: { tema: string; devam?: TurDeva
     const s = sorular[sira];
     [...ilerleme.children].forEach((n, i) => n.classList.toggle('simdi', i === sira));
 
-    // Balon: hoparlör + (ikon) + metin (5-6 yaş) ya da ses dalgaları
+    kino.hazirla(s);
     balon.replaceChildren(hop);
     if (s.ikon) balon.append(kartEl(s.ikon, { sinif: 'soru-ikon' }));
-    if (yas >= 5) balon.append(h('div.soru-metin', {}, s.soru_metni));
-    else {
-      const d = h('div.soru-dalgalar', { 'aria-label': s.soru_metni });
-      for (let i = 0; i < 7; i++) d.append(h('i', { style: `--i:${i}` }));
-      balon.append(d);
-    }
+    const tarif = yas >= 5 && yuzTarifi(s);
+    const yazi = h('div.soru-metin', {}, tarif ? `${s.soru_ses} ${tarif}` : s.soru_metni);
+    balon.append(yazi);
+    temizlikler.push(metniSigdir(balon, yazi));
 
     const gosterge = h('div.gosterge-alan');
     const secenek = h('div.secenek-alan');
@@ -207,37 +228,96 @@ export function oyunEkrani(app: Uygulama, param: { tema: string; devam?: TurDeva
         if (!yanlisVar) ilkDenemede++;
         void dogruAkisi(s, hedefEl, aciklama);
       },
-      yanlis: (yEl, _dogruEl, soldur = true) => {
-        if (cozuldu || kapandi) return;
+      yanlis: (yEl, dogruEl) => {
+        if (cozuldu || kapandi || secenek.inert) return;
+        if (yas >= 5) {
+          secenek.inert = true;
+          dogruEl.classList.remove('isilti-hafif');
+          dogruEl.removeAttribute('data-el');
+        }
         yanlisVar = true;
         buSoru.yanlis = true;
         yanlisSayisi++;
         merdiven?.dokunuldu();
-        // yanlış komik bir sonuç verir, doğruyu ele vermez: Mino yanlış karta bakıp hapşırır / sersemler / irkilir
         const tur = komikSira++ % 3;
-        const gecikme = yoldas.komikTepki(yEl, tur);
-        setTimeout(() => {
-          if (kapandi) return;
-          [efekt.pof, efekt.yanlis, efekt.cevir][tur]();
-          void komikYanlis(yEl, tur).then(() => soldur && !cozuldu && yEl.classList.add('soluk'));
-        }, sure(gecikme));
+        // Büyüklerde yer değiştirme de (300 ms) ilk saniyeye sığar.
+        const tepkiMs = yas >= 5 ? 500 : 870;
+        kino.tepki('yanlis', yEl, tepkiMs);
+        [efekt.pof, efekt.yanlis, efekt.cevir][tur]();
+        setTimeout(async () => {
+          if (kapandi || cozuldu || anlik !== buSoru) return;
+          if (yas < 5) {
+            yEl.classList.add('soluk');
+            return;
+          }
+          const kartlar = [...secenek.querySelectorAll<HTMLElement>('.secenek')];
+          const dogru = kartlar.indexOf(dogruEl);
+          const dizilis = tekrarSirasi(kartlar.length, dogru, kartlar.indexOf(yEl));
+          // Çizici ilk soruyu ve aynı kartları tutar. Albümden dönüş ise son dizilişi kurar.
+          const simdiki = sorular[sira];
+          sorular[sira] = { ...simdiki, kartlar: dizilis.map(i => simdiki.kartlar[i]), dogru: dizilis.indexOf(dogru) };
+          try {
+            await yerDegistir(kartlar, dizilis);
+          } finally {
+            secenek.inert = false;
+          }
+        }, sure(tepkiMs));
         // söz de cevabı söylemez; ikinci yanlıştan sonra (en az 10 sn geçtiyse) dolaylı ipucu cümlesi gelir
         const ipucuVakti = !!s.ipucu && yanlisSayisi >= 2 && !!merdiven && merdiven.gecen() >= 10_000 && !merdiven.geldi('soz');
         void konus(ipucuVakti ? s.ipucu : metin('tekrar_dene'));
       },
-      sevin: () => yoldas.sevin(),
+      sevin: () => kino.tepki('dogru', null, 660),
       hazir,
     };
     CIZICILER[s.tip](b);
+    if (s.tip === 'BUL' && !s.gosterge?.length) alan.querySelectorAll<HTMLElement>('.secenek').forEach(kartResmi);
+    temizlikler.push(yanYanaSigdir(alan));
     void girisOynat(s).then(hazirOl);
     void soruyuSoyle();
-    // ipucu merdiveni (kartlar dağıtılınca başlar): 12 sn Mino doğru karta bakar, 25 sn dolaylı söz, 35 sn hafif parlama
+    // İpuçları dağıtımdan sonra başlar ve güncel hedefi izler.
     void hazir.then(() => {
       if (kapandi || cozuldu || anlik !== buSoru) return;
-      const hedef = () => b.ipucuHedef?.() ?? null;
+      const hedef = () => secenek.inert ? null : b.ipucuHedef?.() ?? null;
+      // Oyunda bekleyen çocuğa hedef kendini gösterir (14 Aralık): soru bittikten 4 sn sonra doğru kart parlayıp zıplar,
+      // sonra her 7 sn'de bir görsel ipucu yinelenir. İlk soruya ek olarak beş dakikada iki sesli hatırlatma.
+      if (!TEST_MODU) {
+        let son = performance.now();
+        const dokundu = () => (son = performance.now());
+        const basti = () => {
+          dokundu();
+          alan.querySelectorAll('[data-el]').forEach((x) => x.removeAttribute('data-el'));
+        };
+        el.addEventListener('pointerdown', basti);
+        let kacinci = 0;
+        const sesliHatirlatmalar: number[] = [];
+        const saat = window.setInterval(() => {
+          if (kapandi || cozuldu || document.hidden) return;
+          if (konusuyorMu()) return void dokundu();
+          if (performance.now() - son < (kacinci ? 7000 : yanlisSayisi >= 2 ? 1200 : 4000)) return;
+          const k = hedef();
+          if (!k) return;
+          dokundu();
+          alan.querySelectorAll('[data-el]').forEach((x) => x.removeAttribute('data-el'));
+          k.setAttribute('data-el', '');   // ortak el buraya gelir
+          while (sesliHatirlatmalar.length && son - sesliHatirlatmalar[0] >= 300_000) sesliHatirlatmalar.shift();
+          if (kacinci++ && sesliHatirlatmalar.length < 2) {
+            sesliHatirlatmalar.push(son);
+            void soruyuSoyle();
+          }
+
+          if (k.classList.contains('hafiza-kart')) return void sinifOynat(k, 'hk-sirada', 2600);   // hafıza: kapalı kart kendini gösterir
+          k.classList.add('isilti-hafif');
+          if (!azHareket()) k.animate([{ transform: 'none' }, { transform: 'translateY(-14px) scale(1.04)' }, { transform: 'none' }], { duration: 520, easing: 'ease-out', iterations: 2 });
+        }, 250);
+        temizlikler.push(() => {
+          clearInterval(saat);
+          el.removeEventListener('pointerdown', basti);
+        });
+        return;
+      }
       merdiven = ipucuMerdiveni(
         {
-          bak: () => hedef() && yoldas.cesaret(hedef()),
+          bak: () => hedef()?.classList.add('isilti-hafif'),
           soz: () => void (s.ipucu ? konus(s.ipucu) : soruyuSoyle()),
           parla: () => hedef()?.classList.add('isilti-hafif'),
           tekrar: () => void soruyuSoyle(),
@@ -247,7 +327,7 @@ export function oyunEkrani(app: Uygulama, param: { tema: string; devam?: TurDeva
     });
   }
 
-  /** Soru girişi: balon tazelenir, gösterge kartları sahneye konur, seçenekleri Mino dağıtır. */
+  /** Soru girişi: balon tazelenir, gösterge kartları sahneye konur, seçenekleri Kino dağıtır. */
   async function girisOynat(s: Soru) {
     if (!TEST_MODU && !azHareket()) {
       balon.animate([{ transform: 'scale(.94)', opacity: 0.6 }, { transform: 'scale(1.03)', opacity: 1, offset: 0.6 }, { transform: 'none' }], { duration: 380, easing: 'ease-out' });
@@ -255,9 +335,20 @@ export function oyunEkrani(app: Uygulama, param: { tema: string; devam?: TurDeva
     const gosterge = [...alan.querySelectorAll<HTMLElement>('.gosterge-alan .izgara > *')];
     const secenekler = [...alan.querySelectorAll<HTMLElement>('.secenek-alan .izgara > *')];
     [...gosterge, ...secenekler].forEach((k) => k.classList.remove('giris'));
+    // resimler hazır olmadan dağıtılmaz (kartlar bomboş geliyordu); en çok 1,2 sn beklenir, oyun hiç takılmaz
+    if (!TEST_MODU) {
+      const resimler = [...gosterge, ...secenekler].flatMap((k) => [...k.querySelectorAll('img')]).filter((r) => !r.complete);
+      if (resimler.length) {
+        const kartlar = [...gosterge, ...secenekler];
+        kartlar.forEach((k) => (k.style.visibility = 'hidden'));
+        await Promise.race([Promise.all(resimler.map((r) => r.decode().catch(() => undefined))), bekle(1200)]);
+        kartlar.forEach((k) => (k.style.visibility = ''));
+        if (kapandi || !alan.contains(kartlar[0])) return;
+      }
+    }
     koy(gosterge);
-    yoldas.dagit();
-    await dagit(secenekler, yoldas.patiNoktasi(), {
+
+    await dagit(secenekler, kino.patiNoktasi(), {
       bas: gosterge.length ? 160 + gosterge.length * 60 : 60,
       aralik: secenekler.length > 6 ? 55 : 95,
       arkaDon: s.tip !== 'HAFIZA',
@@ -267,13 +358,13 @@ export function oyunEkrani(app: Uygulama, param: { tema: string; devam?: TurDeva
 
   async function dogruAkisi(s: Soru, hedefEl: HTMLElement | null, aciklama: string[]) {
     efekt.dogru();
+    kino.tepki('dogru', hedefEl, 0);
     const m = merkez(hedefEl ?? alan);
     konfetiPatlat(app.kok, m.x, m.y, 60);
     parlat(app.kok, m.x, m.y, 12, Math.max(60, m.w * 0.8));
     setTimeout(() => efekt.konfeti(true), 90);
     const nokta = ilerleme.children[sira];
     nokta?.classList.add('tamam');
-    yoldas.sevin(sira === sorular.length - 1);
 
     const sahip = new Set([...durum.i.album, ...yeniKartlar]);
     const odul = odulKartiSec(s, tema.id, sahip);
@@ -300,7 +391,7 @@ export function oyunEkrani(app: Uygulama, param: { tema: string; devam?: TurDeva
     // sıradaki soru henüz gösterilmedi (geçiş sırasında albüme bakılırsa o sorudan sürer)
     anlik = { cozuldu: false, yanlis: false };
     if (sira < sorular.length) {
-      // soru geçişi: kalan kartlar sırayla düşüp kaybolur, yenilerini Mino dağıtır
+      // soru geçişi: kalan kartlar sırayla düşüp kaybolur, yenilerini Kino dağıtır
       await topla([...alan.querySelectorAll<HTMLElement>('.izgara > *')]);
       if (kapandi) return;
       soruGoster();
@@ -315,7 +406,7 @@ export function oyunEkrani(app: Uygulama, param: { tema: string; devam?: TurDeva
     i.toplamYildiz += yildiz;
     i.turSayisi++;
     i.album = [...new Set(i.album)];
-    const acilan = yeniAcilanlar(albumOnce, i.album.length, i.premium).map((t) => t.id);
+    const acilan = yeniAcilanlar(albumOnce, i.album.length, premiumMu()).map((t) => t.id);
     kaydetDurum();
     const sonuc: TurSonucu = { tema: tema.id, yildiz, yeniKartlar, acilanTemalar: acilan };
     app.git('turSonu', sonuc);
@@ -339,7 +430,7 @@ export function oyunEkrani(app: Uygulama, param: { tema: string; devam?: TurDeva
     kapat() {
       kapandi = true;
       temizle();
-      yoldas.kapat();
+      kino.sifirla();
     },
   };
 }

@@ -7,23 +7,35 @@
  * - Okuma (tasarım: ekip/kitap/TASARIM-ONERILERI.md, öneri C): yatayda açık iki sayfa; sol sayfanın üstünde resim
  *   kenardan kenara (çerçevesiz), yazı resmin altından başlar, sağ sayfada sürer. Dikeyde tek sayfa (üstte resim, altta
  *   yazı). Kapak, raf ve tutulan kitap aynı dille: üstte çizim, altta kitabın renginde başlık. Sayfa parmakla sürüklenerek kıvrılır
- *   ve çevrilir (yaprak.ts) ya da köşesine dokunarak. "Bana oku"da sayfa okunur, otomatik çevrilmez.
+ *   ve çevrilir (yaprak.ts) ya da alt köşedeki okla; sayfa okununca ileri oku nabız gibi büyüyüp küçülür. "Bana oku"da sayfa okunur, otomatik çevrilmez.
  * - Kaldığı yer, mod ve bulunan sürprizler cihazda (kayit.ts).
  */
 import { erisimVarMi, kilitGoster } from '../../src/abonelik/kilit';
-import { efekt, sesiAc, sus } from '../../src/audio/ses';
+import { sesMotorunuAc } from '../../src/audio/motor';
+import { efekt, konus, konusuyorMu, sesiAc, sus } from '../../src/audio/ses';
+import kinoSevinir from '../../assets/etkinlik/pazar/kino-sevin.webp?url';
+import minoSevinir from '../../assets/etkinlik/teker/mino-sevinir.webp?url';
+import noktaBos from '../../assets/ortak/dugme/ilerleme-bos.webp?url';
+import noktaDolu from '../../assets/ortak/dugme/ilerleme-dolu.webp?url';
+import hangiKitap from '../../etkinlik/ses/son/rf-basla.mp3?url';
+import { cevir, ingilizce } from '../../src/dil/tercih';
 import { geriDinle } from '../../src/kabuk/yon';
 import { TEST_MODU } from '../../src/ui/dom';
-import { IKON } from '../../src/ui/ikonlar';
+import { CIZIM, ISARET } from '../../src/ui/ortak-dugme';
+import { dokunDaveti } from '../../hazirlik/src/parlat';
 import { Sahne } from './canli';
+import { HazirResimler } from './hazir-resim';
 import { ilerleme, kayitOku, kayitYaz, type OkumaModu } from './kayit';
 import { MetinSayfasi, ebeveynSayfasi } from './metin';
-import { satirSoyle } from './kitap-ses';
+import { kitapSesleriniHazirla, kitapSesleriTam } from './kitap-ses';
 import { Okuyucu } from './okuyucu';
 import type { KitapIcerik, Kim, SayfaCanli } from './tipler';
 import { kitapVarliklari, sayfaAnahtari, type KitapVarliklari } from './varlik';
 import { kitapOlcusu, resimEnCok, SON_SAYFA, VARSAYILAN_KAYNAK, type KitapOlcu } from './yerlesim';
 import { Yaprak } from './yaprak';
+
+/** Kitaplığın dikey ölçüleri (kitap.css): .kt-raf-ekran üst + alt dolgusu, .kt-raflar satır arası, raf tahtası */
+const RAF_DIKEY = { pay: 92, ara: 30, tahta: 9 };
 
 export interface RafKitabi {
   id: string;
@@ -40,13 +52,18 @@ export interface RafKitabi {
 function seriAdi(): HTMLElement {
   const s = document.createElement('div');
   s.className = 'kt-seri';
-  s.textContent = 'Mino ile Kino';
+  s.textContent = cevir('Mino ile Kino', 'Mino and Kino');
   return s;
 }
 
 const sure = (ms: number) => (TEST_MODU ? Math.min(ms, 40) : ms);
+/** Çevirme, hedef sayfanın resmi hazır değilse en çok bu kadar bekler (ms) */
+const RESIM_BEKLE = 1200;
 const bekle = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 const kare = () => new Promise<void>((r) => requestAnimationFrame(() => r()));
+const sesliOkuma = { ikon: CIZIM.dinle, isaret: ISARET.dinle, ad: cevir('Bana oku', 'Read to me') };
+const ilkOkuma = ingilizce() ? { ikon: CIZIM.album, isaret: ISARET.album, ad: 'Follow the words' } : sesliOkuma;
+const tekBasinaOku = cevir('Kendim bakayım', 'Read on my own');
 
 function dugme(sinif: string, ikon: string, etiket: string, tik: () => void): HTMLButtonElement {
   const b = document.createElement('button');
@@ -77,7 +94,11 @@ export class Kitaplik {
   private raf: HTMLElement;
   private sahneEl: HTMLElement;
   private geriBtn: HTMLButtonElement;
+  private menuden = false;
   private modBtn: HTMLButtonElement;
+  private rafIleriBtn: HTMLButtonElement;
+  private rafGeriBtn: HTMLButtonElement;
+  private okuma = ilkOkuma;
   private durum: 'raf' | 'tutuluyor' | 'acik' = 'raf';
   private kitap: RafKitabi | null = null;
   /** Son sayfa (ebeveyn sayfası + Son): 0 kapak, 1..n sayfalar, n + 1 son; kitaba göre (1. kitap 15, 2. kitap 14) */
@@ -91,8 +112,8 @@ export class Kitaplik {
     return this.varlik.yerlesim.sayfalar.kapak?.boy ?? VARSAYILAN_KAYNAK;
   }
   private okuyucu = new Okuyucu();
-  /** Canlanan anın sözü: yenisi gelince eskisi biter */
-  private sozTur = 0;
+  /** Okuyucu henüz başlamadan, sayfanın yerleşmesini bekleyen isteği de iptal edebilmek için. */
+  private okumaNo = 0;
   private mod: OkumaModu = 'oku';
   private sayfa = 0;
   // açık kitap
@@ -101,8 +122,14 @@ export class Kitaplik {
   private sag: Yuz | null = null;
   private yaprak: Yaprak | null = null;
   private cevriliyor = false;
+  /** Rafa çıkınca artar: sürmekte olan çevirme kendi numarasını eskimiş bulur ve hiçbir şey yapmadan biter */
+  private cevirmeNo = 0;
+  private hazirResim = new HazirResimler();
   private suruklendi = false;
   private tutulan: { el: HTMLElement; yuz: Yuz; golge: HTMLElement; modlar: HTMLElement } | null = null;
+  /** Son sayfada sevinç bitene kadar hedef parlamaz */
+  private sonHazir = 0;
+  private modAcikZamanlayici = 0;
   /** Raftaki hazır kitapların kapakları: kitap id → kapak düğmesi, kapak sahnesi, resim kaynağının boyu */
   private rafKapaklar = new Map<string, { kapak: HTMLElement; sahne: Sahne; kaynak: [number, number] }>();
   /** Tutulan / açılan kitabın raftaki kapağı (geri uçuş, rafa dönüş) */
@@ -121,16 +148,48 @@ export class Kitaplik {
     this.raf.className = 'kt-raf-ekran';
     this.sahneEl = document.createElement('div');
     this.sahneEl.className = 'kt-sahne';
-    this.geriBtn = dugme('kt-geri', IKON.geri, 'Geri', () => this.geri());
-    this.modBtn = dugme('kt-mod', IKON.hoparlor, 'Bana oku', () => this.modDegistir(this.mod === 'oku' ? 'bak' : 'oku'));
-    this.el.append(this.raf, this.sahneEl, this.geriBtn, this.modBtn);
+    this.geriBtn = dugme('kt-geri', CIZIM.ev, cevir('Geri', 'Back'), () => this.geri());
+    this.modBtn = dugme('kt-mod', this.okuma.ikon, this.okuma.ad, () => this.modDegistir(this.mod === 'oku' ? 'bak' : 'oku'));
+    this.rafGeriBtn = document.createElement('button');
+    this.rafGeriBtn.type = 'button';
+    this.rafGeriBtn.className = 'kt-raf-ok kt-raf-ok-geri';
+    this.rafGeriBtn.dataset.canli = 'onceki';
+    this.rafGeriBtn.setAttribute('aria-label', cevir('Önceki kitaplar', 'Previous books'));
+    this.rafGeriBtn.hidden = true;
+    this.rafGeriBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      efekt.dokunma();
+      this.raf.scrollBy({ left: -this.raf.clientWidth, behavior: 'smooth' });
+    });
+    this.rafIleriBtn = document.createElement('button');
+    this.rafIleriBtn.type = 'button';
+    this.rafIleriBtn.className = 'kt-raf-ok kt-raf-ok-ileri';
+    this.rafIleriBtn.dataset.canli = 'sonraki';
+    this.rafIleriBtn.setAttribute('aria-label', cevir('Sonraki kitaplar', 'More books'));
+    this.rafIleriBtn.hidden = true;
+    this.rafIleriBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      efekt.dokunma();
+      this.raf.scrollBy({ left: this.raf.clientWidth, behavior: 'smooth' });
+    });
+    this.raf.addEventListener('scroll', () => this.rafOkGuncelle(), { passive: true });
+    this.el.append(this.raf, this.rafGeriBtn, this.rafIleriBtn, this.sahneEl, this.geriBtn, this.modBtn);
     this.el.addEventListener('pointerdown', () => sesiAc(), { capture: true });
     this.el.addEventListener('contextmenu', (e) => e.preventDefault());
     const k = kayitOku();
     if (k.mod) this.mod = k.mod;
     this.modGoster();
     this.rafKur();
+    dokunDaveti(this.raf, '.kt-raf-kapak', { ara: 2200, dursun: () => this.durum !== 'raf', ses: () => { if (!konusuyorMu()) this.rafSor(); } });
+    // kitabın sonu: kısa sevinçten sonra tek hedef "Kitaplığa dön" parlar; boş yere dokununca yeniden (parlat.ts)
+    dokunDaveti(this.el, '.kt-son .kt-rafa', {
+      ilk: 1000, ara: 2100,
+      dursun: () => this.durum !== 'acik' || this.sayfa !== this.son || this.cevriliyor || performance.now() < this.sonHazir || !!this.el.querySelector('.kt-eb-acik'),
+    });
     addEventListener('resize', () => this.yenidenOlcu());
+    addEventListener('pagehide', () => {
+      if (this.menuden) this.menudenCik();
+    });
     geriDinle(() => {
       if (this.durum === 'raf') return false;
       this.geri();
@@ -142,6 +201,7 @@ export class Kitaplik {
       sayfa: () => this.sayfa,
       mod: () => this.mod,
       cevriliyor: () => this.cevriliyor,
+      sevinc: () => this.sevincSayisi,
       okunan: () => this.okuyucu.gecmis.slice(),
       okuyor: () => this.okuyucu.aktif,
       kaynak: () => ({ ...this.okuyucu.kaynak }),
@@ -153,13 +213,25 @@ export class Kitaplik {
 
   // ---------------------------------------------------------------- kitaplık
 
+  /** Raf açılınca ve boş yere dokununca: "Hangi kitabı açalım? Sen seç!" (Etkinlik Kitapları rafının kaydı) */
+  rafSor() {
+    if (!TEST_MODU && this.durum === 'raf') void konus(ingilizce() ? 'Which book shall we open? You choose!' : hangiKitap);
+  }
+
   private rafKur() {
     this.raf.replaceChildren();
     this.rafKapaklar.clear();
     const raflar = document.createElement('div');
     raflar.className = 'kt-raflar';
-    for (const k of this.kitaplar) {
-      if (k.gizli) continue;
+    const ustSatir = document.createElement('div');
+    ustSatir.className = 'kt-raf-satir';
+    const altSatir = document.createElement('div');
+    altSatir.className = 'kt-raf-satir';
+    const gorunenler = this.kitaplar.filter((k) => !k.gizli);
+    const hazirSayi = gorunenler.filter((k) => Boolean(k.icerik)).length;
+    const ustLimit = Math.ceil(hazirSayi / 2);
+    let hazirNo = 0;
+    for (const k of gorunenler) {
       const oge = document.createElement('div');
       oge.className = 'kt-raf-oge';
       if (k.icerik) {
@@ -170,7 +242,7 @@ export class Kitaplik {
         kapak.setAttribute('aria-label', k.baslik);
         kapak.style.setProperty('--kapak', k.renk);
         const varlik = kitapVarliklari(k.id);
-        const s = new Sahne({ no: 0, renk: k.icerik.kapak.renk, tarif: k.icerik.kapak.tarif, etiket: 'Kapak', canli: k.canli?.[0], varlik });
+        const s = new Sahne({ no: 0, renk: k.icerik.kapak.renk, tarif: k.icerik.kapak.tarif, etiket: cevir('Kapak', 'Cover'), canli: k.canli?.[0], varlik });
         const ad = document.createElement('div');
         ad.className = 'kt-kapak-baslik';
         ad.textContent = k.baslik;
@@ -180,28 +252,31 @@ export class Kitaplik {
         kilitGoster(kapak, 'kitap/' + k.id);
         this.rafKapaklar.set(k.id, { kapak, sahne: s, kaynak: varlik.yerlesim.sayfalar.kapak?.boy ?? VARSAYILAN_KAYNAK });
         oge.append(kapak);
+        (hazirNo++ < ustLimit ? ustSatir : altSatir).append(oge);
       } else {
         const sirt = document.createElement('button');
         sirt.type = 'button';
         sirt.className = 'kt-sirt-kitap';
         sirt.style.setProperty('--sirt', k.renk);
         sirt.style.setProperty('--uz', String(k.baslik.length));
-        sirt.setAttribute('aria-label', `${k.baslik} (yakında)`);
+        const durum = cevir('yakında', 'coming soon');
+        sirt.setAttribute('aria-label', `${k.baslik} (${durum})`);
         const ad = document.createElement('span');
         ad.className = 'kt-sirt-ad';
         ad.textContent = k.baslik;
         const yakinda = document.createElement('span');
         yakinda.className = 'kt-yakinda';
-        yakinda.textContent = 'yakında';
+        yakinda.textContent = durum;
         sirt.append(ad, yakinda);
         sirt.addEventListener('click', () => {
           efekt.tink();
           sirt.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-7%)' }, { transform: 'translateY(0)' }, { transform: 'translateY(-2%)' }, { transform: 'translateY(0)' }], { duration: 480, easing: 'ease-out' });
         });
         oge.append(sirt);
+        altSatir.append(oge);
       }
-      raflar.append(oge);
     }
+    raflar.append(ustSatir, altSatir);
     this.raf.append(raflar);
     this.rafOlcu();
   }
@@ -214,10 +289,52 @@ export class Kitaplik {
     const w = innerWidth;
     const h = innerHeight;
     const yatay = w > h;
+    const kisaYatay = yatay && h <= 500;
+    const gorunenSayi = this.kitaplar.filter((k) => !k.gizli).length;
     const o = kitapOlcusu(w, h);
     const oran = o.pw / o.ph;
-    const kapakH = Math.round(yatay ? Math.min(h * 0.42, 240) : Math.min(w * 0.5, 260));
-    const kapakW = Math.round(kapakH * oran);
+    let kapakH: number;
+    let ikiRaf = false;
+    if (kisaYatay) {
+      // Yatay telefonda tam iki raf kesilmeden sığar; ek kitaplar sağa doğru kayar (çizilmiş okla).
+      kapakH = Math.round(Math.max(122, Math.min((h - 70) / 2, 156)));
+    } else if (yatay && gorunenSayi > 6 && h < 900) {
+      // Tablette bütün raflar alt tahtasıyla birlikte kesilmeden sığar. Kısa ve geniş tablette (1280×720, 1024×600) iki uzun raf
+      // daha büyük kapak verir; tek sırt kendi başına üçüncü rafa düşmez.
+      const { pay, ara, tahta } = RAF_DIKEY;
+      const uc = (h - pay - 2 * ara) / 3 - tahta;
+      const enler = [...this.raf.querySelectorAll('.kt-raf-satir')].map((s) => {
+        const kapak = s.querySelectorAll('.kt-raf-kapak').length, sirt = s.querySelectorAll('.kt-sirt-kitap').length;
+        return (w * 0.96 - 20 * kapak - 6 * sirt) / (oran * kapak + 0.17 * sirt);
+      });
+      const iki = Math.min((h - pay - ara) / 2 - tahta, ...enler);
+      ikiRaf = iki > uc;
+      kapakH = Math.floor(Math.min(Math.max(uc, iki), 204));
+    } else {
+      // Dik tablette dört raf da kesilmeden sığsın.
+      // Büyük tablette (1366×1024) bir rafa dört kapak sığar; son sırtlar rafsız dördüncü sıraya taşmaz.
+      const dortlu = gorunenSayi > 6 ? (Math.min(w * 0.96, 1180) / 4 - 20) / oran : 240;
+      kapakH = Math.floor(yatay ? Math.min(h * 0.42, 240, dortlu) : Math.min(w * 0.5, 260, w >= 600 ? (h - 250) / 4 : 260));
+    }
+    let kapakW = Math.round(kapakH * oran);
+    if (kisaYatay) {
+      // Kapaklar yandan yarım kalmaz (25 Aralık): okların arasına yalnız bütün sütunlar sığar, raf tam o kadar geniştir.
+      const pay = 20; // rafın her kitaptaki yan payı (.kt-raf-oge dolgusu + kapağın kenar boşluğu)
+      const yer = w - 2 * 74;
+      const toplam = Math.max(1, ...[...this.raf.querySelectorAll('.kt-raf-satir')].map((s) => s.childElementCount));
+      const sutun = Math.min(toplam, Math.max(2, Math.round(yer / (kapakW + pay))));
+      if (sutun * (kapakW + pay) > yer) {
+        kapakW = Math.floor(yer / sutun) - pay;
+        kapakH = Math.round(kapakW / oran);
+      }
+      // çift sayı: 1,5 kat ekranda da tam piksele oturur, raf parçalarının arasında ince çizgi görünmez
+      kapakW -= kapakW % 2;
+      const en = sutun * (kapakW + pay);
+      this.raf.style.setProperty('--raf-en', `${en}px`);
+      this.raf.style.setProperty('--raf-yan', `${Math.floor((w - en) / 4) * 2}px`);
+    }
+    this.raf.classList.toggle('kt-raf-yatay', kisaYatay);
+    this.raf.classList.toggle('kt-raf-iki', ikiRaf);
     this.raf.style.setProperty('--kapak-h', `${kapakH}px`);
     this.raf.style.setProperty('--kapak-w', `${kapakW}px`);
     for (const { sahne, kaynak } of this.rafKapaklar.values()) {
@@ -233,6 +350,29 @@ export class Kitaplik {
       kap?.style.setProperty('--baslik-alt', yatay ? '0px' : `${kapakH - ust}px`);
       sahne.boyutla(rw, rh);
     }
+    requestAnimationFrame(() => this.rafOkGuncelle());
+  }
+
+  private rafOkGuncelle() {
+    const yatayKayar = this.raf.classList.contains('kt-raf-yatay') && this.durum === 'raf';
+    if (!yatayKayar) {
+      this.rafGeriBtn.hidden = true;
+      this.rafIleriBtn.hidden = true;
+      return;
+    }
+    const tas = this.raf.scrollWidth - this.raf.clientWidth;
+    this.rafGeriBtn.hidden = tas <= 8 || this.raf.scrollLeft <= 6;
+    this.rafIleriBtn.hidden = tas <= 8 || this.raf.scrollLeft >= tas - 6;
+  }
+
+  /** Yazı tipi (Fraunces) paralel yüklendikten sonra açık sayfa veya tutulan kapağın yazı ölçüsünü tazeler. */
+  yaziYuklendi() {
+    if (this.durum === 'acik' && this.kitapEl) {
+      this.yuzleriOlc();
+    } else if (this.durum === 'tutuluyor' && this.tutulan) {
+      const { pw, ph } = this.olcu;
+      this.yuzBoyutla(this.tutulan.yuz, pw, ph);
+    }
   }
 
   // ---------------------------------------------------------------- kitabı alma (3D)
@@ -242,7 +382,7 @@ export class Kitaplik {
     const el = document.createElement('div');
     el.className = 'kt-sayfa kt-kapak-yuz';
     el.style.setProperty('--kapak', k.renk);
-    const sahne = new Sahne({ no: 0, renk: ic.kapak.renk, tarif: ic.kapak.tarif, etiket: 'Kapak', canli: k.canli?.[0], varlik, soz: (kim, m) => this.soz(kim, m), bulundu: (id) => this.bulundu(0, id) });
+    const sahne = new Sahne({ no: 0, renk: ic.kapak.renk, tarif: ic.kapak.tarif, etiket: cevir('Kapak', 'Cover'), canli: k.canli?.[0], varlik, soz: (kim, m) => this.okuyucu.anSozu(kim, m), bulundu: (id) => this.bulundu(0, id) });
     const metin = new MetinSayfasi(ic.kapak.satirlar, { baslik: ic.baslik, satirTik: (i) => this.satirOku(i, 0) });
     metin.el.classList.add('kt-kapak-metin');
     // dikey kapakta başlık resmin üstünde, kapak sözü altında (solEl); yatayda ikisi de resmin altında
@@ -257,8 +397,8 @@ export class Kitaplik {
     efekt.cevir();
     this.kitap = k;
     this.varlik = kitapVarliklari(k.id);
-    this.durum = 'tutuluyor';
-    this.el.dataset.durum = 'tutuluyor';
+    this.durumYaz('tutuluyor');
+    this.rafOkGuncelle();
     this.olcu = kitapOlcusu(innerWidth, innerHeight, this.kaynak());
     const { pw, ph } = this.olcu;
     // tutulan kitap: ön kapak + sırt + sayfa kalınlığı (üst, alt, yan) + arka kapak
@@ -278,12 +418,13 @@ export class Kitaplik {
     Object.assign(golge.style, { width: `${pw}px`, height: `${Math.round(ph * 0.16)}px` });
     const modlar = document.createElement('div');
     modlar.className = 'kt-modlar';
+    const modIcerik = (ikon: string, yazi: string) => `<span class="ikon" aria-hidden="true">${ikon}</span><span>${yazi}</span>`;
     const modDugme = (m: OkumaModu, ikon: string, yazi: string) => {
       const b = document.createElement('button');
       b.type = 'button';
-      b.className = `kt-mod-sec kt-mod-${m}`;
+      b.className = `od-genis kt-mod-sec kt-mod-${m}`;
       b.dataset.mod = m;
-      b.innerHTML = `<span class="ikon" aria-hidden="true">${ikon}</span><span>${yazi}</span>`;
+      b.innerHTML = modIcerik(ikon, yazi);
       b.addEventListener('click', (e) => {
         e.stopPropagation();
         efekt.secim();
@@ -291,11 +432,21 @@ export class Kitaplik {
       });
       return b;
     };
-    modlar.append(modDugme('oku', IKON.hoparlor, 'Bana oku'), modDugme('bak', IKON.goz, 'Kendim bakayım'));
+    this.okuma = ilkOkuma;
+    const oku = modDugme('oku', this.okuma.isaret, this.okuma.ad);
+    modlar.append(oku, modDugme('bak', ISARET.goz, tekBasinaOku));
+    // Kısmen seslendirilmiş kitapta mevcut satırlar yine çalar. Düğme ancak kitap tamamlanınca değişir.
+    if (ingilizce()) void kitapSesleriniHazirla().then(() => {
+      if (this.kitap !== k || this.durum === 'raf' || !k.icerik || !kitapSesleriTam(k.icerik)) return;
+      this.okuma = sesliOkuma;
+      oku.innerHTML = modIcerik(this.okuma.isaret, this.okuma.ad);
+      this.modGoster();
+    });
     this.sahneEl.replaceChildren(golge, kutu, modlar);
     // yazı kitap sahnedeyken ölçülür (sığdırma için yüzün gerçek boyu gerekir)
     this.yuzBoyutla(yuz, pw, ph);
-    this.tutulan = { el: kutu, yuz, golge, modlar };
+    const buTutulan = { el: kutu, yuz, golge, modlar };
+    this.tutulan = buTutulan;
     yuz.sahne?.baslat();
     // FLIP: raftaki kapağın yerinden öne
     const r = kapakEl.getBoundingClientRect();
@@ -308,7 +459,10 @@ export class Kitaplik {
     kutu.style.transition = `transform ${sure(700)}ms cubic-bezier(.25,.8,.3,1)`;
     kutu.style.transform = hedef.donusum;
     golge.style.transform = hedef.golge;
-    window.setTimeout(() => this.el.classList.add('kt-mod-acik'), sure(450));
+    window.clearTimeout(this.modAcikZamanlayici);
+    this.modAcikZamanlayici = window.setTimeout(() => {
+      if (this.durum === 'tutuluyor' && this.tutulan === buTutulan) this.el.classList.add('kt-mod-acik');
+    }, sure(450));
   }
 
   /** Tutulan kitabın yeri: yatayda solda (modlar sağda), dikeyde üstte (modlar altta); hafif eğik */
@@ -317,9 +471,10 @@ export class Kitaplik {
     const w = innerWidth;
     const h = innerHeight;
     const yatay = w > h;
-    const s = yatay ? Math.min(1, (h * 0.8) / ph, (w * 0.5) / pw) : Math.min(1, (h * 0.58) / ph, (w * 0.78) / pw);
-    const x = yatay ? w * 0.3 - (pw * s) / 2 : (w - pw * s) / 2;
-    const y = yatay ? (h - ph * s) / 2 : h * 0.1;
+    const ustPay = 60;
+    const s = yatay ? Math.min(1, (h - ustPay - 14) / ph, (w * 0.48) / pw) : Math.min(1, (h * 0.56) / ph, (w * 0.78) / pw);
+    const x = yatay ? Math.max(24, w * 0.3 - (pw * s) / 2) : (w - pw * s) / 2;
+    const y = yatay ? ustPay + Math.max(0, (h - ustPay - 14 - ph * s) / 2) : Math.max(ustPay + 8, h * 0.1);
     const don = egik ? ' rotateY(17deg) rotateX(-9deg)' : '';
     return {
       donusum: `translate3d(${x}px, ${y}px, 0) scale(${s})${don}`,
@@ -363,7 +518,7 @@ export class Kitaplik {
     if (y.metin) {
       if (kapak) y.metin.sigdir(dikKapak ? Math.min(34, w * 0.1) : Math.min(30, h * 0.085), 11);
       // en büyük boy sayfa enine göre (telefonda 23-25 px, tablette 30-34 px)
-      else y.metin.sigdir(this.olcu.yatay ? Math.max(23, Math.min(54, w * 0.058)) : Math.max(25, Math.min(34, w * 0.046)), 13);
+      else y.metin.sigdir(this.olcu.yatay ? Math.max(23, Math.min(54, w * 0.058)) : Math.max(25, Math.min(34, w * 0.046)), ingilizce() ? 11 : 13);
     }
     const eb = y.el.querySelector<HTMLElement>('.kt-ebeveyn');
     if (eb) {
@@ -380,18 +535,42 @@ export class Kitaplik {
 
   async baglantidanAc(id: string, sayfa: number) {
     const kitap = this.kitaplar.find((k) => k.id === id && k.icerik);
-    const kapak = this.rafKapaklar.get(id)?.kapak;
-    if (!kitap?.icerik || !kapak || this.durum !== 'raf') return;
+    if (!kitap?.icerik || this.durum !== 'raf') return;
     if (!erisimVarMi('kitap/' + id, this.el)) return;
-    this.tut(kitap, kapak);
-    await this.ac('bak', Math.min(kitap.icerik.sayfalar.length, Math.max(1, sayfa)));
+    this.menuden = true;
+    this.kitap = kitap;
+    this.varlik = kitapVarliklari(kitap.id);
+    this.olcu = kitapOlcusu(innerWidth, innerHeight, this.kaynak());
+    this.modDegistir('oku', false);
+    this.durumYaz('acik');
+    this.rafOkGuncelle();
+    // Menü her kapakta sayfa=1 gönderiyor. Kaldığı yeri acikKur kaydetmeden önce al.
+    const kayit = ilerleme(id).sayfa;
+    const devam = sayfa === 1 && kayit > 0 && kayit < this.son;
+    const hedef = devam ? kayit : Math.min(kitap.icerik.sayfalar.length, Math.max(1, sayfa));
+    this.acikKur(hedef);
+    // Kayıtları tam olan İngilizce kitapta düğme "Read to me" olur (raftan açılışla aynı).
+    if (ingilizce()) void kitapSesleriniHazirla().then(() => {
+      if (this.kitap !== kitap || !kitap.icerik || !kitapSesleriTam(kitap.icerik)) return;
+      this.okuma = sesliOkuma;
+      this.modGoster();
+    });
+    // Menüdeki dokunuş önceki belgede kaldı. Okuma için bu sayfanın ses bağlamını aç.
+    if (!TEST_MODU) sesMotorunuAc();
+    this.cevrildi();
   }
 
   private async ac(mod: OkumaModu, baslangic?: number) {
     if (this.durum !== 'tutuluyor' || !this.tutulan || !this.kitap?.icerik) return;
     this.modDegistir(mod, false);
     const t = this.tutulan;
+    window.clearTimeout(this.modAcikZamanlayici);
     this.el.classList.remove('kt-mod-acik');
+    // Kapak sağa kayarken mod düğmeleri kapağın üstünde hayalet gibi kalmasın (anında kalkar)
+    t.modlar.style.transition = 'none';
+    t.modlar.style.opacity = '0';
+    t.modlar.style.visibility = 'hidden';
+    t.modlar.style.pointerEvents = 'none';
     // kitap düzleşir ve okuma yerine gelir (kapak sağ sayfanın yerinde)
     const { pw, x, y, yatay } = this.olcu;
     const kx = yatay ? x + pw : x;
@@ -399,19 +578,19 @@ export class Kitaplik {
     t.el.style.transform = `translate3d(${kx}px, ${y}px, 0) scale(1)`;
     t.golge.style.opacity = '0';
     await bekle(sure(640));
+    if ((this.durum as string) !== 'tutuluyor' || this.tutulan !== t) return; // bu arada rafa dönüldü
     const ilk = baslangic ?? ilerleme(this.kitap.id).sayfa;
     const hedef = ilk >= 1 && ilk < this.son ? ilk : 1;
     // açık kitaba geç: önce kapalı (sayfa 0), sonra kapak açılır
     t.yuz.sahne?.durdur();
-    this.durum = 'acik';
-    this.el.dataset.durum = 'acik';
+    this.durumYaz('acik');
     this.tutulan = null;
     this.acikKur(0);
     await kare();
     // "Bana oku": anlatıcı kapaktaki sözü okur (kapalı kitabın kapağında), sonra kapak açılır
     if (this.mod === 'oku' && this.sag?.metin) {
       const okundu = await this.okuyucu.sayfaOku(this.sag.metin, 'kapak');
-      if (!okundu || this.durum !== 'acik' || this.sayfa !== 0) return;
+      if (!okundu || (this.durum as string) !== 'acik' || this.sayfa !== 0) return;
       await bekle(sure(250));
     }
     await this.cevir(1, hedef, sure(900));
@@ -419,7 +598,7 @@ export class Kitaplik {
 
   /** Açık kitabın iskeleti: cilt, sayfa kalınlıkları, oluk gölgesi, köşeler */
   private acikKur(sayfa: number) {
-    this.okuyucu.dur();
+    this.okumayiDurdur();
     this.sol?.sahne?.durdur();
     this.sag?.sahne?.durdur();
     const { pw, ph, x, y, yatay } = this.olcu;
@@ -438,7 +617,8 @@ export class Kitaplik {
     const ileri = document.createElement('button');
     ileri.type = 'button';
     ileri.className = 'kt-kose kt-kose-ileri';
-    ileri.setAttribute('aria-label', 'Sonraki sayfa');
+    ileri.dataset.canli = 'sonraki';
+    ileri.setAttribute('aria-label', cevir('Sonraki sayfa', 'Next page'));
     ileri.addEventListener('click', (e) => {
       e.stopPropagation();
       void this.cevir(1);
@@ -446,7 +626,8 @@ export class Kitaplik {
     const geri = document.createElement('button');
     geri.type = 'button';
     geri.className = 'kt-kose kt-kose-geri';
-    geri.setAttribute('aria-label', 'Önceki sayfa');
+    geri.dataset.canli = 'onceki';
+    geri.setAttribute('aria-label', cevir('Önceki sayfa', 'Previous page'));
     geri.addEventListener('click', (e) => {
       e.stopPropagation();
       void this.cevir(-1);
@@ -490,6 +671,22 @@ export class Kitaplik {
       }
     }
     this.kaydet();
+    this.komsuHazirla();
+  }
+
+  /** Açık sayfanın bir sonrası ile bir öncesi önceden iner ve çözülür */
+  private komsuHazirla() {
+    const s = this.sayfa;
+    this.hazirResim.tut([s + 1, s - 1].filter((n) => n >= 0 && n <= this.son), (n) => this.sayfaResimleri(n));
+  }
+
+  /** Sayfanın ilk bakışta görünen resimleri: sahne, durağan pozlar ve konuşan yüzler */
+  private sayfaResimleri(n: number): string[] {
+    if (n === this.son) return [kinoSevinir, minoSevinir, this.varlik.url('arka.webp')].filter((u): u is string => !!u);
+    const y = this.varlik.yerlesim.sayfalar[sayfaAnahtari(n)];
+    const pozlar = Object.values(y?.katmanlar ?? {}).flatMap((k) => k.pozlar);
+    const satirlar = n === 0 ? [] : this.kitap!.icerik!.sayfalar[n - 1].satirlar;
+    return [...[y?.zemin ?? y?.tam, ...pozlar].map((a) => this.varlik.url(a)), ...satirlar.filter((l) => l.kim !== 'anlatici').map((l) => this.yuzResmi(l.kim))].filter((u): u is string => !!u);
   }
 
   private yuzleriOlc() {
@@ -519,15 +716,20 @@ export class Kitaplik {
       return y;
     }
     if (sayfa === this.son) {
-      if (yer === 'sol' || yer === 'tek') el.append(ebeveynSayfasi(ic.ebeveyn));
+      if (yer === 'sol' || yer === 'tek') el.append(this.sevincSayfasi());
       if (yer === 'sag' || yer === 'tek') el.append(this.sonSayfasi());
+      if (yer === 'sol' || yer === 'tek') this.ebeveynKur(el, ic.ebeveyn);
       el.classList.add('kt-son');
       return { el };
     }
     const s = ic.sayfalar[sayfa - 1];
     const y: Yuz = { el };
     if (yer !== 'sag') {
-      y.sahne = new Sahne({ no: sayfa, renk: s.renk, tarif: s.tarif, canli: this.kitap!.canli?.[sayfa], varlik: this.varlik, soz: (kim, m) => this.soz(kim, m), bulundu: (id) => this.bulundu(sayfa, id) });
+      y.sahne = new Sahne({
+        kitapId: ic.id, no: sayfa, renk: s.renk, tarif: s.tarif, canli: this.kitap!.canli?.[sayfa], varlik: this.varlik, resim: (u) => this.hazirResim.al(sayfa, u),
+        kutuYazisi: ingilizce() && ic.id === 'ustkat' && sayfa === 6 ? 'Pillows' : undefined,
+        soz: (kim, m) => this.okuyucu.anSozu(kim, m), bulundu: (id) => this.bulundu(sayfa, id),
+      });
       el.append(y.sahne.el);
     }
     if (yer === 'sol' && ortak) {
@@ -537,7 +739,7 @@ export class Kitaplik {
     }
     if (yer !== 'sol') {
       const no = ic.arkaKapak ? `${2 * sayfa - 1}–${2 * sayfa}` : sayfa;
-      y.metin = new MetinSayfasi(s.satirlar, { no, satirTik: (i) => this.satirOku(i, sayfa), yuz: (kim) => this.yuzResmi(kim) });
+      y.metin = new MetinSayfasi(s.satirlar, { no, satirTik: (i) => this.satirOku(i, sayfa), yuz: (kim) => this.yuzResmi(kim), resim: (u) => this.hazirResim.al(sayfa, u) });
       el.append(y.metin.el);
     }
     return y;
@@ -549,38 +751,89 @@ export class Kitaplik {
     return this.varlik.url(ad) ?? kitapVarliklari('okul').url(ad);
   }
 
+  /** Son sayfanın çocuğa ayrılan yanı: Kino ile Mino sevinir, "Son" yazar */
+  private sevincSayfasi(): HTMLElement {
+    const el = document.createElement('div');
+    el.className = 'kt-sevinc';
+    const son = document.createElement('div');
+    son.className = 'kt-son-yazi';
+    son.textContent = cevir('Son', 'The End');
+    const ikili = document.createElement('div');
+    ikili.className = 'kt-sevinenler';
+    for (const src of [kinoSevinir, minoSevinir]) {
+      const i = this.hazirResim.al(this.son, src);
+      i.alt = '';
+      i.draggable = false;
+      ikili.append(i);
+    }
+    el.append(son, ikili);
+    return el;
+  }
+
+  /** Anne baba yazısı çocuğun ekranında durmaz: küçük yazıya dokununca sayfanın üstüne açılır */
+  private ebeveynKur(sayfa: HTMLElement, e: KitapIcerik['ebeveyn']) {
+    const kat = document.createElement('div');
+    kat.className = 'kt-eb-kat';
+    const ac = document.createElement('button');
+    ac.type = 'button';
+    ac.className = 'kt-eb-ac';
+    ac.textContent = cevir('Anne babalar için', 'For parents');
+    const goster = (acik: boolean) => {
+      kat.classList.toggle('kt-eb-acik', acik);
+      ac.setAttribute('aria-expanded', String(acik));
+    };
+    ac.setAttribute('aria-expanded', 'false');
+    ac.addEventListener('click', (o) => {
+      o.stopPropagation();
+      efekt.dokunma();
+      goster(true);
+    });
+    kat.append(ebeveynSayfasi(e), dugme('kt-eb-kapat', CIZIM.kapat, cevir('Kapat', 'Close'), () => goster(false)));
+    sayfa.append(ac, kat);
+  }
+
+  /** Kitabın sonuna gelince: ikili kısaca zıplar, kutlama sesi çalar; ardından tek hedef parlar */
+  /** Kaç kez sevinildi (test / izleme) */
+  private sevincSayisi = 0;
+  private sonSevinci() {
+    this.sevincSayisi++;
+    this.sonHazir = performance.now() + sure(2300);
+    efekt.konfeti();
+    this.kitapEl?.classList.add('kt-seviniyor');
+    window.setTimeout(() => this.kitapEl?.classList.remove('kt-seviniyor'), sure(2300));
+  }
+
   private sonSayfasi(): HTMLElement {
     const el = document.createElement('div');
     el.className = 'kt-son-ic';
-    const son = document.createElement('div');
-    son.className = 'kt-son-yazi';
-    son.textContent = 'Son';
-    // bulunan uğur böcekleri (her sayfada bir tane): düz noktalar
+    // bulunan uğur böcekleri (her sayfada bir tane): çizilmiş ilerleme noktaları
     const ugur = document.createElement('div');
     ugur.className = 'kt-ugurlar';
     const bulunan = ilerleme(this.kitap!.id).bulunan;
     for (let i = 0; i < this.son; i++) {
-      const n = document.createElement('span');
-      n.className = (bulunan[sayfaAnahtari(i)] ?? []).includes('ugur') ? 'kt-ug-nokta kt-dolu' : 'kt-ug-nokta';
+      const n = new Image();
+      n.className = 'kt-ug-nokta';
+      n.alt = '';
+      n.src = (bulunan[sayfaAnahtari(i)] ?? []).includes('ugur') ? noktaDolu : noktaBos;
       ugur.append(n);
     }
     const dugmeler = document.createElement('div');
     dugmeler.className = 'kt-son-dugmeler';
-    const bastan = dugme('kt-bastan', IKON.tekrar, 'Baştan oku', () => void this.bastan());
-    const rafa = dugme('kt-rafa', IKON.izgara, 'Kitaplığa dön', () => this.rafaDon());
-    dugmeler.append(bastan, rafa);
+    const bastan = dugme('kt-bastan', CIZIM.yeniden, cevir('Baştan oku', 'Read again'), () => void this.bastan());
+    const rafa = dugme('kt-rafa', CIZIM.album, cevir('Kitaplığa dön', 'Back to the bookshelf'), () => this.rafaDon());
+    dugmeler.append(rafa, bastan);
     const arka = this.kitap?.icerik?.arkaKapak;
     const resim = arka && this.varlik.url('arka.webp');
     if (arka && resim) {
       el.classList.add('kt-arka-kapak');
       const cizim = new Image();
       cizim.src = resim;
-      cizim.alt = 'Arka kapak';
+      cizim.alt = cevir('Arka kapak', 'Back cover');
       const yazi = document.createElement('p');
       yazi.textContent = arka;
       el.append(cizim, yazi, dugmeler);
     } else {
-      el.append(son, ugur, dugmeler);
+      el.append(ugur, dugmeler);
     }
     return el;
   }
@@ -601,8 +854,8 @@ export class Kitaplik {
   /** Çevirme için yaprak kurar: alttaki sayfalar hedefe geçer, yaprak eski sayfanın kopyasını taşır */
   private yaprakKur(yon: 1 | -1, hedef: number): { bitir: () => void; iptal: () => void } {
     const k = this.kitapEl!;
+    const no = this.cevirmeNo;
     const { pw, ph, yatay } = this.olcu;
-    this.okuyucu.dur();
     const eskiSol = this.sol;
     const eskiSag = this.sag;
     eskiSol?.sahne?.durdur();
@@ -652,12 +905,18 @@ export class Kitaplik {
     this.yaprak = yaprak;
     const temizle = () => {
       yaprak.kaldir();
-      this.yaprak = null;
+      if (this.yaprak === yaprak) this.yaprak = null; // bu sırada başka kitap açıldıysa onun yaprağına dokunma
       altGolge.style.opacity = '0';
     };
     return {
       bitir: () => {
         temizle();
+        // Sayfa dönerken kitap kapatıldıysa kurulacak sayfa yok (14 Aralık).
+        if (this.kitapEl !== k || this.cevirmeNo !== no) {
+          yeniSol?.sahne?.durdur();
+          yeniSag.sahne?.durdur();
+          return;
+        }
         eskiSol?.el.remove();
         eskiSag?.el.remove();
         for (const y of [yeniSol, yeniSag]) if (y) y.el.style.visibility = '';
@@ -675,6 +934,7 @@ export class Kitaplik {
           }
         }
         this.kaydet();
+        this.komsuHazirla();
       },
       iptal: () => {
         temizle();
@@ -685,6 +945,8 @@ export class Kitaplik {
         for (const y of [eskiSol, eskiSag]) if (y) y.el.style.visibility = '';
         eskiSol?.sahne?.baslat();
         eskiSag?.sahne?.baslat();
+        this.hazirResim.birak(hedef); // resimleri vazgeçilen sayfaya verildi, yeniden hazırlanır
+        this.komsuHazirla();
       },
     };
   }
@@ -698,18 +960,27 @@ export class Kitaplik {
   async cevir(yon: 1 | -1, hedef = this.sayfa + yon, ms = 760, okuma = true) {
     if (this.durum !== 'acik' || this.cevriliyor || !this.izinli(yon)) return;
     this.cevriliyor = true;
+    this.okumayiDurdur();
+    const no = this.cevirmeNo;
+    const k = this.kitapEl;
+    await this.hazirResim.bekle(hedef, RESIM_BEKLE);
+    // Beklerken rafa çıkıldıysa ya da ekran dönüp kitap yeniden kurulduysa çevirme başlamaz.
+    if (no !== this.cevirmeNo || this.kitapEl !== k) return;
     efekt.sayfa();
     const c = this.yaprakKur(yon, hedef);
     await this.oynat(0, 1, sure(ms));
     c.bitir();
+    if (no !== this.cevirmeNo) return; // rafa çıkıldı: bayrağı rafaDon sıfırladı, melodi ve okuma yok
     this.cevriliyor = false;
     if (okuma) this.cevrildi();
   }
 
   private oynat(p0: number, p1: number, ms: number): Promise<void> {
+    const no = this.cevirmeNo;
     return new Promise((coz) => {
       const bas = performance.now();
       const adim = (t: number) => {
+        if (no !== this.cevirmeNo) return coz();
         const u = Math.min(1, (t - bas) / Math.max(1, ms));
         // yumuşak başla, yumuşak dur
         const e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
@@ -725,23 +996,34 @@ export class Kitaplik {
 
   private cevrildi() {
     this.etkilesim();
+    this.kitapEl?.classList.remove('kt-okundu');
+    if (this.sayfa === this.son) this.sonSevinci();
     if (this.mod === 'oku') void this.sayfayiOku();
+  }
+
+  private okumayiDurdur() {
+    this.okumaNo++;
+    this.okuyucu.dur();
+    this.sag?.metin?.vurgula(-1);
   }
 
   private async sayfayiOku() {
     const m = this.sag?.metin;
-    if (!m || this.sayfa === 0 || this.sayfa === this.son) return;
-    const benimSayfa = this.sayfa;
+    if (!m || this.cevriliyor || this.sayfa === 0 || this.sayfa === this.son) return;
+    const no = ++this.okumaNo;
     this.okuyucu.hazirla(m);
     await bekle(sure(450));
-    if (this.sayfa !== benimSayfa || this.cevriliyor || this.mod !== 'oku') return;
-    await this.okuyucu.sayfaOku(m, sayfaAnahtari(this.sayfa));
+    if (no !== this.okumaNo || this.sag?.metin !== m || this.cevriliyor || this.mod !== 'oku') return;
+    const okundu = await this.okuyucu.sayfaOku(m, sayfaAnahtari(this.sayfa));
+    if (okundu && this.sag?.metin === m) this.kitapEl?.classList.add('kt-okundu');
   }
 
   private satirOku(i: number, sayfa: number) {
+    if (this.cevriliyor) return;
     this.etkilesim();
     const m = this.durum === 'tutuluyor' ? this.tutulan?.yuz.metin : sayfa === this.sayfa ? this.sag?.metin : undefined;
     if (!m) return;
+    this.okumaNo++;
     void this.okuyucu.tekSatir(m, sayfaAnahtari(sayfa), i);
   }
 
@@ -754,6 +1036,7 @@ export class Kitaplik {
     let son = { x: 0, t: 0, v: 0 };
     let raf = 0;
     let bekleyenP = 0;
+    let no = 0;
     const ciz = () => {
       raf = 0;
       this.yaprak?.ayarla(bekleyenP);
@@ -779,8 +1062,12 @@ export class Kitaplik {
           bas = null;
           return;
         }
+        // Resim hazır değilse yaprak kısa süre parmağın altında bekler.
+        if (!this.hazirResim.hazirMi(this.sayfa + yon) && simdi - bas.t < RESIM_BEKLE) return;
         this.suruklendi = true;
         this.cevriliyor = true;
+        this.okumayiDurdur();
+        no = this.cevirmeNo;
         k.setPointerCapture(e.pointerId);
         efekt.sayfa();
         c = this.yaprakKur(yon, this.sayfa + yon);
@@ -796,9 +1083,14 @@ export class Kitaplik {
       const cc = c;
       c = null;
       if (raf) cancelAnimationFrame(raf), (raf = 0);
+      const buNo = no;
       // hızlı fiske de çevirir
       const tamam = p > 0.33 || -son.v * yon > 0.45;
       await this.oynat(p, tamam ? 1 : 0, sure(Math.max(140, 420 * (tamam ? 1 - p : p))));
+      if (buNo !== this.cevirmeNo) {
+        cc.bitir(); // rafa çıkıldı: yalnız yaprak kaldırılır
+        return;
+      }
       if (tamam) {
         cc.bitir();
         this.cevriliyor = false;
@@ -832,21 +1124,15 @@ export class Kitaplik {
     k.mod = m;
     kayitYaz(k);
     this.modGoster();
-    if (m === 'bak') this.okuyucu.dur();
+    if (m === 'bak') this.okumayiDurdur();
     else if (oku && this.durum === 'acik') void this.sayfayiOku();
   }
 
   private modGoster() {
-    this.modBtn.innerHTML = `<span class="ikon" aria-hidden="true">${this.mod === 'oku' ? IKON.hoparlor : IKON.goz}</span>`;
-    this.modBtn.setAttribute('aria-label', this.mod === 'oku' ? 'Bana oku açık' : 'Kendim bakayım');
+    this.modBtn.innerHTML = `<span class="ikon" aria-hidden="true">${this.mod === 'oku' ? this.okuma.ikon : CIZIM.goz}</span>`;
+    this.modBtn.setAttribute('aria-label', ingilizce() ? this.okuma.ad : this.mod === 'oku' ? 'Bana oku açık' : tekBasinaOku);
+    this.modBtn.setAttribute('aria-pressed', String(this.mod === 'oku'));
     this.modBtn.dataset.mod = this.mod;
-  }
-
-  /** Karakter sözü (canlanan an): okuma sürerken söylenmez (anlatıcıyı kesmesin); kaydı yoksa sessiz (robot ses yok) */
-  private soz(kim: Kim, metin: string) {
-    if (this.okuyucu.aktif) return;
-    const tur = ++this.sozTur;
-    void satirSoyle(kim, metin, { iptal: () => tur !== this.sozTur || this.okuyucu.aktif });
   }
 
   private bulundu(sayfa: number, id: string) {
@@ -877,14 +1163,17 @@ export class Kitaplik {
 
   private async bastan() {
     if (this.durum !== 'acik') return;
-    this.okuyucu.dur();
+    this.okumayiDurdur();
     this.sayfaKur(1);
     this.cevrildi();
   }
 
   private rafaDon() {
-    this.okuyucu.dur();
-    sus();
+    this.menuden = false;
+    this.cevirmeNo++;
+    this.hazirResim.birak();
+    window.clearTimeout(this.modAcikZamanlayici);
+    this.okumayiDurdur();
     this.sol?.sahne?.durdur();
     this.sag?.sahne?.durdur();
     this.tutulan?.yuz.sahne?.durdur();
@@ -893,9 +1182,9 @@ export class Kitaplik {
     this.kitapEl = null;
     this.yaprak = null;
     this.cevriliyor = false;
-    this.durum = 'raf';
-    this.el.dataset.durum = 'raf';
+    this.durumYaz('raf');
     this.el.classList.remove('kt-mod-acik');
+    this.rafOkGuncelle();
     this.sahneEl.replaceChildren();
     if (this.rafKapak) {
       this.rafKapak.style.visibility = '';
@@ -903,19 +1192,43 @@ export class Kitaplik {
     }
   }
 
+  /** Yalnız raftan seçilen kitapta geri oku gösterilir. */
+  private durumYaz(d: 'raf' | 'tutuluyor' | 'acik') {
+    const degisti = (d === 'raf') !== (this.durum === 'raf');
+    this.durum = d;
+    this.el.dataset.durum = d;
+    if (degisti) {
+      const ev = d === 'raf' || this.menuden;
+      this.geriBtn.querySelector('.ikon')!.innerHTML = ev ? CIZIM.ev : CIZIM.geri;
+      this.geriBtn.setAttribute('aria-label', ev ? cevir('Ana menü', 'Home') : cevir('Geri', 'Back'));
+    }
+  }
+
+  private menudenCik() {
+    this.cevirmeNo++;
+    this.okumayiDurdur();
+    this.sol?.sahne?.durdur();
+    this.sag?.sahne?.durdur();
+  }
+
   private geri() {
-    if (this.durum === 'raf') {
-      sus();
+    if (this.durum === 'raf' || this.menuden) {
+      if (this.menuden) this.menudenCik();
+      else sus();
       this.cikis();
       return;
     }
     if (this.durum === 'tutuluyor' && this.tutulan && this.rafKapak) {
       // kitap rafa geri uçar
+      window.clearTimeout(this.modAcikZamanlayici);
       const r = this.rafKapak.getBoundingClientRect();
       const t = this.tutulan;
       t.el.style.transition = `transform ${sure(450)}ms ease-in`;
       t.el.style.transform = `translate3d(${r.left}px, ${r.top}px, 0) scale(${r.height / this.olcu.ph})`;
       t.golge.style.opacity = '0';
+      t.modlar.style.transition = 'none';
+      t.modlar.style.opacity = '0';
+      t.modlar.style.visibility = 'hidden';
       this.el.classList.remove('kt-mod-acik');
       window.setTimeout(() => this.rafaDon(), sure(460));
       return;
@@ -931,6 +1244,7 @@ export class Kitaplik {
     if (!degisti) return;
     if (this.durum === 'acik') {
       this.cevriliyor = false;
+      this.cevirmeNo++;
       this.yaprak?.kaldir();
       this.yaprak = null;
       this.acikKur(this.sayfa);

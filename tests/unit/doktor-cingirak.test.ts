@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
   ADIMLAR, ALETLER, ASAMALAR, BOYUN, CEP, CINGIRAK, CINGIRAK_DOSYALAR, DUSME_YERLERI, EFEKTLER, FERMUAR, KARE_MS, MINO_DUGMESI, OPAK, PATILER, SOZLER, TOKA, TOP_CEPTE, TOP_YERI, TUVAL,
-  VURUS, ZORLUK, TOP_DUGMESI, TOKA_DUGMESI, TUTAMAK_DUGMESI, acikDis, atis, basilma, basPozu, cekmeBoyu, cepKademesi, dusmeYeri, fermuarIlerleme, sesYeri, SES_YOLU, sonrakiAsama, tokaDolumu, vurusta, vurusaUzaklik,
+  VURUS, ZORLUK, TOP_DUGMESI, TOKA_DUGMESI, TUTAMAK_DUGMESI, acikDis, atis, basilma, basPozu, cekmeBoyu, hizliCekis, cepKademesi, dusmeYeri, fermuarIlerleme, sesYeri, SES_YOLU, sonrakiAsama, tokaDolumu, vurusta, vurusaUzaklik,
   yakaladiMi, yayNoktasi, ziplayis, ZIPLA_ESIGI, BOING_ESIGI, type BasDurumu,
 } from '../../doktor/src/vaka-cingirak/veri';
 import { ORTAK_DOSYALAR } from '../../doktor/src/vaka-kit/ortak';
@@ -79,6 +79,11 @@ describe('mekanikler', () => {
   it('fermuar yalnız ileri; dişler ve cep kademeleri', () => {
     expect(fermuarIlerleme(FERMUAR.son, 0)).toBe(1); expect(fermuarIlerleme(FERMUAR.bas, 0.5)).toBe(0.5); expect(fermuarIlerleme({ x: FERMUAR.son.x, y: FERMUAR.son.y + 300 }, 0.2)).toBe(0.2);
     expect(acikDis(0.5)).toBe(6); expect([0, 0.3, 0.6, 0.99, 1].map(cepKademesi)).toEqual([0, 1, 2, 3, 4]);
+    const z = ZORLUK['2-3'];
+    expect(hizliCekis(z.cek, 40, 2.1, z.cekHiz)).toBe(true);
+    expect(hizliCekis(z.cek, 240, 0.8, z.cekHiz)).toBe(false);
+    expect(hizliCekis(12, 1, 5, z.cekHiz)).toBe(false);
+    expect(hizliCekis(-200, 30, 0, z.cekHiz)).toBe(false);
     expect(cekmeBoyu({ x: 880, y: CEP.ust - 200 })).toBe(240); expect(cekmeBoyu(TOP_CEPTE)).toBe(0);
   });
   it('ritim: vuruşa yakınlık ve pencere', () => {

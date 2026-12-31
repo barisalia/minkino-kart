@@ -2,7 +2,7 @@
 // rampa (eğik düzlem), trambolin (esneklik), huni (dönerek iniş), kaykay (eylemsizlik: kaykay durur, top uçar), yay (gerilen
 // yay fırlatır; az ya da çok germe ıskalatır), su değirmeni (akan su çarkı döndürür, kova topu kaldırır), körük ve balon
 // (hava balonu şişirir, şişen balon iter). Bütün ölçüler fon pikseli; bölümlerin yerleşimi bolumler.ts'te.
-import { G, TOP_R, atis, type Dogru, type Dunya, type Kutu, type Mekanizma, type Nokta, type Top } from './motor';
+import { G, TOP_R, atis, n, type Dogru, type Dunya, type Kutu, type Mekanizma, type Nokta, type Top } from './motor';
 
 const R = TOP_R;
 
@@ -374,4 +374,223 @@ export class Koruk implements Mekanizma {
   }
   mesgul() { return this.basildi && this.t < this.sure + 0.2; }
   sifirla() { this.basildi = false; this.t = 0; this.sisme = 0; this.itti = false; }
+}
+
+// ----- Mutfak dünyası (1.2 planı madde 2; bölüm 7–12) -----
+
+/**
+ * Tahterevalli: oklavanın üstünde kesme tahtası. Başta sağ ucu havada (a0); top sol yarısına düşünce tahta oklavanın
+ * üstünde devrilir (0,4 sn), sağ ucu iner (a1) ve top tahtanın üstünden sağa yuvarlanarak iner. Tahta yokken top aradaki
+ * boşluğa düşer (iki tezgâhın arası).
+ */
+export class Tahterevalli implements Mekanizma {
+  aci: number;
+  devrildi = false;
+  private u: { t: number; s0: number } | null = null;
+  constructor(
+    readonly id: string, readonly kutu: Kutu,
+    /** Oklavanın üstü (tahtanın döndüğü nokta) ve tahtanın yarı boyu. */
+    readonly pivot: Nokta, readonly yari: number,
+    /** Başlangıç ve devrilmiş açı (radyan; pozitif = sağ ucu aşağıda). */
+    readonly a0: number, readonly a1: number,
+    /** Bırakırken tahta boyunca hız (px/sn). */
+    readonly cikisHizi = 360,
+  ) { this.aci = a0; }
+  private uc(s: number) { return { x: this.pivot.x + s * Math.cos(this.aci), y: this.pivot.y + s * Math.sin(this.aci) }; }
+  yuzeyler(): readonly Dogru[] {
+    if (this.u) return [];
+    return [[this.uc(-this.yari), this.uc(this.yari)]];
+  }
+  yakala(t: Top, _o: number, d: Dunya) {
+    if (this.devrildi || this.u || t.vy < 0) return false;
+    // Topun tahta boyuncaki yeri ve tahtaya uzaklığı (sol yarıda, üstünde).
+    const c = Math.cos(this.aci), s = Math.sin(this.aci);
+    const dx = t.x - this.pivot.x, dy = t.y - this.pivot.y;
+    const boy = dx * c + dy * s, dik = -dx * s + dy * c;
+    if (boy > -this.yari + 4 && boy < 0 && dik > -R - 6 && dik < 0) {
+      this.u = { t: 0, s0: boy };
+      d.olay({ tur: 'tahta-don' });
+      return true;
+    }
+    return false;
+  }
+  tasi(t: Top, h: number) {
+    const u = this.u!;
+    u.t += h;
+    const k = Math.min(1, u.t / 0.4), e = k * k * (3 - 2 * k);
+    this.aci = this.a0 + (this.a1 - this.a0) * e;
+    // Top tahtanın üstünde, devrilirken sağ uca doğru kayar.
+    const s = u.s0 + (this.yari - R - u.s0) * e;
+    const c = Math.cos(this.aci), sn = Math.sin(this.aci);
+    t.x = this.pivot.x + s * c + R * sn;
+    t.y = this.pivot.y + s * sn - R * c;
+    t.vx = 0; t.vy = 0;
+    if (k < 1) return false;
+    this.devrildi = true;
+    this.u = null;
+    t.vx = this.cikisHizi * c;
+    t.vy = this.cikisHizi * sn;
+    return true;
+  }
+  mesgul() { return !!this.u; }
+  sifirla() { this.aci = this.a0; this.devrildi = false; this.u = null; }
+}
+
+/**
+ * Davlumbaz: ocak davlumbazının pervanesi. Davlumbazın altına yuvarlanan top emilir, borunun içinden yukarı çıkar ve borunun
+ * ağzından rafa bırakılır. Pervane (yerleşir parça) yokken top davlumbazın altında ocağın arka duvarına dayanıp durur.
+ */
+export class Davlumbaz implements Mekanizma {
+  /** Pervanenin dönüşü (görüntü; radyan). */
+  donus = 0;
+  calisiyor = false;
+  private u: { yol: number } | null = null;
+  constructor(
+    readonly id: string, readonly kutu: Kutu,
+    /** Emme ağzı: top bu x aralığında ve bu y ile 45 px altı arasındaysa (tezgâhın üstünde) emilir. */
+    readonly agiz: { sol: number; sag: number; y: number },
+    /** Borunun yolu (top merkezinin geçtiği noktalar, emme ağzından çıkışa). */
+    readonly boru: readonly Nokta[],
+    /** Çıkışta hız. */
+    readonly cikis: { vx: number; vy: number },
+    readonly hiz = 620,
+  ) {}
+  yuzeyler(): readonly Dogru[] { return []; }
+  yakala(t: Top, _o: number, d: Dunya) {
+    if (this.u) return false;
+    // Yalnız tezgâhın üstündeki top (aşağıdan, boşluğa düşerken geçen top emilmez).
+    if (t.x >= this.agiz.sol && t.x <= this.agiz.sag && t.y >= this.agiz.y && t.y <= this.agiz.y + 45) {
+      this.u = { yol: 0 };
+      this.calisiyor = true;
+      d.olay({ tur: 'davlumbaz-cek' });
+      return true;
+    }
+    return false;
+  }
+  tasi(t: Top, h: number, d: Dunya) {
+    const u = this.u!;
+    u.yol += this.hiz * h;
+    // Yol boyunca konum (ilk nokta topun emildiği yer değil, ağzın ortası: top önce ağza çekilir).
+    let kalan = u.yol;
+    for (let i = 0; i < this.boru.length - 1; i++) {
+      const a = this.boru[i], b = this.boru[i + 1], l = Math.hypot(b.x - a.x, b.y - a.y);
+      if (kalan <= l) { const k = kalan / l; t.x = a.x + (b.x - a.x) * k; t.y = a.y + (b.y - a.y) * k; t.vx = 0; t.vy = 0; return false; }
+      kalan -= l;
+    }
+    const son = this.boru[this.boru.length - 1];
+    t.x = son.x; t.y = son.y;
+    t.vx = this.cikis.vx; t.vy = this.cikis.vy;
+    this.u = null;
+    d.olay({ tur: 'davlumbaz-birak' });
+    return true;
+  }
+  adim(h: number) { if (this.calisiyor) this.donus += h * 14; }
+  mesgul() { return !!this.u; }
+  sifirla() { this.u = null; this.calisiyor = false; this.donus = 0; }
+}
+
+// ----- Bahçe dünyası (1.2 planı madde 2; bölüm 13–18) -----
+
+/**
+ * Teleferik: ağaç evinin rafından göletin karşısına gerilmiş ipte asılı sepet. Raftan yuvarlanan top sepete düşer; sepet ip
+ * boyunca hızlanarak iner (yerçekimi), ipin ucundaki takozda durur, top sepetten öne fırlar. Sepet yokken top raftan göletine
+ * düşer.
+ */
+export class Teleferik implements Mekanizma {
+  /** İp boyunca ilerleme (0 üst, 1 alt) ve sepetin o anki yeri (görüntü için, üst uca göre). */
+  k = 0;
+  bitti = false;
+  private u: { t: number } | null = null;
+  constructor(
+    readonly id: string, readonly kutu: Kutu,
+    /** Sepetin üstteki ağzı: top bu aralığa düşünce sepete girer. */
+    readonly agiz: { sol: number; sag: number; y: number },
+    /** İpin üst ve alt ucu (sepetteki topun merkezinin yolu). */
+    readonly ust: Nokta, readonly alt: Nokta,
+    readonly sure = 1.1,
+    /** İnince topun hızı (sepet durur, top öne gider). */
+    readonly cikis = { vx: 340, vy: -120 },
+  ) {}
+  get kayma() { return { x: (this.alt.x - this.ust.x) * this.k, y: (this.alt.y - this.ust.y) * this.k }; }
+  yuzeyler(): readonly Dogru[] {
+    if (this.u || this.bitti) return [];
+    // Sepetin dibi ve iki yanı (top sepete düşmeden önce de kenarlara çarpar).
+    const a = this.agiz, dip = a.y + 50;
+    return [[n(a.sol, a.y), n(a.sol, dip)], [n(a.sol, dip), n(a.sag, dip)], [n(a.sag, dip), n(a.sag, a.y)]];
+  }
+  yakala(t: Top, _o: number, d: Dunya) {
+    if (this.u || this.bitti) return false;
+    const a = this.agiz;
+    if (t.x > a.sol + 4 && t.x < a.sag - 4 && t.y > a.y - 6 && t.y < a.y + 60) {
+      this.u = { t: 0 };
+      d.olay({ tur: 'teleferik-bin' });
+      return true;
+    }
+    return false;
+  }
+  tasi(t: Top, h: number, d: Dunya) {
+    const u = this.u!;
+    u.t += h;
+    const s = Math.min(1, u.t / this.sure);
+    this.k = s * s; // ip boyunca hızlanır
+    t.x = this.ust.x + (this.alt.x - this.ust.x) * this.k;
+    t.y = this.ust.y + (this.alt.y - this.ust.y) * this.k;
+    t.vx = 0; t.vy = 0;
+    if (s < 1) return false;
+    this.u = null;
+    this.bitti = true;
+    t.vx = this.cikis.vx; t.vy = this.cikis.vy;
+    d.olay({ tur: 'teleferik-in' });
+    return true;
+  }
+  mesgul() { return !!this.u; }
+  sifirla() { this.k = 0; this.bitti = false; this.u = null; }
+}
+
+/**
+ * Fıskiye: çimdeki sulama başlığı. Top başlığın tablasına oturur; hortum takılıysa su fışkırır (0,45 sn), top suyun ucunda
+ * hedefe uçar. Hortum yokken su gelmez, top tablada kalır (tur kaçar).
+ */
+export class Fiskiye implements Mekanizma {
+  fiskiriyor = 0;
+  private u: { t: number; x0: number; y0: number } | null = null;
+  constructor(
+    readonly id: string, readonly kutu: Kutu,
+    /** Tabla: topun oturduğu sığ çanak (iç kenarlar ve dip; topun merkezi dip − R'de). */
+    readonly tabla: { sol: number; sag: number; dip: number },
+    readonly hedef: Nokta, readonly sure: number,
+    /** Suyu getiren parça (hortum). */
+    readonly hortum: string,
+  ) {}
+  yuzeyler(): readonly Dogru[] {
+    const k = this.tabla;
+    return [[n(k.sol, k.dip - 30), n(k.sol + 12, k.dip)], [n(k.sol + 12, k.dip), n(k.sag - 12, k.dip)], [n(k.sag - 12, k.dip), n(k.sag, k.dip - 30)]];
+  }
+  yakala(t: Top, _o: number, d: Dunya) {
+    if (this.u || !d.var(this.hortum)) return false;
+    const k = this.tabla;
+    if (t.x > k.sol && t.x < k.sag && t.y > k.dip - R - 14 && Math.abs(t.vx) < 220) {
+      this.u = { t: 0, x0: t.x, y0: k.dip - R };
+      d.olay({ tur: 'fiskiye' });
+      return true;
+    }
+    return false;
+  }
+  tasi(t: Top, h: number) {
+    const u = this.u!;
+    u.t += h;
+    const s = Math.min(1, u.t / 0.45);
+    this.fiskiriyor = s;
+    t.x = u.x0 + ((this.tabla.sol + this.tabla.sag) / 2 - u.x0) * s;
+    t.y = u.y0 - 30 * s;
+    t.vx = 0; t.vy = 0;
+    if (s < 1) return false;
+    const v = atis(t, this.hedef, this.sure);
+    t.vx = v.vx; t.vy = v.vy;
+    this.u = null;
+    return true;
+  }
+  adim(h: number) { if (this.fiskiriyor > 0 && !this.u) this.fiskiriyor = Math.max(0, this.fiskiriyor - h * 1.5); }
+  mesgul() { return !!this.u; }
+  sifirla() { this.fiskiriyor = 0; this.u = null; }
 }

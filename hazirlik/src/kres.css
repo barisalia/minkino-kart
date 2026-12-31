@@ -6,26 +6,25 @@
 .kres-tepsi{position:relative}.kres-tepsi img{position:absolute;object-fit:contain}.kres-tepsi img:first-child{inset:48% 0 0;width:100%;height:53%}.kres-tepsi img:nth-child(2){left:25%;bottom:23%;height:71%;width:37%}.kres-tepsi img:last-child{right:21%;bottom:21%;height:46%;width:28%}
 .kres-tam-kisi{position:relative;display:block;height:100%;max-width:100%;aspect-ratio:.74}.kres-tam-kisi>img{width:100%;height:100%;object-fit:contain}
 .kres-boyun{position:absolute;left:32%;top:42%;width:37%;height:6%;display:flex;align-items:start;pointer-events:none}.kres-boyun img{width:16.67%;height:85%;object-fit:contain}.kres-boyun img:nth-child(2),.kres-boyun img:nth-child(5){translate:0 20%}.kres-boyun img:nth-child(3),.kres-boyun img:nth-child(4){translate:0 40%}
-.kres-pano{display:flex;justify-content:center;align-items:center;width:100%;height:100%;gap:2%}.kres-pano i,.kres-kart{background:#fff9df;border:1.5px solid #392e27;border-radius:4%;box-shadow:1px 2px #b89368;display:grid;place-items:center}
+.kres-pano{display:flex;justify-content:center;align-items:center;width:100%;height:100%;gap:2%}.kres-pano i,.kres-kart{display:grid;place-items:center}
 .kres-pano i{min-width:0;flex:1;height:69%;rotate:-3deg}.kres-pano i:nth-child(2){rotate:4deg}.kres-pano img,.kres-pano svg,.kres-kart svg{width:95%;height:90%;object-fit:contain}.kres-kart{width:100%;height:100%;rotate:3deg}
 .kres-kabuklar{display:flex;height:100%;width:100%;align-items:end}.kres-kabuklar img{width:33%;height:80%;object-fit:contain}
-.kres-ok{z-index:3;min-width:42px;min-height:40px}.kres-geri img{scale:-1 1}.kres button:focus-visible{outline:3px solid #256784;outline-offset:1px}
-.koseye-don{position:absolute;z-index:3;left:1.8%;bottom:2%;width:clamp(44px,8vmin,72px);height:clamp(44px,8vmin,72px);display:grid;place-items:center}
-.koseye-don img{width:100%;height:100%;object-fit:contain;scale:-1 1}
+.kres button.kres-tasinir,.kres button:is([data-kres=zil],[data-kres=musluk],[data-kres=sabun],[data-kres=patiler],[data-kres=ev-zili],[data-kres=liman-kitabi],[data-kres^=kagit-renk],[data-kres^=istek-],[data-kres^=git-]){min-width:64px;min-height:64px}
+.kres-ok{z-index:3;min-width:64px;min-height:64px}.kres button:focus-visible{outline:3px solid #256784;outline-offset:1px}
+.koseye-don{position:absolute;z-index:3;left:1.8%;bottom:2%;width:clamp(64px,9vmin,76px);height:clamp(64px,9vmin,76px);display:grid;place-items:center}
+.koseye-don img{width:100%;height:100%;object-fit:contain}
 .kres-elde{z-index:5;pointer-events:none}.kres-tasinir{cursor:grab}.kres-tasinir.kres-elde{cursor:grabbing}.kres-yuva,.kres-parca[role=img]{pointer-events:none}
 .kres button.kres-yuva{pointer-events:auto}
 .kres-tahta-yuzu .kres-yuva>img{object-fit:fill}
 .kres-ahsap{container-type:size}.kres-tahta-yuzu{position:relative;width:min(100cqw,256.41cqh);aspect-ratio:1000/390;display:block;pointer-events:none}
-.kres-kagit-yuzu>img{width:100%;height:100%;object-fit:contain}.kres-tahta-yuzu>img,.kres-tahta-yuzu>svg{width:100%;height:100%;display:block}
-.kres-secili:after{content:"";position:absolute;inset:3%;border:2px dashed #246754;border-radius:18%;pointer-events:none}
-.oto-iz path,.oto-iz ellipse,.oto-iz rect{fill:#c39762;stroke:#755a3c}
-.kres-kasik{position:absolute;left:50%;top:-22%;width:30%;height:97%;transform:rotate(var(--aci,0deg));transform-origin:44% 86%;pointer-events:none}.kres-kasik svg,.kres-karistir-izi{height:100%;width:100%}
-.kres-kase>svg.kres-karistir-izi{position:absolute;bottom:5%;width:42%;height:25%;pointer-events:none}
+.kres-tahta-yuzu>img,.kres-tahta-yuzu>svg{width:100%;height:100%;display:block}
+.kres-kase>svg.kres-karan-firca{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}.kres-karan-firca>g{transition:transform .18s linear}
+.kres-kase>img.kres-karistir-izi{position:absolute;left:50%;top:-4%;translate:-50% -50%;width:34%;height:auto;pointer-events:none}
 @media(prefers-reduced-motion:no-preference){
   .kres-poz img:nth-child(2){animation:kres-goz 7s steps(1,end) infinite;animation-delay:-1.5s}
   .kres-karakter:nth-child(odd) .kres-poz img:nth-child(2){animation-delay:-4s}
   @keyframes kres-goz{0%,71%,100%{visibility:hidden}68%{visibility:visible}}
-  .kres-yuzer>svg{animation:kres-su 3.5s ease-in-out infinite}
+  .kres-yuzer>:is(svg,img){animation:kres-su 3.5s ease-in-out infinite}
   @keyframes kres-su{0%,100%{translate:0 0;rotate:-2deg}50%{translate:0 -4%;rotate:2deg}}
 }
 @media(max-aspect-ratio:1/1){
@@ -36,18 +35,22 @@
 
 .kres-araba-yuzu{display:block;position:relative;width:min(100cqw,175.93cqh);aspect-ratio:190/108;pointer-events:none}.kres-araba-yuzu>svg{width:100%;height:100%}
 
-.kres-istek{z-index:1}.kres-istek.teslim .okul-balon{background:#dbefd2}.kres-istek .okul-balon{position:relative;padding:3% 9%;border-width:1.8px}
-.kres-istek .okul-balon:after{content:"";position:absolute;bottom:-14%;left:25%;width:14%;height:25%;background:inherit;clip-path:polygon(0 0,100% 0,0 100%)}
+.kres-istek{z-index:1;container-type:size}.kres-istek.teslim .okul-balon-zemin{filter:sepia(.25) hue-rotate(60deg) saturate(1.5)}
 .kres-sofrada img{object-position:bottom}.kres-servis-sepet{position:relative;width:100%;height:100%;pointer-events:none}
-.kres-servis-sepet img{position:absolute;height:72%;width:52%;object-fit:contain;left:0;bottom:15%;rotate:-9deg}
-.kres-servis-sepet img:nth-child(2){left:41%;rotate:12deg}.kres-servis-sepet img:nth-child(3){left:23%;bottom:11%;rotate:0deg}
-.kres-servis-sepet svg{position:absolute;bottom:0;left:0;width:100%;height:40%}
+.kres-servis-sepet{display:block;width:min(100cqw,199.5cqh);aspect-ratio:385/193;height:auto}
+.kres-servis-sepet .okul-kat{inset:auto 0 0;height:72%}
+.kres-servis-sepet>img:not(.okul-kat){position:absolute;height:66%;width:40%;object-fit:contain;left:8%;bottom:26%;rotate:-9deg}
+.kres-servis-sepet>img:nth-child(3){left:52%;rotate:12deg}.kres-servis-sepet>img:nth-child(4){left:30%;bottom:34%;rotate:0deg}
+.kres-parca:has(>.kres-servis-sepet){container-type:size}
+/* Bir kabın arka ve ön yüzü aynı tuvaldedir; içindekiler arada durur. */
+.okul-kat{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
 
 .kres-patiler{isolation:isolate}.kres-patiler>span{position:absolute;inset:0;pointer-events:none}
-.kres-patiler .kres-camur svg{width:100%;height:100%}
-.kres-kopukler i{position:absolute;border-radius:50%;width:var(--cr);aspect-ratio:1;top:var(--cy);left:var(--cx);border:1px solid #376668;background:#e9faf7}
-.kres-kopukler i:after{content:"";position:absolute;width:25%;height:16%;background:white;border-radius:50%;left:20%;top:13%}
-.kres-islak svg{position:absolute;left:28%;top:27%;width:5%;height:12%}.kres-islak svg+svg{left:65%;top:34%}
+.kres-patiler .kres-camur img{width:100%;height:100%;object-fit:contain}
+.kres-kopukler img{position:absolute;width:var(--cr);height:auto;top:var(--cy);left:var(--cx)}
+.kres-akinti{position:relative;display:block;width:100%;height:100%}.kres-akinti img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}
+@media(prefers-reduced-motion:no-preference){.kres-akinti img+img{animation:kres-akar .36s steps(1,end) infinite}@keyframes kres-akar{0%,49.9%{visibility:visible}50%,100%{visibility:hidden}}}
+.kres-islak img{position:absolute;left:28%;top:27%;width:6%;height:auto}.kres-islak img+img{left:65%;top:34%}
 
 .kres-iki-oda .kres-sahne{background-image:var(--oda-yatay)}
 @media(max-aspect-ratio:1/1){
@@ -55,29 +58,34 @@
   .kres-iki-oda .kres-sahne{background-image:var(--oda-dik);width:100%;height:100%}
   .kres-iki-oda .kres-parca{left:var(--dx);top:var(--dy);width:var(--dw);height:var(--dh)}
 }
-.kres-istek .okul-balon i{min-height:0;grid-template:minmax(0,1fr)/minmax(0,1fr)}
-.kres-istek .okul-balon img{max-height:100%;min-height:0}
 
-.kres-parca[hidden]{display:none}.kres-ince-kenar *{fill:none!important}.kres-cizilebilir[role=button]{pointer-events:auto;cursor:crosshair}
+.kres-parca[hidden]{display:none}.kres-cizilebilir[role=button]{pointer-events:auto;cursor:crosshair}
 
-.kres-kitap,.kres-bos-sayfa{width:100%;max-height:100%;aspect-ratio:16/9;display:grid;padding:2% 2% 3.5%;background:#fdf4d8;border:1.6px solid #252128;border-radius:3% 8% 8% 3%;box-shadow:0 2px #62ae9e,0 3.5px #2c3833;overflow:hidden}
-.kres-kitap img{width:100%;height:100%;object-fit:contain;min-height:0;min-width:0}
-.kres-bos-sayfa{background:#f2dba9;box-shadow:none;border:2px dashed #976f54}
-.kres-kitap-buyuk{z-index:1}.kres-kitap-buyuk .kres-kitap{padding:1% 1% 2%}
+/* Kapak çizimi 640×440, resim yeri x 90-600, y 45-375 */
+.kres-kitap,.kres-bos-sayfa{position:relative;display:block;width:100%;max-height:100%;aspect-ratio:640/440;background:url("../../assets/hazirlik/okul/kitap-kapak.webp") center/100% 100% no-repeat}
+.kres-kitap img{position:absolute;left:14.6%;top:10.9%;width:78.6%;height:74%;object-fit:cover}
+.kres-bos-sayfa{opacity:.4}
+.kres-kitap-buyuk{z-index:1}.kres-kitap-buyuk .kres-kitap{aspect-ratio:16/9;background:none}.kres-kitap-buyuk .kres-kitap img{inset:0;width:100%;height:100%;object-fit:contain}
 
 .kres-deney,.kres-katlama{container-type:size}
-.kres-leğen-yuzu,.kres-kagit-yuzu{width:min(100cqw,193.10cqh);aspect-ratio:280/145;position:relative;display:block}
-.kres-kagit-yuzu{width:min(100cqw,146.55cqh);aspect-ratio:170/116}
-.kres-leğen-yuzu>svg,.kres-kagit-yuzu>svg{width:100%;height:100%;display:block}
+.kres-leğen-yuzu,.kres-kagit-yuzu,.kres-kayik-yuzu{position:relative;display:block}
+.kres-kagit-yuzu{width:min(100cqw,100cqh);aspect-ratio:1}
+.kres-kayik-yuzu{width:min(100cqw,146.55cqh);aspect-ratio:170/116}
+.kres-kagit-yuzu>svg,.kres-kayik-yuzu>img{width:100%;height:100%;display:block;overflow:visible;object-fit:contain}
+/* Katlanan kanadın kenarı kâğıdın kendi çizgisiyle aynı kalınlıkta görünür. */
+.kat-yuz{filter:drop-shadow(0 0 1px #201a1c) drop-shadow(0 0 .6px #201a1c)}
+.kres-kat-hedefi svg{width:100%;height:100%}
+.kres-kat-oku{display:block;width:62%;height:62%;rotate:var(--aci)}.kres-kat-oku svg{width:100%;height:100%;display:block}
 .kres-leğen-yuzu>button,.kres-kagit-yuzu>button{pointer-events:auto}
-.kres-kat-izi{position:absolute;inset:0;pointer-events:none}
-.kres-su-halkasi{position:absolute;width:19%;height:7%;top:41%;translate:-50% -50%;border:1.5px solid #e4fafa;border-radius:50%;pointer-events:none}
+.kres-su-sicrama{position:absolute;width:24%;aspect-ratio:1;top:41%;translate:-50% -80%;pointer-events:none}
+.kres-su-sicrama img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;animation:kres-sicra .72s calc(var(--n)*.2s) steps(1,end) both}
+@keyframes kres-sicra{0%{opacity:1}28%,100%{opacity:0}}
 
 .kres-sahne[data-secili^="sepet-"] .kres-tabak-meyvesi{pointer-events:none}
 
-.kres-yerel-menu{border:2px solid #252026;background:#fff1ce;border-radius:22px;padding:16px;max-width:min(92vw,690px)}
+.kres-yerel-menu{padding:16px;max-width:min(92vw,690px)}
 .kres-yerel-menu[open]{display:flex;align-items:center;gap:12px}.kres-yerel-menu::backdrop{background:#39263366}
-.kres-yerel-menu button{display:grid;place-items:center;width:33%;min-height:52px}.kres-yerel-menu img{display:block;width:100%;border-radius:9px}.kres-yerel-menu button:first-child{width:16%}
+.kres-yerel-menu button{display:grid;place-items:center;width:33%;min-height:56px}.kres-yerel-menu img{display:block;width:100%;border-radius:9px}.kres-yerel-menu button:first-child{width:16%}
 
 .kres-davet{display:block;position:relative;width:100%;height:100%;pointer-events:none}
 .kres-davet img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;visibility:hidden;pointer-events:none}
@@ -92,16 +100,15 @@
   .kres-cift-dekor .kres-parca{left:var(--dx);top:var(--dy);width:var(--dw);height:var(--dh)}
 }
 
-.kres-tahmin[aria-pressed=true]::after{content:"";position:absolute;inset:5%;border-radius:19%;border:2px dashed #3e7663;pointer-events:none}
 
 .kres-oturan{position:relative;width:100%;height:100%;display:block;pointer-events:none}
 .kres-oturan img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;visibility:hidden}
 .kres-oturan img:first-child{visibility:visible}
-.kres-dusunce,.kres-kose-tepsisi{width:100%;height:100%;display:grid;place-items:center;background:#fff3cf;border:1.8px solid #312d2a;border-radius:34%}
-.kres-dusunce{border-radius:45%;position:relative}
-.kres-dusunce:after{content:"";position:absolute;bottom:-10%;left:37%;width:12%;aspect-ratio:1;border-radius:50%;background:#fff3cf;border:1.3px solid #312d2a}
-.kres-dusunce svg,.kres-kose-tepsisi svg{width:76%;height:72%}
-.kres-dusunce .kres-kitap,.kres-kose-tepsisi .kres-kitap{width:77%}
+.kres-dusunce{position:relative;display:block;width:min(100cqw,123cqh);aspect-ratio:640/520}
+.kres-parca:has(>:is(.kres-dusunce,.okul-kart,.okul-balon)){container-type:size}
+.kres-dusunce.ters>.okul-balon-zemin,.kres-istek.ters .okul-balon-zemin{transform:scaleX(-1)}
+.kres-dusunce>span{position:absolute;left:18%;right:18%;top:14%;height:54%;display:grid;place-items:center;grid-template:minmax(0,1fr)/minmax(0,1fr)}
+.kres-dusunce>span>*{width:100%;height:100%;object-fit:contain}
 .kres-pano:has(i:nth-child(4)){display:grid;grid-template:1fr 1fr / 1fr 1fr;gap:1%}
 .kres-pano:has(i:nth-child(4)) i{height:100%}
 @media(prefers-reduced-motion:no-preference){
@@ -110,40 +117,38 @@
   @keyframes kres-cember-agiz{0%,24.99%{visibility:visible}25%,100%{visibility:hidden}}
 }
 
-.kres-duzen-kasa{width:100%;height:100%;position:relative;display:grid;place-items:center;container-type:size}
-.kres-duzen-kasa>svg{width:100%;height:100%}
-.kres-duzen-etiket{position:absolute;left:40%;bottom:14%;width:22%;height:30%;background:#fff5d8;border-radius:20%;border:1px solid #463c31;display:grid;place-items:center}
-.kres-duzen-etiket>*{max-width:84%;width:84%;height:84%;object-fit:contain}
-.kres-duzen-dolgu{position:absolute;left:14%;right:14%;bottom:57%;height:44%;display:flex;align-items:end;justify-content:center;pointer-events:none}
-.kres-duzen-dolgu i{display:block;width:44%;height:100%;rotate:-7deg}.kres-duzen-dolgu i+i{rotate:9deg}
+.kres-duzen-hedef{container-type:size}
+.kres-duzen-kasa{position:relative;display:block;width:min(100cqw,123.8cqh);aspect-ratio:520/420;pointer-events:none}
+.kres-duzen-etiket{position:absolute;left:33%;bottom:16%;width:34%;height:38%;display:grid;place-items:center;grid-template:minmax(0,1fr)/minmax(0,1fr)}
+.kres-duzen-etiket>*{width:100%;height:100%;object-fit:contain}
+.kres-duzen-dolgu{position:absolute;left:17%;right:17%;top:-24%;height:74%;display:flex;align-items:end;justify-content:center}
+.kres-duzen-dolgu i{display:block;width:46%;height:92%;rotate:-7deg}.kres-duzen-dolgu i+i{rotate:9deg}
 .kres-duzen-dolgu i>*{width:100%;height:100%;object-fit:contain}
 
 .kres-tahta-dersi{width:100%;height:100%;display:flex;justify-content:center;align-items:center;gap:1%}
 .kres-tahta-dersi>*{width:47%;height:83%;object-fit:contain}
-.kres[data-alan=cember] [data-kres=soz-tasi]{min-width:44px;min-height:44px}
+/* Tebeşir harfin çevresinde hat pütürleşiyordu; hat yalnız meyvede */
+.kres-iki-oda button.kres-parca[data-kres=tahta-harf]:not(.kres-ok):has(img,svg){filter:none}.kres-tahta-dersi img{filter:var(--hat)}
+.kres[data-alan=cember] [data-kres=soz-tasi]{min-width:64px;min-height:64px}
 .kres[data-alan=anasinifi] [data-kres=hali]{z-index:1}
 
 .kres-veda-anne,.kres-veda-anne img{width:100%;height:100%;object-fit:contain;pointer-events:none}
-.kres-ani-resmi{background:#fff7dc;width:100%;height:100%;border:1.7px solid #322b28;border-radius:15% 13% 16% 12%;display:grid;place-items:center;box-shadow:0 2px #e7be85}
+.kres-ani-resmi{width:100%;height:100%;display:grid;place-items:center}
 .kres-ani-resmi>svg,.kres-ani-resmi>img,.kres-ani-resmi>span{width:80%;height:79%;object-fit:contain}
-.kres-anlati[aria-pressed=true] .kres-ani-resmi{background:#ffdf8b;rotate:-3deg}
+.kres-anlati[aria-pressed=true] .kres-ani-resmi{rotate:-3deg}
 
 .kres-iki-oda :is([data-kres="kagit"],[data-kres="kolye"],[data-kres="muzik"],[data-kres="oyku"],[data-kres="raftaki-araba"],[data-kres="saksi"],[data-kres="pano"],[data-kres="tahta-harf"]){z-index:1}
 @media(prefers-reduced-motion:no-preference){
  .kres-iki-oda .kres-kaptaki-firca{transform-box:fill-box;transform-origin:15% 92%;animation:kres-firca-salin 8s 1s ease-in-out infinite}
  @keyframes kres-firca-salin{0%,19%,100%{transform:rotate(0)}6%{transform:rotate(-12deg)}12%{transform:rotate(4deg)}}
- .kres-iki-oda .kres-su-kipirtisi{animation:kres-su-kipirda 7s 1.5s ease-in-out infinite}
- @keyframes kres-su-kipirda{0%,42%,100%{transform:translateX(0)}20%{transform:translateX(7px)}}
 }
-.kres [data-kres=saga] svg,.kres [data-kres=sola] svg{width:100%;height:100%}
-.kres-kesif-patisi{position:absolute;z-index:2;pointer-events:none;width:clamp(32px,5.2vmin,48px);aspect-ratio:60/66;transform:translate(-20%,-21%)}
-.kres-kesif-patisi svg{display:block;width:100%;height:100%;overflow:visible}
+
+.kres-kesif-patisi{position:absolute;z-index:2;pointer-events:none;width:clamp(32px,5.2vmin,48px);aspect-ratio:1;transform:translate(-20%,-21%)}
+.kres-kesif-patisi img{display:block;width:100%;height:100%;object-fit:contain}
 .kres-kesif-patisi[hidden]{display:none}
 @media(prefers-reduced-motion:no-preference){
  .kres-kesif-patisi .kesif-el{animation:kres-isaret-dokun 1.45s ease-in-out 2}
- .kres-kesif-patisi .kesif-temas{animation:kres-isaret-temas 1.45s ease-in-out 2}
  @keyframes kres-isaret-dokun{0%,80%,100%{transform:translate(4px,5px)}38%,50%{transform:translate(0,0)}}
- @keyframes kres-isaret-temas{0%,30%,76%,100%{opacity:0}40%,54%{opacity:1}}
 }
 .kres-iki-oda button.kres-karakter{container-type:size;pointer-events:none}
 .kres-iki-oda button.kres-karakter::before{content:"";position:absolute;width:min(100cqw,var(--kisi-en,88cqh));height:min(100cqh,var(--kisi-boy,113cqw));pointer-events:auto;border-radius:40% 40% 24% 24%}
@@ -160,7 +165,7 @@
 .tekne-plan .kres-yuva:focus-visible{outline-offset:4px}
 
 .liman-sayfasi{container-type:size}
-.liman-resim{display:block;position:relative;width:min(100cqw,150cqh);aspect-ratio:1.5;border:3px solid #fff1c7;border-radius:5px;box-shadow:0 3px #805338;overflow:hidden}
+.liman-resim{display:block;position:relative;width:min(100cqw,150cqh);aspect-ratio:1.5;overflow:hidden}
 .liman-resim img{display:block;width:100%;height:100%;object-fit:fill}
 .liman-bul{border-radius:50%}
 
@@ -172,7 +177,54 @@
 .deney-kaydi{position:absolute;top:14%;width:38%;height:68%;display:flex;align-items:center;flex-direction:column;gap:5%}
 .deney-kaydi>img{width:40%;height:46%;object-fit:contain}
 .deney-pullar{display:flex;justify-content:center;align-items:center;width:100%;height:44%}
-.deney-pullar button{width:33%;min-height:44px;height:78%}.deney-defteri button img{object-fit:contain;width:100%;height:100%}
-.deney-kapat{position:absolute;bottom:-4%;right:1%;width:13%;height:19%;min-height:44px}
+.deney-pullar button{width:33%;min-height:56px;height:78%}.deney-defteri button img{object-fit:contain;width:100%;height:100%}
+.deney-kapat{position:absolute;bottom:-4%;right:1%;width:13%;height:19%;min-width:56px;min-height:56px}
 
 .liman-etkilesim{container-type:size;pointer-events:none}.liman-etkilesim .liman-resim{border-color:transparent;box-shadow:none;overflow:visible}.liman-etkilesim .liman-bul{pointer-events:auto}
+/* 4:3 tablet: 16:9 sahnenin üstünde ve altında boş krem şerit kalıyordu. Geniş fonu olmayan odada kenar uzatması kullanılır. */
+@media(min-aspect-ratio:1/1){
+  .kres::before{content:"";position:absolute;inset:0;--serit:max(0px,calc((100cqh - 56.25cqw) / 2));border:0 solid transparent;border-width:var(--serit) 0;border-image:var(--oda-yatay) 3 0 / var(--serit) 0 / 0 stretch;pointer-events:none}
+}
+
+/* 23 Aralık: hiçbir ekranda düz bej bant kalmaz. */
+/* 16:9'dan geniş telefon: odanın kenarı iki yanda aynalanarak sürer (uzatınca konturlar çizgi çizgi iz bırakıyordu). */
+@media(min-aspect-ratio:178/100){
+  .kres.kres-cift-dekor::before,.kres.kres-cift-dekor::after{content:"";position:absolute;inset:0 auto 0 0;width:calc((100cqw - 177.78cqh) / 2 + 1px);border:0;background:var(--oda-yatay) right center / 177.78cqh 100cqh no-repeat;transform:scaleX(-1);pointer-events:none}
+  .kres.kres-cift-dekor::before{background-position:left center}
+  .kres.kres-cift-dekor::after{inset:0 0 0 auto}
+}
+/* Gölet ve yelken: su bütün ekrana yayılır. */
+@media(min-aspect-ratio:1/1){
+  .kres:is([data-alan=golet],[data-alan=yelken-parkuru]) .kres-sahne{width:100%;height:100%;aspect-ratio:auto}
+  .kres:is([data-alan=golet],[data-alan=yelken-parkuru])::before{display:none}
+  .kres.kres-genis-fon.kres-cift-dekor:is([data-alan=golet],[data-alan=yelken-parkuru])[data-alan] .kres-sahne{--yanpay:0px;--altpay:0px}
+  .kres:is([data-alan=golet],[data-alan=yelken-parkuru])::after{display:none!important}
+  .kres .kayik-goleti{background-size:100% 100%}
+  .kres .yelken-parkuru{background-position:left bottom;background-size:cover}
+}
+
+/* Geniş fon 2100×1254; ortasındaki 1672×941 sahnenin kendisidir, artanı yanlara ve üste alta taşar. */
+@media(min-aspect-ratio:1/1){
+  .kres.kres-genis-fon.kres-cift-dekor[data-alan]::before{inset:auto;left:50%;top:50%;width:calc(min(100cqw,177.78cqh) * 1.256);height:auto;aspect-ratio:2100/1254;transform:translate(-50%,-50%);border:0;background:var(--oda-genis) center/100% 100% no-repeat}
+  .kres.kres-genis-fon.kres-cift-dekor[data-alan]::after{display:none}
+  .kres.kres-genis-fon.kres-cift-dekor[data-alan] .kres-sahne{background-image:none;overflow:visible;--yanpay:calc((100cqw - min(100cqw,177.78cqh)) / 2);--altpay:calc((100cqh - min(100cqh,56.25cqw)) / 2)}
+  /* Geri ve ileri ekranın iki alt köşesinde durur; masanın ve oyuncağın üstüne binmez. */
+  .kres-genis-fon .kres-parca:is(.kres-geri,.kres-ileri){top:calc(100% + var(--altpay) - 10.5%);left:calc(94% + var(--yanpay) - env(safe-area-inset-right))}
+  .kres-genis-fon .kres-parca.kres-geri{left:calc(6% - var(--yanpay) + env(safe-area-inset-left))}
+}
+
+/* Dokunulacak her eşyanın çevresinde beyaz ve pembe hat; parlat.ts sırayla büyütüp parlatır. */
+:root{--hat:drop-shadow(1.6px 0 0 #fff) drop-shadow(-1.6px 0 0 #fff) drop-shadow(0 1.6px 0 #fff) drop-shadow(0 -1.6px 0 #fff) drop-shadow(1.3px 0 0 #ff62ab) drop-shadow(-1.3px 0 0 #ff62ab) drop-shadow(0 1.3px 0 #ff62ab) drop-shadow(0 -1.3px 0 #ff62ab)}
+.kres button:is(.kres-tasinir,.kres-secenek,.kres-tahmin,.kres-hatli),.kres-iki-oda button.kres-parca:not(.kres-ok):has(img,svg){filter:var(--hat)}
+.kres-secenek{transition:scale .2s}.kres-secenek[aria-pressed=true],.kres-tahmin[aria-pressed=true],.kres-secili{scale:1.16}
+.kres-elde{scale:1.08}
+@media(prefers-reduced-motion:no-preference){
+  .hat-parla:not(.kres-elde){animation:hat-parla .85s cubic-bezier(.3,1.4,.5,1)}
+  @keyframes hat-parla{0%,100%{scale:1;rotate:0deg}30%{scale:1.13;rotate:-3deg}62%{scale:1.1;rotate:3deg}}
+}
+.kres-pano i,
+.kres-kart,
+.kres-kitap-buyuk .kres-kitap,
+.liman-resim,
+.kres-yerel-menu{border:8px solid transparent;border-image:url("../../assets/hazirlik/okul/kart.webp") 34 40 38 34 fill/16px stretch;box-sizing:border-box}
+.kres-yerel-menu{border-width:16px;border-image-width:26px;background:none}

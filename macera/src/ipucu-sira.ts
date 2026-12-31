@@ -1,18 +1,18 @@
 /**
- * Sesli Maceralar'ın ipucu sırası (kalite denetimi 2026-10-16, K2; Barış'ın kuralı: "şunu tıkla" yok, ipucu geç ve
- * dolaylı). Görev yazısı (çip) ekranda gösterilmez; el hemen çıkmaz:
- *   adım başlar → anlatıcı durumu anlatır (çocuk dener, yanlışlar komik)
- *   25 sn: hedefin üstünde yumuşak bir hale (yer gösterir, "buna dokun" demez)
- *   40 sn: parmak (nasıl yapılacağını gösteren el)
- * Yanlış denemeler eli öne çekmez; iki yanlıştan sonra (adımın 12. saniyesinden önce değil) yalnız hale gelir.
+ * Sesli Maceralar'ın ipucu sırası. 14 Aralık'ta Barış'ın sözüyle ("anlaşılırlık birinci, çocuk nasıl anlayacak")
+ * kısaldı; Ekim'de 25 ve 40 saniyeydi, çocuk o arada çaresiz kalıyordu:
+ *   adım başlar → anlatıcı durumu anlatır
+ *   4 sn: hedefin üstünde yumuşak bir hale
+ *   7 sn: parmak (nasıl yapılacağını gösteren el)
+ * İki yanlıştan sonra hale hemen gelir.
  * Test modunda eski davranış sürer (e2e testleri ipucunu kısa sürede görür).
  */
 import { h } from '../../src/ui/dom';
 
-export const HALE_MS = 25_000;
-export const EL_MS = 40_000;
+export const HALE_MS = 4_000;
+export const EL_MS = 7_000;
 /** iki yanlıştan sonra hale en erken bu kadar sonra */
-export const YANLIS_HALE_MS = 12_000;
+export const YANLIS_HALE_MS = 1_500;
 
 let adimBas = typeof performance !== 'undefined' ? performance.now() : 0;
 /** Yeni bir görev adımı başladı (bölüm ekranı görev yazısı değişince çağırır). */

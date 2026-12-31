@@ -1,4 +1,5 @@
 import './adim.css';
+import {ikiliKur} from './ikili.js';
 // Durations are for one floor tile. The sprite's native direction is measured
 // from the body artwork; the two reptile heads are drawn the other way round.
 const hareketler = {
@@ -10,13 +11,14 @@ const hareketler = {
  balik: ['yuz', 2720, -1], beta: ['suzul', 3350, -1]
 };
 const kediPostlari = [
- ['#998f90','#5c545a','#fff0de'],['#e99c55','#ae633c','#fff1d5'],['#8c9297','#606873','#eee7dd'],
- ['#f1e8dc','#c29f82','#fff9ef'],['#efeae1','#c7baaa','#fff9ee'],['#c99876','#634237','#f8e6cd']
+ ['#998f90','#5c545a','#fff0de'],['#fe8202','#e65200','#fee9d2'],['#8d888d','#3e3a3e','#dacdc9']
 ];
 
 const baslar=import.meta.glob('../assets/pati-yeni/bakis/*.webp',{eager:true,query:'?url',import:'default'});
 const adimResimleri=import.meta.glob('../assets/pati-yeni/adim/*.png',{eager:true,query:'?url',import:'default'});
-const hazirResimler=new Map();
+const hazirResimler=new Map(),sicakResimler=[];
+// Yan bakıştaki başın çizgisi maske değil art alan resmidir (stil.css .boya.cizgi).
+const artAlan=new Set(Object.entries(baslar).filter(([yol])=>yol.endsWith('-cizgi.webp')).map(([,url])=>url));
 export function pozlariYukle(tur,kart){
  let adresler=[];
  if(tur==='kopek'||tur==='kedi'){
@@ -29,7 +31,9 @@ export function pozlariYukle(tur,kart){
  }
  return Promise.all(adresler.map(url=>{
   if(!hazirResimler.has(url)){
-   const resim=new Image();resim.src=url;
+   // Bu çizimler CSS maskesi olur; maske dosyayı CORS kipinde ister. Aynı kipte yüklenmezse
+   // tarayıcı yeniden indirir ve ilk adımda gövde kısa süre görünmez.
+   const resim=new Image();if(!artAlan.has(url))resim.crossOrigin='anonymous';resim.src=url;sicakResimler.push(resim);
    hazirResimler.set(url,resim.decode());
   }
   return hazirResimler.get(url);
@@ -54,52 +58,12 @@ function yanBakis(kart,tur){
  }
 }
 
-// Pivot the existing illustrated paws at their joints. Each skin keeps its
-// own webbing, claws, bands and colours in every frame of the stride.
-const eklemler={
- hamster:[.82,[0,.5,1]], kirpi:[.77,[0,.32,.65,1]], tavsan:[.79,[0,.5,1]],
- kus:[.78,[0,.5,1]], civciv:[.74,[0,.5,1]], ordek:[.70,[0,.50,1]],
- geko:[.73,[0,.31,.64,1]], kaplumbaga:[.67,[0,.34,.71,1]]
-};
-function eklemHazirla(kart,tur){
- const balik=tur==='balik'||tur==='beta';
- const resim=kart.querySelector(balik?'.butun-balik':'img.beden');
- if(!resim || (!balik&&!eklemler[tur]))return;
- if(balik){
-  const yuzgec=resim.cloneNode(false);
-  yuzgec.classList.add('kuyruk-kesit');
-  yuzgec.setAttribute('aria-hidden','true');
-  resim.after(yuzgec);
-  return;
- }
- const [y,sinir]=eklemler[tur];
- const giysi=kart.querySelector('.giyim-kalibi');
- const kumas=giysi?.querySelector('.giyili');
- giysi?.style.setProperty('--eklem-y',y*100+'%');
- resim.style.setProperty('--eklem-y',y*100+'%');
- for(let i=0;i<sinir.length-1;i++){
-  const parca=resim.cloneNode(false);
-  parca.classList.add('ayak-kesit');
-  parca.setAttribute('aria-hidden','true');
-  parca.style.setProperty('--sol',sinir[i]*100+'%');
-  parca.style.setProperty('--sag',(1-sinir[i+1])*100+'%');
-  parca.style.setProperty('--kok',(sinir[i]+sinir[i+1])*50+'%');
-  parca.style.setProperty('--gecikme',i%2?'-.5':'0');
-  resim.after(parca);
-  if(kumas){
-   const manset=document.createElement('span');
-   manset.className='beden ayak-kesit giysi-kesiti';
-   manset.setAttribute('aria-hidden','true');
-   manset.style.cssText=parca.style.cssText;
-   manset.style.backgroundImage='url("'+kumas.src+'")';
-   giysi.after(manset);
-  }
- }
-}
-
+// Yürüme çizimi kendi postuna benzemeyen dost (Van, Ankara, Siyam; bakım ekranında Gölge)
+// gövde değiştirmez: tavşan gibi kendi oturuşuyla zıplayarak gezer.
 function adimGovdesi(kart,tur){
  if(!['kopek','kedi'].includes(tur))return;
  const kukla=kart.querySelector('.kopek,.kukla');
+ if(['kedi-4','kedi-5','kedi-6'].includes(kukla.dataset.model)||(kukla.dataset.model==='golge'&&kart.matches('.mini-adim'))){kart.classList.add('adimsiz');return;}
  const govde=kart.querySelector(tur==='kopek'?'.govde':'img.beden');
  const kat=document.createElement('span');
  kat.setAttribute('aria-hidden','true');
@@ -109,7 +73,7 @@ function adimGovdesi(kart,tur){
   const [tuy,kulak,acik]=kediPostlari[index]||kediPostlari[0];
   for(const [key,value] of Object.entries({tuy,kulak,acik}))kat.style.setProperty('--'+key,value);
  }
- for(const renk of ['tuy','kulak','acik','cizgi']){
+ for(const renk of tur==='kedi'?['tuy','kulak','acik','desen','cizgi']:['tuy','kulak','acik','cizgi']){
   const boya=document.createElement('i');
   boya.className='adim-'+renk;
   kat.append(boya);
@@ -124,40 +88,73 @@ export function parkurAdimi(kart,tur){
 
 // Starting slots and destinations share the same floor. Reserve both ends until
 // a step finishes, so intersecting paths never compete for a tap target.
-export function suruyuGezdir(alan,modal){
+export function suruyuGezdir(alan,modal,yuzResmi){
  if(!alan)return;
  const kartlar=[...alan.querySelectorAll('.sergi-yeri')];
  if(!kartlar.length)return;
+ const tek=kartlar.length===1, az=kartlar.length<=3;
  const sutun=kartlar.length>6?6:kartlar.length>3?4:3;
  const rota=sutun===6?[1,9,4,6,2,11,0,8,5,10]:sutun===4?[1,6,3,4,0,7]:[4,0,2];
  const azalt=matchMedia('(prefers-reduced-motion: reduce)');
- alan.style.setProperty('--iz-genislik',Math.min(30,90/sutun)+'%');
+ const kisaEkran=matchMedia('(max-height: 500px)');
+ alan.style.setProperty('--iz-genislik',tek?'min(46%, 60dvh)':az?'min(34%, 44dvh)':Math.min(30,90/sutun)+'%');
  function nokta(slot){
   const row=Math.floor(slot/sutun),col=slot%sutun;
-  return {x:((col+.5)/sutun)*100,y:row?91-(col%3)*4:44+(col%3)*4};
+  if(tek&&slot===4)return {x:50,y:90};
+  const x=((col+.5)/sutun)*100;
+  // Yatay telefonda sol alttaki düğmeler ön sıradaki yuvayı örtmesin.
+  const pay=x<34&&kisaEkran.matches?6:0;
+  return {x,y:row?(az?93:91)-(col%3)*4-pay:(az?54:44)+(col%3)*4};
  }
+ // Suda zemin yalnız dipteki taşlardır: yuvalar oraya, düğmelerle sağdaki kayanın arasına dizilir.
+ // Beş ve üstünde araya küçükleri girer, onlar biraz arkada ama yine taşların üstünde durur.
+ const dip=alan.closest('.alan-golet');
+ const dipYeri=dip&&(()=>{
+  const n=kartlar.length,sira=kartlar.map((_,i)=>i).sort((a,b)=>nokta(rota[a]).x-nokta(rota[b]).x);
+  const en=tek?24:Math.min(n<5?15.5:13.5,n<5?48/n:80/n),boy=tek?25:16;
+  return i=>{
+   const k=sira.indexOf(i),arka=n>4&&k%2===1,kat=arka?.84:1;
+   return {x:tek?50:21+(k+.5)*65.5/n,alt:arka?97.5:98.5,en:en*kat,boy:boy*kat,arka};
+  };
+ })();
  const suru=kartlar.map((el,i)=>{
   const tur=el.dataset.aile,slot=rota[i];
   const kilitli=!!el.querySelector('.hareket-uyu,.hasta-pati');
   const [hareket,hiz,tabanYon]=hareketler[tur];
   el.dataset.hareket=hareket;
-  const hayvan={el,tur,slot,hiz,tabanYon,onceki:-1,hedef:null,bekle:1900+i*1120+Math.random()*1400,t:0,kilitli};
-  eklemHazirla(el,tur);
+  const hayvan={el,tur,id:el.querySelector('.hayvana-git').dataset.key,slot,hiz,tabanYon,onceki:-1,hedef:null,bekle:1900+i*1120+Math.random()*1400,t:0,kilitli};
   yanBakis(el,tur);
   adimGovdesi(el,tur);
   hayvan.hazir=false;
   pozlariYukle(tur,el).then(()=>{hayvan.hazir=true;}).catch(()=>{hayvan.kilitli=true;});
-  const yatak=el.querySelector('.alan-yatagi');
+  const yatak=el.querySelector('.alan-yatagi'),onde=el.querySelector('.alan-yatagi.onde');
   const yer=nokta(slot);
-  alan.prepend(yatak);
-  yatak.style.left=yer.x+'%';yatak.style.top=yer.y+'%';
-  yatak.style.zIndex=String(Math.round(yer.y)-1);
-  yerlestir(hayvan,nokta(slot));
+  if(dip){
+   const d=dipYeri(i);
+   yatak.classList.add('dipte');alan.before(yatak);
+   const inci=yatak.dataset.yatak==='incili-yuva',kat=inci?kartlar.length>4?1.2:1.55:1,en=d.en*kat,boy=d.boy*kat;
+   yatak.style.cssText=`left:${d.x}%;bottom:${100-d.alt}%;width:${en}%;height:${boy}%;z-index:${d.arka?1:2}`;
+   if(onde){alan.after(onde);onde.style.cssText=yatak.style.cssText;onde.style.zIndex='';}
+   // Uyuyan balık kendi yuvasının başında uyur.
+   if(el.querySelector('.hareket-uyu')){
+    const a=alan.getBoundingClientRect(),b=dip.getBoundingClientRect();
+    hayvan.uykuBoyu=kartlar.length>5?.78:tek?1:.86;hayvan.el.classList.add('dipte-uyur');
+    yer.x=(d.x/100*b.width+b.left-a.left)/a.width*100;
+    yer.y=((d.alt-boy*(onde?.21:.38))/100*b.height+b.top-a.top)/a.height*100;
+   }
+  }else{
+   alan.prepend(yatak);
+   const cizim=yatak.querySelector('img');cizim?.decode().then(()=>yatak.style.setProperty('--oran',cizim.naturalWidth/cizim.naturalHeight)).catch(()=>{});
+   yatak.style.left=yer.x+'%';yatak.style.top=yer.y+'%';
+   yatak.style.zIndex=String(Math.round(yer.y)-1);
+  }
+  yerlestir(hayvan,yer);
   return hayvan;
  });
- function yerlestir({el},pos){
+ function yerlestir(h,pos){
+  const {el}=h;h.x=pos.x;h.y=pos.y;
   el.style.left=pos.x+'%';el.style.top=pos.y+'%';
-  el.style.setProperty('--derinlik',(0.80+pos.y*.0022).toFixed(3));
+  el.style.setProperty('--derinlik',((0.80+pos.y*.0022)*(h.uykuBoyu||1)).toFixed(3));
   el.style.zIndex=String(Math.round(pos.y));
  }
  function sec(h){
@@ -178,16 +175,17 @@ export function suruyuGezdir(alan,modal){
   const adaylar=ileri.length?ileri:bos;
   return adaylar[Math.floor(Math.random()*adaylar.length)];
  }
+ const ikili=modal?null:ikiliKur({alan,suru,nokta,yerlestir,yuzResmi});
  const sinir=kartlar.length>=7?2:1;
  let son=performance.now();
  function kare(simdi){
   if(!alan.isConnected)return;
   const dt=Math.min(60,simdi-son);son=simdi;
   if(!document.hidden&&!azalt.matches&&!modal)for(const h of suru){
-   if(!h.hazir||h.kilitli||h.el.matches(':hover,:active,:focus-within'))continue;
+   if(!h.hazir||h.kilitli||h.oyunda||h.el.matches(':hover,:active,:focus-within'))continue;
    if(h.hedef===null){
     h.bekle-=dt;
-    if(h.bekle>0)continue;
+    if(h.bekle>0||ikili.surer())continue;
     const yolda=suru.filter(p=>p.hedef!==null);
     if(yolda.length>=sinir || yolda.some(p=>Math.floor(p.slot/sutun)===Math.floor(h.slot/sutun)||Math.floor(p.hedef/sutun)===Math.floor(h.slot/sutun)))continue;
     const hedef=sec(h);

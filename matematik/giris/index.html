@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="tr" data-en="1880"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>Matematik</title>
+<link rel="stylesheet" href="./giris.css">
+<link rel="stylesheet" href="../yeni/kose.css">
+</head><body>
+<svg width="0" height="0" aria-hidden="true"><defs>
+<filter id="hat" x="-35%" y="-45%" width="170%" height="190%" color-interpolation-filters="sRGB">
+<feMorphology in="SourceAlpha" operator="dilate" radius="10" result="a"/><feFlood flood-color="#ff4892"/><feComposite in2="a" operator="in" result="p"/>
+<feMorphology in="SourceAlpha" operator="dilate" radius="6" result="b"/><feFlood flood-color="white"/><feComposite in2="b" operator="in" result="w"/>
+<feMerge><feMergeNode in="p"/><feMergeNode in="w"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter></defs></svg>
+<main id="sahne">
+<img id="tepe" src="/assets/matematik/genis/giris.webp" alt="" decoding="sync">
+<div id="yerler"></div>
+</main>
+<button id="sol-ok" class="yon-ok" type="button"><img class="sade" src="/assets/ortak/dugme/onceki.webp" alt="" decoding="sync"></button>
+<button id="sag-ok" class="yon-ok" type="button"><img class="sade" src="/assets/ortak/dugme/sonraki.webp" alt="" decoding="sync"></button>
+<a id="geri" href="../../"><img src="/assets/ortak/dugme/ev.webp" alt="" decoding="sync"></a>
+<div id="anlat" role="status"></div>
+<script type="module" src="./giris.js"></script>
+</body></html>

@@ -1,0 +1,33 @@
+.cerceve .kesif-git,.kesif button{
+ background:none;border:none;box-shadow:none;padding:0;cursor:pointer;
+}
+.kesif-git img:first-child{position:absolute;inset:16% 0 0;max-height:84%}
+.kesif-git img:last-child{position:absolute;left:22%;top:0;width:56%;height:56%;transform:rotate(-14deg)}
+.cerceve.sayfa-kesif{background:url('../assets/pati-yeni/ortam/alan-bahce.webp') center 37%/cover no-repeat;isolation:isolate}
+.sayfa-kesif header{position:absolute;inset:0 0 auto;background:none;border:0;z-index:3;pointer-events:none}
+.sayfa-kesif header button{pointer-events:auto}
+.kesif{position:absolute;inset:0;margin:auto;width:min(100vw,177.7778dvh);aspect-ratio:16/9;touch-action:none;user-select:none}
+.kesif [hidden]{display:none!important}
+.kesif img{display:block;pointer-events:none;max-width:none}
+.kesif .izler{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.izler img{position:absolute;width:5%;transform:translate(-50%,-50%);filter:brightness(.36) sepia(1) saturate(3)}
+.iz-kopek,.oyuk,.kilavuz,.yigin,.yigin img{position:absolute;pointer-events:none}
+.iz-kopek{width:50%;aspect-ratio:3/2;overflow:hidden}
+.iz-kopek img{position:absolute;width:200%;height:200%}
+.oyuk{left:78%;top:74%;translate:-50% -50%;width:19%}
+.oyuk img,.kilavuz img,.kesif-tekrar img{width:100%}
+.yigin{inset:0}
+.yigin img{transform:translate(-50%,-100%)}
+.kesif .buluntu{position:absolute;width:12%;aspect-ratio:1;transform:translate(-50%,-50%);transform-origin:0 0;clip-path:inset(0 0 45% 0);touch-action:none}
+.kesif .buluntu:disabled{opacity:1}
+.kesif .buluntu img{width:100%;height:100%;object-fit:contain}
+.cerceve .kesif img[data-kanat],.cerceve .kesif-git img[data-kanat]{aspect-ratio:1;height:auto;object-fit:cover;object-position:left}
+.kilavuz{width:8%;translate:-40% 0;rotate:-18deg;transform-origin:40% 0}
+.kesif button.kesif-tekrar{position:absolute;top:8%;right:6%;width:clamp(60px,16dvh,105px);aspect-ratio:1}
+.kesif-tekrar .ikon{display:block;width:100%;height:100%}
+@media(prefers-reduced-motion:no-preference){
+ .kilavuz{animation:iz-takip 1.6s ease infinite}
+ .kilavuz.cek{animation-name:iz-cek}
+}
+@keyframes iz-takip{50%,80%{translate:25% -12%}}
+@keyframes iz-cek{55%,80%{translate:-40% -100%}}

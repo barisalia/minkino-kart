@@ -1,0 +1,83 @@
+*{box-sizing:border-box;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+html{overflow:hidden}
+body{margin:0;overflow:hidden;height:100dvh;background:linear-gradient(#e8c1fd calc(52dvh + var(--zemin,23px) * var(--s)),#fdc7bf 0)}
+#sahne{width:1600px;height:960px;position:absolute;left:50%;top:52%;transform-origin:0 0;transform:scale(var(--s,.3)) translate(-50%,-52%)}
+#set{width:1600px;height:960px;position:relative}
+img,button,section,#set>div,#geri{display:block;position:absolute}
+img{pointer-events:none;object-fit:contain}
+button,#geri{background:none;border:none;padding:0;cursor:pointer}
+button:disabled{cursor:default}
+[hidden]{display:none!important}
+#geri,#dinle{left:max(15px,env(safe-area-inset-left));top:13px;width:clamp(56px,10.5vh,76px);aspect-ratio:1}
+#dinle{left:auto;right:max(15px,env(safe-area-inset-right))}
+button img,:where(#geri) img{inset:0;width:100%;height:100%;transition:scale .14s}
+/* Zemin çizgisi fonun dışında da sürer (çok geniş telefon). */
+#set:before{content:"";position:absolute;left:-600px;width:2800px;top:520.5px;height:3.5px;background:#000;z-index:0}
+#fon{left:-118px;top:0;width:2080px;height:960px}
+#makine{left:123px;top:6px;width:380px;height:590px;transform-origin:bottom}
+#kol{left:217px;top:361px;width:138px;height:189px;transform-origin:50% 164px;transform:rotate(-34deg)}
+#kol img{left:36px;width:auto;height:180px}
+#mino{top:183px;width:348px;height:427px}
+#kino{left:1220px;bottom:350px;width:350px;height:420px;transform-origin:bottom}
+#raf{top:627px;left:148px;width:1376px;height:330px}
+#tahta{object-fit:fill;inset:0;width:100%;height:100%}
+#raf button{height:84px}
+.pipe:before{content:"";position:absolute;inset:-11px 0}
+.pipe img{width:100%;height:76px;top:4px;object-fit:fill}
+#takili{left:480px;top:175px;transform-origin:0 42px;transform:skewY(-7deg)}
+#takili button{height:84px}
+#takili button:enabled{z-index:1}
+#takili button:focus-visible{z-index:2}
+#akis,#zemin{inset:0;pointer-events:none}
+#zemin img{object-fit:fill}
+#iz{border-left:8px dotted #4e3079;pointer-events:none;filter:drop-shadow(2px 1px 0 white)}
+#el{width:111px;pointer-events:none;z-index:10;animation:anlat 3.4s infinite}
+@keyframes anlat{0%,85%,100%{opacity:0}15%,64%{opacity:1}0%,23%{translate:0 0}64%,100%{translate:var(--hedef)}}
+#anlat{position:fixed;clip-path:inset(100%);width:1px;height:1px}
+button:enabled img,:where(#geri) img{filter:drop-shadow(2px 0 white) drop-shadow(-2px 0 white) drop-shadow(0 2px white) drop-shadow(0 -2px white) drop-shadow(0 0 4px #ff448a)}
+button:enabled .vurgu,:where(#geri) .vurgu{filter:url(#hat);opacity:.45}
+button.sira:enabled .vurgu,:where(#geri).sira .vurgu{animation:isaret .92s ease-in-out}
+@keyframes isaret{0%,100%{opacity:.45}35%,60%{opacity:1}}
+button:enabled:is(:hover,:active,:focus-visible) img,:where(#geri):is(:hover,:active,:focus-visible) img{scale:1.045}
+button:enabled:is(:hover,:active,:focus-visible) .vurgu,:where(#geri):is(:hover,:active,:focus-visible) .vurgu{animation:none;opacity:1}
+button:disabled .vurgu{display:none}
+#kol:enabled,#arabalar button:enabled{cursor:grab}
+#kol:active,#arabalar button:active{cursor:grabbing}
+#son{position:absolute;inset:auto 0 1.6dvh;display:flex;gap:1.6vw;justify-content:center}
+#son button{position:relative;width:clamp(48px,10.5dvh,91px);aspect-ratio:1}
+#arabalar{inset:0;pointer-events:none}
+#arabalar button{pointer-events:auto}
+#arabalar img,#lokum,#mila,#saka,#kino,#mino{object-position:center bottom}
+#perde{left:450px;top:144px;width:784px;height:204px;transform-origin:left top;transform:skewY(-7deg)}
+#perde img,.agiz{object-fit:fill}
+#perde.acik{top:122px;height:52px}
+#perde.acik:enabled:before{content:"";position:absolute;inset:-18px 0}
+#saka,#zip{z-index:4}
+#takili{width:1090px;height:126px}
+#takili button:disabled{pointer-events:none}
+#takili .agiz{z-index:2}
+#iz{pointer-events:none}
+#sahne[data-phase="eat"] #arabalar{z-index:1}
+#sahne[data-phase="eat"] #akis{z-index:2}
+#sahne[data-phase="ended"] #arabalar{visibility:hidden}
+#sahne[data-phase="retry"] #saka{object-position:center bottom}
+/* Hazır olukta rafın boşalttığı alana makine ve oyuncular birlikte iner. */
+#sahne[data-act="3"] #set{left:-116px;top:205px}
+#sahne[data-act="3"] #fon{left:-12px;top:-147px}
+#sahne[data-act="3"] #set:before{top:373.5px}
+#sahne[data-act="3"] #perde{width:827px}
+#sahne[data-phase="ended"] #raf{visibility:hidden}
+#sahne[data-phase="ended"] #parcalar{visibility:hidden}
+/* Üçüncü bölümün sonunda sağdaki Kino ile ileri düğmesini ayır. */
+#sahne[data-bolum="3"][data-phase="ended"]~#son{inset:64% auto auto 51%;transform:translate(-50%,-50%)}
+#takili .ornek{object-fit:fill}
+#takili .agiz.ornek{filter:drop-shadow(0 0 8px #fff) drop-shadow(0 0 9px #ffce30)}
+#arabalar .siradaki img:not(.vurgu){
+ filter:drop-shadow(0 0 2px white) drop-shadow(0 0 4px white) drop-shadow(0 0 6px #ffb000) drop-shadow(0 0 9px #ffbd00);
+ animation:kutu-sirasi 1.35s ease-in-out infinite alternate
+}
+@keyframes kutu-sirasi{
+ to{filter:drop-shadow(0 0 3px white) drop-shadow(0 0 5px white) drop-shadow(0 0 7px #ff9700) drop-shadow(0 0 15px #ffbc00) brightness(1.17)}
+}
+@media(prefers-reduced-motion:reduce){#arabalar .siradaki img:not(.vurgu){animation:none}}
+

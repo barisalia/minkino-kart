@@ -13,6 +13,8 @@ const el = <K extends keyof HTMLElementTagNameMap>(etiket: K, sinif: string): HT
 const O = 0.5;
 
 /** Köpük katmanı: öbekler bir kez çizilir ve kalır (tuval); miktar kaba bir ızgarada tutulur. */
+/** silinen yerin çevresinde ızgara boşsa tuvalin kenarsız silindiği yarıçap çarpanı; bu miktarın altı "köpük yok" sayılır */
+const KENAR_PAYI = 1.25, KOPUK_ESIK = 0.05;
 export class KopukKatmani {
   readonly tuval: HTMLCanvasElement;
   private readonly g: CanvasRenderingContext2D;
@@ -43,7 +45,17 @@ export class KopukKatmani {
     g.save(); g.globalCompositeOperation = 'destination-out'; g.fillStyle = gr;
     g.beginPath(); g.arc(p.x * O, p.y * O, r, 0, Math.PI * 2); g.fill(); g.restore();
     izgaraSil(this.izgara, p, yaricap * 0.8, guc);
+    // Yumuşak kenar 0,45r…r arasında yarı saydam bir köpük halkası bırakıyordu (ızgara orayı temiz sayarken tuvalde lila ya da
+    // gri bulanık iz kalıyordu; Klinik, 25 Kasım). Izgarada bu çevre artık boşsa tuval de orada kenarsız silinir; köpük
+    // tamamen bitince tuval sıfırlanır.
+    if (izgaraMiktar(this.izgara, p, yaricap * KENAR_PAYI) < KOPUK_ESIK) {
+      g.save(); g.globalCompositeOperation = 'destination-out';
+      g.beginPath(); g.arc(p.x * O, p.y * O, r * KENAR_PAYI, 0, Math.PI * 2); g.fill(); g.restore();
+    }
+    if (!this.izgara.some(v => v >= KOPUK_ESIK)) this.temizle();
   }
+  /** ızgarada hiç köpük kalmadı mı (tuval de o zaman boştur) */
+  get bos(): boolean { return !this.izgara.some(v => v >= KOPUK_ESIK); }
   /** p çevresindeki köpük miktarı (öbek sayısı gibi düşünülür) */
   miktar(p: Nokta, yaricap: number): number { return izgaraMiktar(this.izgara, p, yaricap); }
   /** köpüklü yerlerin merkezleri (hepsini sırayla patlatmak için) */

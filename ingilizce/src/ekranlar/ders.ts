@@ -1,3 +1,11 @@
+import { dokunDaveti } from '../../../hazirlik/src/parlat';
+import { vapurKur } from '../adimlar/vapur';
+import { vapurPlani } from '../adimlar/vapur-veri';
+import { yavruKur } from '../adimlar/yavru';
+import { AILELER, aileSeferi } from '../adimlar/yavru-veri';
+import { kutuPlani, kutuSesiVar } from '../adimlar/sesli-kutu-veri';
+import { sesliKutuKur } from '../adimlar/sesli-kutu';
+import { saymaTepsisi } from '../adimlar/sayma-tepsisi';
 /**
  * Ders yürütücüsü: bir dersin (ya da Oyunlar bölümünden açılan tek oyunun, ya da Günün Tekrarı'nın) adımlarını
  * sırayla oynatır, hataları sayar, sonunda yıldızı ve çıkartmaları kaydeder ve sonuç ekranını gösterir.
@@ -6,6 +14,7 @@ import { h, sure, TEST_MODU } from '../../../src/ui/dom';
 import { anlatKur } from '../adimlar/anlat';
 import { balonKur } from '../adimlar/balon';
 import { besleKur } from '../adimlar/besle';
+import { sofraSonuclari } from '../adimlar/obur-donusum';
 import { DOGRUMU_YEDEK_YONERGE, dogruMuKur } from '../adimlar/dogrumu';
 import { hafiza2Kur } from '../adimlar/hafiza2';
 import { sayKoyKur } from '../adimlar/saykoy';
@@ -13,6 +22,8 @@ import { postaKur } from '../adimlar/posta';
 import { giydirHazir, giydirKur } from '../adimlar/giydir';
 import { sarkiKur } from '../adimlar/sarki';
 import { gecitKur } from '../adimlar/gecit';
+import { kullanHazir, kullanKur } from '../adimlar/kullan';
+import { kullanSesleri } from '../adimlar/kullan-veri';
 import { masalOyunKur } from '../adimlar/masaloyun';
 import { kitapKur } from '../adimlar/kitap';
 import { kanitCizimleri, kanitSesleri } from '../kitap/veri';
@@ -42,7 +53,7 @@ import { fenerKur, fenerSesleri } from '../adimlar/fener';
 import { hikayeKur, siralaKur } from '../adimlar/hikaye';
 import { kurKur } from '../adimlar/kur';
 import { ogretKur } from '../adimlar/ogret';
-import { aferin, yuzYuze, type AdimBaglami } from '../adimlar/ortak';
+import { aferin, dersAlaniFonu, sahneUnitesi, yuzYuze, type AdimBaglami } from '../adimlar/ortak';
 import { nesneliSahne, resimKur, sahnedeYeriVar, sahneYerlesimiVar } from '../adimlar/resim';
 import { sayKur } from '../adimlar/say';
 import { yapKur } from '../adimlar/yap';
@@ -67,22 +78,27 @@ function sonKutlama(yeni?: string): string | null {
   } catch { return null; }
 }
 import { GUN_MS, bugunTekrarEdildi, cevapIsle, dersBitir, ogrenilenler, oku, siradakiDers, tekrarBitir, tekrarSec, yaz, yildizHesapla, type Kayit } from '../ilerleme';
-import { cikartmaResmi, dugme, kutla, noktalar, simgeDugme, yildizYagmuru, yildizlar } from '../kit';
+import { cizim, cikartmaResmi, dugme, isaret, kareZipla, kutla, simgeDugme, yildizYagmuru, yildizlar } from '../kit';
 import { mikrofonKapat } from '../mikrofon';
-import { hayvanPlani, dersPlani, farkliOzneler, fenerPlani, kurTurlari, ogretSorulari, oyunPlani, soruSayisi, tarifSorulari, type Adim, type Yas } from '../plan';
+import { hayvanPlani, dersPlani, farkliOzneler, fenerPlani, kurTurlari, ogretSorulari, oyunPlani, soruSayisi, tarifSorulari, type Adim, type IsinmaAdimi, type Yas } from '../plan';
+import { isinmaKelimeleri, isinmaOku, isinmaYaz } from '../ders-cesit';
+import { adaMisafiri, odulAni } from './odul-ani';
 import { konus, sesHazirla, sus, tik } from '../ses';
 import { TASLAK, acikKelimeler, dersHazir, kelimeAcik, oyunHazir, resim, sahneResmi, sarkiAdresi, sesAdresi, hayvanAcik } from '../varlik';
 
 export type DersParametresi =
   | { tur: 'ders'; uniteId: string; no: DersNo }
   /** Oyunlar bölümünün tek oyunu (18 Kasım 2026): Fener Avı */
-  | { tur: 'fener' }
+  | { tur: 'fener'; manavListesi?: readonly string[] }
   | { tur: 'tekrar' }
   /** Masal Kitaplığı: bir adanın hikâyesi (masal saati: Ceren tanıtır, Polly okur, çocuk anlatır) */
   | { tur: 'masal'; uniteId: string }
   /** Oyunlar: Hayvanat Bahçesi (yüz hayvan, serbest gezinti ve sorular) */
-  | { tur: 'bahce' }
+  | { tur: 'bahce'; albumHayvani?: string }
   /** Oyunlar: Hide & Seek with Mino (yer bildiren sözler) */
+  | { tur: 'vapur' }
+  | { tur: 'yavru'; ilkAile?: string }
+  | { tur: 'seslikutu'; ilkHayvan?: string }
   | { tur: 'saklambac' }
   | { tur: 'renkli' }
   | { tur: 'bilmece' }
@@ -94,10 +110,12 @@ export type DersParametresi =
 
 export interface Gezinme {
   ana(): void;
+  album?(sayfa?: 'gezi', odak?: string): void;
   adalar(uniteId?: string): void;
   oyunlar(): void;
   ders(p: DersParametresi): void;
   masallar(): void;
+  ciftlik(): void;
   yas: Yas;
 }
 
@@ -178,6 +196,8 @@ function hazirAdimlar(adimlar: Adim[], unite: Unite | null, yas: Yas): Adim[] {
     if (a.tip === 'yerlestir' && !(TASLAK || yerlestirHazir(a.plan))) return hazirAdimlar([a.yedek], unite, yas);
     // Söyle, Canlansın: çizimi ve sesi tamam değilse düz söyleme adımı (yalnız taslak kipinde yer tutucuyla açılır)
     if (a.tip === 'canlandir' && !(TASLAK || canlandirHazir(a.plan))) return hazirAdimlar([a.yedek], unite, yas);
+    // Sözcüğü kullan: çizimi ya da sesi eksikse ders o işi atlar
+    if (a.tip === 'kullan' && !kullanHazir(a.plan)) return [];
     // Ovala, Bul: çizimi ve sesi tamam değilse dersin yedek adımı (yalnız taslak kipinde yer tutucuyla açılır)
     if (a.tip === 'ovala' && !(TASLAK || ovalaHazir(a.plan))) return hazirAdimlar([a.yedek], unite, yas);
     // Polly'nin Postası'nın yönergesi yoksa yerine o cümlelerle Cümle Kur oynanır
@@ -197,6 +217,12 @@ function hazirAdimlar(adimlar: Adim[], unite: Unite | null, yas: Yas): Adim[] {
     if (a.tip === 'eksik' && !oyunHazir('eksik')) {
       const hedefler = [...new Map(a.turlar.map((t) => [t.eksik.id, t.eksik])).values()];
       return [{ tip: 'ogret', sorular: ogretSorulari(hedefler, a.turlar.flatMap((t) => t.gosterilen), Math.min(4, a.turlar.length), Math.random) }];
+    }
+    // ısınmanın oyunu çizimi ya da sesi eksikse yerine geçen oyunla, o da olmazsa Bul ile oynanır
+    if (a.tip === 'tekrar' && a.oyun) {
+      const [o] = hazirAdimlar([a.oyun], unite, yas);
+      const uygun = o && (o.tip === 'balon' || o.tip === 'besle' || o.tip === 'ogret' || o.tip === 'eksik' || o.tip === 'sasirt');
+      return [uygun ? { ...a, oyun: o as IsinmaAdimi } : { tip: 'tekrar', sorular: a.sorular }];
     }
     if (a.tip === 'resim') {
       if (!(unite && sahneResmi(unite.id) && sahneYerlesimiVar(unite.id))) return [];
@@ -221,8 +247,23 @@ function planKur(p: DersParametresi, k: Kayit, yas: Yas): { adimlar: Adim[]; uni
   const simdi = Date.now();
   if (p.tur === 'bahce') {
     const adimlar = hayvanPlani({ no: 2, yas, ilk: false, isinma: [], acik: hayvanAcik }).filter((a) => a.tip === 'bahce');
+    const gezi = adimlar[0];
+    const secim = p.albumHayvani;
+    if (secim && k.sonGezi?.includes(secim) && gezi) {
+      const i = gezi.bolumler.findIndex(b => b.hayvanlar.some(w => w.id === secim));
+      if (i >= 0) {
+        const bolum = gezi.bolumler[i];
+        const ilk = bolum.hayvanlar.find(w => w.id === secim)!;
+        bolum.hayvanlar = [ilk, ...bolum.hayvanlar.filter(w => w.id !== secim)];
+        bolum.sorular = [ilk, ...bolum.sorular.filter(w => w.id !== secim)].slice(0, bolum.sorular.length);
+        gezi.bolumler = [...gezi.bolumler.slice(i), ...gezi.bolumler.slice(0,i)];
+      }
+    }
     return { adimlar, unite: null, baslik: 'Hayvanat Bahçesi' };
   }
+  if (p.tur === 'vapur') return { adimlar: [vapurPlani(yas, k)], unite: null, baslik: 'Hayvan Vapuru' };
+  if (p.tur === 'yavru') return { adimlar: [aileSeferi(yas, k.iskeleAileleri, Math.random, p.ilkAile)], unite: null, baslik: 'Yavru İskelesi' };
+  if (p.tur === 'seslikutu') return { adimlar: [kutuPlani(yas, Math.random, p.ilkHayvan)], unite: null, baslik: 'Kim bu?' };
   if (p.tur === 'saklambac') return { adimlar: [saklambacPlani(yas)], unite: null, baslik: 'Hide & Seek' };
   if (p.tur === 'bilmece' || p.tur === 'farkli') {
     const oyun = p.tur === 'bilmece' ? bilmeceOyunu(k, yas) : farkliOyunu(k, yas);
@@ -258,15 +299,28 @@ function planKur(p: DersParametresi, k: Kayit, yas: Yas): { adimlar: Adim[]; uni
     const unite = uniteBul(p.uniteId)!;
     const calisilan = dersKelimeleri(unite, p.no).filter(kelimeAcik).map((w) => w.id);
     const bilinen = kelimeler(ogrenilenler(k).filter((id) => !calisilan.includes(id)));
-    const isinma = kelimeler(tekrarSec(k, simdi, 2, calisilan));
+    // ısınma (25 Kasım 2026, tekrarı kırma): kelimeler vadesi gelenler arasından döner, bir önceki ısınmanın kelimesi
+    // üst üste sorulmaz; oyun her derste başkadır (ders-cesit.ts)
+    const gecmis = isinmaOku();
+    // Hayvanat Bahçesi yüz hayvanın hepsini gezer; ısınmada çocuğun tanıdığı hayvanlar sorulur, yoksa kelime kalmaz
+    const bahceDersi = unite.id === 'ciftlik' && p.no === 2;
+    const adaylar = bahceDersi ? tekrarSec(k, simdi, 200).filter((id) => calisilan.includes(id)) : tekrarSec(k, simdi, 8, calisilan);
+    const isinma = kelimeler(isinmaKelimeleri(adaylar, gecmis.kelimeler));
+    const isinmaGecmisi = { oyun: gecmis.oyun, sayac: gecmis.sayac };
+    const isinmayiYaz = (adimlar: Adim[]) => {
+      const t = adimlar.find((a) => a.tip === 'tekrar');
+      if (t?.tip === 'tekrar') isinmaYaz({ oyun: t.oyun?.tip ?? 'bul', kelimeler: t.sorular.map((q) => q.hedef.id), sayac: gecmis.sayac + 1 });
+    };
     // selamlaşmanın günlük sözü, çocuğun bitirdiği üst seviye ders sayısına göre döner
-    // Çiftlik adasının ilk üç dersi hayvan dersleridir: 12, 30, 100 hayvan (Hayvan Geçidi, Hayvanat Bahçesi)
+    // Çiftlik adasının ilk üç dersi hayvan dersleridir: 12, 30, 99 hayvan (Hayvan Geçidi, Hayvanat Bahçesi)
     if (unite.id === 'ciftlik' && p.no <= 2) {
-      const adimlar = hazirAdimlar(hayvanPlani({ no: p.no as 0 | 1 | 2, yas, ilk: !k.tanisildi, isinma, acik: hayvanAcik, sarki: adaninSarkisi(unite.id) }), unite, yas);
+      const adimlar = hazirAdimlar(hayvanPlani({ no: p.no as 0 | 1 | 2, yas, ilk: !k.tanisildi, isinma, acik: hayvanAcik, sarki: adaninSarkisi(unite.id), isinmaGecmisi }), unite, yas);
+      isinmayiYaz(adimlar);
       return { adimlar, unite, baslik: `${unite.en} · ${unite.tr}` };
     }
     const ustDersSayisi = Object.keys(k.dersler).filter((id) => (dersBul(id)?.no ?? 0) >= 3).length;
-    const adimlar = hazirAdimlar(dersPlani({ unite, no: p.no, yas, bilinen, isinma, ilk: !k.tanisildi, acik: kelimeAcik, ustDersSayisi }), unite, yas);
+    const adimlar = hazirAdimlar(dersPlani({ unite, no: p.no, yas, bilinen, isinma, ilk: !k.tanisildi, acik: kelimeAcik, ustDersSayisi, isinmaGecmisi }), unite, yas);
+    isinmayiYaz(adimlar);
     return { adimlar, unite, baslik: p.no < 3 ? `${unite.en} · ${unite.tr}` : `${unite.en} · ${DERS_ADI[p.no]}` };
   }
   const ogrenilen = kelimeler(ogrenilenler(k));
@@ -284,11 +338,30 @@ function planKur(p: DersParametresi, k: Kayit, yas: Yas): { adimlar: Adim[]; uni
     return { adimlar, unite: null, baslik: 'Günün Tekrarı' };
   }
   // Fener Avı: vadesi gelen (unutulmak üzere olan) kelimelerin adası öne alınır
+  if (p.tur === 'fener' && p.manavListesi && sahneResmi('meyve')) {
+    const meyve = uniteBul('meyve')!;
+    const kelimeler = acikKelimeler(meyve).filter(w => sahnedeYeriVar(meyve.id, w.id));
+    const sorular = [...new Set(p.manavListesi)].flatMap(id => kelimeler.filter(w => w.id === id));
+    if (sorular.length) return { adimlar: [{ tip:'fener', sahneler:[{ uniteId:meyve.id, kelimeler, sorular }] }], unite:null, baslik:'Fener Avı' };
+  }
   const adaylar = fenerAdaylari(k);
   return { adimlar: adaylar.length ? [fenerPlani(adaylar, tekrarSec(k, simdi, 6))] : [], unite: null, baslik: 'Fener Avı' };
 }
 
-function planSesleri(adimlar: Adim[], ek: string[] = []): string[] {
+/** Isınmanın oyunu: dersteki adımı gibi kurulur (yönergesi o oyunun yönergesidir) */
+function isinmaKur(b: AdimBaglami, o: IsinmaAdimi): () => void {
+  switch (o.tip) {
+    case 'balon': return balonKur(b, o);
+    case 'besle': return besleKur(b, o);
+    case 'ogret': return ogretKur(b, o);
+    case 'eksik': return eksikKur(b, o);
+    case 'sasirt': return sasirtKur(b, o);
+  }
+}
+
+function planSesleri(plan: Adim[], ek: string[] = []): string[] {
+  // ısınmanın oyunu (Balon, Besle, Kino'ya Öğret, Ne Eksik?, Şakacı Polly) kendi adımı gibi taranır
+  const adimlar = plan.flatMap((a): Adim[] => (a.tip === 'tekrar' && a.oyun ? [a, a.oyun] : [a]));
   const idler = new Set<string>(['en/g-yes', 'en/g-no', 'en/g-hello', 'en/g-goodbye', 'en/g-great-job', 'en/g-well-done', 'en/g-wow', 'en/g-your-turn', 'en/g-super', 'en/g-good-job', 'en/g-excellent', 'en/g-say-it', 'en/g-now-you', ...ek]);
   const ekle = (w: Kelime) => { for (const s of kelimeSesleri(w)) idler.add(s.id); };
   for (const a of adimlar) {
@@ -308,14 +381,22 @@ function planSesleri(adimlar: Adim[], ek: string[] = []): string[] {
     }
     else if (a.tip === 'gecit') { ['tr/c-gecit-giris', 'en/g-who-is-it'].forEach((id) => idler.add(id)); a.hayvanlar.forEach((w) => { idler.add(`en/c-${w.id}`); idler.add(`en/w-${w.id}`); if (w.efekt || sesAdresi(`efekt/${w.id}`)) idler.add(`efekt/${w.id}`); }); }
     else if (a.tip === 'bahce') {
-      ['tr/c-bahce-giris', 'en/g-yes', 'en/g-yuz-hayvan'].forEach((id) => idler.add(id));
-      // hayvan sesleri (yüz hayvan, 23 Kasım)
-      for (const x of a.bolumler) x.hayvanlar.forEach((w) => { if (sesAdresi(`efekt/${w.id}`)) idler.add(`efekt/${w.id}`); });
-      for (const x of a.bolumler) { idler.add(`en/g-bahce-${x.grup}`); x.hayvanlar.forEach((w) => idler.add(`en/w-${w.id}`)); x.sorular.forEach((w) => { idler.add(`en/q-${w.id}`); idler.add(`en/c-${w.id}`); }); }
+      ['tr/c-bahce-giris', 'en/g-yes'].forEach((id) => idler.add(id));
+      if (a.bolumler[0]) idler.add(`en/g-bahce-${a.bolumler[0].grup}`);
+    }
+    else if (a.tip === 'vapur') a.seferler.forEach(s => s.iskele.forEach(id => idler.add('en/w-' + id)));
+    else if (a.tip === 'yavru') a.aileler.forEach(x => { idler.add('en/w-' + x.buyuk); idler.add('en/w-' + x.yavru); });
+    else if (a.tip === 'seslikutu') {
+      idler.add('en/g-who-is-it');
+      a.turlar.forEach(t => {
+        idler.add('en/q-' + t.hedef);
+        t.hayvanlar.forEach(id => { idler.add('efekt/' + id); idler.add('en/w-' + id); });
+      });
     }
     else if (a.tip === 'saklambac') saklambacSesleri(a).forEach((id) => idler.add(id));
     else if (a.tip === 'adaoyunu') adaOyunuSesleri(a.oyun).forEach((id) => idler.add(id));
     else if (a.tip === 'yerlestir') yerlestirSesleri(a.plan, (id) => !!sesAdresi(`efekt/${id}`)).forEach((id) => idler.add(id));
+    else if (a.tip === 'kullan') { kullanSesleri(a.plan).forEach((id) => idler.add(id)); a.plan.hedefler.forEach((w) => idler.add(`efekt/${w.id}`)); }
     else if (a.tip === 'ovala') ovalaSesleri(a.plan).forEach((id) => idler.add(id));
     else if (a.tip === 'masal2') { const m = masal2Bul(a.masal); if (m) masal2Sesleri(m).forEach((id) => idler.add(id)); }
     else if (a.tip === 'kitap') kanitSesleri().forEach((id) => idler.add(id));
@@ -331,6 +412,8 @@ function planSesleri(adimlar: Adim[], ek: string[] = []): string[] {
     else if (a.tip === 'sensor') idler.add('tr/c-sensor-giris');
     else if (a.tip === 'bul' || a.tip === 'tekrar' || a.tip === 'balon' || a.tip === 'besle' || a.tip === 'ogret' || a.tip === 'yap' || a.tip === 'kapi') a.sorular.forEach((q) => q.secenekler.forEach(ekle));
   }
+  // Obur'u Besle: "Sofra senin" yönergesi ve karışınca çıkabilecek renk ya da sayının cümlesi
+  for (const a of adimlar) if (a.tip === 'besle' && a.sofra?.length) { idler.add('tr/c-besle-serbest'); for (const w of sofraSonuclari(a.sofra)) idler.add(`en/c-${w.id}`); }
   // Kino'ya Öğret: Kino'nun on beş sözü (her soruda başkası çalar)
   if (adimlar.some((a) => a.tip === 'ogret')) Object.keys(KINO_SOZLERI).forEach((ad) => idler.add(`tr/kino-${ad}`));
   return [...idler];
@@ -361,6 +444,8 @@ function cizimleriHazirla(adimlar: Adim[]) {
 export function dersEkrani(kok: HTMLElement, p: DersParametresi, git: Gezinme): () => void {
   let kayit = oku();
   const { adimlar, unite, baslik } = planKur(p, kayit, git.yas);
+  // ders sahnesi adanın sahnesinde (adimlar/ortak.ts → sinifFonu): çiftlikte açık hava sınıfı ve misafir Lokum
+  sahneUnitesi(p.tur === 'ders' ? unite?.id ?? null : null);
   const dersId = p.tur === 'ders' ? dersKimligi(unite!, p.no) : '';
   /** dersin yeni kelimeleri (çıkartmaları): kelime derslerinde o dersin, şenlikte ünitenin açık kelimeleri; üst seviyelerde yok */
   const hayvanCikartmasi = (ids: readonly string[]) => unite!.kelimeler.filter((w) => ids.includes(w.id)).filter(kelimeAcik);
@@ -368,25 +453,30 @@ export function dersEkrani(kok: HTMLElement, p: DersParametresi, git: Gezinme): 
     // hayvan derslerinde (Çiftlik 1–2) çıkartma, dersin hayvanlarından ünitenin kelimesi olanlardır
     : unite?.id === 'ciftlik' && p.no < 2 ? hayvanCikartmasi(p.no === 0 ? HAYVAN_DERSI_1 : HAYVAN_DERSI_2)
     : p.no === 2 ? acikKelimeler(unite!) : yeniKelimeler(unite!, p.no).filter(kelimeAcik);
+  // sonuçta ve vedada dersin bütün hayvanları görünür; albüme yalnız ünitenin çıkartmaları uçar
+  const dersHayvanlari: Kelime[] = p.tur === 'ders' && unite?.id === 'ciftlik' && p.no < 2 ? kelimeler(p.no === 0 ? HAYVAN_DERSI_1 : HAYVAN_DERSI_2) : [];
+  const dersGorulenleri = dersHayvanlari.length ? dersHayvanlari : dersYenileri;
   // sorulacak kelime yoksa (henüz hiç kelime öğrenilmemiş) oyun açılmaz: Oyunlar'a dönülür
   if (p.tur !== 'ders' && p.tur !== 'masal' && p.tur !== 'kitap' && p.tur !== 'sarki' && soruSayisi(adimlar) === 0) { window.setTimeout(() => git.oyunlar(), 0); return () => {}; }
   if ((p.tur === 'masal' || p.tur === 'kitap') && !adimlar.length) { window.setTimeout(() => git.masallar(), 0); return () => {}; }
   if (p.tur === 'sarki' && !adimlar.length) { window.setTimeout(() => git.ana(), 0); return () => {}; }
-  const geri = () => { tik.dokun(); if (p.tur === 'ders') git.adalar(p.uniteId); else if (p.tur === 'masal' || p.tur === 'kitap') git.masallar(); else if (p.tur === 'sarki') git.ana(); else git.oyunlar(); };
+  const albumden = p.tur === 'bahce' && !!p.albumHayvani && !!git.album;
+  const geri = () => { tik.dokun(); if (albumden && p.tur === 'bahce') git.album?.('gezi', p.albumHayvani); else if (p.tur === 'ders') git.adalar(p.uniteId); else if (p.tur === 'seslikutu') git.ciftlik(); else if (p.tur === 'masal' || p.tur === 'kitap') git.masallar(); else if (p.tur === 'sarki') git.ana(); else git.oyunlar(); };
   let tekrarFn: (() => void) | undefined;
-  const gosterge = h('div.ing-ust-orta');
   const ust = h('header.ing-ust', {},
-    simgeDugme('geri', p.tur === 'ders' ? 'Adalara dön' : p.tur === 'masal' || p.tur === 'kitap' ? 'Kitaplığa dön' : 'Oyunlara dön', geri, 'ing-geri'),
-    gosterge,
+    simgeDugme('geri', albumden ? 'Gezi albümüne dön' : p.tur === 'ders' ? 'Adalara dön' : p.tur === 'seslikutu' ? 'Çiftliğe dön' : p.tur === 'masal' || p.tur === 'kitap' ? 'Kitaplığa dön' : 'Oyunlara dön', geri, 'ing-geri'),
+    h('div.ing-ust-orta'),
     simgeDugme('hoparlor', 'Yeniden dinle', () => tekrarFn?.(), 'ing-tekrar-dinle'),
   );
   const alan = h('div.ing-ders-alan');
+  // dersin bütün alanı adanın sahnesi (kendi düzeni olan adımlarda da boş düz zemin kalmaz)
+  if (p.tur === 'ders') dersAlaniFonu(alan);
   kok.append(ust, alan);
   kok.dataset.baslik = baslik;
 
   let adimNo = 0, hata = 0, birak: (() => void) | undefined, kapandi = false;
   // yalnız test kipinde: ?adim=<tip> dersi o türün ilk adımından açar (uçtan uca testler ara adımı doğrudan dener)
-  if (TEST_MODU) { const tip = new URLSearchParams(location.search).get('adim'); const i = tip ? adimlar.findIndex((x) => x.tip === tip) : -1; if (i > 0) adimNo = i; }
+  if (TEST_MODU || TASLAK) { const tip = new URLSearchParams(location.search).get('adim'); const i = tip ? adimlar.findIndex((x) => x.tip === tip) : -1; if (i > 0) adimNo = i; }
   const gorulen = new Set<string>();
   /** bu derste oynamış mini animasyonlar (tanışma, ödül, kapanış) */
   const oynayanlar = () => new Set(MINI_ANIMASYONLAR.filter((x) => gorulen.has(dersAnahtari(x))).map((x) => x.id));
@@ -410,13 +500,19 @@ export function dersEkrani(kok: HTMLElement, p: DersParametresi, git: Gezinme): 
   sesHazirla(planSesleri(adimlar, p.tur === 'ders' ? dersSesKimlikleri(unite!, p.no) : []));
   cizimleriHazirla(adimlar);
 
+  let hatirlananCift: readonly Kelime[] = [];
+  const manavListesi: string[] = [];
+  let sayimiKapat: (() => void) | undefined;
   const baglam = (): AdimBaglami => ({
     alan,
     yas: git.yas,
     unite,
+    dersinKelimeleri: dersGorulenleri,
     bitti: () => { if (kapandi) return; adimNo++; adimGoster(); },
     cevap: (kelimeId, ilkDenemede) => { kayit = cevapIsle(oku(), kelimeId, ilkDenemede, Date.now()); yaz(kayit); if (p.tur === 'ders') odulVer(kelimeId, ilkDenemede); },
     hata: () => { hata++; },
+    hatirlananCift: cift => { hatirlananCift = cift; },
+    torbayaKoydu: id => manavListesi.push(id),
     tekrarla: (fn) => { tekrarFn = fn; },
     ilkKez: (anahtar) => { if (gorulen.has(anahtar)) return false; gorulen.add(anahtar); return true; },
   });
@@ -426,14 +522,17 @@ export function dersEkrani(kok: HTMLElement, p: DersParametresi, git: Gezinme): 
     sus();
     if (adimNo >= adimlar.length) { bitir(); return; }
     const a = adimlar[adimNo];
-    gosterge.replaceChildren(noktalar(adimlar.length, adimNo));
+    // selam kendiliğinden geçer: sayılırsa çocuk daha dokunmadan ilk nokta dolu görünüyordu
     kok.dataset.adim = a.tip;
+    // ısınma başka bir oyunla geliyorsa adı (testler ve denetim o oyunun düzenini bilsin)
+    if (a.tip === 'tekrar' && a.oyun) kok.dataset.isinma = a.oyun.tip; else delete kok.dataset.isinma;
     const b = baglam();
     switch (a.tip) {
       case 'selam': birak = selamKur(b, a); break;
       case 'veda': birak = vedaKur(b, a); break;
       case 'tanis': birak = tanisKur(b, a); break;
-      case 'bul': case 'tekrar': birak = bulKur(b, a); break;
+      case 'bul': birak = bulKur(b, a); break;
+      case 'tekrar': birak = a.oyun ? isinmaKur(b, a.oyun) : bulKur(b, a); break;
       case 'ogret': birak = ogretKur(b, a); break;
       case 'balon': birak = balonKur(b, a); break;
       case 'eksik': birak = eksikKur(b, a); break;
@@ -463,11 +562,15 @@ export function dersEkrani(kok: HTMLElement, p: DersParametresi, git: Gezinme): 
       case 'masaloyun': birak = masalOyunKur(b, a); break;
       case 'sasirt': birak = sasirtKur(b, a); break;
       case 'bahce': birak = bahceKur(b, a); break;
+      case 'vapur': birak = vapurKur(b, a); break;
+      case 'yavru': birak = yavruKur(b, a); break;
+      case 'seslikutu': birak = sesliKutuKur(b, a); break;
       case 'saklambac': birak = saklambacKur(b, a); break;
       case 'adaoyunu': birak = adaOyunuKur(b, a); break;
       case 'yerlestir': birak = yerlestirKur(b, a); break;
       case 'canlandir': birak = canlandirKur(b, a); break;
       case 'ovala': birak = ovalaKur(b, a); break;
+      case 'kullan': birak = kullanKur(b, a); break;
       case 'masal2': birak = masal2Kur(b, a); break;
       case 'kitap': birak = kitapKur(b, a); break;
       case 'sensor': birak = senSorKur(b, a); break;
@@ -477,12 +580,17 @@ export function dersEkrani(kok: HTMLElement, p: DersParametresi, git: Gezinme): 
   function bitir() {
     odulKaldir?.();
     kok.dataset.adim = 'sonuc';
-    gosterge.replaceChildren();
     tekrarFn = undefined;
     const yildiz = yildizHesapla(hata, soruSayisi(adimlar));
     let kazanilan: Kelime[] = [];
     let uniteBitti = false;
     kayit = oku();
+    if (hatirlananCift.length === 2) kayit.sonGezi = [hatirlananCift[0].id,hatirlananCift[1].id];
+    if (p.tur === 'vapur') kayit.iskeleAileleri ??= [];
+    if (p.tur === 'yavru') {
+      const ziyaret = adimlar.find(a => a.tip === 'yavru')?.aileler.map(a => a.buyuk) ?? [];
+      kayit.iskeleAileleri = [...(kayit.iskeleAileleri ?? []).filter(id => !ziyaret.includes(id)), ...ziyaret];
+    }
     if (p.tur === 'ders') {
       kazanilan = dersYenileri.filter((w) => !kayit.cikartmalar.includes(w.id));
       kayit = { ...dersBitir(kayit, dersId, yildiz, dersYenileri.map((w) => w.id), Date.now()), tanisildi: true };
@@ -495,35 +603,100 @@ export function dersEkrani(kok: HTMLElement, p: DersParametresi, git: Gezinme): 
     yaz(kayit);
     mikrofonKapat();
 
-    const { tahta } = yuzYuze(alan, 'ing-sonuc');
+    const { kok: sonucSahnesi, tahta } = yuzYuze(alan, 'ing-sonuc');
     const dugmeler = h('div.ing-sonuc-dugmeler');
+    let ilkAile: string | undefined;
+    let ilkKutuHayvani: string | undefined;
     const siradaki = siradakiDers(kayit, (d) => dersHazir(d.unite, d.no));
     if (p.tur === 'ders') {
       if (siradaki) {
-        dugmeler.append(dugme('ing-ana-dugme', 'Sıradaki ders', () => { tik.sec(); git.ders({ tur: 'ders', uniteId: siradaki.unite.id, no: siradaki.no }); }, 'Sıradaki ders ', h('span.ing-ok', { 'aria-hidden': 'true' }, '▶')));
+        dugmeler.append(dugme('ing-ana-dugme od-genis', 'Sıradaki ders', () => { tik.sec(); git.ders({ tur: 'ders', uniteId: siradaki.unite.id, no: siradaki.no }); }, isaret('oynat'), 'Sıradaki ders'));
       }
-      dugmeler.append(dugme('ing-yan-dugme', 'Adalara dön', () => { tik.dokun(); git.adalar(unite!.id); }, 'Adalar'));
+      dugmeler.append(dugme('ing-yan-dugme od-genis od-pembe', 'Adalara dön', () => { tik.dokun(); git.adalar(unite!.id); }, isaret('geri'), 'Adalar'));
+      if (p.uniteId === 'ciftlik' && p.no === 0) {
+        dugmeler.append(dugme('ing-yan-dugme od-genis', 'Kim bu?', () => { tik.sec(); git.ders({ tur:'seslikutu', ilkHayvan:ilkKutuHayvani }); }, isaret('oynat'), 'Kim bu?'));
+      }
+      if (manavListesi.length && sahneResmi('meyve')) {
+        dugmeler.append(dugme('ing-yan-dugme od-genis', 'Alışveriş listeni fenerle bul', () => {
+          tik.sec(); git.ders({ tur:'fener', manavListesi });
+        }, isaret('buyutec'), 'Fenerle bul'));
+      }
+    } else if (p.tur === 'seslikutu') {
+      dugmeler.append(
+        dugme('ing-ana-dugme od-genis od-pembe', 'Tekrar oyna', () => { tik.sec(); git.ders({ tur:'seslikutu' }); }, isaret('yeniden'), 'Tekrar oyna'),
+        dugme('ing-yan-dugme od-genis', 'Çiftliğe dön', () => { tik.dokun(); git.ciftlik(); }, isaret('geri'), 'Çiftliğe dön'));
     } else if (p.tur === 'sarki') {
       dugmeler.append(
-        dugme('ing-ana-dugme', 'Bir daha söyle', () => { tik.sec(); git.ders(p); }, 'Bir daha söyle'),
-        dugme('ing-yan-dugme', 'Ana ekran', () => { tik.dokun(); git.ana(); }, 'Ana ekran'),
+        dugme('ing-ana-dugme od-genis', 'Bir daha söyle', () => { tik.sec(); git.ders(p); }, isaret('yeniden'), 'Bir daha söyle'),
+        dugme('ing-yan-dugme od-genis od-pembe', 'Ana ekran', () => { tik.dokun(); git.ana(); }, isaret('geri'), 'Ana ekran'),
       );
     } else if (p.tur === 'masal' || p.tur === 'kitap') {
       dugmeler.append(
-        dugme('ing-ana-dugme', 'Bir daha oku', () => { tik.sec(); git.ders(p); }, 'Bir daha oku'),
-        dugme('ing-yan-dugme', 'Kitaplığa dön', () => { tik.dokun(); git.masallar(); }, 'Kitaplık'),
+        dugme('ing-yan-dugme od-genis', 'Bir daha oku', () => { tik.sec(); git.ders(p); }, isaret('yeniden'), 'Bir daha oku'),
+        dugme('ing-ana-dugme od-genis od-pembe', 'Kitaplığa dön', () => { tik.dokun(); git.masallar(); }, isaret('album'), 'Kitaplık'),
       );
     } else {
       dugmeler.append(
-        dugme('ing-ana-dugme', 'Tekrar oyna', () => { tik.sec(); git.ders(p); }, 'Tekrar oyna'),
-        dugme('ing-yan-dugme', 'Oyunlara dön', () => { tik.dokun(); git.oyunlar(); }, 'Oyunlar'),
+        dugme('ing-ana-dugme od-genis od-pembe', 'Tekrar oyna', () => { tik.sec(); git.ders(p.tur === 'yavru' ? { tur:'yavru', ilkAile } : p); }, isaret('yeniden'), 'Tekrar oyna'),
+        dugme('ing-yan-dugme od-genis', 'Oyunlara dön', () => { tik.dokun(); git.oyunlar(); }, isaret('geri'), 'Oyunlar'),
       );
     }
-    const cikartmalar = h('div.ing-sonuc-cikartmalar');
-    for (const w of dersYenileri) {
+    const cikartmalar = h('div.ing-sonuc-cikartmalar', dersGorulenleri.length > 8 ? { 'data-cok': '1' } : {});
+    if (hatirlananCift.length && git.album) {
+      dugmeler.append(dugme('ing-yan-dugme od-genis','Son gezimi albümde aç',()=>{tik.sec();git.album?.('gezi');},isaret('album'),'Gezi albümüm'));
+    }
+    /** bu derste ilk kez kazanılan çıkartmalar: ödül anında albüme uçarlar */
+    const yeniCikartmalar: HTMLElement[] = [];
+    for (const w of dersGorulenleri) {
       const c = cikartmaResmi(w, 'ing-mini-cikartma');
-      const d = dugme('ing-sonuc-cikartma', `${w.en}, ${w.tr}`, () => { kutla(d); void konus(`en/w-${w.id}`); }, c, h('small', { lang: 'en-US' }, w.en));
+      const kutuSecimi = p.tur === 'ders' && p.uniteId === 'ciftlik' && p.no === 0;
+      const d = dugme('ing-sonuc-cikartma', `${w.en}, ${w.tr}`, () => {
+        if (kutuSecimi) {
+          ilkKutuHayvani = kutuSesiVar(w.id) ? w.id : undefined;
+          for (const kart of cikartmalar.querySelectorAll('[aria-pressed]')) kart.setAttribute('aria-pressed', String(kart === d));
+        }
+        kutla(d); void konus(`en/w-${w.id}`);
+      }, c, h('small', { lang: 'en-US' }, w.en));
+      if (kutuSecimi && kutuSesiVar(w.id)) d.setAttribute('aria-pressed','false');
       cikartmalar.append(d);
+      if (kazanilan.some((x) => x.id === w.id)) yeniCikartmalar.push(d);
+    }
+    if (p.tur === 'vapur') {
+      dugmeler.prepend(dugme('ing-yan-dugme ing-yavru-giris od-genis', 'Yavru İskelesi', () => { tik.sec(); git.ders({ tur:'yavru', ilkAile }); },
+        cizim('kelime/duckling'), 'Yavru İskelesi'));
+    }
+    if (p.tur === 'vapur' || p.tur === 'seslikutu' || p.tur === 'bahce') {
+      const bulunanlar = p.tur === 'vapur'
+        ? adimlar.find(a => a.tip === 'vapur')?.seferler.flatMap(s => s.bilet)
+        : p.tur === 'bahce' ? hatirlananCift.map(w => w.id)
+        : adimlar.find(a => a.tip === 'seslikutu')?.turlar.map(t => t.hedef);
+      for (const id of new Set(bulunanlar)) {
+        const w = kelimeBul(id);
+        if (!w) continue;
+        const kart = dugme('ing-sonuc-cikartma', w.en + ', ' + w.tr, () => {
+          if (p.tur === 'vapur') {
+            ilkAile = AILELER.find(aile => aile.buyuk === id)?.buyuk;
+            for (const d of cikartmalar.querySelectorAll('[aria-pressed]')) d.setAttribute('aria-pressed', String(d === kart));
+          }
+          kutla(kart); void kareZipla(kart, w); void konus('en/w-' + id + '-yavas');
+        }, cikartmaResmi(w, 'ing-mini-cikartma'), h('small', { lang: 'en' }, w.en));
+        if (p.tur === 'vapur' && AILELER.some(aile => aile.buyuk === id)) kart.setAttribute('aria-pressed','false');
+        cikartmalar.append(kart);
+      }
+    }
+    if (p.tur === 'yavru') {
+      const oyun = adimlar.find(a => a.tip === 'yavru');
+      for (const aile of oyun?.aileler ?? []) {
+        const ad = kelimeBul(aile.buyuk)!.en + ' · ' + kelimeBul(aile.yavru)!.en;
+        const kart = dugme('ing-sonuc-cikartma ing-aile-kart', ad, () => {
+          ilkAile = aile.buyuk;
+          for (const d of cikartmalar.querySelectorAll('.ing-aile-kart')) d.setAttribute('aria-pressed',String(d === kart));
+          kutla(kart); void konus('en/w-' + aile.buyuk, 'en/w-' + aile.yavru);
+        }, h('span',{}, cizim('kelime/' + aile.buyuk),cizim('kelime/' + aile.yavru)), h('small',{lang:'en'},ad));
+        kart.dataset.aile = aile.buyuk;
+        kart.setAttribute('aria-pressed','false');
+        cikartmalar.append(kart);
+      }
     }
     // Fener Avı: bulunanların hepsi sonuçta durur; dokununca adı yeniden dinlenir
     if (p.tur === 'fener') {
@@ -538,12 +711,38 @@ export function dersEkrani(kok: HTMLElement, p: DersParametresi, git: Gezinme): 
       cikartmalar.classList.add('ing-sonuc-cumleler');
       const gosterilecek: Ifade[] = dersIfadeleri(unite!, p.no).filter((f) => !f.g.ozel?.startsWith('ui/')).slice(0, 4);
       for (const f of gosterilecek) {
-        const d = dugme('ing-sonuc-cikartma ing-sonuc-cumle', f.tr, () => { kutla(d); void konus(f.ses); }, gorselCiz(f.g, 'ing-mini-cikartma'), h('small', { lang: 'en-US' }, f.en));
+        const sayilabilir = p.uniteId === 'sayilar' && p.no === 7 && f.g.adet && f.g.k;
+        const d = dugme('ing-sonuc-cikartma ing-sonuc-cumle', sayilabilir ? f.tr + ' Pulları say.' : f.tr, () => {
+          kutla(d);
+          if (sayilabilir) sayimiKapat = saymaTepsisi(kok, f, d);
+          else void konus(f.ses);
+        }, gorselCiz(f.g, 'ing-mini-cikartma'), h('small', { lang: 'en-US' }, f.en));
         cikartmalar.append(d);
       }
     }
+    if (p.tur === 'masal' || p.tur === 'kitap') {
+      const m2Adim = adimlar.find((a) => a.tip === 'masal2');
+      const hAdim = adimlar.find((a) => a.tip === 'hikaye');
+      const sonYol = p.tur === 'kitap'
+        ? (masal2Bul(p.ad)?.sayfalar.at(-1)?.resim ?? `kitap/${p.ad}/kapak`)
+        : (m2Adim ? masal2Bul(m2Adim.masal)?.sayfalar.at(-1)?.resim : hAdim?.hikaye.sayfalar.at(-1)?.g.ozel);
+      const sahneResim = sonYol ? cizim(sonYol, 'ing-sonuc-masal-resim') : undefined;
+      if (sahneResim) {
+        Object.assign(sahneResim.style, {
+          height: 'min(34cqh, calc(26 * var(--u)))',
+          maxWidth: 'min(52cqw, calc(44 * var(--u)))',
+          width: 'auto',
+          objectFit: 'contain',
+          borderRadius: 'calc(2.2 * var(--u))',
+          border: 'var(--cizgi) solid var(--murekkep)',
+          background: 'var(--krem)',
+          display: 'block',
+        });
+        cikartmalar.append(sahneResim);
+      }
+    }
     const ustBaslik: Record<number, string> = { 3: 'Yeni cümleler!', 4: 'Yeni cümleler!', 5: 'Cümleler tamam!', 6: 'Harika konuştun!', 7: 'Cümle ustası!', 8: 'Hikâye bitti!' };
-    const basliklar = p.tur === 'sarki' ? 'Şarkı bitti!' : p.tur === 'masal' || p.tur === 'kitap' ? 'Masal bitti!' : p.tur === 'fener' ? 'Hepsini buldun!' : uniteBitti ? 'Adan canlandı!' : ustSeviye ? ustBaslik[p.no] : p.tur === 'ders' ? (kazanilan.length ? `${kazanilan.length} yeni kelime!` : 'Harika!') : 'Harika!';
+    const basliklar = p.tur === 'seslikutu' ? 'Kutulardan kim çıktı?' : p.tur === 'yavru' ? 'Buluşturduğun aileler' : p.tur === 'vapur' ? 'Piknik yolcuların' : p.tur === 'sarki' ? 'Şarkı bitti!' : p.tur === 'masal' || p.tur === 'kitap' ? 'Masal bitti!' : p.tur === 'fener' ? 'Hepsini buldun!' : uniteBitti ? 'Adan canlandı!' : ustSeviye ? ustBaslik[p.no] : dersHayvanlari.length ? `${dersHayvanlari.length} hayvan tanıdın!` : p.tur === 'ders' ? (kazanilan.length ? `${kazanilan.length} yeni kelime!` : 'Harika!') : 'Harika!';
     tahta.append(h('h2.ing-sonuc-baslik', {}, basliklar), yildizlar(yildiz, 3, 'ing-sonuc-yildiz'), cikartmalar, dugmeler);
     // kelime dersinin sonunda kapanış mini animasyonu: her seferinde başka biri, bu derste oynamamış olan (22 Kasım 2026);
     // ödül hiçbir zaman sonuncuyu almaz, kapanışa en az biri kalır
@@ -552,13 +751,17 @@ export function dersEkrani(kok: HTMLElement, p: DersParametresi, git: Gezinme): 
       const mini = ma ? miniAnimasyon(ma, { dokun: true, sinif: 'ing-ma-kutlama' }) : null;
       if (ma && mini) { gorulen.add(dersAnahtari(ma)); sonKutlama(ma.id); tahta.append(mini.el); }
     }
+    // ödül anı (25 Kasım 2026): adanın misafiri sahnede sevinir, yeni çıkartmalar albüme uçar
+    if (p.tur === 'ders' && unite) odulAni(sonucSahnesi, adaMisafiri(unite.id, unite.no), yeniCikartmalar);
+    // tek belli sıradaki adım: ana düğme kendi kenarından parlar, öbürleri sakin durur (hazirlik/src/parlat.ts)
+    const davetKapat = dokunDaveti(sonucSahnesi, '.ing-ana-dugme', { ilk: 3000, ara: 2600, dursun: () => { if (!sonucSahnesi.isConnected) davetKapat(); return !sonucSahnesi.isConnected; } });
     yildizYagmuru();
     const kapanis = p.tur !== 'ders' ? aferin() : p.no < 2 ? 'tr/c-ders-bitti' : p.no === 2 ? 'tr/c-unite-bitti' : p.no <= 5 ? 'tr/c-cumle-bitti' : p.no === 8 ? 'tr/c-hikaye-bitti' : 'tr/c-konusma-bitti';
     void konus('en/g-great-job', kapanis);
   }
 
   adimGoster();
-  return () => { kapandi = true; odulKaldir?.(); birak?.(); sus(); mikrofonKapat(); delete kok.dataset.adim; delete kok.dataset.baslik; };
+  return () => { kapandi = true; sayimiKapat?.(); odulKaldir?.(); birak?.(); sus(); mikrofonKapat(); delete kok.dataset.adim; delete kok.dataset.baslik; };
 }
 
 /** Müfredattaki bütün dersler içinde hazır olan ünitelerin dersleri */

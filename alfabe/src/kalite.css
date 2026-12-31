@@ -35,7 +35,7 @@
 :where(.at-geri, .at-ses, .hf-ses, .rb-listen, .yz-yine, .hy-ornek, .hy-tani, .hy-dinle, .alf-yine, .hk-dinle, .boy-dinle, .ka-sonra, .ka-sozluk-ac, .at-album-ac)::after {
   content: ''; position: absolute; left: 50%; top: 50%; width: max(100%, 64px); height: max(100%, 64px); translate: -50% -50%; border-radius: 18px;
 }
-/* Yazma: kalem renkleri gerçekten 64 px (boya noktası aynı boyda), "devam" düğmeleri en az 64 px yüksek. */
+/* Yazma: renkli kalemlerin dokunma alanı 64 px, "devam" düğmeleri en az 64 px yüksek. */
 body .yz-palet button { width: 64px; height: 64px; }
 body .yz-palet { margin-bottom: -56px; gap: 0; }
 /* "bir daha göster": kendi boyu (gerçek büyütme telefonda kontrol satırını ekrandan taşırıyordu); 64 px dokunma alanı
@@ -48,12 +48,12 @@ body .hy .hy-arac button, body .hy .hy-ornek, body .hy .hy-devam, body .hy .hy-t
 @media (orientation: landscape) and (max-height: 450px) {
   /* Geri düğmeleri ("Harflere dön", raftaki "Dersler/Etkinlikler"): 64 × 64 yuvarlak köşe düğmesi. Yazı ekran okuyucuya
      kalır (görünmez); başlık şeridi 64 px, sahne onun altından başlar (düğme sahnenin üstüne binmez). */
-  body .at-ust { min-height: 64px; padding-block: 0; }
+  body .at-ust { min-height: 68px; padding-block: 4px 0; }
   body .at-ust .at-geri { width: 64px; height: 64px; min-height: 64px; padding: 0; border-radius: 50%; justify-content: center; gap: 0; }
   body .at-ust .at-geri svg { width: 28px; height: 28px; }
   body .at-ust .at-geri span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   body .at-ust .at-geri::after { content: none; }
-  body .at-sahne { height: calc(100svh - 68px); }
+  body .at-sahne { height: calc(100svh - 72px); }
   body .at-raf .at-karsila { height: 68px; }
   body .at-raf .at-portre { width: 68px; }
   /* Mıknatıslar: telefonda taşlar 43 px'e iniyordu (vmin); levha, taşlar ve örnek resim büyür, oyun ekranın çoğunu tutar. */
@@ -72,7 +72,7 @@ body .hy .hy-arac button, body .hy .hy-ornek, body .hy .hy-devam, body .hy .hy-t
   body .at-sahne-3 .hk-istasyon { max-width: min(62svh, 280px); }
   body .at-sahne-3 .hk-kartlar { max-width: min(78svh, 380px); gap: 8px; }
   /* Hece Oyunu menüsü: kartlar bütün yüksekliği kaplar. */
-  body .hm-menu { width: 96%; min-height: calc(100svh - 64px); align-content: stretch; gap: 12px; }
+  body .hm-menu { width: 96%; min-height: calc(100svh - 68px); align-content: stretch; gap: 12px; }
   body .hm-menu > button { height: 100%; }
   body .hm-menu > button img { width: 100%; height: 100%; object-fit: contain; }
   /* Raf: tahtadaki Ceren hoparlörü (tahta taşanı kırptığı için gerçek boyu) 64 px. */
@@ -108,20 +108,25 @@ html.a2-okubul body .co-okubul-resim.co-okubul-soluk { border-image-source: var(
 body .he-ev.he-kareli .he-kapi, body .he-ev.he-kareli.acik .he-kapi { transform: none; transition: none; }
 
 /* Telefon yatay · Yazma baştan (yönetici 23 Kasım: oyun alanı en az %60, Ceren köşede): kâğıt sahnenin bütün yüksekliğini alır,
-   "bir daha göster" ve kalem renkleri sağda 64 px'lik dikey sütunda, Ceren kâğıdın sağ üst köşesinde küçük (dokunuşu kâğıda bırakır). */
+   "bir daha göster" ve kalem renkleri sağda 64 px'lik dikey sütunda, Ceren kâğıdın sağ alt köşesinde, kalemlerin dışında. */
 @media (orientation: landscape) and (max-height: 450px) {
-  body .at-sahne:has(.yz-atolye) { padding: 4px 10px; min-height: 0; height: calc(100svh - 68px); box-sizing: border-box; }
-  body .at-sahne .yz-atolye { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 64px; grid-template-rows: 64px auto minmax(0, 1fr); column-gap: 8px; height: 100%; }
-  body .at-sahne .yz-masalar { grid-column: 1; grid-row: 1 / 4; min-height: 0; height: 100%; grid-template-rows: minmax(0, 1fr); }
+  body .at-sahne:has(.yz-atolye) { padding: 4px 10px; min-height: 0; height: calc(100svh - 72px); box-sizing: border-box; }
+  body .at-sahne .yz-atolye { position: relative; display: grid; grid-template-columns: clamp(68px, 12vw, 88px) minmax(0, 1fr) 64px; grid-template-rows: 64px auto minmax(0, 1fr); column-gap: 8px; height: 100%; }
+  body .at-sahne .yz-masalar { grid-column: 2; grid-row: 1 / 4; min-height: 0; height: 100%; grid-template-rows: minmax(0, 1fr); }
   body .at-sahne .yz-masalar section { position: relative; min-height: 0; }
   body .at-sahne .yz-masalar h2 { position: absolute; top: 6px; left: 14px; z-index: 1; margin: 0; font-size: 15px; opacity: .75; pointer-events: none; }
-  body .at-sahne .yz-masalar .yz-kagit { height: calc(100svh - 68px - 8px); }
-  body .at-sahne .yz-atolye .yz-kontrol { grid-column: 2; grid-row: 1; width: 64px; margin: 0; flex-direction: column; }
+  body .at-sahne .yz-masalar .yz-kagit { height: calc(100svh - 72px - 8px); }
+  body .at-sahne .yz-atolye .yz-kontrol { grid-column: 3; grid-row: 1; width: 64px; margin: 0; flex-direction: column; }
   body .at-sahne .yz-yine { width: 64px; height: 64px; padding: 0; border-radius: 50%; display: grid; place-items: center; }
-  body .at-sahne .yz-palet { grid-column: 2; grid-row: 2; flex-direction: column; margin: 0; width: 64px; }
-  body .at-sahne .yz-ogretmen { display: flex; position: absolute; top: 4px; right: 76px; height: 84px; z-index: 2; pointer-events: none; }
+  body .at-sahne .yz-palet { grid-column: 3; grid-row: 2; flex-direction: column; margin: 0; width: 64px; }
+  body .at-sahne .yz-ogretmen { display: flex; grid-column: 1; grid-row: 1 / 4; position: static; align-self: end; justify-self: center; width: 100%; height: auto; aspect-ratio: 1; z-index: 2; pointer-events: none; translate: none; clip-path: none; }
   body .at-sahne .yz-ogretmen .yz-maskot, body .at-sahne .yz-ogretmen h1 { display: none; }
-  body .at-sahne .yz-ogretmen .alf-ceren { pointer-events: none; }
+  body .at-sahne .yz-ogretmen .alf-ceren { width: 100%; height: 100%; pointer-events: none; }
+}
+/* 320 px yükseklikte başlık ve dört hedef tam sığar. */
+@media (orientation: landscape) and (max-height: 331px) {
+  body .at-sahne:has(.yz-atolye) { padding-block: 0; height: calc(100svh - 64px); margin-bottom: 0; }
+  body .at-sahne .yz-masalar .yz-kagit { height: 100%; }
 }
 
 /* Telefon yatay · Hece Oyunu → Manyetik Hece Bulmacası (%48'di, taşlar 44 px): pano sahnenin bütün yüksekliğini alır,
@@ -161,7 +166,7 @@ body .he-ev.he-kareli .he-kapi, body .he-ev.he-kareli.acik .he-kapi { transform:
   body .co-sahne[data-evre=okubul] .co-okubul-resimler { grid-column: 2; grid-row: 1; height: 100%; align-items: stretch; gap: 10px; }
   body .co-sahne[data-evre=okubul] .co-okubul-resimler .co-okubul-resim, body .co-sahne[data-evre=okubul] .co-okubul-resimler[data-adet="2"] .co-okubul-resim { flex: 1 1 0; width: auto; height: auto; aspect-ratio: auto; min-width: 0; }
   /* Mutlak konumlu ızgara çocuğu kendi ızgara alanına göre konumlanır: Ceren 1. sütuna, bütün satırlara alınır. */
-  body .co-sahne[data-evre=okubul] > .co-ceren { grid-column: 1; grid-row: 1 / -1; position: absolute; left: 14px; bottom: 10px; top: auto; right: auto; width: 130px; height: 130px; z-index: 2; }
+  body .co-sahne[data-evre=okubul] > .co-ceren { grid-column: 1; grid-row: 1 / -1; position: absolute; left: 14px; bottom: 0; top: auto; right: auto; width: 130px; height: 130px; z-index: 2; transform: translateY(16%); clip-path: inset(0 0 16% 0); }
   /* Hece Evleri: başlık 64 px olunca ev sahnesi alttan taşıyordu. */
   body .he-ders { height: calc(100svh - 72px); }
   /* Hece Köprüsü: sahne alttan taşıyordu; kıyıdaki hece taşları (55×37) görünmez kenarla 64 px'e genişler. */
@@ -207,12 +212,6 @@ body .he-ev.he-kareli .he-kapi, body .he-ev.he-kareli.acik .he-kapi { transform:
   /* Hece Köprüsü taşları ve Posta pulları: görünmez kenarla en az 64 × 64. */
   body .hk-tas:not(.hk-suda)::after { inset: -15px -7px; }
   body .pk-pul::after { content: ''; position: absolute; inset: -6px -10px; }
-  /* Hece Trambolini: yaylar alçak (37 px); dokunma alanı yukarı ve aşağı uzar. */
-  /* Taban yükselir (bütün sahne aynı değişkene bağlı): yayın 64 px'lik alanı sahanın alt kenarında kesilmez. */
-  body .tr-saha { --taban: 24px; }
-  body .tr-yay::after { content: ''; position: absolute; inset: -14px 0; }
-  body .tr-alt { pointer-events: none; }
-  body .tr-alt button { pointer-events: auto; }
   /* Hece oyunlarındaki "Ceren'i yeniden dinle" (44 px) gerçek boyda 64. */
   body .he-dinle, body .ho-dinle { width: 64px; height: 64px; min-height: 64px; }
   body .he-dinle svg, body .ho-dinle svg { width: 30px; height: 30px; }
@@ -234,3 +233,10 @@ body .ho-tam > strong { display: inline-block; animation: alf-son-gel .5s cubic-
 body .at-sahne.at-gecis { animation: alf-adim-gel .42s cubic-bezier(.25, .9, .35, 1) both; }
 @keyframes alf-adim-gel { from { opacity: 0; transform: translateX(7%) scale(.97); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { body .at-sahne.at-gecis { animation: none; } }
+
+/* Madde 7: karakterler boşta canlı. Lokum (Hece Köprüsü) ve Dede (Posta Kutusu) zıplama ve el sallama arasında donuk duruyordu;
+   ayakları yerinde kalarak nefes alırlar (ayrı "scale" özelliği: konumu taşıyan transform'a ve dokunmaya karışmaz). */
+body .hk-lokum { transform-origin: 50% 95%; animation: alf-karakter-nefes 3.4s ease-in-out infinite; }
+body .pk-dede { transform-origin: 50% 97%; animation: alf-karakter-nefes 4s ease-in-out infinite; }
+@keyframes alf-karakter-nefes { 0%, 100% { scale: 1; } 50% { scale: 1.018 1.03; } }
+@media (prefers-reduced-motion: reduce) { body .hk-lokum, body .pk-dede { animation: none; } }

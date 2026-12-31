@@ -36,3 +36,18 @@ img.ing-sk-mino{position:absolute;inset:0;width:100%;height:100%}
 .ing-saklambac-karti .ing-bahce-kart-resim{grid-template-columns:1fr}
 .ing-saklambac-karti .ing-bahce-kart-resim>*{max-height:100%;height:100%;width:auto;aspect-ratio:1;object-fit:contain}
 .ing-saklambac-karti .ing-fener-kart-yazi strong,.ing-saklambac-karti .ing-ok{color:#c2571a}
+/* 26 Kasım (denetçi): "Mino nerede" turlarında tepsi boş, alt satır yine yer tutuyordu (panonun altında ~%15 boş krem bant). Boşken
+   satır kapanır, oda büyür; oyuncak turunda satır geri gelir. */
+.ing-sk-alt:has(> .ing-sk-tepsi:empty):has(> .ing-sk-tas:empty){min-height:0;height:0;overflow:hidden}
+.ing-sk-sahne:has(.ing-sk-alt > .ing-sk-tepsi:empty):has(.ing-sk-alt > .ing-sk-tas:empty){gap:clamp(4px,1vh,8px)}
+/* 14 Aralık: oda hep 16:9 durur (tablette dikine uzuyor, dokunma yerleri eşyalardan kayıyordu) */
+.ing-sk-sahne{container-type:size;--ing-sk-altlik:clamp(64px,17vh,130px)}
+.ing-sk-sahne:has(.ing-sk-alt > .ing-sk-tepsi:empty):has(.ing-sk-alt > .ing-sk-tas:empty){--ing-sk-altlik:8px}
+.ing-sk-oda{height:auto;width:min(calc(100cqw - 6px),calc((100cqh - var(--ing-sk-altlik) - 34px)*16/9));max-height:none}
+/* telefonda oyuncak ve "Söyledim!" odanın yanında durur, oda küçülmez */
+@container ing-ekran (min-aspect-ratio: 17/10){
+  .ing-sk-sahne,.ing-sk-sahne:has(.ing-sk-alt > .ing-sk-tepsi:empty):has(.ing-sk-alt > .ing-sk-tas:empty){--ing-sk-altlik:0px;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+  .ing-sk-ilerleme{grid-column:1/3}
+  .ing-sk-oda{width:min(70cqw,calc((100cqh - 26px)*16/9))}
+  .ing-sk-alt,.ing-sk-alt .ing-soylet{flex-direction:column;gap:8px}
+}

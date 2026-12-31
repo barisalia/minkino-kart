@@ -1,0 +1,4 @@
+/* Çizilmiş düğme: kodla çizilen yuvarlak, kenarlık ve gölge kalkar. */
+#doktor button:has(> img.dr-dugme) { background: none; border: 0; box-shadow: none; padding: 0; min-width: 56px; min-height: 56px; width: clamp(64px, 8vw, 76px); height: clamp(64px, 8vw, 76px); transition: transform 0.12s cubic-bezier(0.3, 1.5, 0.5, 1); }
+#doktor button:has(> img.dr-dugme):active { transform: scale(0.93); box-shadow: none; }
+img.dr-dugme { display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }

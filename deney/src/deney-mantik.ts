@@ -3,7 +3,16 @@
 // → GÖR VE SÖYLE (Ceren gözlemi tek kısa cümleyle söyler). Bitişte Deney Defteri'ne çıkartma ve veliye "Evde dene" kartı.
 // Bilim doğru: "ağır olan batar" denmez; cümleler gözlemi anlatır. 5+ yaşa tek cümle: bir şey kendi büyüklüğündeki sudan ağırsa
 // batar. Derinlik (matematik/src/derinlik.ts): her gelişte başka nesne takımı, aynı takım art arda iki gelişte gelmez.
-import { gelisSorusu, type Havuzlar } from '../../matematik/src/derinlik';
+import { gelisSorusu as havuzSorusu, type Havuzlar } from '../../matematik/src/derinlik';
+
+// İlk iki ziyaret ayrı. Ardından her zor havuz kendi sırasını tekrarlar.
+// Geçmiş sayacını küçültmeden yalnızca seçim için sondaki tam döngüyü
+// kullan. Uzun süre kullanılan bir cihazda çağrı yığını büyümesin.
+function gelisSorusu<T>(h:Havuzlar<T>,gelis:number):T {
+  const n=Number.isSafeInteger(gelis)&&gelis>0?gelis:0;
+  const dongu=h[2].length;
+  return havuzSorusu(h,n<2+dongu?n:2+dongu+(n-2)%dongu);
+}
 
 export type DeneyId = 'batar-yuzer' | 'renkler' | 'miknatis' | 'golge' | 'buz' | 'tohum' | 'rampa' | 'muzik';
 /** Menüdeki sıra ve Deney Defteri'ndeki çıkartma yeri (defterde sekiz yer). D7–D12 (Paket D6+) kendi çizimleri gelince açılır. */
@@ -32,7 +41,7 @@ export const YUZER: Record<Nesne, boolean> = {
 };
 export const NESNE_ADI: Record<Nesne, string> = {
   elma: 'Elma', tas: 'Taş', anahtar: 'Anahtar', 'tahta-kasik': 'Tahta kaşık', 'plastik-top': 'Plastik top', yaprak: 'Yaprak',
-  'madeni-para': 'Madeni para', 'oyuncak-ordek': 'Oyuncak ördek', 'portakal-kabuklu': 'Portakal', 'portakal-soyulmus': 'Soyulmuş portakal',
+  'madeni-para': 'Madenî para', 'oyuncak-ordek': 'Oyuncak ördek', 'portakal-kabuklu': 'Portakal', 'portakal-soyulmus': 'Soyulmuş portakal',
 };
 /** Takımlar: her birinde batan da yüzen de var, ilk ikisi ayrı sonuçlu (çocuk ilk iki denemede iki sonucu da görür). */
 const MINIK_TAKIMLAR: Havuzlar<readonly Nesne[]> = [
@@ -322,7 +331,7 @@ export const EVDE_DENE: Record<DeneyId, { baslik: string; adimlar: readonly stri
     baslik: 'Evde dene: Bardaklarla müzik',
     adimlar: [
       'Dört kalın cam kavanozu masaya dizin; kavanozları siz tutun.',
-      'Birine az, birine çok su koyun; öbürlerine arada.',
+      'Birine az, birine çok, öbürlerine orta miktarda su koyun.',
       'Tahta kaşıkla hafifçe vurun ve dinleyin.',
       'Birlikte söyleyin: su çok, ses kalın; su az, ses ince.',
       'Kavanozlara sert vurmayın; bu deneyi bir büyükle yapın.',

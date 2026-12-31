@@ -10,21 +10,21 @@ const SOZCUK: Record<string, Hareket> = {
   // zıplayanlar
   tavşan: 'zipla', kedi: 'zipla', fare: 'zipla', horoz: 'zipla', zebra: 'zipla', jaguar: 'zipla', panda: 'zipla', ördek: 'zipla', yumurta: 'zipla',
   // uçanlar
-  arı: 'uc', kuş: 'uc', leylek: 'uc', papağan: 'uc', 'uğur böceği': 'uc', uçak: 'uc', roket: 'uc', uydu: 'uc', kelebek: 'uc',
+  arı: 'uc', kuş: 'uc', leylek: 'uc', papağan: 'uc', 'uğur böceği': 'uc', uçak: 'uc', roket: 'uc', kelebek: 'uc',
   // şişenler, kabaranlar
   balon: 'sis', ekmek: 'sis', pasta: 'sis', simit: 'sis', şeker: 'sis', lolipop: 'sis',
   // suda
-  balık: 'yuz', ıstakoz: 'yuz', uskumru: 'yuz', ırmak: 'yuz', yelkenli: 'yuz', gemi: 'yuz', nilüfer: 'yuz', iskele: 'yuz',
+  balık: 'yuz', ıstakoz: 'yuz', ırmak: 'yuz', yelkenli: 'yuz', gemi: 'yuz', 
   // yuvarlananlar (meyve, top gibi)
-  armut: 'yuvarlan', elma: 'yuvarlan', ayva: 'yuvarlan', erik: 'yuvarlan', vişne: 'yuvarlan', zeytin: 'yuvarlan', incir: 'yuvarlan',
-  nar: 'yuvarlan', ceviz: 'yuvarlan', limon: 'yuvarlan', üzüm: 'yuvarlan', çilek: 'yuvarlan', inci: 'parla', muz: 'salla',
+  armut: 'yuvarlan', elma: 'yuvarlan', erik: 'yuvarlan', zeytin: 'yuvarlan', incir: 'yuvarlan',
+  nar: 'yuvarlan', ceviz: 'yuvarlan', limon: 'yuvarlan', üzüm: 'yuvarlan', çilek: 'yuvarlan', muz: 'salla',
   // rüzgârda sallananlar
-  ağaç: 'salla', çiçek: 'salla', orkide: 'salla', havuç: 'salla', ıspanak: 'salla', şemsiye: 'salla', etek: 'salla', ceket: 'salla',
-  üniforma: 'salla', çorap: 'salla', eldiven: 'salla', iplik: 'salla', zürafa: 'salla', yağmur: 'salla',
+  ağaç: 'salla', çiçek: 'salla', havuç: 'salla', ıspanak: 'salla', şemsiye: 'salla', etek: 'salla', ceket: 'salla',
+  çorap: 'salla', eldiven: 'salla', iplik: 'salla', zürafa: 'salla', yağmur: 'salla',
   // yolda
   otobüs: 'sur', tren: 'sur', jip: 'sur', valiz: 'sur', robot: 'sur', okul: 'hop',
   // ses çıkaranlar
-  davul: 'titre', gitar: 'titre', düdük: 'titre', ukulele: 'titre', nota: 'titre', saat: 'titre', tencere: 'titre', zil: 'titre',
+  davul: 'titre', gitar: 'titre', düdük: 'titre', nota: 'titre', saat: 'titre', tencere: 'titre', zil: 'titre',
   // parlayanlar
   yıldız: 'parla', jeton: 'parla', ödül: 'parla', mum: 'parla', şişe: 'parla', vazo: 'parla', bardak: 'parla', gözlük: 'parla', cüzdan: 'parla',
   // dönenler

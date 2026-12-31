@@ -13,7 +13,9 @@
 // Masada şaka: Kuzu'ya dokununca "Mee!"; dışarıdan Lokum'un sesi: "Kuzu'm!"
 // Çizimler Astra'dan: anahtar kare Paket Doktor-Y8 (CLAUDE-ASTRA-MESAJLAR.md, 22 Kasım 23:55 ve 23 Kasım eki); parça adları,
 // ölçüleri ve kare dizileri ekip/senaryo/DOKTOR-Y8-Y10-PARCALAR.md ile birebirdir. Saf veri ve hesap: DOM yok.
+import type { AletSorusu } from '../vaka-kit/dusunme';
 import { HUB, SAHNE, type Kutu, type Nokta, type Yas } from '../vaka/veri';
+import { karistir, oynat as kaydir, type Rast } from '../vaka-kit/cesit';
 
 const dizi = (ad: string, n: number, ilk = 0): string[] => Array.from({ length: n }, (_, i) => `${ad}-${i + ilk}`);
 
@@ -21,7 +23,7 @@ export const YAMA_TURLERI = ['kalp', 'yildiz', 'pati'] as const;
 export type YamaTuru = (typeof YAMA_TURLERI)[number];
 const yamalar = (ek: string) => Object.fromEntries(YAMA_TURLERI.map(t => [t, `yama-${t}${ek}`])) as Readonly<Record<YamaTuru, string>>;
 
-/** Paketin 84 çizimi (assets/doktor/kuzu/<ad>.webp). */
+/** Paketin 85 çizimi (assets/doktor/kuzu/<ad>.webp). */
 export const KUZU = {
   fon: 'kuzu-fon',
   /** yakın plandaki Kuzu (sedyede yan yatmış oyuncak; yüz ve göz ayrı katman): dolgunun dört kademesi, iki tepki */
@@ -35,7 +37,7 @@ export const KUZU = {
   yama: yamalar(''), yamaYerinde: yamalar('-yerinde'), yamaYapisik: yamalar('-yapisik'), yamaIsik: 'yama-secim-isigi', kayma: dizi('yama-kayma', 2), kosePit: dizi('kose-pit', 2),
   kulakSokuk: 'kulak-sokuk', cirt: 'cirt-bant', cirtYarim: 'cirt-bant-yarim', cirtTamam: 'cirt-bant-tamam', cirtKivrik: 'cirt-bant-kivrik', cirtIz: dizi('cirt-iz', 3), kulakSallan: dizi('kulak-sallan', 2),
   dugme: 'dugme-goz', dugmeYerinde: dizi('dugme-goz-yerinde', 2), dugmeYuvarlan: 'dugme-yuvarlan', dugmePit: 'dugme-pit', vida: dizi('vida-cizgi', 2),
-  kurdeleCozuk: 'kurdele-cozuk', kurdeleSol: 'kurdele-sol-uc', kurdeleSag: 'kurdele-sag-uc', kurdeleCapraz: 'kurdele-capraz', kurdeleFiyonk: dizi('kurdele-fiyonk', 2), kurdeleBagli: 'kurdele-bagli',
+  kurdeleSonuk: 'kurdele-cozuk-sonuk', kurdeleCozuk: 'kurdele-cozuk', kurdeleSol: 'kurdele-sol-uc', kurdeleSag: 'kurdele-sag-uc', kurdeleCapraz: 'kurdele-capraz', kurdeleFiyonk: dizi('kurdele-fiyonk', 2), kurdeleBagli: 'kurdele-bagli',
   firca: 'kuzu-firca', toz: dizi('yun-toz', 3), yun: dizi('yun-kivrim', 2), yunParilti: 'yun-parilti',
   kalp: dizi('kuzu-kalp', 2), mee: dizi('mee-cizgi', 2),
   uzgun: ['kuzu-masa-uzgun-0', 'kuzu-masa-uzgun-1'], uzgunKirp: 'kuzu-masa-egik', sevinc: ['kuzu-masa-sevinc-0', 'kuzu-masa-sevinc-1'], son: ['kuzu-masa-son-mee', 'kuzu-masa-son-kuzum'],
@@ -51,7 +53,7 @@ export const TUVAL: Readonly<Record<string, readonly [number, number]>> = {
   ...boyut([...Object.values(KUZU.yama), ...Object.values(KUZU.yamaYerinde), ...Object.values(KUZU.yamaYapisik)], [300, 300]), 'yama-secim-isigi': [360, 360], ...boyut(KUZU.kayma, [300, 300]), ...boyut(KUZU.kosePit, [160, 160]),
   'kulak-sokuk': [400, 200], 'cirt-bant': [600, 600], 'cirt-bant-yarim': [400, 200], 'cirt-bant-tamam': [400, 200], 'cirt-bant-kivrik': [400, 300], ...boyut(KUZU.cirtIz, [300, 200]), ...boyut(KUZU.kulakSallan, [500, 400]),
   'dugme-goz': [240, 240], ...boyut(KUZU.dugmeYerinde, [240, 240]), 'dugme-yuvarlan': [240, 240], 'dugme-pit': [300, 300], ...boyut(KUZU.vida, [300, 300]),
-  'kurdele-cozuk': TAM, 'kurdele-sol-uc': [200, 200], 'kurdele-sag-uc': [200, 200], 'kurdele-capraz': [400, 300], ...boyut(KUZU.kurdeleFiyonk, [400, 300]), 'kurdele-bagli': TAM,
+  'kurdele-cozuk-sonuk': TAM, 'kurdele-cozuk': TAM, 'kurdele-sol-uc': [400, 400], 'kurdele-sag-uc': [400, 400], 'kurdele-capraz': [400, 300], ...boyut(KUZU.kurdeleFiyonk, [400, 300]), 'kurdele-bagli': TAM,
   'kuzu-firca': [600, 600], ...boyut(KUZU.toz, [300, 300]), ...boyut(KUZU.yun, [260, 260]), 'yun-parilti': [300, 300],
   ...boyut(KUZU.kalp, [160, 160]), ...boyut(KUZU.mee, [400, 300]),
   ...boyut([...KUZU.uzgun, KUZU.uzgunKirp, ...KUZU.sevinc, ...KUZU.son], [1000, 940]),
@@ -60,34 +62,41 @@ export const OPAK: readonly string[] = [KUZU.fon];
 export const KARE_MS = { pof: 90, parca: 120, kayma: 110, pit: 100, iz: 100, sallan: 160, vida: 120, fiyonk: 160, toz: 110, kalp: 200, mee: 160 } as const;
 
 // ——— masa (Zıpzıp'ın yerinde, aynı tuval): Kuzu sedyede oturtulmuş, yanından pamuk taşıyor
+const KUZU_YERI: Kutu = { ...HUB.zipzip, sol: 540 };   // oyuncak odasında halının üstünde (muayene yatağı yok)
 export const MASA = {
-  kuzu: HUB.zipzip,
-  /** dokunulacak yer söküğü, yıldız göğsünden kalkar; tuvalde sökük (620, 560), göğüs (520, 500) */
-  sokuk: { x: HUB.zipzip.sol + 620, y: HUB.zipzip.ust + 560 } as Nokta,
-  gogus: { x: HUB.zipzip.sol + 520, y: HUB.zipzip.ust + 500 } as Nokta,
-  yaklasma: { x: HUB.zipzip.sol + 600, y: HUB.zipzip.ust + 520, olcek: 2.2 },
+  kuzu: KUZU_YERI,
+  /** dokunulacak yer söküğü, yıldız göğsünden kalkar; tuvalde sökük (620, 560), fiyonk (387, 627) */
+  sokuk: { x: KUZU_YERI.sol + 620, y: KUZU_YERI.ust + 560 } as Nokta,
+  gogus: { x: KUZU_YERI.sol + 387, y: KUZU_YERI.ust + 627 } as Nokta,
+  yaklasma: { x: KUZU_YERI.sol + 600, y: KUZU_YERI.ust + 520, olcek: 2.2 },
 } as const;
 
 // ——— yakın plan (anahtar kare: Kuzu sedyede yan yatıyor x 420…1400, y 220…880; başı solda; yamalar sağ üstte x 1560…1960, y 140…520;
 // pamuk sepeti solda x 60…420, y 420…780)
-export const YUZ: Nokta = { x: 600, y: 430 };
+export const YUZ: Nokta = { x: 563, y: 480 };
 /** düşmüş düğme gözün yuvası; öbür göz yerinde */
-export const GOZ: Nokta = { x: 650, y: 380 };
-export const SOKUK: Nokta = { x: 940, y: 620 };
+// öbür gözle aynı hizada (iyileşmiş pozlardaki gibi); göz yuvası çizimde 44 yukarıdaydı, 23 Aralık'ta indirildi
+export const GOZ: Nokta = { x: 650, y: 424 };
+export const SOKUK: Nokta = { x: 920, y: 530 };
+/** uzatma: yün kabarınca oyuncak Kuzu'yu karnından sıkma yeri (yüzden uzak; yüz gizli sürprizin tetiği) ve yaşa göre sıkış sayısı */
+export const KARIN: Nokta = { x: 1010, y: 640 };
+export const SIKMA: Readonly<Record<Yas, number>> = { '2-3': 2, '4': 3, '5+': 4 };
 export const SOKUK_YARICAPI = 95;
 /** söküğün dışına taşmış üç pamuk */
-export const PAMUKLAR: readonly Nokta[] = [{ x: 860, y: 540 }, { x: 1040, y: 580 }, { x: 960, y: 730 }];
-export const SEPET: Kutu = { sol: 60, ust: 420, g: 360, y: 360 };
-export const SEPET_PAMUGU: Nokta = { x: 240, y: 520 };
-export const YAMA_YERLERI: Readonly<Record<YamaTuru, Nokta>> = { kalp: { x: 1660, y: 260 }, yildiz: { x: 1860, y: 260 }, pati: { x: 1760, y: 430 } };
+export const PAMUKLAR: readonly Nokta[] = [{ x: 793, y: 470 }, { x: 1055, y: 480 }, { x: 950, y: 674 }];
+export const SEPET: Kutu = { sol: 66, ust: 160, g: 230, y: 230 };
+export const SEPET_PAMUGU: Nokta = { x: 181, y: 250 };
+export const YAMA_YERLERI: Readonly<Record<YamaTuru, Nokta>> = { kalp: { x: 1545, y: 219 }, yildiz: { x: 1703, y: 219 }, pati: { x: 1860, y: 219 } };
 /** yama söküğün üstünde: dört köşesi */
 export const KOSELER: readonly Nokta[] = [{ x: SOKUK.x - 115, y: SOKUK.y - 105 }, { x: SOKUK.x + 115, y: SOKUK.y - 105 }, { x: SOKUK.x + 115, y: SOKUK.y + 105 }, { x: SOKUK.x - 115, y: SOKUK.y + 105 }];
 /** kulaktaki yırtık: soldan sağa */
-export const KULAK_YIRTIK = { bas: { x: 500, y: 290 } as Nokta, son: { x: 720, y: 320 } as Nokta, yari: 70 } as const;
-export const KURDELE = { boyun: { x: 780, y: 560 } as Nokta, sol: { x: 680, y: 630 } as Nokta, sag: { x: 880, y: 630 } as Nokta } as const;
-/** fırçayla kabartılacak yün kıvrımları */
-export const YUNLER: readonly Nokta[] = [{ x: 1080, y: 420 }, { x: 1250, y: 520 }, { x: 1140, y: 790 }, { x: 1300, y: 700 }];
+export const KULAK_YIRTIK = { bas: { x: 727, y: 262 } as Nokta, son: { x: 841, y: 321 } as Nokta, yari: 70 } as const;
+export const KURDELE = { boyun: { x: 622, y: 590 } as Nokta, sol: { x: 522, y: 626 } as Nokta, sag: { x: 724, y: 612 } as Nokta } as const;
+/** fırçayla kabartılacak yün kıvrımları: sırtta iki, kuyrukta ve başın yününde birer; yamaya, yüze ve kontura değmez */
+export const YUNLER: readonly Nokta[] = [{ x: 1072, y: 372 }, { x: 1149, y: 474 }, { x: 1241, y: 346 }, { x: 560, y: 220 }];
 export const YUN_YARICAPI = 110;
+/** kıvrım çiziminin sahnedeki boyu: sırtın, kuyruğun ve kalbin çizgisine pay kalır */
+export const YUN_BOYU = 232;
 
 export type Asama = 'giris' | 'canta' | 'tikistir' | 'sec' | 'yama' | 'kose' | 'cirt' | 'dugme' | 'kurdele' | 'kabart' | 'kutlama' | 'son';
 export const ASAMALAR: readonly Asama[] = ['giris', 'canta', 'tikistir', 'sec', 'yama', 'kose', 'cirt', 'dugme', 'kurdele', 'kabart', 'kutlama', 'son'];
@@ -106,6 +115,20 @@ export const ZORLUK: Record<Yas, Zorluk> = {
   '4': { pamuk: 3, itHiz: 2.2, cirtHiz: 1.8, dugme: TUR * 1.5, yun: 3, yunOv: TUR * 0.8 },
   '5+': { pamuk: 4, itHiz: 1.7, cirtHiz: 1.4, dugme: TUR * 2, yun: 4, yunOv: TUR },
 };
+
+// ——————————————————————————— her oynayışta değişen ayrıntı (DOKTOR-PLAN madde 11; vaka-kit/cesit.ts)
+export interface KuzuCesit {
+  /** söküğün ağzından taşan pamukların yeri (±40 px) */ pamukYerleri: Nokta[];
+  /** kabaracak yün tutamları: her oynayışta başka yerlerden (sırt, bel, kuyruk, baş) başlar; ±8 px, yünün içinde kalır */ yunYerleri: Nokta[];
+  /** yama seçeneklerinin rafta dizilişi (kalp, yıldız, pati hangi yerde) */ yamaDizilisi: YamaTuru[];
+}
+export function kuzuCesitSec(r: Rast): KuzuCesit {
+  return { pamukYerleri: PAMUKLAR.map(p => kaydir(p, 40, r)), yunYerleri: karistir(YUNLER, r).map(p => kaydir(p, 8, r)), yamaDizilisi: karistir(YAMA_TURLERI, r) };
+}
+/** test kipinde (tohumsuz) akış testlerinin beklediği sabit seçim */
+export const kuzuCesitSabit = (): KuzuCesit => ({ pamukYerleri: [...PAMUKLAR], yunYerleri: [...YUNLER], yamaDizilisi: [...YAMA_TURLERI] });
+/** yama türünün bu oynayıştaki yeri: dizilişte kaçıncıysa YAMA_YERLERI'nin o sıradaki yeri */
+export const yamaYeriC = (c: KuzuCesit, t: YamaTuru): Nokta => YAMA_YERLERI[YAMA_TURLERI[c.yamaDizilisi.indexOf(t)]];
 
 // ——— aletler: çizimde (600 × 600) tutulan yer ve iş yapan uç, 0–1 oran
 export type AletAdi = 'pamuk' | 'yama' | 'cirt' | 'dugme' | 'firca';
@@ -130,6 +153,18 @@ export const SOZLER = {
   'lk-kurdele': 'Kurdelesi bağlandı!',
   'lk-son': 'Kuzu\'m!',
 } as const;
+/** Her sözün ikinci söyleyişi (`<ad>-2`; her oynayışta biri seçilir, test kipinde hep ilki). Kayıtlar doktor/araclar/ikinci-ses.mts. */
+export const SOZLER_2: Readonly<Record<keyof typeof SOZLER, string>> = {
+  'lk-canta': 'Kuzu yırtıldı! Düzelir mi?',
+  'lk-pamuk': 'Pamukları içine koyuyorsun!',
+  'lk-yama': 'Yama çok güzel!',
+  'lk-kulak': 'Kulağı yerinde!',
+  'lk-goz': 'Gözü yine baktı!',
+  'lk-kurdele': 'Kurdele ne güzel!',
+  'lk-son': 'Kuzucuğum!',
+};
+/** bu oynayıştaki söyleyiş: ilki ya da ikincisi */
+export const soyleyis = (ad: string, rast: () => number): string => (ad in SOZLER_2 && rast() < 0.5 ? ad + '-2' : ad);
 export type SozAdi = keyof typeof SOZLER;
 export const EFEKTLER = ['kz-mee', 'kz-pof', 'kz-it', 'kz-yama', 'kz-pit', 'kz-kay', 'kz-cirt', 'kz-kivril', 'kz-vida', 'kz-firla', 'kz-kurdele', 'kz-firca', 'kz-toz'] as const;
 
@@ -181,7 +216,15 @@ export const solGecti = (x: number): boolean => x >= KURDELE.boyun.x + CAPRAZ_PA
 export const sagGecti = (x: number): boolean => x <= KURDELE.boyun.x - CAPRAZ_PAYI;
 
 /** Yün kabartma: kıvrımın çevresinde küçük daireler (radyan); en yakın kabartılmamış kıvrım */
-export const yunBul = (p: Nokta, bitti: readonly boolean[], kac: number): number => YUNLER.slice(0, kac).findIndex((y, i) => !bitti[i] && uzak(p, y) <= YUN_YARICAPI);
+export function yunBul(p: Nokta, bitti: readonly boolean[], kac: number, yerler: readonly Nokta[] = YUNLER): number {
+  let yakin = -1;
+  let mesafe = YUN_YARICAPI;
+  yerler.slice(0, kac).forEach((yer, i) => {
+    const d = uzak(p, yer);
+    if (!bitti[i] && d <= mesafe) { yakin = i; mesafe = d; }
+  });
+  return yakin;
+}
 
 /** Yakın plandaki yüz */
 export type YuzPozu = keyof typeof KUZU.yuz;
@@ -204,4 +247,20 @@ export { SAHNE };
 export const KAPANIS = { parlama: 400, kamera: 430, sevinc: 1150 } as const;
 export const SOKUK_DUGMESI: readonly [number, number] = [320, 300];
 export const SEC_DUGMESI = 230;
+/** Raftaki yamalar eşit aralıklı; dokunma alanı aralık kadar geniştir, komşunun üstüne binmez (yıldıza basan patiyi almaz). */
+export const YAMA_ARALIGI = 190;
+export const yamaRafYeri = (c: KuzuCesit, t: YamaTuru): Nokta => ({ x: 1546 + YAMA_ARALIGI * c.yamaDizilisi.indexOf(t), y: YAMA_YERLERI[t].y + 11 });
 export const KURDELE_DUGMESI = 200;
+
+// ——————————————————————————— 5+ düşünme katmanı (vaka-kit/dusunme.ts): "Hangi alet?" — Kino aleti söylemez, derdi anlatır
+export const DUSUNME_SOZLER = {
+  'kd-kuzu-soru': "Kuzu'nun bir gözü düşmüş. Yerine ne takalım?",
+  'kd-kuzu-sira-soru': "Kuzu'nun kulağında yırtık var. Önce ne yapalım?",
+  'kd-kuzu-sira-ipucu': "Önce yırtığı kapatalım; yünü sonra kabartırız!",
+  'kd-kuzu-ipucu': "Yuvarlak, delikli, küçücük bir şey!",
+} as const;
+export const DUSUNME_5: readonly AletSorusu[] = [
+  { tur: 'alet', asama: 'dugme', dogru: 'dugme', dogruAdi: 'düğme', yanlislar: ['cirt', 'firca'], soru: 'kd-kuzu-soru', ipucu: 'kd-kuzu-ipucu' },
+  // "Önce hangisi?": onarım süslemeden önce
+  { tur: 'sira', asama: 'cirt', sonra: 'kabart', dogru: 'cirt', dogruAdi: 'cırt', yanlislar: ['firca'], soru: 'kd-kuzu-sira-soru', ipucu: 'kd-kuzu-sira-ipucu' },
+];

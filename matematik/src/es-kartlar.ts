@@ -1,6 +1,6 @@
 // Matematik · "Mila ile Pamuk'un Eş Kartları" (Fener tiyatrosu; yönetici, 22 Kasım sabahı: 2–3 yaş yolunda içeriği
 // en az kalan ikinci oyuncak, Kino ailesinden başka kadro). Görsel bellek ve eşleme: kartlar kapalı, çocuk iki karta dokunur,
-// aynı resmi bulursa eş açık kalır. Sonda eşler ikişer sayılır (4+). 2–3 yaşta 4 kart ve önce kısa bir bakış; 4 yaşta 6,
+// aynı resmi bulursa eş açık kalır; son eş turu bitirir. 2–3 yaşta 4 kart ve önce kısa bir bakış; 4 yaşta 6,
 // 5+ yaşta 8 kart. DOM'suz kurallar. Çizimler: Astra Paket M36 (CLAUDE-ASTRA-MESAJLAR.md 22 Kasım). Sahne main.ts → esKartlar.
 import type { Yol } from './tur-sirasi';
 import { gelisSorusu, type Havuzlar } from './derinlik';

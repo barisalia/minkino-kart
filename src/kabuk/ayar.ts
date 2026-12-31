@@ -6,6 +6,8 @@
  * (GitHub Actions / Codemagic'te tanımlanır; yerelde `.env.uygulama` dosyası da olur, git'e girmez).
  * Anahtar boşsa uygulamada kilitler kapalıdır ve abonelik ekranı "yakında" der (bkz. src/kabuk/ortam.ts).
  */
+import { cevir } from '../dil/tercih';
+
 export const REVENUECAT = {
   iosAnahtar: typeof __REVENUECAT_IOS_KEY__ === 'string' ? __REVENUECAT_IOS_KEY__ : '',
   androidAnahtar: typeof __REVENUECAT_ANDROID_KEY__ === 'string' ? __REVENUECAT_ANDROID_KEY__ : '',
@@ -17,13 +19,13 @@ export const REVENUECAT = {
 
 /** Gizlilik politikası ve kullanım şartları (web sitesindeki sayfalar; mağazalara da bu adresler yazılır) */
 export const SITE = 'https://minkino-site.barisalidogan.workers.dev';
-export const GIZLILIK_ADRESI = `${SITE}/gizlilik/`;
-export const SARTLAR_ADRESI = `${SITE}/sartlar/`;
+export const GIZLILIK_ADRESI = `${SITE}/gizlilik/${cevir('', '#en')}`;
+export const SARTLAR_ADRESI = `${SITE}/sartlar/${cevir('', '#en')}`;
 
-/** Resmi iletişim adresi (gizlilik/şartlar sayfaları, mağaza kayıtları, Ebeveyn Köşesi ve abonelik ekranı) */
-export const ILETISIM_EPOSTA = 'minkinokids@gmail.com';
+/** Resmi iletişim adresi (gizlilik/şartlar sayfaları, mağaza kayıtları, Anne Baba ve Premium sayfası) */
+export const ILETISIM_EPOSTA = 'info@minkinokids.com';
 
-/** Mağazanın abonelik yönetim sayfası (Ebeveyn Köşesi → "Aboneliği yönet") */
+/** Mağazanın abonelik yönetim sayfası (Anne Baba → "Aboneliği yönet") */
 export const ABONELIK_YONETIM = {
   ios: 'https://apps.apple.com/account/subscriptions',
   android: 'https://play.google.com/store/account/subscriptions?package=com.minkino.app',

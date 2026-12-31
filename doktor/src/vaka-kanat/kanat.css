@@ -8,6 +8,10 @@
 .kn-parlak.kn-gorunur { opacity: 1; }
 .kn-yok { opacity: .001; }
 .kn-tuy { transform-origin: 0 50%; pointer-events: none; }
+.kn-tuy[hidden], .kn-parlak[hidden] { display: none; }
+.kn-yuva { opacity: .32; }
+.kn-say[hidden] { display: none; }
+.kn-say-isik { width: 65%; height: 65%; margin: 17.5%; pointer-events: none; }
 .kn-tuy-dugmesi[hidden], .kn-pitrak[hidden], .kn-aski-ucu[hidden], .kn-sapka[hidden] { display: none; }
 .kn-uc { border-radius: 50%; }
 .kn-pitrak > img { width: 160px; height: 160px; margin: 20px; transition: none; }
@@ -15,6 +19,6 @@
 .kn-sapka.vk-kalkti > img, .kn-aski-ucu.vk-kalkti > img { opacity: .001; }
 .kn-tepsi-kati { inset: 0; pointer-events: none; }
 .kn-uc.vk-sirada, .kn-pitrak.vk-sirada, .kn-tuy-dugmesi.vk-sirada, .kn-sapka.vk-sirada, .kn-aski-ucu.vk-sirada { animation: vk-sirada 1s ease-in-out infinite; }
-.kn-uc.vk-sirada { box-shadow: 0 0 0 10px rgba(255, 255, 255, .55), 0 0 40px 18px rgba(255, 244, 190, .7); }
+.vk-sahne.vk-bosta .kn-uc.vk-sirada { box-shadow: 0 0 0 4px #fff, 0 0 0 10px #ff5fa2; }   /* halka yalnız boşta (ipucu.ts → BOSTA_MS) */
 @media (prefers-reduced-motion: reduce) { .kn-uc.vk-sirada, .kn-pitrak.vk-sirada, .kn-tuy-dugmesi.vk-sirada, .kn-sapka.vk-sirada, .kn-aski-ucu.vk-sirada { animation: none; } }
 @media (orientation: portrait) and (width < 600px) { #doktor[data-oyun="kanat"] { visibility: hidden; } }

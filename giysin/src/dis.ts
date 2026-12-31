@@ -12,11 +12,13 @@ import { kinoSoyle, minoSoyle } from './soz';
 import { erisimVarMi } from '../../src/abonelik/kilit';
 import { Mino } from '../../src/mino/mino';
 import { h, TEST_MODU } from '../../src/ui/dom';
-import { IKON } from '../../src/ui/ikonlar';
 import { yuvarlakDugme } from '../../src/ui/ortak';
+import { CIZIM } from '../../src/ui/ortak-dugme';
 import type { Ekran, Uygulama } from '../../src/uygulama';
 import G from '../../content/giysin.json';
 import { bekle, kavis, ms, oynat } from './anim';
+import { cizimDugme, mevsimAdi, mevsimAgaci } from './dugme';
+import { karGirisi } from './kar-ciz';
 import { kardanAdam, polaroid, SEPET_CICEK } from './foto';
 import { GiyinikKino } from './giyinik';
 import { fotoEkle } from './kayit';
@@ -65,8 +67,8 @@ export function disariEkrani(app: Uygulama, param?: { mevsim?: Mevsim; giyili?: 
   const minoYer = h(`div.gy-dis-mino${yagmurlukMino ? '.top' : ''}`, {}, minoKutu, kamera);
   const flas = h('div.gy-beyaz.acik');
   const cikis = app.secenekler.cikis;
-  const geri = cikis ? yuvarlakDugme(IKON.geri, 'Minkino’ya dön', () => cikis(), 'kucuk') : h('div', { style: 'width:56px' });
-  const albumD = yuvarlakDugme(IKON.album, G.yazi.album, () => app.git('album'), 'kucuk gy-album-dugme');
+  const geri = cikis ? cizimDugme('ev', 'Minkino’ya dön', () => cikis()) : h('div', { style: 'width:56px' });
+  const albumD = yuvarlakDugme(CIZIM.album, G.yazi.album, () => app.git('album'), 'kucuk gy-album-dugme');
   const son = h('div.gy-son');
   const sahne = h(`div.gy-dis-sahne.${mevsim}`, {}, zemin, esyaYer, kinoYer, minoYer, onPlan, ...hava);
   const el = h(`div.gy-ekran.gy-dis.${mevsim}`, {}, sahne, h('div.gy-ust', {}, geri, albumD), son, flas);
@@ -90,12 +92,12 @@ export function disariEkrani(app: Uygulama, param?: { mevsim?: Mevsim; giyili?: 
     ks = u * (dikey ? 0.62 : 0.74);
     kutu(kinoYer, X(dikey ? 0.27 : 0.25) - ks / 2, yer - ks * 0.93, ks, ks);
     const mw = u * (dikey ? 0.48 : 0.5);
-    kutu(minoYer, X(dikey ? 0.74 : 0.84) - mw / 2, yer - mw * 1.0 + (dikey ? mw * 0.75 : 0), mw, mw);
+    kutu(minoYer, X(dikey ? 0.74 : 0.84) - mw / 2, yer - mw * 1.04 + (dikey ? mw * 0.79 : 0), mw, mw);
     if (dikey) minoYer.style.top = `${H * 0.52}px`;
     // yağmurluk topu Mino uzakta bekler (dikeyde sokağın gerisinde, küçük)
     if (yagmurlukMino) {
       if (dikey) kutu(minoYer, X(0.8) - mw * 0.3, yer - mw * 0.72 - H * 0.17, mw * 0.6, mw * 0.72);
-      else kutu(minoYer, X(0.86) - mw * 0.4, yer - mw * 0.95, mw * 0.8, mw * 0.95);
+      else kutu(minoYer, X(0.83) - mw * 0.4, yer - mw * 0.95, mw * 0.8, mw * 0.95);
     }
     sahneYerlesim();
   }
@@ -417,9 +419,9 @@ export function disariEkrani(app: Uygulama, param?: { mevsim?: Mevsim; giyili?: 
     kinoX = -ks * 0.9;
     await yuru(0, 1100);
     kino.k.ifade('heyecan', 1000);
-    const g = sahneNokta(gol);
+    const golN = sahneNokta(gol);
     const kr = sahneNokta(kinoYer);
-    const merkez = g.x - kr.x;
+    const merkez = golN.x - kr.x;
     // üç zıplama: her inişte şlap! su sıçrar; üçüncüsü en büyüğü, sular Mino'ya kadar gider
     const adimlar = [merkez - ks * 0.12, merkez + ks * 0.1, merkez];
     for (let i = 0; i < 3; i++) {
@@ -427,21 +429,24 @@ export function disariEkrani(app: Uygulama, param?: { mevsim?: Mevsim; giyili?: 
       efekt.sicrama();
       const buyuk = i === 2;
       void oynat(sicrama, [{ transform: 'scale(0.2, 0.1)', opacity: 1 }, { transform: `scale(${buyuk ? 1.35 : 1}, ${buyuk ? 1.3 : 1})`, opacity: 1, offset: 0.45 }, { transform: `scale(${buyuk ? 1.5 : 1.15}, ${buyuk ? 1.1 : 0.85})`, opacity: 0 }], buyuk ? 700 : 520, { easing: 'ease-out' });
-      damla('gy-su-damla', g.x, g.y, buyuk ? 16 : 8, ks * (buyuk ? 0.7 : 0.4));
+      damla('gy-su-damla', golN.x, golN.y, buyuk ? 16 : 8, ks * (buyuk ? 0.7 : 0.4));
       if (i === 0) void kinoDe(G.kino.pat);
       void oynat(gol, [{ transform: 'scale(1)' }, { transform: 'scale(1.06, 0.92)' }, { transform: 'none' }], 400);
       if (buyuk) {
         // su Mino'ya doğru: yağmurluk topu Mino hop diye geri kaçar, sallanır
         const m = sahneNokta(minoYer, 0.3, 0.6);
         for (let k = 0; k < 6; k++) {
-          const d = h('i.gy-su-damla', { style: `left:${g.x}px;top:${g.y}px` });
+          const d = h('i.gy-su-damla', { style: `left:${golN.x}px;top:${golN.y}px` });
           onPlan.append(d);
-          void oynat(d, [{ transform: 'translate(-50%,-50%)', opacity: 1 }, { transform: `translate(calc(-50% + ${(m.x - g.x) * 0.5}px), calc(-50% - ${H * 0.18}px))`, opacity: 1, offset: 0.5 }, { transform: `translate(calc(-50% + ${(m.x - g.x) * (0.85 + k * 0.03)}px), calc(-50% + ${m.y - g.y}px))`, opacity: 0 }], 700, { delay: ms(k * 40) }).then(() => d.remove());
+          void oynat(d, [{ transform: 'translate(-50%,-50%)', opacity: 1 }, { transform: `translate(calc(-50% + ${(m.x - golN.x) * 0.5}px), calc(-50% - ${H * 0.18}px))`, opacity: 1, offset: 0.5 }, { transform: `translate(calc(-50% + ${(m.x - golN.x) * (0.85 + k * 0.03)}px), calc(-50% + ${m.y - golN.y}px))`, opacity: 0 }], 700, { delay: ms(k * 40) }).then(() => d.remove());
         }
         await bekle(350);
         efekt.ucus();
-        await oynat(minoKutu, [{ transform: 'none' }, { transform: 'scale(1.1, 0.85)', offset: 0.15 }, { transform: 'translateX(22%) translateY(-18%) scale(0.95, 1.08)', offset: 0.55 }, { transform: 'translateX(32%) scale(1.08, 0.9)', offset: 0.85 }, { transform: 'translateX(32%)' }], 700, { fill: 'forwards' });
-        void oynat(minoKutu, [{ transform: 'translateX(32%) rotate(0deg)' }, { transform: 'translateX(32%) rotate(-6deg)' }, { transform: 'translateX(32%) rotate(5deg)' }, { transform: 'translateX(32%) rotate(0deg)' }], 600, { fill: 'forwards' });
+        // ekranın kenarına kadar; taşıp kesilmez, sonra fotoğraf makinesinin yanına döner
+        const mr = minoYer.getBoundingClientRect(), er = el.getBoundingClientRect();
+        const kac = Math.max(0, Math.min(32, ((er.right - g.sag - 10 - mr.right) / mr.width) * 100));
+        await oynat(minoKutu, [{ transform: 'none' }, { transform: 'scale(1.1, 0.85)', offset: 0.15 }, { transform: `translateX(${kac * 0.7}%) translateY(-18%) scale(0.95, 1.08)`, offset: 0.55 }, { transform: `translateX(${kac}%) scale(1, 0.9)`, offset: 0.85 }, { transform: `translateX(${kac}%)` }], 700, { fill: 'forwards' });
+        void oynat(minoKutu, [{ transform: `translateX(${kac}%) rotate(0deg)` }, { transform: `translateX(${kac * 0.7}%) rotate(-6deg)` }, { transform: `translateX(${kac * 0.35}%) rotate(5deg)` }, { transform: 'none' }], 700, { fill: 'forwards' });
       }
       await bekle(buyuk ? 200 : 120);
     }
@@ -464,6 +469,9 @@ export function disariEkrani(app: Uygulama, param?: { mevsim?: Mevsim; giyili?: 
     if (kapandi) return;
     // Mino fotoğraf makinesiyle gelir (sonbaharda yağmurluk topu zaten orada; makine elinde belirir)
     if (mino) {
+      // Mino Kino'nun önüne girmesin: Kino ona yer açar
+      const acik = kinoNokta(1560, 0).x - (X(dikey ? 0.74 : 0.84) - minoYer.offsetWidth * 0.56);
+      if (!dikey && acik > 8) await yuru(Math.max(kinoX - acik, -X(0.25) + ks * 0.42), 620);
       minoYer.style.opacity = '1';
       await oynat(minoYer, [{ transform: 'translateX(120%)' }, { transform: 'translateX(-6%)', offset: 0.75 }, { transform: 'none' }], 800, { easing: 'cubic-bezier(.3,.7,.3,1)' });
       mino.tepki('selam');
@@ -567,27 +575,26 @@ export function disariEkrani(app: Uygulama, param?: { mevsim?: Mevsim; giyili?: 
     r.remove();
   }
 
+  /** Son: tek sıradaki adım. Kışta Kardan Arkadaş, öbürlerinde sonraki mevsim (sonbahardan sonra yine kış).
+   *  Ev düğmesi köşede hep duruyor, mevsimi yeniden oynamak albümde. */
   function sonDugmeleri() {
-    // son: yeniden oyna, sonraki mevsim (abonelik kilidi), albüm
-    const tekrar = h('button.gy-son-dugme', { type: 'button', 'aria-label': G.yazi.tekrar }, h('span.gy-son-ikon', { html: IKON.oyna }), h('span', {}, G.yazi.tekrar));
-    tekrar.addEventListener('click', () => {
-      efekt.dokunma();
-      app.git('oda', { mevsim });
-    });
-    son.append(tekrar);
-    const s = sonrakiMevsim(mevsim);
+    const s = mevsim === 'kis' ? null : (sonrakiMevsim(mevsim) ?? 'kis');
+    const ileri = s
+      ? h(`button.od-genis.gy-son-dugme.sonraki.${s}`, { type: 'button', 'aria-label': G.yazi.sonraki, 'data-mevsim': s }, mevsimAgaci(s), h('span', {}, mevsimAdi(s)))
+      : karGirisi(() => { efekt.dokunma(); app.git('kar'); });
     if (s) {
-      const ileri = h(`button.gy-son-dugme.sonraki.${s}`, { type: 'button', 'aria-label': G.yazi.sonraki, 'data-mevsim': s }, h('span.gy-son-agac', {}, h('img', { src: resim(`pencere-${s}-on`), alt: '' })), h('span', {}, G.yazi[s]));
       ileri.addEventListener('click', () => {
         efekt.dokunma();
         if (!erisimVarMi(`giysin/${s}`, app.kok)) return;
         app.git('gecis', { den: mevsim, ye: s });
       });
-      son.append(ileri);
     }
+    // Kardan Arkadaş açılınca Kino ile fon hemen görünsün
+    if (!s) onYukle(['kino-0', 'buz'].map((a) => `kar-arkadas/${a}`));
+    son.append(ileri);
     son.classList.add('acik');
-    for (const [i, b] of [...son.children].entries()) void oynat(b, [{ transform: 'scale(0.3)', opacity: 0 }, { transform: 'scale(1.1)', opacity: 1, offset: 0.7 }, { transform: 'none', opacity: 1 }], 480, { delay: ms(i * 120), easing: 'ease-out', fill: 'backwards' });
-    void minoSoyle(G.mino.yine);
+    void oynat(ileri, [{ transform: 'scale(0.3)', opacity: 0 }, { transform: 'scale(1.1)', opacity: 1, offset: 0.7 }, { transform: 'none', opacity: 1 }], 480, { easing: 'ease-out' }).then(() => ileri.classList.add('cagir'));
+    if (s) void minoSoyle(G.mino.yine);
   }
 
   requestAnimationFrame(() => void oyna());

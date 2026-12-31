@@ -76,7 +76,7 @@
 .hk-alt .hk-durum{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .hk-alt{justify-content:flex-end}
 .hk-modlar button[aria-pressed=true]{outline:2px solid #23574d;outline-offset:2px}
-.hk-kart.hk-ipucu{outline:4px solid #d9902c;outline-offset:2px}
+.hk-kart.hk-ipucu{outline:4px solid #ff5fa2;outline-offset:2px}
 .hk-bitmis-tabak{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:14px;background:#fff8dc;border:2px solid #354c43;border-radius:24px;box-shadow:0 5px 0 #cea979}
 .hk-bitmis-tabak button{display:grid;place-items:center;width:clamp(44px,7vw,80px);height:clamp(44px,7vw,80px);padding:4px;border:0;border-radius:12px;background:#ffedbc;color:#235952;cursor:pointer}
 .hk-bitmis-tabak img{width:100%;height:100%;object-fit:contain}
@@ -84,7 +84,7 @@
 .hk[data-asama=son] .hk-sol{display:grid}
 .hk .hk-kart.hk-alindi{visibility:visible;background:#e6f1d9;border-style:dashed;box-shadow:none;opacity:.7}
 .hk .hk-kart.hk-alindi>*{opacity:.28}
-.hk .hk-kart.hk-alindi::after{content:'✓';position:absolute;right:7%;bottom:6%;width:1.35em;aspect-ratio:1;display:grid;place-items:center;border-radius:50%;background:#286750;color:white;font:bold clamp(16px,2vw,24px)/1 system-ui}
+.hk .hk-kart.hk-alindi::after{content:'';position:absolute;right:5%;bottom:5%;width:clamp(24px,3vw,40px);aspect-ratio:1;background:url('../../assets/ortak/rozet/tamamlandi.webp') center/contain no-repeat}
 .hk-kart{overflow:hidden}
 .hk-sol:has(.hk-kartlar:not([hidden])){box-sizing:border-box;padding:clamp(8px,1vw,16px);border:2px solid #456357;border-radius:24px;background:#b4dbc4;box-shadow:inset 0 -5px 0 #91bfa6,0 4px 0 #c59d79}
 .hk-yol-ornek{position:fixed;z-index:97;width:clamp(40px,8vmin,72px);height:clamp(40px,8vmin,72px);object-fit:contain;pointer-events:none;background:#fff8e7;border-radius:16px;border:2px solid #416c58;padding:4px;box-sizing:border-box}
@@ -104,11 +104,11 @@
   .hk-kartlar{max-width:48svh;gap:4px}
   .hk-kart{aspect-ratio:1.65;padding:4%}
   .hk-alt{grid-column:1/-1;grid-row:3;min-height:0;margin:0}
-  .hk-alt .hk-devam,.hk-alt .hk-tekrar{min-height:32px;padding:2px 12px}
+  .hk-alt .hk-devam{min-height:56px;padding:2px 12px}
   .hk-alt svg{width:24px;height:24px}
   .hk-ders .hk-unluler button{height:32px}
   .hk-bitmis-tabak{gap:4px;padding:6px}
-  .hk-bitmis-tabak button{width:40px;height:40px}
+  .hk-bitmis-tabak button{width:56px;height:56px}
 }
 @media (orientation:landscape) and (max-height:450px){
   .hk-kartlar[data-adet="6"]{max-width:min(100%,70svh)}
@@ -117,3 +117,10 @@
 /* Tur bitip çocuk beklerse "devam" düğmesi hafifçe sallanır. */
 @keyframes hk-durt{0%,100%{transform:none}20%{transform:translateY(-5px) rotate(-3deg)}45%{transform:translateY(0) rotate(3deg)}70%{transform:translateY(-2px) rotate(-1.5deg)}}
 .hk .hk-durt{animation:hk-durt .7s ease-in-out 2}
+/* Oturtma (26 Kasım, KALITE 23): Obur'un ayakları (çizimde y 467/500, x 146…337) boşlukta duruyordu. "Dinle ve söyle"deki
+   masayla aynı düz masa bandı ayakların biraz üstünden başlar (üstünde tek mürekkep çizgi; ayaklar bandın içine basar), ayakların altında tek, kenarı belirgin
+   düz temas gölgesi. Bant istasyonun genişliğine göre konumlanır (kutu kare, istasyonun üstünde; yüzde kenar boşluğu genişlik
+   yüzdesidir) ve sahnenin çerçevesinde kesilir. */
+.hk{position:relative;isolation:isolate}
+.hk-istasyon::before{content:'';position:absolute;z-index:-1;left:-200vw;right:-200vw;top:0;margin-top:90%;height:200vh;background:#aacfc0;border-top:2px solid #242922;pointer-events:none}
+.hk-kutu::before{content:'';position:absolute;left:27%;width:42%;top:91%;height:5.4%;border-radius:50%;background:#8fb9a9;pointer-events:none}

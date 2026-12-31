@@ -1,10 +1,10 @@
-// Matematik · Büyükler için (veli sayfası): kayıtlardan görünüm modeli. DOM'suz ve saf; birim testleri buradan sınar.
+// Matematik · Anne Baba (veli sayfası): kayıtlardan görünüm modeli. DOM'suz ve saf; birim testleri buradan sınar.
 // Kayıtlar yalnız okunur (yazılmaz): oyuncaklar `minkino-matematik-1-[minik-|dort-]<köşe>` (kayit.ts → Tur), Ceren'in
 // dersi `minkino-matematik-ceren-sayilar-v1` (ceren-ders-mantik.ts → Kayit). Eski düzendeki kaydı kayit.ts gibi yorumlar.
 import { KAYIT_ANAHTARI, dersSayilari, hepsiBitti, kaydiCoz, siradaki } from './ceren-ders-mantik';
 import { enBuyuk } from './hizli-gozler';
 import type { Tur } from './kayit';
-import { ESKI_SON, KAYIT_SURUMU, adimiTasi, etkinSira, surum2Tasi, turTuru, type Kose, type Yol } from './tur-sirasi';
+import { ESKI_SON, KAYIT_SURUMU, adimiTasi, etkinSira, kalkanlariDus, surum2Tasi, turTuru, type Kose, type Yol } from './tur-sirasi';
 import { ekAcik } from './ek-turlar';
 /** Oyuncağın oynanan sırası (kayit.ts → sira ile aynı: eski turlar ve açık ek turlar). */
 const siraOf = (yol: Yol, k: Kose) => etkinSira(yol, k, ekAcik);
@@ -14,6 +14,9 @@ import { OLCU_KAYIT_ANAHTARI } from './ders-olcu-mantik';
 import { ORUNTU_KAYIT_ANAHTARI } from './ders-oruntu-mantik';
 import { TOPLAMA_KAYIT_ANAHTARI } from './ders-toplama-mantik';
 import { ONLUK_KAYIT_ANAHTARI } from './ders-onluk-mantik';
+import { dominoAnahtari, eserSayisi, grupSec, kayitOku as dominoKaydi } from './muzikli-domino-mantik';
+import { suAnahtari, suKaydi, suSayisi } from './su-olcusu-mantik';
+import { paketSayisi, tartimAnahtari, tartimKaydi } from './paket-terazisi-mantik';
 
 export const KOSELER: readonly Kose[] = ['sayi', 'sekil', 'olcu', 'fener'];
 /** Tezgâhtaki adlar (kayit.ts → adlar ile aynı; birim testi denetler). */
@@ -51,13 +54,14 @@ export function oyuncakKaydiCoz(metin: string | null, yol: Yol, k: Kose): Oyunca
     const v = JSON.parse(metin || 'null') as Partial<Tur> | null;
     if (
       !v || typeof v !== 'object' ||
-      !Number.isInteger(v.adim) || v.adim! < 0 || v.adim! > Math.max(ESKI_SON, son) ||
+      !Number.isInteger(v.adim) || v.adim! < 0 || v.adim! > Math.max(ESKI_SON, son + 2) ||
       !Number.isInteger(v.yer) || v.yer! < 0 || v.yer! > 10 ||
-      !Array.isArray(v.secimler) || v.secimler.length > 16 ||
+      !Array.isArray(v.secimler) || v.secimler.length > 24 ||
       !v.secimler.every((n: unknown) => Number.isInteger(n) && Number(n) >= 0 && Number(n) <= 10)
     ) return bosOyuncak();
     let adim = v.adim!, hatira = v.hatira === true;
-    if (v.surum === 2) ({ adim, hatira } = surum2Tasi(yol, k, adim, hatira, siraOf(yol, k)));
+    if (v.surum === 2) ({ adim, hatira } = surum2Tasi(yol, k, kalkanlariDus(yol, k, adim), hatira, siraOf(yol, k)));
+    else if (v.surum === 3) adim = Math.min(kalkanlariDus(yol, k, adim), son);
     else if (v.surum !== KAYIT_SURUMU || adim > son) ({ adim, hatira } = adimiTasi(adim, hatira, v.surum === KAYIT_SURUMU ? adim : ESKI_SON, son));
     return {
       adim,
@@ -187,6 +191,9 @@ const DERS_KAYDI: Record<Exclude<DersId, 'sayilar'>, string> = {
 export type BugunEvde = { baslik: string; metin: string; ders?: DersId };
 
 export type VeliOzeti = {
+  domino?: { bitirilen: number; toplam: number };
+  suOlcusu?: { bitirilen: number; toplam: number };
+  paketler?: { bitirilen: number; toplam: number };
   yol: Yol;
   yasYazi: string;
   /** Hiçbir şey oynanmadı (Ceren'le tanışma bile yok). */
@@ -381,6 +388,13 @@ function oneriSec(beceriler: BeceriOzeti[], yol: Yol, ders: DersOzeti, haric?: B
 /** Kayıtlar → veli sayfasının görünüm modeli (saf: aynı girdiye aynı sonuç). */
 export function veliOzeti(g: VeliGirdisi): VeliOzeti {
   const yol = yasYolu(g.yas);
+  const grup = grupSec(g.yas ?? 5);
+  const kayit = dominoKaydi(grup,guvenliOku(g.oku,dominoAnahtari(grup)));
+  const domino = kayit.bitirilen || kayit.adim ? {bitirilen:kayit.bitirilen,toplam:eserSayisi(grup)} : undefined;
+  const su = suKaydi(yol, guvenliOku(g.oku, suAnahtari(yol)));
+  const suOlcusu = su.bitirilen || su.olculen ? { bitirilen: su.bitirilen, toplam: suSayisi(yol) } : undefined;
+  const tartim = tartimKaydi(yol, guvenliOku(g.oku, tartimAnahtari(yol)));
+  const paketler = tartim.bitirilen || tartim.yuklu ? { bitirilen: tartim.bitirilen, toplam: paketSayisi(yol) } : undefined;
   const ders = dersOzeti(guvenliOku(g.oku, KAYIT_ANAHTARI), yol);
   const kayitlar = Object.fromEntries(KOSELER.map((k) => [k, oyuncakKaydiCoz(guvenliOku(g.oku, kayitOneki(yol) + k), yol, k)])) as Record<Kose, OyuncakKaydi>;
   const oyuncaklar = KOSELER.map((k) => oyuncakOzeti(k, kayitlar[k], yol, ders));
@@ -403,8 +417,11 @@ export function veliOzeti(g: VeliGirdisi): VeliOzeti {
   return {
     yol,
     yasYazi: yasYazisi(g.yas),
-    bos: ders.durum === 'yok' && oyuncaklar.every((o) => o.durum === 'yok' || o.durum === 'bekliyor') && !kayitlar.sayi.kuleTamam,
+    bos: !domino && !suOlcusu && !paketler && ders.durum === 'yok' && oyuncaklar.every((o) => o.durum === 'yok' || o.durum === 'bekliyor') && !kayitlar.sayi.kuleTamam,
     ders,
+    domino,
+    suOlcusu,
+    paketler,
     oyuncaklar,
     turlar: {
       yapilan: oyuncaklar.reduce((t, o) => t + (o.bitti ? o.toplam : o.tamam), 0),

@@ -27,7 +27,7 @@ export function rafAni(alan: HTMLElement, siradakiId: string | undefined, yeniBi
     oyunSesi('kagit');
     an.sonra(360, () => {
       const r = kabaGore(harfler, yeni);
-      isikSac(an, harfler, r.cx, r.cy, { adet: 9, uzaklik: r.h * 1.05, boy: Math.max(20, r.h * .42), sure: 900 });
+      isikSac(an, harfler, r.cx, r.cy, { uzaklik: r.h * 1.05, boy: Math.max(20, r.h * .42), sure: 900 });
       oyunSesi('parilti');
     });
   });
@@ -36,7 +36,7 @@ export function rafAni(alan: HTMLElement, siradakiId: string | undefined, yeniBi
     an.hareket(siradaki, [{ transform: 'none' }, { transform: 'translateY(-14%) scale(1.06)', offset: .35 }, { transform: 'translateY(2%) scale(1.03,.97)', offset: .7 }, { transform: 'none' }],
       { duration: 520, easing: 'ease-out' });
     const r = kabaGore(harfler, siradaki);
-    an.sonra(140, () => isikSac(an, harfler, r.cx, r.cy, { adet: 6, uzaklik: r.h * .8, boy: Math.max(14, r.h * .26), renk: '#ffe08a' }));
+    an.sonra(140, () => isikSac(an, harfler, r.cx, r.cy, { uzaklik: r.h * .8, boy: Math.max(14, r.h * .26) }));
     an.sonra(400, parlat);
   });
   else parlat();

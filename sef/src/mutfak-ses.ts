@@ -1,3 +1,4 @@
+import { sesIzni } from './ses-izni';
 import { baglam, efektCikisi } from '../../src/audio/motor';
 import type { MalzemeId } from './tarif';
 
@@ -5,7 +6,7 @@ let sesDokusu: AudioBuffer | undefined;
 let tezgahKanali:GainNode|undefined;
 function tezgahSesi(){
   const c=baglam(),cikis=efektCikisi();
-  if(!c||!cikis||c.state!=='running'||document.hidden)return;
+  if(!sesIzni('efekt')||!c||!cikis||c.state!=='running'||document.hidden)return;
   if(!tezgahKanali||tezgahKanali.context!==c){
     tezgahKanali=c.createGain();
     tezgahKanali.connect(cikis);
@@ -53,6 +54,14 @@ function vur(c: AudioContext, cikis: GainNode, t: number, hz: number, seviye: nu
   o.connect(g).connect(cikis);
   o.onended = () => { o.disconnect(); g.disconnect(); };
   o.start(t); o.stop(t + .1);
+}
+/** Tavadaki ilk temas ve birbiriyle çakışmayan daha kısa kabarcıklar. */
+export function tavaTemasi(isi:number){
+  const v=tezgahSesi();if(!v)return;
+  const {c,cikis,t}=v;
+  hisirti(c,cikis,t,.54,2100+480*isi,950,.055);
+  hisirti(c,cikis,t+.16,.24,3640,1580,.032);
+  hisirti(c,cikis,t+.31,.18,2680,1790,.042);
 }
 export function kumpirTemasSesi(ad:'kabuk'|'ez'|'misir'|'tursu'|'zeytin'|'kasar'|'koz-biber'|'bezelye'){
   const ses=tezgahSesi();

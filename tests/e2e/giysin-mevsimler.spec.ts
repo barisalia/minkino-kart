@@ -8,6 +8,11 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { hataTopla } from './yardimci';
 
+test.beforeEach(async ({page}) => {
+  // Yalnız paylaşılan önizlemenin otomatik yenilemesini ayır. Oyun istekleri gerçek sunucuya gider.
+  await page.routeWebSocket(u => u.port === '5173' && u.searchParams.has('token'), () => {});
+});
+
 const adim = (page: Page) => page.locator('.gy-ekran').first().getAttribute('data-adim');
 async function adimBekle(page: Page, beklenen: RegExp, timeout = 20_000) {
   await expect.poll(() => adim(page), { timeout }).toMatch(beklenen);
@@ -113,8 +118,9 @@ for (const s of SENARYOLAR)
     const album = await page.evaluate(() => JSON.parse(localStorage.getItem('minkino-giysin-v1') ?? '{}'));
     expect(album.album).toContain(s.mevsim);
     if (s.album) expect(album.rozet).toBe(true);
-    // sonraki mevsim düğmesi (sonbahardan sonra yok)
-    await expect(page.locator('.gy-son-dugme.sonraki')).toHaveCount(s.mevsim === 'sonbahar' ? 0 : 1);
+    // sonda tek sıradaki adım: kışta Kardan Arkadaş, öbürlerinde sonraki mevsim
+    await expect(page.locator('.gy-son > button')).toHaveCount(1);
+    await expect(page.locator(s.mevsim === 'kis' ? '.gy-son > .ka-giris' : '.gy-son > .sonraki')).toHaveCount(1);
     await dokun(page, page.locator('.gy-album-dugme'));
     await expect(page.locator(`.gy-album-sayfa.${s.mevsim}.dolu`)).toHaveCount(1);
     if (s.album) await expect(page.locator('.gy-album-rozet')).toHaveCount(1);

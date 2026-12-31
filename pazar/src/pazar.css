@@ -385,11 +385,11 @@
 
 /* İstek balonu (resimli) */
 .pz-kok .pz-istek-balon {
-  /* müşterinin başının üstünde, biraz sağa (Mino'ya doğru) */
+  /* müşterinin başının üstünde, dışa doğru: Mino'nun yüzünü kapatmasın (14 Aralık) */
   position: absolute;
   bottom: 90%;
   left: 50%;
-  translate: -38% 0;
+  translate: -72% 0;
   z-index: 3;
   white-space: nowrap;
   padding: clamp(6px, 1.6vw, 12px) clamp(10px, 3vw, 18px);
@@ -412,7 +412,7 @@
   content: '';
   position: absolute;
   bottom: -15px;
-  left: 30%;
+  left: calc(70% - 12px);
   width: 24px;
   height: 24px;
   background: #fff;
@@ -555,7 +555,11 @@
 }
 .pz-kok .pz-sepet.pz-uzerinde {
   transform: scale(1.07);
-  box-shadow: inset 0 -10px 0 rgba(0, 0, 0, 0.12), 0 6px 0 var(--kontur), 0 0 0 7px rgba(255, 199, 44, 0.85);
+  box-shadow: inset 0 -10px 0 rgba(0, 0, 0, 0.12), 0 6px 0 var(--kontur), 0 0 0 5px #fff, 0 0 0 10px #ff7eb6;
+}
+.pz-kok .pz-sepet.pz-gorselli.pz-uzerinde {
+  box-shadow: none;
+  filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #fff) drop-shadow(0 0 9px rgba(255, 126, 182, 0.95));
 }
 .pz-kok .pz-sepet.pz-zipla {
   animation: pz-sepet 0.4s cubic-bezier(0.3, 1.8, 0.5, 1);
@@ -642,7 +646,7 @@
    yatayda yerini veren translate'e karışmaz) */
 .pz-kok .pz-ver.pz-ver-hazir {
   animation: pz-ver-nabiz 1s ease-in-out infinite;
-  box-shadow: 0 0 0 5px rgba(255, 230, 100, 0.9), 0 6px 0 var(--kontur);
+  box-shadow: 0 0 0 4px #fff, 0 0 0 8px #ff7eb6, 0 6px 0 var(--kontur);
 }
 @keyframes pz-ver-nabiz {
   0%, 100% { scale: 1; }
@@ -745,24 +749,16 @@
     animation: none;
   }
 }
-.pz-kok .pz-urun.pz-parla::before {
-  content: '';
-  position: absolute;
-  inset: -8%;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 230, 120, 0.95) 0%, rgba(255, 199, 44, 0.5) 45%, transparent 70%);
+.pz-kok .pz-urun.pz-parla > .pz-resim,
+.pz-kok .pz-urun.pz-parla > .pz-para img {
+  filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #fff) drop-shadow(0 0 7px rgba(255, 126, 182, 0.95));
   animation: pz-parla 1s ease-in-out infinite alternate;
-  z-index: -1;
 }
-/* ipucu merdiveninin son basamağı (35 sn): yumuşak, yavaş hale; "buna dokun" diye itmez */
-.pz-kok .pz-urun.pz-parla-hafif::before {
-  content: '';
-  position: absolute;
-  inset: -4%;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 230, 120, 0.8) 0%, rgba(255, 199, 44, 0.4) 45%, transparent 70%);
+/* ipucu merdiveninin son basamağı (35 sn): yumuşak, yavaş beyaz+pembe hat; "buna dokun" diye itmez */
+.pz-kok .pz-urun.pz-parla-hafif > .pz-resim,
+.pz-kok .pz-urun.pz-parla-hafif > .pz-para img {
+  filter: drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 5px rgba(255, 126, 182, 0.78));
   animation: pz-parla 2.2s ease-in-out infinite alternate;
-  z-index: -1;
 }
 /* 5-6 yaş resimsiz istek: kulak + soru işareti (müşteri söyler, çocuk dinler) */
 .pz-kok .pz-istek.pz-istek-dinle {
@@ -782,8 +778,8 @@
   line-height: 1;
 }
 @keyframes pz-parla {
-  from { transform: scale(0.85); opacity: 0.6; }
-  to { transform: scale(1.12); opacity: 1; }
+  from { transform: scale(1); }
+  to { transform: scale(1.06); }
 }
 
 /* Bozuk paralar (assets/pazar/para-1, para-5): çizimin üstünde rakam */
@@ -915,6 +911,11 @@
   padding: 8px 6px 12px;
 }
 
+/* açılışta parmak için en az 64 px (Meyve Suyu ve Tart telefonda 57 px kalıyordu, 14 Aralık) */
+.pz-kok .pz-acilis-dugmeler > button {
+  min-height: 64px;
+}
+
 /* ---------- Sepet (görselli, standın tahtasında) ---------- */
 /* hasır sepetin ağzı: çizimde %42–70 yüksekliğinde; ürünler ağızda sıralanır, doldukça küçülür (--ks, ekranlar.ts) */
 .pz-kok .pz-sepet.pz-gorselli .pz-sepet-ic {
@@ -934,7 +935,7 @@
 }
 .pz-kok .pz-sepet.pz-gorselli.pz-uzerinde {
   box-shadow: none;
-  filter: drop-shadow(0 0 10px rgba(255, 210, 60, 0.95));
+  filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #fff) drop-shadow(0 0 9px rgba(255, 126, 182, 0.95));
 }
 /* teslim: sepetteki ürünler soldaki müşteriye uçar */
 .pz-kok .pz-stand .pz-sepet.pz-teslim .pz-sepet-ic {

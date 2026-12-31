@@ -63,20 +63,19 @@ for (const [ad, adres] of SAYFALAR) {
 test('QA: menüden açılan oyundan "Minkino’ya dön" menüye döner, geçmiş uzamaz', async ({ page }) => {
   const { sorunlar, dis } = izle(page);
   await page.goto('./?test=1');
-  for (const oyun of ['kartlar', 'pazar', 'canlan', 'macera', 'film']) {
-    await page.locator(`.ug-kart[data-oyun="${oyun}"]`).click();
+  for (const [bolum, oyun] of [['Etkinlikler', 'kartlar'], ['Etkinlikler', 'canlan'], ['Etkinlikler', 'macera']] as const) {
+    await page.getByRole('button', { name: bolum, exact: true }).click();
+    await page.locator(`.ym-icerik[data-oyun="${oyun}"]`).click({ force: true });
     await page.waitForURL(new RegExp(`/${oyun}/`));
-    const geri = page.locator('button.yuvarlak[aria-label="Minkino’ya dön"], .fl-k-dugmeler button.yuvarlak[aria-label="Geri"]').first();
+    const geri = page.locator('button[aria-label="Minkino’ya dön"], button[aria-label="Ana menü"]').first();
     await expect(geri).toBeVisible({ timeout: 15000 });
-    await geri.click();
+    await geri.click({ force: true });
     await page.waitForURL((u) => new URL(u).pathname.replace(/index\.html$/, '') === '/');
-    await expect(page.locator('.ug-kart').first()).toBeVisible();
-    // menü kartları yeniden çalışır (önbellekten dönse bile)
-    await expect(page.locator(`.ug-kart.secildi`)).toHaveCount(0);
+    await expect(page.locator('.ym-icerik').first()).toBeVisible();
   }
   // geri tuşu menüden oyuna dönmez
   await page.goBack().catch(() => null);
-  expect(page.url()).not.toMatch(/\/(kartlar|pazar|canlan|macera|film)\//);
+  expect(page.url()).not.toMatch(/\/(kartlar|canlan|macera)\//);
   expect(dis).toEqual([]);
   expect(sorunlar).toEqual([]);
 });
@@ -98,8 +97,8 @@ test('QA Çiz Canlansın: "Kartım" penceresi yatay telefonda sığar, "Tamam" e
   const tamam = (await page.locator('.cc-kart-pencere button').boundingBox())!;
   expect(tamam.y + tamam.height).toBeLessThanOrEqual(390);
   expect(tamam.y).toBeGreaterThanOrEqual(0);
+  await expect.poll(async () => (await page.locator('.cc-kart-pencere img').boundingBox())!.height, { message: 'pencere açılış canlandırması bitince' }).toBeGreaterThan(200);
   const resim = (await page.locator('.cc-kart-pencere img').boundingBox())!;
   expect(resim.y + resim.height).toBeLessThanOrEqual(390);
-  expect(resim.height).toBeGreaterThan(200);
   await page.screenshot({ path: 'tests/screens/qa-canlan-kart-yatay-sonra.png' });
 });

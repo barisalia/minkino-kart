@@ -1,0 +1,220 @@
+/* Yalnız Bil Bakalım'ın giriş ve kart turu. Tüm çizimler onaylı resimlerden gelir. */
+.mk-kok.kartlar-kok .bil-ekran {
+  background: url('../../assets/bil-bakalim/oda.webp') center bottom / cover no-repeat;
+}
+.mk-kok.kartlar-kok .bil-ekran .kart.bicim-normal {
+  background: url('../../assets/bil-bakalim/kart.webp') center / 100% 100% no-repeat;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+.mk-kok.kartlar-kok .bil-ekran .kart.bicim-normal::after { content: none; }
+.mk-kok.kartlar-kok .bil-ekran .kart.bil-dogru {
+  background-image: url('../../assets/bil-bakalim/evet.webp');
+}
+.mk-kok.kartlar-kok .bil-ekran .kart.bil-yanlis {
+  background-image: url('../../assets/bil-bakalim/tekrar.webp');
+}
+.mk-kok .bil-ekran .kart-resim { filter: none; }
+.mk-kok .bil-ekran .kart-ic { min-width: 0; min-height: 0; grid-template: 100% / 100%; }
+.mk-kok.kartlar-kok .bil-ekran.acilis {
+  display: grid;
+  grid-template-columns: 56% 44%;
+  grid-template-rows: 68% 32%;
+  padding: 0;
+  gap: 0;
+  place-items: center;
+}
+.mk-kok.kartlar-kok .bil-ekran.acilis .kart-yelpaze {
+  grid-area: 1 / 1;
+  place-self: center;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  top: 4dvh;
+  left: 3.7vw;
+}
+.mk-kok.kartlar-kok .bil-ekran.acilis .kart-yelpaze .kart {
+  --kw: min(17.25vw, 37dvh);
+  aspect-ratio: 1 / 1.4;
+  margin-top: calc(var(--kw) * -.7);
+}
+.mk-kok .bil-ekran .kart-yelpaze .kart:first-child { --x: -82%; --d: -15deg; }
+.mk-kok .bil-ekran .kart-yelpaze .kart:last-child { --x: 82%; --d: 15deg; }
+.mk-kok .bil-ekran.acilis .logo {
+  grid-area: 1 / 2;
+  place-self: center;
+  margin: 0;
+  width: 100%;
+  padding-top: min(14dvh, 94px);
+}
+.mk-kok .bil-ekran.acilis .logo .logo-serit {
+  width: min(39vw, 79dvh);
+  height: auto;
+  margin: auto;
+}
+.mk-kok .bil-ekran.acilis .acilis-alt {
+  grid-area: 2 / 1 / 3 / 3;
+  padding: 0;
+  margin: 0;
+  place-self: center;
+}
+.mk-kok.kartlar-kok .bil-ekran.acilis .oyna-dugme {
+  width: min(29dvh, 24vw, 184px);
+  height: min(29dvh, 24vw, 184px);
+}
+.mk-kok.kartlar-kok .bil-ekran.acilis .bil-yan {
+  position: absolute;
+  bottom: max(3.6dvh, env(safe-area-inset-bottom));
+  width: min(14vw, 25dvh, 162px);
+  height: auto;
+  padding: 0;
+  margin: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+.mk-kok .bil-ekran .bil-yan img { width: 100%; height: auto; display: block; }
+.mk-kok .bil-ekran .bil-yan.mino-giris { left: max(2vw, env(safe-area-inset-left)); }
+.mk-kok .bil-ekran .bil-yan.hafiza-giris { right: max(2vw, env(safe-area-inset-right)); }
+.mk-kok.kartlar-kok .bil-ekran.oyun {
+  display: grid;
+  --bas: min(36dvh, 24vw);
+  --dugme: clamp(48px, 7.5vw, 88px);
+  grid-template-columns: var(--dugme) minmax(0, 1fr) var(--dugme);
+  grid-template-rows: var(--bas) minmax(0, 1fr);
+  padding: max(6px, env(safe-area-inset-top)) max(1.3vw, env(safe-area-inset-right)) max(3dvh, env(safe-area-inset-bottom)) max(1.3vw, env(safe-area-inset-left));
+  gap: 0;
+}
+.mk-kok .bil-ekran.oyun > .ust-cubuk { display: contents; }
+.mk-kok .bil-ekran.oyun > .ust-cubuk > :is(:first-child,:last-child) { grid-row: 1; align-self: start; }
+.mk-kok .bil-ekran.oyun > .ust-cubuk > :first-child { grid-column: 1; }
+.mk-kok .bil-ekran.oyun > .ust-cubuk > :last-child { grid-column: 3; justify-self: end; }
+.mk-kok .bil-ekran.oyun > .ust-cubuk > .orta {
+  grid-area: 1 / 2;
+  align-self: start;
+  justify-self: center;
+  padding: 0;
+}
+.mk-kok .bil-ekran.oyun .ilerleme i { width: min(2.55vw,5.3dvh); height: min(2.55vw,5.3dvh); }
+.mk-kok .bil-ekran.oyun > .soru-satir {
+  grid-area: 1 / 2;
+  height: 100%;
+  width: 100%;
+  max-width: none;
+  display: flex;
+  gap: 0;
+  padding: 0;
+  margin: 0;
+  align-items: end;
+}
+.mk-kok .bil-kino { flex: 0 0 27%; height: 100%; min-width: 0; }
+.mk-kok .bil-kino img { width: 100%; height: 100%; object-fit: contain; object-position: center bottom; }
+.mk-kok.kartlar-kok .bil-ekran.oyun .soru-satir .soru-balon {
+  align-self: end;
+  flex: 1;
+  height: 68%;
+  min-height: 0;
+  min-width: 0;
+  padding: 0 3% 0 6%;
+  margin: 0 1% 3dvh 0;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  background: url('../../assets/bil-bakalim/balon.webp') center / 100% 100% no-repeat;
+  gap: 1vw;
+}
+.mk-kok.kartlar-kok .bil-ekran.oyun .soru-balon .yuvarlak {
+  order: 2;
+  width: var(--dugme);
+  height: var(--dugme);
+}
+.mk-kok .bil-ekran.oyun .soru-metin {
+  color: #091450;
+  text-align: center;
+  font-weight: 700;
+  font-size: clamp(17px, min(5.9vw, 12dvh), 82px);
+  line-height: 1.04;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.mk-kok .bil-ekran.oyun > .oyun-alan { grid-area: 2 / 1 / 3 / 4; padding: 0; min-width: 0; }
+@media (orientation: landscape) {
+  /* Kino'nun gömleği ilk kartın üst kenarında biter. */
+  .mk-kok.kartlar-kok .bil-ekran.oyun:has(.gostergesiz[data-tip='BUL']) {
+    --bas: clamp(37dvh, 55dvh - 8.3vw, 41dvh);
+  }
+  .mk-kok .bil-ekran .gostergesiz[data-tip='BUL'] .secenek-alan { align-items: flex-start; }
+  .mk-kok .bil-ekran:has(.gostergesiz[data-tip='BUL']) .bil-kino { position: relative; top: 1px; }
+  .mk-kok .bil-ekran:has(.gostergesiz .secenekler[data-adet='2']) .bil-kino { flex-basis: 49%; }
+  .mk-kok .bil-ekran:has(.gostergesiz .secenekler[data-adet='4']) .bil-kino { flex-basis: 23%; }
+  .mk-kok .bil-ekran .gostergesiz[data-tip='BUL'] .secenek.soluk { transform: none; }
+  .mk-kok .bil-ekran .gostergesiz[data-tip='BUL'] .secenek.dogru-oldu {
+    animation-name: mk-dogru-buyuk;
+    transform-origin: center top;
+  }
+  .mk-kok .bil-ekran .gostergesiz[data-tip='BUL'] .secenekler {
+    --kw: min(27vw, 57dvh) !important;
+    --bosluk: min(2.65vw, 6dvh) !important;
+    max-width: 100%;
+    flex-wrap: nowrap;
+  }
+  .mk-kok .bil-ekran .gostergesiz[data-tip='BUL'] .secenekler[data-adet='2'] {
+    --kw: min(36vw, 57dvh) !important;
+  }
+  .mk-kok .bil-ekran .gostergesiz[data-tip='BUL'] .secenekler[data-adet='4'] {
+    --kw: min(22vw, 55dvh) !important;
+    --bosluk: 1.6vw !important;
+  }
+  .mk-kok .bil-ekran .gostergesiz[data-tip='BUL'] .secenek { aspect-ratio: 486 / 452; }
+  .mk-kok .bil-ekran .gostergesiz[data-tip='BUL'] .secenek:not(.olcekli) .kart-ic { inset: 6%; }
+}
+/* Yatay tablet. Kartlar büyürken dıştaki iki kartı biraz daha dik tut. */
+@media (orientation: landscape) and (max-aspect-ratio: 8/5) and (min-height: 561px) {
+  .mk-kok.kartlar-kok .bil-ekran.acilis .kart-yelpaze {
+    top: 0;
+    left: -.15vw;
+  }
+  .mk-kok.kartlar-kok .bil-ekran.acilis .kart-yelpaze .kart { --kw: 21.3vw; }
+  .mk-kok .bil-ekran .kart-yelpaze .kart:first-child { --x: -67%; --d: -9deg; }
+  .mk-kok .bil-ekran .kart-yelpaze .kart:last-child { --x: 64%; --d: 9deg; }
+  .mk-kok .bil-ekran .kart-yelpaze .kart:first-child .kart-ic { left: 4%; right: 30%; }
+  .mk-kok .bil-ekran .kart-yelpaze .kart:last-child .kart-ic { left: 31%; right: 4%; }
+  .mk-kok .bil-ekran.acilis .logo {
+    padding-top: 5dvh;
+    justify-self: end;
+    width: 47.25vw;
+    pointer-events: none;
+    margin-right: .5vw;
+  }
+  .mk-kok .bil-ekran.acilis .logo .logo-serit { width: 100%; }
+  /* Taşma olmadan dokunma alanı da resimle birlikte büyür. */
+  .mk-kok .bil-ekran .gostergesiz[data-tip='BUL'] .secenekler {
+    --kw: min(30.7vw, 48dvh) !important;
+    --bosluk: 1.7vw !important;
+  }
+  .mk-kok .bil-ekran .gostergesiz[data-tip='BUL'] .secenekler[data-adet='2'] {
+    --kw: min(41vw, 49dvh) !important;
+  }
+  .mk-kok .bil-ekran .gostergesiz[data-tip='BUL'] .secenekler[data-adet='4'] {
+    --kw: 22.8vw !important;
+    --bosluk: 1.35vw !important;
+  }
+  .mk-kok .bil-ekran .gostergesiz[data-tip='BUL'] .secenek { aspect-ratio: .98; }
+  .mk-kok .bil-ekran .gostergesiz[data-tip='BUL'] .secenek:not(.olcekli) .kart-ic { inset: 2%; }
+  /* Açılan kanat ve kulaklar renkli iç çerçeveye değmesin. */
+  .mk-kok .bil-ekran .gostergesiz[data-tip='BUL'] .secenek:not(.olcekli):is(.bil-dogru, .bil-yanlis) .kart-ic {
+    inset: 5%;
+  }
+}
+@media (orientation: portrait) {
+  .mk-kok.kartlar-kok .bil-ekran.acilis { grid-template-columns: 100%; grid-template-rows: 43% 30% 27%; }
+  .mk-kok.kartlar-kok .bil-ekran.acilis .logo { grid-area: 2 / 1; padding: 0; }
+  .mk-kok .bil-ekran.acilis .logo .logo-serit { width: min(74vw, 49dvh); }
+  .mk-kok.kartlar-kok .bil-ekran.acilis .acilis-alt { grid-area: 3 / 1; }
+  .mk-kok.kartlar-kok .bil-ekran.acilis .kart-yelpaze .kart { --kw: min(30vw, 21dvh); }
+  .mk-kok.kartlar-kok .bil-ekran.acilis .bil-yan { width: min(24vw, 18dvh); }
+  .mk-kok.kartlar-kok .bil-ekran.oyun { --bas: max(160px, 24dvh); }
+  .mk-kok .bil-ekran.oyun > .soru-satir { grid-column: 1 / -1; height: calc(100% - var(--dugme)); align-self: end; }
+  .mk-kok .bil-ekran.oyun .soru-metin { font-size: 5vw; }
+}
