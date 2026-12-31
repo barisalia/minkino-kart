@@ -44,7 +44,7 @@ export const ESYALAR: readonly Esya[] = [
   { ad: 'saat', kutu: { sol: 445, ust: 83, g: 155, y: 164 }, kare: 4, gosteri: [1, 2, 3, 1, 2, 3, 0], ms: 90, zemin: false, ses: 'es-saat', kipirti: false },
   { ad: 'balon', kutu: { sol: 1675, ust: 340, g: 190, y: 260 }, kare: 4, gosteri: [1, 2, 3, 3, 2, 1, 0], ms: 170, zemin: false, ses: 'es-balon', kipirti: true },
   { ad: 'sovale', kutu: { sol: 636, ust: 537, g: 124, y: 162 }, kare: 5, gosteri: [1, 2, 3, 4, 4, 0], ms: 140, zemin: true, ses: 'es-sovale', kipirti: false },
-  { ad: 'lamba', kutu: { sol: 1292, ust: 192, g: 185, y: 230 }, kare: 4, gosteri: [1, 2, 3, 3, 3, 2, 1, 0], ms: 150, zemin: false, ses: 'es-lamba', kipirti: false },
+  { ad: 'lamba', kutu: { sol: 1439, ust: 202, g: 185, y: 230 }, kare: 4, gosteri: [1, 2, 3, 3, 3, 2, 1, 0], ms: 150, zemin: false, ses: 'es-lamba', kipirti: false },
   { ad: 'oyuncak', kutu: { sol: 752, ust: 749, g: 185, y: 290 }, kare: 5, gosteri: [1, 2, 3, 4, 3, 4, 2, 1, 0], ms: 110, zemin: true, ses: 'es-oyuncak', kipirti: false },
 ];
 /** durgun çizimin dolu kısmı (x0, y0, x1, y1) ve tuvali; görünmez düğmeler 190 piksele büyüdüğü için komşular örtüşür */
@@ -61,7 +61,9 @@ export function gorunenKutu(e: Esya): Kutu {
 /** dokunulan eşya: parmak başka bir eşyanın çiziminin üstündeyse o; değilse düğmesine dokunulan */
 export function dokunulanEsya(p: { x: number; y: number }, vurulan: EsyaAdi, odada: readonly EsyaAdi[]): EsyaAdi {
   const ustunde = (a: EsyaAdi) => { const k = gorunenKutu(ESYA[a]); return p.x >= k.sol && p.x <= k.sol + k.g && p.y >= k.ust && p.y <= k.ust + k.y; };
-  return ustunde(vurulan) ? vurulan : odada.find(a => a !== vurulan && ustunde(a)) ?? vurulan;
+  // üst üste duran eşyalardan küçüğü öndedir (pencere eşiğindeki saksı)
+  const alan = (a: EsyaAdi) => { const k = gorunenKutu(ESYA[a]); return k.g * k.y; };
+  return ustunde(vurulan) ? vurulan : odada.filter(a => a !== vurulan && ustunde(a)).sort((a, b) => alan(a) - alan(b))[0] ?? vurulan;
 }
 export const ESYA: Readonly<Record<EsyaAdi, Esya>> = Object.fromEntries(ESYALAR.map(e => [e.ad, e])) as Record<EsyaAdi, Esya>;
 export const esyaKaresi = (ad: EsyaAdi, i: number): string => `esya-${ad}-${i}`;

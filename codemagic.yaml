@@ -18,6 +18,8 @@ workflows:
         distribution_type: app_store
         bundle_identifier: com.minkino.app
       vars:
+        # Derleme + paket küçültme aynı süreçte: varsayılan 2 GB yetmiyor (31 Aralık 2026, derleme 8)
+        NODE_OPTIONS: --max-old-space-size=5120
         XCODE_PROJECT: ios/App/App.xcodeproj
         XCODE_SCHEME: App
       node: 22
