@@ -3,7 +3,7 @@
  *
  * Çizim: kayıpsız kaydedilmiş webp yeniden kodlanır (kalite 92, 96 ve "neredeyse kayıpsız"); en küçüğü ancak ölçülen fark
  *   ESIK'i geçerse alınır, geçmezse aslı kalır. En ve boy değişmez, saydamlığın sınırı korunur. Zaten kayıplı olan ikinci kez kodlanmaz.
- * Ses: tek kanallı ve 96 kb/s üstü konuşma 64 kb/s tek kanala iner. Müzik, şarkı, efekt ve stereo kayıt aynen kalır.
+ * Ses: tek kanallı ve 96 kb/s üstü konuşma ortalama 56 kb/s (ABR) tek kanala iner. Müzik, şarkı, efekt ve stereo kayıt aynen kalır.
  *   Ayrım kaynak klasöre göredir (çıktıda klasör adı kaybolur).
  * Arşiv: kapalı Dedektif'in, ortak kod üzerinden her pakete sızan çizimleri girmez. Kart arşivden dönünce geri gelir.
  *   Arşiv oyunlarının ses/en kayıtları (201 dosya) bilerek durur: matematik/src/gol-anlati.ts bir kısmını adresiyle çalar
@@ -21,7 +21,7 @@ import { promisify } from 'node:util';
 import type { Plugin } from 'vite';
 
 /** Kodlama ayarı ya da eşik değişince artır: o türün önbelleği yenilenir. */
-const SURUM = { webp: 'k3', mp3: 's2' };
+const SURUM = { webp: 'k3', mp3: 's3' };
 /** LAME kaydı 0,95 ile çarpar (0,45 dB kısar); konuşma müziğin yanında kısılmasın diye geri verilir. */
 const DUZEY = 'volume=1.0526';
 const calistir = promisify(execFile);
@@ -198,7 +198,7 @@ export function paketKucult(arsiv: readonly string[]): Plugin {
           if (!ffmpeg || !m || !m.mono || m.kbps < 96) return null;
           const gecici = join(onbellek, `${ozet}.gecici.mp3`);
           try {
-            await calistir(ffmpeg, ['-v', 'error', '-y', '-i', yol, '-map', '0:a', '-map_metadata', '-1', '-af', DUZEY, '-ac', '1', '-c:a', 'libmp3lame', '-compression_level', '0', '-b:a', '64k', gecici], { windowsHide: true });
+            await calistir(ffmpeg, ['-v', 'error', '-y', '-i', yol, '-map', '0:a', '-map_metadata', '-1', '-af', DUZEY, '-ac', '1', '-c:a', 'libmp3lame', '-compression_level', '0', '-abr', '1', '-b:a', '56k', gecici], { windowsHide: true });
             const y = readFileSync(gecici);
             return y.length && y.length < b.length * 0.9 ? y : null;
           } finally { rmSync(gecici, { force: true }); }
