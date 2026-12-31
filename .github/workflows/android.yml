@@ -6,7 +6,7 @@ name: Android (APK + AAB)
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'surum-*'] # sürüm dalı: web sayfasını yayınlamadan yalnız Android paketi çıkar
   workflow_dispatch:
 
 permissions:
