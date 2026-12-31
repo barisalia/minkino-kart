@@ -31,7 +31,7 @@ for (const a of b.parcalar) {
     a.cizim='dn-pota';
     a.kutu=uzun?{x:1908,y:451,w:185,h:239}:{x:893,y:350,w:190,h:340};
   }
-  if(a.id==='rampa' && yayli)a.cizim='dn-rampa';
+  if(a.id==='rampa' && yayli){a.cizim='dn-rampa';a.kutu={x:435,y:359,w:343,h:331}} // ayaklar masa çizgisine (690) iner
   if(a.id==='kanal'){a.cizim='dn-kanal';a.kutu={x:1060,y:470,w:196,h:220}}
   if(a.id==='oluk')a.cizim='dn-oluk';
   if(uzun){

@@ -105,6 +105,7 @@ dokunSec(geri,geriGit);
 geriDinle(() => geriGit());
 // Bekleyen çocuğa el: masada günün deneyi, deneyde parlayan hedef ya da tahmin kartı. Deneyin kendi eli görünüyorsa çekilir.
 bekleyenEl(document.body, () => {
+  if (kok.querySelector('.cm-mk-pati:not([hidden])')) return null; // mıknatısın kendi eli yol gösterirken ikinci el çıkmaz
   if (kok.dataset.ekran === 'masa') return { nereden: kok.querySelector('.cm-one-cikan .cm-mo-parca') ?? kok.querySelector('.cm-kutu') };
   if ([...kok.querySelectorAll<HTMLImageElement>('img[src*="el-ortak"]')].some((x) => x.checkVisibility?.({ opacityProperty: true }) ?? (x.getClientRects().length > 0 && getComputedStyle(x).opacity !== '0' && getComputedStyle(x).visibility === 'visible'))) return null;
   const adim = kok.dataset.adim ?? '';

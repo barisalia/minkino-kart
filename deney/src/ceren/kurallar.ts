@@ -130,7 +130,7 @@ export const SEMSIYE = zeminKutusu('bz-semsiye', 1045, ZEMIN_Y, 300);
 /** Buz küpünün merkezi: tabakta tabağın ortasına oturur, kâsede su yüzünde yarı batık durur (görünen alt kenar hesabıyla). */
 export function buzMerkezi(k: Kutu, kap: boolean): Nokta {
   const t = taban('bz-buz-tam') ?? [1, 1, 0, 1, 0, 1, 0, 1];
-  const alt = kap ? k.y + k.h * 0.55 : k.y + k.h * 0.5 + 10;
+  const alt = kap ? k.y + k.h * 0.72 : k.y + k.h * 0.5 + 10;
   return { x: k.x + k.w / 2, y: alt - (t[5] - 0.5) * BUZ_BOY };
 }
 /** Buz küpünün boyu (fon pikseli). */
