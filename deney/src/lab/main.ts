@@ -187,7 +187,7 @@ function istasyonKur(ist: Istasyon, sira: number) {
   if (tanitim) {
     const kart = cihaz.querySelector('img');
     if (kart) kart.src = kartlar['../../../assets/deney/maceralar/kart-'+UCRETSIZ[ist.id]+'.webp'];
-    b.setAttribute('aria-label', {parkur:'Roket',volkan:'Sabunlu Süt',pano:'Prizma',ceren:'Buz'}[ist.id]);
+    b.setAttribute('aria-label', (ingilizce() ? {parkur:'Rocket',volkan:'Soapy Milk',pano:'Prism',ceren:'Ice'} : {parkur:'Roket',volkan:'Sabunlu Süt',pano:'Prizma',ceren:'Buz'})[ist.id]);
   }
   const bos = !tanitim && acik && ist.id !== 'ceren' ? dizi('istasyon-' + ist.id + '-bos', 4) : [];
   if (bos.length && !AZ_HAREKET) void odaAcilisi.then(() => setTimeout(() => setInterval(() => { if (!document.hidden && !gidiyor) oynat(cihaz, bos, 160, 'istasyon-' + ist.id + '-cihaz'); }, 4200), ist.rozet * 1050));
