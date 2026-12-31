@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import type { OutputBundle } from 'rollup';
 import sharp from 'sharp';
-import { ESIK, farkOlc, gecer, globBosalt, kayipsizMi, menuKapaklariniDaralt, mp3Bilgi } from '../../vite-paket-kucult';
+import { ESIK, farkOlc, gecer, globBosalt, kalkanSesler, kayipsizMi, menuKapaklariniDaralt, mp3Bilgi } from '../../vite-paket-kucult';
 import { cizimListesi } from '../../etkinlik/vite-dosyalar';
 import sokak from '../../etkinlik/src/sokak.json';
 
@@ -63,5 +63,12 @@ describe('mağaza paketi küçültme', () => {
   it('glob çağrısı bütünüyle boş tabloya döner, gerisi kalır', () => {
     const k = "const A = import.meta.glob<string>(\n  ['../x/{a,b}.webp', // (not) \n '../y(1).webp'],\n  { eager: true },\n);\nconst B = 1;";
     expect(globBosalt(k)).toBe('const A = ({} as Record<string, string>);\nconst B = 1;');
+  });
+});
+
+describe('menüden kalkan oyunların İngilizce kayıtları', () => {
+  it('yalnız kalkan oyunda geçen kayıt çıkar; menüde ya da başka oyunda da geçen kalır', () => {
+    const o = (...d: string[]) => ({ dosyalar: Object.fromEntries(d.map((x) => [x, x])) });
+    expect(kalkanSesler({ dosyalar: { M: 'menu' }, oyunlar: { matematik: o('eski', 'ortak', 'menu'), pazar: o('eski'), sef: o('ortak', 'sef') } })).toEqual(['eski']);
   });
 });

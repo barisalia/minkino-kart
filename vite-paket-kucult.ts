@@ -93,6 +93,17 @@ export function mp3Bilgi(b: Buffer): { mono: boolean; kbps: number } | null {
   return kbps ? { mono: b[i + 3] >> 6 === 3, kbps } : null;
 }
 
+/** Menüden kalkan oyunların İngilizce ses grupları (public/ses/en/manifest.json → oyunlar). Yeni Matematik kendi kayıtlarını taşır.
+ * Liste scripts/dublaj-rapor-en.mjs içindeki KALKAN ile aynıdır. */
+export const EN_KALKAN: readonly string[] = ['matematik', 'pazar', 'giysin', 'giysin/kino'];
+type EnListe = { dosyalar?: Record<string, string>; oyunlar: Record<string, { dosyalar: Record<string, string> }> };
+/** yalnız kalkan oyunların çaldığı kayıtlar; menüde ya da başka oyunda da geçen kayıt pakette kalır */
+export function kalkanSesler(m: EnListe, kalkan: readonly string[] = EN_KALKAN): string[] {
+  const kalan = new Set(Object.values(m.dosyalar ?? {}));
+  for (const [ad, o] of Object.entries(m.oyunlar)) if (!kalkan.includes(ad)) for (const d of Object.values(o.dosyalar)) kalan.add(d);
+  return [...new Set(kalkan.flatMap((ad) => Object.values(m.oyunlar[ad]?.dosyalar ?? {})))].filter((d) => !kalan.has(d));
+}
+
 /** Türü ve genel parametresiyle `import.meta.glob<…>(…)` çağrılarını boş tabloya çevirir. */
 export function globBosalt(kod: string): string {
   let cikti = '', i = 0;
@@ -149,6 +160,12 @@ export function paketKucult(arsiv: readonly string[]): Plugin {
         if (!dir) return;
         const cikti = resolve(kok, dir), onbellek = resolve(kok, 'node_modules/.cache/minkino-paket');
         mkdirSync(onbellek, { recursive: true });
+        const enListe = join(cikti, 'ses/en/manifest.json');
+        if (existsSync(enListe)) {
+          const sil = kalkanSesler(JSON.parse(readFileSync(enListe, 'utf8')));
+          for (const d of sil) rmSync(join(cikti, 'ses/en', d), { force: true });
+          console.log(`paket-kucult: kalkan oyunların ${sil.length} İngilizce kaydı pakete girmedi`);
+        }
         /** çıktıdaki dosya → kaynak yolu ('assets/…', 'public/…') */
         const kaynak = new Map<string, string>();
         for (const d of Object.values(paket)) if (d.type === 'asset' && d.originalFileNames[0]) kaynak.set(d.fileName, d.originalFileNames[0].replaceAll('\\', '/'));

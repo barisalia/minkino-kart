@@ -19,6 +19,8 @@ const genel=json(path.join(kok,'en/manifest.json'));
 const kitaplar=json(path.join(kok,'kitap/en/manifest.json')).satirlar;
 const raf=json('kitap/src/raf-en.json');
 const dosyalar=new Set(), roller=new Map(), kalan=[], ozet={};
+// Menüden kalkan oyunların kaydı pakete girmez (vite-paket-kucult.ts EN_KALKAN); kaydın kendisi public/ içinde denetlenir.
+const KALKAN=new Set(['matematik','pazar','giysin']);
 function mp3(dosya){
   const f=fs.readFileSync(dosya);
   assert.ok(f.length>512 && (f.toString('ascii',0,3)==='ID3'||(f.readUInt16BE(0)&0xffe0)===0xffe0),dosya);
@@ -28,7 +30,7 @@ function dogrula(alan,kim,metin,d,i,kitap=false){
   assert.match(d,/^[a-z0-9_-]+\/[a-z0-9_-]+\.mp3$/i);
   const dosya=path.join(kok,klasor,d);
   if(!dosyalar.has(dosya)){
-    mp3(dosya);
+    mp3(paket&&!kitap&&KALKAN.has(alan)&&!fs.existsSync(dosya)?path.join('public/ses',klasor,d):dosya);
     dosyalar.add(dosya);
   }
   assert.ok(i,alan+' '+metin);

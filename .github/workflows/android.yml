@@ -19,7 +19,7 @@ concurrency:
 jobs:
   android:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 120
     env:
       # Play Console her yüklemede daha büyük sürüm kodu ister: bu iş akışının çalışma numarası
       SURUM_KODU: ${{ github.run_number }}
@@ -44,11 +44,26 @@ jobs:
         continue-on-error: true
         run: npx vite-node scripts/ses-denetim.ts
 
+      # Küçültülmüş çizim ve sesler (vite-paket-kucult.ts): ilk derlemede ~30 dk sürer, sonrakiler buradan alır
+      - name: Paket küçültme önbelleği
+        uses: actions/cache/restore@v4
+        with:
+          path: node_modules/.cache/minkino-paket
+          key: minkino-paket-${{ github.run_id }}
+          restore-keys: minkino-paket-
+
       - name: Uygulama derlemesi (web dosyaları)
         env:
           # RevenueCat PUBLIC SDK anahtarı (gizli değil ama repoya yazılmaz); yoksa uygulamada kilitler kapalı, abonelik "yakında"
           REVENUECAT_ANDROID_KEY: ${{ secrets.REVENUECAT_ANDROID_KEY || vars.REVENUECAT_ANDROID_KEY }}
         run: npm run build:app
+
+      - name: Paket küçültme önbelleğini sakla
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: node_modules/.cache/minkino-paket
+          key: minkino-paket-${{ github.run_id }}
 
       - name: Capacitor eşitle
         run: npx cap sync android
