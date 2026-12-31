@@ -28,5 +28,5 @@ export function ileri(yol:string) {
   b.innerHTML=dugmeCizimi('ileri');
   b.onclick=()=>{b.disabled=true; location.replace(yol)};
   document.body.dataset.son='evet';
-  document.body.append(b);
+  document.body.append(b); b.focus({preventScroll:true});
 }

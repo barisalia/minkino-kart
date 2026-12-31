@@ -22,6 +22,8 @@ workflows:
         NODE_OPTIONS: --max-old-space-size=5120
         XCODE_PROJECT: ios/App/App.xcodeproj
         XCODE_SCHEME: App
+        # "evet": üç oyun arkadan iner. Apple yüklemeyi bu yüzden reddederse "hayir" yap: oyunlar uygulamanın içinde kalır.
+        OYUN_AYIR: "evet"
       node: 22
       xcode: latest
     cache:
@@ -39,6 +41,13 @@ workflows:
         script: npm run build:app
       - name: Capacitor eşitle
         script: npx cap sync ios
+      - name: Arkadan inen üç oyunu ayır
+        script: |
+          rm -rf ios/App/App/oyun_pati ios/App/App/oyun_sef ios/App/App/oyun_doktor "$TMPDIR/oyunlar"
+          if [ "$OYUN_AYIR" != "evet" ]; then node scripts/uygulama/ios-tek-parca.mjs "$XCODE_PROJECT/project.pbxproj"; exit 0; fi
+          node scripts/uygulama/oyun-paketi.mjs ios/App/App/public "$TMPDIR/oyunlar"
+          for o in pati sef doktor; do mv "$TMPDIR/oyunlar/$o" "ios/App/App/oyun_$o"; done
+          du -sh ios/App/App/public ios/App/App/oyun_*
       - name: İmza profillerini projeye uygula
         script: xcode-project use-profiles
       - name: Sürüm numarası (Codemagic derleme sayacı)

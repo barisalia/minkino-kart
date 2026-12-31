@@ -1,11 +1,12 @@
 /**
  * Aile kuralları (uygulama modu web derlemesinde taklit: ?test=1&uygulama=…). Barış'ın 24 Aralık 2026 kararı:
- * - Kilitli oyuna / filme / bölüme dokunmak doğrudan Premium sayfasını açar; soru ve ara ekran yok.
+ * - Kilitli oyuna / filme / bölüme dokununca açıklama ekranı çıkar, sağa kaydırınca Premium sayfası açılır; soru yok
+ *   (31 Aralık 2026). "Anne Baba" düğmesi Premium sayfasını doğrudan açar.
  * - Çift dokunuş sayfayı kapatmaz, satın almayı başlatmaz.
  * - Dış bağlantılar (gizlilik, koşullar, e-posta, mağaza) menüde değil, Premium ve Anne Baba sayfalarında.
  */
 import { expect, test, type Page } from '@playwright/test';
-import { hataTopla, premiumSayfasi, yenilemesiz } from './yardimci';
+import { hataTopla, kilidiKaydir, premiumSayfasi, yenilemesiz } from './yardimci';
 
 test.beforeEach(yenilemesiz);
 
@@ -13,7 +14,7 @@ test.beforeEach(yenilemesiz);
 const disBaglantilar = (page: Page) => page.locator('a[href^="http"]:visible, a[href^="mailto"]:visible');
 const cagrilar = (page: Page) => page.evaluate(() => (window as unknown as { __sahteSatin?: { cagrilar: string[] } }).__sahteSatin?.cagrilar ?? []);
 
-test('Aile: kilitli kart tek dokunuşta Premium sayfasını açar; çift dokunuş kapatmaz, satın almaz', async ({ page }) => {
+test('Aile: kilitli kart açıklama ekranını açar; sona kaydırınca Premium gelir, çift dokunuş kapatmaz, satın almaz', async ({ page }) => {
   const hatalar = hataTopla(page);
   await page.goto('./?test=1&uygulama=android');
   await expect(page.locator('.ym-yan .ym-kategori img').first()).toBeVisible();
@@ -29,7 +30,17 @@ test('Aile: kilitli kart tek dokunuşta Premium sayfasını açar; çift dokunu�
   await page.mouse.click(k.x + 16, k.y + 16);
   await page.waitForTimeout(120);
   await page.mouse.click(k.x + 16, k.y + 16);
+  const ke = page.locator('.ke-perde');
+  await expect(ke).toHaveCount(1);
+  await expect(ke).toContainText('Bunu anne babanla açabilirsin.');
+  await expect(ke).toContainText('Anne babalar için');
+  // yarıda bırakılan düğme geri döner, sayfa değişmez; sona varınca Premium açılır, açıklama ekranı kalkar
+  await kilidiKaydir(page, 0.5);
+  await page.waitForTimeout(700);
+  await expect(page.locator('.ab-perde')).toHaveCount(0);
+  await expect(ke).toBeVisible();
   const ab = await premiumSayfasi(page);
+  await expect(ke).toHaveCount(0);
   await expect(ab).toHaveAttribute('data-durum', 'hazir');
   expect((await cagrilar(page)).filter((c) => c.startsWith('satinAl'))).toEqual([]);
   await expect(ab.getByRole('link', { name: /Gizlilik politikası/ })).toBeVisible();
@@ -40,12 +51,13 @@ test('Aile: kilitli kart tek dokunuşta Premium sayfasını açar; çift dokunu�
   await expect(page.locator('.ym-panel')).toBeVisible();
   // yeni açılan sayfada Kapat'ın üstüne gelen ikinci dokunuş da sayılmaz
   await kart.click({ position: { x: 14, y: 14 } });
-  await expect(ab).toBeVisible();
-  const kapat = (await ab.locator('.ab-kapat').boundingBox())!;
+  await expect(ke).toBeVisible();
+  const kapat = (await ke.locator('.ke-kapat').boundingBox())!;
   await page.mouse.click(kapat.x + kapat.width / 2, kapat.y + kapat.height / 2);
   await page.waitForTimeout(400);
-  await expect(ab).toBeVisible();
+  await expect(ke).toBeVisible();
   await page.keyboard.press('Escape');
+  await expect(ke).toHaveCount(0);
   await expect(ab).toHaveCount(0);
   expect(hatalar).toEqual([]);
 });
@@ -59,13 +71,14 @@ test('Aile: karta durmadan basan çocuk satın almayı başlatmaz; durunca sayfa
   await expect(kart).toBeVisible();
   const ab = page.locator('.ab-perde');
   await kart.click({ position: { x: 14, y: 14 } });
-  await expect(ab).toBeVisible();
-  // satın alma düğmesinin tam üstüne tak tak
-  const b = (await ab.locator('.ab-basla').boundingBox())!;
+  await expect(page.locator('.ke-perde')).toBeVisible();
+  // kaydırma düğmesine tak tak: dokunmak sayfayı değiştirmez
+  const b = (await page.locator('.ke-topuz').boundingBox())!;
   for (let i = 0; i < 8; i++) {
     await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
     await page.waitForTimeout(180);
   }
+  await expect(ab).toHaveCount(0);
   expect((await cagrilar(page)).filter((c) => c.startsWith('satinAl'))).toEqual([]);
   await premiumSayfasi(page);
   await ab.getByRole('button', { name: 'Kapat', exact: true }).click();

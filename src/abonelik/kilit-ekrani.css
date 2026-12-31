@@ -1,0 +1,149 @@
+/* Kilit ekranı (kilit-ekrani.ts): zemin Premium sayfasıyla aynı bahçe, üstünde tek krem pano. */
+.mk-kok .ke-perde {
+  position: fixed;
+  inset: 0;
+  z-index: 89;
+  display: grid;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  background: #47baee url('../../assets/uygulama/kategoriler/karsilama-bahcesi.webp') center / 100% 100% no-repeat;
+  color: #30233f;
+  font-family: 'Fredoka Tam', 'Fredoka Turkce', ui-rounded, system-ui, sans-serif;
+  animation: ab-gel 0.25s ease-out both;
+}
+@media (max-aspect-ratio: 8/5) {
+  .mk-kok .ke-perde { background-image: url('../../assets/uygulama/kategoriler/karsilama-tablet.webp'); }
+}
+@media (max-aspect-ratio: 4/5) {
+  .mk-kok .ke-perde { background-size: cover; }
+}
+.mk-kok .ke-perde.cikiyor { animation: ab-git 0.25s ease-in both; pointer-events: none; }
+.mk-kok .ke-perde.yeni > * { pointer-events: none; }
+.mk-kok .ke-perde > .ke-kapat {
+  position: fixed;
+  z-index: 2;
+  top: max(8px, env(safe-area-inset-top));
+  right: max(8px, env(safe-area-inset-right));
+  width: 64px;
+  height: 64px;
+}
+.mk-kok .ke-ic {
+  --b: clamp(17px, min(5.2vh, 2.7vw), 36px);
+  box-sizing: border-box;
+  display: grid;
+  grid-template: 'baslik baslik' auto 'sahne metin' minmax(0, 1fr) 'kaydir kaydir' auto / minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(6px, 2vh, 20px) clamp(12px, 2vw, 28px);
+  place-self: center;
+  width: min(100%, 940px);
+  height: min(100%, 600px);
+  padding: clamp(14px, 3.6vh, 34px) clamp(18px, 3vw, 36px) clamp(12px, 3.4vh, 32px);
+  border: 4px solid #30233f;
+  border-radius: 30px;
+  background: #fffaf0;
+  text-align: center;
+}
+.mk-kok .ke-baslik { grid-area: baslik; margin: 0; padding: 0 48px; font-size: calc(var(--b) * 1.45); font-weight: 700; line-height: 1.12; text-wrap: balance; }
+/* Kino ile Mila, önlerinde kilit; kaydırınca ikisi birden sevinir */
+.mk-kok .ke-sahne { grid-area: sahne; position: relative; justify-self: center; align-self: stretch; width: 100%; min-height: 120px; }
+.mk-kok .ke-kisi { position: absolute; bottom: 0; height: 100%; width: 56%; }
+.mk-kok .ke-kino { left: 0; }
+.mk-kok .ke-mila { right: 0; }
+.mk-kok .ke-kisi img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: right bottom; }
+.mk-kok .ke-mila img { object-position: left bottom; }
+.mk-kok .ke-sevinc { visibility: hidden; }
+.mk-kok .gidiyor .ke-once { visibility: hidden; }
+.mk-kok .gidiyor .ke-sevinc { visibility: visible; }
+.mk-kok .ke-kilit { position: absolute; left: 50%; bottom: -2%; height: 40%; translate: -50% 0; transform-origin: 50% 90%; animation: ke-kilit 3.2s 1s ease-in-out infinite; }
+@keyframes ke-kilit {
+  0%, 24%, 100% { rotate: 0deg; }
+  5% { rotate: -9deg; }
+  10% { rotate: 8deg; }
+  15% { rotate: -5deg; }
+  20% { rotate: 3deg; }
+}
+.mk-kok .ke-metin { grid-area: metin; text-align: left; }
+.mk-kok .ke-kime { display: block; color: #1f7a38; font-size: calc(var(--b) * 0.8); font-weight: 700; }
+.mk-kok .ke-metin h2 { margin: 0.12em 0 0.3em; font-size: calc(var(--b) * 1.22); font-weight: 700; line-height: 1.12; text-wrap: balance; }
+.mk-kok .ke-metin p { margin: 0; font-size: calc(var(--b) * 0.88); font-weight: 600; line-height: 1.28; text-wrap: pretty; }
+
+/* Kaydırma: yol pembe, geçilen yer yeşil, topuz ortak yeşil ok düğmesi. Hepsi ortak düğme çizimleri. */
+.mk-kok .ke-kaydir {
+  --boy: clamp(62px, 17vh, 92px);
+  --oran: 0;
+  grid-area: kaydir;
+  position: relative;
+  justify-self: center;
+  width: min(100%, 620px);
+  height: var(--boy);
+  user-select: none;
+  -webkit-user-select: none;
+}
+.mk-kok :is(.ke-yol, .ke-dolu) {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  border: solid transparent;
+  border-width: calc(var(--boy) / 2) calc(var(--boy) * 0.56) calc(var(--boy) / 2) calc(var(--boy) * 0.61);
+  border-image: url('../../assets/ortak/dugme/kapsul-pembe-basili.webp') 121 135 121 149 fill / calc(var(--boy) / 2) calc(var(--boy) * 0.56) calc(var(--boy) / 2) calc(var(--boy) * 0.61) stretch;
+}
+.mk-kok .ke-dolu {
+  border-image-source: url('../../assets/ortak/dugme/kapsul-yesil-basili.webp');
+  clip-path: inset(0 calc((100% - var(--boy)) * (1 - var(--oran)) + var(--boy) / 2) 0 0);
+}
+.mk-kok .ke-kaydir.bitti .ke-dolu { clip-path: none; }
+.mk-kok .ke-yazi {
+  position: absolute;
+  inset: 0 calc(var(--boy) * 0.4) 0 calc(var(--boy) * 1.08);
+  display: grid;
+  place-items: center;
+  color: #2d160b;
+  font-size: min(calc(var(--boy) * 0.32), 4.4vw);
+  font-weight: 700;
+  line-height: 1.1;
+  opacity: calc(1 - var(--oran) * 1.6);
+  pointer-events: none;
+}
+.mk-kok button.ke-topuz {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--boy);
+  height: var(--boy);
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  left: calc((100% - var(--boy)) * var(--oran));
+  cursor: grab;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.mk-kok .ke-topuz img { display: block; width: 100%; height: 100%; object-fit: contain; scale: 1.06; pointer-events: none; animation: ke-gel 2.4s 1.2s ease-in-out infinite; }
+.mk-kok .ke-kaydir:is(.tutuluyor, .bitti) .ke-topuz img { animation: none; }
+.mk-kok .ke-kaydir:not(.tutuluyor) :is(.ke-topuz, .ke-dolu, .ke-yazi) { transition: left 0.28s cubic-bezier(0.3, 1.3, 0.5, 1), clip-path 0.28s ease-out, opacity 0.2s; }
+/* "beni sağa çek": topuz kısa bir yol gidip döner */
+@keyframes ke-gel {
+  0%, 45%, 100% { translate: 0 0; }
+  18% { translate: 26% 0; }
+  26% { translate: 21% 0; }
+}
+@media (orientation: portrait) {
+  .mk-kok .ke-ic {
+    --b: clamp(18px, 4.6vw, 32px);
+    grid-template: 'baslik' auto 'sahne' minmax(0, 1fr) 'metin' auto 'kaydir' auto / minmax(0, 1fr);
+    width: min(100%, 620px);
+    height: min(100%, 780px);
+    padding-top: 62px;
+  }
+  .mk-kok .ke-baslik { padding: 0; }
+  .mk-kok .ke-metin { text-align: center; }
+  .mk-kok .ke-kaydir { --boy: clamp(60px, 16vw, 92px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mk-kok :is(.ke-kilit, .ke-topuz img) { animation: none; }
+}

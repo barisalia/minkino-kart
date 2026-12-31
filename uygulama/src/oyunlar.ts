@@ -10,6 +10,8 @@ export interface OyunKarti {
   id: string;
   /** Kısa ad (büyükler için, kartın altında) */
   ad: string;
+  /** Hoparlörün söylediği söz (kaydı olan); yoksa `ad` */
+  ses?: string;
   /**
    * Adın baş kısmı (uzun adlı oyun: "Mino ile Kino'nun" + "Pasta Otobüsü"): kart resminin sol üstünde küçük tabela
    * olarak yazar, kartın boyu değişmez; erişilebilir ad ikisinin birleşimi.
@@ -41,7 +43,7 @@ export interface OyunKarti {
 export const OYUNLAR: OyunKarti[] = [
   { id: 'matematik', ad: 'Matematik', adres: './matematik/giris/', renk: '#f9bc76' },
   { id: 'alfabe', ad: 'Türkçe', adres: './alfabe/', renk: '#f7c785' },
-  { id: 'muzik-odasi', ad: 'Müzik Odası', adres: './muzik-odasi/', renk: '#DBBCFD' },
+  { id: 'muzik-odasi', ad: 'Müzik', ses: 'Müzik Odası', adres: './muzik-odasi/', renk: '#DBBCFD' },
   // Resim dersi (Boya Karıştır), 23 Aralık 2026
   { id: 'resim', ad: 'Resim', adres: './resim/', renk: '#FBE3A0' },
   { id: 'sef', ad: 'Minik Şef', adres: './sef/', renk: '#6CC9AE' },
@@ -150,14 +152,16 @@ export const KITAP_MENUDE = true;
 export const INGILIZCE_MENUDE = true;
 export const INGILIZCE_KARTI: OyunKarti = {
   id: 'ingilizce',
-  ad: 'Ceren Öğretmen ile İngilizceye Merhaba',
+  ad: 'İngilizce',
+  // "İngilizce" kaydı gelene kadar (18 Ocak) hoparlör eski kaydı söyler
+  ses: 'Ceren Öğretmen ile İngilizceye Merhaba',
   adres: './ingilizce/',
   renk: '#bfe4f7',
   rozet: 'Yeni',
 };
 export const KITAP_KARTI: OyunKarti = {
   id: 'kitap',
-  ad: 'Kitaplar',
+  ad: 'Hikâyeler',
   adres: './kitap/',
   renk: '#E2683C',
   rozet: 'Yeni',

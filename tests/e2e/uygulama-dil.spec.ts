@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { premiumSayfasi } from './yardimci';
 
 // Telefon oyunları yatay açılır. Masaüstündeki test tarayıcısı cihaz gibi kendiliğinden dönmez.
 test.beforeEach(async ({ page, baseURL }) => {
@@ -19,15 +20,15 @@ test('English persists, respects age and switches back to Turkish without losing
   const progress = await page.evaluate(() => localStorage.getItem('minkino-kartlar-v1'));
   await page.reload();
   await expect(page.locator('.ym-yan .ym-kategori')).toHaveCount(3);
-  await expect(page.locator('.ym-panel .ym-kapak-ad')).toHaveText(['Math', 'Experiments', 'Music Room', 'Ready for School', 'Guess It!', 'Draw It to Life', 'Audio Adventures']);
+  await expect(page.locator('.ym-panel .ym-kapak-ad')).toHaveText(['Math', 'Experiments', 'Music', 'Ready for School', 'Guess It!', 'Draw It to Life', 'Audio Adventures']);
   await page.getByRole('button', { name: 'Games', exact: true }).click();
   await expect(page.locator('.ym-panel .ym-kapak-ad')).toHaveText(['My Little Pets', 'Little Chef', 'Little Doctor']);
   await page.getByRole('button', { name: 'Books', exact: true }).click();
-  await expect(page.locator('.ym-panel .ym-baslik')).toHaveText(['Activity Books', 'Kino Starts School', 'Kino Bakes Cookies', 'Kino Flies a Kite', 'Kino Goes to the Doctor']);
+  await expect(page.locator('.ym-panel .ym-baslik')).toHaveText(['Kino Starts School', 'Kino Bakes Cookies', 'Kino Flies a Kite', 'Kino Goes to the Doctor']);
   await expect(page.getByRole('button', { name: 'Kino Starts School', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Türkçe', exact: true }).click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'tr');
-  await expect(page.locator('.ym-yan .ym-etiket')).toHaveText(['Dersler', 'Etkinlikler', 'Etkinlik Kitapları', 'Oyunlar', 'Kitaplar', 'Çizgi Filmler']);
+  await expect(page.locator('.ym-yan .ym-etiket')).toHaveText(['Dersler', 'Etkinlikler', 'Etkinlik Kitapları', 'Oyunlar', 'Hikâyeler', 'Çizgi Filmler']);
   await page.getByRole('button', { name: 'Dersler', exact: true }).click();
   for (const id of ['ingilizce','alfabe']) await expect(page.locator(`[data-oyun="${id}"]`)).toHaveCount(1);
   expect(await page.evaluate(() => localStorage.getItem('minkino-kartlar-v1'))).toBe(progress);
@@ -175,11 +176,15 @@ test('English instructions are captioned when the device lacks a US voice', asyn
   await expect(page.locator('.mk-ses-yazisi')).toHaveCount(0);
 });
 
-test('English locked card opens Premium in one tap and preserves locks', async ({ page }) => {
+test('English locked card explains, slides to Premium and preserves locks', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('minkino-dil', 'en'));
   await page.goto('./?test=1&uygulama=ios');
   await page.getByRole('button', { name: 'Games', exact: true }).click();
   await page.locator('[data-oyun="doktor"][data-kilitli]').click();
+  await expect(page.locator('.ke-perde')).toContainText('Ask a grown-up to unlock this.');
+  await expect(page.locator('.ke-perde')).toContainText('Slide to see Premium');
+  await expect(page.locator('.ke-perde')).not.toContainText(/[ğüşıöçİĞÜŞÖÇ]/);
+  await premiumSayfasi(page);
   await expect(page.locator('.ab-basla')).toHaveText('14-day free trial');
   await expect(page.locator('.ab-kart')).toContainText('Restore purchases');
   await expect(page.locator('.ab-perde')).not.toContainText(/cartoons|çizgi film|[ğüşıöçİĞÜŞÖÇ]/i);
@@ -236,7 +241,7 @@ test('Music Room uses English controls and keeps the instruments without Turkish
     if (r.resourceType() !== 'script' && new URL(r.url()).pathname.endsWith('.mp3')) audio.push(r.url());
   });
   await page.goto('./muzik-odasi/?test=1');
-  await expect(page).toHaveTitle('Music Room · Minkino');
+  await expect(page).toHaveTitle('Music · Minkino');
   const room = page.locator('#oda');
   await expect(room).toHaveAccessibleName('Music Room');
   const button = (name: string) => page.getByRole('button', { name, exact: true });

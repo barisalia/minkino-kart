@@ -19,6 +19,10 @@
 		A1F0C0012F00000100000001 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = A1F0C0022F00000100000001 /* InfoPlist.strings */; };
 		A1F0C0052F00000100000001 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = A1F0C0062F00000100000001 /* PrivacyInfo.xcprivacy */; };
 		A1F0C0072F00000100000001 /* SozTanima.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1F0C0082F00000100000001 /* SozTanima.swift */; };
+		A1F0C0092F00000100000001 /* OyunPaketi.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1F0C00A2F00000100000001 /* OyunPaketi.swift */; };
+		A1F0C0102F00000100000001 /* oyun_pati in Resources */ = {isa = PBXBuildFile; fileRef = A1F0C0202F00000100000001 /* oyun_pati */; settings = {ASSET_TAGS = (oyun_pati, ); }; };
+		A1F0C0112F00000100000001 /* oyun_sef in Resources */ = {isa = PBXBuildFile; fileRef = A1F0C0212F00000100000001 /* oyun_sef */; settings = {ASSET_TAGS = (oyun_sef, ); }; };
+		A1F0C0122F00000100000001 /* oyun_doktor in Resources */ = {isa = PBXBuildFile; fileRef = A1F0C0222F00000100000001 /* oyun_doktor */; settings = {ASSET_TAGS = (oyun_doktor, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -37,6 +41,10 @@
 		A1F0C0042F00000100000001 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		A1F0C0062F00000100000001 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		A1F0C0082F00000100000001 /* SozTanima.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SozTanima.swift; sourceTree = "<group>"; };
+		A1F0C00A2F00000100000001 /* OyunPaketi.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OyunPaketi.swift; sourceTree = "<group>"; };
+		A1F0C0202F00000100000001 /* oyun_pati */ = {isa = PBXFileReference; lastKnownFileType = folder; path = oyun_pati; sourceTree = "<group>"; };
+		A1F0C0212F00000100000001 /* oyun_sef */ = {isa = PBXFileReference; lastKnownFileType = folder; path = oyun_sef; sourceTree = "<group>"; };
+		A1F0C0222F00000100000001 /* oyun_doktor */ = {isa = PBXFileReference; lastKnownFileType = folder; path = oyun_doktor; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -73,6 +81,10 @@
 			children = (
 				9582B6822FE993A50072D4E8 /* SceneDelegate.swift */,
 				A1F0C0082F00000100000001 /* SozTanima.swift */,
+				A1F0C00A2F00000100000001 /* OyunPaketi.swift */,
+				A1F0C0202F00000100000001 /* oyun_pati */,
+				A1F0C0212F00000100000001 /* oyun_sef */,
+				A1F0C0222F00000100000001 /* oyun_doktor */,
 				50379B222058CBB4000EE86E /* capacitor.config.json */,
 				504EC3071FED79650016851F /* AppDelegate.swift */,
 				504EC30B1FED79650016851F /* Main.storyboard */,
@@ -116,6 +128,11 @@
 		504EC2FC1FED79650016851F /* Project object */ = {
 			isa = PBXProject;
 			attributes = {
+				KnownAssetTags = (
+					oyun_pati,
+					oyun_sef,
+					oyun_doktor,
+				);
 				LastSwiftUpdateCheck = 0920;
 				LastUpgradeCheck = 0920;
 				TargetAttributes = {
@@ -161,6 +178,9 @@
 				2FAD9763203C412B000D30F8 /* config.xml in Resources */,
 				A1F0C0012F00000100000001 /* InfoPlist.strings in Resources */,
 				A1F0C0052F00000100000001 /* PrivacyInfo.xcprivacy in Resources */,
+				A1F0C0102F00000100000001 /* oyun_pati in Resources */,
+				A1F0C0112F00000100000001 /* oyun_sef in Resources */,
+				A1F0C0122F00000100000001 /* oyun_doktor in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -174,6 +194,7 @@
 				504EC3081FED79650016851F /* AppDelegate.swift in Sources */,
 				9582B6832FE993A70072D4E8 /* SceneDelegate.swift in Sources */,
 				A1F0C0072F00000100000001 /* SozTanima.swift in Sources */,
+				A1F0C0092F00000100000001 /* OyunPaketi.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -330,7 +351,9 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
+				ENABLE_ON_DEMAND_RESOURCES = YES;
 				MARKETING_VERSION = 1.2;
+				ON_DEMAND_RESOURCES_PREFETCH_ORDER = "oyun_pati oyun_sef oyun_doktor";
 				OTHER_SWIFT_FLAGS = "$(inherited) \"-D\" \"COCOAPODS\" \"-DDEBUG\"";
 				PRODUCT_BUNDLE_IDENTIFIER = com.minkino.app;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -352,7 +375,9 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
+				ENABLE_ON_DEMAND_RESOURCES = YES;
 				MARKETING_VERSION = 1.2;
+				ON_DEMAND_RESOURCES_PREFETCH_ORDER = "oyun_pati oyun_sef oyun_doktor";
 				PRODUCT_BUNDLE_IDENTIFIER = com.minkino.app;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "";

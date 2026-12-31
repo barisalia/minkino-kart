@@ -5,8 +5,8 @@
 import { expect, test, type Page } from '@playwright/test';
 
 const EKRAN = { telefon: [844, 390], ipad: [1180, 820], genis: [1600, 900] } as const;
-const KITAP = ['y2-baslangic', 'y3-baslangic', 'y3-tatli', 'y4-baslangic', 'y4-tatli', 'y5-baslangic', 'y5-tatli', 'y5-usta'];
-const AD = ['2 yaş Başlangıç', '3 yaş Başlangıç', '3 yaş Tatlı Adımlar', '4 yaş Başlangıç', '4 yaş Tatlı Adımlar', '5 yaş Başlangıç', '5 yaş Tatlı Adımlar', '5 yaş Minik Ustalar'];
+const KITAP = ['y2-baslangic', 'y2-tatli', 'y3-baslangic', 'y3-tatli', 'y3-usta', 'y4-baslangic', 'y4-tatli', 'y5-baslangic', 'y5-tatli', 'y5-usta'];
+const AD = ['2 yaş Başlangıç', '2 yaş Tatlı Adımlar', '3 yaş Başlangıç', '3 yaş Tatlı Adımlar', '3 yaş Minik Ustalar', '4 yaş Başlangıç', '4 yaş Tatlı Adımlar', '5 yaş Başlangıç', '5 yaş Tatlı Adımlar', '5 yaş Minik Ustalar'];
 const panel = (p: Page) => p.locator('.ym-panel[data-bolum=etkitap]');
 const kart = (p: Page, i: number) => panel(p).locator('[data-oyun="etkinlik/' + KITAP[i] + '"]');
 const son = KITAP.length - 1;
@@ -95,10 +95,10 @@ test('az oynayan parmak kitabı açar, sürükleyen açmaz; geri dönüşte iler
   await expect.poll(() => panel(page).evaluate(e => e.scrollTop)).toBeGreaterThan(0);
   await page.waitForTimeout(650);
   await menu(page);
-  const { x, y } = await getir(page, 3);
+  const { x, y } = await getir(page, KITAP.indexOf('y4-baslangic'));
   await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x + 7, y + 5); await page.mouse.up();
-  await icerik(page, 3, 14, []);
-  for (const [id, n, tamam] of [['y3-baslangic', 12, ['acik']], ['y4-tatli', 6, ['perde']], ['y5-tatli', 14, ['foto', 'yilan']]] as const) {
+  await icerik(page, KITAP.indexOf('y4-baslangic'), 14, []);
+  for (const [id, n, tamam] of [['y3-baslangic', 12, ['acik']], ['y4-tatli', 8, ['perde']], ['y5-tatli', 14, ['foto', 'yilan']]] as const) {
     const i = KITAP.indexOf(id);
     await page.locator('#ev').click();
     await menu(page);

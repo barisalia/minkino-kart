@@ -44,9 +44,10 @@ function hazirla(ad: string, yol: string): Promise<void> {
 /** Açılış cümleleri (ve ilk dokunuşun efektleri) hemen, kalanı `once2` bitince arkadan gelir: yüz ses dosyası ilk ekranın resimlerinin önüne geçmez. bellekte yalnız açık ve sıradaki sayfanın cümleleri durur. */
 export async function sesleriYukle(once: string[], kalsin: string[] = [], ilkEfekt: string[] = [], once2: Promise<unknown> = Promise.resolve()): Promise<void> {
   // Sözsüz sayfalar ilk kitabın öneksiz seslerini de indirmesin.
-  const e = once.length ? ek(once[0]) : null, tut = new Set([e, ...kalsin.map(ek)]);
-  for (const a of [...hazir.keys()]) if (a.startsWith('s-') && !tut.has(ek(a.slice(2)))) hazir.delete(a);
-  const l = Object.entries(konusmalar).map(([y, u]) => ['s-' + y, u] as const).filter(([a]) => ek(a.slice(2)) === e), ilk = new Set(once.map((a) => 's-' + a));
+  const e = once.length ? ek(once[0]) : null, tut = new Set([e, ...kalsin.map(ek)]), adla = new Set([...once, ...kalsin]);
+  for (const a of [...hazir.keys()]) if (a.startsWith('s-') && !tut.has(ek(a.slice(2))) && !adla.has(a.slice(2))) hazir.delete(a);
+  // Başka sayfanın ekiyle başlayan ödünç söz, sayfanın listesinde adıyla yazılıysa yüklenir.
+  const l = Object.entries(konusmalar).map(([y, u]) => ['s-' + y, u] as const).filter(([a]) => ek(a.slice(2)) === e || once.includes(a.slice(2))), ilk = new Set(once.map((a) => 's-' + a));
   const efAl = (sec: (ad: string) => boolean) => Promise.all(Object.entries(efektler)
     .filter(([y]) => sec(adi(y))).map(([y, u]) => hazirla('e-' + adi(y), u)));
   if (ilkEfekt.length) void efAl((a) => ilkEfekt.includes(a));

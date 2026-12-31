@@ -190,13 +190,13 @@ test('telefon: sıradaki taş açılışta ekranda; yukarıda gizli sıradaki ta
 
 // 14 Aralık: harita her taşın durumunu sorarken 25 kilitli harf için 25 kilit penceresi üst üste açılıyordu.
 for (const [w, h] of [[844, 390], [1024, 768]] as const) {
-  test('ücretsiz çocuk ' + w + ' × ' + h + ': harita penceresiz açılır; kilitli taşa dokununca Premium sayfası bir kez açılır, kapanınca harita kalır', async ({ page }) => {
+  test('ücretsiz çocuk ' + w + ' × ' + h + ': harita penceresiz açılır; kilitli taşa dokununca kilit ekranı bir kez açılır, kapanınca harita kalır', async ({ page }) => {
     await page.setViewportSize({ width: w, height: h });
     await kur(page, []);
     await ac(page, './alfabe/?test=1&uygulama=android');
     await expect(page.locator('.hr-tas')).toHaveCount(29);
     await expect(page.locator('.hr-tas[data-durum="kilitli"]')).toHaveCount(25);
-    const pencere = page.locator('.ab-perde');
+    const pencere = page.locator('.ke-perde');
     await page.waitForTimeout(1500);
     await expect(pencere).toHaveCount(0);
     for (const sira of [0, 20]) {

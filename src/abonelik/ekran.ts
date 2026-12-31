@@ -1,6 +1,6 @@
 /**
- * Premium sayfası (Minkino Premium). Barış, 24 Aralık 2026: "Anne Baba" düğmesi ve kilitli kart bu sayfayı tek
- * dokunuşla, sorusuz açar. İlk bakışta üç şey: ne açılıyor (oyun kapakları), kaç lira, hangi düğmeye basılacak.
+ * Premium sayfası (Minkino Premium). Menüdeki "Premium" ve Anne Baba sayfasındaki "Premium Ol" düğmesi tek dokunuşla açar;
+ * kilitli kart önce kısa bir açıklama ekranı gösterir, sağa kaydırınca buraya gelinir (31 Aralık 2026, kilit-ekrani.ts). İlk bakışta üç şey: ne açılıyor (oyun kapakları), kaç lira, hangi düğmeye basılacak.
  * Yatayda solda kapaklar, sağda planlar ve tek büyük düğme (844x390'da kaydırmadan görünür); dikeyde alt alta.
  * Fiyatlar mağazadan, yerel para birimiyle; deneme süresi paketten. Mağazaların istediği bilgiler (dönem, deneme
  * sonrası ücret, yenileme, iptal, gizlilik, koşullar, geri yükleme) sayfada durur: ekip/uygulama/MAGAZA-METINLERI.md §7.
@@ -17,13 +17,14 @@ import { erisimDinle, kutlamaBekliyorMu, premiumAyarla, premiumMu } from '../eng
 import { GIZLILIK_ADRESI, ILETISIM_EPOSTA, SARTLAR_ADRESI } from '../kabuk/ayar';
 import { kilitlerEtkin, uygulamaPlatformu } from '../kabuk/ortam';
 import { sayfaAdresi } from '../kabuk/sayfa';
-import { h, sure } from '../ui/dom';
+import { h, sure, svg } from '../ui/dom';
 import { sayfadanCik } from '../ui/gecis';
 import { minkinoLogo } from '../ui/logo';
 import { yuvarlakDugme } from '../ui/ortak';
-import { CIZIM } from '../ui/ortak-dugme';
+import { CIZIM, ISARET } from '../ui/ortak-dugme';
 import { KAHRAMAN } from './kahraman';
 import { dokunusKorumasi, kilitSesiSoylensinMi } from './koruma';
+import { kilitEkrani } from './kilit-ekrani';
 import { kutlamaAc } from './kutlama';
 import { PLAY_KOD_ADRESI, saglayici, type Plan, type PlanId } from './satin';
 import { vitrin } from './vitrin';
@@ -60,11 +61,11 @@ export const AYARLAR_OLAYI = 'minkino:ayarlar';
 let sonSoyleme = Number.NEGATIVE_INFINITY;
 
 /**
- * Kilitli karta dokunulunca doğrudan Premium sayfası açılır; Mino "Bunu anne babanla açabilirsin." der (art arda
- * dokunuşta tekrarlamaz). Abonelik olduysa true.
+ * Kilitli karta dokunulunca açıklama ekranı (kilit-ekrani.ts) açılır; Mino "Bunu anne babanla açabilirsin." der (art
+ * arda dokunuşta tekrarlamaz). Düğme sağa kaydırılınca Premium sayfası gelir. Abonelik olduysa true.
  */
 export async function kilitliIcerik(kok: HTMLElement): Promise<boolean> {
-  if (acikMi()) return false;
+  if (acikMi() || kilitAcikMi()) return false;
   efekt.kilitNazik();
   let soyluyor = false;
   const saat = kilitSesiSoylensinMi(Date.now(), sonSoyleme)
@@ -74,7 +75,14 @@ export async function kilitliIcerik(kok: HTMLElement): Promise<boolean> {
         void konus(metin('kilit_cocuk')).finally(() => (soyluyor = false));
       }, sure(350))
     : 0;
-  const alindi = await abonelikEkrani(kok);
+  const { git, kapat } = await kilitEkrani(kok);
+  let alindi = premiumMu();
+  if (git) {
+    // Premium sayfası üstte açılır, açıklama ekranı altından kalkar: arada menü görünmez
+    const sayfa = abonelikEkrani(kok);
+    window.setTimeout(kapat, sure(300));
+    alindi = await sayfa;
+  }
   clearTimeout(saat);
   // yalnız kendi cümlemiz susturulur; sayfanın konuşması değil
   if (soyluyor) sus();
@@ -82,15 +90,22 @@ export async function kilitliIcerik(kok: HTMLElement): Promise<boolean> {
 }
 
 /**
- * "Anne Baba" düğmesi: Premium yoksa doğrudan Premium sayfası, varsa doğrudan ayarlar. Satın alma olmayan yerde (web
- * sitesi) Premium sayfası işe yaramaz; orada da ayarlar açılır.
+ * Menünün sağ üstündeki "Premium" düğmesi: isteyen ebeveyn kilide basmadan da alabilsin (Barış, 31 Aralık 2026).
+ * Premium sayfasını doğrudan açar; Premium alınınca düğme kalkar. "Anne Baba" düğmesi ise her zaman kendi sayfasını açar,
+ * o sayfanın en üstünde "Premium Ol" durur.
  */
-export async function anneBabaAc(kok: HTMLElement, ayarlar: () => void): Promise<void> {
-  if (kilitlerEtkin() && !premiumMu()) await abonelikEkrani(kok);
-  else ayarlar();
+export function premiumDugmesi(kok: HTMLElement): HTMLButtonElement {
+  const b = h('button.od-genis.ym-premium', { type: 'button', 'aria-label': 'Premium' }, svg(ISARET.tac), 'Premium') as HTMLButtonElement;
+  b.hidden = premiumMu();
+  b.addEventListener('click', () => {
+    efekt.dokunma();
+    void abonelikEkrani(kok).then(() => (b.hidden = premiumMu()));
+  });
+  return b;
 }
 
 const acikMi = () => !!document.querySelector('.ab-perde:not(.cikiyor)');
+const kilitAcikMi = () => !!document.querySelector('.ke-perde:not(.cikiyor)');
 
 /** Premium sayfasını açar; kapanınca abonelik var mı döner. Açık sayfanın üstüne ikincisi açılmaz. */
 export function abonelikEkrani(kok: HTMLElement): Promise<boolean> {
@@ -294,7 +309,7 @@ export function abonelikEkrani(kok: HTMLElement): Promise<boolean> {
       efekt.dogru();
       const tamam = h('button.od-genis.ab-tamam', { type: 'button' }, 'Oynamaya başla');
       tamam.addEventListener('click', () => kapat());
-      kartIc.replaceChildren(h('div.ab-basari', { role: 'status' }, h('h2', {}, 'Premium açık'), h('p', {}, 'Bütün oyunlar, kitaplar ve çizgi filmler açıldı.'), tamam));
+      kartIc.replaceChildren(h('div.ab-basari', { role: 'status' }, h('h2', {}, 'Premium açık'), h('p', {}, 'Bütün oyunlar, hikâyeler ve çizgi filmler açıldı.'), tamam));
     };
 
     // ---------------------------------------------------------------- ekran
@@ -331,7 +346,7 @@ export function abonelikEkrani(kok: HTMLElement): Promise<boolean> {
           'div.ab-tanitim',
           {},
           h('h1.ab-baslik', {}, minkinoLogo('kenarli', 'ab-logo'), h('span.ab-premium', {}, 'Premium')),
-          h('p.ab-alt', {}, 'Bütün oyunlar, kitaplar ve çizgi filmler açılır. Reklam yok.'),
+          h('p.ab-alt', {}, 'Bütün oyunlar, hikâyeler ve çizgi filmler açılır. Reklam yok.'),
           KAHRAMAN ? h('img.ab-kahraman', { src: KAHRAMAN, alt: '', draggable: 'false', decoding: 'async' }) : null,
           vitrin('ab-kapaklar'),
         ),

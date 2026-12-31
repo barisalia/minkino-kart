@@ -279,7 +279,7 @@ deneyEli(() => {
   return a === 'harita' ? { nereden: bul('.ma-kart:not(:has(.ma-dolu))', '.ma-kart') }
     : a === 'bolum' ? { nereden: bul('.ma-siradaki', '.ma-final-dugme', '.ma-deney:not(.ma-kilit):not(.ma-tamam)', '.ma-deney') }
     : a === 'tahmin' ? { nereden: bul('.ma-tahmin-sec') }
-    : a === 'sonuc' ? { nereden: bul('.ma-ileri') }
+    : a === 'sonuc' ? { nereden: document.querySelector<HTMLElement>('.dn-ileri') ?? bul('.ma-ileri') }
     : a === 'cikartma' ? { nereden: bul('.ma-odul') }
     : sahne?.elYeri();
 });

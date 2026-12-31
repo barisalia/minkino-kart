@@ -5,7 +5,7 @@ import { incelemeKoduAc } from '../../src/abonelik/inceleme';
 import { durumuTazele, saglayici } from '../../src/abonelik/satin';
 import { erisimDinle, incelemeAcikMi, premiumAyarla, premiumMu } from '../../src/engine/erisim';
 import { ABONELIK_YONETIM, GIZLILIK_ADRESI, ILETISIM_EPOSTA, SARTLAR_ADRESI } from '../../src/kabuk/ayar';
-import { uygulamaPlatformu } from '../../src/kabuk/ortam';
+import { premiumGirisiVar, uygulamaPlatformu } from '../../src/kabuk/ortam';
 import {anaokuluGunlugu} from './okul-gunlugu';
 import { efekt } from '../../src/audio/ses';
 import { uykuEtkinMi, uykuyaGec } from './uyku';
@@ -67,7 +67,7 @@ export function ayarlarEkrani(app: Uygulama): Ekran {
     aboneDurum.classList.toggle('acik', premiumMu());
     aboneDugme.hidden = premiumMu();
   };
-  const aboneDugme = h('button.dugme.od-genis.od-pembe.ug-abone-dugme', { type: 'button' }, 'Minkino Premium');
+  const aboneDugme = h('button.dugme.od-genis.od-pembe.ug-abone-dugme', { type: 'button' }, svg(ISARET.tac), 'Premium Ol');
   aboneDugme.addEventListener('click', async () => {
     efekt.secim();
     await abonelikEkrani(app.kok);
@@ -135,12 +135,12 @@ export function ayarlarEkrani(app: Uygulama): Ekran {
         h(
           'div.ug-ayarlar-bilgi',
           {},
-          ...(uygulamada
+          ...(premiumGirisiVar()
             ? [
                 ebeveynSatir(
                   ISARET.tac,
                   'eb-satir-abone',
-                  h('h2', {}, 'Abonelik'),
+                  h('h2', {}, 'Minkino Premium'),
                   aboneDurum,
                   aboneDugme,
                   h('div.ug-baglantilar', {}, geriYukleDugme, ...(yonet ? [yonet] : [])),

@@ -8,12 +8,13 @@ import { hataTopla, premiumSayfasi, yenilemesiz } from './yardimci';
 test.beforeEach(yenilemesiz);
 
 const anneBaba = (page: Page) => page.getByRole('button', { name: 'Anne Baba', exact: true });
+const premium = (page: Page) => page.getByRole('button', { name: 'Premium', exact: true });
 const kayit = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('minkino-abonelik-v1') ?? '{}').premium);
 
-test('Premium: Anne Baba → tek dokunuşta sayfa → (sahte) satın alma → kutlama bir kez → kilitler kalkar', async ({ page }) => {
+test('Premium: sağ üstteki düğme → tek dokunuşta sayfa → (sahte) satın alma → kutlama bir kez → kilitler kalkar', async ({ page }) => {
   const hatalar = hataTopla(page);
   await page.goto('./?test=1&uygulama=android', { waitUntil: 'domcontentloaded' });
-  await anneBaba(page).click();
+  await premium(page).click();
   const ab = await premiumSayfasi(page);
   await expect(ab).toHaveAttribute('data-durum', 'hazir');
   // ne açılıyor (gerçek kapaklar), kaç lira, hangi düğme
@@ -81,7 +82,7 @@ test('Premium: vazgeçme, geri yükleme, mağazaya ulaşılamıyor, deneme hakk�
   const hatalar = hataTopla(page);
   const ac = async (ek: string) => {
     await page.goto('./?test=1&uygulama=ios' + ek);
-    await anneBaba(page).click();
+    await premium(page).click();
     return premiumSayfasi(page);
   };
   let ab = await ac('&satin=iptal');
@@ -122,7 +123,7 @@ test('Aboneliği olan ama bu cihazda kaydı olmayan: satış sayfası yerine "Pr
 test('Premium sayfasından Ayarlar: menüde ve oyun sayfasında Anne Baba sayfasına gider', async ({ page }) => {
   const hatalar = hataTopla(page);
   await page.goto('./?test=1&uygulama=ios', { waitUntil: 'domcontentloaded' });
-  await anneBaba(page).click();
+  await premium(page).click();
   await (await premiumSayfasi(page)).getByRole('button', { name: 'Ayarlar', exact: true }).click();
   await expect(page.locator('.ug-ayarlar')).toBeVisible();
   await expect(page.locator('.ab-perde')).toHaveCount(0);
@@ -142,7 +143,7 @@ test('Anahtar yok: kilit yok, sayfa "Yakında" der, çökmez', async ({ page }) 
   await expect(page.locator('.mk-kilit')).toHaveCount(0);
   await anneBaba(page).click();
   await expect(page.locator('.ug-ayarlar')).toBeVisible();
-  await page.getByRole('button', { name: 'Minkino Premium' }).click();
+  await page.getByRole('button', { name: 'Premium Ol' }).click();
   const ab = await premiumSayfasi(page);
   await expect(ab).toHaveAttribute('data-durum', 'yakinda');
   await expect(ab.locator('.ab-basla')).toHaveText('Yakında');
@@ -158,7 +159,7 @@ test('Web sitesi: abonelik ve kilit yok, Anne Baba ayarları açar', async ({ pa
   await expect(page.locator('.mk-kilit')).toHaveCount(0);
   await anneBaba(page).click();
   await expect(page.locator('.ug-ayarlar')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Minkino Premium' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /Premium/ })).toHaveCount(0);
   await expect(page.getByRole('link', { name: 'Gizlilik politikası' })).toBeVisible();
   expect(hatalar).toEqual([]);
 });

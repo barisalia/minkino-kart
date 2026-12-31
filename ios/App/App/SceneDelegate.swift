@@ -37,6 +37,12 @@ class MinkinoBridgeViewController: CAPBridgeViewController {
     /// Uygulamanın kendi eklentileri (npm paketi değil): söz tanıma, yalnız cihazda (SozTanima.swift)
     override func capacitorDidLoad() {
         bridge?.registerPluginInstance(SozTanimaPlugin())
+        bridge?.registerPluginInstance(OyunPaketiPlugin())
+    }
+
+    /// Arkadan inen oyunların dosyaları kendi yerinden okunur (OyunPaketi.swift)
+    override func router() -> Router {
+        return OyunYolu()
     }
 
     override var supportedInterfaceOrientations: UIInterfaceOrientationMask {

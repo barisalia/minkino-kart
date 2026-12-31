@@ -48,7 +48,7 @@ export function veliSayfasi(oz: VeliOzeti, kapat: () => void): HTMLElement {
     cizim('veli/baslik', 'hv-baslik-resim'),
     h('div.hv-ozet', {},
       kutu(`${oz.ogrenilen}/29`, 'harf öğrendi', 'harf'),
-      kutu(`${oz.anahtar}/20`, 'hece anahtarı', 'anahtar'),
+      kutu(`${oz.anahtar}/20`, 'heceli harf', 'anahtar'),
       kutu(String(oz.cumleVar ? oz.cumle : oz.sozcuk), oz.cumleVar ? 'cümle okudu' : 'sözcük kurdu', oz.cumleVar ? 'cumle' : 'sozcuk')),
   );
 
@@ -67,9 +67,9 @@ export function veliSayfasi(oz: VeliOzeti, kapat: () => void): HTMLElement {
     h('p.hv-ince', {}, SIRA_ACIKLAMASI),
   );
 
-  const evler = kart('hv-hece-kart', 'Hece Evleri anahtarları', 'hv-hece-b', h('span.hv-cip', { 'data-durum': oz.anahtar >= 20 ? 'tamam' : oz.anahtar ? 'suruyor' : 'yok' }, `${oz.anahtar} / 20`),
-    h('ul.hv-anahtarlar', { 'aria-label': 'Anahtarı alınan ünsüzler' },
-      ...oz.anahtarlar.map((a) => h('li', { 'data-alindi': String(a.alindi), 'aria-label': `${a.unsuz.toLocaleUpperCase('tr')}: ${a.alindi ? 'anahtarı alındı' : 'henüz yok'}` }, a.unsuz.toLocaleUpperCase('tr')))),
+  const evler = kart('hv-hece-kart', 'Hece Evleri’nde okudukları', 'hv-hece-b', h('span.hv-cip', { 'data-durum': oz.anahtar >= 20 ? 'tamam' : oz.anahtar ? 'suruyor' : 'yok' }, `${oz.anahtar} / 20`),
+    h('ul.hv-anahtarlar', { 'aria-label': 'Hece kurduğu ünsüzler' },
+      ...oz.anahtarlar.map((a) => h('li', { 'data-alindi': String(a.alindi), 'aria-label': `${a.unsuz.toLocaleUpperCase('tr')}: ${a.alindi ? 'hece kurdu' : 'henüz yok'}` }, a.unsuz.toLocaleUpperCase('tr')))),
   );
 
   const etiket = (b: BeceriId | 'hepsi') => (b === 'hepsi' ? 'Hepsi bitti' : oz.beceriler.find((x) => x.id === b)!.ad);
@@ -108,7 +108,7 @@ export function veliSayfasi(oz: VeliOzeti, kapat: () => void): HTMLElement {
   const not = h('p.hv-not', {},
     'Her harf kısa bir derstir: Ceren Öğretmen harfi tanıtır, çocuk sesini dinler, söyler ve ' +
     (oz.grup === '2-3' ? 'boyar.' : oz.grup === '4' ? 'o sesle başlayan sözcüğü bulur.' : 'büyük ve küçük harfi yazar.') +
-    ' Hece Evleri’nde her ünsüzün kapısı açılınca bir anahtar gelir. Bilgiler yalnız bu cihazda tutulur.');
+    ' Hece Evleri’nde ünlüyle birleşip hece olan her ünsüz burada işaretlenir. Bilgiler yalnız bu cihazda tutulur.');
 
   // Bugün Evde 1 Dakika: en son bitirdiğine göre akşam evde tek cümlelik oyun (sayfanın en üstünde).
   const bugun = h('section.hv-bugun', { 'aria-labelledby': 'hv-bugun-b' },

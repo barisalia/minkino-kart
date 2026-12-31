@@ -93,6 +93,10 @@ jobs:
           # keystore yalnız bu çalıştırmanın geçici klasörüne açılır, iş bitince silinir
           export MINKINO_KEYSTORE_DOSYA="$RUNNER_TEMP/minkino-yukleme.jks"
           echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$MINKINO_KEYSTORE_DOSYA"
+          # üç oyunun kendi çizim ve sesleri arkadan inen paketlere (scripts/uygulama/oyun-paketi.mjs): mağazada yazan boya girmez
+          node ../scripts/uygulama/oyun-paketi.mjs app/src/main/assets/public "$RUNNER_TEMP/oyunlar"
+          for o in pati sef doktor; do rm -rf "oyun_$o/src/main/assets"; mkdir -p "oyun_$o/src/main/assets"; mv "$RUNNER_TEMP/oyunlar/$o" "oyun_$o/src/main/assets/public"; done
+          du -sh oyun_*/src/main/assets
           # sesler temel paketten install-time ses paketine (android/sesler): Play'in 200 MB temel paket sınırı
           rm -rf sesler/src/main/assets && mkdir -p sesler/src/main/assets/public
           # görseller/sesler (assets) ve Kino'yla Sen Seç de aynı pakete: aynı yoldan okunur, temel paket küçük kalır

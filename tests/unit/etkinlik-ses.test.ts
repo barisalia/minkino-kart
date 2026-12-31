@@ -1,4 +1,4 @@
-/** Oyunların söylediği cümle açık sayfada yüklü olmalı: yalnız sayfanın kendi ekiyle başlayan kayıtlar yüklenir, başka ekli söz sessiz kalır (26 Aralık, AG-23: "Ce!" hiç duyulmuyordu). */
+/** Oyunların söylediği cümle açık sayfada yüklü olmalı: sayfanın kendi ekiyle başlayanlar ve `ilk` listesinde adıyla yazılanlar yüklenir, başka ekli söz sessiz kalır (26 Aralık, AG-23: "Ce!" hiç duyulmuyordu). */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 const KOK = 'etkinlik/src/', oku = (f: string): string => readFileSync(KOK + f, 'utf8');
@@ -15,7 +15,7 @@ describe('kitap sözleri', () => {
   it('sayfa tablosu okunuyor', () => { expect(sayfalar.length).toBeGreaterThan(80); expect(sayfalar.filter((q) => !q.dosya || !existsSync(KOK + q.dosya)).map((q) => q.ad)).toEqual([]); });
   it('her sayfanın açılış cümlesi kayıtlı', () => { expect(sayfalar.flatMap((q) => q.ilk).filter((a) => !kayit.has(a))).toEqual([]); });
   it('hiçbir oyun, sayfasında yüklenmeyen bir söz söylemez', () => {
-    const sessiz = sayfalar.flatMap((q) => { const e = ek(q.ilk[0] ?? ''); return [...new Set([...oku(q.dosya!).matchAll(/'([\w-]+)'/g)].map((m) => m[1]).filter((a) => ek(a) && ek(a) !== e && kayit.has(a)))].map((a) => `${q.dosya}: ${a}`); });
+    const sessiz = sayfalar.flatMap((q) => { const e = ek(q.ilk[0] ?? ''); return [...new Set([...oku(q.dosya!).matchAll(/'([\w-]+)'/g)].map((m) => m[1]).filter((a) => ek(a) && ek(a) !== e && kayit.has(a) && !q.ilk.includes(a)))].map((a) => `${q.dosya}: ${a}`); });
     expect(sessiz).toEqual([]);
   });
   it('adıyla söylenen her sözün kaydı var; sonuna ek alan adın (kd-yakala + 1) en az bir kaydı var', () => {

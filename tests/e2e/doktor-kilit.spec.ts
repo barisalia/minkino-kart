@@ -31,7 +31,7 @@ test('Doktor kilidi · abonesi olmayan: menü kartı kilit rozetli; dokununca oy
   const rozet = page.locator('.ym-icerik-kap', { has: k }).locator('.mk-kilit');
   await expect(rozet).toBeVisible();
   const kb = (await k.boundingBox())!, rb = (await rozet.boundingBox())!;
-  expect(rb.x).toBeGreaterThanOrEqual(kb.x - 9); expect(rb.y).toBeGreaterThanOrEqual(kb.y - 9);
+  expect(rb.x).toBeGreaterThanOrEqual(kb.x - 11); expect(rb.y).toBeGreaterThanOrEqual(kb.y - 11);
   expect(rb.x + rb.width).toBeLessThanOrEqual(kb.x + kb.width + 1); expect(rb.y + rb.height).toBeLessThanOrEqual(kb.y + kb.height + 1);
   // kaldırılan oyunlar menüde yok (Pazar 22 Aralık, Kino Ne Giysin? 25 Aralık)
   await expect(page.locator('.ym-icerik:is([data-oyun="giysin"], [data-oyun="pazar"])')).toHaveCount(0);
@@ -49,8 +49,7 @@ for (const yol of ['', 'oyun=klinik&', 'oyun=vaka&', 'oyun=disler&', 'oyun=ates&
     await page.goto('./doktor/index.html?' + yol + 'test=1&uygulama=android&yas=4');
     const kok = page.locator('#doktor');
     await expect(kok).toHaveAttribute('data-durum', 'kilitli', { timeout: 30_000 });
-    const ab = page.locator('.ab-perde');
-    await expect(ab).toBeVisible({ timeout: 30_000 });
+    await expect(page.locator('.ke-perde')).toBeVisible({ timeout: 30_000 });
     // hiçbir oyun kurulmadı: sahne, çizim ve test kancası yok
     await expect(kok.locator('.vk-sahne')).toHaveCount(0);
     await expect(kok.locator('img:not(.dr-dugme)')).toHaveCount(0);

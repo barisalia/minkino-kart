@@ -10,7 +10,7 @@ import './oda.css';
 
 const oda = document.querySelector<HTMLElement>('#oda')!;
 document.documentElement.lang = ingilizce() ? 'en' : 'tr';
-document.title = muzikMetni('Müzik Odası') + ' · Minkino';
+document.title = muzikMetni('Müzik') + ' · Minkino';
 for(const bolge of [oda,...oda.querySelectorAll('[aria-label]')]){
   bolge.setAttribute('aria-label',muzikMetni(bolge.getAttribute('aria-label')!));
 }

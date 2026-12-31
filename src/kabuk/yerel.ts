@@ -9,10 +9,11 @@
  * - Android geri tuşu (@capacitor/app backButton): pencere kapanır / oyundan ana menüye / ana menüden çıkış.
  */
 import { App } from '@capacitor/app';
-import { Capacitor } from '@capacitor/core';
+import { Capacitor, registerPlugin } from '@capacitor/core';
 import { Preferences } from '@capacitor/preferences';
 import { ScreenOrientation } from '@capacitor/screen-orientation';
 import { aynaDepo, aynala, geriYukle, kaliciMi, type KaliciDepo } from './kalici';
+import { oyunPaketiKur, type PaketEklentisi } from './oyun-paketi';
 import { yerelMedyaKur } from './yerel-medya';
 import { GERI_OLAYI, geriKarari, menuSayfasiMi, SAYFA_YON_OLAYI, YON_OLAYI, type SayfaYonIstegi, type Yon } from './yon';
 import { yonYoneticisi, type YonEklentisi } from './yon-yonetici';
@@ -95,6 +96,15 @@ function kabuguKur() {
       hazir = true;
     }
   })();
+
+  // ---------------------------------------------------------------- arkadan inen üç oyun
+  void oyunPaketiKur({
+    eklenti: registerPlugin<PaketEklentisi>('OyunPaketi'),
+    yol: location.pathname,
+    liste: () => fetch('/oyun-paketi.json').then((r) => (r.ok ? r.json() : null)).catch(() => null),
+    menuye: () => location.assign('/index.html'),
+    yenile: () => location.reload(),
+  }).catch(() => undefined);
 
   // ---------------------------------------------------------------- arka plan: ses, müzik, mikrofon dursun
   const arkaPlan = yerelMedyaKur(window);

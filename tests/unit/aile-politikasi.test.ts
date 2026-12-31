@@ -1,6 +1,7 @@
 /**
  * Aile bekçileri (kaynak taraması + saf mantık). Barış'ın 24 Aralık 2026 kararı: soru soran kapı yok, tek dokunuş.
- * - Hiçbir yerde ebeveyn sorusu yok; "Anne Baba" düğmesi ve kilitli kart doğrudan Premium sayfasını açar.
+ * - Hiçbir yerde ebeveyn sorusu yok; "Anne Baba" düğmesi doğrudan, kilitli kart kaydırmalı açıklama ekranıyla Premium
+ *   sayfasını açar (31 Aralık 2026, src/abonelik/kilit-ekrani.ts).
  * - Yalnız iki küçük çocuk freni var, ikisi de sorusuz: Uyku odasından çıkış ve resim paylaşma, iki saniye basılı tutulur.
  * - Satış dürüst: geri sayım ve baskı sözü yok; fiyat, dönem, iptal, gizlilik, koşullar ve geri yükleme sayfada.
  * - Dış bağlantılar yalnız Premium ve Anne Baba sayfalarında.
@@ -11,6 +12,7 @@ import paket from '../../package.json';
 import metinler from '../../content/metinler.json';
 import { tumCumleler } from '../../src/audio/cumleler';
 import { DOKUNUS_KORUMASI_MS, KILIT_SES_ARALIGI, kilitSesiSoylensinMi } from '../../src/abonelik/koruma';
+import { KAYDIRMA_ESIGI, kaydirmaOrani } from '../../src/abonelik/kilit-ekrani';
 import { BASILI_TUT_MS } from '../../src/ui/basili-tut';
 
 /** Uygulamaya giren kaynaklar (orman, ses-testi, sunucu uygulama derlemesinde yok) */
@@ -30,10 +32,24 @@ describe('tek dokunuş: soru yok', () => {
     expect(dosyalar.map((d) => d.yol)).not.toContain('src/abonelik/kilit-ani.ts');
   });
 
-  it('Premium sayfası yalnız ortak yollardan açılır (kilitliIcerik, anneBabaAc, Anne Baba sayfaları)', () => {
+  it('Premium sayfası yalnız ortak yollardan açılır (kilitliIcerik, premiumDugmesi, Anne Baba sayfaları)', () => {
     const cagiranlar = dosyalar.filter((d) => /abonelikEkrani\(/.test(d.metin.replace('export function abonelikEkrani(', ''))).map((d) => d.yol);
     expect(cagiranlar.sort()).toEqual(['src/abonelik/ekran.ts', 'src/screens/ebeveyn.ts', 'uygulama/src/ekranlar.ts']);
-    expect(dosya('uygulama/src/yatay-menu.ts')).toMatch(/anneBabaDugmesi\(\(\) => void anneBabaAc\(/);
+    expect(dosya('uygulama/src/yatay-menu.ts')).toMatch(/anneBabaDugmesi\(\(\) => app\.git\('ayarlar'\)\)/);
+  });
+
+  it('kilit ekranı: dokunmak yetmez, düğme yolun sonuna kaydırılır; soru yok', () => {
+    expect(kaydirmaOrani(0, 400)).toBe(0);
+    expect(kaydirmaOrani(-50, 400)).toBe(0);
+    expect(kaydirmaOrani(200, 400)).toBe(0.5);
+    expect(kaydirmaOrani(900, 400)).toBe(1);
+    expect(kaydirmaOrani(10, 0)).toBe(0);
+    expect(KAYDIRMA_ESIGI).toBeGreaterThan(0.7);
+    const k = dosya('src/abonelik/kilit-ekrani.ts');
+    expect(k).toContain("metin('kilit_cocuk')");
+    expect(k).toContain('Premium’a gitmek için kaydırın');
+    // premiumDugmesi bu ekrandan geçmez
+    expect(dosya('src/abonelik/ekran.ts').match(/kilitEkrani\(/g)).toHaveLength(1);
   });
 
   it('kilitli içeriğe giden yollar kilitliIcerik / erisimVarMi üzerinden', () => {

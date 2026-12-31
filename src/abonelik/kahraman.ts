@@ -3,6 +3,8 @@ import { h } from '../ui/dom';
 
 const RESIM = import.meta.glob<string>('../../assets/uygulama/premium/*.webp', { eager: true, query: '?url', import: 'default' });
 const resim = (ad: string) => RESIM[`../../assets/uygulama/premium/${ad}.webp`];
+/** Kilit ekranının çizimleri (kilit-ekrani.ts) */
+export const premiumResmi = (ad: string): string => resim(ad) ?? '';
 
 /** El sallayan Kino ve Mino: Premium sayfası */
 export const KAHRAMAN = resim('kino-mino');

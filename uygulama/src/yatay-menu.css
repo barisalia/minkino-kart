@@ -355,12 +355,30 @@
 /* "Anne Baba": geniş yazılı düğme, uzaktan okunur; yaş düğmesiyle aynı boy */
 .ym-ekran .ym-ust:has(> .anne-baba) { flex-basis: 60px; }
 .ym-ekran .ym-ust button.od-genis.anne-baba { font-size: clamp(18px, 2.5vw, 23px); }
+/* "Premium": sağ üstte, Anne Baba'nın solunda; aynı boy, yeşil, taçlı */
+.ym-ekran .ym-ust button.od-genis.ym-premium { font-size: clamp(18px, 2.5vw, 23px); gap: 6px; white-space: nowrap; }
+.ym-ekran .ym-ust button.od-genis.ym-premium > .ikon { width: 1.25em; height: 1.25em; }
+/* Dört düğme yan yana: dar ekranda önce bölüm adı, sonra logo ve dil simgesi yer açar (bölüm solda zaten seçili görünür) */
+@media (max-width: 960px) {
+  .ym-ekran .ym-ust:has(> .ym-premium:not([hidden])) { gap: 8px; }
+  .ym-ekran .ym-ust:has(> .ym-premium:not([hidden])) h1 { display: none; }
+  .ym-ekran .ym-ust:has(> .ym-premium:not([hidden])) .ym-dil { margin-left: auto; }
+}
+@media (max-width: 740px) {
+  .ym-ekran .ym-ust:has(> .ym-premium:not([hidden])) :is(.mk-logo, .ym-dil .ikon) { display: none !important; }
+}
+/* Dik telefon: iki düğme ikinci sırada, sağda yan yana */
+@media (max-width: 525px) {
+  .ym-ekran .ym-ust:has(> .ym-premium:not([hidden]))::before { content: ''; flex: 0 0 100%; height: 0; order: 1; }
+  .ym-ekran .ym-ust > :is(.ym-premium, .anne-baba) { order: 2; }
+  .ym-ekran .ym-ust > .ym-premium { margin-left: auto; }
+}
 @media (max-width: 740px) {
   .ym-ekran .ym-ust { gap: 8px; }
 }
 @media (max-width: 525px) {
   .ym-ekran .ym-ust { gap: 5px; }
-  .ym-ekran .ym-ust button.od-genis.anne-baba {
+  .ym-ekran .ym-ust button.od-genis:is(.anne-baba, .ym-premium) {
     min-height: 52px;
     border-width: 9px 12px 11px !important;
     padding: 0 1px 2px !important;
@@ -381,6 +399,13 @@
 .ym-ekran .ym-panel[data-bolum] .ym-icerik-kap .ym-ses { top: -10px; right: -10px; bottom: auto; }
 .ym-ekran .ym-panel[data-bolum] .ym-icerik-kap .ym-ses::after { width: 56px; height: 56px; transform: translate(-60%, -40%); }
 .ym-ekran .ym-panel[data-bolum] .ym-kilit { top: -7px; left: -7px; right: auto; }
+/* En küçük telefon (31 Aralık): kart 90 px'e iniyor, 48'lik hoparlör ortasını kapatıyordu; karta basan çocuk oyuna giremiyordu. */
+@media (max-width: 350px), (max-width: 600px) and (max-height: 340px) {
+  .ym-ekran .ym-ust:has(.ym-dil) .mk-logo { display: none; }
+  .ym-ekran .ym-panel[data-bolum] .ym-icerik-kap button.ym-ses:has(> .ikon > img.od) { min-width: 34px !important; min-height: 34px !important; width: 34px; height: 34px; top: -9px; right: -11px; }
+  .ym-ekran .ym-panel[data-bolum] .ym-icerik-kap .ym-ses::after { width: 40px; height: 40px; transform: translate(-45%, -55%); }
+  .ym-ekran .ym-panel[data-bolum] .ym-kilit { width: 28px; height: auto; }
+}
 /* Yatay telefon (25 Aralık): panel kayıyorsa sağında dar bir pay ve çizilmiş yuvarlak "aşağı" düğmesi; hiçbir kartın üstüne binmez.
    Kitap kapakları kendi oranında (16:9) durur, iki sıra adlarıyla birlikte bütün görünür. */
 .ym-ekran .ym-govde { position: relative; }
@@ -439,6 +464,14 @@
   .ym-ekran .ym-yan.ym-alti { grid-template-rows: repeat(6, minmax(0, min(15vh, 150px))); }
   .ym-ekran .ym-yan:is(.ym-alti, .ym-uc) .ym-etiket { font-size: clamp(12px, 2.3vw, 20px); white-space: normal; }
   .ym-ekran .ym-panel[data-bolum="etkitap"] { grid-template-columns: 1fr; align-content: start; }
+}
+/* Soldaki düğmeler (Barış, 31 Aralık 2026): altısı üst üste, hafif yatay dikdörtgen. Alçak telefonda altısı 45 px'e
+   düştüğü için iki sıra üçerli kalır (yukarıda). --k: düğmenin boyu */
+@media (orientation: landscape) and (min-height: 501px) {
+  .ym-ekran .ym-yan:is(.ym-alti, .ym-uc) { --bosluk: clamp(8px, 1.5vh, 13px); --k: min(calc((100dvh - 98px) / 6 - var(--bosluk)), 150px); width: calc(var(--k) * 1.4); gap: var(--bosluk); align-content: center; }
+  .ym-ekran .ym-yan.ym-alti { grid-template-rows: repeat(6, var(--k)); }
+  .ym-ekran .ym-yan.ym-uc { grid-template-rows: repeat(3, var(--k)); }
+  .ym-ekran .ym-yan:is(.ym-alti, .ym-uc) .ym-etiket { font-size: min(calc((var(--k) * 1.4 - 20px) / 7.4), 22px); }
 }
 @media (orientation: landscape) and (min-aspect-ratio: 3 / 2) and (min-height: 501px) {
   .ym-ekran .ym-panel:is([data-bolum="ders"], [data-bolum="etkinlik"], [data-bolum="oyun"], [data-bolum="kitap"], [data-bolum="film"]) { align-content: safe center; }

@@ -8,14 +8,14 @@ import { konus, konusuyorMu } from '../../src/audio/ses';
 import { onYukle } from '../../src/audio/kayit';
 import { dokunDaveti } from '../../hazirlik/src/parlat';
 import { anneBabaDugmesi } from '../../src/ui/ortak';
-import { anneBabaAc } from '../../src/abonelik/ekran';
+import { premiumDugmesi } from '../../src/abonelik/ekran';
 import { kutlamaDene } from '../../src/abonelik/kutlama';
 import { durumuTazele } from '../../src/abonelik/satin';
 import { vitriniHazirla } from '../../src/abonelik/vitrin';
-import { erisimDinle } from '../../src/engine/erisim';
+import { erisimDinle, premiumMu } from '../../src/engine/erisim';
 import { sayfadanCik } from '../../src/ui/gecis';
 import { sayfaAdresi } from '../../src/kabuk/sayfa';
-import { kilitlerEtkin, uygulamaPlatformu } from '../../src/kabuk/ortam';
+import { kilitlerEtkin, premiumGirisiVar, uygulamaPlatformu } from '../../src/kabuk/ortam';
 import { geriDinle } from '../../src/kabuk/yon';
 import { kilitleriKur, erisimVarMi } from '../../src/abonelik/kilit';
 import { MENU_YASLARI, menuYasiOku, menuYasiniSec } from '../../src/engine/menu-yas';
@@ -53,7 +53,7 @@ const TUM_BOLUMLER: Record<BolumId, Bolum> = {
   ders: { id: 'ders', ad: 'Dersler', renk: '#ff8a2a', simge: dersSimge ?? '' },
   etkinlik: { id: 'etkinlik', ad: 'Etkinlikler', renk: '#9560e5', simge: etkinlikSimge },
   etkitap: { id: 'etkitap', ad: cevir('Etkinlik Kitapları', 'Activity Books'), renk: '#4f9be8', simge: etkitapSimge },
-  kitap: { id: 'kitap', ad: 'Kitaplar', renk: '#f45e53', simge: kitapSimge },
+  kitap: { id: 'kitap', ad: 'Hikâyeler', renk: '#f45e53', simge: kitapSimge },
   oyun: { id: 'oyun', ad: 'Oyunlar', renk: '#36c9c5', simge: oyunSimge },
   film: { id: 'film', ad: 'Çizgi Filmler', renk: '#3cbe92', simge: filmSimge },
 };
@@ -166,7 +166,7 @@ function yasSor(kok: HTMLElement, secildi: () => void, kapatilabilir: boolean) {
 }
 
 
-interface Kart { ad: string; url: string; kapak: string; id: string; bos?: string; katmanlar?: string[] }
+interface Kart { ad: string; url: string; kapak: string; id: string; bos?: string; katmanlar?: string[]; ses?: string }
 
 /** Yazısız kapağın ve karakterlerin özgün çizimleri. Başlık İngilizce olarak yerleştirilir. */
 function ingilizceKitapKapagi(k: Kart) {
@@ -195,7 +195,7 @@ export function yatayMenuEkrani(app: Uygulama): Ekran {
   let birak = () => {};
   let yasGeri: (cikis?: boolean) => boolean = () => false;
   const git = (adres: string) => sayfadanCik(() => location.assign(sayfaAdresi(adres)), adres);
-  const ses = (ad: string) => h('button.ym-ses', { type: 'button', 'aria-label': cevir(`${ad} adını dinle`, `Listen to ${metinCevir(ad)}`), onclick: (e: Event) => { e.stopPropagation(); void konus(ad); } }, svg(CIZIM.dinle));
+  const ses = (ad: string, soz = ad) => h('button.ym-ses', { type: 'button', 'aria-label': cevir(`${ad} adını dinle`, `Listen to ${metinCevir(ad)}`), onclick: (e: Event) => { e.stopPropagation(); void konus(soz); } }, svg(CIZIM.dinle));
   const kartlari = (secili: Bolum): Kart[] => {
     // Barış 2026-11-10: eski 6 canlı film kalktı; yalnız video çizgi filmler (src/video/videolar.ts)
     if (secili.id === 'film') return VIDEOLAR.map(v => ({ ad: v.baslik, url: `./izle/?video=${encodeURIComponent(v.id)}`, kapak: v.kapak, id: `izle/${v.id}` }));
@@ -224,6 +224,7 @@ export function yatayMenuEkrani(app: Uygulama): Ekran {
     // Dersler / Etkinlikler / Oyunlar: menu-bolumleri.ts (bayrak kapalıyken bugünkü ayrım)
     return bolumKartlari(secili.id, yasaGore(doktorluKartlar(deneyliKartlar(menuOyunlari(!!uygulamaPlatformu()), deneyAcik), doktorAcik), menuYasiOku()), dersler).map(k => ({
       ad: k.ust ? `${k.ust} ${k.ad}` : k.ad,
+      ses: k.ses,
       url: k.adres,
       kapak: oyunKapaklari[`../../assets/uygulama/oyun-kapaklari/${k.id}.webp`],
       id: k.id,
@@ -259,9 +260,10 @@ export function yatayMenuEkrani(app: Uygulama): Ekran {
     const seciliYas = menuYasiOku();
     const yas = h('button.ym-yas.od-genis', { type: 'button', 'aria-label': 'Yaş aralığını seç' }, seciliYas !== null && yasDostu(seciliYas), h('span', {}, seciliYas === null ? '?' : seciliYas === 6 ? '6+' : String(seciliYas)));
     yas.addEventListener('click', () => { yasGeri = yasSor(el, kur, true); });
-    // Premium yoksa tek dokunuşla Premium sayfası, varsa ayarlar (Barış, 24 Aralık 2026: soru yok, ara ekran yok)
-    const ayar = anneBabaDugmesi(() => void anneBabaAc(app.kok, () => app.git('ayarlar')));
-    const ust = h('header.ym-ust', {}, minkinoLogo('kenarli'), h('h1', {}, bolum.ad), dilDugmesi(), yas, ayar);
+    // İki ayrı giriş (Barış, 31 Aralık 2026): Premium satın alma sayfasını, Anne Baba kendi sayfasını açar; ikisi de sorusuz
+    const ayar = anneBabaDugmesi(() => app.git('ayarlar'));
+    const premium = premiumGirisiVar() && !premiumMu() ? [premiumDugmesi(app.kok)] : [];
+    const ust = h('header.ym-ust', {}, minkinoLogo('kenarli'), h('h1', {}, bolum.ad), dilDugmesi(), yas, ...premium, ayar);
     el.replaceChildren(ust);
     const secili = bolum;
     const panel = h('div.ym-panel', { 'aria-label': secili.ad, 'data-bolum': secili.id });
@@ -275,7 +277,7 @@ export function yatayMenuEkrani(app: Uygulama): Ekran {
       };
       const dugme = h('button.ym-icerik', { type: 'button', 'aria-label': ad, 'data-oyun': id, onclick: ac, style: `--renk:${secili.renk}` }, cizim ?? (kapak ? h('img', { src: kapak, alt: '', loading: 'lazy' }) : h('img.ym-yedek', { src: secili.simge, alt: '' })), ...(id && secili.id !== 'kitap' && oyunKapaklari[`../../assets/uygulama/oyun-kapaklari/${id}.webp`] ? [] : [h('span.ym-baslik', {}, ad)]));
       // Etkinlik kitabının adı kapağında yazar, açılırken de söylenir: hoparlör ve ikinci ad yok
-      const kap = h('div.ym-icerik-kap', {}, dugme, ...(secili.id === 'etkitap' ? [] : [ses(ad)]));
+      const kap = h('div.ym-icerik-kap', {}, dugme, ...(secili.id === 'etkitap' ? [] : [ses(ad, kart.ses)]));
       if (id) { const rozet = h('span.ym-kilit'); kap.append(rozet); kilitler.push([dugme, id, rozet]); }
       panel.append(kap);
     }
@@ -298,7 +300,10 @@ export function yatayMenuEkrani(app: Uygulama): Ekran {
   if (menuYasiOku() === null && (!TEST_MODU || new URLSearchParams(location.search).has('yassor'))) yasGeri = yasSor(el, kur, false);
   // hediye koduyla Premium dışarıdan açıldıysa menüde bir kez kutlanır (oyun sırasında açılırsa menüye dönünce)
   kutlamaDene(app.kok);
-  const kutlamaBirak = erisimDinle(() => kutlamaDene(app.kok));
+  const kutlamaBirak = erisimDinle(() => {
+    el.querySelector<HTMLElement>('.ym-premium')?.toggleAttribute('hidden', premiumMu());
+    kutlamaDene(app.kok);
+  });
   // abonelik durumu menü açılınca ve mağazadan uygulamaya dönünce sorulur (kod mağazada girilmiş olabilir)
   void durumuTazele();
   const kapakSaati = window.setTimeout(() => bolumler.forEach(b => kartlari(b).forEach(kapakIndir)), 900);

@@ -2,8 +2,11 @@ package com.minkino.app;
 
 import android.content.pm.ActivityInfo;
 import android.os.Bundle;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
 import android.webkit.WebView;
 import com.getcapacitor.BridgeActivity;
+import com.getcapacitor.BridgeWebViewClient;
 
 public class MainActivity extends BridgeActivity {
 
@@ -11,7 +14,18 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         // Uygulamanin kendi eklentileri (npm paketi degil), kopru kurulmadan once: soz tanima, yalniz cihazda
         registerPlugin(SozTanimaPlugin.class);
+        registerPlugin(OyunPaketiPlugin.class);
         super.onCreate(savedInstanceState);
+        // Arkadan inen oyunlarin dosyalari kendi paketinden, gerisi Capacitor'dan (OyunPaketiPlugin.dosya)
+        getBridge().setWebViewClient(
+            new BridgeWebViewClient(getBridge()) {
+                @Override
+                public WebResourceResponse shouldInterceptRequest(WebView gorunum, WebResourceRequest istek) {
+                    WebResourceResponse paketten = OyunPaketiPlugin.dosya(MainActivity.this, istek);
+                    return paketten != null ? paketten : super.shouldInterceptRequest(gorunum, istek);
+                }
+            }
+        );
         // Mikrofon: Capacitor'in BridgeWebChromeClient'i WebView'in getUserMedia istegini (AUDIO_CAPTURE)
         // RECORD_AUDIO + MODIFY_AUDIO_SETTINGS calisma ani iznine baglar (izinler AndroidManifest.xml'de).
         // Izin reddedilirse oyun dokunarak surer.

@@ -32,6 +32,7 @@ const yazilar: Record<string, string> = {
   'Arkadaşını çalgısına götür':'Bring your friend to their instrument.',
   'Birlikte tef çal':'Play the tambourine with the band.',
   'Aileler alkışlıyor':'The family is clapping!',
+  'Müzik':'Music',
   'Müzik Odası':'Music Room',
   'Çalgılar':'Instruments',
   'Müzik Odası seçenekleri':'Music room controls',

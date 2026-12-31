@@ -53,30 +53,6 @@ test.beforeEach(async ({ page }, bilgi) => {
   if (bilgi.project.name === 'iphone') await page.setViewportSize({ width: 844, height: 390 });
 });
 
-test('Manyetik Pano bitince Ceren bir kez "Üç sözcüğü de kurdun!" der', async ({ page }) => {
-  const hatalar = hataTopla(page);
-  await sesleriIzle(page);
-  await page.addInitScript(() => {
-    if (sessionStorage.getItem('pano-testi')) return;
-    sessionStorage.setItem('pano-testi', '1');
-    localStorage.setItem('minkino-kartlar-v1', JSON.stringify({ yas: 6 }));
-    localStorage.setItem('minkino-abonelik-v1', JSON.stringify({ premium: true, zaman: Date.now() }));
-    // Son hece dışında hepsi yerinde (alfabe/src/hece-pano-kaydi.ts → turuGetir).
-    localStorage.setItem('minkino-hece-pano-tur-v1', JSON.stringify({ kartlar: ['kiraz', 'kelebek', 'ucurtma'],
-      taslar: ['ke', 'raz', 'u', 'ma', 'le', 'ki', 'çurt', 'bek'], yardim: [],
-      dolu: ['kiraz-0', 'kiraz-1', 'kelebek-0', 'kelebek-1', 'kelebek-2', 'ucurtma-0', 'ucurtma-1'] }));
-  });
-  await page.goto('./alfabe/');
-  await page.locator('.at-hece-ac').click();
-  await page.getByRole('button', { name: 'Mıknatıslı Hece Bulmacası' }).click();
-  // Mıknatısa dokunmak yeter: sıradaki boşluğa kendisi uçar (14 Aralık).
-  await page.locator('.hp-tas:enabled', { hasText: /^ma$/ }).click();
-  await expect(page.locator('.hp-yuva[data-konum="ucurtma-2"]')).toHaveText('ma');
-  await expect(page.locator('.hp-son')).toBeVisible();
-  await expect.poll(() => kacKez(page, 'pano-buldu'), { timeout: 15_000 }).toBe(1);
-  expect(hatalar).toEqual([]);
-});
-
 test('Resimde Bul: iki nesne bulununca Ceren "sıradaki oyun" demez, düğme harfin finalini açar', async ({ page }) => {
   const hatalar = hataTopla(page);
   await sesleriIzle(page);

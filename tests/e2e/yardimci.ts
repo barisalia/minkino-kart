@@ -57,8 +57,26 @@ export async function soruDegisti(page: Page, onceki: number) {
 }
 
 /** Kilitli kart ya da "Anne Baba" tek dokunuşla Premium sayfasını açar: soru ve ara ekran yok */
+/** Kilit ekranı (src/abonelik/kilit-ekrani.ts): düğmeyi yolun `oran` kadarına kaydırıp bırakır */
+export async function kilidiKaydir(page: Page, oran = 1) {
+  const ke = page.locator('.ke-perde');
+  await expect(ke).toBeVisible();
+  await expect(ke).not.toHaveClass(/yeni/);
+  const topuz = (await ke.locator('.ke-topuz').boundingBox())!;
+  const yol = (await ke.locator('.ke-kaydir').boundingBox())!;
+  const x = topuz.x + topuz.width / 2;
+  const y = topuz.y + topuz.height / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + (yol.width - topuz.width) * oran, y, { steps: 6 });
+  await page.mouse.up();
+}
+
+/** Premium sayfasını döndürür; önce kilit ekranı çıktıysa onu kaydırarak geçer */
 export async function premiumSayfasi(page: Page) {
   const ab = page.locator('.ab-perde');
+  await expect(page.locator('.ke-perde, .ab-perde').first()).toBeVisible();
+  if (!(await ab.count())) await kilidiKaydir(page);
   await expect(ab).toBeVisible();
   await expect(ab).toHaveCount(1);
   // çift dokunuş koruması bitsin (src/abonelik/koruma.ts)

@@ -4,15 +4,14 @@
  * Gerçek kod yalnız INCELEME_KODU ortam değişkeni verilirse denenir.
  */
 import { expect, test, type Page } from '@playwright/test';
-import { hataTopla, premiumSayfasi } from './yardimci';
+import { hataTopla } from './yardimci';
 
 const DENEME = 'deneme-kodu-123';
 const DENEME_OZETI = '82ff9fef8e32f3ef9788e3f1865c57266508b655e8fecbff08c93bf4728b7ebe';
 
-/** Premium yokken Anne Baba sayfasına yol: Anne Baba → Premium sayfası → Ayarlar */
+/** Anne Baba her zaman kendi sayfasını açar */
 async function koseyeGit(page: Page) {
   await page.getByRole('button', { name: 'Anne Baba', exact: true }).click();
-  await (await premiumSayfasi(page)).getByRole('button', { name: 'Ayarlar', exact: true }).click();
   await expect(page.locator('.ug-ayarlar')).toBeVisible();
 }
 

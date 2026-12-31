@@ -31,7 +31,7 @@ test('Hareketli kartlar · tek sessiz oynatım, yaş sorusu ve gerçek giriş', 
   await expect(page.locator('video')).toHaveCount(0);
   await page.locator('.ym-yas-kart[aria-label="4 yaş"]').tap();
   await expect(page.locator('.ym-an.ym-ani-goster')).toHaveCount(1);
-  for (const id of ['deney','muzik-odasi','resim','ingilizce']) await goruntule(page,id);
+  for (const id of ['deney','resim','ingilizce']) await goruntule(page,id);
   await page.locator('.ym-yan [aria-label="Etkinlikler"]').tap();
   for (const id of ['macera']) await goruntule(page,id);
   await page.locator('.ym-yas').tap();
@@ -60,8 +60,9 @@ test('Hareketli kartlar · azaltılmış harekette video yüklenmez, İngilizce 
   await expect(page.locator('video')).toHaveCount(0);
   expect(indirilen).toEqual([]);
   await page.emulateMedia({reducedMotion:'no-preference'});
-  await goruntule(page,'muzik-odasi');
-  await expect(page.locator('.ym-an span')).toHaveText('Music Room');
+  // İngilizce menüde Resim kartı yoktur (menu-bolumleri.ts → bolumKartlari).
+  await goruntule(page,'deney');
+  await expect(page.locator('.ym-an span')).toHaveText('Experiments');
   await page.locator('.ym-yan .ym-kategori').nth(2).tap();
   await goruntule(page,'sef');
   await page.emulateMedia({reducedMotion:'reduce'});
@@ -77,14 +78,14 @@ test('Uygulama arka plandayken video durur, dönüşte yalnız görünen kart oy
   }, arkada);
   await page.goto('./?test=1&yassor=1');
   await page.locator('.ym-yas-kart[aria-label="4 yaş"]').tap();
-  await goruntule(page,'muzik-odasi');
+  await goruntule(page,'resim');
   await arka(true);
   await expect(page.locator('video')).toHaveCount(0);
-  await page.locator('[data-oyun="muzik-odasi"]').locator('..').locator('.ym-ses').tap();
+  await page.locator('[data-oyun="resim"]').locator('..').locator('.ym-ses').tap();
   await page.waitForTimeout(1900);
   await expect(page.locator('video')).toHaveCount(0);
   await arka(false);
-  await goruntule(page,'muzik-odasi');
+  await goruntule(page,'resim');
   expect(hata).toEqual([]);
 });
 
@@ -98,8 +99,13 @@ test('Dar ekranda her kapağın ortası ve ses simgesi ayrı ayrı dokunulabilir
     : [[525,800],[526,800],[600,800],[768,1024],[1024,768],[1180,820]];
   for (const [width,height] of boyutlar) {
     await page.setViewportSize({width,height});
-    for (const ad of ['Dersler','Oyunlar','Etkinlikler','Etkinlik Kitapları','Kitaplar','Çizgi Filmler']) {
+    // Boy değişince düğmeler yer değiştirir; dokunuş yerleşim oturduktan sonra gelsin.
+    await page.evaluate(async () => { await document.fonts.ready; await new Promise(r => setTimeout(r, 400)); });
+    for (const ad of ['Dersler','Oyunlar','Etkinlikler','Etkinlik Kitapları','Hikâyeler','Çizgi Filmler']) {
+      // Bölüm, kapakları çözülünce baştan kurulur (yatay-menu.ts → bolumeGec); eski panelin kartları ölçülmesin.
+      await page.locator('.ym-panel').evaluate(e => e.setAttribute('data-eski',''));
       await page.getByRole('button',{name:ad,exact:true}).tap();
+      await expect(page.locator('.ym-panel[data-eski]')).toHaveCount(0);
       const kartlar = page.locator('.ym-panel .ym-icerik-kap');
       await expect(kartlar.first()).toBeVisible();
       const tipler = ad === 'Etkinlik Kitapları' ? ['.ym-icerik'] : ['.ym-icerik', '.ym-ses'];

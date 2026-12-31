@@ -45,9 +45,17 @@ async function boyaPikseli(page: Page, x: number, y: number) {
     [x, y]);
 }
 
+// Maceralar haritası kalktı (deney/src/giris.ts): her macera deneyi kendi makinesinden, tek başına açılır (deney/src/lab/akis.ts).
+async function deneyAc(page: Page, id: string) {
+  await page.goto('/deney/index.html?ekran=acik&deney=' + id + '&test=1');
+  await expect(page.locator('.ma-tahmin-sec')).toHaveCount(2, { timeout: 20_000 });
+}
+const kayitli = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('minkino-deney-maceralari-v1') ?? '{}'));
+const sonTahmin = (page: Page, id: string) => page.evaluate((id) => localStorage.getItem('minkino-deney-maceralari-v1-tahmin-' + id), id);
+const sonraki = (page: Page) => page.getByRole('button', { name: 'Sonraki deney', exact: true });
+
 test('Süt boyası bırakıldığı yere düşer ve sabunla oradan uzaklaşır', async ({ page }) => {
-  await page.goto('/deney/index.html?ekran=maceralar&macera=mutfak&test=1');
-  await page.getByRole('button', { name: 'Sütte renk dansı' }).tap();
+  await deneyAc(page, 'sut');
   await page.locator('.ma-tahmin-sec').first().tap();
   await tasi(page, 'sutluk');
   await dokun(page, 'boya-mavi');
@@ -79,28 +87,8 @@ test('Süt boyası bırakıldığı yere düşer ve sabunla oradan uzaklaşır',
   await expect(page.locator('#sahne')).toHaveAttribute('data-asama','sonuc');
   expect(await maviMerkezX()).toBeLessThan(ilkMerkez - 10);
 });
-test('Mila’nın ışığı yarıda kalabilir, geri çevrilebilir ve ancak tam açılınca hediye olur', async ({ page }) => {
-  await page.goto('/deney/index.html?ekran=maceralar&macera=gokkusagi&test=1');
-  await page.evaluate(() => localStorage.setItem('minkino-deney-maceralari-v1', JSON.stringify({gokkusagi:['prizma','kopru','cark','hortum']})));
-  await page.reload();
-  await page.getByRole('button',{name:'Bölüm finalini aç'}).tap();
-  await page.locator('[data-hedef="hediye-ac"]').waitFor();
-  const p = await oyunNoktasi(page,246,361), yarim = await oyunNoktasi(page,310,361), tam = await oyunNoktasi(page,390,361);
-  await page.mouse.move(p.x,p.y);
-  await page.mouse.down();
-  await page.mouse.move(yarim.x,yarim.y,{steps:10});
-  await expect.poll(async () => (await boyaPikseli(page,510,258))[3]).toBeGreaterThan(150);
-  expect((await boyaPikseli(page,850,230))[3]).toBe(0);
-  await page.mouse.move(p.x,p.y,{steps:8});
-  await expect.poll(async () => (await boyaPikseli(page,510,258))[3]).toBe(0);
-  await expect(page.locator('.ma-odul')).toHaveCount(0);
-  await page.mouse.move(tam.x,tam.y,{steps:12});
-  await page.mouse.up();
-  await expect(page.locator('.ma-odul')).toBeVisible();
-});
 test('Pompa yatay sürüklemede boş kalır, tek tutuşta iki basışla ikinci uçuş açılır', async ({ page }) => {
-  await page.goto('/deney/index.html?ekran=maceralar&macera=uzay&test=1');
-  await page.getByRole('button',{name:'Balon roketi',exact:true}).tap();
+  await deneyAc(page, 'roket');
   await page.locator('.ma-tahmin-sec').first().tap();
   await page.locator('[data-hedef="hava"]').waitFor();
   const p=await oyunNoktasi(page,395,404), yan=await oyunNoktasi(page,455,404), alt=await oyunNoktasi(page,395,449);
@@ -194,14 +182,11 @@ async function yap(page: Page, id: string) {
   await expect(page.locator('#sahne')).toHaveAttribute('data-asama', 'sonuc', { timeout: 6000 });
 }
 for (const b of bolumler)
-  test(b.ad + ' doğrudan maceralardan deftere', async ({ page }, info) => {
+  test(b.ad + ': dört deney baştan sona oynanır, kaydedilir ve sıradakine geçilir', async ({ page }, info) => {
     const hatalar: string[] = [];
     page.on('pageerror', (e) => hatalar.push(e.message));
-    // Girişten Maceralar düğmesi 27 Aralık 2026'da kalktı (deney/src/lab/main.ts:353); doğrudan ?ekran=maceralar açılır.
-    await page.goto('/deney/index.html?ekran=maceralar&test=1');
-    await page.getByRole('button', { name: b.ad, exact: true }).tap();
-    await page.getByRole('button', { name: b.deneyler[0].ad, exact: true }).tap();
     for (const [j, d] of b.deneyler.entries()) {
+      await deneyAc(page, d.id);
       await goruntu(page, d.id + '-tahmin-' + info.project.name);
       await page
         .locator('.ma-tahmin-sec')
@@ -211,37 +196,16 @@ for (const b of bolumler)
       await goruntu(page, d.id + '-bas-' + info.project.name);
       await yap(page, d.id);
       await goruntu(page, d.id + '-son-' + info.project.name);
-      await page.getByRole('button', { name: j < 3 ? 'Sonraki deney' : 'Finale git', exact: true }).tap();
+      expect((await kayitli(page))[b.id]).toEqual(b.deneyler.slice(0, j + 1).map((x) => x.id));
+      expect(await sonTahmin(page, d.id)).toBe(d.tahmin[j % 2]);
+      await sonraki(page).tap();
+      await expect(page).not.toHaveURL(new RegExp('deney=' + d.id + '(&|$)'));
     }
-    if (b.id === 'gokkusagi') await dokun(page, 'hediye-ac', 3);
-    else if (b.id === 'bulut') await tasi(page, 'bulutcuk');
-    else if (b.id === 'mutfak') {
-      for (let k = 0; k < 3; k++) await tasi(page, 'limon');
-    } else {
-      await tasi(page, 'ay-modulu');
-      await tasi(page, 'bayrak');
-    }
-    await expect(page.getByRole('button', { name: 'Çıkartmayı defterde gör' })).toBeVisible();
-    await goruntu(page, b.id + '-final-' + info.project.name);
-    await page.getByRole('button', { name: 'Çıkartmayı defterde gör' }).tap();
-    await expect(page.locator('.df-sahne')).toContainText(b.ad);
-    const izler = page.locator('.df-deney-izleri button');
-    await expect(izler).toHaveCount(4);
-    await goruntu(page, b.id + '-defter-' + info.project.name);
-    await izler.nth(2).tap();
-    await expect(page.locator('body')).toHaveAttribute('data-soz', 'ma-' + b.deneyler[2].id + '-bilim');
-    await page.reload();
-    await expect(izler).toHaveCount(4);
-    await page.getByRole('button', { name: 'Deney maceralarına dön' }).tap();
-    await expect(page.getByRole('button', { name: b.ad, exact: true })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Çıkartma sayfalarımı aç' })).toBeVisible();
     expect(hatalar).toEqual([]);
   });
 test('Prizmada sağa sürükleme ve karşı tahminle tekrar', async ({ page }) => {
   await page.setViewportSize({ width: 667, height: 375 });
-  await page.goto('/deney/index.html?ekran=maceralar&test=1');
-  await page.getByRole('button', { name: 'Gökkuşağı', exact: true }).tap();
-  await page.getByRole('button', { name: 'Işığı yakala', exact: true }).tap();
+  await deneyAc(page, 'prizma');
   await page.getByRole('button', { name: 'Beyaz', exact: true }).tap();
   const dugme = page.locator('[data-hedef="cevir"]');
   await expect(dugme).toBeVisible();
@@ -252,60 +216,36 @@ test('Prizmada sağa sürükleme ve karşı tahminle tekrar', async ({ page }) =
   await page.mouse.down();
   await page.mouse.move(x + tuval.width * 0.11, y, { steps: 12 });
   await page.mouse.up();
-  await expect(page.getByRole('button', { name: 'Tahminim: Beyaz' })).toBeVisible();
-  await page.getByRole('button', { name: 'Tekrar dene' }).tap();
+  await expect(page.locator('#sahne')).toHaveAttribute('data-asama', 'sonuc');
+  expect(await sonTahmin(page, 'prizma')).toBe('white');
+  await deneyAc(page, 'prizma');
   await page.getByRole('button', { name: 'Birçok renk', exact: true }).tap();
   await yap(page, 'prizma');
-  const kayit = await page.evaluate(() => JSON.parse(localStorage.getItem('minkino-deney-maceralari-v1')!));
-  expect(kayit.gokkusagi).toEqual(['prizma']);
-});
-test('Dört deney farklı sırada biterse defter tek sayfa açar', async ({ page }) => {
-  await page.goto('/deney/index.html?ekran=maceralar&test=1');
-  await page.evaluate(() =>
-    localStorage.setItem(
-      'minkino-deney-maceralari-v1',
-      JSON.stringify({ gokkusagi: ['cark', 'hortum', 'kopru', 'cark', 'eski-id'] })
-    )
-  );
-  await page.getByRole('button', { name: 'Gökkuşağı', exact: true }).tap();
-  await expect(page.locator('.ma-tamam')).toHaveCount(3);
-  await page.getByRole('button', { name: 'Işığı yakala', exact: true }).tap();
-  await page.locator('.ma-tahmin-sec').first().tap();
-  await yap(page, 'prizma');
-  expect(
-    await page.evaluate(() => localStorage.getItem('minkino-deney-maceralari-v1-cikartma-gokkusagi'))
-  ).toBeNull();
-  await page.reload();
-  await page.getByRole('button', { name: 'Gökkuşağı', exact: true }).tap();
-  await page.getByRole('button', { name: 'Bölüm finalini aç', exact: true }).tap();
-  await dokun(page, 'hediye-ac', 3);
-  await page.getByRole('button', { name: 'Çıkartmayı defterde gör' }).tap();
-  await expect(page.locator('.df-deney-izleri button')).toHaveCount(4);
+  expect(await sonTahmin(page, 'prizma')).toBe('spectrum');
+  expect((await kayitli(page)).gokkusagi).toEqual(['prizma']);
 });
 test('Ücretsiz giriş; kilitli deney Premium sayfasını açar', async ({ page }) => {
   await page.setViewportSize({ width: 932, height: 430 });
+  // Maceralar haritası girişten kalktı (deney/src/giris.ts): üye olmayan çocuğa laboratuvardaki dört makine ücretsiz dört deneyi açar.
   await page.goto('/deney/index.html?test=1&uygulama=ios');
-  for (const b of bolumler) {
-    await page.getByRole('button', { name: b.ad, exact: true }).tap();
-    await expect(page.locator('.ma-deney.ma-kilit')).toHaveCount(3);
-    await page.locator('.ma-deney').first().tap();
-    await expect(page.locator('.ma-tahmin-sec')).toHaveCount(2);
-    await page.getByRole('button', { name: 'Geri', exact: true }).tap();
+  for (const ad of ['Roket', 'Sabunlu Süt', 'Prizma', 'Buz']) {
+    await expect(page.locator('.lb-istasyon')).toHaveCount(4, { timeout: 20_000 });
+    // Önerilen makine hep kıpırdar; kıpırtının durması beklenmez.
+    await page.getByRole('button', { name: ad, exact: true }).tap({ force: true });
+    await expect(page.locator('.ma-tahmin-sec')).toHaveCount(2, { timeout: 20_000 });
     await page.getByRole('button', { name: 'Geri', exact: true }).tap();
   }
-  await page.getByRole('button', { name: bolumler[0].ad, exact: true }).tap();
-  await page.locator('.ma-deney').nth(1).tap();
-  await expect(page.locator('.mk-kilit-katmani .ab-perde')).toBeVisible();
+  await expect(page.locator('.lb-istasyon')).toHaveCount(4, { timeout: 20_000 });
+  await page.goto('/deney/index.html?ekran=acik&deney=kopru&test=1&uygulama=ios');
+  await expect(page.locator('.mk-kilit-katmani .ke-perde')).toBeVisible({ timeout: 20_000 });
 });
 
 async function ruzgarAc(page: Page) {
-  await page.goto('/deney/index.html?ekran=maceralar');
-  await page.getByRole('button', { name: 'Bulut Fabrikası', exact: true }).tap();
-  await page.getByRole('button', { name: 'Üfle ve döndür', exact: true }).tap();
+  await page.goto('/deney/index.html?ekran=acik&deney=ruzgar');
   await page.locator('.ma-tahmin-sec').first().tap();
 }
 async function sesDonanimiGerekli(page: Page) {
-  await page.goto('/deney/index.html?ekran=maceralar&test=1');
+  await deneyAc(page, 'ruzgar');
   const destek = await page.evaluate(
     () =>
       typeof AudioContext !== 'undefined' &&
@@ -334,7 +274,7 @@ test('Mikrofon izni verilmezse yelpazeyle bitirilebilir', async ({ page }) => {
   await expect(page.locator('[data-hedef="ufle"]')).toHaveCount(0);
   await yap(page, 'ruzgar');
 });
-test('Bekleyen mikrofon izni sahneden çıkınca açılan izi kapatır', async ({ page }) => {
+test('Bekleyen mikrofon izni uygulama arka plana geçince açılan izi kapatır', async ({ page }) => {
   await sesDonanimiGerekli(page);
   await page.addInitScript(() => {
     // Denetimde donanıma erişilmez. Bu akış tarayıcının kendi sessiz test kaynağıdır.
@@ -360,10 +300,15 @@ test('Bekleyen mikrofon izni sahneden çıkınca açılan izi kapatır', async (
   await ruzgarAc(page);
   await dokun(page, 'ufle');
   await expect(page.locator('html')).toHaveAttribute('data-izin', 'bekle');
-  await page.getByRole('button', { name: 'Geri', exact: true }).tap();
+  // Geri düğmesi artık sayfanın kendisini kapatır; sayfa açıkken izni yarıda bırakan yol arka plandır.
+  await page.evaluate(() =>
+    window.dispatchEvent(new CustomEvent('minkino:arkaplan', { detail: { arkada: true } }))
+  );
   await page.evaluate(() => document.dispatchEvent(new Event('test-izin-ver')));
   await expect(page.locator('html')).toHaveAttribute('data-iz', 'ended');
-  await expect(page.locator('#sahne')).toHaveAttribute('data-asama', 'bolum');
+  await expect(page.locator('#sahne')).toHaveAttribute('data-asama', 'dene');
+  await page.getByRole('button', { name: 'Geri', exact: true }).tap();
+  await expect(page.locator('.lb-istasyon')).toHaveCount(4, { timeout: 20_000 });
 });
 
 test('İki üfleme çarkı döndürür ve iki mikrofon izi de kapanır', async ({ page }) => {
@@ -447,9 +392,7 @@ test('Ceren tekrar dinlenince veya uygulama arka plana geçince mikrofon kapanı
 });
 
 test('Sağdan kurulan köprü önce mavi su taşır, iki köprü ortayı yeşile çevirir', async ({ page }) => {
-  await page.goto('/deney/index.html?ekran=maceralar&test=1');
-  await page.getByRole('button', { name: 'Gökkuşağı', exact: true }).tap();
-  await page.getByRole('button', { name: 'Yürüyen su', exact: true }).tap();
+  await deneyAc(page, 'kopru');
   await page.getByRole('button', { name: 'Mor', exact: true }).tap();
   await dokun(page, 'havlu');
   await dokun(page, 'hedef-havlu-sag');
@@ -466,12 +409,10 @@ test('Sağdan kurulan köprü önce mavi su taşır, iki köprü ortayı yeşile
   await tasi(page, 'havlu');
   await expect(page.locator('#sahne')).toHaveAttribute('data-asama', 'sonuc', { timeout: 10000 });
   await expect.poll(camRengi).toBe('yeşil');
-  await page.reload();
 });
 
 test('Havada tutulan kâğıt su taşımaz, bırakılınca aynı köprüden mavi su akar', async ({ page }) => {
-  await page.goto('/deney/index.html?ekran=maceralar&macera=gokkusagi&test=1');
-  await page.getByRole('button', { name: 'Yürüyen su', exact: true }).tap();
+  await deneyAc(page, 'kopru');
   await page.getByRole('button', { name: 'Mor', exact: true }).tap();
   await dokun(page, 'havlu');
   await dokun(page, 'hedef-havlu-sag');
@@ -492,27 +433,7 @@ test('Havada tutulan kâğıt su taşımaz, bırakılınca aynı köprüden mavi
   await expect(page.locator('#sahne')).toHaveAttribute('data-asama', 'dene');
 });
 
-test('Çıkartmadan seçilen deneye gidilir ve aynı gözleme geri dönülür', async ({ page }) => {
-  const b = bolumler[0];
-  await page.addInitScript(
-    ({ id, deneyler }) => {
-      localStorage.setItem('minkino-deney-maceralari-v1', JSON.stringify({ [id]: deneyler }));
-      localStorage.setItem('minkino-deney-maceralari-v1-cikartma-' + id, '1');
-    },
-    { id: b.id, deneyler: b.deneyler.map((d) => d.id) }
-  );
-  await page.goto('/deney/index.html?ekran=defter&macera=gokkusagi&test=1');
-  const kart = page.getByRole('button', { name: 'Yürüyen su deneyini dinle' });
-  await kart.tap();
-  await page.getByRole('button', { name: 'Bu deneyi yeniden yap' }).tap();
-  await expect(page).toHaveTitle(/Yürüyen su/);
-  await expect(page.locator('.ma-tahmin-sec')).toHaveCount(2);
-  await page.getByRole('button', { name: 'Geri', exact: true }).tap();
-  await expect(kart).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('.df-bilim')).toContainText('yeşil oldu');
-});
-
-test('Abonelik bitmişse saklanan ilerleme premium finale doğrudan erişim sağlamaz', async ({ page }) => {
+test('Abonelik bitmişse saklanan ilerleme premium deneye erişim sağlamaz', async ({ page }) => {
   const b = bolumler[0];
   await page.addInitScript(
     (deneyler) => {
@@ -520,20 +441,13 @@ test('Abonelik bitmişse saklanan ilerleme premium finale doğrudan erişim sağ
     },
     b.deneyler.map((d) => d.id)
   );
-  await page.goto('/deney/index.html?ekran=maceralar&test=1&uygulama=ios');
-  await page.getByRole('button', { name: b.ad, exact: true }).tap();
-  await page.getByRole('button', { name: 'Bölüm finalini aç' }).tap();
-  await expect(page.locator('.mk-kilit-katmani .ab-perde')).toBeVisible();
-  await expect(page.locator('[data-hedef="hediye-ac"]')).toHaveCount(0);
-  expect(
-    await page.evaluate(() => localStorage.getItem('minkino-deney-maceralari-v1-cikartma-gokkusagi'))
-  ).toBeNull();
+  await page.goto('/deney/index.html?ekran=acik&deney=' + b.deneyler[1].id + '&test=1&uygulama=ios');
+  await expect(page.locator('.mk-kilit-katmani .ke-perde')).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator('.ma-tahmin-sec')).toHaveCount(0);
 });
 
 test('Ortak mandal iki paraşütü birlikte bırakır, çocuk sonucu tekrar deneyebilir', async ({ page }) => {
-  await page.goto('/deney/index.html?ekran=maceralar&test=1');
-  await page.getByRole('button', { name: 'Uzay Üssü', exact: true }).tap();
-  await page.getByRole('button', { name: 'Yumuşak iniş', exact: true }).tap();
+  await deneyAc(page, 'parasut');
   await page.locator('.ma-tahmin-sec').first().tap();
   await dokun(page, 'cift-mandal');
   await expect(page.locator('[data-hedef="kanopi-0"],[data-hedef="kanopi-1"]')).toHaveCount(0);
@@ -547,11 +461,8 @@ test('Ortak mandal iki paraşütü birlikte bırakır, çocuk sonucu tekrar dene
 });
 
 test('Klavyeyle köprüler iki yönden kurulabilir ve tahmin gerçek sonuçla saklanır', async ({ page }) => {
-  await page.goto('/deney/index.html?ekran=maceralar&macera=gokkusagi&test=1');
-  const kopru = page.getByRole('button', { name: 'Yürüyen su', exact: true });
-  await kopru.focus();
-  await page.keyboard.press('Enter');
-  await expect(page.getByRole('button', { name: 'Yeşil', exact: true })).toBeFocused();
+  await deneyAc(page, 'kopru');
+  await page.getByRole('button', { name: 'Yeşil', exact: true }).focus();
   await page.keyboard.press('Tab');
   await page.keyboard.press('Enter');
   const kagit = page.locator('[data-hedef="havlu"]');
@@ -564,18 +475,17 @@ test('Klavyeyle köprüler iki yönden kurulabilir ve tahmin gerçek sonuçla sa
   await expect(kagit).toBeFocused();
   // İkinci kâğıdın tek yeri kaldı: seçilince kendisi gider (14 Aralık).
   await page.keyboard.press('Enter');
-  const tahminim = page.getByRole('button', { name: 'Tahminim: Mor. Gözlemim: Yeşil.' });
-  await expect(tahminim).toBeFocused({ timeout: 10000 });
+  await expect(page.locator('#sahne')).toHaveAttribute('data-asama', 'sonuc', { timeout: 10000 });
   expect(await page.evaluate(() => localStorage.getItem('minkino-deney-maceralari-v1-tahmin-kopru'))).toBe(
     'purple'
   );
+  await expect(sonraki(page)).toBeFocused();
 });
 
 test('Süt tabağına iptal edilen sürükleme boya eklemez, boyalar farklı sırada eklenebilir', async ({
   page,
 }) => {
-  await page.goto('/deney/index.html?ekran=maceralar&macera=mutfak&test=1');
-  await page.getByRole('button', { name: 'Sütte renk dansı' }).tap();
+  await deneyAc(page, 'sut');
   await page.locator('.ma-tahmin-sec').last().tap();
   await tasi(page, 'sutluk');
   const tekrar = page.getByRole('button', { name: 'Ceren Öğretmen’i tekrar dinle' });
@@ -596,12 +506,11 @@ test('Süt tabağına iptal edilen sürükleme boya eklemez, boyalar farklı sı
   await dokun(page, 'damlalik');
   await dokun(page, 'hedef-damlalik-sag');
   await expect(page.locator('#sahne')).toHaveAttribute('data-asama', 'sonuc');
-  await expect(page.getByRole('button', { name: 'Tahminim: Uzaklaşır. Gözlemim: Uzaklaşır.' })).toBeVisible();
+  expect(await sonTahmin(page, 'sut')).toBe('out');
 });
 
 test('Telefon tablet ölçüsüne dönerken toplanmış damlalar ve kaydedilmiş deney korunur', async ({ page }) => {
-  await page.goto('/deney/index.html?ekran=maceralar&macera=bulut&test=1');
-  await page.getByRole('button', { name: 'Birleşen damlalar' }).tap();
+  await deneyAc(page, 'yagmur');
   await page.locator('.ma-tahmin-sec').last().tap();
   await tasi(page, 'damla');
   await page.setViewportSize({ width: 1180, height: 820 });
@@ -610,15 +519,14 @@ test('Telefon tablet ölçüsüne dönerken toplanmış damlalar ve kaydedilmiş
   await tasi(page, 'damla-sag');
   await expect(page.locator('#sahne')).toHaveAttribute('data-asama', 'sonuc');
   await page.setViewportSize({ width: 667, height: 375 });
-  await expect(page.getByRole('button', { name: 'Tahminim: Küçük. Gözlemim: Büyük.' })).toBeVisible();
-  const tus = page.getByRole('button', { name: 'Sonraki deney' });
-  await tus.tap();
-  await expect(page).toHaveTitle(/Üfle ve döndür/);
+  expect(await sonTahmin(page, 'yagmur')).toBe('small');
+  expect((await kayitli(page)).bulut).toEqual(['yagmur']);
+  await sonraki(page).tap();
+  await expect(page).not.toHaveURL(/deney=yagmur/);
 });
 
 test('Buzlu kapak açılınca bulut dağılır, kapanınca aynı kavanozda geri döner', async ({ page }) => {
-  await page.goto('/deney/index.html?ekran=maceralar&macera=bulut&test=1');
-  await page.getByRole('button', { name: 'Kavanozda bulut' }).tap();
+  await deneyAc(page, 'buz-kapak');
   await page.locator('.ma-tahmin-sec').last().tap();
   await yap(page, 'buz-kapak');
   const sisMiktari = () =>
@@ -638,28 +546,20 @@ test('Buzlu kapak açılınca bulut dağılır, kapanınca aynı kavanozda geri 
   await expect(page.getByRole('button', { name: 'Buzlu kapağı yeniden kapat', exact: true })).toBeVisible();
   await tasi(page, 'kavanoz-kapak');
   await expect.poll(sisMiktari, { timeout: 10000 }).toBeGreaterThan(soguk * 0.9);
-  await expect(page.locator('.ma-tahminim')).toHaveAttribute(
-    'aria-label',
-    'Tahminim: Berrak kavanoz. Gözlemim: Bulut.'
-  );
+  expect(await sonTahmin(page, 'buz-kapak')).toBe('clear');
 });
 
-test('Bölüm bağlantısı premium deneyi açmaz ve kapıdan aynı karta dönülür', async ({ page }) => {
-  await page.goto('/deney/index.html?ekran=maceralar&macera=uzay&deney=evre&test=1&uygulama=ios');
-  const ay = page.getByRole('button', { name: "Ay'ın ışığı", exact: true });
-  await expect(ay).toHaveAttribute('aria-description', /Premium/);
-  await ay.focus();
-  await page.keyboard.press('Enter');
-  await expect(page.getByRole('dialog')).toBeVisible();
-  await page.keyboard.press('Escape');
-  await expect(ay).toBeFocused();
-  await expect(page.locator('.ma-deney.ma-kilit')).toHaveCount(3);
+test('Deney bağlantısı premium deneyi açmaz, kapı kapanınca ana menüye dönülür', async ({ page }) => {
+  await page.goto('/deney/index.html?ekran=acik&deney=evre&test=1&uygulama=ios');
+  await expect(page.getByRole('dialog')).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator('body')).toHaveAttribute('data-durum', 'kilitli');
   await expect(page.locator('.ma-tahmin-sec')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(page).not.toHaveURL(/\/deney\//);
 });
 
 test('Hortum yükseldikçe yay önce soluk görünür, sonuçtan sonra alçaltınca kaybolur', async ({ page }) => {
-  await page.goto('/deney/index.html?ekran=maceralar&macera=gokkusagi&test=1');
-  await page.getByRole('button', { name: 'Bahçe gökkuşağı' }).tap();
+  await deneyAc(page, 'hortum');
   await page.locator('.ma-tahmin-sec').first().tap();
   await page.locator('[data-hedef="hortum"]').waitFor();
   const kirmiziYay = () => page.locator('canvas.ma-tuval').evaluate((c: HTMLCanvasElement) => {
@@ -695,8 +595,7 @@ test('Hortum yükseldikçe yay önce soluk görünür, sonuçtan sonra alçaltı
 });
 
 test('Kenardan çevrilen renk çarkı açılır, göbeği tutulunca renkleri geri gelir', async ({ page }) => {
-  await page.goto('/deney/index.html?ekran=maceralar&macera=gokkusagi&test=1');
-  await page.getByRole('button', { name: 'Dönen renkler' }).tap();
+  await deneyAc(page, 'cark');
   await page.locator('.ma-tahmin-sec').first().tap();
   const tuval = page.locator('.ma-tuval');
   const alan = page.locator('[data-hedef="cark"]');
@@ -731,8 +630,7 @@ test('Kenardan çevrilen renk çarkı açılır, göbeği tutulunca renkleri ger
 test('Düşüş tüpünde ters yöndeki çekiş pompalamaz, iki yukarı çekiş havasız deneyi açar', async ({
   page,
 }) => {
-  await page.goto('/deney/index.html?ekran=maceralar&macera=uzay&test=1');
-  await page.getByRole('button', { name: 'Düşüş yarışı' }).tap();
+  await deneyAc(page, 'dusus');
   await page.locator('.ma-tahmin-sec').first().tap();
   await dokun(page, 'birlikte');
   const kol = page.locator('[data-hedef="pompa"]');
@@ -753,23 +651,4 @@ test('Düşüş tüpünde ters yöndeki çekiş pompalamaz, iki yukarı çekiş 
   await cek(-1);
   await page.getByRole('button', { name: 'Havasız kapta tüyü ve topu bırak' }).tap();
   await expect(page.locator('#sahne')).toHaveAttribute('data-asama', 'sonuc');
-});
-
-test('Haritada defter düğmesi alttaki iki kartın alanını örtmez; tek geri düğmesi var', async ({ page }, info) => {
-  if (!info.project.name.includes('ipad')) await page.setViewportSize({ width: 568, height: 320 });
-  await page.addInitScript(() => {
-    localStorage.setItem('minkino-deney-maceralari-v1', JSON.stringify({
-      gokkusagi: ['prizma', 'kopru', 'cark', 'hortum'], uzay: ['roket'],
-    }));
-    localStorage.setItem('minkino-deney-maceralari-v1-cikartma-gokkusagi', '1');
-  });
-  await page.goto('/deney/index.html?ekran=maceralar&test=1');
-  const kartlar = page.locator('.ma-kart');
-  const altDugmeler = page.locator('.ma-deftere-git');
-  await expect(kartlar).toHaveCount(4);
-  await expect(altDugmeler).toHaveCount(1);
-  await expect(page.getByRole('button', { name: 'Geri', exact: true })).toHaveCount(1);
-  const kartAlt = await kartlar.evaluateAll(els => Math.max(...els.map(el => el.getBoundingClientRect().bottom)));
-  const dugmeUst = await altDugmeler.evaluateAll(els => Math.min(...els.map(el => el.getBoundingClientRect().top)));
-  expect(dugmeUst - kartAlt).toBeGreaterThanOrEqual(4);
 });

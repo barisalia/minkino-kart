@@ -131,7 +131,7 @@ function oneriler(o: Omit<VeliOzeti, 'oneriler' | 'beceriler' | 'bugun' | 'ilerl
       resim: 'evde-alkis',
       metin: o.anahtar === 0 || o.grup === '2-3'
         ? 'Adını alkışlayarak hecelere ayırın: A-li, iki alkış. Sonra sizin adınızı o alkışlasın.'
-        : `Hece Evleri'nde ${o.anahtar} anahtar topladı. “ba-ba”, “ma-ma” gibi heceleri birlikte söyleyin; ikinci heceyi o tamamlasın.`,
+        : `Hece Evleri'nde ${o.anahtar} harfle hece kurdu. “ba-ba”, “ma-ma” gibi heceleri birlikte söyleyin; ikinci heceyi o tamamlasın.`,
     });
   }
   if (o.grup !== '2-3' && o.ogrenilen >= 3) {
@@ -226,8 +226,8 @@ export function veliOzeti(g: VeliGirdisi): VeliOzeti {
     },
     {
       id: 'hece', ad: 'Heceler', durum: durum(anahtar, UNSUZLER.length), oran: anahtar / UNSUZLER.length,
-      yazi: `${anahtar} / ${UNSUZLER.length} anahtar`,
-      aciklama: grup === '2-3' ? 'Hece Evleri’nde kapıyı çalıp heceyi dinlemek.' : 'Ünsüzü ünlüyle birleştirip heceyi okumak: ba, be, bı…',
+      yazi: `${anahtar} / ${UNSUZLER.length} harfle hece`,
+      aciklama: grup === '2-3' ? 'Hece Evleri’nde harfi eve yedirip heceyi dinlemek.' : 'Ünsüzü ünlüyle birleştirip heceyi okumak: ba, be, bı…',
     },
     {
       id: 'sozcuk', ad: 'Sözcük kurma', durum: durum(sozcukler.size), yazi: sozcukler.size ? `${sozcukler.size} sözcük kurdu` : 'Henüz sözcük kurmadı',

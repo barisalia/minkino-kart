@@ -2,7 +2,7 @@ import { test, expect, type Page } from '@playwright/test';
 
 // "Ceren'le oku" girişi (Barış'ın kararı, 20 Kasım; alfabe/src/cumle-karti.ts → cumleGirisi, cumle-okuma.ts). Türkçe 1.2'de
 // rafın yerini okuma haritası aldı (Barış'ın seçimi, 25 Kasım; alfabe/src/harita.ts): Ceren'le oku yolun sonundaki kitap
-// kalesi. Kale raf kartıyla aynı sözü söyler: hiç cümle açılmamışsa kalan harfleri. 2–3 yaşta cümle bölümü yok: kale albümü açar.
+// kalesi. Kale raf kartıyla aynı sözü söyler: hiç cümle açılmamışsa kalan harfleri. 2–3 yaşta cümle bölümü yok: kale Ceren'in Sınıfı'nı açar (albüm 30 Aralık'ta kalktı).
 test.beforeEach(async ({ page }, bilgi) => {
   if (bilgi.project.name === 'iphone') await page.setViewportSize({ width: 844, height: 390 });
 });
@@ -63,12 +63,12 @@ test('A, N, E, T bitince Ceren’le oku açılır', async ({ page }) => {
   await expect(page.locator('.hr-kale')).toHaveAttribute('data-durum', 'acik');
 });
 
-test('2–3 yaşta Ceren’le oku yok: kale harf albümünü açar', async ({ page }) => {
+test('2–3 yaşta Ceren’le oku yok: kale Ceren’in Sınıfı’nı açar', async ({ page }) => {
   await haritayiAc(page, HEPSI, 3);
   await expect(page.locator('.at-hece-ac')).toBeVisible();
-  await expect(page.locator('.hr-kale')).toHaveAttribute('aria-label', 'Kitap kalesi: harf albümün');
+  await expect(page.locator('.hr-kale')).toHaveAttribute('aria-label', 'Kitap kalesi: Ceren’in Sınıfı');
   await page.locator('.hr-kale').click();
-  await expect(page.locator('#atolye')).toHaveAttribute('data-ekran', 'album');
+  await expect(page.locator('#atolye')).toHaveAttribute('data-ekran', 'oda');
 });
 
 for (const [w, h] of [[1024, 768], [1180, 820], [1194, 834], [1280, 800], [1366, 1024]] as const) {

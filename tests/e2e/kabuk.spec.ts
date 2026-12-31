@@ -68,7 +68,7 @@ test('Kabuk: abonelik ekranında mağazaların istediği her şey var', async ({
   const hatalar = hataTopla(page);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('./?test=1&uygulama=ios');
-  await page.getByRole('button', { name: 'Anne Baba', exact: true }).click();
+  await page.getByRole('button', { name: 'Premium', exact: true }).click();
   const ab = await premiumSayfasi(page);
   await expect(ab).toHaveAttribute('data-durum', 'hazir');
   // dönem başına fiyat (mağazadan), deneme yazısı

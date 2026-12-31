@@ -3,7 +3,7 @@ import { menuOyunlari, yasaGore } from '../../uygulama/src/oyunlar';
 import { bolumKartlari, deneyliKartlar, doktorluKartlar } from '../../uygulama/src/menu-bolumleri';
 import { hataTopla } from './yardimci';
 
-const KATEGORILER = ['Dersler', 'Etkinlikler', 'Etkinlik Kitapları', 'Oyunlar', 'Kitaplar', 'Çizgi Filmler'];
+const KATEGORILER = ['Dersler', 'Etkinlikler', 'Etkinlik Kitapları', 'Oyunlar', 'Hikâyeler', 'Çizgi Filmler'];
 const tumKartlar = doktorluKartlar(deneyliKartlar(menuOyunlari(false)));
 const kimlikler = (bolum: 'ders' | 'etkinlik' | 'oyun') => bolumKartlari(bolum, tumKartlar, true, false).map((k) => k.id);
 
@@ -22,7 +22,7 @@ test('Ana menü: altı kategori ve gerçek içerik kartları', async ({ page }) 
   }
   await page.getByRole('button', { name: 'Etkinlik Kitapları', exact: true }).click();
   await expect(page.locator('.ym-panel[data-bolum="etkitap"] .ym-icerik[data-oyun^="etkinlik/"]').first()).toBeVisible();
-  await page.getByRole('button', { name: 'Kitaplar', exact: true }).click();
+  await page.getByRole('button', { name: 'Hikâyeler', exact: true }).click();
   await expect(page.locator('.ym-panel[data-bolum="kitap"] .ym-icerik[data-oyun^="kitap/"]').first()).toBeVisible();
   // Barış 21 Aralık 2026'da menüden kaldırttı; Otobüs daha önce arşive girdi
   for (const id of ['pazar', 'kino-ile-sen-sec', 'otobus']) expect(tumKartlar.map((k) => k.id)).not.toContain(id);

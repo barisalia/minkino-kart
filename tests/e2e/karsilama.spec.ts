@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { hataTopla } from './yardimci';
 
 const geri = (page: Page) => page.evaluate(() => !window.dispatchEvent(new CustomEvent('minkino:geri', { cancelable: true })));
-const ALTI = ['Dersler', 'Etkinlikler', 'Etkinlik Kitapları', 'Oyunlar', 'Kitaplar', 'Çizgi Filmler'];
+const ALTI = ['Dersler', 'Etkinlikler', 'Etkinlik Kitapları', 'Oyunlar', 'Hikâyeler', 'Çizgi Filmler'];
 
 test.beforeEach(async ({ page }) => {
   await page.routeWebSocket(u => u.port === '5173' && u.searchParams.has('token'), () => {});

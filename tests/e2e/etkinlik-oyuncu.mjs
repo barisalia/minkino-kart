@@ -2,6 +2,8 @@
 import { readFileSync } from 'node:fs';
 const A = '#acik-sayfa';
 const YENI = ['pasta', 'tangram', 'harfa', 'yilan', 'hece', 'mama', 'kumiz', 'matruska', 'devecuce', 'bulut', 'kafiye', 'pazar', 'saat', 'kilim', 'kayak', 'kizak', 'hayvan', 'sakla', 'gidik', 'otur', 'teker', 'yumurta', 'nereye', 'ufle', 'hava', 'acik', 'seskutu', 'iyigece', 'sessiz', 'su', 'kukla', 'cee', 'file', 'erit', 'uyku', 'tahter', 'kime', 'yik', 'ayak', 'kay', 'kucak', 'birikinti', 'cek', 'limon', 'once', 'ters', 'cam', 'hamur', 'katla'];
+/** 97'den sonrası: 2 yaş, Tatlı Adımlar. */
+const Y2 = ['battaniye', 'pompa', 'soy', 'baloncuk', 'pati', 'tunel', 'salla', 'basamak', 'buyutec', 'elma', 'kartopu', 'civciv', 'giyin'];
 export function oyuncu(page) {
   const nokta = (x, y) => page.evaluate(([x, y]) => {
     const e = document.querySelector('#acik-sayfa .sahne'), m = new DOMMatrix(getComputedStyle(e).transform), p = document.querySelector('#acik-sayfa .pencere').getBoundingClientRect(), d = document.getElementById('kitap').classList.contains('donuk'), a = x * m.a + m.e, b = y * m.a + m.f;
@@ -175,6 +177,6 @@ export function oyuncu(page) {
   };
   const y = { nokta, kutu, res, bas, tasi, tik, dek, opak, bitti, bekleBit };
   // 41. sayfadan sonrakilerin oynatıcısı kendi dosyasındadır.
-  y.oyna = async (s) => { if (s > 40) await (await import(`./etkinlik-bot/${s === 96 ? 'kazak' : YENI[s - 41]}.mjs`)).default(page, y); else await is[s](); await bekleBit(); };
+  y.oyna = async (s) => { if (s > 40) await (await import(`./etkinlik-bot/${s === 96 ? 'kazak' : s > 96 ? Y2[s - 97] : YENI[s - 41]}.mjs`)).default(page, y); else await is[s](); await bekleBit(); };
   return y;
 }

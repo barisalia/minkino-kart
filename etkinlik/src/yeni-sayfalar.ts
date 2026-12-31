@@ -111,3 +111,27 @@ for (const t of gosteri) YENI.push({ t, ilk: [] });
 // 3 yaş, Minik Ustalar'ın altıncısı: sayfa numaraları kaymasın diye en sonda. Sesleri 18 Ocak'ta kaydedilince ilk: ['zk-basla'] olur; o zamana dek yalnız adresle açılır.
 import { kazakSokuldu } from './kazak';
 YENI.push({ t: kazakSokuldu, ilk: [] });
+
+// 2 yaş, Tatlı Adımlar: sözleri var olan kayıtlardan.
+import { kisaBattaniye } from './battaniye';
+import { pompala } from './pompa';
+import { kabukSoy } from './soy';
+import { baloncuk } from './baloncuk';
+import { boyaliPati } from './pati';
+import { tuneldenKim } from './tunel';
+import { sallaSalla } from './salla';
+YENI.push({ t: kisaBattaniye, ilk: ['bt-minik'], icerde: true }, { t: pompala, ilk: ['po-balon'], icerde: true }, { t: kabukSoy, ilk: ['so-muz'] }, { t: baloncuk, ilk: ['ba-sise'] }, { t: boyaliPati, ilk: ['pt-hop'], icerde: true }, { t: tuneldenKim, ilk: ['tu-kim'] }, { t: sallaSalla, ilk: ['sl-salla'] });
+
+// 3 yaş Minik Ustalar'ın devamı ve 4 yaş Tatlı Adımlar'ın sonu: sözleri var olan kayıtlardan.
+import { basamakBasamak } from './basamak';
+YENI.push({ t: basamakBasamak, ilk: ['ha-yetismez', 'lim-yetismedi', 'kyd-yukari', 'bt-nerede', 'hm-uzun', 'tu-bak', 'hm-kisa'] });
+import { buyutec } from './buyutec';
+YENI.push({ t: buyutec, ilk: ['pt-bak', 'bt-minik', 'bt-kocaman'] });
+import { elmaYolu } from './elma';
+YENI.push({ t: elmaYolu, ilk: ['ey-ac', 'kf-elma', 'bt-kocaman'] });
+import { karTopu } from './kartopu';
+YENI.push({ t: karTopu, ilk: ['bt-minik', 'hop-kucuk', 'ba-dustu', 'hop-kocaman', 'tu-bak', 'hop-orta'] });
+import { civcivler } from './civciv';
+YENI.push({ t: civcivler, ilk: ['pt-bak', 'ka-tuttum', 'yk-birdaha', 'bt-oldu', 'kyd-geldi', 'cek-aa', 'ce-bitti'] });
+import { kafamNerede } from './giyin';
+YENI.push({ t: kafamNerede, ilk: ['tu-bak', 'bt-cee', 'he-h-el', 'bt-oldu', 'pt-hop', 'ba-hop', 'tu-karanlik'] });

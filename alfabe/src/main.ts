@@ -46,7 +46,9 @@ import { cumleGirisi, cumleRafKarti } from './cumle-karti';
 import { cumleOkumaKur, ilkOkunmamisOyku, okunanOykuSayisi, okunmamisOykuVar, yeniOykuAcildi } from './cumle-okuma';
 import { heceKoprusuKur, kopruKarti, kopruSozcukSayisi } from './hece-koprusu';
 import { postaHazirMi, postaKarti, postaKutusuKur, postaSozcukSayisi } from './posta-kutusu';
-import { kurabiyeAcik, kurabiyeKur } from './kurabiye';
+import { harfFiriniHazir, harfFiriniKur } from './harf-firini';
+import { heceOyuncakHazir, heceOyuncakKur } from './hece-oyuncak';
+import { heceSaliHazir, heceSaliKur } from './hece-sali';
 import { sozlukKur } from './resimli-sozluk';
 import { TEST_MODU } from '../../src/ui/dom';
 import { cevir } from '../../src/dil/tercih';
@@ -202,7 +204,7 @@ function sakla() { dersKaydiniYaz(depo, JSON.stringify(kayit)); }
 let ders = dersler[0], adim = 0, birak: (() => void) | undefined;
 /** Ceren'in tekrarı turu açık mı (tekrar-kurali.ts); turu bitirip haritaya dönen harf (taşına damga basılır). */
 let tekrarDersi = false, tekrarBiten: string | undefined;
-let ekran: 'raf' | 'ders' | 'son' | 'album' | 'hece' | 'trambolin' | 'pano' | 'kopru' | 'posta' | 'kurabiye' | 'sozluk' | 'evler' | 'cumle' | 'oda' | 'surpriz' | 'surpriz-raf' = 'raf';
+let ekran: 'raf' | 'ders' | 'son' | 'album' | 'hece' | 'trambolin' | 'pano' | 'kopru' | 'posta' | 'sal' | 'kurabiye' | 'sozluk' | 'evler' | 'cumle' | 'oda' | 'surpriz' | 'surpriz-raf' = 'raf';
 function temizle() { birak?.(); birak = undefined; cerenSustur(); }
 function isaretle() {
   alan.dataset.yas=yasGrubu;
@@ -314,7 +316,7 @@ function rafGoster() {
   }
   if (onceki === 'raf') odak();
   else {
-    const secici = onceki === 'evler' ? '.at-evler-ac' : onceki === 'cumle' ? '.at-cumle-ac' : ['hece','pano','trambolin','kopru','posta'].includes(onceki) ? '.at-hece-ac' : '[data-id="' + ders.id + '"]';
+    const secici = onceki === 'evler' ? '.at-evler-ac' : onceki === 'cumle' ? '.at-cumle-ac' : ['hece','pano','trambolin','kopru','posta','sal'].includes(onceki) ? '.at-hece-ac' : '[data-id="' + ders.id + '"]';
     const donus = alan.querySelector<HTMLButtonElement>(secici);
     donus?.focus({preventScroll:true});
     donus?.scrollIntoView({block:'nearest'});
@@ -341,7 +343,7 @@ function haritaGoster(onceki: typeof ekran) {
     { ad: cevir('Hece Oyunu', 'Syllable Game'), sinif: 'at-hece-ac', cizim: 'hece', ac: heceGoster },
     ...(heceEvleriGorunur ? [{ ad: cevir('Hece Evleri', 'Syllable Houses'), sinif: 'at-evler-ac', cizim: 'evler' as const, ac: heceEvleriGoster }] : []),
     ...(odaAcik() ? [{ ad: cevir('Ceren’in Sınıfı', 'Ceren’s Classroom'), sinif: 'at-oda-ac', cizim: 'sinif' as const, ac: odaGoster }] : []),
-    ...(kurabiyeAcik() ? [{ ad: cevir('Harf Kurabiyesi', 'Letter Cookies'), sinif: 'at-kurabiye-ac', cizim: 'kurabiye' as const, ac: kurabiyeGoster }] : []),
+    ...(harfFiriniHazir() ? [{ ad: cevir('Harf Kurabiyesi', 'Letter Cookies'), sinif: 'at-kurabiye-ac', cizim: 'kurabiye' as const, ac: kurabiyeGoster }] : []),
   ];
   // Harf bitince Ceren sıradaki açık harfi söyler ("Sıradaki harf: e, elma gibi. Hadi geçelim!"); taşı zaten parlıyor.
   const siradakiniCagir = () => {
@@ -388,7 +390,7 @@ function haritaGoster(onceki: typeof ekran) {
   // Harf bitip haritaya dönülünce taşın parlaması sessiz kalmasın (bölge sonunda Ceren zaten kutlar).
   else if (yeni && !tekrarDonus && bolge < 0) cerenKonus('harita-tas-' + kayit.biten.length % 3, () => { cerenTepkisi(cerenim(), 'alkis', 1200); siradakiniCagir(); });
   if (onceki !== 'raf') {
-    const secici = onceki === 'evler' ? '.at-evler-ac' : onceki === 'cumle' ? '.hr-kale' : onceki === 'kurabiye' ? '.at-kurabiye-ac' : onceki === 'oda' ? '.at-oda-ac' : ['hece','pano','trambolin','kopru','posta'].includes(onceki) ? '.at-hece-ac' : '.hr-tas[data-durum="siradaki"]';
+    const secici = onceki === 'evler' ? '.at-evler-ac' : onceki === 'cumle' ? '.hr-kale' : onceki === 'kurabiye' ? '.at-kurabiye-ac' : onceki === 'oda' ? '.at-oda-ac' : ['hece','pano','trambolin','kopru','posta','sal'].includes(onceki) ? '.at-hece-ac' : '.hr-tas[data-durum="siradaki"]';
     alan.querySelector<HTMLButtonElement>(secici)?.focus({ preventScroll: true });
   }
 }
@@ -643,7 +645,16 @@ function dersGoster() {
   }
   odak();
 }
+/** Hece Oyunu = "Dede'nin Karışık Salı" (31 Aralık 2026): eski dört oyunun yerine geçer. */
+function heceSaliGoster() {
+  temizle(); ekran = 'sal'; isaretle();
+  alan.innerHTML = ust('Hece Oyunu', '') + '<section class="at-hece-oyun-alani"></section>';
+  alan.querySelector<HTMLButtonElement>('.at-geri')!.onclick = rafGoster;
+  birak = heceSaliKur(alan.querySelector<HTMLElement>('.at-hece-oyun-alani')!, cerenKonus, { zor: yasGrubu === '5+', biten: kayit.biten });
+  odak();
+}
 function heceGoster() {
+  if (heceSaliHazir()) { heceSaliGoster(); return; }
   if(kucukGrup){heceDali('trambolin');return;}
   temizle();ekran='hece';isaretle();
   alan.innerHTML=ust('Hece Oyunu','')+'<section class="hm-menu"><button type="button" data-dal="trambolin" aria-label="Hece Trambolini"><img src="'+resim('hece-trambolin-kart')+'" alt=""></button><button type="button" data-dal="pano" aria-label="Mıknatıslı Hece Bulmacası"><img src="'+resim('hece-pano-kart')+'" alt=""></button>'+
@@ -704,6 +715,12 @@ function cumleGoster(oyku?: string){
 }
 function heceEvleriGoster(){
   temizle();ekran='evler';isaretle();
+  if (heceOyuncakHazir()) {
+    alan.innerHTML = ust('Hece Evleri', '') + '<section class="at-hece-oyun-alani"></section>';
+    alan.querySelector<HTMLButtonElement>('.at-geri')!.onclick = rafGoster;
+    birak = heceOyuncakKur(alan.querySelector<HTMLElement>('.at-hece-oyun-alani')!, cerenKonus, { zor: yasGrubu === '5+', kilitli, kilideBasildi: id => { erisimVarMi(id, document.body); } });
+    odak(); return;
+  }
   alan.innerHTML=ust('Hece Evleri','')+'<div class="he-alan"></div>';
   birak=heceEvleriKur(alan.querySelector<HTMLElement>('.he-alan')!,{
     oku:cerenKonus,sustur:cerenSustur,cikis:rafGoster,
@@ -742,12 +759,12 @@ function sozlukGoster(id: string) {
   birak = sozlukKur(alan.querySelector<HTMLElement>('.at-sozluk-icerik')!, id, kayit.biten, kayit.renkler, cerenKonus, cerenSustur);
   odak();
 }
-/** Mino'nun Harf Kurabiyesi: haritadaki düğmeden açılır, çıkışı haritaya döner. */
+/** Harf Kurabiyesi ("Ne yazarsan Zıpzıp o olur"): haritadaki düğmeden açılır, çıkışı haritaya döner. */
 function kurabiyeGoster() {
   temizle(); ekran = 'kurabiye'; isaretle();
-  alan.innerHTML = ust('Mino’nun Harf Kurabiyesi', '') + '<section class="at-hece-oyun-alani"></section>';
+  alan.innerHTML = ust('Harf Kurabiyesi', '') + '<section class="at-hece-oyun-alani"></section>';
   alan.querySelector<HTMLButtonElement>('.at-geri')!.onclick = rafGoster;
-  birak = kurabiyeKur(alan.querySelector<HTMLElement>('.at-hece-oyun-alani')!, cerenKonus, kayit.biten, kucukGrup ? '2-3' : '4', rafGoster);
+  birak = harfFiriniKur(alan.querySelector<HTMLElement>('.at-hece-oyun-alani')!, cerenKonus, yasGrubu === '5+');
   odak();
 }
 /**
@@ -792,6 +809,7 @@ window.addEventListener('pageshow', e => {
   else if(ekran==='pano'||ekran==='trambolin'||ekran==='kopru'||ekran==='posta')heceDali(ekran);
   else if(ekran==='hece')heceGoster();
   else if(ekran==='kurabiye')kurabiyeGoster();
+  else if(ekran==='sal')heceSaliGoster();
   else if(ekran==='sozluk')sozlukGoster(sozlukHarfi);
   else if(ekran==='evler')heceEvleriGoster();
   else if(ekran==='son')rafGoster();

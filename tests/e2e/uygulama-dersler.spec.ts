@@ -5,8 +5,8 @@ import { menuOyunlari, yasaGore } from '../../uygulama/src/oyunlar';
 import { bolumKartlari, deneyliKartlar, doktorluKartlar } from '../../uygulama/src/menu-bolumleri';
 import { hataTopla } from './yardimci';
 
-const DORT = ['Etkinlikler', 'Kitaplar', 'Oyunlar', 'Çizgi Filmler'];
-const ALTI = ['Dersler', 'Etkinlikler', 'Etkinlik Kitapları', 'Oyunlar', 'Kitaplar', 'Çizgi Filmler'];
+const DORT = ['Etkinlikler', 'Hikâyeler', 'Oyunlar', 'Çizgi Filmler'];
+const ALTI = ['Dersler', 'Etkinlikler', 'Etkinlik Kitapları', 'Oyunlar', 'Hikâyeler', 'Çizgi Filmler'];
 const kartlar = (yas: number) => yasaGore(doktorluKartlar(deneyliKartlar(menuOyunlari(false))), yas);
 // yaş: menünün eski etiketleri hâlâ okunur (src/engine/menu-yas.ts): '2–3 yaş' → 3, '4–5 yaş' → 4, '6–7 yaş' → 6
 const YAS: Record<number, string> = { 3: '2–3 yaş', 4: '4–5 yaş', 6: '6–7 yaş' };

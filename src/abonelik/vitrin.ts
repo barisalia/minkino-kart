@@ -17,7 +17,7 @@ const EN = (
     ['Okula Hazırlanalım', 'etkinlik-resimleri/hazirlik'],
     ['Bil Bakalım', 'etkinlik-resimleri/kartlar'],
     ['Sesli Maceralar', 'etkinlik-resimleri/macera'],
-    ['Kitaplar', 'kategoriler/kitap-ikon'],
+    ['Hikâyeler', 'kategoriler/kitap-ikon'],
   ] as const
 ).map(([ad, yol]) => ({ ad, resim: RESIM[`../../assets/uygulama/${yol}.webp`] }));
 

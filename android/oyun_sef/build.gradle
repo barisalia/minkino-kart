@@ -1,0 +1,9 @@
+// Arkadan inen oyun paketi (scripts/uygulama/oyun-paketi.mjs doldurur; OyunPaketi.java okur). Mağazada yazan boya girmez.
+apply plugin: 'com.android.asset-pack'
+
+assetPack {
+    packName = "oyun_sef"
+    dynamicDelivery {
+        deliveryType = "fast-follow"
+    }
+}

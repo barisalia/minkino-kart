@@ -81,72 +81,27 @@ test('Boyama aynı harfin rengini ve izlerini geri getirir, İ noktasına dokunu
   expect(await page.evaluate(()=>localStorage.getItem('minkino-harf-boyama-v1-İ'))).toBeNull();
 });
 
-// Hece Oyunu: 4 ve 5+ yaşta önce "Hece Oyunu" menüsü açılır, oyun "Hece Trambolini"dir. 14 Aralık 2026 düzeltme turu:
-// bu oyunda tek iş zıplamaktır. Sözcüğün hecesi kadar trambolin vardır, sıradaki parlar; son heceden sonra arkadaş karşı
-// kütüğe kendi atlar, sözcük birleşir ve sıradaki arkadaş kendiliğinden gelir. Üçü geçince "Oyunlara dön" çıkar.
-async function trambolinAc(page:Page){
+// Hece Oyunu 31 Aralık 2026'dan beri "Dede'nin Karışık Salı"dır (alfabe/src/hece-sali.ts); 5+ yaşta ilk sözcük "tavşan".
+async function salAc(page:Page){
   await page.locator('.at-hece-ac').click();
-  await page.getByRole('button',{name:'Hece Trambolini'}).click();
+  await expect(page.locator('.hs-sahne')).toHaveAttribute('data-evre','oyna',{timeout:30000});
 }
-const yay=(page:Page,sira:number)=>page.getByRole('button',{name:sira+'. trambolin',exact:true});
-// Sıradaki trambolin parladığı için hep kıpırdar; kıpırtının durması beklenmez.
-const bas=(page:Page,sira:number)=>yay(page,sira).click({force:true});
-
-test('Trambolin: sıradaki parlar, yanlış basış kilitlemez, arkadaş karşıya geçer, kayıt yerinden sürer',async({page})=>{
-  await page.goto('./alfabe/');
-  await page.evaluate(()=>localStorage.setItem('minkino-bagimsiz-hece-v1',JSON.stringify({rota:['06','02','18'],tur:0,asama:'alkis',sira:0,taslar:[]})));
-  await trambolinAc(page);
-  // İki heceli sözcükte iki trambolin: boşta duran üçüncüsü yok; heceleri üstünde yazar.
-  await expect(page.locator('.tr-yay')).toHaveText(['el','ma']);
-  await expect(yay(page,1)).toHaveClass(/tr-siradaki/);
-  // Ceren konuşurken de dokunulur; yanlış trambolin oyunu kilitlemez.
-  await bas(page,2);
-  await bas(page,1);
-  await expect(page.locator('.ho-yuva')).toHaveText(['el','']);
-  await expect(yay(page,2)).toHaveClass(/tr-siradaki/);
-  await page.locator('header .at-geri').click();
-  await page.getByRole('button',{name:'Hece Trambolini'}).click();
-  await expect(page.locator('.ho-yuva')).toHaveText(['el','']);
-  await expect(yay(page,1)).toHaveClass(/tr-gecti/);
-  await bas(page,2);
-  await expect(page.locator('.ho-tam strong')).toHaveText('elma');
-  // Sıradaki arkadaş kendiliğinden gelir.
-  await expect(page.locator('.ho')).toHaveAttribute('data-tur','2',{timeout:10000});
-  await expect(page.locator('.tr-nesne')).toHaveAttribute('alt',/balık/i);
-  await expect(page.locator('.ho-ilerleme .ho-dolu')).toHaveCount(1);
-});
-
-test('Trambolin: eski "taş diz" kaydı aynı heceden zıplayarak sürer, bozuk kayıt baştan açılır',async({page})=>{
-  await page.goto('./alfabe/');
-  await page.evaluate(()=>localStorage.setItem('minkino-bagimsiz-hece-v1',JSON.stringify({rota:['06','02','18'],tur:2,asama:'sirala',sira:2,taslar:['to','ma','büs','o']})));
-  await trambolinAc(page);
-  await expect(page.locator('.ho-yuva')).toHaveText(['o','to','']);
-  await bas(page,3);
-  await expect(page.locator('.ho-tam strong')).toHaveText('otobüs');
-  const don=page.getByRole('button',{name:'Oyunlara dön'});
-  await expect(don).toBeVisible({timeout:10000});
-  await expect(page.locator('.ho-son img')).toHaveCount(3);
-  await don.click();
-  expect(await page.evaluate(()=>localStorage.getItem('minkino-bagimsiz-hece-v1'))).toBeNull();
-  await page.evaluate(()=>localStorage.setItem('minkino-bagimsiz-hece-v1','{bozuk'));
-  await page.getByRole('button',{name:'Hece Trambolini'}).click();
-  await expect(page.locator('.ho')).toHaveAttribute('data-tur','1');
-});
-
-test('Trambolin: 2–3 yaşta Hece Oyunu doğrudan açılır, iki arkadaş geçince biter',async({page})=>{
-  await page.addInitScript(()=>{
-    localStorage.setItem('minkino-kartlar-v1',JSON.stringify({yas:3}));
-    localStorage.setItem('minkino-bagimsiz-hece-v1-yas-2-3',JSON.stringify({rota:['06','02'],tur:1,asama:'alkis',sira:0,taslar:[]}));
-  });
-  await page.goto('./alfabe/');
-  await page.locator('.at-hece-ac').click();
-  await expect(page.locator('.tr-yay')).toHaveText(['ba','lık']);
-  await bas(page,1);
-  await expect(yay(page,2)).toHaveClass(/tr-siradaki/);
-  await bas(page,2);
-  await expect(page.locator('.ho-tam strong')).toHaveText('balık');
-  await expect(page.getByRole('button',{name:'Oyunlara dön'})).toBeVisible({timeout:10000});
-});
+/** Kasalara sırayla dokunur (ilk boş göze atlarlar), sonra salı ipinden çeker. */
+async function sozcukKur(page:Page,...heceler:string[]){
+  const sahne=page.locator('.hs-sahne');
+  for(const [i,h] of heceler.entries()){
+    const kasa=page.locator('.hs-kasa[data-hece="'+h+'"]');
+    // Parlayan kasa hep kıpırdar; kıpırtının durması beklenmez.
+    await kasa.click({force:true});
+    await expect(kasa).toHaveAttribute('data-goz',String(i));
+    await page.waitForTimeout(450);
+  }
+  const t=(await page.locator('.hs-tutamak').boundingBox())!,en=(await sahne.boundingBox())!.width,x=t.x+t.width/2,y=t.y+t.height/2;
+  await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x+en*.26,y,{steps:10});
+  await expect(sahne).not.toHaveAttribute('data-evre','oyna',{timeout:10000});
+  await page.mouse.up();
+  await expect(sahne).toHaveAttribute('data-sonuc','dogru');
+}
 
 test('gömülü ses oynatıcısı takıldığında hece sırası sürer, arka planda beklenen süre sayılmaz',async({page})=>{
   await page.addInitScript(()=>{
@@ -158,23 +113,31 @@ test('gömülü ses oynatıcısı takıldığında hece sırası sürer, arka pl
     }});
   });
   await page.goto('./alfabe/');
-  await trambolinAc(page);
-  // Takılan hece kaydı zıplamayı durdurmaz; sözcüğün takılan kaydı 5 saniyede bırakılır ve sıradaki arkadaş gelir.
-  await bas(page,1);
-  await expect(yay(page,2)).toHaveClass(/tr-siradaki/);
-  await bas(page,2);
-  await expect(page.locator('.ho-tam strong')).toBeVisible();
+  await salAc(page);
+  // Takılan kayıt salı durdurmaz: sözcük kurulur ve sıradaki sefer gelir.
+  await sozcukKur(page,'tav','şan');
+  await expect(page.locator('.hs-sahne')).toHaveAttribute('data-is','sec',{timeout:30000});
+  await page.locator('header .at-geri').click();
+  await expect(page.locator('.hr-tas').first()).toBeVisible();
+  // Ceren'in takılan kaydı 5 saniyede bırakılır (konusma-dersi.ts); arka planda geçen süre sayılmaz.
+  await page.evaluate(async()=>{
+    const {cerenKonus}=await import(/* @vite-ignore */ '/alfabe/src/konusma-dersi.ts' as string);
+    const w=window as unknown as {sozBitti:boolean};w.sozBitti=false;
+    cerenKonus('sinif-giris',()=>{w.sozBitti=true;});
+  });
+  const sozBitti=()=>page.evaluate(()=>(window as unknown as {sozBitti:boolean}).sozBitti);
+  await page.waitForTimeout(1000);
   await page.evaluate(()=>{
     Object.defineProperty(document,'hidden',{configurable:true,value:true});
     document.dispatchEvent(new Event('visibilitychange'));
   });
   await page.waitForTimeout(5500);
-  await expect(page.locator('.ho')).toHaveAttribute('data-tur','1');
+  expect(await sozBitti()).toBe(false);
   await page.evaluate(()=>{
     delete (document as {hidden?:boolean}).hidden;
     document.dispatchEvent(new Event('visibilitychange'));
   });
-  await expect(page.locator('.ho')).toHaveAttribute('data-tur','2',{timeout:14000});
+  await expect.poll(sozBitti,{timeout:14000}).toBe(true);
 });
 
 test('depolama dolunca rafa dönüp açılan derste ve hece oyununda son hamle korunur',async({page})=>{
@@ -215,13 +178,16 @@ test('depolama dolunca rafa dönüp açılan derste ve hece oyununda son hamle k
   await expect(atolye).toHaveAttribute('data-adim','8',{timeout:20000});
   await haritayaDon();await page.locator('.hr-tas[data-id="01"]').click();
   await expect(atolye).toHaveAttribute('data-adim','8');
-  await haritayaDon();await trambolinAc(page);
-  await bas(page,1);
-  await expect(yay(page,2)).toHaveClass(/tr-siradaki/);
-  const kelime=await page.locator('.ho').getAttribute('data-kelime');
-  // Trambolinden geri düğmesi Hece Oyunu menüsüne döner.
-  await geri.click();await page.getByRole('button',{name:'Hece Trambolini'}).click();
-  await expect(page.locator('.ho')).toHaveAttribute('data-kelime',kelime!);
-  await expect(page.locator('.tr-yay.tr-gecti')).toHaveCount(1);
+  await haritayaDon();await salAc(page);
+  await sozcukKur(page,'tav','şan');
+  // Kurtulan arkadaş kayda geçer; oyundan çıkıp yeniden girince de durur (diske yazılamadığı için oturum belleğinde).
+  await expect(page.locator('.hs-arkadas[data-id="tavsan"]')).toBeAttached({timeout:15000});
+  const salKaydi=()=>page.evaluate(async()=>{
+    const {dersKaydiniOku}=await import(/* @vite-ignore */ '/alfabe/src/ders-kaydi.ts' as string);
+    return JSON.parse(dersKaydiniOku('minkino-hece-sal-v1')??'{}').gorulen;
+  });
+  await expect.poll(salKaydi,{timeout:15000}).toEqual({tavsan:1});
+  await haritayaDon();await salAc(page);
+  expect(await salKaydi()).toEqual({tavsan:1});
   expect(hatalar).toEqual([]);
 });

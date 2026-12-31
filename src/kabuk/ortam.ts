@@ -47,4 +47,7 @@ export function satinAlmaAnahtari(p: Platform | null = uygulamaPlatformu()): str
  * Kilitler açık mı: yalnız uygulamada VE satın alma anahtarı varken. Web sitesinde ya da anahtar yokken her şey açık
  * (site bugünkü gibi çalışır; anahtarsız uygulama da çökmez).
  */
+/** Premium girişi görünür mü: uygulamada her zaman; web sitesinde yok. Bu bilgisayardaki deneme kopyasında da görünür (satın alma çalışmaz). */
+export const premiumGirisiVar = (): boolean => !!uygulamaPlatformu() || (typeof location !== 'undefined' && location.hostname === 'localhost' && !TEST_MODU);
+
 export const kilitlerEtkin = (): boolean => !!uygulamaPlatformu() && !!satinAlmaAnahtari();

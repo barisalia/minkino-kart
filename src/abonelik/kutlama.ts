@@ -31,7 +31,7 @@ export function kutlamaAc(kok: HTMLElement): Promise<void> {
           'div.kt-yazi',
           {},
           h('h1.kt-baslik', { id: 'kt-baslik', tabindex: '-1' }, 'Artık Premium’sun!'),
-          h('p.kt-alt', {}, 'Bütün oyunlar, kitaplar ve çizgi filmler açıldı.'),
+          h('p.kt-alt', {}, 'Bütün oyunlar, hikâyeler ve çizgi filmler açıldı.'),
           vitrin('kt-kapaklar'),
           basla,
         ),

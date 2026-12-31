@@ -58,3 +58,6 @@ ekip/**/*.gif
 # minkinokids.com sitesi: kendi gizli deposunda tutulur, uygulama reposuna girmez
 minkinokids-site/
 minkinokids-site/hediye-notu/kodlar/
+# arkadan inen oyun paketleri: derlemede doldurulur (scripts/uygulama/oyun-paketi.mjs)
+/android/oyun_*/src/
+/ios/App/App/oyun_*/

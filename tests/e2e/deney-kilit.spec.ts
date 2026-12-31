@@ -25,9 +25,9 @@ test('abone olmayan çocuk menüden maceralara ulaşır, Parkur doğrudan giriş
   await p.locator('.ym-icerik[data-oyun="deney"]').click();
   await expect(p).toHaveURL(/deney/);
   await p.goto('/deney/?test=1&uygulama=ios');
-  await expect(p.getByRole('button',{name:'Gökkuşağı'})).toBeVisible({ timeout: 20000 });
+  await expect(p.locator('.lb-istasyon')).toHaveCount(4, { timeout: 20000 });
   await p.goto('/deney/?ekran=parkur&test=1&uygulama=ios');
-  await expect(p.locator('.ab-perde')).toBeVisible({ timeout: 15000 });
+  await expect(p.locator('.ke-perde')).toBeVisible({ timeout: 15000 });
   await expect(p.locator('body')).toHaveAttribute('data-durum', 'kilitli');
   await expect(p.locator('.pk-nav')).toHaveCount(0);
 });
@@ -39,7 +39,7 @@ test('abone: uygulamada Deneyler kilit sormadan açılır, laboratuvar kurulur',
   await p.goto('/deney/?test=1&uygulama=ios');
   await expect(p.locator('.lb-istasyon')).toHaveCount(4, { timeout: 20000 });
   await expect(p.locator('body')).not.toHaveAttribute('data-durum', 'kilitli');
-  await expect(p.locator('.ab-perde')).toHaveCount(0);
+  await expect(p.locator('.ke-perde, .ab-perde')).toHaveCount(0);
 });
 
 test('web sitesinde (uygulama değil) kilit yok: kart rozetsiz, sayfa açılır', async ({ page: p }) => {
@@ -51,7 +51,8 @@ test('web sitesinde (uygulama değil) kilit yok: kart rozetsiz, sayfa açılır'
   await expect(rozet(p, 'deney')).toHaveCount(0);
   await p.goto('/deney/');
   await expect(p.locator('.lb-istasyon')).toHaveCount(4, { timeout: 20000 });
-  // Girişten Maceralar düğmesi 27 Aralık 2026'da kalktı (deney/src/lab/main.ts:353); Maceralar doğrudan adresle açılır.
-  await p.goto('/deney/?ekran=maceralar');
-  await expect(p.getByRole('button', { name: 'Uzay Üssü' })).toBeVisible();
+  // Maceralar haritası girişten kalktı (deney/src/giris.ts); macera deneyi makineden, tek başına açılır.
+  await p.goto('/deney/?ekran=acik&deney=evre');
+  await expect(p.locator('.ma-tahmin-sec')).toHaveCount(2, { timeout: 20000 });
+  await expect(p.locator('.ke-perde, .ab-perde')).toHaveCount(0);
 });
