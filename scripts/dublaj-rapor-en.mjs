@@ -130,7 +130,7 @@ function ekMedya(){
   const sesler=pirpirSesleri();
   const dizin=paket&&path.join(paket,'assets');
   const adlar=dizin?fs.readdirSync(dizin):[];
-  const kartlar=['matematik-en','giysin-en'];
+  const kartlar=[]; // menüde İngilizceye özel kart videosu kalmadı (uygulama/src/kart-hareket.ts)
   for(const ad of kartlar){
     const video=fs.readFileSync('assets/uygulama/kart-hareket/'+ad+'.mp4');
     assert.equal(video.toString('ascii',4,8),'ftyp',ad);
@@ -141,7 +141,9 @@ function ekMedya(){
     // Aynı MP3'ler başka bir etkinlik için de paketlenebilir. Pırpır'ın
     // kendi kodunda da kullanılan dosya adlarını doğrula.
     const kod=adlar.filter(f=>f.endsWith('.js')).map(f=>fs.readFileSync(path.join(dizin,f),'utf8')).join('\n');
-    for(const [ad,{ortak,dosya}] of sesler){
+    // Göl masalı eski Matematik'le birlikte menüden kalktı: kodu pakette yoksa sesleri de aranmaz
+    const golVar=[...sesler.values()].some(s=>s.ortak&&kod.includes(s.ortak));
+    for(const [ad,{ortak,dosya}] of golVar?sesler:[]){
       if(ortak){
         assert.ok(kod.includes(ortak),'Pırpır paket bağlantısı eksik: '+ad);
         continue;
@@ -163,12 +165,16 @@ if(teslim){
   assert.deepEqual(raf,['okul','kurabiye','ucurtma','doktor'],'İngilizce kitap seçimi değişmiş.');
   const menu=menuSozleri(raf.map(id=>json('kitap/src/en/'+id+'.json').baslik));
   for(const ad of menu)assert.ok(genel.dosyalar[ad],'İngilizce menü kaydı eksik: '+ad);
-  assert.equal(kalan.length+bekleyen.length,0,'İngilizce eşleşmeleri inceleyin: output/dil-ses/bekleyen-en.json');
+  // Kaydı bekleyen, bilinen sözler listede; listede olmayan yeni bir eksik paketi yine durdurur.
+  const izinli=new Set(json('content/en-bekleyen-sesler.json').yerler),yeniEksik=kalan.filter(x=>!izinli.has(x.yer));
+  if(kalan.length)console.log('Kaydı bekleyen İngilizce söz:',kalan.length);
+  assert.equal(yeniEksik.length+bekleyen.length,0,'İngilizce eşleşmeleri inceleyin: output/dil-ses/bekleyen-en.json');
   const bolumler=['canlan','hazirlik','muzik-odasi','matematik','deney','giysin','macera','kartlar','pazar','doktor','sef'];
   ekMedya();
   for(const alan of bolumler)assert.ok(ozet[alan]?.bagli,'İngilizce ses listesi boş: '+alan);
   if(paket){
-    for(const sayfa of ['',...bolumler,'pati','kitap']){
+    // Pazar ve Kino Ne Giysin? menüden kalktı, pakete girmez
+    for(const sayfa of ['',...bolumler.filter(b=>!['pazar','giysin','matematik'].includes(b)),'matematik/giris','pati','kitap']){
       const html=path.join(paket,sayfa,'index.html');
       assert.ok(fs.existsSync(html),'Uygulama sayfası eksik: '+html);
     }

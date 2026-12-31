@@ -65,7 +65,7 @@ for(const [i,s] of ['Biggest first','Now the middle one','Smallest on top','Let�
 // Sesli Maceralar: herkes kendi sesiyle (src/audio/konusma.ts, MACERA_SESI). Anlatıcı Ceren kayıtlarda 'nehir', Mila
 // 'lokumun-arkadasi' adıyla durur. Kodda cevir(tr, en) ile yazılan söz oradaki İngilizcesiyle, kalanlar sözlükten.
 {
-  const kod=['ates','ates-yanki','ates-yelken','posta','posta-plan','posta-tren','salincak','dogumgunu'].map(f=>fs.readFileSync('macera/src/'+f+'.ts','utf8'));
+  const kod=['posta','posta-plan','posta-tren','salincak','dogumgunu'].map(f=>fs.readFileSync('macera/src/'+f+'.ts','utf8'));
   const T=`'(?:[^'\\\\]|\\\\.)+'|"(?:[^"\\\\]|\\\\.)+"`,al=s=>s.slice(1,-1).replace(/\\(.)/g,'$1');
   const koddaki=new Map(),ham=new Set();
   for(const s of kod){
@@ -88,7 +88,7 @@ for(const [i,s] of ['Biggest first','Now the middle one','Smallest on top','Let�
   tara(eg.anne,(s,k)=>mc('anne','anne',et(s),k));
   tara(dg.ada,(s,k)=>mc('lokumun-arkadasi','mila',et(s),k));
   tara(dg.dogumgunu,(s,k)=>mc('nehir','ogretmen',yeniEn.get(s)??et(s),'dogumgunu.'+k));
-  tara({menu:an.menu,ates:an.ates,posta:an.posta},(s,k)=>{mc('nehir','ogretmen',cevrilen(s),k);if(ham.has(s))mc('nehir','ogretmen',et(s),k);});
+  tara({menu:an.menu,posta:an.posta},(s,k)=>{mc('nehir','ogretmen',cevrilen(s),k);if(ham.has(s))mc('nehir','ogretmen',et(s),k);});
 }
 for(const [k,v] of Object.entries(seciliMetinler)){
   if(['menu_bolumleri','yas_secildi','yas_sor','yukleniyor'].includes(k))continue;
